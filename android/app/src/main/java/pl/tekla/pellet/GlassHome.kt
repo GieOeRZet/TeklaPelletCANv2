@@ -19,7 +19,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.max
@@ -163,7 +162,16 @@ private fun GlassBoilerCard(ui: Ui) {
                     for (c in cells) {
                         val on = (ui.n(c.p)?.toInt() ?: 0) != 0
                         val icon = when {
-                            c.k == "pump" -> 138
+                            c.k == "pump" -> if (on && ui.m.pumpFrames.isNotEmpty()) {
+                                ui.m.pumpFrames[frame % ui.m.pumpFrames.size]
+                            } else {
+                                ui.m.pumpFrames.firstOrNull() ?: 138
+                            }
+                            c.k == "mixer" -> when (ui.n(c.p)?.toInt() ?: 0) {
+                                1 -> 106
+                                2 -> 107
+                                else -> 107
+                            }
                             c.fr.isNotEmpty() -> c.fr[(frame / 8) % c.fr.size]
                             else -> 34
                         }
@@ -174,36 +182,6 @@ private fun GlassBoilerCard(ui: Ui) {
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun GlassOutputStrip(ui: Ui) {
-    // Komponent pozostaje dostępny dla innych ekranów; Home ma wskaźniki
-    // zintegrowane z dużym kaflem Kocioł.
-    val t = LocalTeklaGlassTheme.current
-    val cells = ui.m.screens["kociol"]?.bar ?: emptyList()
-    GlassSurface(Modifier.fillMaxWidth().height(58.dp)) {
-        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-            for (c in cells) {
-                val on = (ui.n(c.p)?.toInt() ?: 0) != 0
-                val color = when (c.k) {
-                    "mixer" -> if (ui.n(c.p)?.toInt() == 1) Color(0xFF4FA9FF) else Color(0xFFFF6B57)
-                    "pump" -> t.activeGreen
-                    else -> t.accent
-                }
-                PhysicalLedIndicator(c.l ?: "Wyjście", on, color)
-            }
-        }
-    }
-}
-
-@Composable
-private fun PhysicalLedIndicator(label: String, on: Boolean, color: Color) {
-    val t = LocalTeklaGlassTheme.current
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(13.dp).clip(CircleShape).background(if (on) color else t.idleLed).shadow(if (on) 8.dp else 0.dp, CircleShape))
-        Text(label, color = if (on) t.textSecondary else t.textMuted, fontSize = 8.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
