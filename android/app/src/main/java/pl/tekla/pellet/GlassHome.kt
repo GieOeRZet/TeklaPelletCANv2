@@ -33,11 +33,11 @@ import kotlinx.coroutines.launch
 
 
 private data class HomeMetrics(val scale: Float) {
-    val boilerH get() = 166.dp * scale
-    val boilerTopH get() = 116.dp * scale
+    val boilerH get() = 180.dp * scale
+    val boilerTopH get() = 126.dp * scale
     val boilerOutH get() = 40.dp * scale
-    val tileH get() = 82.dp * scale
-    val gridH get() = (82.dp * 3f + 8.dp * 2f) * scale
+    val tileH get() = 120.dp * scale
+    val gridH get() = (120.dp * 3f + 8.dp * 2f) * scale
 }
 
 private enum class GlassGlyph { Heating, Water, Fuel, Buffer, Solar, Cascade, Warehouse }
