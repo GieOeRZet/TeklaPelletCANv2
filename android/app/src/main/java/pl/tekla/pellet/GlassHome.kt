@@ -495,16 +495,18 @@ private fun GlassSurface(
 
 private fun glassModules(ui: Ui): List<GlassModule> {
     val v = ui.v
+    val demo = Ctl.source?.isDemo == true
+    fun cfg(pid: String): Double? = if (demo) ui.m.demoConfig[pid] ?: v[pid] else v[pid]
     val out = mutableListOf<GlassModule>()
-    val co = (v["0x2105"] ?: 0.0).toInt()
+    val co = (cfg("0x2105") ?: 0.0).toInt()
     if (co >= 1) out += GlassModule("co1", if (co >= 2) "CO1" else "CO", GlassGlyph.Heating, "0x4001", "0x22F5", active = (v["0x2064"] ?: 0.0) > 0, accent = Color(0xFF72D94C))
     if (co >= 2) out += GlassModule("co2", "CO2", GlassGlyph.Heating, "0x4002", "0x22F6", active = (v["0x2065"] ?: 0.0) > 0, accent = Color(0xFF72D94C))
-    if ((v["0x2106"] ?: 0.0) != 0.0) out += GlassModule("cwu", "CWU", GlassGlyph.Water, "0x2110", "0x201A", active = (v["0x2014"] ?: 0.0) > 0, accent = Color(0xFF5AB4FF))
+    if ((cfg("0x2106") ?: 0.0) != 0.0) out += GlassModule("cwu", "CWU", GlassGlyph.Water, "0x2110", "0x201A", active = (v["0x2014"] ?: 0.0) > 0, accent = Color(0xFF5AB4FF))
     out += GlassModule("fuel", "Paliwo", GlassGlyph.Fuel, "0x3601", null, secondPid = "0x3600", secondLabel = "pojemność", accent = Color(0xFFFFA52E))
-    if ((v["0x2107"] ?: 0.0) != 0.0) out += GlassModule("bufor", "Bufor", GlassGlyph.Buffer, "0x2112", null, secondPid = "0x2113", secondLabel = "dół", accent = Color(0xFF5AB4FF))
-    if ((v["0x2108"] ?: 0.0) != 0.0) out += GlassModule("solary", "Solary", GlassGlyph.Solar, "0x2109", null, secondPid = "0x2101", secondLabel = "moc", accent = Color(0xFFFFB52E))
-    if ((v["0x350C"] ?: 0.0) != 0.0) out += GlassModule("kaskada", "Kaskada", GlassGlyph.Cascade, null, null, accent = Color(0xFFB48CFF))
-    if ((v["0x3525"] ?: 0.0) != 0.0) out += GlassModule("magazyn", "Magazyn paliwa", GlassGlyph.Warehouse, null, null, accent = Color(0xFFFFA52E))
+    if ((cfg("0x2107") ?: 0.0) != 0.0) out += GlassModule("bufor", "Bufor", GlassGlyph.Buffer, "0x2112", null, secondPid = "0x2113", secondLabel = "dół", accent = Color(0xFF5AB4FF))
+    if ((cfg("0x2108") ?: 0.0) != 0.0) out += GlassModule("solary", "Solary", GlassGlyph.Solar, "0x2109", null, secondPid = "0x2101", secondLabel = "moc", accent = Color(0xFFFFB52E))
+    if ((cfg("0x350C") ?: 0.0) != 0.0) out += GlassModule("kaskada", "Kaskada", GlassGlyph.Cascade, null, null, accent = Color(0xFFB48CFF))
+    if ((cfg("0x3525") ?: 0.0) != 0.0) out += GlassModule("magazyn", "Magazyn paliwa", GlassGlyph.Warehouse, null, null, accent = Color(0xFFFFA52E))
     return out
 }
 
