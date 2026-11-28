@@ -18,8 +18,10 @@ val Txt = Color(0xFFF3F3F5); val Mut = Color(0xFF8A8A94); val Acc = Color(0xFFFF
 val LocalFrame = compositionLocalOf { 0 }
 
 @Composable
-fun TeklaTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = darkColorScheme(primary = Acc, onPrimary = Color.Black, background = Bg, surface = Panel, onSurface = Txt, onBackground = Txt, surfaceVariant = Panel2, outline = Line), content = content)
+fun TeklaTheme(theme: TeklaGlassTheme = TeklaGlassTheme(), content: @Composable () -> Unit) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalTeklaGlassTheme provides theme) {
+        MaterialTheme(colorScheme = darkColorScheme(primary = Acc, onPrimary = Color.Black, background = Bg, surface = Panel, onSurface = Txt, onBackground = Txt, surfaceVariant = Panel2, outline = Line), content = content)
+    }
 }
 
 /** Grafika panelu z assets/ic/N.png (wbudowana w aplikacje). */
