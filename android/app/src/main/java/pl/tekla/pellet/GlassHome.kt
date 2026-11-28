@@ -175,8 +175,25 @@ private fun GlassBoilerCard(ui: Ui) {
                             c.fr.isNotEmpty() -> c.fr[(frame / 8) % c.fr.size]
                             else -> 34
                         }
-                        Box(Modifier.fillMaxHeight().weight(1f), contentAlignment = Alignment.Center) {
-                            Ic(icon, 31.dp, Modifier.alpha(if (on) 1f else 0.27f))
+                        Column(
+                            Modifier.fillMaxHeight().weight(1f),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Box(Modifier.height(36.dp), contentAlignment = Alignment.Center) {
+                                Ic(icon, 31.dp, Modifier.alpha(if (on) 1f else 0.27f))
+                            }
+                            Text(
+                                when (c.k) {
+                                    "pump" -> "Pompa"
+                                    "mixer" -> "Mieszacz"
+                                    "grate" -> "Ruszt"
+                                    else -> c.k.replaceFirstChar { it.uppercase() }
+                                },
+                                color = if (on) t.textSecondary else t.textMuted,
+                                fontSize = 9.sp,
+                                maxLines = 1
+                            )
                         }
                     }
                 }
