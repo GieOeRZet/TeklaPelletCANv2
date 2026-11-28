@@ -196,7 +196,7 @@ fun BigValue(v: String, unit: String) { Row(verticalAlignment = Alignment.Bottom
 @Composable
 fun Body(ui: Ui, screen: String) {
     when {
-        screen == "home" -> HomeView(ui)
+        screen == "home" -> GlassHome(ui, Ctl.source?.connected?.value ?: false)
         screen == "more" -> MoreView(ui)
         screen == "appset" -> AppSettings(ui)
         screen == "config" -> ConfigView(ui)
