@@ -42,7 +42,7 @@ fun GlassHomeHeader(ui: Ui, connected: Boolean) {
     val t = LocalTeklaGlassTheme.current
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(42.dp), contentAlignment = Alignment.Center) {
-            FlameMark(t.accent)
+            Ic(61, 34.dp)
         }
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("TeklaPellet", color = t.text, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
@@ -55,21 +55,6 @@ fun GlassHomeHeader(ui: Ui, connected: Boolean) {
             Ic(78, 26.dp)
             if (ui.alarmActive) Box(Modifier.align(Alignment.TopEnd).size(12.dp).clip(CircleShape).background(t.alarm).border(1.dp, t.background, CircleShape))
         }
-    }
-}
-
-@Composable
-private fun FlameMark(color: Color) {
-    Canvas(Modifier.size(28.dp)) {
-        val p = androidx.compose.ui.graphics.Path().apply {
-            moveTo(size.width * 0.50f, size.height * 0.03f)
-            cubicTo(size.width * 0.44f, size.height * 0.23f, size.width * 0.70f, size.height * 0.30f, size.width * 0.64f, size.height * 0.52f)
-            cubicTo(size.width * 0.60f, size.height * 0.66f, size.width * 0.43f, size.height * 0.68f, size.width * 0.44f, size.height * 0.92f)
-            cubicTo(size.width * 0.22f, size.height * 0.78f, size.width * 0.16f, size.height * 0.58f, size.width * 0.29f, size.height * 0.40f)
-            cubicTo(size.width * 0.36f, size.height * 0.30f, size.width * 0.42f, size.height * 0.18f, size.width * 0.50f, size.height * 0.03f)
-            close()
-        }
-        drawPath(p, color)
     }
 }
 
