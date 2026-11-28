@@ -177,7 +177,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                 // wykorzystujemy tylko potrzebne wiersze, żeby Home nie zostawiał pustej połowy ekranu.
                 for (row in rows.chunked(2)) {
                     Row(
-                        Modifier.fillMaxWidth().height(88.dp),
+                        Modifier.fillMaxWidth().height(92.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         val left = row.getOrNull(0)
@@ -302,18 +302,18 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
             } else GlassGlyphIcon(m.glyph, 36.dp, t.textSecondary)
         },
         body = {
-            Text(m.title, color = t.text, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+            Text(m.title, color = t.text, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1)
             m.valuePid?.let { pid ->
                 val value = Ctl.source?.values?.value?.get(pid)
                 val unit = if (m.id == "fuel") " kg" else " °C"
-                Text("${f1(value)}$unit", color = t.text, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                Text("${f1(value)}$unit", color = t.text, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
             }
             m.secondPid?.let { pid ->
                 val value = Ctl.source?.values?.value?.get(pid)
-                Text(if (m.id == "fuel") "≈ ${f1(value)} kg" else "${m.secondLabel ?: ""} ${f1(value)}", color = t.textSecondary, fontSize = 11.sp)
+                Text(if (m.id == "fuel") "≈ ${f1(value)} kg" else "${m.secondLabel ?: ""} ${f1(value)}", color = t.textSecondary, fontSize = 12.sp)
             }
             m.setPid?.let { pid ->
-                Text("→ ${f1(Ctl.source?.values?.value?.get(pid), 1)} °C", color = t.accent, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                Text("→ ${f1(Ctl.source?.values?.value?.get(pid), 1)} °C", color = t.accent, fontSize = 13.sp, fontWeight = FontWeight.Medium)
             }
         },
         trailing = if (m.id == "fuel") null else {
