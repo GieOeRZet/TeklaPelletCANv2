@@ -78,3 +78,10 @@ Zweryfikować nowy commit na CI i obejrzeć rzeczywisty Home PNG. Następnie kor
 - przywrócono je natychmiast z poprzedniego poprawnego stanu;
 - ponowna kontrola potwierdziła obecność wszystkich trzech komponentów, zintegrowanego `GlassBoilerCard`, `pumpFrames` oraz mapowania mieszacza 106/107;
 - osobne renderowanie `GlassOutputStrip` na Home pozostaje usunięte.
+
+
+### Pass 7 — fizyczny charakter wskaźników
+- wskaźniki wyjść w kaflu Kocioł dostały stały układ ikona + podpis;
+- OFF pozostaje wizualnie „wypalony” przez redukcję alpha;
+- ON zachowuje aktywną bitmapę/animację;
+- podpisy są semantyczne dla pump/mixer/grate i nie zmieniają źródła danych.
