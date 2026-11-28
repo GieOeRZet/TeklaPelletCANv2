@@ -179,7 +179,7 @@ fun TeklaAppV2(){
         if(screen=="home"){
             Box(Modifier.size(34.dp).clip(RoundedCornerShape(17.dp)).background(G2Panel2)
                 .border(1.dp,G2Line,RoundedCornerShape(17.dp)).clickable{nav("alarms")},contentAlignment=Alignment.Center){
-                Text("♧",color=G2Text,fontSize=20.sp)
+                Ic(72,21.dp)
                 if((ui.n("0x11")?:0.0)>0) Box(Modifier.size(8.dp).align(Alignment.TopEnd).clip(RoundedCornerShape(50)).background(G2Red))
             }
         }
