@@ -198,6 +198,7 @@ private fun HomeBoilerTemplate(ui: Ui, click: () -> Unit) {
     val on = (ui.n("0x2005") ?: 0.0) != 0.0
     val state = ui.n("0x2007")?.roundToInt() ?: 0
     val stateText = ui.m.statusTables["burner"]?.getOrNull(state) ?: if (on) "Praca" else "Wyłączony"
+    val working = state in 1..8
     val active = if (on) HomeGlass.p.accent else null
 
     HomeGlassCard(
@@ -221,12 +222,12 @@ private fun HomeBoilerTemplate(ui: Ui, click: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         Modifier.size(8.dp).clip(RoundedCornerShape(50))
-                            .background(if (on) HomeGlass.p.ok else HomeGlass.p.muted.copy(alpha = .6f))
+                            .background(if (working) HomeGlass.p.ok else HomeGlass.p.muted.copy(alpha = .6f))
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
                         stateText,
-                        color = if (on) HomeGlass.p.ok else HomeGlass.p.muted,
+                        color = if (working) HomeGlass.p.ok else HomeGlass.p.muted,
                         fontSize = 15.sp
                     )
                 }
