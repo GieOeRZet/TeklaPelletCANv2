@@ -196,10 +196,10 @@ fun GlassHome(ui: Ui, connected: Boolean) {
     val modules = glassModules(ui)
     val pages = modules.chunked(6).ifEmpty { listOf(emptyList()) }
     val pager = rememberPagerState(pageCount = { pages.size })
-    Column(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         GlassBoilerCard(ui)
-        Spacer(Modifier.height(44.dp))
-        HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().height(240.dp), pageSpacing = 8.dp) { page ->
+        Spacer(Modifier.height(70.dp))
+        HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().height(190.dp), pageSpacing = 8.dp) { page ->
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val rows = pages[page]
                 // Siatka ma 2 kolumny i do 3 wierszy. Przy mniejszej liczbie modułów
@@ -207,7 +207,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                 val gridRows = rows.chunked(2)
                 for (row in gridRows) {
                     Row(
-                        Modifier.fillMaxWidth().height(70.dp),
+                        Modifier.fillMaxWidth().height(56.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         val left = row.getOrNull(0)
@@ -246,42 +246,42 @@ private fun GlassBoilerCard(ui: Ui) {
     val burn = ui.n("0x3710") ?: 0.0
     val image = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12
 
-    GlassSurface(Modifier.fillMaxWidth().height(165.dp).clickable { ui.go("kociol") }) {
+    GlassSurface(Modifier.fillMaxWidth().height(240.dp).clickable { ui.go("kociol") }) {
         Column(Modifier.fillMaxSize()) {
             Row(
                 Modifier.fillMaxWidth().weight(1f),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(Modifier.width(70.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                    Ic(image, 62.dp)
+                Box(Modifier.width(108.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                    Ic(image, 100.dp)
                 }
                 Column(
                     Modifier.weight(1f).fillMaxHeight(),
                     verticalArrangement = Arrangement.Center
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Kocioł", color = t.text, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Kocioł", color = t.text, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.weight(1f))
-                        Text("›", color = t.text, fontSize = 28.sp, fontWeight = FontWeight.Light)
+                        Text("›", color = t.text, fontSize = 36.sp, fontWeight = FontWeight.Light)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Box(Modifier.size(8.dp).clip(CircleShape).background(if (running) t.activeGreen else t.idleLed))
-                        Text(if (running) "Praca" else "Postój", color = if (running) t.activeGreen else t.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                        Text(if (running) "Praca" else "Postój", color = if (running) t.activeGreen else t.textSecondary, fontSize = 17.sp, fontWeight = FontWeight.Medium)
                     }
                     Row(verticalAlignment = Alignment.Bottom) {
-                        Text(f1(temp), color = t.text, fontSize = 31.sp, fontWeight = FontWeight.Light)
-                        Text("°C", color = t.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(bottom = 4.dp, start = 2.dp))
+                        Text(f1(temp), color = t.text, fontSize = 39.sp, fontWeight = FontWeight.Light)
+                        Text("°C", color = t.textSecondary, fontSize = 18.sp, modifier = Modifier.padding(bottom = 7.dp, start = 2.dp))
                     }
-                    Text("→ ${f1(set, 1)} °C", color = t.accent, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    Text("→ ${f1(set, 1)} °C", color = t.accent, fontSize = 18.sp, fontWeight = FontWeight.Medium)
                 }
                 Column(
-                    Modifier.width(58.dp).fillMaxHeight(),
+                    Modifier.width(78.dp).fillMaxHeight(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    SimpleHomeGlyph("flame", 23.dp, t.accent)
-                    Text("${f1(power, 0)} %", color = t.text, fontSize = 13.sp)
-                    Text("${f1(burn, 1)} kg/h", color = t.textSecondary, fontSize = 10.sp)
+                    SimpleHomeGlyph("flame", 30.dp, t.accent)
+                    Text("${f1(power, 0)} %", color = t.text, fontSize = 18.sp)
+                    Text("${f1(burn, 1)} kg/h", color = t.textSecondary, fontSize = 13.sp)
                 }
             }
 
@@ -289,7 +289,7 @@ private fun GlassBoilerCard(ui: Ui) {
             if (cells.isNotEmpty()) {
                 Spacer(Modifier.height(1.dp).fillMaxWidth().background(t.border.copy(alpha = 0.65f)))
                 Row(
-                    Modifier.fillMaxWidth().height(32.dp),
+                    Modifier.fillMaxWidth().height(50.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -303,8 +303,8 @@ private fun GlassBoilerCard(ui: Ui) {
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
-                            Box(Modifier.height(28.dp), contentAlignment = Alignment.Center) {
-                                GlassOutputGlyph(c.k, 21.dp, tint, frame, raw)
+                            Box(Modifier.height(40.dp), contentAlignment = Alignment.Center) {
+                                GlassOutputGlyph(c.k, 29.dp, tint, frame, raw)
                             }
 
                         }
