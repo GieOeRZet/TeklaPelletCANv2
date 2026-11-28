@@ -70,3 +70,11 @@ Zweryfikować nowy commit na CI i obejrzeć rzeczywisty Home PNG. Następnie kor
 - mieszacz korzysta z potwierdzonych bitmap 106/107 zależnie od stanu 0x216F;
 - usunięto martwy komponent osobnego paska wyjść z aktywnego pliku Home;
 - nie zmieniono logiki danych ani PID-ów na podstawie domysłu.
+
+
+### Pass 6 — kontrola spójności po refaktorze
+- wykonano ponowną kontrolę aktywnego pliku Home po usunięciu starego panelu wyjść;
+- wykryto, że podczas czyszczenia usunięto również wspólne komponenty kafli `GlassModuleTile`, `GlassTileTemplate` i `GlassSurface`;
+- przywrócono je natychmiast z poprzedniego poprawnego stanu;
+- ponowna kontrola potwierdziła obecność wszystkich trzech komponentów, zintegrowanego `GlassBoilerCard`, `pumpFrames` oraz mapowania mieszacza 106/107;
+- osobne renderowanie `GlassOutputStrip` na Home pozostaje usunięte.
