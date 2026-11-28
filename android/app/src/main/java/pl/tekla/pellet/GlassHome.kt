@@ -211,7 +211,7 @@ private fun GlassSurface(modifier: Modifier = Modifier, active: Boolean = false,
     Box(
         modifier.clip(RoundedCornerShape(20.dp))
             .background(Brush.linearGradient(listOf(t.surfaceStrong, t.surface, if (active) activeColor.copy(alpha = 0.07f) else t.surface)))
-            .border(1.dp, if (active) activeColor.copy(alpha = 0.28f) else t.border, RoundedCornerShape(20.dp))
+            .border(1.dp, if (active) activeColor.copy(alpha = 0.16f) else t.border, RoundedCornerShape(20.dp))
             .padding(horizontal = 14.dp, vertical = 10.dp)
     ) { Column(content = content) }
 }
