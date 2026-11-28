@@ -198,6 +198,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
     val pager = rememberPagerState(pageCount = { pages.size })
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         GlassBoilerCard(ui)
+        Spacer(Modifier.height(32.dp))
         HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().height(168.dp), pageSpacing = 8.dp) { page ->
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val rows = pages[page]
@@ -206,7 +207,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                 val gridRows = rows.chunked(2)
                 for (row in gridRows) {
                     Row(
-                        Modifier.fillMaxWidth().height(52.dp),
+                        Modifier.fillMaxWidth().height(70.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         val left = row.getOrNull(0)
@@ -244,7 +245,7 @@ private fun GlassBoilerCard(ui: Ui) {
     val burn = ui.n("0x3710") ?: 0.0
     val image = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12
 
-    GlassSurface(Modifier.fillMaxWidth().height(128.dp).clickable { ui.go("kociol") }) {
+    GlassSurface(Modifier.fillMaxWidth().height(165.dp).clickable { ui.go("kociol") }) {
         Column(Modifier.fillMaxSize()) {
             Row(
                 Modifier.fillMaxWidth().weight(1f),
@@ -258,7 +259,7 @@ private fun GlassBoilerCard(ui: Ui) {
                     verticalArrangement = Arrangement.Center
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Kocioł", color = t.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Kocioł", color = t.text, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.weight(1f))
                         Text("›", color = t.text, fontSize = 28.sp, fontWeight = FontWeight.Light)
                     }
@@ -267,10 +268,10 @@ private fun GlassBoilerCard(ui: Ui) {
                         Text(if (running) "Praca" else "Postój", color = if (running) t.activeGreen else t.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                     }
                     Row(verticalAlignment = Alignment.Bottom) {
-                        Text(f1(temp), color = t.text, fontSize = 29.sp, fontWeight = FontWeight.Light)
+                        Text(f1(temp), color = t.text, fontSize = 31.sp, fontWeight = FontWeight.Light)
                         Text("°C", color = t.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(bottom = 4.dp, start = 2.dp))
                     }
-                    Text("→ ${f1(set, 1)} °C", color = t.accent, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    Text("→ ${f1(set, 1)} °C", color = t.accent, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                 }
                 Column(
                     Modifier.width(58.dp).fillMaxHeight(),
