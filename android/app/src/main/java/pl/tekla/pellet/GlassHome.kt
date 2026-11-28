@@ -198,8 +198,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
     val pager = rememberPagerState(pageCount = { pages.size })
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         GlassBoilerCard(ui)
-        Spacer(Modifier.height(44.dp))
-        HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().height(310.dp), pageSpacing = 8.dp) { page ->
+        HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().height(300.dp), pageSpacing = 8.dp) { page ->
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val rows = pages[page]
                 // Siatka ma 2 kolumny i do 3 wierszy. Przy mniejszej liczbie modułów
@@ -245,21 +244,21 @@ private fun GlassBoilerCard(ui: Ui) {
     val burn = ui.n("0x3710") ?: 0.0
     val image = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12
 
-    GlassSurface(Modifier.fillMaxWidth().height(180.dp).clickable { ui.go("kociol") }) {
+    GlassSurface(Modifier.fillMaxWidth().height(190.dp).clickable { ui.go("kociol") }) {
         Column(Modifier.fillMaxSize()) {
             Row(
                 Modifier.fillMaxWidth().weight(1f),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(Modifier.width(100.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                    Ic(image, 90.dp)
+                    Ic(image, 96.dp)
                 }
                 Column(
                     Modifier.weight(1f).fillMaxHeight(),
                     verticalArrangement = Arrangement.Center
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Kocioł", color = t.text, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Kocioł", color = t.text, fontSize = 23.sp, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.weight(1f))
                         Text("›", color = t.text, fontSize = 36.sp, fontWeight = FontWeight.Light)
                     }
@@ -268,18 +267,18 @@ private fun GlassBoilerCard(ui: Ui) {
                         Text(if (running) "Praca" else "Postój", color = if (running) t.activeGreen else t.textSecondary, fontSize = 17.sp, fontWeight = FontWeight.Medium)
                     }
                     Row(verticalAlignment = Alignment.Bottom) {
-                        Text(f1(temp), color = t.text, fontSize = 36.sp, fontWeight = FontWeight.Light)
+                        Text(f1(temp), color = t.text, fontSize = 38.sp, fontWeight = FontWeight.Light)
                         Text("°C", color = t.textSecondary, fontSize = 18.sp, modifier = Modifier.padding(bottom = 7.dp, start = 2.dp))
                     }
-                    Text("→ ${f1(set, 1)} °C", color = t.accent, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                    Text("→ ${f1(set, 1)} °C", color = t.accent, fontSize = 19.sp, fontWeight = FontWeight.Medium)
                 }
                 Column(
-                    Modifier.width(78.dp).fillMaxHeight(),
+                    Modifier.width(82.dp).fillMaxHeight(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    SimpleHomeGlyph("flame", 30.dp, t.accent)
-                    Text("${f1(power, 0)} %", color = t.text, fontSize = 18.sp)
+                    SimpleHomeGlyph("flame", 32.dp, t.accent)
+                    Text("${f1(power, 0)} %", color = t.text, fontSize = 19.sp)
                     Text("${f1(burn, 1)} kg/h", color = t.textSecondary, fontSize = 13.sp)
                 }
             }
@@ -288,7 +287,7 @@ private fun GlassBoilerCard(ui: Ui) {
             if (cells.isNotEmpty()) {
                 Spacer(Modifier.height(1.dp).fillMaxWidth().background(t.border.copy(alpha = 0.65f)))
                 Row(
-                    Modifier.fillMaxWidth().height(50.dp),
+                    Modifier.fillMaxWidth().height(54.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -328,15 +327,15 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
                 val cap = Ctl.source?.values?.value?.get("0x3600") ?: 0.0
                 val res = Ctl.source?.values?.value?.get("0x3603") ?: 0.0
                 val (dots, empty) = fuelDots(fuel, cap, res)
-                HopperIcon(dots, empty, 28.dp, 34.dp)
-            } else GlassGlyphIcon(m.glyph, 28.dp, t.textSecondary)
+                HopperIcon(dots, empty, 32.dp, 38.dp)
+            } else GlassGlyphIcon(m.glyph, 32.dp, t.textSecondary)
         },
         body = {
-            Text(m.title, color = t.text, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+            Text(m.title, color = t.text, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1)
             m.valuePid?.let { pid ->
                 val value = Ctl.source?.values?.value?.get(pid)
                 val unit = if (m.id == "fuel") " kg" else " °C"
-                Text("${f1(value)}$unit", color = t.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text("${f1(value)}$unit", color = t.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
             }
             m.secondPid?.let { pid ->
                 val value = Ctl.source?.values?.value?.get(pid)
@@ -346,21 +345,21 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
                     "solary" -> "${f1((value ?: 0.0) / 1000.0)} kW"
                     else -> "${m.secondLabel ?: ""} ${f1(value)}"
                 }
-                Text(secondary, color = t.textSecondary, fontSize = 10.sp)
+                Text(secondary, color = t.textSecondary, fontSize = 11.sp)
             }
             m.setPid?.let { pid ->
-                Text("→ ${f1(Ctl.source?.values?.value?.get(pid), 1)} °C", color = t.accent, fontSize = 10.sp, fontWeight = FontWeight.Medium)
+                Text("→ ${f1(Ctl.source?.values?.value?.get(pid), 1)} °C", color = t.accent, fontSize = 12.sp, fontWeight = FontWeight.Medium)
             }
         },
         trailing = if (m.id == "fuel") null else {
             {
                 Box(
-                    Modifier.size(22.dp)
+                    Modifier.size(26.dp)
                         .clip(CircleShape)
                         .border(1.dp, t.border.copy(alpha = .70f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("›", color = t.textSecondary, fontSize = 15.sp, fontWeight = FontWeight.Light)
+                    Text("›", color = t.textSecondary, fontSize = 17.sp, fontWeight = FontWeight.Light)
                 }
             }
         }
