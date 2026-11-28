@@ -1,4 +1,4 @@
-# Status prac (aktualizacja: 2026-11-26)
+# Status prac (aktualizacja: 2026-11-28)
 
 Legenda: ✅ sprawdzone (test/CI/emulator) · 🟡 kod jest, kompiluje się, ale nie uruchomiony na sprzęcie · ⬜ brak.
 
@@ -58,3 +58,18 @@ NVS 24 kB · otadata 8 kB · phy 4 kB · **ota_0 i ota_1 po 0x1E0000 (1,875 MB)*
 
 ## Przejęcie projektu
 Stan i zasady przejęcia z 2026-11-26 są zapisane w `docs/PRZEJECIE_PROJEKTU_2026-11-26.md`. Dokument rozróżnia TESTED/CONFIRMED, CI PASS, EMULATED, MOCK, INFERENCE i OPEN oraz wskazuje kolejność dalszych prac.
+
+
+## Aktualizacja 2026-11-28 — Android Modern Glass / autonomiczna iteracja
+
+- Home Modern Glass jest aktywnym ekranem Androida.
+- Duży komponent Kocioł został powiększony i obejmuje dynamiczne wskaźniki wyjść; osobny pasek wyjść nie jest renderowany na Home.
+- Wskaźniki wyjść używają danych z modelu `screens.kociol.bar`; stan OFF jest przygaszany, stan ON jest aktywny.
+- Małe moduły są budowane z jednego template komponentu.
+- Home używa paginowanej siatki 2×3 jako stabilnej kompozycji strony.
+- Aktywny stan kafla został ograniczony do subtelnego podświetlenia bez kolorowej obwódki.
+- Powierzchnie Modern Glass zostały zwiększone pod względem translucency.
+- Obowiązuje iteracyjny gate: kod → build → emulator → rzeczywisty PNG → ocena → poprawka → ponowny PNG.
+- **Dowód:** wcześniejsze CI run #188/#189/#190 wygenerowały rzeczywiste PNG emulatora. Zmiany po run #190 wymagają kolejnego screenshotu przed oznaczeniem jako zweryfikowane.
+- Sprzęt ESP/kocioł nadal nie jest testem tego etapu.
+
