@@ -96,6 +96,34 @@ private fun GlassGlyphIcon(kind: GlassGlyph, size: Dp, tint: Color, modifier: Mo
 }
 
 @Composable
+private fun GlassOutputGlyph(kind: String, size: Dp, tint: Color, frame: Int = 0, direction: Int = 0, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(size)) {
+        val s=size.toPx(); val w=s*.075f
+        fun line(x1:Float,y1:Float,x2:Float,y2:Float)=drawLine(tint,Offset(x1,y1),Offset(x2,y2),w,StrokeCap.Round)
+        when(kind){
+            "pump" -> rotate((frame % 8) * 45f, Offset(s/2f,s/2f)) {
+                drawCircle(tint.copy(alpha=.08f), s*.34f, Offset(s/2f,s/2f))
+                for(i in 0..2) rotate(i*120f, Offset(s/2f,s/2f)) {
+                    line(s*.50f,s*.50f,s*.78f,s*.30f)
+                    line(s*.78f,s*.30f,s*.70f,s*.48f)
+                }
+            }
+            "mixer" -> {
+                drawCircle(tint.copy(alpha=.08f), s*.32f, Offset(s/2f,s/2f))
+                line(s*.30f,s*.70f,s*.70f,s*.30f)
+                if(direction == 1) { line(s*.62f,s*.30f,s*.70f,s*.30f); line(s*.70f,s*.30f,s*.70f,s*.38f) }
+                else { line(s*.30f,s*.70f,s*.38f,s*.70f); line(s*.30f,s*.70f,s*.30f,s*.62f) }
+            }
+            else -> {
+                line(s*.22f,s*.30f,s*.78f,s*.30f)
+                line(s*.28f,s*.50f,s*.72f,s*.50f)
+                line(s*.34f,s*.70f,s*.66f,s*.70f)
+            }
+        }
+    }
+}
+
+@Composable
 private fun SimpleHomeGlyph(kind: String, size: Dp, tint: Color, modifier: Modifier = Modifier) {
     Canvas(modifier.size(size)) {
         val s=size.toPx(); val w=s*.09f
@@ -115,9 +143,7 @@ private fun SimpleHomeGlyph(kind: String, size: Dp, tint: Color, modifier: Modif
 fun GlassHomeHeader(ui: Ui, connected: Boolean) {
     val t = LocalTeklaGlassTheme.current
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.width(42.dp), contentAlignment = Alignment.Center) {
-            SimpleHomeGlyph("flame", 30.dp, t.textSecondary)
-        }
+        Spacer(Modifier.width(42.dp))
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("TeklaPellet", color = t.text, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -234,28 +260,16 @@ private fun GlassBoilerCard(ui: Ui) {
                 ) {
                     val frame = LocalFrame.current
                     for (c in cells) {
-                        val on = (ui.n(c.p)?.toInt() ?: 0) != 0
-                        val icon = when {
-                            c.k == "pump" -> if (on && ui.m.pumpFrames.isNotEmpty()) {
-                                ui.m.pumpFrames[frame % ui.m.pumpFrames.size]
-                            } else {
-                                ui.m.pumpFrames.firstOrNull() ?: 138
-                            }
-                            c.k == "mixer" -> when (ui.n(c.p)?.toInt() ?: 0) {
-                                1 -> 106
-                                2 -> 107
-                                else -> 107
-                            }
-                            c.fr.isNotEmpty() -> c.fr[(frame / 8) % c.fr.size]
-                            else -> 34
-                        }
+                        val raw = ui.n(c.p)?.toInt() ?: 0
+                        val on = raw != 0
+                        val tint = if (on) t.textSecondary else t.idleLed
                         Column(
                             Modifier.fillMaxHeight().weight(1f),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
                             Box(Modifier.height(36.dp), contentAlignment = Alignment.Center) {
-                                Ic(icon, 31.dp, Modifier.alpha(if (on) 1f else 0.27f))
+                                GlassOutputGlyph(c.k, 31.dp, tint, frame, raw)
                             }
                             Text(
                                 c.l ?: when (c.k) {
