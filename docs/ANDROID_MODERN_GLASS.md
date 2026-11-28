@@ -29,7 +29,7 @@ Układ Home:
 
 1. nagłówek TeklaPellet + stan połączenia + alarm,
 2. duży kafel Kocioł,
-3. pasek rzeczywistych wyjść Kocioł,
+3. rzeczywiste wyjścia Kocioł są częścią dużego kafla Kocioł — stan OFF jest pokazany jako przygaszona „wypalona” bitmapa, stan ON jako aktywna bitmapa,
 4. kafle modułów w siatce 2×N,
 5. kropki stron,
 6. stała dolna nawigacja.
@@ -41,7 +41,7 @@ Moduły są generowane z rzeczywistej konfiguracji kotła. Warunki widoczności 
 - kafel bazowy = neutralne szkło,
 - aktywność = subtelna nakładka koloru funkcji,
 - alarm = osobny stan alarmowy,
-- wyjścia = fizyczny LED: OFF przygaszony, ON świecący,
+- wyjścia = fizyczny wskaźnik wbudowany w kafel Kocioł: OFF = przygaszona/wypalona bitmapa, ON = aktywna bitmapa; animowane wyjścia korzystają z rzeczywistych ramek fr z modelu,
 - paliwo = wykorzystuje zmierzoną logikę zasobnika i PID `0x3601/0x3600/0x3603`.
 
 ## Strony
