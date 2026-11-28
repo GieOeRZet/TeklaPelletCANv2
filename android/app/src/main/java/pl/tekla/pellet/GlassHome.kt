@@ -72,7 +72,6 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                         if (chunk.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
-                repeat(max(0, 3 - rows.chunked(2).size)) { Spacer(Modifier.weight(1f)) }
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
@@ -239,8 +238,8 @@ fun GlassBottomBar(ui: Ui, screen: String) {
     val v = ui.v
     val co = (v["0x2105"] ?: 0.0).toInt()
     val tabs = buildList {
+        add(Triple("home", "Pulpit", 75))
         add(Triple("kociol", "Kocioł", 60))
-        add(Triple("palnik", "Palnik", 61))
         if (co >= 1) add(Triple("co1", "CO", 62))
         if ((v["0x2106"] ?: 0.0) != 0.0) add(Triple("cwu", "CWU", 66))
         add(Triple("power", "Power", 59))
