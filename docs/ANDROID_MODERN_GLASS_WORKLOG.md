@@ -1,0 +1,64 @@
+# Android Modern Glass — worklog
+
+## Cel i kryterium końcowe
+
+Home Android ma odpowiadać ustalonej referencji wizualnej Modern Glass, ale dane, moduły, stany i nawigacja muszą pochodzić z rzeczywistego modelu projektu i reverse engineeringu.
+
+Nie jest celem stworzenie statycznego mockupu. Każda istotna wersja musi przejść przez rzeczywisty emulator i screenshot PNG.
+
+## Obowiązujące założenia
+
+- Modern Glass = kanoniczny motyw UI.
+- Duży Kocioł = stały komponent Home.
+- Wskaźniki fizycznych wyjść należą do dużego kafla Kocioł.
+- OFF = przygaszona/wypalona bitmapa; ON = aktywna bitmapa.
+- Małe kafle = jeden wspólny template + dane modułu.
+- Home = paginowana siatka 2×3.
+- Widoczność modułów = konfiguracja/model, bez wymyślania modułów.
+- Kocioł nie jest zastępowany przez Palnik.
+- Przyszła personalizacja Home ma być możliwa architektonicznie, ale nie jest obecnie implementowana.
+- Decyzje produktowe użytkownika nie są zmieniane samodzielnie.
+
+## Przebieg 2026-11-28
+
+### Pass 1 — geometria Home
+- ustabilizowano siatkę 2×3;
+- usunięto rozciąganie kafli przy mniejszej liczbie modułów;
+- zachowano HorizontalPager.
+
+### Pass 2 — Modern Glass
+- osłabiono aktywne obramowania;
+- zwiększono translucency powierzchni;
+- zachowano aktywność jako stan komponentu, a nie cechę bazowego kafla.
+
+### Pass 3 — Kocioł
+- duży kafel powiększono w dół;
+- dynamiczny pasek wyjść usunięto z kompozycji Home jako osobny panel;
+- wskaźniki screens.kociol.bar zostały wbudowane w dolną część kafla Kocioł;
+- bitmapy wyjść są wygaszane przy OFF;
+- ramki animowane są pobierane z modelu fr.
+
+### Pass 4 — header
+- użyto istniejącej kanonicznej bitmapy płomienia zamiast nowo rysowanego symbolu;
+- alarm korzysta z istniejącej bitmapy.
+
+## Weryfikacja
+
+Ostatni potwierdzony screenshot referencyjny z CI przed tymi zmianami: run #190.
+
+Zmiany od run #190 wymagają nowego:
+1. build APK,
+2. uruchomienia emulatora,
+3. screenshotu Home,
+4. wizualnej inspekcji PNG,
+5. kolejnego passa, jeżeli geometria lub wygląd odbiega od referencji.
+
+Brak nowego screenshotu nie jest oznaczany jako „gotowe”.
+
+## Ograniczenie środowiska agenta
+
+Agent nie posiada lokalnego checkoutu repozytorium z działającym Android SDK/emulatorem. Kod jest wykonywany przez GitHub connector, a build/emulator jest realizowany przez CI. Nie należy udawać lokalnego builda, jeśli nie ma na niego dowodu.
+
+## Następny krok
+
+Zweryfikować nowy commit na CI i obejrzeć rzeczywisty Home PNG. Następnie korygować proporcje dużego kafla, wskaźników, siatki modułów, headera i dolnej nawigacji do momentu spełnienia referencji.
