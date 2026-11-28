@@ -198,8 +198,8 @@ fun GlassHome(ui: Ui, connected: Boolean) {
     val pager = rememberPagerState(pageCount = { pages.size })
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         GlassBoilerCard(ui)
-        Spacer(Modifier.height(32.dp))
-        HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().height(168.dp), pageSpacing = 8.dp) { page ->
+        Spacer(Modifier.height(44.dp))
+        HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().height(240.dp), pageSpacing = 8.dp) { page ->
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val rows = pages[page]
                 // Siatka ma 2 kolumny i do 3 wierszy. Przy mniejszej liczbie modułów
@@ -226,6 +226,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                 }
             }
         }
+        Spacer(Modifier.weight(1f))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
             repeat(pages.size) { i ->
                 Box(Modifier.padding(horizontal = 3.dp).size(if (i == pager.currentPage) 8.dp else 7.dp).clip(CircleShape).background(if (i == pager.currentPage) t.accent else t.idleLed))
