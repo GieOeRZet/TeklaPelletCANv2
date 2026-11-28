@@ -40,6 +40,9 @@ private data class GlassModule(
 fun GlassHomeHeader(ui: Ui, connected: Boolean) {
     val t = LocalTeklaGlassTheme.current
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(42.dp), contentAlignment = Alignment.Center) {
+            Text("♨", color = t.accent, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        }
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("TeklaPellet", color = t.text, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -47,7 +50,7 @@ fun GlassHomeHeader(ui: Ui, connected: Boolean) {
                 Text(if (connected) "Połączono" else "Brak połączenia", color = t.textSecondary, fontSize = 14.sp)
             }
         }
-        Box(Modifier.size(44.dp).clip(CircleShape).clickable { ui.go("alarms") }, contentAlignment = Alignment.Center) {
+        Box(Modifier.width(42.dp).height(54.dp).clickable { ui.go("alarms") }, contentAlignment = Alignment.Center) {
             Ic(72, 26.dp)
             if (ui.alarmActive) Box(Modifier.align(Alignment.TopEnd).size(12.dp).clip(CircleShape).background(t.alarm).border(1.dp, t.background, CircleShape))
         }
@@ -66,10 +69,26 @@ fun GlassHome(ui: Ui, connected: Boolean) {
         HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().weight(1f), pageSpacing = 10.dp) { page ->
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val rows = pages[page]
-                for (chunk in rows.chunked(2)) {
-                    Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        chunk.forEach { m -> GlassModuleTile(m, Modifier.weight(1f)) { ui.go(m.id) } }
-                        if (chunk.size == 1) Spacer(Modifier.weight(1f))
+                // Home ma stałą siatkę 2×3. Kafelki nie rozciągają się pionowo,
+                // gdy na danej stronie jest mniej modułów — zachowujemy proporcje
+                // Modern Glass i miejsce na kolejne moduły konfiguracji.
+                for (row in 0 until 3) {
+                    Row(
+                        Modifier.fillMaxWidth().weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        val left = rows.getOrNull(row * 2)
+                        val right = rows.getOrNull(row * 2 + 1)
+                        if (left != null) {
+                            GlassModuleTile(left, Modifier.weight(1f)) { ui.go(left.id) }
+                        } else {
+                            Spacer(Modifier.weight(1f))
+                        }
+                        if (right != null) {
+                            GlassModuleTile(right, Modifier.weight(1f)) { ui.go(right.id) }
+                        } else {
+                            Spacer(Modifier.weight(1f))
+                        }
                     }
                 }
             }
