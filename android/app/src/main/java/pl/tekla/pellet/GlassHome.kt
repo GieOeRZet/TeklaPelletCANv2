@@ -177,7 +177,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                 // wykorzystujemy tylko potrzebne wiersze, żeby Home nie zostawiał pustej połowy ekranu.
                 for (row in rows.chunked(2)) {
                     Row(
-                        Modifier.fillMaxWidth().height(92.dp),
+                        Modifier.fillMaxWidth().height(76.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         val left = row.getOrNull(0)
@@ -215,14 +215,14 @@ private fun GlassBoilerCard(ui: Ui) {
     val burn = ui.n("0x3710") ?: 0.0
     val image = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12
 
-    GlassSurface(Modifier.fillMaxWidth().height(176.dp).clickable { ui.go("kociol") }) {
+    GlassSurface(Modifier.fillMaxWidth().height(214.dp).clickable { ui.go("kociol") }) {
         Column(Modifier.fillMaxSize()) {
             Row(
                 Modifier.fillMaxWidth().weight(1f),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(Modifier.width(100.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                    Ic(image, 92.dp)
+                Box(Modifier.width(108.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                    Ic(image, 104.dp)
                 }
                 Column(
                     Modifier.weight(1f).fillMaxHeight(),
@@ -244,7 +244,7 @@ private fun GlassBoilerCard(ui: Ui) {
                     Text("→ ${f1(set, 1)} °C", color = t.accent, fontSize = 18.sp, fontWeight = FontWeight.Medium)
                 }
                 Column(
-                    Modifier.width(72.dp).fillMaxHeight(),
+                    Modifier.width(78.dp).fillMaxHeight(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
@@ -258,7 +258,7 @@ private fun GlassBoilerCard(ui: Ui) {
             if (cells.isNotEmpty()) {
                 Spacer(Modifier.height(1.dp).fillMaxWidth().background(t.border.copy(alpha = 0.65f)))
                 Row(
-                    Modifier.fillMaxWidth().height(46.dp),
+                    Modifier.fillMaxWidth().height(52.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -272,8 +272,8 @@ private fun GlassBoilerCard(ui: Ui) {
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
-                            Box(Modifier.height(36.dp), contentAlignment = Alignment.Center) {
-                                GlassOutputGlyph(c.k, 25.dp, tint, frame, raw)
+                            Box(Modifier.height(38.dp), contentAlignment = Alignment.Center) {
+                                GlassOutputGlyph(c.k, 27.dp, tint, frame, raw)
                             }
                             Text(
                                 c.l ?: when (c.k) {
@@ -283,7 +283,7 @@ private fun GlassBoilerCard(ui: Ui) {
                                     else -> c.k.replaceFirstChar { it.uppercase() }
                                 },
                                 color = if (on) t.textSecondary else t.textMuted,
-                                fontSize = 8.sp,
+                                fontSize = 9.sp,
                                 maxLines = 1
                             )
                         }
@@ -327,7 +327,16 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
             }
         },
         trailing = if (m.id == "fuel") null else {
-            { Text("›", color = t.textMuted, fontSize = 22.sp, fontWeight = FontWeight.Light) }
+            {
+                Box(
+                    Modifier.size(28.dp)
+                        .clip(CircleShape)
+                        .border(1.dp, t.border.copy(alpha = .70f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("›", color = t.textSecondary, fontSize = 19.sp, fontWeight = FontWeight.Light)
+                }
+            }
         }
     )
 }
@@ -351,14 +360,7 @@ private fun GlassTileTemplate(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
-                        Modifier.size(46.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(if (active) activeColor.copy(alpha = .10f) else t.glassHighlight.copy(alpha = .16f))
-                            .border(
-                                1.dp,
-                                if (active) activeColor.copy(alpha = .20f) else t.border.copy(alpha = .55f),
-                                RoundedCornerShape(14.dp)
-                            ),
+                        Modifier.size(46.dp),
                         contentAlignment = Alignment.Center
                     ) { icon() }
                     Spacer(Modifier.width(12.dp))
@@ -379,9 +381,9 @@ private fun GlassTileTemplate(
                 Box(
                     Modifier.align(Alignment.BottomEnd)
                         .padding(end = 2.dp, bottom = 2.dp)
-                        .size(6.dp)
+                        .size(5.dp)
                         .clip(CircleShape)
-                        .background(activeColor)
+                        .background(activeColor.copy(alpha = .80f))
                 )
             }
         }
@@ -409,7 +411,7 @@ private fun GlassSurface(
                     )
                 )
             )
-            .border(1.dp, if (active) activeColor.copy(alpha = .22f) else t.border, RoundedCornerShape(20.dp))
+            .border(1.dp, t.border, RoundedCornerShape(20.dp))
             .padding(horizontal = 14.dp, vertical = 10.dp)
     ) {
         Column(content = content)
