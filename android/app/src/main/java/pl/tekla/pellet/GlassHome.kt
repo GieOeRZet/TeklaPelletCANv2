@@ -221,7 +221,7 @@ fun GlassBottomBar(ui: Ui, screen: String) {
         add(Triple("power", "Power", 59))
         add(Triple("more", "Menu", 77))
     }.take(6)
-    GlassSurface(Modifier.fillMaxWidth().height(70.dp).navigationBarsPadding()) {
+    GlassSurface(Modifier.navigationBarsPadding().fillMaxWidth().height(70.dp)) {
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             for ((id, title, icon) in tabs) {
                 val selected = screen == id
