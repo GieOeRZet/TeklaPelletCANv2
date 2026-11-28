@@ -324,7 +324,13 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
             }
             m.secondPid?.let { pid ->
                 val value = Ctl.source?.values?.value?.get(pid)
-                Text(if (m.id == "fuel") "≈ ${f1(value)} kg" else "${m.secondLabel ?: ""} ${f1(value)}", color = t.textSecondary, fontSize = 12.sp)
+                val secondary = when (m.id) {
+                    "fuel" -> "≈ ${f1(value)} kg"
+                    "bufor" -> "${f1(value)} °C"
+                    "solary" -> "${f1((value ?: 0.0) / 1000.0)} kW"
+                    else -> "${m.secondLabel ?: ""} ${f1(value)}"
+                }
+                Text(secondary, color = t.textSecondary, fontSize = 12.sp)
             }
             m.setPid?.let { pid ->
                 Text("→ ${f1(Ctl.source?.values?.value?.get(pid), 1)} °C", color = t.accent, fontSize = 13.sp, fontWeight = FontWeight.Medium)
