@@ -75,38 +75,69 @@ fun fuelDots(fuel: Double, cap: Double, res: Double): Pair<Int, Boolean> {
 @Composable
 fun TeklaApp() {
     TeklaTheme {
-        if (AppLock.isSet() && !Ctl.appUnlocked) { LockScreen { Ctl.appUnlocked = true }; return@TeklaTheme }
-        val src = Ctl.source ?: return@TeklaTheme
-        val ctx = Ctl.ctx
-        val vals by src.values.collectAsState(); val level by src.level.collectAsState(); val full by src.fullMode.collectAsState(); val conn by src.connected.collectAsState(); val tabs = navTabs(vals)
-        var frame by remember { mutableIntStateOf(0) }
-        LaunchedEffect(Unit) { while (true) { delay(130); frame++ } }
-        val stack = remember { mutableStateListOf("home").also { l -> Ctl.startScreen?.let { if (it != "home") l.add(it) } } }
-        var dlg by remember { mutableStateOf<Dlg?>(null) }
-        val hist = remember(src) { mutableStateListOf<Float>().also { l -> if (src.isDemo) { val base = (src.values.value["0x2001"] ?: 60.0).toFloat(); for (i in 0 until 120) l.add(base + 3.5f * kotlin.math.sin((i - 119) / 11.0).toFloat() - 1.5f) } } }
-        LaunchedEffect(src) { while (true) { delay(15000); src.values.value["0x2001"]?.let { hist.add(it.toFloat()); while (hist.size > 120) hist.removeAt(0) } } }
-        var alarmActive by remember { mutableStateOf(false) }
-        LaunchedEffect(src) { while (true) { alarmActive = src.alarms().any { it.state == "AKTYWNY" }; delay(15000) } }
-        fun go(s: String) { if (s == "home") { stack.clear(); stack.add("home") } else if (stack.last() != s) stack.add(s) }
-        BackHandler(stack.size > 1) { stack.removeAt(stack.lastIndex) }
-        val ui = Ui(src, vals, level, full, ::go, { dlg = it }, { Toast.makeText(ctx, it, Toast.LENGTH_SHORT).show() }, alarmActive, hist.toList())
-        val screen = stack.last()
-        CompositionLocalProvider(LocalFrame provides frame) {
-            Scaffold(
-                containerColor = Bg,
-                topBar = { TopBar(ui, screen, conn, src.isDemo) },
-                bottomBar = {
-                    NavigationBar(containerColor = Color(0xFF101014)) {
-                        for ((id, t, ic) in tabs) NavigationBarItem(selected = screen == id, onClick = { go(id) }, icon = { Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) { val n = ic.toIntOrNull(); if (n != null) Ic(n, 24.dp) else Text(ic, fontSize = 20.sp) } }, label = { Text(t, fontSize = 9.sp, maxLines = 1, softWrap = false) },
-                            colors = NavigationBarItemDefaults.colors(selectedIconColor = Acc, selectedTextColor = Acc, indicatorColor = Panel2, unselectedIconColor = Mut, unselectedTextColor = Mut))
-                    }
-                },
-            ) { pad ->
-                Column(Modifier.padding(pad).fillMaxSize().then(if (screen == "home") Modifier else Modifier.verticalScroll(rememberScrollState())).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    key(screen) { Body(ui, screen) }
+        CompositionLocalProvider(LocalTeklaGlassTheme provides TeklaGlassTheme()) {
+            if (AppLock.isSet() && !Ctl.appUnlocked) { LockScreen { Ctl.appUnlocked = true }; return@CompositionLocalProvider }
+            val src = Ctl.source ?: return@CompositionLocalProvider
+            val ctx = Ctl.ctx
+            val vals by src.values.collectAsState()
+            val level by src.level.collectAsState()
+            val full by src.fullMode.collectAsState()
+            val conn by src.connected.collectAsState()
+            val tabs = navTabs(vals)
+            var frame by remember { mutableIntStateOf(0) }
+            LaunchedEffect(Unit) { while (true) { delay(130); frame++ } }
+            val stack = remember { mutableStateListOf("home").also { l -> Ctl.startScreen?.let { if (it != "home") l.add(it) } } }
+            var dlg by remember { mutableStateOf<Dlg?>(null) }
+            val hist = remember(src) { mutableStateListOf<Float>().also { l ->
+                if (src.isDemo) {
+                    val base = (src.values.value["0x2001"] ?: 60.0).toFloat()
+                    for (i in 0 until 120) l.add(base + 3.5f * kotlin.math.sin((i - 119) / 11.0).toFloat() - 1.5f)
                 }
+            } }
+            LaunchedEffect(src) { while (true) { delay(15000); src.values.value["0x2001"]?.let { hist.add(it.toFloat()); while (hist.size > 120) hist.removeAt(0) } } }
+            var alarmActive by remember { mutableStateOf(false) }
+            LaunchedEffect(src) { while (true) { alarmActive = src.alarms().any { it.state == "AKTYWNY" }; delay(5000) } }
+            fun go(s: String) {
+                if (s == "home") { stack.clear(); stack.add("home") }
+                else if (stack.last() != s) stack.add(s)
             }
-            dlg?.let { Dialogs(ui, it) { dlg = null } }
+            BackHandler(stack.size > 1) { stack.removeAt(stack.lastIndex) }
+            val ui = Ui(src, vals, level, full, ::go, { dlg = it }, { Toast.makeText(ctx, it, Toast.LENGTH_SHORT).show() }, alarmActive, hist.toList())
+            val screen = stack.last()
+            CompositionLocalProvider(LocalFrame provides frame) {
+                Scaffold(
+                    containerColor = LocalTeklaGlassTheme.current.background,
+                    topBar = { if (screen == "home") GlassHomeHeader(ui, conn) else TopBar(ui, screen, conn, src.isDemo) },
+                    bottomBar = {
+                        if (screen == "home") {
+                            GlassBottomBar(ui, screen)
+                        } else {
+                            NavigationBar(containerColor = Color(0xFF101014)) {
+                                for ((id, t, ic) in tabs) NavigationBarItem(
+                                    selected = screen == id,
+                                    onClick = { go(id) },
+                                    icon = { Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) { val n = ic.toIntOrNull(); if (n != null) Ic(n, 24.dp) else Text(ic, fontSize = 20.sp) } },
+                                    label = { Text(t, fontSize = 9.sp, maxLines = 1, softWrap = false) },
+                                    colors = NavigationBarItemDefaults.colors(selectedIconColor = Acc, selectedTextColor = Acc, indicatorColor = Panel2, unselectedIconColor = Mut, unselectedTextColor = Mut)
+                                )
+                            }
+                        }
+                    }
+                ) { pad ->
+                    Box(
+                        Modifier.padding(pad).fillMaxSize()
+                            .background(Brush.verticalGradient(listOf(LocalTeklaGlassTheme.current.background, Color(0xFF111A23))))
+                    ) {
+                        Column(
+                            Modifier.fillMaxSize().then(if (screen == "home") Modifier.padding(horizontal = 10.dp, vertical = 7.dp) else Modifier.verticalScroll(rememberScrollState()).padding(12.dp)),
+                            verticalArrangement = if (screen == "home") Arrangement.Top else Arrangement.spacedBy(10.dp)
+                        ) {
+                            key(screen) { Body(ui, screen) }
+                        }
+                    }
+                }
+                dlg?.let { Dialogs(ui, it) { dlg = null } }
+            }
         }
     }
 }
