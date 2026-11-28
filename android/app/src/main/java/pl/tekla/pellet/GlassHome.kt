@@ -154,20 +154,38 @@ private fun SimpleHomeGlyph(kind: String, size: Dp, tint: Color, modifier: Modif
 @Composable
 fun GlassHomeHeader(ui: Ui, connected: Boolean) {
     val t = LocalTeklaGlassTheme.current
-    Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(42.dp), contentAlignment = Alignment.Center) {
+    Row(
+        Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 10.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Spacer(Modifier.width(42.dp))
+        Row(
+            Modifier.weight(1f),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             SimpleHomeGlyph("flame", 31.dp, t.accent)
-        }
-        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("TeklaPellet", color = t.text, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.size(10.dp).clip(CircleShape).background(if (connected) t.activeGreen else t.alarm))
-                Text(if (connected) "Połączono" else "Brak połączenia", color = t.textSecondary, fontSize = 14.sp)
+            Spacer(Modifier.width(12.dp))
+            Column(horizontalAlignment = Alignment.Start) {
+                Text("TeklaPellet", color = t.text, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.size(10.dp).clip(CircleShape).background(if (connected) t.activeGreen else t.alarm))
+                    Text(if (connected) "Połączono" else "Brak połączenia", color = t.textSecondary, fontSize = 14.sp)
+                }
             }
         }
-        Box(Modifier.width(42.dp).height(54.dp).clickable { ui.go("alarms") }, contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.width(42.dp).height(54.dp).clickable { ui.go("alarms") },
+            contentAlignment = Alignment.Center
+        ) {
             SimpleHomeGlyph("alarm", 26.dp, t.textSecondary)
-            if (ui.alarmActive) Box(Modifier.align(Alignment.TopEnd).size(12.dp).clip(CircleShape).background(t.alarm).border(1.dp, t.background, CircleShape))
+            if (ui.alarmActive) {
+                Box(
+                    Modifier.align(Alignment.TopEnd).size(12.dp)
+                        .clip(CircleShape).background(t.alarm)
+                        .border(1.dp, t.background, CircleShape)
+                )
+            }
         }
     }
 }
