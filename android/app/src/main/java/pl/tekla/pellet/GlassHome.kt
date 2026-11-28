@@ -135,7 +135,7 @@ private fun SimpleHomeGlyph(kind: String, size: Dp, tint: Color, modifier: Modif
             "power"->{drawCircle(tint, s*.31f, Offset(s*.50f,s*.55f), style=androidx.compose.ui.graphics.drawscope.Stroke(width=w));line(s*.50f,s*.16f,s*.50f,s*.52f)}
             "menu"->{line(s*.20f,s*.28f,s*.80f,s*.28f);line(s*.20f,s*.50f,s*.80f,s*.50f);line(s*.20f,s*.72f,s*.80f,s*.72f)}
             "alarm"->{val path=androidx.compose.ui.graphics.Path().apply{moveTo(s*.50f,s*.14f);lineTo(s*.84f,s*.78f);lineTo(s*.16f,s*.78f);close()};drawPath(path,tint,style=androidx.compose.ui.graphics.drawscope.Stroke(width=w));line(s*.50f,s*.34f,s*.50f,s*.58f);drawCircle(tint,w*.55f,Offset(s*.50f,s*.68f))}
-            "flame"->{val path=androidx.compose.ui.graphics.Path().apply{moveTo(s*.50f,s*.86f);cubicTo(s*.20f,s*.70f,s*.30f,s*.46f,s*.52f,s*.18f);cubicTo(s*.56f,s*.38f,s*.78f,s*.50f,s*.70f,s*.72f);cubicTo(s*.66f,s*.82f,s*.58f,s*.86f,s*.50f,s*.86f);close()};drawPath(path,tint,style=androidx.compose.ui.graphics.drawscope.Stroke(width=w))}
+            "flame"->{val path=androidx.compose.ui.graphics.Path().apply{moveTo(s*.50f,s*.88f);cubicTo(s*.18f,s*.68f,s*.28f,s*.43f,s*.53f,s*.14f);cubicTo(s*.55f,s*.36f,s*.79f,s*.47f,s*.70f,s*.70f);cubicTo(s*.66f,s*.81f,s*.57f,s*.88f,s*.50f,s*.88f);close()};drawPath(path,tint)}
         }
     }
 }
@@ -144,7 +144,9 @@ private fun SimpleHomeGlyph(kind: String, size: Dp, tint: Color, modifier: Modif
 fun GlassHomeHeader(ui: Ui, connected: Boolean) {
     val t = LocalTeklaGlassTheme.current
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-        Spacer(Modifier.width(42.dp))
+        Box(Modifier.size(42.dp), contentAlignment = Alignment.Center) {
+            SimpleHomeGlyph("flame", 31.dp, t.accent)
+        }
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("TeklaPellet", color = t.text, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -174,7 +176,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                 // wykorzystujemy tylko potrzebne wiersze, żeby Home nie zostawiał pustej połowy ekranu.
                 for (row in rows.chunked(2)) {
                     Row(
-                        Modifier.fillMaxWidth().weight(1f),
+                        Modifier.fillMaxWidth().height(92.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         val left = row.getOrNull(0)
@@ -212,14 +214,14 @@ private fun GlassBoilerCard(ui: Ui) {
     val burn = ui.n("0x3710") ?: 0.0
     val image = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12
 
-    GlassSurface(Modifier.fillMaxWidth().height(270.dp).clickable { ui.go("kociol") }) {
+    GlassSurface(Modifier.fillMaxWidth().height(176.dp).clickable { ui.go("kociol") }) {
         Column(Modifier.fillMaxSize()) {
             Row(
-                Modifier.fillMaxWidth().height(190.dp),
+                Modifier.fillMaxWidth().weight(1f),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(Modifier.width(116.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                    Ic(image, 112.dp)
+                Box(Modifier.width(100.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                    Ic(image, 92.dp)
                 }
                 Column(
                     Modifier.weight(1f).fillMaxHeight(),
@@ -235,13 +237,13 @@ private fun GlassBoilerCard(ui: Ui) {
                         Text(if (running) "Praca" else "Postój", color = if (running) t.activeGreen else t.textSecondary, fontSize = 17.sp, fontWeight = FontWeight.Medium)
                     }
                     Row(verticalAlignment = Alignment.Bottom) {
-                        Text(f1(temp), color = t.text, fontSize = 46.sp, fontWeight = FontWeight.Light)
+                        Text(f1(temp), color = t.text, fontSize = 39.sp, fontWeight = FontWeight.Light)
                         Text("°C", color = t.textSecondary, fontSize = 18.sp, modifier = Modifier.padding(bottom = 7.dp, start = 2.dp))
                     }
                     Text("→ ${f1(set, 1)} °C", color = t.accent, fontSize = 18.sp, fontWeight = FontWeight.Medium)
                 }
                 Column(
-                    Modifier.width(78.dp).fillMaxHeight().padding(end = 4.dp),
+                    Modifier.width(72.dp).fillMaxHeight(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
@@ -255,7 +257,7 @@ private fun GlassBoilerCard(ui: Ui) {
             if (cells.isNotEmpty()) {
                 Spacer(Modifier.height(1.dp).fillMaxWidth().background(t.border.copy(alpha = 0.65f)))
                 Row(
-                    Modifier.fillMaxWidth().height(58.dp),
+                    Modifier.fillMaxWidth().height(46.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -270,7 +272,7 @@ private fun GlassBoilerCard(ui: Ui) {
                             verticalArrangement = Arrangement.Center
                         ) {
                             Box(Modifier.height(36.dp), contentAlignment = Alignment.Center) {
-                                GlassOutputGlyph(c.k, 31.dp, tint, frame, raw)
+                                GlassOutputGlyph(c.k, 25.dp, tint, frame, raw)
                             }
                             Text(
                                 c.l ?: when (c.k) {
@@ -280,7 +282,7 @@ private fun GlassBoilerCard(ui: Ui) {
                                     else -> c.k.replaceFirstChar { it.uppercase() }
                                 },
                                 color = if (on) t.textSecondary else t.textMuted,
-                                fontSize = 9.sp,
+                                fontSize = 8.sp,
                                 maxLines = 1
                             )
                         }
@@ -339,6 +341,7 @@ private fun GlassTileTemplate(
     body: @Composable ColumnScope.() -> Unit,
     trailing: (@Composable () -> Unit)?
 ) {
+    val t = LocalTeklaGlassTheme.current
     GlassSurface(modifier.clickable(onClick = click), active = active, activeColor = activeColor) {
         Box(Modifier.fillMaxSize()) {
             Column(
@@ -441,7 +444,7 @@ fun GlassBottomBar(ui: Ui, screen: String) {
         add(Triple("power", "Power", 4))
         add(Triple("more", "Menu", 5))
     }.take(6)
-    GlassSurface(Modifier.navigationBarsPadding().fillMaxWidth().height(70.dp)) {
+    GlassSurface(Modifier.navigationBarsPadding().fillMaxWidth().height(64.dp)) {
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             for ((id, title, icon) in tabs) {
                 val selected = screen == id
