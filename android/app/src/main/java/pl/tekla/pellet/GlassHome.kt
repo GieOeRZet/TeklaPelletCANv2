@@ -135,7 +135,7 @@ private fun SimpleHomeGlyph(kind: String, size: Dp, tint: Color, modifier: Modif
             "boiler"->{drawRoundRect(tint.copy(alpha=.08f),Offset(s*.24f,s*.32f),Size(s*.52f,s*.48f),cornerRadius=CornerRadius(s*.05f));line(s*.34f,s*.32f,s*.34f,s*.20f);line(s*.66f,s*.32f,s*.66f,s*.20f);line(s*.40f,s*.20f,s*.60f,s*.20f)}
             "power"->{drawCircle(tint, s*.31f, Offset(s*.50f,s*.55f), style=androidx.compose.ui.graphics.drawscope.Stroke(width=w));line(s*.50f,s*.16f,s*.50f,s*.52f)}
             "menu"->{line(s*.20f,s*.28f,s*.80f,s*.28f);line(s*.20f,s*.50f,s*.80f,s*.50f);line(s*.20f,s*.72f,s*.80f,s*.72f)}
-            "alarm"->{val path=androidx.compose.ui.graphics.Path().apply{moveTo(s*.50f,s*.14f);lineTo(s*.84f,s*.78f);lineTo(s*.16f,s*.78f);close()};drawPath(path,tint,style=androidx.compose.ui.graphics.drawscope.Stroke(width=w));line(s*.50f,s*.34f,s*.50f,s*.58f);drawCircle(tint,w*.55f,Offset(s*.50f,s*.68f))}
+            "alarm"->{val path=androidx.compose.ui.graphics.Path().apply{moveTo(s*.24f,s*.66f);lineTo(s*.28f,s*.60f);lineTo(s*.30f,s*.38f);cubicTo(s*.32f,s*.18f,s*.42f,s*.10f,s*.50f,s*.10f);cubicTo(s*.58f,s*.10f,s*.68f,s*.18f,s*.70f,s*.38f);lineTo(s*.72f,s*.60f);lineTo(s*.76f,s*.66f);close()};drawPath(path,tint,style=androidx.compose.ui.graphics.drawscope.Stroke(width=w));line(s*.18f,s*.66f,s*.82f,s*.66f);drawCircle(tint,s*.05f,Offset(s*.50f,s*.80f))}
             "flame"->{val path=androidx.compose.ui.graphics.Path().apply{moveTo(s*.50f,s*.88f);cubicTo(s*.18f,s*.68f,s*.28f,s*.43f,s*.53f,s*.14f);cubicTo(s*.55f,s*.36f,s*.79f,s*.47f,s*.70f,s*.70f);cubicTo(s*.66f,s*.81f,s*.57f,s*.88f,s*.50f,s*.88f);close()};drawPath(path,tint)}
         }
     }
@@ -177,7 +177,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                 // wykorzystujemy tylko potrzebne wiersze, żeby Home nie zostawiał pustej połowy ekranu.
                 for (row in rows.chunked(2)) {
                     Row(
-                        Modifier.fillMaxWidth().height(76.dp),
+                        Modifier.fillMaxWidth().height(82.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         val left = row.getOrNull(0)
@@ -215,7 +215,7 @@ private fun GlassBoilerCard(ui: Ui) {
     val burn = ui.n("0x3710") ?: 0.0
     val image = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12
 
-    GlassSurface(Modifier.fillMaxWidth().height(214.dp).clickable { ui.go("kociol") }) {
+    GlassSurface(Modifier.fillMaxWidth().height(230.dp).clickable { ui.go("kociol") }) {
         Column(Modifier.fillMaxSize()) {
             Row(
                 Modifier.fillMaxWidth().weight(1f),
@@ -248,7 +248,7 @@ private fun GlassBoilerCard(ui: Ui) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    SimpleHomeGlyph("flame", 30.dp, t.textSecondary)
+                    SimpleHomeGlyph("flame", 30.dp, t.accent)
                     Text("${f1(power, 0)} %", color = t.text, fontSize = 18.sp)
                     Text("${f1(burn, 1)} kg/h", color = t.textSecondary, fontSize = 13.sp)
                 }
@@ -258,7 +258,7 @@ private fun GlassBoilerCard(ui: Ui) {
             if (cells.isNotEmpty()) {
                 Spacer(Modifier.height(1.dp).fillMaxWidth().background(t.border.copy(alpha = 0.65f)))
                 Row(
-                    Modifier.fillMaxWidth().height(52.dp),
+                    Modifier.fillMaxWidth().height(58.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -272,8 +272,8 @@ private fun GlassBoilerCard(ui: Ui) {
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
-                            Box(Modifier.height(38.dp), contentAlignment = Alignment.Center) {
-                                GlassOutputGlyph(c.k, 27.dp, tint, frame, raw)
+                            Box(Modifier.height(40.dp), contentAlignment = Alignment.Center) {
+                                GlassOutputGlyph(c.k, 29.dp, tint, frame, raw)
                             }
                             Text(
                                 c.l ?: when (c.k) {
@@ -309,21 +309,21 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
                 val res = Ctl.source?.values?.value?.get("0x3603") ?: 0.0
                 val (dots, empty) = fuelDots(fuel, cap, res)
                 HopperIcon(dots, empty, 40.dp, 48.dp)
-            } else GlassGlyphIcon(m.glyph, 36.dp, if (m.active) m.accent else t.textSecondary)
+            } else GlassGlyphIcon(m.glyph, 36.dp, t.textSecondary)
         },
         body = {
-            Text(m.title, color = t.text, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+            Text(m.title, color = t.text, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1)
             m.valuePid?.let { pid ->
                 val value = Ctl.source?.values?.value?.get(pid)
                 val unit = if (m.id == "fuel") " kg" else " °C"
-                Text("${f1(value)}$unit", color = t.text, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
+                Text("${f1(value)}$unit", color = t.text, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             }
             m.secondPid?.let { pid ->
                 val value = Ctl.source?.values?.value?.get(pid)
-                Text("${m.secondLabel ?: ""} ${f1(value)}", color = t.textSecondary, fontSize = 13.sp)
+                Text(if (m.id == "fuel") "≈ ${f1(value)} kg" else "${m.secondLabel ?: ""} ${f1(value)}", color = t.textSecondary, fontSize = 12.sp)
             }
             m.setPid?.let { pid ->
-                Text("→ ${f1(Ctl.source?.values?.value?.get(pid), 1)} °C", color = t.accent, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                Text("→ ${f1(Ctl.source?.values?.value?.get(pid), 1)} °C", color = t.accent, fontSize = 12.sp, fontWeight = FontWeight.Medium)
             }
         },
         trailing = if (m.id == "fuel") null else {
