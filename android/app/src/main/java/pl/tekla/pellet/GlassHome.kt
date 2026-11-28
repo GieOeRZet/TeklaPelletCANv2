@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -80,7 +81,6 @@ fun GlassHome(ui: Ui, connected: Boolean) {
     val pager = rememberPagerState(pageCount = { pages.size })
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         GlassBoilerCard(ui)
-        GlassOutputStrip(ui)
         HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().weight(1f), pageSpacing = 10.dp) { page ->
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val rows = pages[page]
@@ -126,29 +126,67 @@ private fun GlassBoilerCard(ui: Ui) {
     val power = ui.n("0x4005") ?: 0.0
     val burn = ui.n("0x3710") ?: 0.0
     val image = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12
-    GlassSurface(Modifier.fillMaxWidth().height(190.dp).clickable { ui.go("kociol") }) {
-        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.width(116.dp).fillMaxHeight(), contentAlignment = Alignment.Center) { Ic(image, 112.dp) }
-            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Kocioł", color = t.text, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
-                    Spacer(Modifier.weight(1f))
-                    Text("›", color = t.text, fontSize = 36.sp, fontWeight = FontWeight.Light)
+
+    GlassSurface(Modifier.fillMaxWidth().height(250.dp).clickable { ui.go("kociol") }) {
+        Column(Modifier.fillMaxSize()) {
+            Row(
+                Modifier.fillMaxWidth().height(190.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(Modifier.width(116.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                    Ic(image, 112.dp)
                 }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.size(11.dp).clip(CircleShape).background(if (running) t.activeGreen else t.idleLed))
-                    Text(if (running) "Praca" else "Postój", color = if (running) t.activeGreen else t.textSecondary, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                Column(
+                    Modifier.weight(1f).fillMaxHeight(),
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Kocioł", color = t.text, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.weight(1f))
+                        Text("›", color = t.text, fontSize = 36.sp, fontWeight = FontWeight.Light)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Box(Modifier.size(11.dp).clip(CircleShape).background(if (running) t.activeGreen else t.idleLed))
+                        Text(if (running) "Praca" else "Postój", color = if (running) t.activeGreen else t.textSecondary, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                    }
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Text(f1(temp), color = t.text, fontSize = 46.sp, fontWeight = FontWeight.Light)
+                        Text("°C", color = t.textSecondary, fontSize = 18.sp, modifier = Modifier.padding(bottom = 7.dp, start = 2.dp))
+                    }
+                    Text("→ ${f1(set, 1)} °C", color = t.accent, fontSize = 18.sp, fontWeight = FontWeight.Medium)
                 }
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text(f1(temp), color = t.text, fontSize = 46.sp, fontWeight = FontWeight.Light)
-                    Text("°C", color = t.textSecondary, fontSize = 18.sp, modifier = Modifier.padding(bottom = 7.dp, start = 2.dp))
+                Column(
+                    Modifier.width(78.dp).fillMaxHeight().padding(end = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Ic(61, 34.dp)
+                    Text("${f1(power, 0)} %", color = t.text, fontSize = 18.sp)
+                    Text("${f1(burn, 1)} kg/h", color = t.textSecondary, fontSize = 13.sp)
                 }
-                Text("→ ${f1(set, 1)} °C", color = t.accent, fontSize = 18.sp, fontWeight = FontWeight.Medium)
             }
-            Column(Modifier.width(78.dp).fillMaxHeight().padding(end = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Ic(61, 34.dp)
-                Text("${f1(power, 0)} %", color = t.text, fontSize = 18.sp)
-                Text("${f1(burn, 1)} kg/h", color = t.textSecondary, fontSize = 13.sp)
+
+            val cells = ui.m.screens["kociol"]?.bar ?: emptyList()
+            if (cells.isNotEmpty()) {
+                Spacer(Modifier.height(1.dp).fillMaxWidth().background(t.border.copy(alpha = 0.65f)))
+                Row(
+                    Modifier.fillMaxWidth().height(58.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val frame = LocalFrame.current
+                    for (c in cells) {
+                        val on = (ui.n(c.p)?.toInt() ?: 0) != 0
+                        val icon = when {
+                            c.k == "pump" -> 138
+                            c.fr.isNotEmpty() -> c.fr[(frame / 8) % c.fr.size]
+                            else -> 34
+                        }
+                        Box(Modifier.fillMaxHeight().weight(1f), contentAlignment = Alignment.Center) {
+                            Ic(icon, 31.dp, Modifier.alpha(if (on) 1f else 0.27f))
+                        }
+                    }
+                }
             }
         }
     }
@@ -156,6 +194,8 @@ private fun GlassBoilerCard(ui: Ui) {
 
 @Composable
 private fun GlassOutputStrip(ui: Ui) {
+    // Komponent pozostaje dostępny dla innych ekranów; Home ma wskaźniki
+    // zintegrowane z dużym kaflem Kocioł.
     val t = LocalTeklaGlassTheme.current
     val cells = ui.m.screens["kociol"]?.bar ?: emptyList()
     GlassSurface(Modifier.fillMaxWidth().height(58.dp)) {
@@ -180,74 +220,6 @@ private fun PhysicalLedIndicator(label: String, on: Boolean, color: Color) {
         Box(Modifier.size(13.dp).clip(CircleShape).background(if (on) color else t.idleLed).shadow(if (on) 8.dp else 0.dp, CircleShape))
         Text(label, color = if (on) t.textSecondary else t.textMuted, fontSize = 8.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
-}
-
-@Composable
-private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Unit) {
-    val t = LocalTeklaGlassTheme.current
-    GlassTileTemplate(
-        modifier = modifier,
-        active = m.active,
-        activeColor = m.accent,
-        click = click,
-        icon = {
-            if (m.id == "fuel") {
-                val fuel = Ctl.source?.values?.value?.get("0x3601") ?: 0.0
-                val cap = Ctl.source?.values?.value?.get("0x3600") ?: 0.0
-                val res = Ctl.source?.values?.value?.get("0x3603") ?: 0.0
-                val (dots, empty) = fuelDots(fuel, cap, res)
-                HopperIcon(dots, empty, 40.dp, 48.dp)
-            } else Ic(m.icon, 36.dp)
-        },
-        body = {
-            Text(m.title, color = t.text, fontSize = 17.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-            m.valuePid?.let { pid ->
-                val value = Ctl.source?.values?.value?.get(pid)
-                val unit = if (m.id == "fuel") " kg" else " °C"
-                Text("${f1(value)}$unit", color = t.text, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-            }
-            m.secondPid?.let { pid ->
-                val value = Ctl.source?.values?.value?.get(pid)
-                Text("${m.secondLabel ?: ""} ${f1(value)}", color = t.textSecondary, fontSize = 13.sp)
-            }
-            m.setPid?.let { pid ->
-                Text("→ ${f1(Ctl.source?.values?.value?.get(pid), 1)} °C", color = t.accent, fontSize = 13.sp)
-            }
-        },
-        trailing = if (m.id == "fuel") null else {
-            { Text("›", color = t.textSecondary, fontSize = 28.sp, fontWeight = FontWeight.Light) }
-        }
-    )
-}
-
-@Composable
-private fun GlassTileTemplate(
-    modifier: Modifier,
-    active: Boolean,
-    activeColor: Color,
-    click: () -> Unit,
-    icon: @Composable () -> Unit,
-    body: @Composable ColumnScope.() -> Unit,
-    trailing: (@Composable () -> Unit)?
-) {
-    GlassSurface(modifier.clickable(onClick = click), active = active, activeColor = activeColor) {
-        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.width(52.dp), contentAlignment = Alignment.Center) { icon() }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center, content = body)
-            if (trailing != null) Box(Modifier.width(28.dp), contentAlignment = Alignment.Center) { trailing() }
-        }
-    }
-}
-
-@Composable
-private fun GlassSurface(modifier: Modifier = Modifier, active: Boolean = false, activeColor: Color = Color.Transparent, content: @Composable ColumnScope.() -> Unit) {
-    val t = LocalTeklaGlassTheme.current
-    Box(
-        modifier.clip(RoundedCornerShape(20.dp))
-            .background(Brush.linearGradient(listOf(t.surfaceStrong, t.surface, if (active) activeColor.copy(alpha = 0.055f) else t.surface)))
-            .border(1.dp, t.border, RoundedCornerShape(20.dp))
-            .padding(horizontal = 14.dp, vertical = 10.dp)
-    ) { Column(content = content) }
 }
 
 private fun glassModules(ui: Ui): List<GlassModule> {
