@@ -113,7 +113,6 @@ fun AppSettings(ui: Ui) {
 
     BleSetupCard(ui)
     AppPinCard(ui)
-    BoilerAccessCard(ui)
 
     pairing?.let { (h, n) ->
         PairDialog(h, n, { pairing = null }) { p ->
