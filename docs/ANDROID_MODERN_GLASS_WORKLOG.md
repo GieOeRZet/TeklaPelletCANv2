@@ -62,3 +62,11 @@ Agent nie posiada lokalnego checkoutu repozytorium z działającym Android SDK/e
 ## Następny krok
 
 Zweryfikować nowy commit na CI i obejrzeć rzeczywisty Home PNG. Następnie korygować proporcje dużego kafla, wskaźników, siatki modułów, headera i dolnej nawigacji do momentu spełnienia referencji.
+
+
+### Pass 5 — weryfikacja semantyki wskaźników
+- sprawdzono źródła modelu i wcześniejsze dowody firmware dotyczące dolnych wyjść Kocioł;
+- pompa korzysta teraz z rzeczywistych ramek `pumpFrames` 138–143 podczas stanu ON;
+- mieszacz korzysta z potwierdzonych bitmap 106/107 zależnie od stanu 0x216F;
+- usunięto martwy komponent osobnego paska wyjść z aktywnego pliku Home;
+- nie zmieniono logiki danych ani PID-ów na podstawie domysłu.
