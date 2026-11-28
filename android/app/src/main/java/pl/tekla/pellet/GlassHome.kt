@@ -70,8 +70,8 @@ private fun GlassGlyphIcon(kind: GlassGlyph, size: Dp, tint: Color, modifier: Mo
             GlassGlyph.Fuel -> {
                 drawRoundRect(tint.copy(alpha=.08f), Offset(s*.22f,s*.12f), Size(s*.56f,s*.72f), cornerRadius=CornerRadius(s*.08f))
                 line(s*.30f,s*.73f,s*.70f,s*.73f)
-                drawCircle(tint, s*.40f, s*.73f, s*.055f)
-                drawCircle(tint, s*.60f, s*.73f, s*.055f)
+                drawCircle(tint, s*.055f, Offset(s*.40f,s*.73f))
+                drawCircle(tint, s*.055f, Offset(s*.60f,s*.73f))
             }
             GlassGlyph.Buffer -> {
                 drawRoundRect(tint.copy(alpha=.08f), Offset(s*.27f,s*.12f), Size(s*.46f,s*.76f), cornerRadius=CornerRadius(s*.08f))
@@ -103,9 +103,9 @@ private fun SimpleHomeGlyph(kind: String, size: Dp, tint: Color, modifier: Modif
         when(kind){
             "home"->{line(s*.18f,s*.48f,s*.50f,s*.20f);line(s*.50f,s*.20f,s*.82f,s*.48f);line(s*.27f,s*.43f,s*.27f,s*.78f);line(s*.73f,s*.43f,s*.73f,s*.78f);line(s*.27f,s*.78f,s*.73f,s*.78f)}
             "boiler"->{drawRoundRect(tint.copy(alpha=.08f),Offset(s*.24f,s*.32f),Size(s*.52f,s*.48f),cornerRadius=CornerRadius(s*.05f));line(s*.34f,s*.32f,s*.34f,s*.20f);line(s*.66f,s*.32f,s*.66f,s*.20f);line(s*.40f,s*.20f,s*.60f,s*.20f)}
-            "power"->{drawCircle(tint, s*.50f,s*.55f,s*.31f,style=androidx.compose.ui.graphics.drawscope.Stroke(width=w));line(s*.50f,s*.16f,s*.50f,s*.52f)}
+            "power"->{drawCircle(tint, s*.31f, Offset(s*.50f,s*.55f), style=androidx.compose.ui.graphics.drawscope.Stroke(width=w));line(s*.50f,s*.16f,s*.50f,s*.52f)}
             "menu"->{line(s*.20f,s*.28f,s*.80f,s*.28f);line(s*.20f,s*.50f,s*.80f,s*.50f);line(s*.20f,s*.72f,s*.80f,s*.72f)}
-            "alarm"->{val path=androidx.compose.ui.graphics.Path().apply{moveTo(s*.50f,s*.14f);lineTo(s*.84f,s*.78f);lineTo(s*.16f,s*.78f);close()};drawPath(path,tint,style=androidx.compose.ui.graphics.drawscope.Stroke(width=w));line(s*.50f,s*.34f,s*.50f,s*.58f);drawCircle(tint,s*.50f,s*.68f,w*.55f)}
+            "alarm"->{val path=androidx.compose.ui.graphics.Path().apply{moveTo(s*.50f,s*.14f);lineTo(s*.84f,s*.78f);lineTo(s*.16f,s*.78f);close()};drawPath(path,tint,style=androidx.compose.ui.graphics.drawscope.Stroke(width=w));line(s*.50f,s*.34f,s*.50f,s*.58f);drawCircle(tint,w*.55f,Offset(s*.50f,s*.68f))}
             "flame"->{val path=androidx.compose.ui.graphics.Path().apply{moveTo(s*.50f,s*.86f);cubicTo(s*.20f,s*.70f,s*.30f,s*.46f,s*.52f,s*.18f);cubicTo(s*.56f,s*.38f,s*.78f,s*.50f,s*.70f,s*.72f);cubicTo(s*.66f,s*.82f,s*.58f,s*.86f,s*.50f,s*.86f);close()};drawPath(path,tint,style=androidx.compose.ui.graphics.drawscope.Stroke(width=w))}
         }
     }
