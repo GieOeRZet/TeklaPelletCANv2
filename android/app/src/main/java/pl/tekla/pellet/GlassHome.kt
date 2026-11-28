@@ -201,6 +201,7 @@ private fun glassModules(ui: Ui): List<GlassModule> {
 @Composable
 fun GlassBottomBar(ui: Ui, screen: String) {
     val t = LocalTeklaGlassTheme.current
+    val scope = rememberCoroutineScope()
     val v = ui.v
     val co = (v["0x2105"] ?: 0.0).toInt()
     val tabs = buildList {
@@ -222,7 +223,7 @@ fun GlassBottomBar(ui: Ui, screen: String) {
                             if (!ui.full) ui.toast("Sterowanie wymaga autoryzacji.")
                             else {
                                 ui.toast("Wysyłam zmianę z odczytem zwrotnym…")
-                                ui.src.scope.launch { ui.src.write("0x2005", if (p > 0) 0.0 else 1.0) }
+                                scope.launch { ui.src.write("0x2005", if (p > 0) 0.0 else 1.0) }
                             }
                         } else ui.go(id)
                     },
