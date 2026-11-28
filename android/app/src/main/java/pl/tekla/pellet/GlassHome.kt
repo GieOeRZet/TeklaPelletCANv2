@@ -155,7 +155,7 @@ private fun SimpleHomeGlyph(kind: String, size: Dp, tint: Color, modifier: Modif
 fun GlassHomeHeader(ui: Ui, connected: Boolean) {
     val t = LocalTeklaGlassTheme.current
     Row(
-        Modifier.fillMaxWidth().statusBarsPadding().height(50.dp).padding(horizontal = 8.dp),
+        Modifier.fillMaxWidth().statusBarsPadding().height(44.dp).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.width(42.dp))
@@ -198,8 +198,8 @@ fun GlassHome(ui: Ui, connected: Boolean) {
     val pager = rememberPagerState(pageCount = { pages.size })
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         GlassBoilerCard(ui)
-        Spacer(Modifier.height(70.dp))
-        HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().height(190.dp), pageSpacing = 8.dp) { page ->
+        Spacer(Modifier.height(62.dp))
+        HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().height(310.dp), pageSpacing = 8.dp) { page ->
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val rows = pages[page]
                 // Siatka ma 2 kolumny i do 3 wierszy. Przy mniejszej liczbie modułów
@@ -207,7 +207,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                 val gridRows = rows.chunked(2)
                 for (row in gridRows) {
                     Row(
-                        Modifier.fillMaxWidth().height(56.dp),
+                        Modifier.fillMaxWidth().height(92.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         val left = row.getOrNull(0)
@@ -226,7 +226,6 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                 }
             }
         }
-        Spacer(Modifier.weight(1f))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
             repeat(pages.size) { i ->
                 Box(Modifier.padding(horizontal = 3.dp).size(if (i == pager.currentPage) 8.dp else 7.dp).clip(CircleShape).background(if (i == pager.currentPage) t.accent else t.idleLed))
@@ -246,7 +245,7 @@ private fun GlassBoilerCard(ui: Ui) {
     val burn = ui.n("0x3710") ?: 0.0
     val image = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12
 
-    GlassSurface(Modifier.fillMaxWidth().height(240.dp).clickable { ui.go("kociol") }) {
+    GlassSurface(Modifier.fillMaxWidth().height(207.dp).clickable { ui.go("kociol") }) {
         Column(Modifier.fillMaxSize()) {
             Row(
                 Modifier.fillMaxWidth().weight(1f),
