@@ -309,18 +309,18 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
             } else GlassGlyphIcon(m.glyph, 36.dp, if (m.active) m.accent else t.textSecondary)
         },
         body = {
-            Text(m.title, color = t.text, fontSize = 17.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+            Text(m.title, color = t.text, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1)
             m.valuePid?.let { pid ->
                 val value = Ctl.source?.values?.value?.get(pid)
                 val unit = if (m.id == "fuel") " kg" else " °C"
-                Text("${f1(value)}$unit", color = t.text, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                Text("${f1(value)}$unit", color = t.text, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
             }
             m.secondPid?.let { pid ->
                 val value = Ctl.source?.values?.value?.get(pid)
                 Text("${m.secondLabel ?: ""} ${f1(value)}", color = t.textSecondary, fontSize = 13.sp)
             }
             m.setPid?.let { pid ->
-                Text("→ ${f1(Ctl.source?.values?.value?.get(pid), 1)} °C", color = t.accent, fontSize = 13.sp)
+                Text("→ ${f1(Ctl.source?.values?.value?.get(pid), 1)} °C", color = t.accent, fontSize = 13.sp, fontWeight = FontWeight.Medium)
             }
         },
         trailing = if (m.id == "fuel") null else {
@@ -349,8 +349,12 @@ private fun GlassTileTemplate(
                     Box(
                         Modifier.size(46.dp)
                             .clip(RoundedCornerShape(14.dp))
-                            .background(activeColor.copy(alpha = if (active) .11f else .045f))
-                            .border(1.dp, activeColor.copy(alpha = if (active) .18f else .07f), RoundedCornerShape(14.dp)),
+                            .background(if (active) activeColor.copy(alpha = .10f) else t.glassHighlight.copy(alpha = .16f))
+                            .border(
+                                1.dp,
+                                if (active) activeColor.copy(alpha = .20f) else t.border.copy(alpha = .55f),
+                                RoundedCornerShape(14.dp)
+                            ),
                         contentAlignment = Alignment.Center
                     ) { icon() }
                     Spacer(Modifier.width(12.dp))
