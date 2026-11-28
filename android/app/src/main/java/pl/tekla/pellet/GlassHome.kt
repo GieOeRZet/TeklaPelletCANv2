@@ -24,10 +24,12 @@ import androidx.compose.ui.unit.sp
 import kotlin.math.max
 import kotlinx.coroutines.launch
 
+private enum class GlassGlyph { Heating, Water, Fuel, Buffer, Solar, Cascade, Warehouse }
+
 private data class GlassModule(
     val id: String,
     val title: String,
-    val icon: Int,
+    val glyph: GlassGlyph,
     val valuePid: String? = null,
     val setPid: String? = null,
     val secondPid: String? = null,
@@ -37,11 +39,80 @@ private data class GlassModule(
 )
 
 @Composable
+private fun GlassGlyphIcon(kind: GlassGlyph, size: Dp, tint: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(size)) {
+        val s = size.toPx()
+        val w = s * .075f
+        val p = androidx.compose.ui.graphics.Paint().apply {
+            color = tint
+            style = androidx.compose.ui.graphics.PaintingStyle.Stroke
+            strokeWidth = w
+            strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
+            strokeJoin = androidx.compose.ui.graphics.StrokeJoin.Round
+        }
+        fun line(x1: Float,y1: Float,x2: Float,y2: Float) = drawLine(tint, Offset(x1,y1), Offset(x2,y2), w, StrokeCap.Round)
+        when (kind) {
+            GlassGlyph.Heating -> {
+                val left=s*.14f; val top=s*.24f; val right=s*.86f; val bottom=s*.76f
+                drawRoundRect(tint.copy(alpha=.12f), Offset(left,top), Size(right-left,bottom-top), cornerRadius=CornerRadius(s*.08f))
+                for(i in 0..5){ val x=left+s*.10f+i*s*.12f; line(x,top+s*.08f,x,bottom-s*.08f) }
+                line(left,bottom+s*.05f,right,bottom+s*.05f)
+            }
+            GlassGlyph.Water -> {
+                drawRoundRect(tint.copy(alpha=.08f), Offset(s*.25f,s*.18f), Size(s*.50f,s*.64f), cornerRadius=CornerRadius(s*.08f))
+                line(s*.32f,s*.57f,s*.68f,s*.57f)
+                line(s*.32f,s*.66f,s*.68f,s*.66f)
+            }
+            GlassGlyph.Fuel -> {
+                drawRoundRect(tint.copy(alpha=.08f), Offset(s*.22f,s*.12f), Size(s*.56f,s*.72f), cornerRadius=CornerRadius(s*.08f))
+                line(s*.30f,s*.73f,s*.70f,s*.73f)
+                drawCircle(tint, s*.40f, s*.73f, s*.055f)
+                drawCircle(tint, s*.60f, s*.73f, s*.055f)
+            }
+            GlassGlyph.Buffer -> {
+                drawRoundRect(tint.copy(alpha=.08f), Offset(s*.27f,s*.12f), Size(s*.46f,s*.76f), cornerRadius=CornerRadius(s*.08f))
+                line(s*.32f,s*.43f,s*.68f,s*.43f); line(s*.32f,s*.60f,s*.68f,s*.60f)
+            }
+            GlassGlyph.Solar -> {
+                drawRect(tint.copy(alpha=.08f), Offset(s*.20f,s*.24f), Size(s*.60f,s*.42f))
+                line(s*.20f,s*.38f,s*.80f,s*.38f); line(s*.20f,s*.52f,s*.80f,s*.52f)
+                line(s*.35f,s*.24f,s*.35f,s*.66f); line(s*.50f,s*.24f,s*.50f,s*.66f); line(s*.65f,s*.24f,s*.65f,s*.66f)
+                line(s*.50f,s*.66f,s*.50f,s*.82f); line(s*.38f,s*.82f,s*.62f,s*.82f)
+            }
+            GlassGlyph.Cascade -> {
+                line(s*.20f,s*.30f,s*.80f,s*.30f); line(s*.30f,s*.50f,s*.70f,s*.50f); line(s*.40f,s*.70f,s*.60f,s*.70f)
+            }
+            GlassGlyph.Warehouse -> {
+                line(s*.18f,s*.30f,s*.50f,s*.12f); line(s*.50f,s*.12f,s*.82f,s*.30f)
+                drawRoundRect(tint.copy(alpha=.08f), Offset(s*.23f,s*.30f), Size(s*.54f,s*.55f), cornerRadius=CornerRadius(s*.04f))
+                line(s*.50f,s*.58f,s*.50f,s*.85f)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SimpleHomeGlyph(kind: String, size: Dp, tint: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(size)) {
+        val s=size.toPx(); val w=s*.09f
+        fun line(x1:Float,y1:Float,x2:Float,y2:Float)=drawLine(tint,Offset(x1,y1),Offset(x2,y2),w,StrokeCap.Round)
+        when(kind){
+            "home"->{line(s*.18f,s*.48f,s*.50f,s*.20f);line(s*.50f,s*.20f,s*.82f,s*.48f);line(s*.27f,s*.43f,s*.27f,s*.78f);line(s*.73f,s*.43f,s*.73f,s*.78f);line(s*.27f,s*.78f,s*.73f,s*.78f)}
+            "boiler"->{drawRoundRect(tint.copy(alpha=.08f),Offset(s*.24f,s*.32f),Size(s*.52f,s*.48f),cornerRadius=CornerRadius(s*.05f));line(s*.34f,s*.32f,s*.34f,s*.20f);line(s*.66f,s*.32f,s*.66f,s*.20f);line(s*.40f,s*.20f,s*.60f,s*.20f)}
+            "power"->{drawCircle(tint, s*.50f,s*.55f,s*.31f,style=androidx.compose.ui.graphics.drawscope.Stroke(width=w));line(s*.50f,s*.16f,s*.50f,s*.52f)}
+            "menu"->{line(s*.20f,s*.28f,s*.80f,s*.28f);line(s*.20f,s*.50f,s*.80f,s*.50f);line(s*.20f,s*.72f,s*.80f,s*.72f)}
+            "alarm"->{val path=androidx.compose.ui.graphics.Path().apply{moveTo(s*.50f,s*.14f);lineTo(s*.84f,s*.78f);lineTo(s*.16f,s*.78f);close()};drawPath(path,tint,style=androidx.compose.ui.graphics.drawscope.Stroke(width=w));line(s*.50f,s*.34f,s*.50f,s*.58f);drawCircle(tint,s*.50f,s*.68f,w*.55f)}
+            "flame"->{val path=androidx.compose.ui.graphics.Path().apply{moveTo(s*.50f,s*.86f);cubicTo(s*.20f,s*.70f,s*.30f,s*.46f,s*.52f,s*.18f);cubicTo(s*.56f,s*.38f,s*.78f,s*.50f,s*.70f,s*.72f);cubicTo(s*.66f,s*.82f,s*.58f,s*.86f,s*.50f,s*.86f);close()};drawPath(path,tint,style=androidx.compose.ui.graphics.drawscope.Stroke(width=w))}
+        }
+    }
+}
+
+@Composable
 fun GlassHomeHeader(ui: Ui, connected: Boolean) {
     val t = LocalTeklaGlassTheme.current
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(42.dp), contentAlignment = Alignment.Center) {
-            Ic(61, 34.dp)
+            SimpleHomeGlyph("flame", 30.dp, t.textSecondary)
         }
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("TeklaPellet", color = t.text, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
@@ -51,7 +122,7 @@ fun GlassHomeHeader(ui: Ui, connected: Boolean) {
             }
         }
         Box(Modifier.width(42.dp).height(54.dp).clickable { ui.go("alarms") }, contentAlignment = Alignment.Center) {
-            Ic(78, 26.dp)
+            SimpleHomeGlyph("alarm", 26.dp, t.textSecondary)
             if (ui.alarmActive) Box(Modifier.align(Alignment.TopEnd).size(12.dp).clip(CircleShape).background(t.alarm).border(1.dp, t.background, CircleShape))
         }
     }
@@ -143,7 +214,7 @@ private fun GlassBoilerCard(ui: Ui) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    Ic(61, 34.dp)
+                    SimpleHomeGlyph("flame", 30.dp, t.textSecondary)
                     Text("${f1(power, 0)} %", color = t.text, fontSize = 18.sp)
                     Text("${f1(burn, 1)} kg/h", color = t.textSecondary, fontSize = 13.sp)
                 }
@@ -216,7 +287,7 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
                 val res = Ctl.source?.values?.value?.get("0x3603") ?: 0.0
                 val (dots, empty) = fuelDots(fuel, cap, res)
                 HopperIcon(dots, empty, 40.dp, 48.dp)
-            } else Ic(m.icon, 36.dp)
+            } else GlassGlyphIcon(m.glyph, 36.dp, if (m.active) m.accent else t.textSecondary)
         },
         body = {
             Text(m.title, color = t.text, fontSize = 17.sp, fontWeight = FontWeight.Medium, maxLines = 1)
@@ -284,14 +355,14 @@ private fun glassModules(ui: Ui): List<GlassModule> {
     val v = ui.v
     val out = mutableListOf<GlassModule>()
     val co = (v["0x2105"] ?: 0.0).toInt()
-    if (co >= 1) out += GlassModule("co1", if (co >= 2) "CO1" else "CO", 62, "0x4001", "0x22F5", active = (v["0x2064"] ?: 0.0) > 0, accent = Color(0xFF72D94C))
-    if (co >= 2) out += GlassModule("co2", "CO2", 63, "0x4002", "0x22F6", active = (v["0x2065"] ?: 0.0) > 0, accent = Color(0xFF72D94C))
-    if ((v["0x2106"] ?: 0.0) != 0.0) out += GlassModule("cwu", "CWU", 66, "0x2110", "0x201A", active = (v["0x2014"] ?: 0.0) > 0, accent = Color(0xFF5AB4FF))
-    out += GlassModule("fuel", "Paliwo", 69, "0x3601", null, secondPid = "0x3600", secondLabel = "pojemność", accent = Color(0xFFFFA52E))
-    if ((v["0x2107"] ?: 0.0) != 0.0) out += GlassModule("bufor", "Bufor", 67, "0x2112", null, secondPid = "0x2113", secondLabel = "dół", accent = Color(0xFF5AB4FF))
-    if ((v["0x2108"] ?: 0.0) != 0.0) out += GlassModule("solary", "Solary", 71, "0x2109", null, secondPid = "0x2101", secondLabel = "moc", accent = Color(0xFFFFB52E))
-    if ((v["0x350C"] ?: 0.0) != 0.0) out += GlassModule("kaskada", "Kaskada", 70, null, null, accent = Color(0xFFB48CFF))
-    if ((v["0x3525"] ?: 0.0) != 0.0) out += GlassModule("magazyn", "Magazyn paliwa", 69, null, null, accent = Color(0xFFFFA52E))
+    if (co >= 1) out += GlassModule("co1", if (co >= 2) "CO1" else "CO", GlassGlyph.Heating, "0x4001", "0x22F5", active = (v["0x2064"] ?: 0.0) > 0, accent = Color(0xFF72D94C))
+    if (co >= 2) out += GlassModule("co2", "CO2", GlassGlyph.Heating, "0x4002", "0x22F6", active = (v["0x2065"] ?: 0.0) > 0, accent = Color(0xFF72D94C))
+    if ((v["0x2106"] ?: 0.0) != 0.0) out += GlassModule("cwu", "CWU", GlassGlyph.Water, "0x2110", "0x201A", active = (v["0x2014"] ?: 0.0) > 0, accent = Color(0xFF5AB4FF))
+    out += GlassModule("fuel", "Paliwo", GlassGlyph.Fuel, "0x3601", null, secondPid = "0x3600", secondLabel = "pojemność", accent = Color(0xFFFFA52E))
+    if ((v["0x2107"] ?: 0.0) != 0.0) out += GlassModule("bufor", "Bufor", GlassGlyph.Buffer, "0x2112", null, secondPid = "0x2113", secondLabel = "dół", accent = Color(0xFF5AB4FF))
+    if ((v["0x2108"] ?: 0.0) != 0.0) out += GlassModule("solary", "Solary", GlassGlyph.Solar, "0x2109", null, secondPid = "0x2101", secondLabel = "moc", accent = Color(0xFFFFB52E))
+    if ((v["0x350C"] ?: 0.0) != 0.0) out += GlassModule("kaskada", "Kaskada", GlassGlyph.Cascade, null, null, accent = Color(0xFFB48CFF))
+    if ((v["0x3525"] ?: 0.0) != 0.0) out += GlassModule("magazyn", "Magazyn paliwa", GlassGlyph.Warehouse, null, null, accent = Color(0xFFFFA52E))
     return out
 }
 
@@ -302,12 +373,12 @@ fun GlassBottomBar(ui: Ui, screen: String) {
     val v = ui.v
     val co = (v["0x2105"] ?: 0.0).toInt()
     val tabs = buildList {
-        add(Triple("home", "Pulpit", 75))
-        add(Triple("kociol", "Kocioł", 60))
-        if (co >= 1) add(Triple("co1", "CO", 62))
-        if ((v["0x2106"] ?: 0.0) != 0.0) add(Triple("cwu", "CWU", 66))
-        add(Triple("power", "Power", 59))
-        add(Triple("more", "Menu", 77))
+        add(Triple("home", "Pulpit", 0))
+        add(Triple("kociol", "Kocioł", 1))
+        if (co >= 1) add(Triple("co1", "CO", 2))
+        if ((v["0x2106"] ?: 0.0) != 0.0) add(Triple("cwu", "CWU", 3))
+        add(Triple("power", "Power", 4))
+        add(Triple("more", "Menu", 5))
     }.take(6)
     GlassSurface(Modifier.navigationBarsPadding().fillMaxWidth().height(70.dp)) {
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
@@ -327,11 +398,14 @@ fun GlassBottomBar(ui: Ui, screen: String) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    if (icon == 59) {
-                        Box(Modifier.size(25.dp), contentAlignment = Alignment.Center) {
-                            Box(Modifier.size(20.dp).border(2.dp, if ((v["0x2005"] ?: 0.0) > 0) t.activeGreen else t.textSecondary, CircleShape))
-                        }
-                    } else Ic(icon, 24.dp)
+                    when (icon) {
+                        0 -> SimpleHomeGlyph("home", 24.dp, if (selected) t.accent else t.textSecondary)
+                        1 -> SimpleHomeGlyph("boiler", 24.dp, if (selected) t.accent else t.textSecondary)
+                        2 -> GlassGlyphIcon(GlassGlyph.Heating, 24.dp, if (selected) t.accent else t.textSecondary)
+                        3 -> GlassGlyphIcon(GlassGlyph.Water, 24.dp, if (selected) t.accent else t.textSecondary)
+                        4 -> SimpleHomeGlyph("power", 24.dp, if ((v["0x2005"] ?: 0.0) > 0) t.activeGreen else if (selected) t.accent else t.textSecondary)
+                        5 -> SimpleHomeGlyph("menu", 24.dp, if (selected) t.accent else t.textSecondary)
+                    }
                     Text(title, color = if (selected) t.accent else t.textSecondary, fontSize = 9.sp, maxLines = 1)
                 }
             }
