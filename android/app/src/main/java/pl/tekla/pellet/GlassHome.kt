@@ -1,0 +1,242 @@
+package pl.tekla.pellet
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlin.math.max
+
+private data class GlassModule(
+    val id: String,
+    val title: String,
+    val icon: Int,
+    val valuePid: String? = null,
+    val setPid: String? = null,
+    val secondPid: String? = null,
+    val secondLabel: String? = null,
+    val active: Boolean = false,
+    val accent: Color
+)
+
+@Composable
+fun GlassHomeHeader(ui: Ui, connected: Boolean) {
+    val t = LocalTeklaGlassTheme.current
+    Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("TeklaPellet", color = t.text, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.size(10.dp).clip(CircleShape).background(if (connected) t.activeGreen else t.alarm))
+                Text(if (connected) "Połączono" else "Brak połączenia", color = t.textSecondary, fontSize = 14.sp)
+            }
+        }
+        Box(Modifier.size(44.dp).clip(CircleShape).clickable { ui.go("alarms") }, contentAlignment = Alignment.Center) {
+            Ic(72, 26.dp)
+            if (ui.alarmActive) Box(Modifier.align(Alignment.TopEnd).size(12.dp).clip(CircleShape).background(t.alarm).border(1.dp, t.background, CircleShape))
+        }
+    }
+}
+
+@Composable
+fun GlassHome(ui: Ui, connected: Boolean) {
+    val t = LocalTeklaGlassTheme.current
+    val modules = glassModules(ui)
+    val pages = modules.chunked(6).ifEmpty { listOf(emptyList()) }
+    val pager = rememberPagerState(pageCount = { pages.size })
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        GlassBoilerCard(ui)
+        GlassOutputStrip(ui)
+        HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().weight(1f), pageSpacing = 10.dp) { page ->
+            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val rows = pages[page]
+                for (chunk in rows.chunked(2)) {
+                    Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        chunk.forEach { m -> GlassModuleTile(m, Modifier.weight(1f)) { ui.go(m.id) } }
+                        if (chunk.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                }
+                repeat(max(0, 3 - rows.chunked(2).size)) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+            repeat(pages.size) { i ->
+                Box(Modifier.padding(horizontal = 4.dp).size(if (i == pager.currentPage) 9.dp else 8.dp).clip(CircleShape).background(if (i == pager.currentPage) t.accent else t.idleLed))
+            }
+        }
+    }
+}
+
+@Composable
+private fun GlassBoilerCard(ui: Ui) {
+    val t = LocalTeklaGlassTheme.current
+    val temp = ui.n("0x2001")
+    val set = ui.n("0x2004")
+    val state = ui.n("0x2007")?.toInt() ?: 0
+    val running = state in 1..8
+    val power = ui.n("0x4005") ?: 0.0
+    val burn = ui.n("0x3710") ?: 0.0
+    val image = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12
+    GlassSurface(Modifier.fillMaxWidth().height(190.dp).clickable { ui.go("kociol") }) {
+        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.width(116.dp).fillMaxHeight(), contentAlignment = Alignment.Center) { Ic(image, 112.dp) }
+            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Kocioł", color = t.text, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.weight(1f))
+                    Text("›", color = t.text, fontSize = 36.sp, fontWeight = FontWeight.Light)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.size(11.dp).clip(CircleShape).background(if (running) t.activeGreen else t.idleLed))
+                    Text(if (running) "Praca" else "Postój", color = if (running) t.activeGreen else t.textSecondary, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                }
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(f1(temp), color = t.text, fontSize = 46.sp, fontWeight = FontWeight.Light)
+                    Text("°C", color = t.textSecondary, fontSize = 18.sp, modifier = Modifier.padding(bottom = 7.dp, start = 2.dp))
+                }
+                Text("→ ${f1(set, 1)} °C", color = t.accent, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+            }
+            Column(Modifier.width(78.dp).fillMaxHeight().padding(end = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Ic(61, 34.dp)
+                Text("${f1(power, 0)} %", color = t.text, fontSize = 18.sp)
+                Text("${f1(burn, 1)} kg/h", color = t.textSecondary, fontSize = 13.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun GlassOutputStrip(ui: Ui) {
+    val t = LocalTeklaGlassTheme.current
+    val cells = ui.m.screens["kociol"]?.bar ?: emptyList()
+    GlassSurface(Modifier.fillMaxWidth().height(58.dp)) {
+        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+            for (c in cells) {
+                val on = (ui.n(c.p)?.toInt() ?: 0) != 0
+                val color = when (c.k) {
+                    "mixer" -> if (ui.n(c.p)?.toInt() == 1) Color(0xFF4FA9FF) else Color(0xFFFF6B57)
+                    "pump" -> t.activeGreen
+                    else -> t.accent
+                }
+                PhysicalLedIndicator(c.l ?: "Wyjście", on, color)
+            }
+        }
+    }
+}
+
+@Composable
+private fun PhysicalLedIndicator(label: String, on: Boolean, color: Color) {
+    val t = LocalTeklaGlassTheme.current
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(13.dp).clip(CircleShape).background(if (on) color else t.idleLed).shadow(if (on) 8.dp else 0.dp, CircleShape))
+        Text(label, color = if (on) t.textSecondary else t.textMuted, fontSize = 8.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Unit) {
+    val t = LocalTeklaGlassTheme.current
+    GlassSurface(modifier.clickable(onClick = click), active = m.active, activeColor = m.accent) {
+        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.width(52.dp), contentAlignment = Alignment.Center) { Ic(m.icon, 36.dp) }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+                Text(m.title, color = t.text, fontSize = 17.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                m.valuePid?.let { pid ->
+                    val value = Ctl.source?.values?.value?.get(pid)
+                    val unit = if (m.id == "fuel") " kg" else " °C"
+                    Text("${f1(value)}$unit", color = t.text, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                }
+                m.secondPid?.let { pid ->
+                    val value = Ctl.source?.values?.value?.get(pid)
+                    Text("${m.secondLabel ?: ""} ${f1(value)}", color = t.textSecondary, fontSize = 13.sp)
+                }
+                m.setPid?.let { pid -> Text("→ ${f1(Ctl.source?.values?.value?.get(pid), 1)} °C", color = t.accent, fontSize = 13.sp) }
+            }
+            if (m.id != "fuel") Text("›", color = t.textSecondary, fontSize = 28.sp, fontWeight = FontWeight.Light)
+        }
+    }
+}
+
+@Composable
+private fun GlassSurface(modifier: Modifier = Modifier, active: Boolean = false, activeColor: Color = Color.Transparent, content: @Composable ColumnScope.() -> Unit) {
+    val t = LocalTeklaGlassTheme.current
+    Box(
+        modifier.clip(RoundedCornerShape(20.dp))
+            .background(Brush.linearGradient(listOf(t.surfaceStrong, t.surface, if (active) activeColor.copy(alpha = 0.10f) else t.surface)))
+            .border(1.dp, if (active) activeColor.copy(alpha = 0.45f) else t.border, RoundedCornerShape(20.dp))
+            .padding(horizontal = 14.dp, vertical = 10.dp)
+    ) { Column(content = content) }
+}
+
+private fun glassModules(ui: Ui): List<GlassModule> {
+    val v = ui.v
+    val out = mutableListOf<GlassModule>()
+    val co = (v["0x2105"] ?: 0.0).toInt()
+    if (co >= 1) out += GlassModule("co1", if (co >= 2) "CO1" else "CO", 62, "0x4001", "0x22F5", active = (v["0x2064"] ?: 0.0) > 0, accent = Color(0xFF72D94C))
+    if (co >= 2) out += GlassModule("co2", "CO2", 63, "0x4002", "0x22F6", active = (v["0x2065"] ?: 0.0) > 0, accent = Color(0xFF72D94C))
+    if ((v["0x2106"] ?: 0.0) != 0.0) out += GlassModule("cwu", "CWU", 66, "0x2110", "0x201A", active = (v["0x2014"] ?: 0.0) > 0, accent = Color(0xFF5AB4FF))
+    out += GlassModule("fuel", "Paliwo", 69, "0x3601", null, secondPid = "0x3600", secondLabel = "pojemność", accent = Color(0xFFFFA52E))
+    if ((v["0x2107"] ?: 0.0) != 0.0) out += GlassModule("bufor", "Bufor", 67, "0x2112", null, secondPid = "0x2113", secondLabel = "dół", accent = Color(0xFF5AB4FF))
+    if ((v["0x2108"] ?: 0.0) != 0.0) out += GlassModule("solary", "Solary", 71, "0x2109", null, secondPid = "0x2101", secondLabel = "moc", accent = Color(0xFFFFB52E))
+    if ((v["0x350C"] ?: 0.0) != 0.0) out += GlassModule("kaskada", "Kaskada", 70, null, null, accent = Color(0xFFB48CFF))
+    if ((v["0x3525"] ?: 0.0) != 0.0) out += GlassModule("magazyn", "Magazyn paliwa", 69, null, null, accent = Color(0xFFFFA52E))
+    return out
+}
+
+@Composable
+fun GlassBottomBar(ui: Ui, screen: String) {
+    val t = LocalTeklaGlassTheme.current
+    val v = ui.v
+    val co = (v["0x2105"] ?: 0.0).toInt()
+    val tabs = buildList {
+        add(Triple("kociol", "Kocioł", 60))
+        add(Triple("palnik", "Palnik", 61))
+        if (co >= 1) add(Triple("co1", "CO", 62))
+        if ((v["0x2106"] ?: 0.0) != 0.0) add(Triple("cwu", "CWU", 66))
+        add(Triple("power", "Power", 59))
+        add(Triple("more", "Menu", 77))
+    }.take(6)
+    GlassSurface(Modifier.fillMaxWidth().height(70.dp)) {
+        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+            for ((id, title, icon) in tabs) {
+                val selected = screen == id
+                Column(
+                    Modifier.weight(1f).fillMaxHeight().clickable {
+                        if (id == "power") {
+                            val p = ui.n("0x2005") ?: 0.0
+                            if (!ui.full) ui.toast("Sterowanie wymaga autoryzacji.")
+                            else {
+                                ui.toast("Wysyłam zmianę z odczytem zwrotnym…")
+                                ui.src.scope.launch { ui.src.write("0x2005", if (p > 0) 0.0 else 1.0) }
+                            }
+                        } else ui.go(id)
+                    },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    if (icon == 59) {
+                        Box(Modifier.size(25.dp), contentAlignment = Alignment.Center) {
+                            Box(Modifier.size(20.dp).border(2.dp, if ((v["0x2005"] ?: 0.0) > 0) t.activeGreen else t.textSecondary, CircleShape))
+                        }
+                    } else Ic(icon, 24.dp)
+                    Text(title, color = if (selected) t.accent else t.textSecondary, fontSize = 9.sp, maxLines = 1)
+                }
+            }
+        }
+    }
+}
