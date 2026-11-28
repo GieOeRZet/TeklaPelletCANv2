@@ -210,8 +210,8 @@ private fun GlassSurface(modifier: Modifier = Modifier, active: Boolean = false,
     val t = LocalTeklaGlassTheme.current
     Box(
         modifier.clip(RoundedCornerShape(20.dp))
-            .background(Brush.linearGradient(listOf(t.surfaceStrong, t.surface, if (active) activeColor.copy(alpha = 0.10f) else t.surface)))
-            .border(1.dp, if (active) activeColor.copy(alpha = 0.45f) else t.border, RoundedCornerShape(20.dp))
+            .background(Brush.linearGradient(listOf(t.surfaceStrong, t.surface, if (active) activeColor.copy(alpha = 0.07f) else t.surface)))
+            .border(1.dp, if (active) activeColor.copy(alpha = 0.28f) else t.border, RoundedCornerShape(20.dp))
             .padding(horizontal = 14.dp, vertical = 10.dp)
     ) { Column(content = content) }
 }
