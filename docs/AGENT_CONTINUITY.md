@@ -110,3 +110,41 @@ Rozróżniaj klienta sparowanego, który posiada trwały token, oraz klienta akt
 **NASTĘPNY KROK** — ...
 
 Ten dokument ma sprawić, że kolejny agent kontynuuje pracę, a nie odtwarza historię rozmów.
+
+## 13. Tryb pracy Android/UI — decyzja właściciela, 2026-11-28
+
+Praca nad interfejsem Android ma być prowadzona **autonomicznie i iteracyjnie**, bez oczekiwania na kolejne polecenie „kontynuuj”.
+
+Obowiązujący cykl:
+1. odczytaj aktualny kod, model i dokumentację,
+2. wykonaj zmianę zgodną z ustaleniami właściciela,
+3. sprawdź kod pod kątem błędów i regresji,
+4. uruchom dostępne testy lokalne; jeżeli środowisko agenta nie ma checkoutu repo/SDK, użyj CI jako obowiązkowego testu wykonawczego,
+5. pobierz i obejrzyj **rzeczywisty screenshot z emulatora**,
+6. porównaj go z kanoniczną referencją Modern Glass,
+7. popraw geometrię, proporcje, stany i kompozycję,
+8. powtarzaj aż kryteria akceptacji będą spełnione,
+9. po każdym większym etapie dokumentuj założenia, decyzje, zmiany, wyniki i otwarte punkty w `docs/`.
+
+**Nie uznaje się renderu AI za dowód działania UI. Dowodem jest PNG z rzeczywistego emulatora.**
+
+### Kanoniczne decyzje Home z 2026-11-28
+
+- Duży kafel **Kocioł jest stałym komponentem Home**.
+- Kafel Kocioł obejmuje również **dynamiczne fizyczne wskaźniki wyjść**. Nie tworzyć osobnego panelu wyjść pod kotłem.
+- Wyjście OFF ma wyglądać jak **wypalony/przygaszony fizyczny wskaźnik**; ON jest aktywne/świecące.
+- Małe kafle są oparte na wspólnym komponencie/template.
+- Home zachowuje siatkę 2×N; docelowa kompozycja referencyjna może używać 2×3 na stronę.
+- Modern Glass jest kanonicznym wyglądem, nie tylko paletą kolorów.
+- Nie dodawać modułów ani elementów na podstawie domysłu. Widoczność wynika z modelu/config.
+- Zmiana wymagająca decyzji produktowej właściciela = zatrzymać się i zapytać. Zwykłe błędy implementacyjne = naprawiać autonomicznie.
+
+### Weryfikacja
+
+Każda istotna zmiana Home wymaga:
+- build,
+- uruchomienia emulatora,
+- screenshotu Home,
+- oceny rzeczywistego PNG,
+- kolejnego przebiegu, jeśli obraz nie spełnia referencji.
+
