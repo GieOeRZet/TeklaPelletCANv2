@@ -68,16 +68,15 @@ fun GlassHome(ui: Ui, connected: Boolean) {
         HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().weight(1f), pageSpacing = 10.dp) { page ->
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val rows = pages[page]
-                // Home ma stałą siatkę 2×3. Kafelki nie rozciągają się pionowo,
-                // gdy na danej stronie jest mniej modułów — zachowujemy proporcje
-                // Modern Glass i miejsce na kolejne moduły konfiguracji.
-                for (row in 0 until 3) {
+                // Siatka ma 2 kolumny i do 3 wierszy. Przy mniejszej liczbie modułów
+                // wykorzystujemy tylko potrzebne wiersze, żeby Home nie zostawiał pustej połowy ekranu.
+                for (row in rows.chunked(2)) {
                     Row(
                         Modifier.fillMaxWidth().weight(1f),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        val left = rows.getOrNull(row * 2)
-                        val right = rows.getOrNull(row * 2 + 1)
+                        val left = row.getOrNull(0)
+                        val right = row.getOrNull(1)
                         if (left != null) {
                             GlassModuleTile(left, Modifier.weight(1f)) { ui.go(left.id) }
                         } else {
@@ -111,7 +110,7 @@ private fun GlassBoilerCard(ui: Ui) {
     val burn = ui.n("0x3710") ?: 0.0
     val image = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12
 
-    GlassSurface(Modifier.fillMaxWidth().height(250.dp).clickable { ui.go("kociol") }) {
+    GlassSurface(Modifier.fillMaxWidth().height(270.dp).clickable { ui.go("kociol") }) {
         Column(Modifier.fillMaxSize()) {
             Row(
                 Modifier.fillMaxWidth().height(190.dp),
