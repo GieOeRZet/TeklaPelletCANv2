@@ -324,7 +324,7 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
             }
         },
         trailing = if (m.id == "fuel") null else {
-            { Text("›", color = t.textSecondary, fontSize = 28.sp, fontWeight = FontWeight.Light) }
+            { Text("›", color = t.textMuted, fontSize = 22.sp, fontWeight = FontWeight.Light) }
         }
     )
 }
@@ -340,10 +340,42 @@ private fun GlassTileTemplate(
     trailing: (@Composable () -> Unit)?
 ) {
     GlassSurface(modifier.clickable(onClick = click), active = active, activeColor = activeColor) {
-        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.width(52.dp), contentAlignment = Alignment.Center) { icon() }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center, content = body)
-            if (trailing != null) Box(Modifier.width(28.dp), contentAlignment = Alignment.Center) { trailing() }
+        Box(Modifier.fillMaxSize()) {
+            Column(
+                Modifier.fillMaxSize().padding(end = 4.dp),
+                verticalArrangement = Arrangement.Center
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(46.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(activeColor.copy(alpha = if (active) .11f else .045f))
+                            .border(1.dp, activeColor.copy(alpha = if (active) .18f else .07f), RoundedCornerShape(14.dp)),
+                        contentAlignment = Alignment.Center
+                    ) { icon() }
+                    Spacer(Modifier.width(12.dp))
+                    Column(
+                        Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        content = body
+                    )
+                }
+            }
+            if (trailing != null) {
+                Box(
+                    Modifier.align(Alignment.TopEnd).padding(top = 1.dp),
+                    contentAlignment = Alignment.Center
+                ) { trailing() }
+            }
+            if (active) {
+                Box(
+                    Modifier.align(Alignment.BottomEnd)
+                        .padding(end = 2.dp, bottom = 2.dp)
+                        .size(6.dp)
+                        .clip(CircleShape)
+                        .background(activeColor)
+                )
+            }
         }
     }
 }
@@ -357,13 +389,19 @@ private fun GlassSurface(
 ) {
     val t = LocalTeklaGlassTheme.current
     Box(
-        modifier.clip(RoundedCornerShape(20.dp))
+        modifier
+            .shadow(8.dp, RoundedCornerShape(20.dp), ambientColor = Color.Black.copy(alpha = .20f), spotColor = Color.Black.copy(alpha = .28f))
+            .clip(RoundedCornerShape(20.dp))
             .background(
                 Brush.linearGradient(
-                    listOf(t.surfaceStrong, t.surface, if (active) activeColor.copy(alpha = 0.055f) else t.surface)
+                    listOf(
+                        t.surfaceStrong.copy(alpha = .98f),
+                        t.surface.copy(alpha = .96f),
+                        if (active) activeColor.copy(alpha = .075f) else t.surface.copy(alpha = .92f)
+                    )
                 )
             )
-            .border(1.dp, t.border, RoundedCornerShape(20.dp))
+            .border(1.dp, if (active) activeColor.copy(alpha = .22f) else t.border, RoundedCornerShape(20.dp))
             .padding(horizontal = 14.dp, vertical = 10.dp)
     ) {
         Column(content = content)
