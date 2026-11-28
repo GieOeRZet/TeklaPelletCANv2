@@ -152,31 +152,56 @@ private fun PhysicalLedIndicator(label: String, on: Boolean, color: Color) {
 @Composable
 private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Unit) {
     val t = LocalTeklaGlassTheme.current
-    GlassSurface(modifier.clickable(onClick = click), active = m.active, activeColor = m.accent) {
+    GlassTileTemplate(
+        modifier = modifier,
+        active = m.active,
+        activeColor = m.accent,
+        click = click,
+        icon = {
+            if (m.id == "fuel") {
+                val fuel = Ctl.source?.values?.value?.get("0x3601") ?: 0.0
+                val cap = Ctl.source?.values?.value?.get("0x3600") ?: 0.0
+                val res = Ctl.source?.values?.value?.get("0x3603") ?: 0.0
+                val (dots, empty) = fuelDots(fuel, cap, res)
+                HopperIcon(dots, empty, 40.dp, 48.dp)
+            } else Ic(m.icon, 36.dp)
+        },
+        body = {
+            Text(m.title, color = t.text, fontSize = 17.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+            m.valuePid?.let { pid ->
+                val value = Ctl.source?.values?.value?.get(pid)
+                val unit = if (m.id == "fuel") " kg" else " °C"
+                Text("${f1(value)}$unit", color = t.text, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+            }
+            m.secondPid?.let { pid ->
+                val value = Ctl.source?.values?.value?.get(pid)
+                Text("${m.secondLabel ?: ""} ${f1(value)}", color = t.textSecondary, fontSize = 13.sp)
+            }
+            m.setPid?.let { pid ->
+                Text("→ ${f1(Ctl.source?.values?.value?.get(pid), 1)} °C", color = t.accent, fontSize = 13.sp)
+            }
+        },
+        trailing = if (m.id == "fuel") null else {
+            { Text("›", color = t.textSecondary, fontSize = 28.sp, fontWeight = FontWeight.Light) }
+        }
+    )
+}
+
+@Composable
+private fun GlassTileTemplate(
+    modifier: Modifier,
+    active: Boolean,
+    activeColor: Color,
+    click: () -> Unit,
+    icon: @Composable () -> Unit,
+    body: @Composable ColumnScope.() -> Unit,
+    trailing: (@Composable () -> Unit)?
+) {
+    GlassSurface(modifier.clickable(onClick = click), active = active, activeColor = activeColor) {
         Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.width(52.dp), contentAlignment = Alignment.Center) {
-                if (m.id == "fuel") {
-                    val fuel = Ctl.source?.values?.value?.get("0x3601") ?: 0.0
-                    val cap = Ctl.source?.values?.value?.get("0x3600") ?: 0.0
-                    val res = Ctl.source?.values?.value?.get("0x3603") ?: 0.0
-                    val (dots, empty) = fuelDots(fuel, cap, res)
-                    HopperIcon(dots, empty, 40.dp, 48.dp)
-                } else Ic(m.icon, 36.dp)
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-                Text(m.title, color = t.text, fontSize = 17.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-                m.valuePid?.let { pid ->
-                    val value = Ctl.source?.values?.value?.get(pid)
-                    val unit = if (m.id == "fuel") " kg" else " °C"
-                    Text("${f1(value)}$unit", color = t.text, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-                }
-                m.secondPid?.let { pid ->
-                    val value = Ctl.source?.values?.value?.get(pid)
-                    Text("${m.secondLabel ?: ""} ${f1(value)}", color = t.textSecondary, fontSize = 13.sp)
-                }
-                m.setPid?.let { pid -> Text("→ ${f1(Ctl.source?.values?.value?.get(pid), 1)} °C", color = t.accent, fontSize = 13.sp) }
-            }
-            if (m.id != "fuel") Text("›", color = t.textSecondary, fontSize = 28.sp, fontWeight = FontWeight.Light)
+            Box(Modifier.width(52.dp), contentAlignment = Alignment.Center) { icon() }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center, content = body)
+            if (trailing != null) Box(Modifier.width(28.dp), contentAlignment = Alignment.Center) { trailing() }
         }
     }
 }
