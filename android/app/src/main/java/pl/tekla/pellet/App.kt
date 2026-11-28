@@ -109,19 +109,7 @@ fun TeklaApp() {
                     containerColor = LocalTeklaGlassTheme.current.background,
                     topBar = { if (screen == "home") GlassHomeHeader(ui, conn) else TopBar(ui, screen, conn, src.isDemo) },
                     bottomBar = {
-                        if (screen == "home") {
-                            GlassBottomBar(ui, screen)
-                        } else {
-                            NavigationBar(containerColor = Color(0xFF101014)) {
-                                for ((id, t, ic) in tabs) NavigationBarItem(
-                                    selected = screen == id,
-                                    onClick = { go(id) },
-                                    icon = { Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) { val n = ic.toIntOrNull(); if (n != null) Ic(n, 24.dp) else Text(ic, fontSize = 20.sp) } },
-                                    label = { Text(t, fontSize = 9.sp, maxLines = 1, softWrap = false) },
-                                    colors = NavigationBarItemDefaults.colors(selectedIconColor = Acc, selectedTextColor = Acc, indicatorColor = Panel2, unselectedIconColor = Mut, unselectedTextColor = Mut)
-                                )
-                            }
-                        }
+                        GlassBottomBar(ui, screen)
                     }
                 ) { pad ->
                     Box(
@@ -156,7 +144,15 @@ fun TopBar(ui: Ui, screen: String, conn: Boolean, demo: Boolean) {
     }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
-    Row(Modifier.fillMaxWidth().background(Color(0xFF101014)).statusBarsPadding().padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+    val t = LocalTeklaGlassTheme.current
+    Row(
+        Modifier.fillMaxWidth()
+            .background(Brush.linearGradient(listOf(t.surfaceStrong, t.surface)))
+            .border(1.dp, t.border, RoundedCornerShape(0.dp))
+            .statusBarsPadding()
+            .padding(horizontal = 14.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         Column(Modifier.weight(1f)) {
             Text(title, color = Txt, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             Text(java.text.SimpleDateFormat("EEE, d MMM · HH:mm", java.util.Locale("pl")).format(now), color = Mut, fontSize = 11.sp)
@@ -175,8 +171,17 @@ fun Chip(t: String, dot: Color, click: () -> Unit) {
 
 @Composable
 fun Card(title: String?, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.fillMaxWidth().background(Panel, RoundedCornerShape(16.dp)).border(1.dp, Line, RoundedCornerShape(16.dp)).padding(14.dp)) {
-        if (title != null) { Text(title.uppercase(), color = Mut, fontSize = 11.sp, letterSpacing = 0.9.sp, fontWeight = FontWeight.SemiBold); Spacer(Modifier.height(8.dp)) }
+    val t = LocalTeklaGlassTheme.current
+    Column(
+        modifier.fillMaxWidth()
+            .background(Brush.linearGradient(listOf(t.surfaceStrong, t.surface)), RoundedCornerShape(18.dp))
+            .border(1.dp, t.border, RoundedCornerShape(18.dp))
+            .padding(14.dp)
+    ) {
+        if (title != null) {
+            Text(title.uppercase(), color = t.textSecondary, fontSize = 11.sp, letterSpacing = 0.9.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(8.dp))
+        }
         content()
     }
 }
@@ -562,7 +567,7 @@ fun LevelSep(t: String) { Row(Modifier.fillMaxWidth().padding(top = 14.dp, botto
 fun MoreView(ui: Ui) {
     val items = ui.m.menu.filter { ui.m.menuVisible(it, ui.v, ui.level) }.mapNotNull { m -> ui.m.routeOf(m)?.let { it to m } }.filter { it.first !in listOf("cwu", "co1", "co2", "co3", "co4") }
     val names = mapOf(1 to "POZIOM 1 — INSTALATOR", 2 to "POZIOM 2", 3 to "POZIOM 3")
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (Ctl.devices.isEmpty()) {
             GlowCard(Modifier.fillMaxWidth(), Warn, null) { Row(verticalAlignment=Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text("BRAK MODUŁU",color=Warn,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=.8.sp); Text("Dodaj moduł TeklaPellet",color=Txt,fontSize=16.sp,fontWeight=FontWeight.Medium); Text("Wykrywanie mDNS, adres ręczny lub Bluetooth.",color=Mut,fontSize=11.sp) }; Button({ui.go("appset")}){Text("Dodaj")} } }
         } else { Card("URZĄDZENIE") { RowItem("Aktywny moduł",Ctl.activeName()){ui.go("appset")}; RowItem("Moduły",Ctl.devices.size.toString()){ui.go("appset")} } }
