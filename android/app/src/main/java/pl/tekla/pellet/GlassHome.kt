@@ -183,7 +183,7 @@ private fun GlassBoilerCard(ui: Ui) {
                                 Ic(icon, 31.dp, Modifier.alpha(if (on) 1f else 0.27f))
                             }
                             Text(
-                                when (c.k) {
+                                c.l ?: when (c.k) {
                                     "pump" -> "Pompa"
                                     "mixer" -> "Mieszacz"
                                     "grate" -> "Ruszt"
