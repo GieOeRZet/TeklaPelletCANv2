@@ -27,8 +27,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalConfiguration
 import kotlin.math.max
 import kotlinx.coroutines.launch
+
+
+private data class HomeMetrics(val scale: Float) {
+    val boilerH get() = 166.dp * scale
+    val boilerTopH get() = 116.dp * scale
+    val boilerOutH get() = 40.dp * scale
+    val tileH get() = 82.dp * scale
+    val gridH get() = (82.dp * 3f + 8.dp * 2f) * scale
+}
 
 private enum class GlassGlyph { Heating, Water, Fuel, Buffer, Solar, Cascade, Warehouse }
 
@@ -193,22 +203,24 @@ fun GlassHomeHeader(ui: Ui, connected: Boolean) {
 @Composable
 fun GlassHome(ui: Ui, connected: Boolean) {
     val t = LocalTeklaGlassTheme.current
+    val screenHeightDp = LocalConfiguration.current.screenHeightDp.toFloat()
+    val metrics = HomeMetrics((screenHeightDp / 730f).coerceIn(0.90f, 1.65f))
     val modules = glassModules(ui)
     val pages = modules.chunked(6).ifEmpty { listOf(emptyList()) }
     val pager = rememberPagerState(pageCount = { pages.size })
     val hasMultiplePages = pages.size > 1
 
     Column(Modifier.fillMaxSize()) {
-        GlassBoilerCard(ui)
+        GlassBoilerCard(ui, metrics)
 
         val pageContent: @Composable (List<GlassModule>) -> Unit = { pageModules ->
-            GlassHomeModuleGrid(pageModules, ui)
+            GlassHomeModuleGrid(pageModules, ui, metrics)
         }
 
         if (hasMultiplePages) {
             HorizontalPager(
                 state = pager,
-                modifier = Modifier.fillMaxWidth().height(262.dp),
+                modifier = Modifier.fillMaxWidth().height(metrics.gridH),
                 pageSpacing = 8.dp
             ) { page ->
                 pageContent(pages[page])
@@ -242,7 +254,8 @@ fun GlassHome(ui: Ui, connected: Boolean) {
 @Composable
 private fun GlassHomeModuleGrid(
     modules: List<GlassModule>,
-    ui: Ui
+    ui: Ui,
+    metrics: HomeMetrics
 ) {
     Column(
         Modifier.fillMaxWidth().height(262.dp),
@@ -250,7 +263,7 @@ private fun GlassHomeModuleGrid(
     ) {
         for (row in modules.chunked(2)) {
             Row(
-                Modifier.fillMaxWidth().height(82.dp),
+                Modifier.fillMaxWidth().height(metrics.tileH),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 val left = row.getOrNull(0)
@@ -271,7 +284,7 @@ private fun GlassHomeModuleGrid(
 }
 
 @Composable
-private fun GlassBoilerCard(ui: Ui) {
+private fun GlassBoilerCard(ui: Ui, metrics: HomeMetrics) {
     val t = LocalTeklaGlassTheme.current
     val temp = ui.n("0x2001")
     val set = ui.n("0x2004")
@@ -281,10 +294,10 @@ private fun GlassBoilerCard(ui: Ui) {
     val burn = ui.n("0x3710") ?: 0.0
     val image = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12
 
-    GlassSurface(Modifier.fillMaxWidth().height(166.dp).clickable { ui.go("kociol") }) {
+    GlassSurface(Modifier.fillMaxWidth().height(metrics.boilerH).clickable { ui.go("kociol") }) {
         Column(Modifier.fillMaxSize()) {
             Row(
-                Modifier.fillMaxWidth().height(116.dp),
+                Modifier.fillMaxWidth().height(metrics.boilerTopH),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(Modifier.width(104.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
@@ -324,7 +337,7 @@ private fun GlassBoilerCard(ui: Ui) {
             if (cells.isNotEmpty()) {
                 Spacer(Modifier.height(1.dp).fillMaxWidth().background(t.border.copy(alpha = 0.65f)))
                 Row(
-                    Modifier.fillMaxWidth().height(40.dp),
+                    Modifier.fillMaxWidth().height(metrics.boilerOutH),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
