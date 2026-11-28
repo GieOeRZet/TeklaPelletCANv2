@@ -1,19 +1,35 @@
 #!/bin/sh
 # Zrzuty ekranow aplikacji w emulatorze (CI). Wynik: docs/zrzuty_android/*.png
-set -e
+set -eu
 APK=android/app/build/outputs/apk/debug/app-debug.apk
-adb install -r "$APK"
+
+timeout 60 adb wait-for-device
+timeout 60 adb install -r "$APK"
 mkdir -p docs/zrzuty_android
-for s in home kociol palnik co1 co2 cwu config sched:co1 more module alarms stats; do
-  adb shell am force-stop pl.tekla.pellet
-  adb shell am start -n pl.tekla.pellet/.MainActivity --es screen "$s" >/dev/null
+: > docs/zrzuty_android/crash.log
+
+capture() {
+  screen="$1"
+  tick=""
+  if [ "$#" -ge 2 ]; then tick="$2"; fi
+  timeout 20 adb shell am force-stop pl.tekla.pellet
+  if [ -n "$tick" ]; then
+    timeout 20 adb shell am start -n pl.tekla.pellet/.MainActivity --es screen "$screen" --ei tick "$tick" >/dev/null
+  else
+    timeout 20 adb shell am start -n pl.tekla.pellet/.MainActivity --es screen "$screen" >/dev/null
+  fi
   sleep 6
-  adb exec-out screencap -p > "docs/zrzuty_android/$(echo $s | tr ':' '_').png"
+  suffix=""
+  if [ -n "$tick" ]; then suffix="_run"; fi
+  safe_screen=$(echo "$screen" | tr : _)
+  timeout 20 adb exec-out screencap -p > "docs/zrzuty_android/$safe_screen$suffix.png"
+}
+
+for s in home kociol palnik co1 co2 cwu config sched:co1 more module alarms stats; do
+  capture "$s"
 done
 for s in palnik kociol home; do
-  adb shell am force-stop pl.tekla.pellet
-  adb shell am start -n pl.tekla.pellet/.MainActivity --es screen "$s" --ei tick 25 >/dev/null
-  sleep 6
-  adb exec-out screencap -p > "docs/zrzuty_android/${s}_run.png"
+  capture "$s" 25
 done
-adb logcat -d -s AndroidRuntime:E > docs/zrzuty_android/crash.log || true
+
+timeout 20 adb logcat -d -s AndroidRuntime:E > docs/zrzuty_android/crash.log || true
