@@ -65,9 +65,15 @@ private fun GlassGlyphIcon(kind: GlassGlyph, size: Dp, tint: Color, modifier: Mo
                 line(left,bottom+s*.05f,right,bottom+s*.05f)
             }
             GlassGlyph.Water -> {
-                drawRoundRect(tint.copy(alpha=.08f), Offset(s*.25f,s*.18f), Size(s*.50f,s*.64f), cornerRadius=CornerRadius(s*.08f))
-                line(s*.32f,s*.57f,s*.68f,s*.57f)
-                line(s*.32f,s*.66f,s*.68f,s*.66f)
+                val path = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(s*.50f, s*.12f)
+                    cubicTo(s*.42f, s*.28f, s*.25f, s*.47f, s*.25f, s*.62f)
+                    cubicTo(s*.25f, s*.80f, s*.36f, s*.90f, s*.50f, s*.90f)
+                    cubicTo(s*.64f, s*.90f, s*.75f, s*.80f, s*.75f, s*.62f)
+                    cubicTo(s*.75f, s*.47f, s*.58f, s*.28f, s*.50f, s*.12f)
+                    close()
+                }
+                drawPath(path, tint, style=androidx.compose.ui.graphics.drawscope.Stroke(width=w))
             }
             GlassGlyph.Fuel -> {
                 drawRoundRect(tint.copy(alpha=.08f), Offset(s*.22f,s*.12f), Size(s*.56f,s*.72f), cornerRadius=CornerRadius(s*.08f))
@@ -76,14 +82,18 @@ private fun GlassGlyphIcon(kind: GlassGlyph, size: Dp, tint: Color, modifier: Mo
                 drawCircle(tint, s*.055f, Offset(s*.60f,s*.73f))
             }
             GlassGlyph.Buffer -> {
-                drawRoundRect(tint.copy(alpha=.08f), Offset(s*.27f,s*.12f), Size(s*.46f,s*.76f), cornerRadius=CornerRadius(s*.08f))
-                line(s*.32f,s*.43f,s*.68f,s*.43f); line(s*.32f,s*.60f,s*.68f,s*.60f)
+                drawOval(tint.copy(alpha=.08f), Offset(s*.22f,s*.10f), Size(s*.56f,s*.18f))
+                drawRoundRect(tint.copy(alpha=.05f), Offset(s*.22f,s*.19f), Size(s*.56f,s*.62f), cornerRadius=CornerRadius(s*.04f))
+                drawOval(tint, Offset(s*.22f,s*.72f), Size(s*.56f,s*.18f), style=androidx.compose.ui.graphics.drawscope.Stroke(width=w))
+                line(s*.22f,s*.19f,s*.22f,s*.81f); line(s*.78f,s*.19f,s*.78f,s*.81f)
             }
             GlassGlyph.Solar -> {
-                drawRect(tint.copy(alpha=.08f), Offset(s*.20f,s*.24f), Size(s*.60f,s*.42f))
-                line(s*.20f,s*.38f,s*.80f,s*.38f); line(s*.20f,s*.52f,s*.80f,s*.52f)
-                line(s*.35f,s*.24f,s*.35f,s*.66f); line(s*.50f,s*.24f,s*.50f,s*.66f); line(s*.65f,s*.24f,s*.65f,s*.66f)
-                line(s*.50f,s*.66f,s*.50f,s*.82f); line(s*.38f,s*.82f,s*.62f,s*.82f)
+                drawCircle(tint.copy(alpha=.08f), s*.22f, Offset(s*.50f,s*.50f))
+                drawCircle(tint, s*.22f, Offset(s*.50f,s*.50f), style=androidx.compose.ui.graphics.drawscope.Stroke(width=w))
+                line(s*.50f,s*.06f,s*.50f,s*.20f); line(s*.50f,s*.80f,s*.50f,s*.94f)
+                line(s*.06f,s*.50f,s*.20f,s*.50f); line(s*.80f,s*.50f,s*.94f,s*.50f)
+                line(s*.18f,s*.18f,s*.28f,s*.28f); line(s*.72f,s*.72f,s*.82f,s*.82f)
+                line(s*.82f,s*.18f,s*.72f,s*.28f); line(s*.28f,s*.72f,s*.18f,s*.82f)
             }
             GlassGlyph.Cascade -> {
                 line(s*.20f,s*.30f,s*.80f,s*.30f); line(s*.30f,s*.50f,s*.70f,s*.50f); line(s*.40f,s*.70f,s*.60f,s*.70f)
@@ -175,9 +185,13 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                 val rows = pages[page]
                 // Siatka ma 2 kolumny i do 3 wierszy. Przy mniejszej liczbie modułów
                 // wykorzystujemy tylko potrzebne wiersze, żeby Home nie zostawiał pustej połowy ekranu.
-                for (row in rows.chunked(2)) {
+                val gridRows = rows.chunked(2)
+                for (row in gridRows) {
                     Row(
-                        Modifier.fillMaxWidth().height(92.dp),
+                        Modifier.fillMaxWidth().then(
+                            if (gridRows.size >= 3) Modifier.weight(1f)
+                            else Modifier.height(108.dp)
+                        ),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         val left = row.getOrNull(0)
