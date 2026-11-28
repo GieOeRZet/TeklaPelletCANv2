@@ -41,7 +41,7 @@ fun GlassHomeHeader(ui: Ui, connected: Boolean) {
     val t = LocalTeklaGlassTheme.current
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(42.dp), contentAlignment = Alignment.Center) {
-            Text("♨", color = t.accent, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            FlameMark(t.accent)
         }
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("TeklaPellet", color = t.text, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
@@ -51,9 +51,24 @@ fun GlassHomeHeader(ui: Ui, connected: Boolean) {
             }
         }
         Box(Modifier.width(42.dp).height(54.dp).clickable { ui.go("alarms") }, contentAlignment = Alignment.Center) {
-            Ic(72, 26.dp)
+            Ic(78, 26.dp)
             if (ui.alarmActive) Box(Modifier.align(Alignment.TopEnd).size(12.dp).clip(CircleShape).background(t.alarm).border(1.dp, t.background, CircleShape))
         }
+    }
+}
+
+@Composable
+private fun FlameMark(color: Color) {
+    Canvas(Modifier.size(28.dp)) {
+        val p = androidx.compose.ui.graphics.Path().apply {
+            moveTo(size.width * 0.50f, size.height * 0.03f)
+            cubicTo(size.width * 0.44f, size.height * 0.23f, size.width * 0.70f, size.height * 0.30f, size.width * 0.64f, size.height * 0.52f)
+            cubicTo(size.width * 0.60f, size.height * 0.66f, size.width * 0.43f, size.height * 0.68f, size.width * 0.44f, size.height * 0.92f)
+            cubicTo(size.width * 0.22f, size.height * 0.78f, size.width * 0.16f, size.height * 0.58f, size.width * 0.29f, size.height * 0.40f)
+            cubicTo(size.width * 0.36f, size.height * 0.30f, size.width * 0.42f, size.height * 0.18f, size.width * 0.50f, size.height * 0.03f)
+            close()
+        }
+        drawPath(p, color)
     }
 }
 
@@ -229,8 +244,8 @@ private fun GlassSurface(modifier: Modifier = Modifier, active: Boolean = false,
     val t = LocalTeklaGlassTheme.current
     Box(
         modifier.clip(RoundedCornerShape(20.dp))
-            .background(Brush.linearGradient(listOf(t.surfaceStrong, t.surface, if (active) activeColor.copy(alpha = 0.07f) else t.surface)))
-            .border(1.dp, if (active) activeColor.copy(alpha = 0.16f) else t.border, RoundedCornerShape(20.dp))
+            .background(Brush.linearGradient(listOf(t.surfaceStrong, t.surface, if (active) activeColor.copy(alpha = 0.055f) else t.surface)))
+            .border(1.dp, t.border, RoundedCornerShape(20.dp))
             .padding(horizontal = 14.dp, vertical = 10.dp)
     ) { Column(content = content) }
 }
