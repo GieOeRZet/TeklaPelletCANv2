@@ -196,39 +196,74 @@ fun GlassHome(ui: Ui, connected: Boolean) {
     val modules = glassModules(ui)
     val pages = modules.chunked(6).ifEmpty { listOf(emptyList()) }
     val pager = rememberPagerState(pageCount = { pages.size })
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val hasMultiplePages = pages.size > 1
+
+    Column(Modifier.fillMaxSize()) {
         GlassBoilerCard(ui)
-        HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().height(300.dp), pageSpacing = 8.dp) { page ->
-            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val rows = pages[page]
-                // Siatka ma 2 kolumny i do 3 wierszy. Przy mniejszej liczbie modułów
-                // wykorzystujemy tylko potrzebne wiersze, żeby Home nie zostawiał pustej połowy ekranu.
-                val gridRows = rows.chunked(2)
-                for (row in gridRows) {
-                    Row(
-                        Modifier.fillMaxWidth().height(88.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        val left = row.getOrNull(0)
-                        val right = row.getOrNull(1)
-                        if (left != null) {
-                            GlassModuleTile(left, Modifier.weight(1f)) { ui.go(left.id) }
-                        } else {
-                            Spacer(Modifier.weight(1f))
-                        }
-                        if (right != null) {
-                            GlassModuleTile(right, Modifier.weight(1f)) { ui.go(right.id) }
-                        } else {
-                            Spacer(Modifier.weight(1f))
-                        }
-                    }
+
+        if (hasMultiplePages) {
+            HorizontalPager(
+                state = pager,
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                pageSpacing = 8.dp
+            ) { page ->
+                GlassHomeModuleGrid(pages[page], ui)
+            }
+
+            // Stała pozycja kropek: bezpośrednio nad dolną belką nawigacyjną.
+            Row(
+                Modifier.fillMaxWidth().height(28.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                repeat(pages.size) { i ->
+                    Box(
+                        Modifier
+                            .padding(horizontal = 3.dp)
+                            .size(if (i == pager.currentPage) 8.dp else 7.dp)
+                            .clip(CircleShape)
+                            .background(if (i == pager.currentPage) t.accent else t.idleLed)
+                    )
                 }
             }
+        } else {
+            // Jedna strona = brak przewijania i brak kropek.
+            GlassHomeModuleGrid(
+                pages.first(),
+                ui,
+                Modifier.fillMaxWidth().weight(1f)
+            )
         }
-        Spacer(Modifier.height(150.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            repeat(pages.size) { i ->
-                Box(Modifier.padding(horizontal = 3.dp).size(if (i == pager.currentPage) 8.dp else 7.dp).clip(CircleShape).background(if (i == pager.currentPage) t.accent else t.idleLed))
+    }
+}
+
+@Composable
+private fun GlassHomeModuleGrid(
+    modules: List<GlassModule>,
+    ui: Ui,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        for (row in modules.chunked(2)) {
+            Row(
+                Modifier.fillMaxWidth().weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                val left = row.getOrNull(0)
+                val right = row.getOrNull(1)
+                if (left != null) {
+                    GlassModuleTile(left, Modifier.weight(1f)) { ui.go(left.id) }
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
+                if (right != null) {
+                    GlassModuleTile(right, Modifier.weight(1f)) { ui.go(right.id) }
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
             }
         }
     }
