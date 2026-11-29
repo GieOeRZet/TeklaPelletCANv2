@@ -204,7 +204,7 @@ fun GlassHomeHeader(ui: Ui, connected: Boolean) {
 fun GlassHome(ui: Ui, connected: Boolean) {
     val t = LocalTeklaGlassTheme.current
     val screenHeightDp = LocalConfiguration.current.screenHeightDp.toFloat()
-    val metrics = HomeMetrics((screenHeightDp / 730f).coerceIn(0.90f, 1.65f))
+    val metrics = HomeMetrics((screenHeightDp / 650f).coerceIn(0.90f, 1.35f))
     val modules = glassModules(ui)
     val pages = modules.chunked(6).ifEmpty { listOf(emptyList()) }
     val pager = rememberPagerState(pageCount = { pages.size })
