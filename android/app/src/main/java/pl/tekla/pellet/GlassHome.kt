@@ -589,18 +589,18 @@ private fun GlassSurface(
     Box(
         modifier
             .clip(shape)
-            // One material layer only: no stacked top edge / fake second card.
-            .background(Color.Transparent)
+            // One material surface. The surface itself is translucent; the visual
+            // depth comes from the panel light field behind it, not from a nested
+            // "card inside a card".
             .drawBehind {
-                // Dark transparent glass body. The panel remains translucent so the
-                // ambient field behind it contributes to the material instead of
-                // becoming an opaque grey card.
+                // Dark smoked glass: deliberately lower opacity than the previous
+                // pass so the ambient field can actually influence the surface.
                 drawRoundRect(
                     brush = Brush.linearGradient(
                         listOf(
-                            Color(0xCC3A4651),
-                            Color(0x9E26323D),
-                            Color(0xB8141D25)
+                            Color(0xB83C4853),
+                            Color(0x8E27333D),
+                            Color(0xA0131B22)
                         ),
                         start = Offset(0f, 0f),
                         end = Offset(size.width, size.height)
@@ -608,54 +608,39 @@ private fun GlassSurface(
                     cornerRadius = CornerRadius(22.dp.toPx())
                 )
 
-                // Soft refraction band at the top — intentionally blurred and
-                // extremely low contrast, matching the reference glass rather
-                // than a neon outline.
+                // A single broad refraction wash. It is intentionally soft and
+                // asymmetric, so the material reads as glass instead of plastic.
                 drawRoundRect(
                     brush = Brush.verticalGradient(
                         listOf(
-                            t.glassHighlight.copy(alpha = .42f),
+                            t.glassHighlight.copy(alpha = .20f),
                             Color.Transparent
                         ),
                         startY = 0f,
-                        endY = size.height * .24f
+                        endY = size.height * .38f
                     ),
                     cornerRadius = CornerRadius(22.dp.toPx())
                 )
 
-                // Single, quiet glass rim. No second highlight line.
+                // Very restrained ambient tint from the active module. No glow,
+                // no luminous outline.
+                if (active) {
+                    drawCircle(
+                        activeColor.copy(alpha = .045f),
+                        radius = size.maxDimension * .52f,
+                        center = Offset(size.width * .88f, size.height * .48f)
+                    )
+                }
+
+                // Exactly one quiet perimeter rim.
                 drawRoundRect(
-                    color = t.border.copy(alpha = .40f),
+                    color = t.border.copy(alpha = .30f),
                     style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
                     cornerRadius = CornerRadius(22.dp.toPx())
                 )
             }
             .padding(horizontal = 10.dp, vertical = 4.dp)
     ) {
-        // Refracted ambient light is a separate, clipped material layer. It is
-        // blurred before it reaches the surface, so changing the panel's light
-        // field changes the appearance of the glass without adding neon glow.
-        Box(
-            Modifier
-                .matchParentSize()
-                .clip(shape)
-                .blur(22.dp)
-                .alpha(.62f)
-        ) {
-            Canvas(Modifier.fillMaxSize()) {
-                drawCircle(
-                    t.glassHighlight.copy(alpha = .18f),
-                    radius = size.maxDimension * .52f,
-                    center = Offset(size.width * .08f, size.height * .04f)
-                )
-                drawCircle(
-                    if (active) activeColor.copy(alpha = .12f) else t.accent.copy(alpha = .055f),
-                    radius = size.maxDimension * .42f,
-                    center = Offset(size.width * .88f, size.height * .58f)
-                )
-            }
-        }
-
         Column(content = content)
     }
 }
