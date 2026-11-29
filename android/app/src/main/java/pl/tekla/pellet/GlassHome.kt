@@ -446,7 +446,6 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
                     Text("›", color = t.textSecondary, fontSize = 17.sp, fontWeight = FontWeight.Light)
                 }
             }
-        }
     )
 }
 
