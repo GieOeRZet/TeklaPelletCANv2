@@ -330,19 +330,44 @@ fun SysTile(ui: Ui, id: String, modifier: Modifier) {
 
 /** Zbiornik paliwa: wypełnienie rzędami kropek w pionie, od dołu (6 rzędów x 4 kolumny; liczba zapalonych wg promili pojemności); przy rezerwie litera E. */
 @Composable
-fun HopperIcon(dots: Int, empty: Boolean, w: androidx.compose.ui.unit.Dp = 40.dp, h: androidx.compose.ui.unit.Dp = 48.dp) {
-    val tm = androidx.compose.ui.text.rememberTextMeasurer()
+fun HopperIcon(
+    dots: Int,
+    empty: Boolean,
+    w: androidx.compose.ui.unit.Dp = 40.dp,
+    h: androidx.compose.ui.unit.Dp = 48.dp
+) {
     Canvas(Modifier.size(w, h)) {
         val sc = size.width / 40f
-        val rr = androidx.compose.ui.geometry.CornerRadius(6f * sc)
-        drawRoundRect(Color(0xFF17171C), Offset(3f * sc, 2f * sc), Size(34f * sc, 44f * sc), rr)
-        drawRoundRect(Color(0xFF7D7D8A), Offset(3f * sc, 2f * sc), Size(34f * sc, 44f * sc), rr, style = Stroke(1.5f * sc))
+        val outline = Color(0xFFB8C0C8)
+        val fill = Acc2
+        val stroke = 1.8f * sc
+
+        // Transparent glass-style hopper: outline + pellets, no opaque black rectangle.
+        drawRoundRect(
+            color = outline.copy(alpha = .80f),
+            topLeft = Offset(5f * sc, 5f * sc),
+            size = Size(30f * sc, 36f * sc),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(4f * sc),
+            style = Stroke(stroke)
+        )
+        drawLine(
+            color = outline.copy(alpha = .80f),
+            start = Offset(9f * sc, 5f * sc),
+            end = Offset(31f * sc, 5f * sc),
+            strokeWidth = stroke
+        )
         if (empty) {
-            val r = tm.measure("E", androidx.compose.ui.text.TextStyle(color = Acc2, fontSize = (22f * sc / density).sp, fontWeight = FontWeight.ExtraBold))
-            drawText(r, topLeft = Offset(20f * sc - r.size.width / 2f, 24f * sc - r.size.height / 2f))
-        } else for (r in 0 until 6) for (c in 0 until 4) {
-            val idx = (5 - r) * 4 + c; val ctr = Offset((9.5f + c * 7f) * sc, (9f + r * 6.4f) * sc)
-            if (idx < dots) { drawCircle(Acc2.copy(alpha = 0.3f), 4.1f * sc, ctr); drawCircle(Acc2, 2.8f * sc, ctr) }
+            drawCircle(fill, 3.2f * sc, Offset(15f * sc, 34f * sc))
+            drawCircle(fill.copy(alpha = .55f), 3.2f * sc, Offset(25f * sc, 34f * sc))
+        } else {
+            for (r in 0 until 6) for (c in 0 until 4) {
+                val idx = (5 - r) * 4 + c
+                if (idx < dots) {
+                    val ctr = Offset((11f + c * 6f) * sc, (34f - r * 5f) * sc)
+                    drawCircle(fill.copy(alpha = .28f), 3.2f * sc, ctr)
+                    drawCircle(fill, 2.0f * sc, ctr)
+                }
+            }
         }
     }
 }
