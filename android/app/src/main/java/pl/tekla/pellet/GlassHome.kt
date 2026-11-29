@@ -43,7 +43,7 @@ private data class HomeMetrics(
 ) {
     companion object {
         fun from(available: Dp, rows: Int): HomeMetrics {
-            val boilerH = available * 0.36f
+            val boilerH = available * 0.34f
             val boilerOutH = (boilerH * 0.20f).coerceIn(34.dp, 52.dp)
             val boilerTopH = boilerH - boilerOutH - 1.dp
             val gridH = available * if (rows >= 3) 0.60f else 0.30f
@@ -277,7 +277,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
         ) {
             GlassBoilerCard(
                 ui = ui,
-                modifier = Modifier.fillMaxWidth().weight(0.36f)
+                modifier = Modifier.fillMaxWidth().weight(0.34f)
             )
 
             Spacer(Modifier.height(8.dp))
@@ -285,7 +285,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
             if (hasMultiplePages) {
                 HorizontalPager(
                     state = pager,
-                    modifier = Modifier.fillMaxWidth().weight(0.51f),
+                    modifier = Modifier.fillMaxWidth().weight(0.53f),
                     pageSpacing = 8.dp
                 ) { page ->
                     GlassHomeModuleGrid(pages[page], ui)
@@ -312,7 +312,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                 GlassHomeModuleGrid(
                     pages.first(),
                     ui,
-                    Modifier.weight(0.51f)
+                    Modifier.weight(0.53f)
                 )
             }
         }
