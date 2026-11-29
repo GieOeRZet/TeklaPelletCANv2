@@ -300,8 +300,8 @@ private fun GlassBoilerCard(ui: Ui, metrics: HomeMetrics) {
                 Modifier.fillMaxWidth().height(metrics.boilerTopH),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(Modifier.width(104.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                    Ic(image, 82.dp)
+                Box(Modifier.width(120.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                    Ic(image, 100.dp)
                 }
                 Column(
                     Modifier.weight(1f).fillMaxHeight(),
@@ -314,10 +314,10 @@ private fun GlassBoilerCard(ui: Ui, metrics: HomeMetrics) {
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Box(Modifier.size(8.dp).clip(CircleShape).background(if (running) t.activeGreen else t.idleLed))
-                        Text(if (running) "Praca" else "Postój", color = if (running) t.activeGreen else t.textSecondary, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                        Text(if (running) "Praca" else "Postój", color = if (running) t.activeGreen else t.textSecondary, fontSize = 19.sp, fontWeight = FontWeight.Medium)
                     }
                     Row(verticalAlignment = Alignment.Bottom) {
-                        Text(f1(temp), color = t.text, fontSize = 36.sp, fontWeight = FontWeight.Light)
+                        Text(f1(temp), color = t.text, fontSize = 44.sp, fontWeight = FontWeight.Light)
                         Text("°C", color = t.textSecondary, fontSize = 18.sp, modifier = Modifier.padding(bottom = 7.dp, start = 2.dp))
                     }
                     Text("→ ${f1(set, 1)} °C", color = t.accent, fontSize = 18.sp, fontWeight = FontWeight.Medium)
