@@ -33,11 +33,11 @@ import kotlinx.coroutines.launch
 
 
 private data class HomeMetrics(val scale: Float) {
-    val boilerH get() = 180.dp * scale
-    val boilerTopH get() = 126.dp * scale
-    val boilerOutH get() = 40.dp * scale
-    val tileH get() = 120.dp * scale
-    val gridH get() = (120.dp * 3f + 8.dp * 2f) * scale
+    val boilerH get() = 158.dp * scale
+    val boilerTopH get() = 112.dp * scale
+    val boilerOutH get() = 36.dp * scale
+    val tileH get() = 92.dp * scale
+    val gridH get() = (92.dp * 3f + 8.dp * 2f) * scale
 }
 
 private enum class GlassGlyph { Heating, Water, Fuel, Buffer, Solar, Cascade, Warehouse }
@@ -495,7 +495,7 @@ private fun GlassSurface(
 
 private fun glassModules(ui: Ui): List<GlassModule> {
     val v = ui.v
-    val demo = Ctl.source?.isDemo == true
+    val demo = ui.src.isDemo
     // Demo configuration is the authoritative module visibility source; live values remain the value source.
     fun cfg(pid: String): Double? = if (demo) ui.m.demoConfig[pid] else v[pid]
     val out = mutableListOf<GlassModule>()
@@ -525,7 +525,7 @@ fun GlassBottomBar(ui: Ui, screen: String) {
         add(Triple("power", "Power", 4))
         add(Triple("more", "Menu", 5))
     }.take(6)
-    GlassSurface(Modifier.navigationBarsPadding().fillMaxWidth().height(48.dp)) {
+    GlassSurface(Modifier.navigationBarsPadding().fillMaxWidth().height(62.dp)) {
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             for ((id, title, icon) in tabs) {
                 val selected = screen == id
