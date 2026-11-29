@@ -116,11 +116,19 @@ fun TeklaApp() {
                         Modifier.padding(pad).fillMaxSize()
                             .background(Brush.verticalGradient(listOf(LocalTeklaGlassTheme.current.background, Color(0xFF111A23))))
                     ) {
-                        Column(
-                            Modifier.fillMaxSize().then(if (screen == "home") Modifier.padding(horizontal = 10.dp, vertical = 7.dp) else Modifier.verticalScroll(rememberScrollState()).padding(12.dp)),
-                            verticalArrangement = if (screen == "home") Arrangement.Top else Arrangement.spacedBy(10.dp)
-                        ) {
-                            key(screen) { Body(ui, screen) }
+                        if (screen == "home") {
+                            Box(
+                                Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 7.dp)
+                            ) {
+                                key(screen) { Body(ui, screen) }
+                            }
+                        } else {
+                            Column(
+                                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                key(screen) { Body(ui, screen) }
+                            }
                         }
                     }
                 }
