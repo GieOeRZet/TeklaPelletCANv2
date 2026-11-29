@@ -377,16 +377,24 @@ fun HopperIcon(
             val fillTop = top + height - stroke - fillHeight
             clipRect(left + stroke, top + stroke, left + width - stroke, top + height - stroke) {
                 drawRoundRect(
-                    color = fill.copy(alpha = .16f),
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            fill.copy(alpha = .30f),
+                            fill.copy(alpha = .12f)
+                        ),
+                        startY = fillTop,
+                        endY = top + height
+                    ),
                     topLeft = Offset(left + stroke, fillTop),
                     size = Size(width - stroke * 2f, fillHeight + stroke),
                     cornerRadius = androidx.compose.ui.geometry.CornerRadius(3f * sc)
                 )
+                // Górna powierzchnia płynu — cienka, spokojna linia.
                 drawLine(
-                    color = fill.copy(alpha = .78f),
+                    color = fill.copy(alpha = .88f),
                     start = Offset(left + stroke * 1.5f, fillTop),
                     end = Offset(left + width - stroke * 1.5f, fillTop),
-                    strokeWidth = 1.7f * sc
+                    strokeWidth = 1.8f * sc
                 )
             }
         }
