@@ -243,8 +243,8 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                 .background(
                     Brush.radialGradient(
                         colors = listOf(
-                            Color(0xFF7890A8).copy(alpha = .20f),
-                            Color(0xFF7890A8).copy(alpha = .045f),
+                            Color(0xFF7890A8).copy(alpha = .24f),
+                            Color(0xFF7890A8).copy(alpha = .055f),
                             Color.Transparent
                         ),
                         center = Offset(0.18f, 0.20f),
@@ -258,8 +258,8 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                 .background(
                     Brush.radialGradient(
                         colors = listOf(
-                            t.accent.copy(alpha = .11f),
-                            t.accent.copy(alpha = .03f),
+                            t.accent.copy(alpha = .16f),
+                            t.accent.copy(alpha = .035f),
                             Color.Transparent
                         ),
                         center = Offset(0.88f, 0.63f),
@@ -273,7 +273,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                 .background(
                     Brush.radialGradient(
                         colors = listOf(
-                            Color(0xFF4F7694).copy(alpha = .13f),
+                            Color(0xFF4F7694).copy(alpha = .15f),
                             Color.Transparent
                         ),
                         center = Offset(0.50f, 0.98f),
