@@ -595,9 +595,9 @@ private fun GlassSurface(
                 drawRoundRect(
                     brush = Brush.linearGradient(
                         listOf(
-                            Color(0x743E4B57),
-                            Color(0x4F2A3741),
-                            Color(0x5D17232D)
+                            Color(0x683F4C58),
+                            Color(0x472B3842),
+                            Color(0x5217222C)
                         ),
                         start = Offset(0f, 0f),
                         end = Offset(size.width, size.height)
@@ -610,7 +610,7 @@ private fun GlassSurface(
                 drawRoundRect(
                     brush = Brush.verticalGradient(
                         listOf(
-                            t.glassHighlight.copy(alpha = .11f),
+                            t.glassHighlight.copy(alpha = .09f),
                             Color.Transparent
                         ),
                         startY = 0f,
@@ -638,6 +638,41 @@ private fun GlassSurface(
             }
             .padding(horizontal = 10.dp, vertical = 4.dp)
     ) {
+        // Frosted layer: a very soft, diffused light field inside the material.
+        // It is intentionally broad and low-contrast; it must read as milky glass,
+        // not as a neon glow or a second border.
+        Box(
+            Modifier
+                .matchParentSize()
+                .blur(24.dp)
+                .alpha(.72f)
+                .background(
+                    Brush.radialGradient(
+                        colors = listOf(
+                            Color(0xFFB7C5CF).copy(alpha = .075f),
+                            Color.Transparent
+                        ),
+                        center = Offset(0.18f * 360f, 0.06f * 260f),
+                        radius = 260f
+                    )
+                )
+        )
+        Box(
+            Modifier
+                .matchParentSize()
+                .blur(30.dp)
+                .alpha(.62f)
+                .background(
+                    Brush.radialGradient(
+                        colors = listOf(
+                            t.accent.copy(alpha = .045f),
+                            Color.Transparent
+                        ),
+                        center = Offset(0.92f * 360f, 0.78f * 260f),
+                        radius = 300f
+                    )
+                )
+        )
         Column(content = content)
     }
 }
