@@ -148,3 +148,24 @@ Każda istotna zmiana Home wymaga:
 - oceny rzeczywistego PNG,
 - kolejnego przebiegu, jeśli obraz nie spełnia referencji.
 
+
+
+## 14. Baseline przekazania Android Home — 2026-11-29
+
+Pełny handoff: `docs/HANDOFF_2026-11-29_ANDROID_HOME.md`.
+
+### Punkt kontrolny
+- Baseline commit: `a6caaf37847aa59269207f756f1a01023bd3ffa5`
+- Ostatni udany CI: run **#251**.
+- Realny screenshot Home 1080×2400 z run #251 jest nowym punktem wyjściowym.
+- Artefakt screenshotów: ID `15299980253`.
+- Od tego miejsca nie cofać geometrii bez porównania z baseline'em.
+
+### Obowiązujące zachowanie Home
+- Kropki tylko przy >1 stronie.
+- Przy jednej stronie brak kropek i brak przewijania.
+- Kropki zawsze w stałej pozycji tuż nad dolną belką.
+- Dolna belka jest stała.
+- Kocioł jest stałym dużym komponentem i zawiera fizyczne wskaźniki wyjść.
+- Małe kafle są wspólnym template.
+- Grafiki mogą być własne, ale muszą pasować do elementu i Modern Glass.
