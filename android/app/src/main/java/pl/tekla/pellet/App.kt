@@ -109,7 +109,7 @@ fun TeklaApp() {
                     containerColor = LocalTeklaGlassTheme.current.background,
                     topBar = { if (screen == "home") GlassHomeHeader(ui, conn) else TopBar(ui, screen, conn, src.isDemo) },
                     bottomBar = {
-                        GlassBottomBar(ui, screen)
+                        if (screen != "home") GlassBottomBar(ui, screen)
                     }
                 ) { pad ->
                     Box(
