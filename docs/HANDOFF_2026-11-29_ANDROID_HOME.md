@@ -93,3 +93,10 @@ Najważniejsze otwarte punkty:
 ## Status
 **BASELINE ESTABLISHED — RUN #251.**
 Od tego miejsca kolejny agent ma kontynuować bez cofania się do starych runów, chyba że porównanie wskaże konkretną regresję.
+
+
+## Aktualizacja — 2026-11-29 — Run #318 jako nowy baseline
+
+Run #318 jest nowym **wizualnym punktem wyjścia** Android Home. Prawdziwy screenshot 1080×2400 został pobrany i obejrzany po zakończeniu CI. Zachowujemy: dynamiczne moduły, strony HorizontalPager, wspólny GlassTileTemplate, duży Kocioł z dynamicznymi wyjściami, MenuTree oraz Frosted Glass. Kolorowe tło pozostaje tłem testowym materiału.
+
+Pełna specyfikacja i zasady są zapisane w docs/ANDROID_HOME_CANONICAL_2026-11-29.md.
