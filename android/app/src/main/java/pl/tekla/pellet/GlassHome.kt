@@ -385,14 +385,31 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                             "mixer" -> t.accent
                             else -> t.accent
                         }
-                        val led = if (on) activeTint.copy(alpha = .92f) else t.idleLed.copy(alpha = .34f)
+                        val led = if (on) activeTint.copy(alpha = .92f) else Color.White.copy(alpha = .18f)
                         Column(
                             Modifier.weight(1f).fillMaxHeight(),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
-                            // Ikona jest jedynym wskaźnikiem stanu. Lista jest dynamiczna z modelu kotła.
-                            GlassOutputGlyph(cell.k, 29.dp, led, frame, raw)
+                            // OFF = test "zaparowane lustro": neutralny, miękki ślad ikony,
+                            // bez koloru i bez kropki. ON zachowuje prawdziwy akcent funkcji.
+                            if (on) {
+                                GlassOutputGlyph(cell.k, 29.dp, led, frame, raw)
+                            } else {
+                                Box(Modifier.size(29.dp), contentAlignment = Alignment.Center) {
+                                    GlassOutputGlyph(
+                                        cell.k, 29.dp,
+                                        Color.White.copy(alpha = .075f),
+                                        frame, raw,
+                                        Modifier.blur(2.4.dp)
+                                    )
+                                    GlassOutputGlyph(
+                                        cell.k, 29.dp,
+                                        Color.White.copy(alpha = .18f),
+                                        frame, raw
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -505,7 +522,7 @@ private fun GlassTileTemplate(
                         .background(
                             Brush.radialGradient(
                                 colors = listOf(
-                                    activeColor.copy(alpha = if (active) .055f else .025f),
+                                    if (active) activeColor.copy(alpha = .050f) else Color.White.copy(alpha = .020f),
                                     Color.Transparent
                                 ),
                                 radius = 42f
@@ -588,18 +605,32 @@ private fun GlassSurface(
                     )
                 )
                 .drawBehind {
-                    // A broad, soft reflection gives the material its "frosted"
-                    // character without a neon halo or a second top edge.
+                    // Frosted "depth": one soft reflection plane and one soft
+                    // lower shadow. It must read as glass, not as a painted grey card.
                     drawCircle(
-                        Color.White.copy(alpha = .018f),
-                        radius = size.minDimension * .82f,
-                        center = Offset(size.width * .12f, size.height * .02f)
+                        Color.White.copy(alpha = .022f),
+                        radius = size.minDimension * .86f,
+                        center = Offset(size.width * .10f, size.height * .02f)
+                    )
+                    drawRoundRect(
+                        brush = Brush.linearGradient(
+                            colors = listOf(
+                                Color.White.copy(alpha = .014f),
+                                Color.Transparent,
+                                Color(0xFF071018).copy(alpha = .018f)
+                            ),
+                            start = Offset(0f, 0f),
+                            end = Offset(size.width, size.height)
+                        ),
+                        topLeft = Offset(size.width * .02f, size.height * .02f),
+                        size = Size(size.width * .96f, size.height * .96f),
+                        cornerRadius = CornerRadius(21.dp.toPx())
                     )
                     if (active) {
                         drawCircle(
-                            activeColor.copy(alpha = .010f),
-                            radius = size.maxDimension * .52f,
-                            center = Offset(size.width * .88f, size.height * .48f)
+                            activeColor.copy(alpha = .014f),
+                            radius = size.maxDimension * .56f,
+                            center = Offset(size.width * .90f, size.height * .72f)
                         )
                     }
                     drawRoundRect(
