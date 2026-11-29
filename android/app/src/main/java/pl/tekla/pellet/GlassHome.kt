@@ -27,7 +27,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import kotlin.math.roundToInt
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
@@ -36,6 +42,13 @@ import androidx.compose.foundation.Image
 import kotlin.math.max
 import kotlinx.coroutines.launch
 
+
+private data class GlassBackdrop(
+    val size: IntSize = IntSize.Zero,
+    val origin: Offset = Offset.Zero
+)
+
+private val LocalGlassBackdrop = compositionLocalOf { GlassBackdrop() }
 
 private data class HomeMetrics(
     val boilerH: Dp,
@@ -222,8 +235,15 @@ fun GlassHome(ui: Ui, connected: Boolean) {
     val pager = rememberPagerState(pageCount = { pages.size })
     val hasMultiplePages = pages.size > 1
 
-    // TEST BACKGROUND: exact user-provided reference image, used only to judge the frosted-glass material (source asset committed alongside this file).
-    Box(Modifier.fillMaxSize()) {
+    // TEST BACKGROUND: exact user-provided reference image. It remains the visual test field.
+    var backdrop by remember { mutableStateOf(GlassBackdrop()) }
+    Box(
+        Modifier
+            .fillMaxSize()
+            .onGloballyPositioned { c ->
+                backdrop = GlassBackdrop(c.size, c.positionInRoot())
+            }
+    ) {
         Image(
             painter = painterResource(id = R.drawable.modern_glass_test_bg),
             contentDescription = null,
@@ -231,6 +251,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
             contentScale = ContentScale.Crop
         )
 
+        CompositionLocalProvider(LocalGlassBackdrop provides backdrop) {
         Column(
             Modifier.fillMaxSize().padding(bottom = 150.dp)
         ) {
@@ -278,6 +299,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
 
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
             GlassBottomBar(ui, "home")
+        }
         }
     }
 }
@@ -541,89 +563,87 @@ private fun GlassSurface(
 ) {
     val t = LocalTeklaGlassTheme.current
     val shape = RoundedCornerShape(22.dp)
+    val backdrop = LocalGlassBackdrop.current
+    var surfaceOrigin by remember { mutableStateOf(Offset.Unspecified) }
 
     Box(
         modifier
+            .onGloballyPositioned { c -> surfaceOrigin = c.positionInRoot() }
             .clip(shape)
-            // One material surface. The surface itself is translucent; the visual
-            // depth comes from the panel light field behind it, not from a nested
-            // "card inside a card".
-            .drawBehind {
-                // Dark smoked glass: deliberately lower opacity than the previous
-                // pass so the ambient field can actually influence the surface.
-                drawRoundRect(
-                    brush = Brush.linearGradient(
-                        listOf(
-                            Color(0x683F4C58),
-                            Color(0x472B3842),
-                            Color(0x5217222C)
-                        ),
-                        start = Offset(0f, 0f),
-                        end = Offset(size.width, size.height)
-                    ),
-                    cornerRadius = CornerRadius(22.dp.toPx())
-                )
+    ) {
+        // Real frosted layer: a blurred copy of the exact dashboard background,
+        // spatially aligned with this surface. This is backdrop blur, not a grey fill.
+        if (backdrop.size.width > 0 && backdrop.size.height > 0 && surfaceOrigin != Offset.Unspecified) {
+            val localX = (surfaceOrigin.x - backdrop.origin.x).roundToInt()
+            val localY = (surfaceOrigin.y - backdrop.origin.y).roundToInt()
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            Image(
+                painter = painterResource(id = R.drawable.modern_glass_test_bg),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(
+                        with(density) { backdrop.size.width.toDp() },
+                        with(density) { backdrop.size.height.toDp() }
+                    )
+                    .offset { IntOffset(-localX, -localY) }
+                    .blur(
+                        radiusX = 16.dp,
+                        radiusY = 16.dp,
+                        edgeTreatment = BlurredEdgeTreatment.Unbounded
+                    )
+                    .alpha(.88f)
+            )
+        }
 
-                // A single broad refraction wash. It is intentionally soft and
-                // asymmetric, so the material reads as glass instead of plastic.
-                drawRoundRect(
-                    brush = Brush.verticalGradient(
+        // Thin smoked/frosted tint. It must remain translucent so the blurred
+        // colour field is visible; no opaque grey card fill.
+        Box(
+            Modifier
+                .matchParentSize()
+                .background(
+                    Brush.linearGradient(
                         listOf(
-                            t.glassHighlight.copy(alpha = .09f),
-                            Color.Transparent
-                        ),
-                        startY = 0f,
-                        endY = size.height * .30f
-                    ),
-                    cornerRadius = CornerRadius(22.dp.toPx())
+                            Color(0x243C4A57),
+                            Color(0x1827323D),
+                            Color(0x20202C36)
+                        )
+                    )
                 )
-
-                // Very restrained ambient tint from the active module. No glow,
-                // no luminous outline.
-                if (active) {
-                    drawCircle(
-                        activeColor.copy(alpha = .018f),
-                        radius = size.maxDimension * .52f,
-                        center = Offset(size.width * .88f, size.height * .48f)
+                .drawBehind {
+                    drawRoundRect(
+                        brush = Brush.verticalGradient(
+                            listOf(
+                                Color.White.copy(alpha = .065f),
+                                Color.Transparent
+                            ),
+                            startY = 0f,
+                            endY = size.height * .34f
+                        ),
+                        cornerRadius = CornerRadius(22.dp.toPx())
+                    )
+                    if (active) {
+                        drawCircle(
+                            activeColor.copy(alpha = .025f),
+                            radius = size.maxDimension * .52f,
+                            center = Offset(size.width * .88f, size.height * .48f)
+                        )
+                    }
+                    drawRoundRect(
+                        color = t.border.copy(alpha = .24f),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
+                        cornerRadius = CornerRadius(22.dp.toPx())
                     )
                 }
+        )
 
-                // Frosted diffusion: broad low-contrast washes baked into the glass material.
-                // No runtime blur/effect is used here so the Android emulator and real devices
-                // keep deterministic rendering while still reading as soft frosted glass.
-                drawRoundRect(
-                    brush = Brush.radialGradient(
-                        colors = listOf(
-                            Color(0xFFD4DEE5).copy(alpha = .055f),
-                            Color.Transparent
-                        ),
-                        center = Offset(size.width * .20f, size.height * .18f),
-                        radius = size.maxDimension * .72f
-                    ),
-                    cornerRadius = CornerRadius(22.dp.toPx())
-                )
-                drawRoundRect(
-                    brush = Brush.radialGradient(
-                        colors = listOf(
-                            t.accent.copy(alpha = .025f),
-                            Color.Transparent
-                        ),
-                        center = Offset(size.width * .88f, size.height * .76f),
-                        radius = size.maxDimension * .82f
-                    ),
-                    cornerRadius = CornerRadius(22.dp.toPx())
-                )
-
-                // Exactly one quiet perimeter rim.
-                drawRoundRect(
-                    color = t.border.copy(alpha = .28f),
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
-                    cornerRadius = CornerRadius(22.dp.toPx())
-                )
-            }
-            .padding(horizontal = 10.dp, vertical = 4.dp)
-    ) {
-        Column(content = content)
+        Box(
+            Modifier
+                .fillMaxSize()
+                .padding(horizontal = 10.dp, vertical = 4.dp)
+        ) {
+            Column(content = content)
+        }
     }
 }
 
