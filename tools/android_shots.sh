@@ -1,3 +1,4 @@
+# Modern Glass verification
 #!/bin/sh
 # Zrzuty ekranow aplikacji w emulatorze (CI). Wynik: docs/zrzuty_android/*.png
 set -eu
