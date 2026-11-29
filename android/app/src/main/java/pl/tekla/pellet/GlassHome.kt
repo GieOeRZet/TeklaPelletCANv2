@@ -42,7 +42,7 @@ import kotlin.math.max
 import kotlinx.coroutines.launch
 
 
-private val LocalHazeState = compositionLocalOf<HazeState> { error("Haze state is not provided") }
+internal val LocalHazeState = compositionLocalOf<HazeState> { error("Haze state is not provided") }
 
 private data class HomeMetrics(
     val boilerH: Dp,
@@ -229,25 +229,9 @@ fun GlassHome(ui: Ui, connected: Boolean) {
     val pager = rememberPagerState(pageCount = { pages.size })
     val hasMultiplePages = pages.size > 1
 
-    // TEST BACKGROUND: exact user-provided reference image. It remains the visual test field.
-    // Haze captures this source once; every GlassSurface then samples the real
-    // backdrop behind its own bounds. No manual screen-coordinate math.
-    val hazeState = remember { HazeState() }
-    Box(Modifier.fillMaxSize()) {
-        Box(
-            Modifier
-                .fillMaxSize()
-                .hazeSource(state = hazeState)
-        ) {
-            Image(
-                painter = painterResource(id = R.drawable.modern_glass_test_bg),
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop
-            )
-        }
+    // Background and Haze source live at the Scaffold content root (App.kt),
+    // so the source spans the entire dashboard area including lower tiles.
 
-        CompositionLocalProvider(LocalHazeState provides hazeState) {
         Column(
             Modifier.fillMaxSize().padding(bottom = 150.dp)
         ) {
