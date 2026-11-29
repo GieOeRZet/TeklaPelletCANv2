@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -28,6 +29,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -107,28 +112,59 @@ fun TeklaApp() {
             val screen = stack.last()
             CompositionLocalProvider(LocalFrame provides frame) {
                 Scaffold(
-                    containerColor = LocalTeklaGlassTheme.current.background,
+                    // Home owns its visual field below the header; the content
+                    // surface itself stays transparent so the test background can
+                    // reach every dynamic tile.
+                    containerColor = if (screen == "home") Color.Transparent else LocalTeklaGlassTheme.current.background,
                     topBar = { if (screen == "home") GlassHomeHeader(ui, conn) else TopBar(ui, screen, conn, src.isDemo) },
                     bottomBar = {
                         if (screen != "home") GlassBottomBar(ui, screen)
                     }
                 ) { pad ->
-                    Box(
-                        Modifier.padding(pad).fillMaxSize()
-                            .background(Brush.verticalGradient(listOf(LocalTeklaGlassTheme.current.background, Color(0xFF111A23))))
-                    ) {
+                    val homeHaze = remember { HazeState() }
+                    Box(Modifier.padding(pad).fillMaxSize()) {
                         if (screen == "home") {
                             Box(
-                                Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 7.dp)
+                                Modifier
+                                    .fillMaxSize()
+                                    .hazeSource(state = homeHaze)
                             ) {
-                                key(screen) { Body(ui, screen) }
+                                Image(
+                                    painter = painterResource(id = R.drawable.modern_glass_test_bg),
+                                    contentDescription = null,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Crop
+                                )
                             }
                         } else {
-                            Column(
-                                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                key(screen) { Body(ui, screen) }
+                            Box(
+                                Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        Brush.verticalGradient(
+                                            listOf(
+                                                LocalTeklaGlassTheme.current.background,
+                                                Color(0xFF111A23)
+                                            )
+                                        )
+                                    )
+                            )
+                        }
+
+                        CompositionLocalProvider(LocalHazeState provides homeHaze) {
+                            if (screen == "home") {
+                                Box(
+                                    Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 7.dp)
+                                ) {
+                                    key(screen) { Body(ui, screen) }
+                                }
+                            } else {
+                                Column(
+                                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    key(screen) { Body(ui, screen) }
+                                }
                             }
                         }
                     }
