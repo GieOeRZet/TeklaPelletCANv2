@@ -121,14 +121,77 @@ fun TeklaApp() {
                             Modifier
                                 .fillMaxSize()
                                 .hazeSource(state = homeHaze)
-                        ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.modern_glass_test_bg),
-                                contentDescription = null,
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop
-                            )
-                        }
+                                .drawBehind {
+                                    // Dark Modern Glass atmosphere. The old photographic test
+                                    // background was too bright and fought the frosted surfaces.
+                                    drawRect(
+                                        Brush.verticalGradient(
+                                            listOf(
+                                                Color(0xFF080D13),
+                                                Color(0xFF0B1118),
+                                                Color(0xFF070B10)
+                                            )
+                                        )
+                                    )
+                                    // Large, very soft color fields: atmosphere only, never neon.
+                                    drawRect(
+                                        Brush.radialGradient(
+                                            colors = listOf(
+                                                Color(0xFFE99A2F).copy(alpha = .060f),
+                                                Color(0xFFE99A2F).copy(alpha = .018f),
+                                                Color.Transparent
+                                            ),
+                                            center = Offset(size.width * .78f, size.height * .18f),
+                                            radius = size.maxDimension * .52f
+                                        )
+                                    )
+                                    drawRect(
+                                        Brush.radialGradient(
+                                            colors = listOf(
+                                                Color(0xFF3B82C4).copy(alpha = .055f),
+                                                Color(0xFF3B82C4).copy(alpha = .014f),
+                                                Color.Transparent
+                                            ),
+                                            center = Offset(size.width * .10f, size.height * .62f),
+                                            radius = size.maxDimension * .56f
+                                        )
+                                    )
+                                    drawRect(
+                                        Brush.radialGradient(
+                                            colors = listOf(
+                                                Color(0xFF8C5BC7).copy(alpha = .040f),
+                                                Color.Transparent
+                                            ),
+                                            center = Offset(size.width * .88f, size.height * .76f),
+                                            radius = size.maxDimension * .42f
+                                        )
+                                    )
+                                    // A few restrained vertical reflection bands create depth
+                                    // behind the glass without turning the screen into a picture.
+                                    drawRect(
+                                        Brush.horizontalGradient(
+                                            colors = listOf(
+                                                Color.Transparent,
+                                                Color.White.copy(alpha = .010f),
+                                                Color.Transparent
+                                            )
+                                        ),
+                                        topLeft = Offset(size.width * .08f, 0f),
+                                        size = Size(size.width * .18f, size.height)
+                                    )
+                                    drawRect(
+                                        Brush.horizontalGradient(
+                                            colors = listOf(
+                                                Color.Transparent,
+                                                Color(0xFFE99A2F).copy(alpha = .012f),
+                                                Color.Transparent
+                                            )
+                                        ),
+                                        topLeft = Offset(size.width * .72f, 0f),
+                                        size = Size(size.width * .20f, size.height)
+                                    )
+                                }
+                        )
                     } else {
                         Box(
                             Modifier
