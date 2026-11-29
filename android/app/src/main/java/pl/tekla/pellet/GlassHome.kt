@@ -644,6 +644,21 @@ private fun GlassSurface(
                             topLeft = Offset(.6.dp.toPx(), .6.dp.toPx()), size = Size(size.width - 1.2.dp.toPx(), size.height - 1.2.dp.toPx()), cornerRadius = CornerRadius(r - .6.dp.toPx()),
                             style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.1.dp.toPx())
                         )
+                        // refleks wzdluz gornej krawedzi (linearGradient start/end - ten sam typ gradientu co reszta)
+                        drawRoundRect(
+                            brush = Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = .38f), Color.White.copy(alpha = .10f), Color.Transparent), start = Offset(size.width * .06f, 0f), end = Offset(size.width * .94f, 0f)),
+                            topLeft = Offset(size.width * .06f, 2.dp.toPx()), size = Size(size.width * .88f, 1.6.dp.toPx()), cornerRadius = CornerRadius(1.dp.toPx())
+                        )
+                        // skupione swiatlo przy dolnej krawedzi (kaustyka)
+                        drawRoundRect(
+                            brush = Brush.linearGradient(listOf(Color.Transparent, glow.copy(alpha = .85f), glow.copy(alpha = .45f), Color.Transparent), start = Offset(size.width * .05f, 0f), end = Offset(size.width * .95f, 0f)),
+                            topLeft = Offset(size.width * .05f, size.height - 3.6.dp.toPx()), size = Size(size.width * .9f, 2.2.dp.toPx()), cornerRadius = CornerRadius(1.1.dp.toPx())
+                        )
+                        // miekkie rozjasnienie dolnej czesci
+                        drawRoundRect(
+                            brush = Brush.linearGradient(listOf(Color.Transparent, glow.copy(alpha = .20f)), start = Offset(0f, size.height * .55f), end = Offset(0f, size.height)),
+                            topLeft = Offset(3.dp.toPx(), size.height * .55f), size = Size(size.width - 6.dp.toPx(), size.height * .45f - 3.dp.toPx()), cornerRadius = CornerRadius(r)
+                        )
                         drawCircle(
                             brush = Brush.radialGradient(listOf(glow.copy(alpha = .28f), Color.Transparent), center = Offset(size.width * .06f, size.height * .96f), radius = size.maxDimension * .55f),
                             radius = size.maxDimension * .55f, center = Offset(size.width * .06f, size.height * .96f)
