@@ -598,41 +598,21 @@ private fun GlassSurface(
             }
         }
 
-        // Thin smoked/frosted tint. It must remain translucent so the blurred
-        // colour field is visible; no opaque grey card fill.
+        // Only a very light smoked tint over the real blurred backdrop.
+        // No opaque grey fill: the background must remain visible through the glass.
         Box(
             Modifier
                 .matchParentSize()
-                .background(
-                    Brush.linearGradient(
-                        listOf(
-                            Color(0x123C4A57),
-                            Color(0x0C27323D),
-                            Color(0x10202C36)
-                        )
-                    )
-                )
                 .drawBehind {
-                    drawRoundRect(
-                        brush = Brush.verticalGradient(
-                            listOf(
-                                Color.White.copy(alpha = .045f),
-                                Color.Transparent
-                            ),
-                            startY = 0f,
-                            endY = size.height * .34f
-                        ),
-                        cornerRadius = CornerRadius(22.dp.toPx())
-                    )
                     if (active) {
                         drawCircle(
-                            activeColor.copy(alpha = .025f),
+                            activeColor.copy(alpha = .018f),
                             radius = size.maxDimension * .52f,
                             center = Offset(size.width * .88f, size.height * .48f)
                         )
                     }
                     drawRoundRect(
-                        color = t.border.copy(alpha = .24f),
+                        color = t.border.copy(alpha = .22f),
                         style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
                         cornerRadius = CornerRadius(22.dp.toPx())
                     )
