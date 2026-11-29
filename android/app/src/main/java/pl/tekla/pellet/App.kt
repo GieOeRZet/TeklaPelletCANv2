@@ -125,14 +125,15 @@ fun TeklaApp() {
                         ) {
                             val bg = remember {
                                 runCatching {
-                                    val encoded = context.resources
+                                    val encoded = ctx.resources
                                         .openRawResource(R.raw.modern_glass_background)
                                         .bufferedReader()
                                         .use { it.readText() }
+                                    val bytes = android.util.Base64.decode(encoded, android.util.Base64.DEFAULT)
                                     android.graphics.BitmapFactory.decodeByteArray(
-                                        android.util.Base64.decode(encoded, android.util.Base64.DEFAULT),
+                                        bytes,
                                         0,
-                                        android.util.Base64.decode(encoded, android.util.Base64.DEFAULT).size
+                                        bytes.size
                                     )?.asImageBitmap()
                                 }.getOrNull()
                             }
