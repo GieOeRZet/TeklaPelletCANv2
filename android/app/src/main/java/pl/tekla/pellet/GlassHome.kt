@@ -32,12 +32,23 @@ import kotlin.math.max
 import kotlinx.coroutines.launch
 
 
-private data class HomeMetrics(val scale: Float) {
-    val boilerH get() = 158.dp * scale
-    val boilerTopH get() = 112.dp * scale
-    val boilerOutH get() = 36.dp * scale
-    val tileH get() = 92.dp * scale
-    val gridH get() = (92.dp * 3f + 8.dp * 2f) * scale
+private data class HomeMetrics(
+    val boilerH: Dp,
+    val boilerTopH: Dp,
+    val boilerOutH: Dp,
+    val gridH: Dp,
+    val tileH: Dp
+) {
+    companion object {
+        fun from(available: Dp, rows: Int): HomeMetrics {
+            val boilerH = available * 0.39f
+            val boilerOutH = (boilerH * 0.20f).coerceIn(34.dp, 52.dp)
+            val boilerTopH = boilerH - boilerOutH - 1.dp
+            val gridH = available * if (rows >= 3) 0.46f else 0.30f
+            val tileH = if (rows > 0) (gridH - 8.dp * (rows - 1)) / rows else 0.dp
+            return HomeMetrics(boilerH, boilerTopH, boilerOutH, gridH, tileH)
+        }
+    }
 }
 
 private enum class GlassGlyph { Heating, Water, Fuel, Buffer, Solar, Cascade, Warehouse }
@@ -165,7 +176,7 @@ private fun SimpleHomeGlyph(kind: String, size: Dp, tint: Color, modifier: Modif
 fun GlassHomeHeader(ui: Ui, connected: Boolean) {
     val t = LocalTeklaGlassTheme.current
     Row(
-        Modifier.fillMaxWidth().statusBarsPadding().height(44.dp).padding(horizontal = 8.dp),
+        Modifier.fillMaxWidth().statusBarsPadding().height(54.dp).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.width(42.dp))
@@ -174,10 +185,10 @@ fun GlassHomeHeader(ui: Ui, connected: Boolean) {
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            SimpleHomeGlyph("flame", 28.dp, t.accent)
+            SimpleHomeGlyph("flame", 34.dp, t.accent)
             Spacer(Modifier.width(12.dp))
             Column(horizontalAlignment = Alignment.Start) {
-                Text("TeklaPellet", color = t.text, fontSize = 23.sp, fontWeight = FontWeight.SemiBold)
+                Text("TeklaPellet", color = t.text, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.size(10.dp).clip(CircleShape).background(if (connected) t.activeGreen else t.alarm))
                     Text(if (connected) "Połączono" else "Brak połączenia", color = t.textSecondary, fontSize = 12.sp)
@@ -188,7 +199,7 @@ fun GlassHomeHeader(ui: Ui, connected: Boolean) {
             Modifier.width(42.dp).height(54.dp).clickable { ui.go("alarms") },
             contentAlignment = Alignment.Center
         ) {
-            SimpleHomeGlyph("alarm", 26.dp, t.textSecondary)
+            SimpleHomeGlyph("alarm", 30.dp, t.textSecondary)
             if (ui.alarmActive) {
                 Box(
                     Modifier.align(Alignment.TopEnd).size(12.dp)
@@ -203,50 +214,48 @@ fun GlassHomeHeader(ui: Ui, connected: Boolean) {
 @Composable
 fun GlassHome(ui: Ui, connected: Boolean) {
     val t = LocalTeklaGlassTheme.current
-    val screenHeightDp = LocalConfiguration.current.screenHeightDp.toFloat()
-    val metrics = HomeMetrics((screenHeightDp / 650f).coerceIn(0.90f, 1.35f))
     val modules = glassModules(ui)
     val pages = modules.chunked(6).ifEmpty { listOf(emptyList()) }
     val pager = rememberPagerState(pageCount = { pages.size })
     val hasMultiplePages = pages.size > 1
 
-    Column(Modifier.fillMaxSize()) {
-        GlassBoilerCard(ui, metrics)
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val rows = pages.firstOrNull()?.chunked(2)?.size?.coerceAtLeast(1) ?: 1
+        val metrics = HomeMetrics.from(maxHeight, rows)
 
-        val pageContent: @Composable (List<GlassModule>) -> Unit = { pageModules ->
-            GlassHomeModuleGrid(pageModules, ui, metrics)
-        }
+        Column(Modifier.fillMaxSize()) {
+            GlassBoilerCard(ui, metrics)
 
-        if (hasMultiplePages) {
-            HorizontalPager(
-                state = pager,
-                modifier = Modifier.fillMaxWidth().height(metrics.gridH),
-                pageSpacing = 8.dp
-            ) { page ->
-                pageContent(pages[page])
-            }
-
-            Spacer(Modifier.weight(1f))
-
-            // Kropki są zawsze w tej samej strefie, bezpośrednio nad dolną belką.
-            Row(
-                Modifier.fillMaxWidth().height(28.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                repeat(pages.size) { i ->
-                    Box(
-                        Modifier
-                            .padding(horizontal = 3.dp)
-                            .size(if (i == pager.currentPage) 8.dp else 7.dp)
-                            .clip(CircleShape)
-                            .background(if (i == pager.currentPage) t.accent else t.idleLed)
-                    )
+            if (hasMultiplePages) {
+                HorizontalPager(
+                    state = pager,
+                    modifier = Modifier.fillMaxWidth().height(metrics.gridH),
+                    pageSpacing = 8.dp
+                ) { page ->
+                    GlassHomeModuleGrid(pages[page], ui, metrics)
                 }
+
+                Spacer(Modifier.weight(1f))
+
+                Row(
+                    Modifier.fillMaxWidth().height(28.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    repeat(pages.size) { i ->
+                        Box(
+                            Modifier
+                                .padding(horizontal = 3.dp)
+                                .size(if (i == pager.currentPage) 8.dp else 7.dp)
+                                .clip(CircleShape)
+                                .background(if (i == pager.currentPage) t.accent else t.idleLed)
+                        )
+                    }
+                }
+            } else {
+                GlassHomeModuleGrid(pages.first(), ui, metrics)
+                Spacer(Modifier.weight(1f))
             }
-        } else {
-            pageContent(pages.first())
-            Spacer(Modifier.weight(1f))
         }
     }
 }
@@ -300,8 +309,8 @@ private fun GlassBoilerCard(ui: Ui, metrics: HomeMetrics) {
                 Modifier.fillMaxWidth().height(metrics.boilerTopH),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(Modifier.width(120.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                    Ic(image, 100.dp)
+                Box(Modifier.width(142.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                    Ic(image, 116.dp)
                 }
                 Column(
                     Modifier.weight(1f).fillMaxHeight(),
@@ -352,7 +361,7 @@ private fun GlassBoilerCard(ui: Ui, metrics: HomeMetrics) {
                             verticalArrangement = Arrangement.Center
                         ) {
                             Box(Modifier.height(34.dp), contentAlignment = Alignment.Center) {
-                                GlassOutputGlyph(c.k, 27.dp, tint, frame, raw)
+                                GlassOutputGlyph(c.k, 31.dp, tint, frame, raw)
                             }
 
                         }
@@ -377,15 +386,15 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
                 val cap = Ctl.source?.values?.value?.get("0x3600") ?: 0.0
                 val res = Ctl.source?.values?.value?.get("0x3603") ?: 0.0
                 val (dots, empty) = fuelDots(fuel, cap, res)
-                HopperIcon(dots, empty, 32.dp, 38.dp)
-            } else GlassGlyphIcon(m.glyph, 32.dp, t.textSecondary)
+                HopperIcon(dots, empty, 38.dp, 44.dp)
+            } else GlassGlyphIcon(m.glyph, 38.dp, t.textSecondary)
         },
         body = {
-            Text(m.title, color = t.text, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+            Text(m.title, color = t.text, fontSize = 17.sp, fontWeight = FontWeight.Medium, maxLines = 1)
             m.valuePid?.let { pid ->
                 val value = Ctl.source?.values?.value?.get(pid)
                 val unit = if (m.id == "fuel") " kg" else " °C"
-                Text("${f1(value)}$unit", color = t.text, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                Text("${f1(value)}$unit", color = t.text, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
             }
             m.secondPid?.let { pid ->
                 val value = Ctl.source?.values?.value?.get(pid)
@@ -435,7 +444,7 @@ private fun GlassTileTemplate(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
-                        Modifier.size(46.dp),
+                        Modifier.size(52.dp),
                         contentAlignment = Alignment.Center
                     ) { icon() }
                     Spacer(Modifier.width(12.dp))
@@ -525,7 +534,7 @@ fun GlassBottomBar(ui: Ui, screen: String) {
         add(Triple("power", "Power", 4))
         add(Triple("more", "Menu", 5))
     }.take(6)
-    GlassSurface(Modifier.navigationBarsPadding().fillMaxWidth().height(62.dp)) {
+    GlassSurface(Modifier.navigationBarsPadding().fillMaxWidth().height(74.dp)) {
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             for ((id, title, icon) in tabs) {
                 val selected = screen == id
@@ -544,14 +553,14 @@ fun GlassBottomBar(ui: Ui, screen: String) {
                     verticalArrangement = Arrangement.Center
                 ) {
                     when (icon) {
-                        0 -> SimpleHomeGlyph("home", 20.dp, if (selected) t.accent else t.textSecondary)
-                        1 -> SimpleHomeGlyph("boiler", 20.dp, if (selected) t.accent else t.textSecondary)
-                        2 -> GlassGlyphIcon(GlassGlyph.Heating, 20.dp, if (selected) t.accent else t.textSecondary)
-                        3 -> GlassGlyphIcon(GlassGlyph.Water, 20.dp, if (selected) t.accent else t.textSecondary)
-                        4 -> SimpleHomeGlyph("power", 20.dp, if ((v["0x2005"] ?: 0.0) > 0) t.activeGreen else if (selected) t.accent else t.textSecondary)
-                        5 -> SimpleHomeGlyph("menu", 20.dp, if (selected) t.accent else t.textSecondary)
+                        0 -> SimpleHomeGlyph("home", 25.dp, if (selected) t.accent else t.textSecondary)
+                        1 -> SimpleHomeGlyph("boiler", 25.dp, if (selected) t.accent else t.textSecondary)
+                        2 -> GlassGlyphIcon(GlassGlyph.Heating, 25.dp, if (selected) t.accent else t.textSecondary)
+                        3 -> GlassGlyphIcon(GlassGlyph.Water, 25.dp, if (selected) t.accent else t.textSecondary)
+                        4 -> SimpleHomeGlyph("power", 25.dp, if ((v["0x2005"] ?: 0.0) > 0) t.activeGreen else if (selected) t.accent else t.textSecondary)
+                        5 -> SimpleHomeGlyph("menu", 25.dp, if (selected) t.accent else t.textSecondary)
                     }
-                    Text(title, color = if (selected) t.accent else t.textSecondary, fontSize = 8.sp, maxLines = 1)
+                    Text(title, color = if (selected) t.accent else t.textSecondary, fontSize = 10.sp, maxLines = 1)
                 }
             }
         }
