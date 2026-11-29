@@ -24,3 +24,20 @@ ESP jest **Full** dla autoryzowanych klientów; zapis do kotła zawsze przechodz
 
 ## Stan
 Szczegóły w `docs/STATUS.md`. W skrócie: firmware ESP, aplikacja Android i testy kompilują się w CI; aplikacja uruchamia się w emulatorze w trybie demo. **Nic nie było uruchomione na prawdziwym kotle, module ESP ani telefonie.**
+
+
+## Android Home — aktualny handoff dla agenta
+
+Jeżeli kontynuujesz pracę nad Android Home / Modern Glass, zacznij od:
+
+`docs/AGENT_HANDOFF_2026-11-29_RUN363.md`
+
+Następnie przeczytaj:
+- `docs/ANDROID_HOME_CANONICAL_2026-11-29.md`
+- `docs/HANDOFF_2026-11-29_ANDROID_HOME.md`
+- `docs/AGENT_CONTINUITY.md`
+- `docs/ANDROID_MODERN_GLASS_WORKLOG.md`
+- `docs/ANDROID_MODERN_GLASS.md`
+- `docs/TOOLING_HANDOFF_2026-11-29.md`
+
+Aktualny zweryfikowany punkt wizualny to **Run #363**, workflow `46308670801`, source commit `707ee0b262e56469143c2701df54de1ae0d3e3ee`. Obowiązuje zasada: zmiana → CI → prawdziwy emulator PNG → oględziny → dopiero kolejna zmiana.
