@@ -406,6 +406,14 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
         activeColor = m.accent,
         click = click,
         icon = {
+            val iconTint = when (m.id) {
+                "co1", "co2", "co3", "co4" -> t.accent.copy(alpha = .82f)
+                "cwu" -> Color(0xFF63B8E8).copy(alpha = .82f)
+                "fuel" -> Color(0xFFD8A15C).copy(alpha = .82f)
+                "bufor" -> Color(0xFF70AFCB).copy(alpha = .82f)
+                "solary" -> Color(0xFFE0A64E).copy(alpha = .82f)
+                else -> t.textSecondary
+            }
             if (m.id == "fuel") {
                 val fuel = Ctl.source?.values?.value?.get("0x3601") ?: 0.0
                 val cap = Ctl.source?.values?.value?.get("0x3600") ?: 0.0
@@ -413,7 +421,7 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
                 val level = if (cap > 0.0) (fuel / cap).toFloat().coerceIn(0f, 1f) else 0f
                 val empty = res > 0.0 && fuel <= res
                 HopperIcon(level, empty, 38.dp, 44.dp)
-            } else GlassGlyphIcon(m.glyph, 38.dp, t.textSecondary)
+            } else GlassGlyphIcon(m.glyph, 38.dp, iconTint)
         },
         body = {
             Text(m.title, color = t.text, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1)
