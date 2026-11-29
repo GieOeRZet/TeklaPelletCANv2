@@ -385,16 +385,8 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                if (on) {
-                                    Box(Modifier.size(24.dp).clip(CircleShape).background(activeTint.copy(alpha = .10f)))
-                                    Box(Modifier.size(9.dp).clip(CircleShape).background(activeTint).shadow(7.dp, CircleShape))
-                                } else {
-                                    Box(Modifier.size(10.dp).clip(CircleShape).border(1.dp, led, CircleShape).background(Color.Transparent))
-                                }
-                            }
-                            Spacer(Modifier.height(3.dp))
-                            GlassOutputGlyph(cell.k, 25.dp, led, frame, raw)
+                            // Ikona jest jedynym wskaźnikiem stanu. Lista jest dynamiczna z modelu kotła.
+                            GlassOutputGlyph(cell.k, 30.dp, led, frame, raw)
                         }
                     }
                 }
