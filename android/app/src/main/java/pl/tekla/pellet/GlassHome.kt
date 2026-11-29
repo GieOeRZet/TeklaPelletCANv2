@@ -137,14 +137,12 @@ private fun GlassOutputGlyph(kind: String, size: Dp, tint: Color, frame: Int = 0
         fun line(x1:Float,y1:Float,x2:Float,y2:Float)=drawLine(tint,Offset(x1,y1),Offset(x2,y2),w,StrokeCap.Round)
         when(kind){
             "pump" -> rotate((frame % 8) * 45f, Offset(s/2f,s/2f)) {
-                drawCircle(tint.copy(alpha=.08f), s*.34f, Offset(s/2f,s/2f))
                 for(i in 0..2) rotate(i*120f, Offset(s/2f,s/2f)) {
                     line(s*.50f,s*.50f,s*.78f,s*.30f)
                     line(s*.78f,s*.30f,s*.70f,s*.48f)
                 }
             }
             "mixer" -> {
-                drawCircle(tint.copy(alpha=.08f), s*.32f, Offset(s/2f,s/2f))
                 line(s*.30f,s*.70f,s*.70f,s*.30f)
                 if(direction == 1) { line(s*.62f,s*.30f,s*.70f,s*.30f); line(s*.70f,s*.30f,s*.70f,s*.38f) }
                 else { line(s*.30f,s*.70f,s*.38f,s*.70f); line(s*.30f,s*.70f,s*.30f,s*.62f) }
@@ -279,7 +277,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
         ) {
             GlassBoilerCard(
                 ui = ui,
-                modifier = Modifier.fillMaxWidth().weight(0.39f)
+                modifier = Modifier.fillMaxWidth().weight(0.42f)
             )
 
             Spacer(Modifier.height(8.dp))
@@ -287,7 +285,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
             if (hasMultiplePages) {
                 HorizontalPager(
                     state = pager,
-                    modifier = Modifier.fillMaxWidth().weight(0.48f),
+                    modifier = Modifier.fillMaxWidth().weight(0.45f),
                     pageSpacing = 8.dp
                 ) { page ->
                     GlassHomeModuleGrid(pages[page], ui)
@@ -314,7 +312,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                 GlassHomeModuleGrid(
                     pages.first(),
                     ui,
-                    Modifier.weight(0.48f)
+                    Modifier.weight(0.45f)
                 )
             }
         }
@@ -405,9 +403,8 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
 
             val cells = ui.m.screens["kociol"]?.bar ?: emptyList()
             if (cells.isNotEmpty()) {
-                Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp).height(1.dp).background(t.border.copy(alpha = .55f)))
                 Row(
-                    Modifier.fillMaxWidth().height(54.dp).padding(horizontal = 8.dp),
+                    Modifier.fillMaxWidth().height(58.dp).padding(horizontal = 8.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -420,7 +417,7 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                             "mixer" -> t.accent
                             else -> t.accent
                         }
-                        val led = if (on) activeTint else t.idleLed.copy(alpha = .30f)
+                        val led = if (on) activeTint.copy(alpha = .92f) else t.idleLed.copy(alpha = .34f)
                         Column(
                             Modifier.weight(1f).fillMaxHeight(),
                             horizontalAlignment = Alignment.CenterHorizontally,
