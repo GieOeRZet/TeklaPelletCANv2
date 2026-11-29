@@ -21,7 +21,8 @@ static int verify_rl(const char* key,const char* pw,uint32_t ip){int64_t now=esp
 int verify_limited(const char*pw,uint32_t key){return verify_rl("pw",pw,key);}
 static Session* slot(){Session*s=nullptr;for(auto&x:S)if(!x.used){s=&x;break;}if(!s){s=&S[0];for(auto&x:S)if(x.last_us<s->last_us)s=&x;}return s;}
 int login(const char*pw,uint32_t ip,char*tok){int rc=verify_rl("pw",pw,ip);if(rc)return rc;int64_t now=esp_timer_get_time();Session*s=slot();uint8_t r[24];esp_fill_random(r,sizeof r);*s={};s->used=true;tekla::b64url(r,sizeof r,s->token,sizeof s->token);s->last_us=now;strcpy(tok,s->token);return 0;}
-struct Client{uint8_t hash[32];char name[24];uint8_t write;};   // write: token z uprawnieniem zapisu do kotla (nadawane przy parowaniu)static Client CL[8];static int g_ncl=-1;
+// write: token z uprawnieniem zapisu do kotla (nadawane przy parowaniu)
+struct Client{uint8_t hash[32];char name[24];uint8_t write;};static Client CL[8];static int g_ncl=-1;
 static void cl_load(){if(g_ncl>=0)return;g_ncl=0;nvs_handle_t h;if(nvs_open("auth",NVS_READONLY,&h)==ESP_OK){size_t n=sizeof CL;if(nvs_get_blob(h,"cl2",CL,&n)==ESP_OK)g_ncl=(int)(n/sizeof(Client));nvs_close(h);}if(g_ncl>8)g_ncl=0;}
 static bool cl_save(){nvs_handle_t h;if(nvs_open("auth",NVS_READWRITE,&h)!=ESP_OK)return false;bool ok=nvs_set_blob(h,"cl2",CL,g_ncl*sizeof(Client))==ESP_OK&&nvs_commit(h)==ESP_OK;nvs_close(h);return ok;}
 static void tok_hash(const char*t,uint8_t out[32]){mbedtls_sha256((const unsigned char*)t,strlen(t),out,0);}
