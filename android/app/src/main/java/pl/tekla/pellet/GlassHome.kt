@@ -219,33 +219,36 @@ fun GlassHome(ui: Ui, connected: Boolean) {
     val pager = rememberPagerState(pageCount = { pages.size })
     val hasMultiplePages = pages.size > 1
 
+    // Tło całego panelu: głęboki, lekko niebieskawy materiał z bardzo subtelnym
+    // „światłem pod szkłem”. Karty są półprzezroczyste względem tego tła — bez neonów.
     Box(
         Modifier
             .fillMaxSize()
             .background(
-                Brush.radialGradient(
+                Brush.linearGradient(
                     colors = listOf(
-                        t.surface.copy(alpha = .16f),
-                        Color.Transparent
+                        Color(0xFF0B121B),
+                        Color(0xFF111C27),
+                        Color(0xFF0A1119)
                     ),
-                    center = Offset(0.80f, 0.18f),
-                    radius = 900f
+                    start = Offset(0f, 0f),
+                    end = Offset(0f, 1900f)
                 )
             )
     ) {
-        // Charakter Modern Glass: bardzo szerokie, niskie światło otoczenia.
-        // To nie jest neon/LED — ma być ledwo zauważalną głębią materiału.
+        // Duże, rozmyte plamy światła są częścią „szkła” całego panelu.
         Box(
             Modifier
                 .fillMaxSize()
                 .background(
                     Brush.radialGradient(
                         colors = listOf(
-                            t.accent.copy(alpha = .045f),
+                            Color(0xFF7890A8).copy(alpha = .16f),
+                            Color(0xFF7890A8).copy(alpha = .035f),
                             Color.Transparent
                         ),
-                        center = Offset(0.08f, 0.73f),
-                        radius = 620f
+                        center = Offset(0.18f, 0.20f),
+                        radius = 900f
                     )
                 )
         )
@@ -255,14 +258,29 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                 .background(
                     Brush.radialGradient(
                         colors = listOf(
-                            Color(0xFF5AB4FF).copy(alpha = .028f),
+                            t.accent.copy(alpha = .085f),
+                            t.accent.copy(alpha = .025f),
                             Color.Transparent
                         ),
-                        center = Offset(0.92f, 0.69f),
-                        radius = 680f
+                        center = Offset(0.88f, 0.63f),
+                        radius = 720f
                     )
                 )
         )
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.radialGradient(
+                        colors = listOf(
+                            Color(0xFF4F7694).copy(alpha = .10f),
+                            Color.Transparent
+                        ),
+                        center = Offset(0.50f, 0.98f),
+                        radius = 900f
+                    )
+                )
+        ) {
         Column(
             Modifier.fillMaxSize().padding(bottom = 150.dp)
         ) {
