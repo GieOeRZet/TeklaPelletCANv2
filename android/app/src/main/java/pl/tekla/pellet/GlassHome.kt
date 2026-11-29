@@ -594,8 +594,8 @@ private fun GlassSurface(
         HazeStyle(
             backgroundColor = Color.Transparent,
             tints = listOf(HazeTint(Color(0xFF9FD8FF).copy(alpha = .035f))),
-            blurRadius = 7.dp,
-            noiseFactor = 0f
+            blurRadius = 42.dp,
+            noiseFactor = .024f
         )
     }
     // Szklo polozone na wierzchu: nieaktywny modul = spokojne, polprzezroczyste szklo z cienkim jasnym brzegiem od gory;
