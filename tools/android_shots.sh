@@ -26,11 +26,17 @@ capture() {
   else
     timeout 20 adb shell am start -n pl.tekla.pellet/.MainActivity --es screen "$screen" >/dev/null || echo "am start: timeout/blad"
   fi
-  sleep 6
+  sleep 10
   suffix=""
   if [ -n "$tick" ]; then suffix="_run"; fi
   safe_screen=$(echo "$screen" | tr : _)
-  timeout 20 adb exec-out screencap -p > "docs/zrzuty_android/$safe_screen$suffix.png"
+  # emulator CI renderuje programowo: przy wiekszej liczbie efektow screencap bywa wolny -> dluzszy timeout i do 3 prob
+  ok=0
+  for try in 1 2 3; do
+    if timeout 90 adb exec-out screencap -p > "docs/zrzuty_android/$safe_screen$suffix.png" && [ -s "docs/zrzuty_android/$safe_screen$suffix.png" ]; then ok=1; break; fi
+    echo "screencap $screen: proba $try nieudana"; sleep 5
+  done
+  [ "$ok" = 1 ] || echo "screencap $screen: BRAK ZRZUTU"
 }
 
 for s in home kociol palnik co1 co2 cwu config sched:co1 more module alarms stats; do
