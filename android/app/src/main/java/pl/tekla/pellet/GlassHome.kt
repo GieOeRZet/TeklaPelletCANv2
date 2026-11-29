@@ -551,11 +551,11 @@ private fun GlassSurface(
         HazeStyle(
             backgroundColor = Color.Transparent,
             tints = listOf(
-                HazeTint(Color(0xFF1A222B).copy(alpha = .14f)),
-                HazeTint(Color.White.copy(alpha = .035f))
+                HazeTint(Color(0xFF18212A).copy(alpha = .055f)),
+                HazeTint(Color.White.copy(alpha = .028f))
             ),
-            blurRadius = 18.dp,
-            noiseFactor = .06f
+            blurRadius = 22.dp,
+            noiseFactor = .035f
         )
     }
 
@@ -576,7 +576,7 @@ private fun GlassSurface(
                 .drawBehind {
                     if (active) {
                         drawCircle(
-                            activeColor.copy(alpha = .018f),
+                            activeColor.copy(alpha = .008f),
                             radius = size.maxDimension * .52f,
                             center = Offset(size.width * .88f, size.height * .48f)
                         )
@@ -586,18 +586,8 @@ private fun GlassSurface(
                         style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
                         cornerRadius = CornerRadius(22.dp.toPx())
                     )
-                    drawRoundRect(
-                        brush = Brush.verticalGradient(
-                            listOf(
-                                Color.White.copy(alpha = .055f),
-                                Color.Transparent
-                            ),
-                            startY = 0f,
-                            endY = size.height * .28f
-                        ),
-                        style = androidx.compose.ui.graphics.drawscope.Fill,
-                        cornerRadius = CornerRadius(22.dp.toPx())
-                    )
+                    // No second top edge: the frosted surface gets one restrained
+                    // contour only. The backdrop itself supplies the visual depth.
                 }
         )
 
