@@ -279,9 +279,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
     }
 
     Box(
-        Modifier
-            .fillMaxWidth()
-            .align(Alignment.BottomCenter)
+        Modifier.fillMaxWidth()
     ) {
         GlassBottomBar(ui, "home")
     }
