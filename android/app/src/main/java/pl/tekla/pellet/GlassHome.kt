@@ -258,7 +258,7 @@ private fun GlassHomeModuleGrid(
     metrics: HomeMetrics
 ) {
     Column(
-        Modifier.fillMaxWidth().height(262.dp),
+        Modifier.fillMaxWidth().height(metrics.gridH),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         for (row in modules.chunked(2)) {
