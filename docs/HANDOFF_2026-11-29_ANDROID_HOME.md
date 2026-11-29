@@ -100,3 +100,33 @@ Od tego miejsca kolejny agent ma kontynuować bez cofania się do starych runów
 Run #318 jest nowym **wizualnym punktem wyjścia** Android Home. Prawdziwy screenshot 1080×2400 został pobrany i obejrzany po zakończeniu CI. Zachowujemy: dynamiczne moduły, strony HorizontalPager, wspólny GlassTileTemplate, duży Kocioł z dynamicznymi wyjściami, MenuTree oraz Frosted Glass. Kolorowe tło pozostaje tłem testowym materiału.
 
 Pełna specyfikacja i zasady są zapisane w docs/ANDROID_HOME_CANONICAL_2026-11-29.md.
+
+## Aktualizacja końcowa — Run #363 / 2026-11-29
+
+Run #363 jest aktualnym zweryfikowanym punktem implementacji Android Home.
+
+- CI workflow: `46308670801`
+- source commit: `707ee0b262e56469143c2701df54de1ae0d3e3ee`
+- host-tests: PASS
+- idf-build: PASS
+- android-build: PASS
+- android-shots: PASS
+- screenshot artifact: `android-screenshots` ID `15328862988`
+- APK artifact: `tekla-android-debug` ID `15328937256`
+- screenshot repo: `docs/zrzuty_android/home_run.png`
+
+### W tym punkcie obowiązuje
+
+1. **Tło:** aktualne ciemne, niebieskie tło właściciela.
+2. **Logo:** ERGIE w nagłówku, bez dodatkowych refleksów/dekoracji.
+3. **Akcent:** niebieski `#1597C2`; nie wracać do starego orange.
+4. **Kafle:** jeden wspólny template i wspólna kolorystyka.
+5. **Aktywność:** subtelne niebieskie światło uwięzione pod szkłem; nie neonowa obwódka.
+6. **OFF output:** ostry, neutralny, przygaszony glyph; bez blur/offset.
+7. **Trailing arrow:** neutralna nawigacja do ekranu szczegółowego; nie wskaźnik aktywności.
+8. **Geometria:** nie zmieniać bez wyraźnej decyzji właściciela.
+9. **Dowód:** prawdziwy PNG z emulatora jest wymagany po każdej istotnej zmianie.
+
+Pełna instrukcja dla nowego agenta/Claude: `docs/AGENT_HANDOFF_2026-11-29_RUN363.md`.
+
+**Nie uznawać Run #363 za test sprzętowy.** To jest potwierdzenie builda i emulatora CI.
