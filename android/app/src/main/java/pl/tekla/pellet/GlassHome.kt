@@ -637,10 +637,38 @@ private fun GlassSurface(
                         cornerRadius = CornerRadius(21.dp.toPx())
                     )
                     if (active) {
+                        // Active state is light trapped under the glass, not a neon border.
+                        // Keep the source asymmetrical so the tile still reads as a single
+                        // frosted surface rather than an illuminated button.
                         drawCircle(
-                            activeColor.copy(alpha = .014f),
-                            radius = size.maxDimension * .56f,
-                            center = Offset(size.width * .90f, size.height * .72f)
+                            activeColor.copy(alpha = .020f),
+                            radius = size.maxDimension * .58f,
+                            center = Offset(size.width * .90f, size.height * .76f)
+                        )
+                        drawRect(
+                            brush = Brush.radialGradient(
+                                colors = listOf(
+                                    activeColor.copy(alpha = .022f),
+                                    activeColor.copy(alpha = .008f),
+                                    Color.Transparent
+                                ),
+                                center = Offset(size.width * .86f, size.height * .82f),
+                                radius = size.maxDimension * .72f
+                            )
+                        )
+                        drawRoundRect(
+                            brush = Brush.horizontalGradient(
+                                colors = listOf(
+                                    Color.Transparent,
+                                    activeColor.copy(alpha = .012f),
+                                    Color.Transparent
+                                ),
+                                startX = size.width * .18f,
+                                endX = size.width * .98f
+                            ),
+                            topLeft = Offset(size.width * .16f, size.height * .90f),
+                            size = Size(size.width * .68f, size.height * .06f),
+                            cornerRadius = CornerRadius(size.height * .03f)
                         )
                     }
                     drawRoundRect(
