@@ -220,41 +220,56 @@ fun GlassHome(ui: Ui, connected: Boolean) {
     val hasMultiplePages = pages.size > 1
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Navigation is part of the fixed Home composition. Content is laid out above it,
+        // so the page dots can never drift with the number/height of tiles.
+        val navReserve = 90.dp
+        val contentHeight = (maxHeight - navReserve).coerceAtLeast(0.dp)
         val rows = pages.firstOrNull()?.chunked(2)?.size?.coerceAtLeast(1) ?: 1
-        val metrics = HomeMetrics.from(maxHeight, rows)
+        val metrics = HomeMetrics.from(contentHeight, rows)
 
-        Column(Modifier.fillMaxSize()) {
-            GlassBoilerCard(ui, metrics)
+        Box(Modifier.fillMaxSize()) {
+            Column(
+                Modifier.fillMaxSize().padding(bottom = navReserve)
+            ) {
+                GlassBoilerCard(ui, metrics)
 
-            if (hasMultiplePages) {
-                HorizontalPager(
-                    state = pager,
-                    modifier = Modifier.fillMaxWidth().height(metrics.gridH),
-                    pageSpacing = 8.dp
-                ) { page ->
-                    GlassHomeModuleGrid(pages[page], ui, metrics)
-                }
-
-                Spacer(Modifier.weight(1f))
-
-                Row(
-                    Modifier.fillMaxWidth().height(28.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    repeat(pages.size) { i ->
-                        Box(
-                            Modifier
-                                .padding(horizontal = 3.dp)
-                                .size(if (i == pager.currentPage) 8.dp else 7.dp)
-                                .clip(CircleShape)
-                                .background(if (i == pager.currentPage) t.accent else t.idleLed)
-                        )
+                if (hasMultiplePages) {
+                    HorizontalPager(
+                        state = pager,
+                        modifier = Modifier.fillMaxWidth().height(metrics.gridH),
+                        pageSpacing = 8.dp
+                    ) { page ->
+                        GlassHomeModuleGrid(pages[page], ui, metrics)
                     }
+
+                    Spacer(Modifier.weight(1f))
+
+                    // Stała pozycja: bezpośrednio nad dolną belką.
+                    Row(
+                        Modifier.fillMaxWidth().height(28.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        repeat(pages.size) { i ->
+                            Box(
+                                Modifier
+                                    .padding(horizontal = 3.dp)
+                                    .size(if (i == pager.currentPage) 8.dp else 7.dp)
+                                    .clip(CircleShape)
+                                    .background(if (i == pager.currentPage) t.accent else t.idleLed)
+                            )
+                        }
+                    }
+                } else {
+                    GlassHomeModuleGrid(pages.first(), ui, metrics)
+                    Spacer(Modifier.weight(1f))
                 }
-            } else {
-                GlassHomeModuleGrid(pages.first(), ui, metrics)
-                Spacer(Modifier.weight(1f))
+            }
+
+            Box(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+            ) {
+                GlassBottomBar(ui, "home")
             }
         }
     }
