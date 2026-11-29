@@ -27,6 +27,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.ContentScale
@@ -114,84 +115,37 @@ fun TeklaApp() {
                 val homeHaze = remember { HazeState() }
                 Box(Modifier.fillMaxSize()) {
                     if (screen == "home") {
-                        // The photographic test background belongs to the whole dashboard,
-                        // including the header/status area and the bottom glass bar.
-                        // It is the single Haze source for every Frosted Glass surface.
+                        // User-provided background: one image across the whole dashboard.
+                        // No additional color fields or painted reflections are added here.
                         Box(
                             Modifier
                                 .fillMaxSize()
                                 .hazeSource(state = homeHaze)
-                                .drawBehind {
-                                    // Dark Modern Glass atmosphere. The old photographic test
-                                    // background was too bright and fought the frosted surfaces.
-                                    drawRect(
-                                        Brush.verticalGradient(
-                                            listOf(
-                                                Color(0xFF080D13),
-                                                Color(0xFF0B1118),
-                                                Color(0xFF070B10)
-                                            )
-                                        )
-                                    )
-                                    // Large, very soft color fields: atmosphere only, never neon.
-                                    drawRect(
-                                        Brush.radialGradient(
-                                            colors = listOf(
-                                                Color(0xFFE99A2F).copy(alpha = .060f),
-                                                Color(0xFFE99A2F).copy(alpha = .018f),
-                                                Color.Transparent
-                                            ),
-                                            center = Offset(size.width * .78f, size.height * .18f),
-                                            radius = size.maxDimension * .52f
-                                        )
-                                    )
-                                    drawRect(
-                                        Brush.radialGradient(
-                                            colors = listOf(
-                                                Color(0xFF3B82C4).copy(alpha = .055f),
-                                                Color(0xFF3B82C4).copy(alpha = .014f),
-                                                Color.Transparent
-                                            ),
-                                            center = Offset(size.width * .10f, size.height * .62f),
-                                            radius = size.maxDimension * .56f
-                                        )
-                                    )
-                                    drawRect(
-                                        Brush.radialGradient(
-                                            colors = listOf(
-                                                Color(0xFF8C5BC7).copy(alpha = .040f),
-                                                Color.Transparent
-                                            ),
-                                            center = Offset(size.width * .88f, size.height * .76f),
-                                            radius = size.maxDimension * .42f
-                                        )
-                                    )
-                                    // A few restrained vertical reflection bands create depth
-                                    // behind the glass without turning the screen into a picture.
-                                    drawRect(
-                                        Brush.horizontalGradient(
-                                            colors = listOf(
-                                                Color.Transparent,
-                                                Color.White.copy(alpha = .010f),
-                                                Color.Transparent
-                                            )
-                                        ),
-                                        topLeft = Offset(size.width * .08f, 0f),
-                                        size = Size(size.width * .18f, size.height)
-                                    )
-                                    drawRect(
-                                        Brush.horizontalGradient(
-                                            colors = listOf(
-                                                Color.Transparent,
-                                                Color(0xFFE99A2F).copy(alpha = .012f),
-                                                Color.Transparent
-                                            )
-                                        ),
-                                        topLeft = Offset(size.width * .72f, 0f),
-                                        size = Size(size.width * .20f, size.height)
-                                    )
-                                }
-                        )
+                        ) {
+                            val bg = remember {
+                                runCatching {
+                                    val encoded = context.resources
+                                        .openRawResource(R.raw.modern_glass_background)
+                                        .bufferedReader()
+                                        .use { it.readText() }
+                                    android.graphics.BitmapFactory.decodeByteArray(
+                                        android.util.Base64.decode(encoded, android.util.Base64.DEFAULT),
+                                        0,
+                                        android.util.Base64.decode(encoded, android.util.Base64.DEFAULT).size
+                                    )?.asImageBitmap()
+                                }.getOrNull()
+                            }
+                            if (bg != null) {
+                                Image(
+                                    bitmap = bg,
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            } else {
+                                Box(Modifier.fillMaxSize().background(Color.Black))
+                            }
+                        }
                     } else {
                         Box(
                             Modifier
