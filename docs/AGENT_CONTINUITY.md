@@ -169,3 +169,21 @@ Pełny handoff: `docs/HANDOFF_2026-11-29_ANDROID_HOME.md`.
 - Kocioł jest stałym dużym komponentem i zawiera fizyczne wskaźniki wyjść.
 - Małe kafle są wspólnym template.
 - Grafiki mogą być własne, ale muszą pasować do elementu i Modern Glass.
+
+
+## 15. Android Home — kanoniczny punkt wyjścia 2026-11-29
+
+Run #318 został przyjęty jako nowy wizualny baseline. Nie cofać Modern Glass do wcześniejszego szarego wariantu bez konkretnego dowodu regresji.
+
+Obowiązują dodatkowo:
+- Home jest dynamiczną kompozycją modułów, nie sztywnym 2×3.
+- Maksymalnie 6 modułów na stronie; HorizontalPager + snap przy wielu stronach.
+- Małe kafle mają wspólny GlassTileTemplate.
+- Kocioł jest stałym dużym komponentem z dynamicznymi wyjściami wewnątrz.
+- Wyjścia są ikonami; OFF ma wyglądać jak wypalony wskaźnik, ON jak aktywny; bez kropek i neonowych ramek.
+- Paliwo używa ciągłego wypełnienia zasobnika od dołu; metafora szklanki opisuje sposób wizualizacji, nie ciecz.
+- MenuTree jest zachowany jako struktura/model nawigacji; Modern Glass jest warstwą prezentacji.
+- Kolorowe tło testowe służy do oceny Frosted Glass.
+- Kolejny etap: „pazur” template, następnie subtelne światło aktywnego kafelka spod powierzchni szkła.
+
+Pełna specyfikacja: docs/ANDROID_HOME_CANONICAL_2026-11-29.md.
