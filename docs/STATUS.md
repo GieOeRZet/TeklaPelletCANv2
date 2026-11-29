@@ -103,3 +103,34 @@ Stan i zasady przejęcia z 2026-11-26 są zapisane w `docs/PRZEJECIE_PROJEKTU_20
 - MenuTree pozostaje źródłem struktury menu; Modern Glass zmienia prezentację, nie logikę MenuTree.
 - Pełny dokument: docs/ANDROID_HOME_CANONICAL_2026-11-29.md.
 - Następny etap: dopracowanie „pazura” wspólnego kafelka, a potem subtelnego światła aktywnego modułu spod szkła.
+
+## Aktualizacja 2026-11-29 — Run #363 / aktualny Android Home
+
+- **Run #363** / CI workflow `46308670801` — PASS.
+- Source commit: `707ee0b262e56469143c2701df54de1ae0d3e3ee`.
+- host-tests: PASS.
+- idf-build: PASS.
+- android-build: PASS.
+- android-shots: PASS.
+- Android screenshot artifact: `android-screenshots`, ID `15328862988`.
+- Android debug APK artifact: `tekla-android-debug`, ID `15328937256`.
+- Real Home screenshot: `docs/zrzuty_android/home_run.png`.
+- Screenshot and APK belong to the same source commit/build lineage.
+
+### Aktualny stan wizualny Android Home
+
+- Tło Home jest aktualnym ciemnym, niebieskim tłem właściciela.
+- Nagłówek używa logo ERGIE bez dodatkowych refleksów/dekoracji.
+- Akcent Home jest niebieski (`#1597C2`), a nie wcześniejszy pomarańczowy.
+- Aktywne kafelki korzystają ze wspólnego, subtelnego niebieskiego światła pod szkłem.
+- Małe kafle nadal używają jednego `GlassTileTemplate`.
+- Kafel Kocioł pozostaje stałym dużym komponentem z dynamicznymi wskaźnikami wyjść wewnątrz.
+- OFF wskaźniki wyjść są ostre i neutralnie przygaszone; nie mają blur/offset.
+- Okrągła strzałka ma znaczenie nawigacyjne, nie statusowe.
+- Geometria Home nie została zmieniona w tym przebiegu.
+
+### Status dowodów
+
+**CI PASS + EMULATED/CONFIRMED dla wyglądu emulatora.**
+
+Nadal **NOT TESTED ON REAL HARDWARE**: ESP32-C6, prawdziwy kocioł i fizyczny telefon.
