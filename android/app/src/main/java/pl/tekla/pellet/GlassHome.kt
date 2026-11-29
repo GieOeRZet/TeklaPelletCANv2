@@ -573,8 +573,8 @@ private fun GlassSurface(
                 HazeTint(Color(0xFF111923).copy(alpha = .042f)),
                 HazeTint(Color.White.copy(alpha = .010f))
             ),
-            blurRadius = 30.dp,
-            noiseFactor = .018f
+            blurRadius = 34.dp,
+            noiseFactor = .022f
         )
     }
 
@@ -589,91 +589,59 @@ private fun GlassSurface(
                 style = glassStyle
             )
     ) {
-        // Frosted-glass material layer. The backdrop is still supplied by Haze;
-        // this layer only gives the surface depth and a very soft glass body.
+        // Quiet material body: no painted white reflection and no diagonal sheen.
+        // The supplied background must remain visible only as a soft, frozen texture.
         Box(
             Modifier
                 .matchParentSize()
                 .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            Color.White.copy(alpha = .030f),
-                            Color.White.copy(alpha = .010f),
-                            Color(0xFF071018).copy(alpha = .028f)
-                        )
-                    )
+                    Color(0xFF0A1118).copy(alpha = .56f)
                 )
                 .drawBehind {
-                    // Frosted "depth": one soft reflection plane and one soft
-                    // lower shadow. It must read as glass, not as a painted grey card.
-                    drawCircle(
-                        Color.White.copy(alpha = .022f),
-                        radius = size.minDimension * .86f,
-                        center = Offset(size.width * .10f, size.height * .02f)
-                    )
-                    drawRoundRect(
-                        brush = Brush.linearGradient(
-                            colors = listOf(
-                                Color.White.copy(alpha = .014f),
-                                Color.Transparent,
-                                Color(0xFF071018).copy(alpha = .018f)
-                            ),
-                            start = Offset(0f, 0f),
-                            end = Offset(size.width, size.height)
-                        ),
-                        topLeft = Offset(size.width * .02f, size.height * .02f),
-                        size = Size(size.width * .96f, size.height * .96f),
-                        cornerRadius = CornerRadius(21.dp.toPx())
-                    )
                     if (active) {
-                        // "Frosted mirror" active state: the light lives UNDER the glass.
-                        // It is local to the tile, asymmetric and mostly visible at the side;
-                        // there is deliberately no glowing border.
+                        // Active small tiles: side-lit colour trapped UNDER the frosted glass.
+                        // It is asymmetric and deliberately softer than an LED/neon glow.
                         drawRect(
                             brush = Brush.horizontalGradient(
                                 colors = listOf(
                                     Color.Transparent,
-                                    activeColor.copy(alpha = .004f),
-                                    activeColor.copy(alpha = .020f),
-                                    activeColor.copy(alpha = .006f),
+                                    activeColor.copy(alpha = .010f),
+                                    activeColor.copy(alpha = .035f),
+                                    activeColor.copy(alpha = .014f),
                                     Color.Transparent
                                 ),
-                                startX = -size.width * .12f,
+                                startX = -size.width * .10f,
                                 endX = size.width * 1.05f
                             ),
-                            topLeft = Offset(size.width * .48f, size.height * .08f),
-                            size = Size(size.width * .44f, size.height * .84f)
+                            topLeft = Offset(size.width * .60f, size.height * .10f),
+                            size = Size(size.width * .34f, size.height * .80f)
                         )
-                        drawRect(
+                        drawCircle(
                             brush = Brush.radialGradient(
                                 colors = listOf(
-                                    activeColor.copy(alpha = .022f),
-                                    activeColor.copy(alpha = .008f),
-                                    Color.Transparent
-                                ),
-                                center = Offset(size.width * .82f, size.height * .58f),
-                                radius = size.maxDimension * .46f
-                            )
-                        )
-                        drawRoundRect(
-                            brush = Brush.verticalGradient(
-                                colors = listOf(
-                                    Color.Transparent,
+                                    activeColor.copy(alpha = .030f),
                                     activeColor.copy(alpha = .010f),
                                     Color.Transparent
-                                )
+                                ),
+                                center = Offset(size.width * .94f, size.height * .62f),
+                                radius = size.maxDimension * .42f
                             ),
-                            topLeft = Offset(size.width * .06f, size.height * .84f),
-                            size = Size(size.width * .88f, size.height * .08f),
-                            cornerRadius = CornerRadius(size.height * .04f)
+                            radius = size.maxDimension * .42f,
+                            center = Offset(size.width * .94f, size.height * .62f)
                         )
                     }
-                    // No painted white reflection. The depth comes from the glass blur,
-                    // border and shadow; the surface itself stays visually quiet.
+                    // Only the material edge remains. No white reflection is painted.
                     drawRoundRect(
-                        color = t.border.copy(alpha = .30f),
+                        color = t.border.copy(alpha = .34f),
                         style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
                         cornerRadius = CornerRadius(22.dp.toPx())
+                    )
+                    // A very restrained lower edge gives the tile its slight convex separation.
+                    drawLine(
+                        color = Color.Black.copy(alpha = .20f),
+                        start = Offset(size.width * .10f, size.height - 1.dp.toPx()),
+                        end = Offset(size.width * .90f, size.height - 1.dp.toPx()),
+                        strokeWidth = 1.dp.toPx()
                     )
                 }
         )
