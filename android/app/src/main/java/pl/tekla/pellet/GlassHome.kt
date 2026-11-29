@@ -184,27 +184,13 @@ private fun SimpleHomeGlyph(kind: String, size: Dp, tint: Color, modifier: Modif
 
 @Composable
 private fun ErgieLogo(modifier: Modifier = Modifier) {
-    // Clean header wordmark: blue ER + silver GIE.
-    // No extra glow, flame, reflection or decorative overlay.
-    Row(
-        modifier.height(32.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            "ER",
-            color = Color(0xFF1597C2),
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Black,
-            letterSpacing = (-1.6).sp
-        )
-        Text(
-            "GIE",
-            color = Color(0xFFD4D7D9),
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Black,
-            letterSpacing = (-1.8).sp
-        )
-    }
+    // Logo marki (res/drawable-nodpi/ergie_logo.png): przezroczyste tło, ciemne tony rozjaśnione pod ciemne tło aplikacji.
+    androidx.compose.foundation.Image(
+        painter = androidx.compose.ui.res.painterResource(R.drawable.ergie_logo),
+        contentDescription = "ERGIE",
+        modifier = modifier,
+        contentScale = androidx.compose.ui.layout.ContentScale.FillWidth
+    )
 }
 
 @Composable
@@ -219,7 +205,7 @@ fun GlassHomeHeader(ui: Ui, connected: Boolean) {
             Modifier.weight(1f),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            ErgieLogo(Modifier.width(118.dp))
+            ErgieLogo(Modifier.width(128.dp))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.size(9.dp).clip(CircleShape).background(if (connected) t.activeGreen else t.alarm))
                 Text(if (connected) "Połączono" else "Brak połączenia", color = t.textSecondary, fontSize = 12.sp)
@@ -603,16 +589,18 @@ private fun GlassSurface(
         )
     }
 
+    // Szklo polozone na wierzchu: nieaktywny modul = spokojne, polprzezroczyste szklo z cienkim jasnym brzegiem od gory;
+    // aktywny = to samo szklo z niebieskim podswietleniem krawedzi (swiatlo pod szklem), najsilniejszym od lewego-dolnego rogu.
+    // Jeden wspolny wyglad dla wszystkich modulow (bez kolorow per modul).
+    val glow = Color(0xFF2AB4F2)
     Box(
         modifier
-            // A restrained outer shadow gives the tile the slight physical separation
-            // visible in the reference: it should feel convex, never like a flat panel.
             .shadow(
-                if (active) 12.dp else 9.dp,
+                if (active) 10.dp else 6.dp,
                 shape,
                 clip = false,
-                ambientColor = Color.Black.copy(alpha = .52f),
-                spotColor = if (active) activeColor.copy(alpha = .28f) else Color.Black.copy(alpha = .62f)
+                ambientColor = Color.Black.copy(alpha = .40f),
+                spotColor = if (active) glow.copy(alpha = .38f) else Color.Black.copy(alpha = .50f)
             )
             .clip(shape)
             .hazeEffect(
@@ -620,104 +608,49 @@ private fun GlassSurface(
                 style = glassStyle
             )
     ) {
-        // Quiet material body: no painted white reflection and no diagonal sheen.
-        // The supplied background must remain visible only as a soft, frozen texture.
         Box(
             Modifier
                 .matchParentSize()
                 .background(
                     brush = Brush.verticalGradient(
-                        colors = listOf(
-                            Color(0xFF5C6B75).copy(alpha = .24f),
-                            Color(0xFF17222B).copy(alpha = .34f)
-                        )
+                        colors = if (active) listOf(Color(0xFF86A3B6).copy(alpha = .22f), Color(0xFF0F1B26).copy(alpha = .32f))
+                        else listOf(Color(0xFF7F95A5).copy(alpha = .15f), Color(0xFF0E1822).copy(alpha = .30f))
                     )
                 )
                 .drawBehind {
+                    val r = 22.dp.toPx()
                     if (active) {
-                        // Active small tiles: diffuse side light trapped under the frosted glass.
-                        // No rectangular highlight and no painted reflection.
-                        // One shared active treatment for every module: warm orange
-                        // light is trapped underneath the frosted sheet, strongest at the
-                        // lower edge and right side. It is not a painted reflection.
+                        // swiatlo pod szklem: miekka poswiata przy krawedzi + ostry cienki brzeg + rozblysk z lewego-dolnego rogu
+                        for ((wDp, a) in listOf(10f to .05f, 6f to .09f, 3f to .17f)) {
+                            val w = wDp.dp.toPx()
+                            drawRoundRect(
+                                brush = Brush.linearGradient(listOf(glow.copy(alpha = a), glow.copy(alpha = a * .55f)), start = Offset(0f, size.height), end = Offset(size.width, 0f)),
+                                topLeft = Offset(w / 2, w / 2), size = Size(size.width - w, size.height - w), cornerRadius = CornerRadius(r - w / 2),
+                                style = androidx.compose.ui.graphics.drawscope.Stroke(width = w)
+                            )
+                        }
+                        drawRoundRect(
+                            brush = Brush.linearGradient(listOf(glow.copy(alpha = .95f), glow.copy(alpha = .55f)), start = Offset(0f, size.height), end = Offset(size.width, 0f)),
+                            topLeft = Offset(.7.dp.toPx(), .7.dp.toPx()), size = Size(size.width - 1.4.dp.toPx(), size.height - 1.4.dp.toPx()), cornerRadius = CornerRadius(r - .7.dp.toPx()),
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.4.dp.toPx())
+                        )
                         drawCircle(
-                            brush = Brush.radialGradient(
-                                colors = listOf(
-                                    activeColor.copy(alpha = .072f),
-                                    activeColor.copy(alpha = .030f),
-                                    activeColor.copy(alpha = .008f),
-                                    Color.Transparent
-                                ),
-                                center = Offset(size.width * .82f, size.height * .86f),
-                                radius = size.maxDimension * .72f
-                            ),
-                            radius = size.maxDimension * .72f,
-                            center = Offset(size.width * .82f, size.height * .86f)
+                            brush = Brush.radialGradient(listOf(glow.copy(alpha = .16f), Color.Transparent), center = Offset(size.width * .08f, size.height * .98f), radius = size.maxDimension * .8f),
+                            radius = size.maxDimension * .8f, center = Offset(size.width * .08f, size.height * .98f)
+                        )
+                    } else {
+                        // cienki jasny brzeg od gory-lewej i delikatny cien przy dolnej krawedzi
+                        drawRoundRect(
+                            brush = Brush.linearGradient(listOf(Color.White.copy(alpha = .30f), Color.White.copy(alpha = .07f), Color.Transparent), start = Offset(0f, 0f), end = Offset(size.width, size.height)),
+                            topLeft = Offset(.6.dp.toPx(), .6.dp.toPx()), size = Size(size.width - 1.2.dp.toPx(), size.height - 1.2.dp.toPx()), cornerRadius = CornerRadius(r - .6.dp.toPx()),
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.1.dp.toPx())
                         )
                         drawRoundRect(
-                            brush = Brush.horizontalGradient(
-                                colors = listOf(
-                                    Color.Transparent,
-                                    activeColor.copy(alpha = .22f),
-                                    activeColor.copy(alpha = .10f),
-                                    Color.Transparent
-                                )
-                            ),
-                            topLeft = Offset(size.width * .10f, size.height - 2.2.dp.toPx()),
-                            size = Size(size.width * .80f, 1.8.dp.toPx()),
-                            cornerRadius = CornerRadius(1.dp.toPx())
-                        )
-                        drawRoundRect(
-                            color = activeColor.copy(alpha = .075f),
-                            topLeft = Offset(1.0.dp.toPx(), 1.0.dp.toPx()),
-                            size = Size(size.width - 2.0.dp.toPx(), size.height - 2.0.dp.toPx()),
-                            cornerRadius = CornerRadius(22.dp.toPx()),
-                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.0.dp.toPx())
+                            brush = Brush.linearGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .20f)), start = Offset(size.width * .2f, size.height * .3f), end = Offset(size.width, size.height)),
+                            topLeft = Offset(1.6.dp.toPx(), 1.6.dp.toPx()), size = Size(size.width - 3.2.dp.toPx(), size.height - 3.2.dp.toPx()), cornerRadius = CornerRadius(r - 1.6.dp.toPx()),
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
                         )
                     }
-// Modern Glass: no white reflection; depth comes from material, shadow and dark inner bevel.
-                    // Only the material edge remains. No white reflection is painted.
-                    // Subtle inner bevel: gives the tile a light convex body without a highlight.
-                    // The sheet has a thin material rim: brighter at the upper/left edge,
-                    // darker at the lower/right edge. This creates the "piece of frosted glass"
-                    // volume without adding a painted reflection.
-                    // Convex glass rim: brighter on the upper-left plane, fading
-                    // naturally around the lower-right edge.
-                    drawRoundRect(
-                        brush = Brush.linearGradient(
-                            colors = listOf(
-                                Color.White.copy(alpha = .22f),
-                                Color.White.copy(alpha = .08f),
-                                Color.Transparent,
-                                Color.Black.copy(alpha = .10f)
-                            ),
-                            start = Offset(0f, 0f),
-                            end = Offset(size.width, size.height)
-                        ),
-                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.25.dp.toPx()),
-                        topLeft = Offset(1.0.dp.toPx(), 1.0.dp.toPx()),
-                        size = Size(size.width - 2.0.dp.toPx(), size.height - 2.0.dp.toPx()),
-                        cornerRadius = CornerRadius(22.dp.toPx(), 22.dp.toPx())
-                    )
-                    drawRoundRect(
-                        color = Color.Black.copy(alpha = .34f),
-                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.15.dp.toPx()),
-                        topLeft = Offset(2.0.dp.toPx(), 2.0.dp.toPx()),
-                        size = Size(size.width - 4.0.dp.toPx(), size.height - 4.0.dp.toPx()),
-                        cornerRadius = CornerRadius(21.dp.toPx(), 21.dp.toPx())
-                    )
-                    drawRoundRect(
-                        color = t.border.copy(alpha = .30f),
-                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 0.8.dp.toPx()),
-                        cornerRadius = CornerRadius(22.dp.toPx())
-                    )
-                    // A very restrained lower edge gives the tile its slight convex separation.
-                    drawLine(
-                        color = Color.Black.copy(alpha = .28f),
-                        start = Offset(size.width * .10f, size.height - 1.dp.toPx()),
-                        end = Offset(size.width * .90f, size.height - 1.dp.toPx()),
-                        strokeWidth = 1.dp.toPx()
-                    )
                 }
         )
 
