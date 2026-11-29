@@ -20,7 +20,7 @@ permissions:
   contents: write
 
 jobs:
-  build-and-publish:
+  build:
     runs-on: ubuntu-latest
     container: espressif/idf:v5.4.1
     steps:
@@ -59,15 +59,32 @@ jobs:
             "generated_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           }
           EOF
+      - name: Artefakt obrazu
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-image
+          path: |
+            esp/build/tekla_pellet_flash.bin
+            esp/build/manifest.json
+          retention-days: 7
+  publish:
+    # Publikacja poza kontenerem ESP-IDF (tam nie ma gh)
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: installer-image
+          path: img
       - name: Publish installer image
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          F=$(find img -name tekla_pellet_flash.bin | head -1); M=$(find img -name manifest.json | head -1)
           gh release delete installer-latest --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
-          gh release create installer-latest \
-            esp/build/tekla_pellet_flash.bin esp/build/manifest.json \
+          gh release create installer-latest "$F" "$M" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "TeklaPelletCANv2 — instalator" \
