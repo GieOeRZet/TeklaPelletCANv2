@@ -16,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -582,22 +584,78 @@ private fun GlassSurface(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val t = LocalTeklaGlassTheme.current
+    val shape = RoundedCornerShape(22.dp)
+
     Box(
         modifier
-            .shadow(4.dp, RoundedCornerShape(22.dp), ambientColor = Color.Black.copy(alpha = .14f), spotColor = Color.Black.copy(alpha = .20f))
-            .clip(RoundedCornerShape(22.dp))
-            .background(
-                Brush.linearGradient(
-                    listOf(
-                        t.surfaceStrong.copy(alpha = .56f),
-                        t.surface.copy(alpha = .34f),
-                        if (active) activeColor.copy(alpha = .035f) else Color(0xFF101A22).copy(alpha = .30f)
-                    )
+            .clip(shape)
+            // One material layer only: no stacked top edge / fake second card.
+            .background(Color.Transparent)
+            .drawBehind {
+                // Dark transparent glass body. The panel remains translucent so the
+                // ambient field behind it contributes to the material instead of
+                // becoming an opaque grey card.
+                drawRoundRect(
+                    brush = Brush.linearGradient(
+                        listOf(
+                            Color(0xCC3A4651),
+                            Color(0x9E26323D),
+                            Color(0xB8141D25)
+                        ),
+                        start = Offset(0f, 0f),
+                        end = Offset(size.width, size.height)
+                    ),
+                    cornerRadius = CornerRadius(22.dp.toPx())
                 )
-            )
-            .border(1.dp, t.border.copy(alpha = .72f), RoundedCornerShape(22.dp))
+
+                // Soft refraction band at the top — intentionally blurred and
+                // extremely low contrast, matching the reference glass rather
+                // than a neon outline.
+                drawRoundRect(
+                    brush = Brush.verticalGradient(
+                        listOf(
+                            t.glassHighlight.copy(alpha = .42f),
+                            Color.Transparent
+                        ),
+                        startY = 0f,
+                        endY = size.height * .24f
+                    ),
+                    cornerRadius = CornerRadius(22.dp.toPx())
+                )
+
+                // Single, quiet glass rim. No second highlight line.
+                drawRoundRect(
+                    color = t.border.copy(alpha = .40f),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
+                    cornerRadius = CornerRadius(22.dp.toPx())
+                )
+            }
             .padding(horizontal = 10.dp, vertical = 4.dp)
     ) {
+        // Refracted ambient light is a separate, clipped material layer. It is
+        // blurred before it reaches the surface, so changing the panel's light
+        // field changes the appearance of the glass without adding neon glow.
+        Box(
+            Modifier
+                .matchParentSize()
+                .clip(shape)
+                .blur(22.dp)
+                .alpha(.62f)
+        ) {
+            Canvas(Modifier.fillMaxSize()) {
+                drawCircle(
+                    t.glassHighlight.copy(alpha = .18f),
+                    radius = size.maxDimension * .52f,
+                    center = Offset(size.width * .08f, size.height * .04f)
+                )
+                drawCircle(
+                    if (active) activeColor.copy(alpha = .12f) else t.accent.copy(alpha = .055f),
+                    radius = size.maxDimension * .42f,
+                    center = Offset(size.width * .88f, size.height * .58f)
+                )
+            }
+        }
+
         Column(content = content)
     }
 }
