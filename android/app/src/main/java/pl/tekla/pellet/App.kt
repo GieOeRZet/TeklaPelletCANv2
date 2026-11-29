@@ -336,10 +336,10 @@ fun SysTile(ui: Ui, id: String, modifier: Modifier) {
     }
 }
 
-/** Zbiornik paliwa: wypełnienie rzędami kropek w pionie, od dołu (6 rzędów x 4 kolumny; liczba zapalonych wg promili pojemności); przy rezerwie litera E. */
+/** Zbiornik paliwa: szklany zasobnik z płynnym poziomem napełnienia od dołu. */
 @Composable
 fun HopperIcon(
-    dots: Int,
+    level: Float,
     empty: Boolean,
     w: androidx.compose.ui.unit.Dp = 40.dp,
     h: androidx.compose.ui.unit.Dp = 48.dp
@@ -349,42 +349,64 @@ fun HopperIcon(
         val outline = Color(0xFFB8C0C8)
         val fill = Acc2
         val stroke = 1.8f * sc
+        val left = 5f * sc
+        val top = 5f * sc
+        val width = 30f * sc
+        val height = 36f * sc
 
-        // Transparent glass-style hopper: outline + pellets, no opaque black rectangle.
+        // Szklanka/zasobnik: kontur pozostaje przeźroczysty.
         drawRoundRect(
             color = outline.copy(alpha = .80f),
-            topLeft = Offset(5f * sc, 5f * sc),
-            size = Size(30f * sc, 36f * sc),
+            topLeft = Offset(left, top),
+            size = Size(width, height),
             cornerRadius = androidx.compose.ui.geometry.CornerRadius(4f * sc),
             style = Stroke(stroke)
         )
         drawLine(
             color = outline.copy(alpha = .80f),
-            start = Offset(9f * sc, 5f * sc),
-            end = Offset(31f * sc, 5f * sc),
+            start = Offset(9f * sc, top),
+            end = Offset(31f * sc, top),
             strokeWidth = stroke
         )
-        if (empty) {
-            drawCircle(fill, 3.2f * sc, Offset(15f * sc, 34f * sc))
-            drawCircle(fill.copy(alpha = .55f), 3.2f * sc, Offset(25f * sc, 34f * sc))
-        } else {
-            for (r in 0 until 6) for (c in 0 until 4) {
-                val idx = (5 - r) * 4 + c
-                if (idx < dots) {
-                    val ctr = Offset((11f + c * 6f) * sc, (34f - r * 5f) * sc)
-                    drawCircle(fill.copy(alpha = .28f), 3.2f * sc, ctr)
-                    drawCircle(fill, 2.0f * sc, ctr)
-                }
+
+        // FILL: zawsze od dołu, jako jeden ciągły poziom — żadnych kropek.
+        val pct = level.coerceIn(0f, 1f)
+        if (pct > 0f) {
+            val fillHeight = (height - stroke * 2f) * pct
+            val fillTop = top + height - stroke - fillHeight
+            clipRect(left + stroke, top + stroke, left + width - stroke, top + height - stroke) {
+                drawRoundRect(
+                    color = fill.copy(alpha = .16f),
+                    topLeft = Offset(left + stroke, fillTop),
+                    size = Size(width - stroke * 2f, fillHeight + stroke),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(3f * sc)
+                )
+                drawLine(
+                    color = fill.copy(alpha = .78f),
+                    start = Offset(left + stroke * 1.5f, fillTop),
+                    end = Offset(left + width - stroke * 1.5f, fillTop),
+                    strokeWidth = 1.7f * sc
+                )
             }
+        }
+
+        // Rezerwa jest sygnalizowana delikatną kreską, nie punktami pelletu.
+        if (empty) {
+            drawLine(
+                color = Acc2.copy(alpha = .70f),
+                start = Offset(left + 5f * sc, top + height - 5f * sc),
+                end = Offset(left + width - 5f * sc, top + height - 5f * sc),
+                strokeWidth = 1.4f * sc
+            )
         }
     }
 }
 
 @Composable
 fun FuelTile(ui: Ui, modifier: Modifier) {
-    val fuel = ui.n("0x3601") ?: 0.0; val cap = ui.n("0x3600") ?: 0.0; val res = ui.n("0x3603") ?: 0.0; val (dots, empty) = fuelDots(fuel, cap, res)
+    val fuel = ui.n("0x3601") ?: 0.0; val cap = ui.n("0x3600") ?: 0.0; val res = ui.n("0x3603") ?: 0.0; val level = if (cap > 0.0) (fuel / cap).toFloat().coerceIn(0f, 1f) else 0f; val empty = res > 0.0 && fuel <= res
     Tile("Paliwo", null, if (empty) Acc2 else null, modifier, { ui.open(Dlg.Fuel) }, listOf(IxData(if (empty) "rezerwa" else "z ${f1(cap, 0)} kg", "", empty, Acc2))) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { HopperIcon(dots, empty); BigNum(f1(fuel, 0), "kg") }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { HopperIcon(level, empty); BigNum(f1(fuel, 0), "kg") }
     }
 }
 
