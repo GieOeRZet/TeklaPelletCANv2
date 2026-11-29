@@ -242,7 +242,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
             drawRect(
                 Brush.radialGradient(
                     colors = listOf(
-                        Color(0xFF8A9CAF).copy(alpha = .24f),
+                        Color(0xFF8A9CAF).copy(alpha = .28f),
                         Color(0xFF617789).copy(alpha = .09f),
                         Color.Transparent
                     ),
@@ -253,8 +253,8 @@ fun GlassHome(ui: Ui, connected: Boolean) {
             drawRect(
                 Brush.radialGradient(
                     colors = listOf(
-                        t.accent.copy(alpha = .16f),
-                        Color(0xFFC17A2E).copy(alpha = .045f),
+                        t.accent.copy(alpha = .20f),
+                        Color(0xFFC17A2E).copy(alpha = .055f),
                         Color.Transparent
                     ),
                     center = Offset(size.width * .90f, size.height * .67f),
@@ -589,9 +589,9 @@ private fun GlassSurface(
             .background(
                 Brush.linearGradient(
                     listOf(
-                        t.surfaceStrong.copy(alpha = .66f),
-                        t.surface.copy(alpha = .54f),
-                        if (active) activeColor.copy(alpha = .040f) else t.surface.copy(alpha = .48f)
+                        t.surfaceStrong.copy(alpha = .56f),
+                        t.surface.copy(alpha = .34f),
+                        if (active) activeColor.copy(alpha = .035f) else Color(0xFF101A22).copy(alpha = .30f)
                     )
                 )
             )
