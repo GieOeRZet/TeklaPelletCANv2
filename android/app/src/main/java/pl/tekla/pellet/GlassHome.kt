@@ -594,8 +594,8 @@ private fun GlassSurface(
         HazeStyle(
             backgroundColor = Color.Transparent,
             tints = listOf(HazeTint(Color(0xFF9FD8FF).copy(alpha = .035f))),
-            blurRadius = 42.dp,
-            noiseFactor = .024f
+            blurRadius = 7.dp,
+            noiseFactor = 0f
         )
     }
     // Szklo polozone na wierzchu: nieaktywny modul = spokojne, polprzezroczyste szklo z cienkim jasnym brzegiem od gory;
@@ -643,19 +643,6 @@ private fun GlassSurface(
                             brush = Brush.linearGradient(listOf(Color.White.copy(alpha = .55f), glow.copy(alpha = .70f), glow.copy(alpha = .35f)), start = Offset(0f, 0f), end = Offset(size.width * .6f, size.height)),
                             topLeft = Offset(.6.dp.toPx(), .6.dp.toPx()), size = Size(size.width - 1.2.dp.toPx(), size.height - 1.2.dp.toPx()), cornerRadius = CornerRadius(r - .6.dp.toPx()),
                             style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.1.dp.toPx())
-                        )
-                        // refleks wzdluz gornej krawedzi i swiatlo przy dolnej: linie (drawLine) z gradientem - zamiast cienkich prostokatow z zaokragleniem
-                        drawLine(
-                            brush = Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = .38f), Color.White.copy(alpha = .10f), Color.Transparent), start = Offset(size.width * .06f, 0f), end = Offset(size.width * .94f, 0f)),
-                            start = Offset(size.width * .06f, 2.8.dp.toPx()), end = Offset(size.width * .94f, 2.8.dp.toPx()), strokeWidth = 1.6.dp.toPx(), cap = StrokeCap.Round
-                        )
-                        drawLine(
-                            brush = Brush.linearGradient(listOf(Color.Transparent, glow.copy(alpha = .85f), glow.copy(alpha = .45f), Color.Transparent), start = Offset(size.width * .05f, 0f), end = Offset(size.width * .95f, 0f)),
-                            start = Offset(size.width * .05f, size.height - 3.dp.toPx()), end = Offset(size.width * .95f, size.height - 3.dp.toPx()), strokeWidth = 2.2.dp.toPx(), cap = StrokeCap.Round
-                        )
-                        drawCircle(
-                            brush = Brush.radialGradient(listOf(glow.copy(alpha = .16f), Color.Transparent), center = Offset(size.width * .92f, size.height * .98f), radius = size.maxDimension * .45f),
-                            radius = size.maxDimension * .45f, center = Offset(size.width * .92f, size.height * .98f)
                         )
                         drawCircle(
                             brush = Brush.radialGradient(listOf(glow.copy(alpha = .28f), Color.Transparent), center = Offset(size.width * .06f, size.height * .96f), radius = size.maxDimension * .55f),
