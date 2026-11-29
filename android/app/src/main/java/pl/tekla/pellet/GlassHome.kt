@@ -570,11 +570,10 @@ private fun GlassSurface(
             backgroundColor = Color.Transparent,
             tints = listOf(
                 // Darker glass: keep the colored background as atmosphere, not as the card color.
-                HazeTint(Color(0xFF111923).copy(alpha = .042f)),
-                HazeTint(Color.White.copy(alpha = .010f))
+                HazeTint(Color(0xFF0A1118).copy(alpha = .070f))
             ),
-            blurRadius = 34.dp,
-            noiseFactor = .022f
+            blurRadius = 38.dp,
+            noiseFactor = .030f
         )
     }
 
@@ -582,7 +581,7 @@ private fun GlassSurface(
         modifier
             // A restrained outer shadow gives the tile the slight physical separation
             // visible in the reference: it should feel convex, never like a flat panel.
-            .shadow(7.dp, shape, clip = false, ambientColor = Color.Black.copy(alpha = .42f), spotColor = Color.Black.copy(alpha = .52f))
+            .shadow(9.dp, shape, clip = false, ambientColor = Color.Black.copy(alpha = .48f), spotColor = Color.Black.copy(alpha = .58f))
             .clip(shape)
             .hazeEffect(
                 state = hazeState,
@@ -595,7 +594,7 @@ private fun GlassSurface(
             Modifier
                 .matchParentSize()
                 .background(
-                    Color(0xFF0A1118).copy(alpha = .56f)
+                    Color(0xFF070D13).copy(alpha = .68f)
                 )
                 .drawBehind {
                     if (active) {
@@ -605,9 +604,9 @@ private fun GlassSurface(
                             brush = Brush.horizontalGradient(
                                 colors = listOf(
                                     Color.Transparent,
-                                    activeColor.copy(alpha = .010f),
-                                    activeColor.copy(alpha = .035f),
-                                    activeColor.copy(alpha = .014f),
+                                    activeColor.copy(alpha = .018f),
+                                    activeColor.copy(alpha = .060f),
+                                    activeColor.copy(alpha = .022f),
                                     Color.Transparent
                                 ),
                                 startX = -size.width * .10f,
@@ -619,8 +618,8 @@ private fun GlassSurface(
                         drawCircle(
                             brush = Brush.radialGradient(
                                 colors = listOf(
-                                    activeColor.copy(alpha = .030f),
-                                    activeColor.copy(alpha = .010f),
+                                    activeColor.copy(alpha = .052f),
+                                    activeColor.copy(alpha = .016f),
                                     Color.Transparent
                                 ),
                                 center = Offset(size.width * .94f, size.height * .62f),
@@ -632,13 +631,13 @@ private fun GlassSurface(
                     }
                     // Only the material edge remains. No white reflection is painted.
                     drawRoundRect(
-                        color = t.border.copy(alpha = .34f),
+                        color = t.border.copy(alpha = .28f),
                         style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
                         cornerRadius = CornerRadius(22.dp.toPx())
                     )
                     // A very restrained lower edge gives the tile its slight convex separation.
                     drawLine(
-                        color = Color.Black.copy(alpha = .20f),
+                        color = Color.Black.copy(alpha = .28f),
                         start = Offset(size.width * .10f, size.height - 1.dp.toPx()),
                         end = Offset(size.width * .90f, size.height - 1.dp.toPx()),
                         strokeWidth = 1.dp.toPx()
