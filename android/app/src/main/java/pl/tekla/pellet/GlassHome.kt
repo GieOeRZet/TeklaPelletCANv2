@@ -682,9 +682,20 @@ private fun GlassSurface(
                     // The sheet has a thin material rim: brighter at the upper/left edge,
                     // darker at the lower/right edge. This creates the "piece of frosted glass"
                     // volume without adding a painted reflection.
+                    // Convex glass rim: brighter on the upper-left plane, fading
+                    // naturally around the lower-right edge.
                     drawRoundRect(
-                        color = Color.White.copy(alpha = .15f),
-                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.0.dp.toPx()),
+                        brush = Brush.linearGradient(
+                            colors = listOf(
+                                Color.White.copy(alpha = .22f),
+                                Color.White.copy(alpha = .08f),
+                                Color.Transparent,
+                                Color.Black.copy(alpha = .10f)
+                            ),
+                            start = Offset(0f, 0f),
+                            end = Offset(size.width, size.height)
+                        ),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.25.dp.toPx()),
                         topLeft = Offset(1.0.dp.toPx(), 1.0.dp.toPx()),
                         size = Size(size.width - 2.0.dp.toPx(), size.height - 2.0.dp.toPx()),
                         cornerRadius = CornerRadius(22.dp.toPx(), 22.dp.toPx())
