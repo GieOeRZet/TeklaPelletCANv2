@@ -236,41 +236,90 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                 )
             )
     ) {
-        // Ambient glass backplate. Gradient centres are calculated from the actual
-        // panel size so the light remains visible on every phone resolution.
+        // TEST BACKGROUND: deliberately dark, high-contrast and colourful so the
+        // frosted glass can be judged against a changing visual field. This is
+        // background only; card colours/accent hierarchy remain deliberately calm.
         Canvas(Modifier.fillMaxSize()) {
             drawRect(
+                Brush.linearGradient(
+                    listOf(Color(0xFF080B14), Color(0xFF111328), Color(0xFF071018)),
+                    start = Offset.Zero,
+                    end = Offset(size.width, size.height)
+                )
+            )
+
+            drawRect(
                 Brush.radialGradient(
-                    colors = listOf(
-                        Color(0xFF8A9CAF).copy(alpha = .28f),
-                        Color(0xFF617789).copy(alpha = .09f),
+                    listOf(
+                        Color(0xFFB63A9A).copy(alpha = .30f),
+                        Color(0xFF4A287D).copy(alpha = .12f),
                         Color.Transparent
                     ),
-                    center = Offset(size.width * .18f, size.height * .18f),
-                    radius = size.maxDimension * .72f
+                    center = Offset(size.width * .12f, size.height * .18f),
+                    radius = size.maxDimension * .46f
                 )
             )
             drawRect(
                 Brush.radialGradient(
-                    colors = listOf(
-                        t.accent.copy(alpha = .20f),
-                        Color(0xFFC17A2E).copy(alpha = .055f),
+                    listOf(
+                        Color(0xFF178FC5).copy(alpha = .25f),
+                        Color(0xFF164A7C).copy(alpha = .10f),
                         Color.Transparent
                     ),
-                    center = Offset(size.width * .90f, size.height * .67f),
+                    center = Offset(size.width * .90f, size.height * .58f),
                     radius = size.maxDimension * .58f
                 )
             )
             drawRect(
                 Brush.radialGradient(
-                    colors = listOf(
-                        Color(0xFF4F7694).copy(alpha = .12f),
+                    listOf(
+                        Color(0xFF7D3F9B).copy(alpha = .22f),
                         Color.Transparent
                     ),
-                    center = Offset(size.width * .48f, size.height * .98f),
-                    radius = size.maxDimension * .68f
+                    center = Offset(size.width * .55f, size.height * .92f),
+                    radius = size.maxDimension * .52f
                 )
             )
+
+            // Broad curved light trails, kept soft and behind the glass.
+            val trails = listOf(
+                Pair(Color(0xFF3BA8D8), .12f),
+                Pair(Color(0xFFB85AC5), .10f),
+                Pair(Color(0xFF6D63D8), .08f)
+            )
+            trails.forEachIndexed { index, item ->
+                val path = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(-size.width * .18f, size.height * (.72f + index * .035f))
+                    cubicTo(
+                        size.width * .18f, size.height * (.54f - index * .02f),
+                        size.width * .56f, size.height * (.88f + index * .02f),
+                        size.width * 1.18f, size.height * (.50f - index * .045f)
+                    )
+                }
+                drawPath(
+                    path = path,
+                    color = item.first.copy(alpha = item.second),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(
+                        width = size.minDimension * (.035f - index * .006f),
+                        cap = StrokeCap.Round
+                    )
+                )
+            }
+
+            // Sparse soft particles — visual texture, not UI decoration.
+            val particles = listOf(
+                Offset(.12f,.10f) to .20f, Offset(.24f,.27f) to .12f,
+                Offset(.72f,.13f) to .16f, Offset(.88f,.30f) to .11f,
+                Offset(.18f,.54f) to .10f, Offset(.78f,.72f) to .13f,
+                Offset(.43f,.87f) to .08f, Offset(.92f,.90f) to .10f
+            )
+            particles.forEach { (p, a) ->
+                drawCircle(
+                    Color(0xFFD8B8E8).copy(alpha = a),
+                    radius = size.minDimension * .012f,
+                    center = Offset(size.width * p.x, size.height * p.y)
+                )
+            }
         }
         Column(
             Modifier.fillMaxSize().padding(bottom = 150.dp)
