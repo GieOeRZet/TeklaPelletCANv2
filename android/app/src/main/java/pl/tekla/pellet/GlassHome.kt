@@ -277,7 +277,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
         ) {
             GlassBoilerCard(
                 ui = ui,
-                modifier = Modifier.fillMaxWidth().weight(0.42f)
+                modifier = Modifier.fillMaxWidth().weight(0.39f)
             )
 
             Spacer(Modifier.height(8.dp))
@@ -285,7 +285,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
             if (hasMultiplePages) {
                 HorizontalPager(
                     state = pager,
-                    modifier = Modifier.fillMaxWidth().weight(0.45f),
+                    modifier = Modifier.fillMaxWidth().weight(0.48f),
                     pageSpacing = 8.dp
                 ) { page ->
                     GlassHomeModuleGrid(pages[page], ui)
@@ -312,7 +312,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                 GlassHomeModuleGrid(
                     pages.first(),
                     ui,
-                    Modifier.weight(0.45f)
+                    Modifier.weight(0.48f)
                 )
             }
         }
@@ -404,7 +404,7 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
             val cells = ui.m.screens["kociol"]?.bar ?: emptyList()
             if (cells.isNotEmpty()) {
                 Row(
-                    Modifier.fillMaxWidth().height(58.dp).padding(horizontal = 8.dp),
+                    Modifier.fillMaxWidth().height(50.dp).padding(horizontal = 8.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -424,7 +424,7 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                             verticalArrangement = Arrangement.Center
                         ) {
                             // Ikona jest jedynym wskaźnikiem stanu. Lista jest dynamiczna z modelu kotła.
-                            GlassOutputGlyph(cell.k, 30.dp, led, frame, raw)
+                            GlassOutputGlyph(cell.k, 28.dp, led, frame, raw)
                         }
                     }
                 }
@@ -595,9 +595,9 @@ private fun GlassSurface(
                 drawRoundRect(
                     brush = Brush.linearGradient(
                         listOf(
-                            Color(0xA83C4853),
-                            Color(0x7C27333D),
-                            Color(0x90131B22)
+                            Color(0x743E4B57),
+                            Color(0x4F2A3741),
+                            Color(0x5D17232D)
                         ),
                         start = Offset(0f, 0f),
                         end = Offset(size.width, size.height)
@@ -610,11 +610,11 @@ private fun GlassSurface(
                 drawRoundRect(
                     brush = Brush.verticalGradient(
                         listOf(
-                            t.glassHighlight.copy(alpha = .16f),
+                            t.glassHighlight.copy(alpha = .11f),
                             Color.Transparent
                         ),
                         startY = 0f,
-                        endY = size.height * .38f
+                        endY = size.height * .30f
                     ),
                     cornerRadius = CornerRadius(22.dp.toPx())
                 )
@@ -631,7 +631,7 @@ private fun GlassSurface(
 
                 // Exactly one quiet perimeter rim.
                 drawRoundRect(
-                    color = t.border.copy(alpha = .34f),
+                    color = t.border.copy(alpha = .28f),
                     style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
                     cornerRadius = CornerRadius(22.dp.toPx())
                 )
