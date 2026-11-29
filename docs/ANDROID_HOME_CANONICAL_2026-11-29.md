@@ -273,3 +273,73 @@ Cel: nowoczesny, techniczny, elegancki sterownik przemysłowy — Glass/Frosted,
 - android/app/src/main/java/pl/tekla/pellet/App.kt
 - analiza/tools/menu_matrix_scan.py
 - dokumenty analiza/.../MENUTREE-*
+
+
+## 20. Run #363 — aktualizacja kanonicznego stanu
+
+Run #363 jest aktualnym zweryfikowanym punktem implementacji po przejściu od wcześniejszej palety orange do obecnego ciemnego niebieskiego brandingu.
+
+### Dowód
+- workflow: `46308670801`
+- source commit: `707ee0b262e56469143c2701df54de1ae0d3e3ee`
+- host-tests: PASS
+- idf-build: PASS
+- android-build: PASS
+- android-shots: PASS
+- screenshot artifact: `android-screenshots` ID `15328862988`
+- APK artifact: `tekla-android-debug` ID `15328937256`
+- real Home PNG: `docs/zrzuty_android/home_run.png`
+
+### Obowiązująca paleta Home
+
+- accent: `#1597C2`
+- background family: ciemny niebieski
+- neutral glass/text palette: `ModernGlassTheme.kt`
+- Power ON: `activeGreen`
+- Power OFF: `alarm`
+
+Nie wracać do wcześniejszego pomarańczowego Home bez nowej decyzji właściciela.
+
+### Branding
+
+- header używa ERGIE wordmark,
+- bez dodatkowego flame,
+- bez glow,
+- bez reflection,
+- bez dekoracyjnych overlayów.
+
+### Materiał
+
+- wspólny GlassSurface,
+- Haze + dark translucent surface,
+- shadow + subtle inner bevel,
+- aktywność jako światło pod szkłem,
+- brak malowanej refleksji,
+- brak kolorowych prostokątów,
+- brak neonowej obwódki.
+
+### Stany wskaźników
+
+- Kocioł sam nie jest „aktywnym kaflem”; jego aktywność pokazują jego dane i osobne wskaźniki.
+- Output OFF = sharp neutral dim glyph.
+- Output ON = active glyph.
+- Small tile active = subtle shared blue under-glass light.
+- Trailing circle/arrow = neutral navigation affordance.
+
+### Geometria
+
+Nie zmieniać ustalonej geometrii bez decyzji właściciela. W Run #363 zachowano:
+- Kocioł weight `0.34f`,
+- moduły weight `0.53f`,
+- output strip `46.dp`,
+- spacing `8.dp`,
+- bottom bar `74.dp`,
+- lowered bottom navigation,
+- dots tylko przy wielu stronach.
+
+### Aktualny dokument przejęcia
+
+Pełna instrukcja operacyjna dla nowego agenta/Claude znajduje się w:
+`docs/AGENT_HANDOFF_2026-11-29_RUN363.md`.
+
+Ten dokument jest dodatkiem operacyjnym do niniejszego kanonicznego opisu; nie zastępuje modelu, MenuTree ani API.
