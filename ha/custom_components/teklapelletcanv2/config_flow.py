@@ -1,8 +1,6 @@
 """Konfiguracja: wykrywanie (zeroconf/reczny adres) -> parowanie haslem (raz, potem token) -> Opcje: poziom dostepu, wybor encji."""
 from __future__ import annotations
 
-import json
-from pathlib import Path
 from typing import Any
 
 import voluptuous as vol
@@ -11,9 +9,10 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (NumberSelector, NumberSelectorConfig, SelectSelector, SelectSelectorConfig, SelectSelectorMode, TextSelector, TextSelectorConfig, TextSelectorType)
 
 from .api import TeklaApi, TeklaError
-from .const import API_VERSION, CONF_ID, CONF_LEVEL, CONF_PIDS, CONF_SCAN, CONF_TOKEN, DEFAULT_SCAN, DOMAIN
+from .catalog import CATALOG as _CAT, level_for_pin
+from .const import API_VERSION, CONF_ID, CONF_LEVEL, CONF_PIDS, CONF_SCAN, CONF_TOKEN, CONF_WRITE, DEFAULT_SCAN, DOMAIN
 
-CATALOG = json.loads((Path(__file__).parent / "catalog.json").read_text(encoding="utf-8"))["pids"]
+CATALOG = list(_CAT.values())
 PW = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 
 
@@ -65,17 +64,28 @@ class TeklaFlow(config_entries.ConfigFlow, domain=DOMAIN):
         errors = {}
         if user_input is not None:
             api = TeklaApi(async_get_clientsession(self.hass), self._host)
+            want_write = user_input.get("access") == "write"
             try:
-                j = await api.pair(user_input["password"], "Home Assistant")
+                j = await api.pair(user_input["password"], "Home Assistant", want_write)
             except TeklaError as e:
                 errors["base"] = {"bad_password": "invalid_auth", "locked": "locked", "too_many_clients": "too_many_clients"}.get(e.code, "cannot_connect")
             else:
-                data = {"host": self._host, CONF_TOKEN: j["token"], CONF_ID: self._ident["id"]}
+                data = {"host": self._host, CONF_TOKEN: j["token"], CONF_ID: self._ident["id"], CONF_WRITE: want_write}
                 if self._reauth is not None:
-                    return self.async_update_reload_and_abort(self._reauth, data={**self._reauth.data, CONF_TOKEN: j["token"]})
+                    return self.async_update_reload_and_abort(self._reauth, data={**self._reauth.data, CONF_TOKEN: j["token"], CONF_WRITE: want_write})
                 return self.async_create_entry(title=self._ident.get("name", "TeklaPellet"), data=data, options={CONF_LEVEL: 0, CONF_PIDS: [], CONF_SCAN: DEFAULT_SCAN})
-        return self.async_show_form(step_id="pair", data_schema=vol.Schema({vol.Required("password"): PW}), errors=errors,
+        schema = vol.Schema({vol.Required("password"): PW, vol.Required("access", default="read"): SelectSelector(SelectSelectorConfig(options=["read", "write"], mode=SelectSelectorMode.DROPDOWN, translation_key="access"))})
+        return self.async_show_form(step_id="pair", data_schema=schema, errors=errors,
                                     description_placeholders={"name": self._ident.get("name", "TeklaPellet"), "host": self._host})
+
+    async def async_step_reconfigure(self, user_input=None):
+        """Zmiana trybu (tylko odczyt / odczyt i zapis): nowe parowanie haslem z wybranym uprawnieniem tokenu (stary token mozna usunac na stronie serwisowej/w aplikacji)."""
+        entry = self._get_reconfigure_entry()
+        self._reauth = entry
+        self._host = entry.data["host"]
+        if (err := await self._identify(self._host)) is not None:
+            return self.async_abort(reason=err)
+        return await self.async_step_pair()
 
     async def async_step_reauth(self, entry_data):
         self._reauth = self._get_reauth_entry()
@@ -99,25 +109,26 @@ class TeklaOptions(config_entries.OptionsFlow):
         o = self.config_entry.options
         errors = {}
         if user_input is not None:
-            lvl = int(user_input[CONF_LEVEL])
-            if lvl > 0:
-                api = TeklaApi(async_get_clientsession(self.hass), self.config_entry.data["host"], self.config_entry.data[CONF_TOKEN])
-                try:
-                    got = await api.set_level(user_input.get("pin", ""))
-                    if got < lvl:
-                        errors["pin"] = "pin_level_too_low"
-                except TeklaError as e:
-                    errors["pin"] = "locked" if e.code == "locked" else "bad_pin"
+            pin = (user_input.get("pin") or "").strip()
+            lvl = 0
+            if pin:
+                got = level_for_pin(pin)
+                if got is None:
+                    errors["pin"] = "bad_pin"
+                else:
+                    lvl = got
+            elif user_input.get("keep_level"):
+                lvl = int(o.get(CONF_LEVEL, 0))
             if not errors:
                 self._level = lvl
                 self._scan = int(user_input[CONF_SCAN])
                 return await self.async_step_entities()
         schema = vol.Schema({
-            vol.Required(CONF_LEVEL, default=str(o.get(CONF_LEVEL, 0))): SelectSelector(SelectSelectorConfig(options=["0", "1", "2", "3"], mode=SelectSelectorMode.DROPDOWN, translation_key="level")),
             vol.Optional("pin"): PW,
+            vol.Required("keep_level", default=True): bool,
             vol.Required(CONF_SCAN, default=o.get(CONF_SCAN, DEFAULT_SCAN)): NumberSelector(NumberSelectorConfig(min=2, max=60, step=1, unit_of_measurement="s")),
         })
-        return self.async_show_form(step_id="init", data_schema=schema, errors=errors)
+        return self.async_show_form(step_id="init", data_schema=schema, errors=errors, description_placeholders={"level": str(o.get(CONF_LEVEL, 0))})
 
     async def async_step_entities(self, user_input=None):
         opts = [{"value": e["pid"], "label": f"{e['name']} ({e['pid']})" + (f" [{e['unit']}]" if e.get("unit") else "")} for e in CATALOG if e["level_min"] <= self._level]

@@ -25,6 +25,8 @@ jobs:
       - name: Integracja HA - kompilacja Pythona, katalog PID aktualny, skladnia karty
         run: |
           python3 -m compileall -q ha/custom_components/teklapelletcanv2
+          cmp data/access_levels.json android/app/src/main/assets/access_levels.json
+          cmp data/access_levels.json ha/custom_components/teklapelletcanv2/access_levels.json
           python3 tools/gen_ha_catalog.py
           git diff --exit-code -- ha/custom_components/teklapelletcanv2/catalog.json
           node --check ha/custom_components/teklapelletcanv2/www/teklapelletcan-card.js

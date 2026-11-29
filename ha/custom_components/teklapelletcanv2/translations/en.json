@@ -11,9 +11,10 @@
    },
    "pair": {
     "title": "Pair with {name}",
-    "description": "Enter the device password (same as in the app). It is used once; Home Assistant stores a client token, not the password.",
+    "description": "Enter the device password (same as in the app). Used once; Home Assistant stores a token, not the password. \"Read only\" = sensors and card; \"Read and write\" also lets you change boiler parameters (number/select/switch entities chosen in Options). Change it later via Reconfigure.",
     "data": {
-     "password": "Device password"
+     "password": "Device password",
+     "access": "Access"
     }
    }
   },
@@ -30,17 +31,18 @@
    "cannot_connect": "Cannot connect to the module.",
    "api_mismatch": "API version mismatch.",
    "not_configured": "Module is not configured.",
-   "reauth_successful": "Re-paired."
+   "reauth_successful": "Re-paired.",
+   "reconfigure_successful": "Access changed."
   }
  },
  "options": {
   "step": {
    "init": {
     "title": "Access level and refresh",
-    "description": "The level decides which panel parameters can be selected as entities. The PIN is only verified, never stored.",
+    "description": "Panel-style level: enter the panel PIN (900 / 999 / 7153) to unlock higher levels; without a PIN level 0 applies (or the current one is kept). The PIN only selects the level and is never stored. Current level: {level}.",
     "data": {
-     "level": "Access level",
-     "pin": "PIN of this level (1-3)",
+     "pin": "Panel PIN (optional)",
+     "keep_level": "Keep the current level if no PIN is given",
      "scan_interval": "Refresh interval"
     }
    },
@@ -59,12 +61,10 @@
   }
  },
  "selector": {
-  "level": {
+  "access": {
    "options": {
-    "0": "0 - user",
-    "1": "1 - installer",
-    "2": "2",
-    "3": "3"
+    "read": "Read only",
+    "write": "Read and write"
    }
   }
  }

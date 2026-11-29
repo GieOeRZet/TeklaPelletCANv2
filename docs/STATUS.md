@@ -23,7 +23,7 @@ Legenda: ✅ sprawdzone (test/CI/emulator) · 🟡 kod jest, kompiluje się, ale
 | Android (Kotlin/Compose): Pulpit (łuk + karty wg konfiguracji), ekrany, nastawy, harmonogramy, konfiguracja kotła, moduł ESP, PIN aplikacji, tryb demo | ✅ kompilacja i uruchomienie w emulatorze (CI, zrzuty w `docs/zrzuty_android/`); 🟡 połączenie z ESP |
 | Android: **parowanie tokenem, lista wielu urządzeń, wykrywanie mDNS** | ⬜ (aplikacja loguje się jeszcze hasłem) |
 | Android: odcisk palca, WebSocket (teraz odpytywanie co 1 s) | ⬜ |
-| Klient WWW (`ui/`) z serwerem‑atrapą | ✅ test e2e (Playwright); nieserwowany z ESP |
+| Klient WWW | wycofany (decyzja 2026-11-29) do `archiwum_v1/klient_www_v2/`; w `ui/` zostaje wspólny model (`gen/`) i ikony; atrapa API (`tools/mock/`) zostaje do testów i trybu demo |
 | Klient Windows | ⬜ (pomysł: oparty o `ui/`) |
 | Integracja Home Assistant (`ha/`) | ⬜ |
 
@@ -134,3 +134,11 @@ Stan i zasady przejęcia z 2026-11-26 są zapisane w `docs/PRZEJECIE_PROJEKTU_20
 **CI PASS + EMULATED/CONFIRMED dla wyglądu emulatora.**
 
 Nadal **NOT TESTED ON REAL HARDWARE**: ESP32-C6, prawdziwy kocioł i fizyczny telefon.
+
+## Aktualizacja 2026-11-29 (po przeglądzie zmian ChatGPT) — decyzje właściciela
+- **ESP = bramka.** Brak trybu readonly i PIN-ów w firmware (zmiana ChatGPT zaakceptowana), ale zapis wymaga **tokenu z uprawnieniem `write`** (pairing: domyślnie tylko odczyt; zmiana w ekranie „Sparowani klienci”). Sesja z hasła nie zapisuje. Błąd `403 read_only_client`.
+- **PIN-y poziomów po stronie klientów** (`data/access_levels.json`: fabryczne 900/999/7153 + PIN deweloperski). Poziom 0 widzi wszystko z poziomu 0; PIN odblokowuje kolejne. HA: poziom z PIN-u w konfiguratorze (PIN niezapisywany).
+- **Zegar kotła** (`/api/time`): tylko ręcznie lub opcjonalna synchronizacja automatyczna (domyślnie wyłączona); wymaga tokenu z zapisem. NOT TESTED na kotle.
+- **HA**: tryb „tylko odczyt” / „odczyt i zapis” wybierany przy dodawaniu i w „Rekonfiguruj”; przy zapisie encje `number`/`select`/`switch` dla parametrów z list panelu (PID jednoznaczny), zgodnie z poziomem.
+- **Pulpit Androida (Modern Glass)**: nowy kierunek do rozwinięcia; do czasu ustaleń nie zmieniany.
+- CI instalatora: poprawiono wyrażenia `${{ }}` (publikacja obrazu nie działała).

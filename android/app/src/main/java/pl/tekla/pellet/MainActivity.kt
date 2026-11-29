@@ -44,6 +44,10 @@ object Ctl {
     fun deviceMoved(id: String, host: String) { devices.firstOrNull { it.id == id }?.let { it.host = host; DeviceStore.save(ctx, devices) } }
     fun activeName(): String = devices.firstOrNull { it.id == activeId }?.name ?: "TeklaPellet"
     fun notify(msg: String) { scope.launch { android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_LONG).show() } }
+    /** Automatyczna synchronizacja zegara kotla z telefonem (zapis do kotla) - domyslnie WYLACZONA. */
+    var autoTime: Boolean
+        get() = ctx.getSharedPreferences("tp", Context.MODE_PRIVATE).getBoolean("auto_time", false)
+        set(v) { ctx.getSharedPreferences("tp", Context.MODE_PRIVATE).edit().putBoolean("auto_time", v).apply() }
     val clientName: String get() = ("Android " + android.os.Build.MODEL).take(23).replace("\"", "").replace("\\", "")
     fun icon(n: Int): ImageBitmap? = icons.getOrPut(n) { try { ctx.assets.open("ic/$n.png").use { BitmapFactory.decodeStream(it)?.asImageBitmap() } } catch (e: Exception) { null } }
 }

@@ -23,7 +23,7 @@ from .const import CONF_ID, CONF_LEVEL, CONF_PIDS, CONF_TOKEN, DOMAIN, URL_BASE,
 from .coordinator import TeklaCoordinator
 
 _LOGGER = logging.getLogger(__name__)
-PLATFORMS = ["binary_sensor", "sensor"]
+PLATFORMS = ["binary_sensor", "sensor", "number", "select", "switch"]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 

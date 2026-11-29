@@ -11,6 +11,7 @@ import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 import kotlin.math.sin
 
+class ClientRow(val i: Int, val name: String, val write: Boolean)
 class IpInfo(val dhcp: Boolean, val ip: String, val mask: String, val gw: String, val dns1: String, val dns2: String)
 class AlarmRow(val n: Int, val code: Int, val text: String, val state: String)
 class NodeRow(val node: Int, val name: String, val state: String)
@@ -35,10 +36,16 @@ interface DataSource {
     suspend fun log(): List<String>
     suspend fun serviceUnlock(password: String): String?          // odblokowanie operacji serwisowych modulu (haslo, 5 min)
     val serviceUnlocked: Boolean
-    suspend fun clients(): List<Pair<Int, String>>
+    suspend fun clients(): List<ClientRow>
     suspend fun revokeClient(i: Int): String?
+    suspend fun setClientWrite(i: Int, write: Boolean): String?   // uprawnienie zapisu tokenu klienta (odblokowanie serwisowe)
     suspend fun setDeviceName(name: String): String?
     suspend fun setRecovery(code: String): String?
+    suspend fun syncClockNow(): String?                          // reczne ustawienie zegara kotla z telefonu (zapis 0x372F/0x2165; wymaga tokenu z zapisem)
+    suspend fun devUnlock(password: String): String?            // konto DEV (osobne haslo modulu) - opcje BETA/OTA
+    suspend fun betaInfo(): Pair<String, String>?               // (wersja pracujaca, wersja w kanale BETA)
+    suspend fun betaStart(): String?
+    suspend fun betaStatus(): Pair<Int, String>?                // (stan 0-5, komunikat)
     suspend fun ipInfo(): IpInfo?
     suspend fun ipApply(i: IpInfo): String?                      // zmiana adresu IP z potwierdzeniem z nowego adresu (inaczej modul wraca do starych ustawien)
     suspend fun ota(kind: String, data: ByteArray): String?          // kind: "fw" | "ui"
@@ -92,10 +99,16 @@ class DemoSource(private val model: AppModel, private val scope: CoroutineScope)
     override suspend fun log() = listOf("start aplikacji (demo)", "dane przykładowe")
     override suspend fun serviceUnlock(password: String): String? = null
     override val serviceUnlocked = true
-    override suspend fun clients() = listOf(0 to "Ten telefon (demo)")
+    override suspend fun clients() = listOf(ClientRow(0, "Ten telefon (demo)", true))
     override suspend fun revokeClient(i: Int): String? = null
+    override suspend fun setClientWrite(i: Int, write: Boolean): String? = null
     override suspend fun setDeviceName(name: String): String? = null
     override suspend fun setRecovery(code: String): String? = null
+    override suspend fun syncClockNow(): String? = "Tryb demo: brak kotła"
+    override suspend fun devUnlock(password: String): String? = null
+    override suspend fun betaInfo(): Pair<String, String>? = "demo" to "demo"
+    override suspend fun betaStart(): String? = "Aktualizacja niedostępna w trybie demo"
+    override suspend fun betaStatus(): Pair<Int, String>? = 0 to ""
     override suspend fun ipInfo() = IpInfo(true, "192.168.1.50", "255.255.255.0", "192.168.1.1", "192.168.1.1", "")
     override suspend fun ipApply(i: IpInfo): String? = null
     override suspend fun ota(kind: String, data: ByteArray): String? = "Aktualizacja niedostępna w trybie demo"
@@ -112,7 +125,7 @@ val ERR = mapOf(
     "locked" to "Zbyt wiele prób - spróbuj za chwilę.",
     "can_timeout" to "Brak odpowiedzi kotła.",
     "verify_failed" to "Odczyt zwrotny nie potwierdził zapisu.",
-    "unauthorized" to "Sesja wygasła - połącz ponownie.",
+    "unauthorized" to "Sesja wygasła - połącz ponownie.", "read_only_client" to "Ten telefon jest sparowany tylko do odczytu.", "dev_locked" to "Konto DEV zablokowane - podaj hasło DEV.",
 )
 
 const val OFFLINE_MSG = "Moduł jest offline – zmiana niemożliwa. Pokazuję ostatnie znane wartości."
@@ -152,7 +165,7 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
             var lastSave = 0L; var downSince = 0L
             while (isActive) {
                 val ok = poll()
-                if (ok) { downSince = 0; if (!timeSynced && System.currentTimeMillis() - lastTimeAttempt > 60000L) { lastTimeAttempt = System.currentTimeMillis(); timeSynced = syncPhoneTime() } } else { timeSynced = false
+                if (ok) { downSince = 0; if (Ctl.autoTime && !timeSynced && System.currentTimeMillis() - lastTimeAttempt > 60000L) { lastTimeAttempt = System.currentTimeMillis(); timeSynced = syncPhoneTime(false) == null } } else { timeSynced = false
                     if (downSince == 0L) downSince = System.currentTimeMillis()
                     if (deviceId.isNotEmpty() && System.currentTimeMillis() - downSince > 8000) Discovery.hostFor(deviceId)?.let { if (it != host) { host = it; Ctl.deviceMoved(deviceId, it) } }   // adres moze sie zmienic (DHCP): znajdz po id
                 }
@@ -162,18 +175,21 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
         }
     }
     private var authNotified = false
-    private suspend fun syncPhoneTime(): Boolean {
+    /** null = zrobione/nie trzeba; inaczej komunikat. Automat (force=false) koryguje zegar tylko przy roznicy > 2 min; reczny (force=true) zawsze. */
+    private suspend fun syncPhoneTime(force: Boolean): String? {
         val phone = System.currentTimeMillis() / 1000L
-        val j = call("GET", "/api/time")
-        val boiler = j.optLong("boiler_timestamp", 0L)
-        if (boiler > 0L && kotlin.math.abs(phone - boiler) <= 2L) return true
+        val j = call("GET", "/api/time"); val boiler = j.optLong("boiler_timestamp", 0L)
+        if (!force && boiler > 0L && kotlin.math.abs(phone - boiler) <= 120L) return null
         val p = call("POST", "/api/time", JSONObject().put("epoch", phone))
-        if (!p.optBoolean("ok")) { Ctl.notify("Nie udało się zsynchronizować zegara kotła: " + err(p)); return false }
-        val rb = p.optLong("boiler_timestamp", 0L)
-        if (rb != phone) { Ctl.notify("Kocioł nie potwierdził synchronizacji zegara."); return false }
-        Ctl.notify("Zegar kotła zsynchronizowany z telefonem.")
-        return true
+        if (!p.optBoolean("ok")) return (if (p.optString("code") == "read_only_client") "Ten telefon jest sparowany tylko do odczytu (zmień w Moduł ESP › Sparowani klienci)." else "Nie udało się zsynchronizować zegara kotła: " + err(p)).also { Ctl.notify(it) }
+        if (p.optLong("boiler_timestamp", 0L) != phone) return "Kocioł nie potwierdził synchronizacji zegara.".also { Ctl.notify(it) }
+        Ctl.notify("Zegar kotła zsynchronizowany z telefonem."); return null
     }
+    override suspend fun syncClockNow(): String? { offline()?.let { return it }; return syncPhoneTime(true) }
+    override suspend fun devUnlock(password: String): String? { offline()?.let { return it }; val j = call("POST", "/api/dev/unlock", JSONObject().put("password", password)); return if (j.optBoolean("ok")) null else err(j) }
+    override suspend fun betaInfo(): Pair<String, String>? { val j = call("GET", "/api/dev/beta"); return if (j.optBoolean("ok")) j.optString("current") to j.optString("version") else null }
+    override suspend fun betaStart(): String? { val j = call("POST", "/api/dev/beta/update"); return if (j.optBoolean("ok")) null else err(j) }
+    override suspend fun betaStatus(): Pair<Int, String>? { val j = call("GET", "/api/dev/beta/status"); return if (j.optBoolean("ok")) j.optInt("state") to j.optString("msg") else null }
 
     private suspend fun poll(): Boolean {
         val j = call("GET", "/api/state")
@@ -209,7 +225,8 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
     override suspend fun changePassword(newPw: String): String? { val e = svcCall("POST", "/api/password", JSONObject().put("new", newPw)); if (e == null) svcPw = newPw; return e }
     override suspend fun restart(password: String): String? { if (password.isNotEmpty()) svcPw = password; return svcCall("POST", "/api/restart") }
     override suspend fun factoryReset(password: String): String? { if (password.isNotEmpty()) svcPw = password; return svcCall("POST", "/api/factory_reset", JSONObject().put("confirm", "RESET")) }
-    override suspend fun clients(): List<Pair<Int, String>> { if (svc() != null) return emptyList(); return (call("GET", "/api/clients").optJSONArray("clients")?.objs() ?: emptyList()).map { it.optInt("i") to it.optString("name") } }
+    override suspend fun clients(): List<ClientRow> { if (svc() != null) return emptyList(); return (call("GET", "/api/clients").optJSONArray("clients")?.objs() ?: emptyList()).map { ClientRow(it.optInt("i"), it.optString("name"), it.optBoolean("write")) } }
+    override suspend fun setClientWrite(i: Int, write: Boolean): String? = svcCall("POST", "/api/clients/$i", JSONObject().put("write", write))
     override suspend fun revokeClient(i: Int): String? = svcCall("DELETE", "/api/clients/$i")
     override suspend fun setDeviceName(name: String): String? = svcCall("POST", "/api/device", JSONObject().put("name", name))
     override suspend fun setRecovery(code: String): String? = svcCall("POST", "/api/recovery", JSONObject().put("code", code))
@@ -251,7 +268,7 @@ suspend fun pairDevice(host: String, password: String, clientName: String): Pair
         val id = rs.call("GET", "/api/identity"); if (!id.optBoolean("ok")) return null to "Nie znaleziono modułu pod adresem $host."
         if (id.optInt("api") != 2) return null to "Niezgodna wersja API modułu (${id.optInt("api")}); zaktualizuj aplikację lub firmware."
         if (id.optBoolean("setup_needed")) return null to "Moduł nie jest skonfigurowany - użyj „Nowy moduł (Bluetooth)” albo strony serwisowej."
-        val j = rs.call("POST", "/api/pair", JSONObject().put("password", password).put("name", clientName))
+        val j = rs.call("POST", "/api/pair", JSONObject().put("password", password).put("name", clientName).put("write", true))
         if (!j.optBoolean("ok")) return null to (ERR[j.optString("code")] ?: when (j.optString("code")) { "too_many_clients" -> "Moduł ma już 8 sparowanych klientów - usuń któregoś na stronie serwisowej."; else -> "Błąd parowania: " + j.optString("code") })
         return Paired(id.getString("id"), id.optString("name", "TeklaPellet"), host, j.getString("token")) to null
     } finally { rs.close() }

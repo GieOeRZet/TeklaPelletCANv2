@@ -8,3 +8,6 @@
 - Test e2e (Playwright, telefon 412x915 i pulpit 1280x800): `NODE_PATH=$(npm root -g) node ../tools/mock/e2e.js`.
 - Uwaga: klient WWW loguje się hasłem (sesja). Parowanie tokenem (stały token klienta) jest w API, ale ten klient jeszcze go nie używa.
 - Zasady układu: `../docs/UI_ZASADY.md`. `mockups/` - historyczne makiety.
+
+
+> **Klient WWW wycofany (2026-11-29):** kod interfejsu (app.js/css/index) i makiety są w `archiwum_v1/klient_www_v2/`. W `ui/` zostają `gen/` (model dla Androida/Windows, generowany `tools/gen_app_model.py`) i `assets/` (ikony).

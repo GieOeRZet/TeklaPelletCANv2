@@ -49,18 +49,12 @@ const tokOf = req => (req.headers.authorization || '').replace('Bearer ', '');
 const okSvc = t => (DEV.svc.get(t) || 0) > Date.now(); const okDev = t => (DEV.dev.get(t) || 0) > Date.now();
 const srv = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x'); const p = u.pathname;
-  if (!p.startsWith('/api/')) {
-    if (p === '/' || p === '/index.html') return serve(res, path.join(ROOT, 'ui', 'src', 'index.html'));
-    if (p === '/gen/app.json') return serve(res, path.join(ROOT, 'ui', 'gen', 'app.json'));
-    if (p === '/model.min.json') return serve(res, path.join(ROOT, 'ui', 'gen', 'model.min.json'));
-    if (p.startsWith('/assets/')) return serve(res, path.join(ROOT, 'ui', p));
-    return serve(res, path.join(ROOT, 'ui', 'src', path.basename(p)));
-  }
+  if (!p.startsWith('/api/')) return json(res, 404, { ok: false, code: 'not_found' });   // atrapa to tylko API (klient WWW wycofany do archiwum_v1/klient_www_v2)
   const ip = req.socket.remoteAddress;
   if (p === '/api/login' && req.method === 'POST') {
     const b = await body(req), f = fails.get(ip) || { n: 0, t: 0 }; if (f.n >= 5 && Date.now() - f.t < 60000) return json(res, 429, { ok: false, code: 'locked' });
     if (b.password !== 'demo') { fails.set(ip, { n: f.n + 1, t: Date.now() }); return json(res, 401, { ok: false, code: 'bad_password' }); }
-    fails.delete(ip); const t = Math.random().toString(36).slice(2) + Date.now().toString(36); sessions.set(t, { level: 0 }); return json(res, 200, { ok: true, token: t, mode: S.mode, level: 0 });
+    fails.delete(ip); const t = Math.random().toString(36).slice(2) + Date.now().toString(36); sessions.set(t, { level: 0, write: false }); return json(res, 200, { ok: true, token: t, write: false });
   }
   if (p === '/api/recover' && req.method === 'POST') { const b = await body(req); if (String(b.code || '') !== 'DEMO-DEMO-DEMO-DEMO-DEMO') return json(res, 403, { ok: false, code: 'bad_code' }); if (String(b.new || '').length < 8) return json(res, 400, { ok: false, code: 'bad_request' }); return json(res, 200, { ok: true }); }   // atrapa: haslo nie zmienia sie (zawsze demo)
   if (p === '/api/identity') return json(res, 200, { ok: true, id: DEV.id, name: DEV.name, model: 'TeklaPellet', fw: 'v0.2', api: 2, node: 95, setup_needed: false, recovery: true });
@@ -69,14 +63,15 @@ const srv = http.createServer(async (req, res) => {
     if (!b.name || b.name.length > 23 || /["\\]/.test(b.name)) return json(res, 400, { ok: false, code: 'bad_name' });
     if (b.password !== 'demo') { fails.set(ip, { n: f.n + 1, t: Date.now() }); return json(res, 401, { ok: false, code: 'bad_password' }); }
     if (DEV.clients.length >= 8) return json(res, 409, { ok: false, code: 'too_many_clients' });
-    const t = require('crypto').randomBytes(32).toString('base64url'); DEV.clients.push({ name: b.name, tok: t }); sessions.set(t, { level: 0, client: true }); return json(res, 200, { ok: true, token: t, id: DEV.id });
+    const t = require('crypto').randomBytes(32).toString('base64url'); const wr = b.write === true; DEV.clients.push({ name: b.name, tok: t, write: wr }); sessions.set(t, { level: 0, client: true, write: wr }); return json(res, 200, { ok: true, token: t, id: DEV.id, write: wr });
   }
-  const tok = tokOf(req); let ses = sessions.get(tok); if (!ses && DEV.clients.some(c => c.tok === tok)) { ses = { level: 0, client: true }; sessions.set(tok, ses); }
+  const tok = tokOf(req); let ses = sessions.get(tok); const cl0 = DEV.clients.find(c => c.tok === tok); if (!ses && cl0) { ses = { level: 0, client: true, write: !!cl0.write }; sessions.set(tok, ses); }
   if (!ses) return json(res, 401, { ok: false, code: 'unauthorized' });
 
   if (p === '/api/service/unlock' && req.method === 'POST') { const b = await body(req); if (b.password !== 'demo') return json(res, 403, { ok: false, code: 'bad_password' }); DEV.svc.set(tok, Date.now() + 300000); return json(res, 200, { ok: true, valid_s: 300 }); }
   const SVC = () => okSvc(tok) ? false : (json(res, 403, { ok: false, code: 'service_locked' }), true);
-  if (p === '/api/clients' && req.method === 'GET') return json(res, 200, { ok: true, clients: DEV.clients.map((c, i) => ({ i, name: c.name })) });
+  if (p === '/api/clients' && req.method === 'GET') return json(res, 200, { ok: true, clients: DEV.clients.map((c, i) => ({ i, name: c.name, write: !!c.write })) });
+  { const mc = p.match(/^\/api\/clients\/(\d+)$/); if (mc && req.method === 'POST') { if (SVC()) return; const b = await body(req), c = DEV.clients[+mc[1]]; if (!c || typeof b.write !== 'boolean') return json(res, 404, { ok: false, code: 'unknown_client' }); c.write = b.write; for (const [k, v] of sessions) if (k === c.tok) v.write = b.write; return json(res, 200, { ok: true }); } }
   if (p === '/api/clients' && req.method === 'DELETE') { if (SVC()) return; DEV.clients = []; return json(res, 200, { ok: true }); }
   { const m2 = p.match(/^\/api\/clients\/(\d+)$/); if (m2 && req.method === 'DELETE') { if (SVC()) return; const i = Number(m2[1]); if (!DEV.clients[i]) return json(res, 404, { ok: false, code: 'unknown_client' }); DEV.clients.splice(i, 1); return json(res, 200, { ok: true }); } }
   if (p === '/api/device' && req.method === 'POST') { if (SVC()) return; const b = await body(req); if (!b.name || b.name.length > 23) return json(res, 400, { ok: false, code: 'bad_name' }); DEV.name = b.name; return json(res, 200, { ok: true }); }
@@ -87,7 +82,7 @@ const srv = http.createServer(async (req, res) => {
   if (p === '/api/dev/set' && req.method === 'POST') { if (SVC()) return; if (DEV.devPw && !okDev(tok)) return json(res, 403, { ok: false, code: 'dev_locked' }); const b = await body(req); if (!b.password || b.password.length < 8) return json(res, 400, { ok: false, code: 'bad_request' }); DEV.devPw = b.password; return json(res, 200, { ok: true }); }
   if (p === '/api/dev/unlock' && req.method === 'POST') { const b = await body(req); if (!DEV.devPw || b.password !== DEV.devPw) return json(res, 403, { ok: false, code: 'bad_password' }); DEV.dev.set(tok, Date.now() + 300000); return json(res, 200, { ok: true, valid_s: 300 }); }
   if (p === '/api/dev/beta' && req.method === 'GET') { if (!okDev(tok)) return json(res, 403, { ok: false, code: 'dev_locked' }); return json(res, 200, { ok: true, version: 'v0.3.0-beta.1', current: 'v0.2' }); }
-  if (p === '/api/info') return json(res, 200, { ok: true, id: DEV.id, name: DEV.name, fw: 'v0.2', api: 2, node: 95, can: 'mock', uptime: Math.floor(process.uptime()), mode: S.mode, level: ses.level, client: !!ses.client });
+  if (p === '/api/info') return json(res, 200, { ok: true, id: DEV.id, name: DEV.name, fw: 'v0.2', api: 2, node: 95, can: 'mock', uptime: Math.floor(process.uptime()), client: !!ses.client, write: !!ses.write });
   if (p === '/api/state') return json(res, 200, { ok: true, v: live() });
   if (p === '/api/params' && u.searchParams.get('pids')) { const values = {}; for (const k of u.searchParams.get('pids').split(',')) values[k] = settings[k.toLowerCase()] ?? live()[k] ?? 0; return json(res, 200, { ok: true, values }); }
   if (p === '/api/network') return json(res, 200, { ok: true, nodes: [{ node: 4, name: 'Kocioł', state: 'pracuje', age_s: 1 }, { node: 95, name: 'TeklaPellet (ten moduł)', state: 'pracuje', age_s: 0 }] });
@@ -98,10 +93,9 @@ const srv = http.createServer(async (req, res) => {
   if ((p === '/api/restart' || p === '/api/factory_reset' || p === '/api/password' || p === '/api/recovery') && req.method === 'POST') { if (!okSvc(tok)) return json(res, 403, { ok: false, code: 'service_locked' }); return json(res, 200, { ok: true }); }
   if (p === '/api/params') { const rows = model.lists[u.searchParams.get('list')] || []; const values = {}; for (const r of rows) if (r.pid) values[r.pid] = settings[r.pid.toLowerCase()]; return json(res, 200, { ok: true, values }); }
   if (p === '/api/alarms') return json(res, 200, { ok: true, alarms: [{ n: 1, code: 12, text: 'Przykładowy alarm (atrapa)', active: false, acked: true }] });
-  if (p === '/api/mode' && req.method === 'POST') { const b = await body(req); if (b.password !== 'demo') return json(res, 403, { ok: false, code: 'bad_password' }); S.mode = b.mode === 'full' ? 'full' : 'readonly'; return json(res, 200, { ok: true, mode: S.mode }); }
-  if (p === '/api/level' && req.method === 'POST') { const b = await body(req), lv = { '1111': 1, '2222': 2, '3333': 3 }[b.pin]; if (!lv) return json(res, 403, { ok: false, code: 'bad_pin' }); ses.level = lv; return json(res, 200, { ok: true, level: lv }); }
+  if (p === '/api/time') { if (req.method === 'POST') { if (!ses.write) return json(res, 403, { ok: false, code: 'read_only_client' }); const b = await body(req); S.boilerTs = Number(b.epoch) || 0; return json(res, 200, { ok: true, epoch: S.boilerTs, boiler_timestamp: S.boilerTs, synced: true }); } return json(res, 200, { ok: true, boiler_timestamp: S.boilerTs || 0, available: true }); }
   const m = p.match(/^\/api\/param\/(0x[0-9a-fA-F]+)$/);
-  if (m && req.method === 'PUT') { const b = await body(req), r = plan(S.mode, ses.level, m[1], Number(b.value)); if (!r.ok) return json(res, r.code === 'level_too_low' ? 403 : 409, { ok: false, code: r.code }); settings[m[1].toLowerCase()] = r.v; wss.clients.forEach(c => c.readyState === 1 && c.send(JSON.stringify({ t: 'param', pid: m[1], v: r.v }))); return json(res, 200, { ok: true, v: r.v }); }
+  if (m && req.method === 'PUT') { if (!ses.write) return json(res, 403, { ok: false, code: 'read_only_client' }); const b = await body(req), r = plan('full', 3, m[1], Number(b.value)); if (!r.ok) return json(res, r.code === 'level_too_low' ? 403 : 409, { ok: false, code: r.code }); settings[m[1].toLowerCase()] = r.v; wss.clients.forEach(c => c.readyState === 1 && c.send(JSON.stringify({ t: 'param', pid: m[1], v: r.v }))); return json(res, 200, { ok: true, v: r.v }); }
   json(res, 404, { ok: false, code: 'not_found' });
 });
 const wss = new WebSocketServer({ server: srv, path: '/ws' });
