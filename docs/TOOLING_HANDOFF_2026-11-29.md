@@ -95,3 +95,57 @@ Projekt posiada regresję m.in. dla re_scan, provider_interface_scan, menu_matri
 ## 12. Status
 TOOLING HANDOFF COMPLETE — 2026-11-29.
 Nowy agent powinien móc odtworzyć sposób pracy bez dostępu do poprzedniego chatu, korzystając z repo, dokumentacji i CI.
+
+## 13. Android Home — obowiązkowy handoff po Run #363
+
+Przed pracą nad Android Home agent ma przeczytać:
+1. `docs/AGENT_HANDOFF_2026-11-29_RUN363.md`
+2. `docs/ANDROID_HOME_CANONICAL_2026-11-29.md`
+3. `docs/HANDOFF_2026-11-29_ANDROID_HOME.md`
+4. `docs/AGENT_CONTINUITY.md`
+5. `docs/ANDROID_MODERN_GLASS_WORKLOG.md`
+6. `docs/ANDROID_MODERN_GLASS.md`
+
+### Aktualny kod
+
+Najważniejsze:
+- `GlassHome.kt` — `GlassHome`, `GlassBoilerCard`, `GlassHomeModuleGrid`, `GlassModuleTile`, `GlassTileTemplate`, `GlassSurface`, `glassModules`, output glyphs, header logo, bottom bar.
+- `App.kt` — Haze source i Home background, routing/scaffold.
+- `ModernGlassTheme.kt` — palette.
+- `tools/android_shots.sh` — screenshot gate.
+- `.github/workflows/ci.yml` — build/emulator workflow.
+
+### Run #363 evidence
+
+- workflow: `46308670801`
+- source commit: `707ee0b262e56469143c2701df54de1ae0d3e3ee`
+- screenshot artifact: `15328862988`
+- APK artifact: `15328937256`
+- screenshot: `docs/zrzuty_android/home_run.png`
+
+### Minimal continuation procedure
+
+```
+fetch current branch
+read handoff + current source
+make one focused change
+commit
+wait for CI
+download android-screenshots
+open real home PNG
+compare to owner reference
+fix if necessary
+update worklog/status
+```
+
+A successful Gradle build alone is insufficient.
+
+### Evidence classification
+
+- CI PASS = build/tests in GitHub Actions.
+- EMULATED/CONFIRMED = real Android emulator PNG inspected.
+- MOCK = mock server.
+- TESTED = physical hardware only when actually connected/tested.
+- OPEN = not yet verified.
+
+Do not label Run #363 as a physical phone/boiler test.
