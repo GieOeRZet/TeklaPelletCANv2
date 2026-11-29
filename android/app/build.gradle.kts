@@ -23,6 +23,8 @@ dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.09.03"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
+    // Real backdrop blur / frosted-glass source capture for the dashboard surfaces.
+    implementation("dev.chrisbanes.haze:haze:1.5.4")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.9.2")
     implementation("androidx.biometric:biometric:1.1.0")
