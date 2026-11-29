@@ -668,19 +668,8 @@ private fun GlassSurface(
                             cornerRadius = CornerRadius(size.height * .04f)
                         )
                     }
-                    // Convex glass: hairline highlight above, soft dark roll-off below.
-                    drawRoundRect(
-                        brush = Brush.verticalGradient(
-                            colors = listOf(
-                                Color.White.copy(alpha = .055f),
-                                Color.Transparent,
-                                Color.Black.copy(alpha = .030f)
-                            )
-                        ),
-                        topLeft = Offset(1.dp.toPx(), 1.dp.toPx()),
-                        size = Size(size.width - 2.dp.toPx(), size.height - 2.dp.toPx()),
-                        cornerRadius = CornerRadius(21.dp.toPx())
-                    )
+                    // No painted white reflection. The depth comes from the glass blur,
+                    // border and shadow; the surface itself stays visually quiet.
                     drawRoundRect(
                         color = t.border.copy(alpha = .30f),
                         style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
