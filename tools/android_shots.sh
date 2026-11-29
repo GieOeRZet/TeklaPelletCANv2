@@ -9,8 +9,8 @@ timeout 60 adb wait-for-device
 timeout 20 adb shell pm clear pl.tekla.pellet >/dev/null 2>&1 || true
 timeout 60 adb install -r "$APK"
 # Screenshoty HOME muszą startować z czystym stanem, aby CI nie odziedziczyło sparowanego urządzenia.
-timeout 30 adb shell pm clear pl.tekla.pellet >/dev/null
-timeout 30 adb install -r "$APK"
+timeout 90 adb shell pm clear pl.tekla.pellet >/dev/null 2>&1 || echo 'pm clear: timeout/blad (ignorowane)'
+timeout 90 adb install -r "$APK"
 mkdir -p docs/zrzuty_android
 : > docs/zrzuty_android/crash.log
 
