@@ -233,6 +233,36 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                 )
             )
     ) {
+        // Charakter Modern Glass: bardzo szerokie, niskie światło otoczenia.
+        // To nie jest neon/LED — ma być ledwo zauważalną głębią materiału.
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.radialGradient(
+                        colors = listOf(
+                            t.accent.copy(alpha = .045f),
+                            Color.Transparent
+                        ),
+                        center = Offset(0.08f, 0.73f),
+                        radius = 620f
+                    )
+                )
+        )
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.radialGradient(
+                        colors = listOf(
+                            Color(0xFF5AB4FF).copy(alpha = .028f),
+                            Color.Transparent
+                        ),
+                        center = Offset(0.92f, 0.69f),
+                        radius = 680f
+                    )
+                )
+        )
         Column(
             Modifier.fillMaxSize().padding(bottom = 150.dp)
         ) {
@@ -512,26 +542,19 @@ private fun GlassTileTemplate(
                 Box(
                     Modifier
                         .width(55.dp)
-                        .fillMaxHeight(),
+                        .fillMaxHeight()
+                        .background(
+                            Brush.radialGradient(
+                                colors = listOf(
+                                    activeColor.copy(alpha = if (active) .055f else .025f),
+                                    Color.Transparent
+                                ),
+                                radius = 42f
+                            )
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
-                    // Bardzo miękki halo tylko pod ikoną — nie „LED/neon”, lecz głębia szkła.
-                    Box(
-                        Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .background(activeColor.copy(alpha = if (active) .075f else .028f))
-                    )
-                    Box(
-                        Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .border(
-                                1.dp,
-                                activeColor.copy(alpha = if (active) .28f else .10f),
-                                CircleShape
-                            )
-                    )
+                    // Ikona pozostaje czysta; „pazur” daje światło materiału, nie neonowa obwódka.
                     icon()
                 }
 
