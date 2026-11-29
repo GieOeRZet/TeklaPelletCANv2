@@ -229,59 +229,65 @@ fun GlassHome(ui: Ui, connected: Boolean) {
     val pager = rememberPagerState(pageCount = { pages.size })
     val hasMultiplePages = pages.size > 1
 
-    // Background and Haze source live at the Scaffold content root (App.kt),
-    // so the source spans the entire dashboard area including lower tiles.
-    Column(
-        Modifier
-            .fillMaxSize()
-            .padding(bottom = 150.dp)
-    ) {
-        GlassBoilerCard(
-            ui = ui,
-            modifier = Modifier.fillMaxWidth().weight(0.34f)
-        )
-
-        Spacer(Modifier.height(8.dp))
-
-        if (hasMultiplePages) {
-            HorizontalPager(
-                state = pager,
-                modifier = Modifier.fillMaxWidth().weight(0.53f),
-                pageSpacing = 8.dp
-            ) { page ->
-                GlassHomeModuleGrid(pages[page], ui)
-            }
-
-            Spacer(Modifier.weight(0.02f))
-
-            Row(
-                Modifier.fillMaxWidth().height(28.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                repeat(pages.size) { i ->
-                    Box(
-                        Modifier
-                            .padding(horizontal = 3.dp)
-                            .size(if (i == pager.currentPage) 8.dp else 7.dp)
-                            .clip(CircleShape)
-                            .background(if (i == pager.currentPage) t.accent else t.idleLed)
-                    )
-                }
-            }
-        } else {
-            GlassHomeModuleGrid(
-                pages.first(),
-                ui,
-                Modifier.weight(0.53f)
+    // Keep the established dashboard geometry: the content stays in its own
+    // vertical field and the navigation bar is anchored to the bottom. The
+    // background/Haze source is owned by App.kt and is intentionally not part
+    // of this layout.
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(bottom = 150.dp)
+        ) {
+            GlassBoilerCard(
+                ui = ui,
+                modifier = Modifier.fillMaxWidth().weight(0.34f)
             )
-        }
-    }
 
-    Box(
-        Modifier.fillMaxWidth()
-    ) {
-        GlassBottomBar(ui, "home")
+            Spacer(Modifier.height(8.dp))
+
+            if (hasMultiplePages) {
+                HorizontalPager(
+                    state = pager,
+                    modifier = Modifier.fillMaxWidth().weight(0.53f),
+                    pageSpacing = 8.dp
+                ) { page ->
+                    GlassHomeModuleGrid(pages[page], ui)
+                }
+
+                Spacer(Modifier.weight(0.02f))
+
+                Row(
+                    Modifier.fillMaxWidth().height(28.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    repeat(pages.size) { i ->
+                        Box(
+                            Modifier
+                                .padding(horizontal = 3.dp)
+                                .size(if (i == pager.currentPage) 8.dp else 7.dp)
+                                .clip(CircleShape)
+                                .background(if (i == pager.currentPage) t.accent else t.idleLed)
+                        )
+                    }
+                }
+            } else {
+                GlassHomeModuleGrid(
+                    pages.first(),
+                    ui,
+                    Modifier.weight(0.53f)
+                )
+            }
+        }
+
+        Box(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+        ) {
+            GlassBottomBar(ui, "home")
+        }
     }
 }
 
