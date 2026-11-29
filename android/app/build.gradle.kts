@@ -5,7 +5,7 @@ plugins {
 }
 android {
     namespace = "pl.tekla.pellet"
-    compileSdk = 34
+    compileSdk = 35
     defaultConfig {
         applicationId = "pl.tekla.pellet"
         minSdk = 26
