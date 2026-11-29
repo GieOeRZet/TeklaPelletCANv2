@@ -1,4 +1,5 @@
 name: CI
+# emulator verification active
 # Oszczednie: tylko zmiany w kodzie/modelu (paths) albo reczny start. Kompilacja ESP-IDF jak w starym projekcie (kontener espressif/idf).
 on:
   push:
