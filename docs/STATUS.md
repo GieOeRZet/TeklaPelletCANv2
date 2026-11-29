@@ -87,3 +87,19 @@ Stan i zasady przejęcia z 2026-11-26 są zapisane w `docs/PRZEJECIE_PROJEKTU_20
 - `tools/android_shots.sh` czyści stan aplikacji przed screenshotem, dzięki czemu DEMO jest deterministyczne.
 - Pełny dokument przekazania: `docs/HANDOFF_2026-11-29_ANDROID_HOME.md`.
 - **Otwarte:** dalsze dopracowanie proporcji kafli, Kocioł, ikon i wskaźników wyjść; nie zmieniać ustalonej geometrii bez porównania z baseline'em.
+
+
+## Aktualizacja 2026-11-29 — Run #318 / kanoniczny punkt wyjścia
+
+- CI run #318: host-tests PASS, idf-build PASS, android-build PASS, android-shots PASS.
+- Commit: 0cefee8d7e3398a0dcf975d8d61705901c164a0e.
+- Screenshot artifact: android-screenshots, ID 15316412745; Home 1080×2400.
+- Prawdziwy PNG z emulatora został pobrany i obejrzany.
+- **Run #318 zostaje nowym wizualnym punktem wyjścia** dla Android Home.
+- Zastosowany materiał to Frosted Glass: Haze + subtelna warstwa powierzchniowa; kolorowe tło jest świadomym testem materiału, nie docelowym brandingiem.
+- Home pozostaje dynamiczny: moduły są komponentami/kafelkami, maks. 6 na stronę, HorizontalPager + snap dla wielu stron.
+- Małe kafelki korzystają ze wspólnego GlassTileTemplate.
+- Kocioł jest stałym dużym komponentem i zawiera dynamiczne wskaźniki wyjść.
+- MenuTree pozostaje źródłem struktury menu; Modern Glass zmienia prezentację, nie logikę MenuTree.
+- Pełny dokument: docs/ANDROID_HOME_CANONICAL_2026-11-29.md.
+- Następny etap: dopracowanie „pazura” wspólnego kafelka, a potem subtelnego światła aktywnego modułu spod szkła.
