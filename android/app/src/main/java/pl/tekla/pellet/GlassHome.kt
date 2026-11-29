@@ -330,6 +330,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
             GlassBottomBar(ui, "home")
         }
     }
+    }
 }
 
 
