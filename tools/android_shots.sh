@@ -5,6 +5,9 @@ APK=android/app/build/outputs/apk/debug/app-debug.apk
 
 timeout 60 adb wait-for-device
 timeout 60 adb install -r "$APK"
+# Screenshoty HOME muszą startować z czystym stanem, aby CI nie odziedziczyło sparowanego urządzenia.
+timeout 30 adb shell pm clear pl.tekla.pellet >/dev/null
+timeout 30 adb install -r "$APK"
 mkdir -p docs/zrzuty_android
 : > docs/zrzuty_android/crash.log
 
