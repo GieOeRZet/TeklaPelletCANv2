@@ -1,4 +1,6 @@
 # Modern Glass verification
+# PR screenshot verification
+# retry after CI pull_request enable
 #!/bin/sh
 # Zrzuty ekranow aplikacji w emulatorze (CI). Wynik: docs/zrzuty_android/*.png
 set -eu
