@@ -611,21 +611,39 @@ private fun GlassSurface(
     val t = LocalTeklaGlassTheme.current
     Box(
         modifier
-            .shadow(6.dp, RoundedCornerShape(22.dp), ambientColor = Color.Black.copy(alpha = .20f), spotColor = Color.Black.copy(alpha = .28f))
+            .shadow(4.dp, RoundedCornerShape(22.dp), ambientColor = Color.Black.copy(alpha = .14f), spotColor = Color.Black.copy(alpha = .20f))
             .clip(RoundedCornerShape(22.dp))
             .background(
                 Brush.linearGradient(
                     listOf(
-                        t.surfaceStrong.copy(alpha = .86f),
-                        t.surface.copy(alpha = .78f),
-                        if (active) activeColor.copy(alpha = .055f) else t.surface.copy(alpha = .70f)
+                        t.surfaceStrong.copy(alpha = .72f),
+                        t.surface.copy(alpha = .62f),
+                        if (active) activeColor.copy(alpha = .045f) else t.surface.copy(alpha = .56f)
                     )
                 )
             )
             .border(1.dp, t.border.copy(alpha = .72f), RoundedCornerShape(22.dp))
             .padding(horizontal = 10.dp, vertical = 4.dp)
     ) {
-        Column(content = content)
+        // Cienka warstwa światła wewnątrz tafli. Ma wyglądać jak odbicie na szkle,
+        // nie jak obwódka LED.
+        Box(Modifier.fillMaxSize()) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(42.dp)
+                    .align(Alignment.TopCenter)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                t.glassHighlight.copy(alpha = .13f),
+                                Color.Transparent
+                            )
+                        )
+                    )
+            )
+            Column(content = content)
+        }
     }
 }
 
