@@ -238,9 +238,11 @@ fun GlassHome(ui: Ui, connected: Boolean) {
         ) {
             GlassBoilerCard(
                 ui = ui,
-                modifier = Modifier.fillMaxWidth().weight(0.30f)
+                modifier = Modifier.fillMaxWidth().weight(0.28f)
             )
 
+            Spacer(Modifier.height(8.dp))
+            GlassBoilerOutputs(ui, Modifier.fillMaxWidth().height(46.dp))
             Spacer(Modifier.height(8.dp))
 
             if (hasMultiplePages) {
@@ -369,30 +371,31 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                 }
             }
 
-            val cells = ui.m.screens["kociol"]?.bar ?: emptyList()
-            if (cells.isNotEmpty()) {
-                Spacer(Modifier.height(1.dp).fillMaxWidth().background(t.border.copy(alpha = 0.65f)))
-                Row(
-                    Modifier.fillMaxWidth().height(42.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    val frame = LocalFrame.current
-                    for (c in cells) {
-                        val raw = ui.n(c.p)?.toInt() ?: 0
-                        val on = raw != 0
-                        val tint = if (on) t.accent.copy(alpha = .82f) else t.textMuted.copy(alpha = .72f)
-                        Column(
-                            Modifier.fillMaxHeight().weight(1f),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Box(Modifier.height(34.dp), contentAlignment = Alignment.Center) {
-                                GlassOutputGlyph(c.k, 31.dp, tint, frame, raw)
-                            }
+        }
+    }
+}
 
-                        }
-                    }
+@Composable
+private fun GlassBoilerOutputs(ui: Ui, modifier: Modifier = Modifier) {
+    val t = LocalTeklaGlassTheme.current
+    val cells = ui.m.screens["kociol"]?.bar ?: emptyList()
+    if (cells.isEmpty()) return
+    GlassSurface(modifier) {
+        Row(
+            Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val frame = LocalFrame.current
+            for (c in cells) {
+                val raw = ui.n(c.p)?.toInt() ?: 0
+                val on = raw != 0
+                val tint = if (on) t.accent.copy(alpha = .82f) else t.textMuted.copy(alpha = .72f)
+                Box(
+                    Modifier.weight(1f).fillMaxHeight(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    GlassOutputGlyph(c.k, 31.dp, tint, frame, raw)
                 }
             }
         }
