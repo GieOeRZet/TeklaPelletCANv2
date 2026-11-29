@@ -496,7 +496,8 @@ private fun GlassSurface(
 private fun glassModules(ui: Ui): List<GlassModule> {
     val v = ui.v
     val demo = Ctl.source?.isDemo == true
-    fun cfg(pid: String): Double? = if (demo) ui.m.demoConfig[pid] ?: v[pid] else v[pid]
+    // Demo configuration is the authoritative module visibility source; live values remain the value source.
+    fun cfg(pid: String): Double? = if (demo) ui.m.demoConfig[pid] else v[pid]
     val out = mutableListOf<GlassModule>()
     val co = (cfg("0x2105") ?: 0.0).toInt()
     if (co >= 1) out += GlassModule("co1", if (co >= 2) "CO1" else "CO", GlassGlyph.Heating, "0x4001", "0x22F5", active = (v["0x2064"] ?: 0.0) > 0, accent = Color(0xFF72D94C))
