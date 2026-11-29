@@ -44,7 +44,7 @@ private data class HomeMetrics(
             val boilerH = available * 0.39f
             val boilerOutH = (boilerH * 0.20f).coerceIn(34.dp, 52.dp)
             val boilerTopH = boilerH - boilerOutH - 1.dp
-            val gridH = available * if (rows >= 3) 0.46f else 0.30f
+            val gridH = available * if (rows >= 3) 0.60f else 0.30f
             val tileH = if (rows > 0) (gridH - 8.dp * (rows - 1)) / rows else 0.dp
             return HomeMetrics(boilerH, boilerTopH, boilerOutH, gridH, tileH)
         }
