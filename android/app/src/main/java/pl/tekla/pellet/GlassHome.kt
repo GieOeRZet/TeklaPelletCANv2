@@ -328,7 +328,7 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
     val running = state in 1..8
     val power = ui.n("0x4005") ?: 0.0
     val burn = ui.n("0x3710") ?: 0.0
-    val image = if (ui.src.isDemo) 14 else (ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12)
+    val image = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12
 
     GlassSurface(modifier.clickable { ui.go("kociol") }) {
         Column(Modifier.fillMaxSize()) {
