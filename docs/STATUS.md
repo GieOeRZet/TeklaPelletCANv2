@@ -1,4 +1,4 @@
-# Status prac (aktualizacja: 2026-11-28)
+# Status prac (aktualizacja: 2026-11-29)
 
 Legenda: ✅ sprawdzone (test/CI/emulator) · 🟡 kod jest, kompiluje się, ale nie uruchomiony na sprzęcie · ⬜ brak.
 
@@ -73,3 +73,17 @@ Stan i zasady przejęcia z 2026-11-26 są zapisane w `docs/PRZEJECIE_PROJEKTU_20
 - **Dowód:** wcześniejsze CI run #188/#189/#190 wygenerowały rzeczywiste PNG emulatora. Zmiany po run #190 wymagają kolejnego screenshotu przed oznaczeniem jako zweryfikowane.
 - Sprzęt ESP/kocioł nadal nie jest testem tego etapu.
 
+
+
+## Aktualizacja 2026-11-29 — Android Home baseline run #251
+
+- **Baseline ustanowiony:** commit `a6caaf37847aa59269207f756f1a01023bd3ffa5`, CI run **#251**.
+- Host-tests, IDF build, Android build i Android screenshots zakończyły się SUCCESS.
+- Rzeczywisty screenshot Home 1080×2400 z run #251 jest punktem wyjściowym dalszej iteracji.
+- Artefakt `android-screenshots`: ID `15299980253`.
+- Home został przeorganizowany pod rzeczywisty viewport: Kocioł i grid wykorzystują dostępne miejsce przez weight, dolna belka jest zakotwiczona, a kropki są niezależne od wysokości kafli.
+- Kropki: tylko gdy istnieje druga strona; zawsze tuż nad dolną belką.
+- Przy jednej stronie: brak kropek i brak przewijania.
+- `tools/android_shots.sh` czyści stan aplikacji przed screenshotem, dzięki czemu DEMO jest deterministyczne.
+- Pełny dokument przekazania: `docs/HANDOFF_2026-11-29_ANDROID_HOME.md`.
+- **Otwarte:** dalsze dopracowanie proporcji kafli, Kocioł, ikon i wskaźników wyjść; nie zmieniać ustalonej geometrii bez porównania z baseline'em.
