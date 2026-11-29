@@ -588,11 +588,11 @@ private fun GlassSurface(
                     )
                     .offset { IntOffset(-localX, -localY) }
                     .blur(
-                        radiusX = 16.dp,
-                        radiusY = 16.dp,
+                        radiusX = 11.dp,
+                        radiusY = 11.dp,
                         edgeTreatment = BlurredEdgeTreatment.Unbounded
                     )
-                    .alpha(.88f)
+                    .alpha(.76f)
             )
         }
 
@@ -604,9 +604,9 @@ private fun GlassSurface(
                 .background(
                     Brush.linearGradient(
                         listOf(
-                            Color(0x243C4A57),
-                            Color(0x1827323D),
-                            Color(0x20202C36)
+                            Color(0x123C4A57),
+                            Color(0x0C27323D),
+                            Color(0x10202C36)
                         )
                     )
                 )
@@ -614,7 +614,7 @@ private fun GlassSurface(
                     drawRoundRect(
                         brush = Brush.verticalGradient(
                             listOf(
-                                Color.White.copy(alpha = .065f),
+                                Color.White.copy(alpha = .045f),
                                 Color.Transparent
                             ),
                             startY = 0f,
