@@ -186,7 +186,7 @@ fun GlassHomeHeader(ui: Ui, connected: Boolean) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             SimpleHomeGlyph("flame", 34.dp, t.accent)
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(9.dp))
             Column(horizontalAlignment = Alignment.Start) {
                 Text("TeklaPellet", color = t.text, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -219,13 +219,26 @@ fun GlassHome(ui: Ui, connected: Boolean) {
     val pager = rememberPagerState(pageCount = { pages.size })
     val hasMultiplePages = pages.size > 1
 
-    Box(Modifier.fillMaxSize()) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(
+                Brush.radialGradient(
+                    colors = listOf(
+                        t.surface.copy(alpha = .16f),
+                        Color.Transparent
+                    ),
+                    center = Offset(0.80f, 0.18f),
+                    radius = 900f
+                )
+            )
+    ) {
         Column(
-            Modifier.fillMaxSize().padding(bottom = 160.dp)
+            Modifier.fillMaxSize().padding(bottom = 150.dp)
         ) {
             GlassBoilerCard(
                 ui = ui,
-                modifier = Modifier.fillMaxWidth().weight(0.39f)
+                modifier = Modifier.fillMaxWidth().weight(0.30f)
             )
 
             Spacer(Modifier.height(8.dp))
@@ -233,13 +246,13 @@ fun GlassHome(ui: Ui, connected: Boolean) {
             if (hasMultiplePages) {
                 HorizontalPager(
                     state = pager,
-                    modifier = Modifier.fillMaxWidth().weight(0.56f),
+                    modifier = Modifier.fillMaxWidth().weight(0.48f),
                     pageSpacing = 8.dp
                 ) { page ->
                     GlassHomeModuleGrid(pages[page], ui)
                 }
 
-                Spacer(Modifier.weight(0.04f))
+                Spacer(Modifier.weight(0.02f))
 
                 Row(
                     Modifier.fillMaxWidth().height(28.dp),
@@ -260,7 +273,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                 GlassHomeModuleGrid(
                     pages.first(),
                     ui,
-                    Modifier.weight(0.60f)
+                    Modifier.weight(0.48f)
                 )
             }
         }
@@ -323,36 +336,36 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                 Modifier.fillMaxWidth().weight(1f),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(Modifier.width(142.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                    Ic(image, 116.dp)
+                Box(Modifier.width(136.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                    Ic(image, 120.dp)
                 }
                 Column(
                     Modifier.weight(1f).fillMaxHeight(),
                     verticalArrangement = Arrangement.Center
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Kocioł", color = t.text, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Kocioł", color = t.text, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.weight(1f))
-                        Text("›", color = t.text, fontSize = 44.sp, fontWeight = FontWeight.Light)
+                        Text("›", color = t.text, fontSize = 39.sp, fontWeight = FontWeight.Light)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Box(Modifier.size(8.dp).clip(CircleShape).background(if (running) t.activeGreen else t.idleLed))
-                        Text(if (running) "Praca" else "Postój", color = if (running) t.activeGreen else t.textSecondary, fontSize = 19.sp, fontWeight = FontWeight.Medium)
+                        Text(if (running) "Praca" else "Postój", color = if (running) t.activeGreen else t.textSecondary, fontSize = 17.sp, fontWeight = FontWeight.Medium)
                     }
                     Row(verticalAlignment = Alignment.Bottom) {
-                        Text(f1(temp), color = t.text, fontSize = 44.sp, fontWeight = FontWeight.Light)
-                        Text("°C", color = t.textSecondary, fontSize = 18.sp, modifier = Modifier.padding(bottom = 7.dp, start = 2.dp))
+                        Text(f1(temp), color = t.text, fontSize = 39.sp, fontWeight = FontWeight.Light)
+                        Text("°C", color = t.textSecondary, fontSize = 16.sp, modifier = Modifier.padding(bottom = 6.dp, start = 2.dp))
                     }
-                    Text("→ ${f1(set, 1)} °C", color = t.accent, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                    Text("→ ${f1(set, 1)} °C", color = t.accent, fontSize = 17.sp, fontWeight = FontWeight.Medium)
                 }
                 Column(
-                    Modifier.width(86.dp).fillMaxHeight(),
+                    Modifier.width(82.dp).fillMaxHeight(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    SimpleHomeGlyph("flame", 28.dp, t.accent)
-                    Text("${f1(power, 0)} %", color = t.text, fontSize = 18.sp)
-                    Text("${f1(burn, 1)} kg/h", color = t.textSecondary, fontSize = 13.sp)
+                    SimpleHomeGlyph("flame", 30.dp, t.accent)
+                    Text("${f1(power, 0)} %", color = t.text, fontSize = 17.sp)
+                    Text("${f1(burn, 1)} kg/h", color = t.textSecondary, fontSize = 12.sp)
                 }
             }
 
@@ -360,7 +373,7 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
             if (cells.isNotEmpty()) {
                 Spacer(Modifier.height(1.dp).fillMaxWidth().background(t.border.copy(alpha = 0.65f)))
                 Row(
-                    Modifier.fillMaxWidth().height(46.dp),
+                    Modifier.fillMaxWidth().height(42.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -368,7 +381,7 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                     for (c in cells) {
                         val raw = ui.n(c.p)?.toInt() ?: 0
                         val on = raw != 0
-                        val tint = if (on) t.textSecondary else t.idleLed
+                        val tint = if (on) t.accent.copy(alpha = .82f) else t.textMuted.copy(alpha = .72f)
                         Column(
                             Modifier.fillMaxHeight().weight(1f),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -404,11 +417,11 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
             } else GlassGlyphIcon(m.glyph, 38.dp, t.textSecondary)
         },
         body = {
-            Text(m.title, color = t.text, fontSize = 17.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+            Text(m.title, color = t.text, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1)
             m.valuePid?.let { pid ->
                 val value = Ctl.source?.values?.value?.get(pid)
                 val unit = if (m.id == "fuel") " kg" else " °C"
-                Text("${f1(value)}$unit", color = t.text, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
+                Text("${f1(value)}$unit", color = t.text, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             }
             m.secondPid?.let { pid ->
                 val value = Ctl.source?.values?.value?.get(pid)
@@ -458,10 +471,10 @@ private fun GlassTileTemplate(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
-                        Modifier.size(52.dp),
+                        Modifier.size(48.dp),
                         contentAlignment = Alignment.Center
                     ) { icon() }
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(9.dp))
                     Column(
                         Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(2.dp),
