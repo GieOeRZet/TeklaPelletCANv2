@@ -187,3 +187,35 @@ Obowiązują dodatkowo:
 - Kolejny etap: „pazur” template, następnie subtelne światło aktywnego kafelka spod powierzchni szkła.
 
 Pełna specyfikacja: docs/ANDROID_HOME_CANONICAL_2026-11-29.md.
+
+## 16. Run #363 — obowiązujący handoff Android Home — 2026-11-29
+
+Pełny dokument operacyjny: `docs/AGENT_HANDOFF_2026-11-29_RUN363.md`.
+
+### Zweryfikowany punkt
+- CI workflow run: `46308670801`
+- source commit: `707ee0b262e56469143c2701df54de1ae0d3e3ee`
+- host-tests: PASS
+- idf-build: PASS
+- android-build: PASS
+- android-shots: PASS
+- screenshot artifact: `android-screenshots` ID `15328862988`
+- APK artifact: `tekla-android-debug` ID `15328937256`
+- real emulator Home: `docs/zrzuty_android/home_run.png`
+
+### Obowiązujące decyzje po Run #363
+- Home background = aktualny ciemny niebieski background właściciela.
+- Header = właścicielski ERGIE wordmark, bez dodatkowego glows/refleksów.
+- Home accent = blue `#1597C2`; nie wracać do starego orange.
+- Małe kafle = jeden wspólny GlassTileTemplate.
+- Aktywny kafel = subtelne niebieskie światło pod szkłem; nie kolorować każdego modułu inną barwą.
+- OFF output = ostry, neutralny, przygaszony glyph; zero blur/offset.
+- Trailing circle/arrow = neutralny przycisk wejścia głębiej, nie LED.
+- Geometria Home jest zamrożona.
+- Frosted Glass pozostaje materiałem bazowym; runtime blur eksperyment, który powodował czarny CI render, jest zabroniony bez ponownej weryfikacji.
+
+### Reguła dla kolejnego agenta
+Nie przebudowywać Home od zera. Najpierw przeczytać `docs/AGENT_HANDOFF_2026-11-29_RUN363.md`, następnie aktualny kod i ostatni realny PNG. Każda istotna zmiana UI kończy się CI + prawdziwym PNG + oględzinami.
+
+### Rozróżnienie dowodów
+Run #363 potwierdza build i emulator. **Nie potwierdza działania na prawdziwym ESP/kotle/telefonie.**
