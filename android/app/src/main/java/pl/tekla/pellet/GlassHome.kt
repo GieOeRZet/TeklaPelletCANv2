@@ -396,17 +396,27 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                             if (on) {
                                 GlassOutputGlyph(cell.k, 29.dp, led, frame, raw)
                             } else {
+                                // OFF = ślad na zaparowanym lustrze:
+                                // szeroki, miękki odcisk + lekko przesunięty ślad palca.
+                                // Całość jest neutralna — bez koloru i bez neonowego LED-a.
                                 Box(Modifier.size(29.dp), contentAlignment = Alignment.Center) {
                                     GlassOutputGlyph(
                                         cell.k, 29.dp,
-                                        Color.White.copy(alpha = .095f),
+                                        Color.White.copy(alpha = .055f),
                                         frame, raw,
-                                        Modifier.blur(3.0.dp)
+                                        Modifier.offset(1.dp, 1.dp).blur(4.5.dp)
                                     )
                                     GlassOutputGlyph(
                                         cell.k, 29.dp,
-                                        Color.White.copy(alpha = .22f),
-                                        frame, raw
+                                        Color.White.copy(alpha = .105f),
+                                        frame, raw,
+                                        Modifier.offset((-0.5).dp, 0.5.dp).blur(1.6.dp)
+                                    )
+                                    GlassOutputGlyph(
+                                        cell.k, 29.dp,
+                                        Color.White.copy(alpha = .17f),
+                                        frame, raw,
+                                        Modifier.offset(0.5.dp, 0.dp)
                                     )
                                 }
                             }
