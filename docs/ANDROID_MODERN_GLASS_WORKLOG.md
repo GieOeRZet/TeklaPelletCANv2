@@ -71,3 +71,12 @@ Pełny handoff: `docs/HANDOFF_2026-11-29_ANDROID_HOME.md`.
 
 ### Następny cel wizualny
 Nie ruszać już bez potrzeby geometrii całego Home. Kolejny pass ma być punktowy: dopracowanie charakteru wspólnego małego kafla, ikon oraz materiału Frosted Glass na podstawie rzeczywistego PNG #292.
+
+
+## Run 317 — 2026-11-29 — korekta po regresji tła i układu
+- Zweryfikowany prawdziwy PNG z CI: dolna szara połowa nie była efektem Frosted Glass, tylko uszkodzonym/truncated zasobem `modern_glass_test_bg.jpg`.
+- Przywrócono pełne kolorowe tło testowe bez szarego końca.
+- Przywrócono ustalony układ Home: nagłówek na górze, duży kafel kotła, dynamiczny pager kafelków, dolna nawigacja zakotwiczona na dole.
+- Nie zmieniano modelu dynamicznych kafelków ani zasady stron przewijanych w prawo.
+- Potwierdzenie: CI Run #317, wszystkie joby PASS, prawdziwy `home.png` sprawdzony wizualnie.
+- Kolejny etap: dopracowanie materiału Frosted Glass i hierarchii/pazura bez ponownego naruszania geometrii ekranu.
