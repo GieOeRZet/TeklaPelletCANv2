@@ -410,8 +410,9 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
                 val fuel = Ctl.source?.values?.value?.get("0x3601") ?: 0.0
                 val cap = Ctl.source?.values?.value?.get("0x3600") ?: 0.0
                 val res = Ctl.source?.values?.value?.get("0x3603") ?: 0.0
-                val (dots, empty) = fuelDots(fuel, cap, res)
-                HopperIcon(dots, empty, 38.dp, 44.dp)
+                val level = if (cap > 0.0) (fuel / cap).toFloat().coerceIn(0f, 1f) else 0f
+                val empty = res > 0.0 && fuel <= res
+                HopperIcon(level, empty, 38.dp, 44.dp)
             } else GlassGlyphIcon(m.glyph, 38.dp, t.textSecondary)
         },
         body = {
@@ -435,7 +436,7 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
                 Text("→ ${f1(Ctl.source?.values?.value?.get(pid), 1)} °C", color = t.accent, fontSize = 13.sp, fontWeight = FontWeight.Medium)
             }
         },
-        trailing = if (m.id == "fuel") null else {
+        trailing = {
             {
                 Box(
                     Modifier.size(26.dp)
