@@ -354,62 +354,82 @@ fun HopperIcon(
         val top = 5f * sc
         val width = 30f * sc
         val height = 36f * sc
+        val bottom = top + height
 
-        // Szklanka/zasobnik: kontur pozostaje przeźroczysty.
+        // Ikona ma czytać się jak szklany pojemnik z płynem:
+        // ciągłe wypełnienie od dołu, bez pelletowych kropek.
         drawRoundRect(
             color = outline.copy(alpha = .80f),
             topLeft = Offset(left, top),
             size = Size(width, height),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(4f * sc),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(5f * sc),
             style = Stroke(stroke)
         )
-        drawLine(
-            color = outline.copy(alpha = .80f),
-            start = Offset(9f * sc, top),
-            end = Offset(31f * sc, top),
-            strokeWidth = stroke
+        drawRoundRect(
+            color = outline.copy(alpha = .28f),
+            topLeft = Offset(left + 3f * sc, top + 1f * sc),
+            size = Size(width - 6f * sc, 3f * sc),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(1.5f * sc),
+            style = Stroke(1f * sc)
         )
 
-        // FILL: zawsze od dołu, jako jeden ciągły poziom — żadnych kropek.
         val pct = level.coerceIn(0f, 1f)
         if (pct > 0f) {
-            val fillHeight = (height - stroke * 2f) * pct
-            val fillTop = top + height - stroke - fillHeight
-            clipRect(left + stroke, top + stroke, left + width - stroke, top + height - stroke) {
-                drawRoundRect(
+            val innerLeft = left + stroke
+            val innerRight = left + width - stroke
+            val innerTop = top + stroke
+            val innerBottom = bottom - stroke
+            val fillHeight = (innerBottom - innerTop) * pct
+            val fillTop = innerBottom - fillHeight
+
+            clipRect(innerLeft, innerTop, innerRight, innerBottom) {
+                drawRect(
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            fill.copy(alpha = .30f),
-                            fill.copy(alpha = .12f)
+                            fill.copy(alpha = .36f),
+                            fill.copy(alpha = .16f),
+                            fill.copy(alpha = .10f)
                         ),
                         startY = fillTop,
-                        endY = top + height
+                        endY = innerBottom
                     ),
-                    topLeft = Offset(left + stroke, fillTop),
-                    size = Size(width - stroke * 2f, fillHeight + stroke),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(3f * sc)
+                    topLeft = Offset(innerLeft, fillTop),
+                    size = Size(innerRight - innerLeft, fillHeight)
                 )
-                // Górna powierzchnia płynu — cienka, spokojna linia.
-                drawLine(
-                    color = fill.copy(alpha = .88f),
-                    start = Offset(left + stroke * 1.5f, fillTop),
-                    end = Offset(left + width - stroke * 1.5f, fillTop),
-                    strokeWidth = 1.8f * sc
+
+                // Spokojna powierzchnia „cieczy” — delikatna fala zamiast kropek.
+                val wave = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(innerLeft, fillTop + 1.5f * sc)
+                    cubicTo(
+                        innerLeft + (innerRight-innerLeft) * .22f, fillTop - 1.0f * sc,
+                        innerLeft + (innerRight-innerLeft) * .42f, fillTop + 3.0f * sc,
+                        innerLeft + (innerRight-innerLeft) * .62f, fillTop + 1.0f * sc
+                    )
+                    cubicTo(
+                        innerLeft + (innerRight-innerLeft) * .78f, fillTop - .5f * sc,
+                        innerLeft + (innerRight-innerLeft) * .90f, fillTop + 2.0f * sc,
+                        innerRight, fillTop + 1.0f * sc
+                    )
+                }
+                drawPath(
+                    wave,
+                    color = fill.copy(alpha = .72f),
+                    style = Stroke(width = 1.25f * sc, cap = androidx.compose.ui.graphics.StrokeCap.Round)
                 )
             }
         }
 
-        // Rezerwa jest sygnalizowana delikatną kreską, nie punktami pelletu.
         if (empty) {
             drawLine(
-                color = Acc2.copy(alpha = .70f),
-                start = Offset(left + 5f * sc, top + height - 5f * sc),
-                end = Offset(left + width - 5f * sc, top + height - 5f * sc),
+                color = Acc2.copy(alpha = .72f),
+                start = Offset(left + 5f * sc, bottom - 5f * sc),
+                end = Offset(left + width - 5f * sc, bottom - 5f * sc),
                 strokeWidth = 1.4f * sc
             )
         }
     }
 }
+
 
 @Composable
 fun FuelTile(ui: Ui, modifier: Modifier) {
