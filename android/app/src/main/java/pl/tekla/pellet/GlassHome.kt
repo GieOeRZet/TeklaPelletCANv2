@@ -629,8 +629,8 @@ private fun GlassSurface(
                 .background(
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            Color(0xFF71818C).copy(alpha = .15f),
-                            Color(0xFF0B131A).copy(alpha = .25f)
+                            Color(0xFF5C6B75).copy(alpha = .24f),
+                            Color(0xFF17222B).copy(alpha = .34f)
                         )
                     )
                 )
@@ -683,7 +683,7 @@ private fun GlassSurface(
                     // darker at the lower/right edge. This creates the "piece of frosted glass"
                     // volume without adding a painted reflection.
                     drawRoundRect(
-                        color = Color.White.copy(alpha = .12f),
+                        color = Color.White.copy(alpha = .15f),
                         style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.0.dp.toPx()),
                         topLeft = Offset(1.0.dp.toPx(), 1.0.dp.toPx()),
                         size = Size(size.width - 2.0.dp.toPx(), size.height - 2.0.dp.toPx()),
