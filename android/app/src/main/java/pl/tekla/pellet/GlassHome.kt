@@ -555,11 +555,13 @@ private fun GlassSurface(
         HazeStyle(
             backgroundColor = Color.Transparent,
             tints = listOf(
-                HazeTint(Color(0xFF18212A).copy(alpha = .055f)),
-                HazeTint(Color.White.copy(alpha = .028f))
+                // Very restrained cool tint: the background must remain visible
+                // through the frost instead of turning the card into a grey panel.
+                HazeTint(Color(0xFF17212B).copy(alpha = .028f)),
+                HazeTint(Color.White.copy(alpha = .018f))
             ),
-            blurRadius = 22.dp,
-            noiseFactor = .035f
+            blurRadius = 26.dp,
+            noiseFactor = .022f
         )
     }
 
@@ -571,27 +573,40 @@ private fun GlassSurface(
                 style = glassStyle
             )
     ) {
-        // Material-only overlay: translucent, cool and frosted.
-        // The backdrop itself is supplied by Haze, so changing the background
-        // image later automatically changes what every tile blurs.
+        // Frosted-glass material layer. The backdrop is still supplied by Haze;
+        // this layer only gives the surface depth and a very soft glass body.
         Box(
             Modifier
                 .matchParentSize()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            Color.White.copy(alpha = .030f),
+                            Color.White.copy(alpha = .010f),
+                            Color(0xFF071018).copy(alpha = .028f)
+                        )
+                    )
+                )
                 .drawBehind {
+                    // A broad, soft reflection gives the material its "frosted"
+                    // character without a neon halo or a second top edge.
+                    drawCircle(
+                        Color.White.copy(alpha = .018f),
+                        radius = size.minDimension * .82f,
+                        center = Offset(size.width * .12f, size.height * .02f)
+                    )
                     if (active) {
                         drawCircle(
-                            activeColor.copy(alpha = .008f),
+                            activeColor.copy(alpha = .010f),
                             radius = size.maxDimension * .52f,
                             center = Offset(size.width * .88f, size.height * .48f)
                         )
                     }
                     drawRoundRect(
-                        color = t.border.copy(alpha = .24f),
+                        color = t.border.copy(alpha = .30f),
                         style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
                         cornerRadius = CornerRadius(22.dp.toPx())
                     )
-                    // No second top edge: the frosted surface gets one restrained
-                    // contour only. The backdrop itself supplies the visual depth.
                 }
         )
 
