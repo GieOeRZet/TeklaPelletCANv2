@@ -300,7 +300,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
         ) {
             // Lower the app navigation so its bottom breathing room matches
             // the 8.dp rhythm used between tiles.
-            GlassBottomBar(ui, "home", Modifier.offset(y = 16.dp))
+            GlassBottomBar(ui, "home", Modifier.offset(y = 40.dp))
         }
     }
 }
