@@ -372,7 +372,7 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
     GlassSurface(modifier.clickable { ui.go("kociol") }) {
         Column(Modifier.fillMaxSize()) {
             Row(
-                Modifier.fillMaxWidth().weight(1f).padding(horizontal = 10.dp, vertical = 7.dp),
+                Modifier.fillMaxWidth().weight(1f).padding(horizontal = 10.dp, vertical = 7.dp).offset(y = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(Modifier.width(150.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
