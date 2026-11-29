@@ -121,3 +121,39 @@ Pełna specyfikacja: docs/ANDROID_HOME_CANONICAL_2026-11-29.md.
 
 ### Ocena po własnym przebiegu
 **Run #320 jest aktualnym punktem wizualnym do dalszego „pazura”.** Frosted Glass jest już czytelny na kontrastowym tle, a małe kafle zachowują jeden template. Następny przebieg powinien rozwijać charakter materiału i hierarchię, bez zmiany ustalonego układu/dynamiki. Aktywne podświetlenie kafla pozostaje osobnym kolejnym etapem.
+
+## Run #363 — 2026-11-29 — aktualny checkpoint po zmianie tła/logo/palety
+
+### Wykonane
+- Home używa aktualnego ciemnego, niebieskiego tła właściciela.
+- Nagłówek używa logo ERGIE.
+- Usunięto z nagłówka dodatkowe refleksy/dekoracje.
+- Home accent został przełączony na niebieski `#1597C2`.
+- Aktywne małe kafle używają wspólnego niebieskiego efektu światła pod szkłem.
+- Nie przywrócono indywidualnych kolorów modułów.
+- OFF wskaźniki w dużym Kocioł są ostre, neutralne i tylko przygaszone.
+- Okrągła strzałka ma charakter nawigacyjny, nie statusowy.
+- Geometria Home została zachowana.
+
+### Implementacja
+- `App.kt`: pełnoekranowe tło Home + Haze source; brak dodatkowej malowanej refleksji.
+- `GlassHome.kt`: ERGIE header, Home geometry, pager, module grid, GlassTileTemplate, GlassSurface, output glyphs.
+- `ModernGlassTheme.kt`: centralna paleta.
+- `tools/android_shots.sh`: deterministyczny screenshot gate.
+
+### Weryfikacja
+- CI run #363 / workflow `46308670801` — PASS.
+- source commit: `707ee0b262e56469143c2701df54de1ae0d3e3ee`.
+- Real emulator PNG: `docs/zrzuty_android/home_run.png`.
+- Screenshot artifact: `15328862988`.
+- APK artifact: `15328937256`.
+- PNG został pobrany i obejrzany.
+
+### Reguła następnego przebiegu
+Nie ruszać geometrii. Kolejna korekta ma być pojedynczą, kontrolowaną zmianą materiału/aktywności/ikon. Po zmianie obowiązkowo CI → emulator → PNG → oględziny.
+
+### OPEN
+- dalsze dopracowanie „pazura” wypukłego/frosted materiału,
+- dokładna siła aktywnego światła,
+- test wielu konfiguracji modułów i stron,
+- testy funkcjonalne z prawdziwym ESP/kotłem.
