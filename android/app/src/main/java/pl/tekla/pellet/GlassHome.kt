@@ -222,7 +222,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
     val pager = rememberPagerState(pageCount = { pages.size })
     val hasMultiplePages = pages.size > 1
 
-    // TEST BACKGROUND: exact user-provided reference image, used only to judge the frosted-glass material.
+    // TEST BACKGROUND: exact user-provided reference image, used only to judge the frosted-glass material (source asset committed alongside this file).
     Box(Modifier.fillMaxSize()) {
         Image(
             painter = painterResource(id = R.drawable.modern_glass_test_bg),
