@@ -399,13 +399,13 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                                 Box(Modifier.size(29.dp), contentAlignment = Alignment.Center) {
                                     GlassOutputGlyph(
                                         cell.k, 29.dp,
-                                        Color.White.copy(alpha = .075f),
+                                        Color.White.copy(alpha = .095f),
                                         frame, raw,
-                                        Modifier.blur(2.4.dp)
+                                        Modifier.blur(3.0.dp)
                                     )
                                     GlassOutputGlyph(
                                         cell.k, 29.dp,
-                                        Color.White.copy(alpha = .18f),
+                                        Color.White.copy(alpha = .22f),
                                         frame, raw
                                     )
                                 }
