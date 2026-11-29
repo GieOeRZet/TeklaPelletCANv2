@@ -582,18 +582,20 @@ private fun GlassSurface(
         HazeStyle(
             backgroundColor = Color.Transparent,
             tints = listOf(
-                // Very restrained cool tint: the background must remain visible
-                // through the frost instead of turning the card into a grey panel.
-                HazeTint(Color(0xFF17212B).copy(alpha = .028f)),
-                HazeTint(Color.White.copy(alpha = .018f))
+                // Darker glass: keep the colored background as atmosphere, not as the card color.
+                HazeTint(Color(0xFF111923).copy(alpha = .042f)),
+                HazeTint(Color.White.copy(alpha = .010f))
             ),
-            blurRadius = 26.dp,
-            noiseFactor = .022f
+            blurRadius = 30.dp,
+            noiseFactor = .018f
         )
     }
 
     Box(
         modifier
+            // A restrained outer shadow gives the tile the slight physical separation
+            // visible in the reference: it should feel convex, never like a flat panel.
+            .shadow(7.dp, shape, clip = false, ambientColor = Color.Black.copy(alpha = .42f), spotColor = Color.Black.copy(alpha = .52f))
             .clip(shape)
             .hazeEffect(
                 state = hazeState,
@@ -637,13 +639,23 @@ private fun GlassSurface(
                         cornerRadius = CornerRadius(21.dp.toPx())
                     )
                     if (active) {
-                        // Active state is light trapped under the glass, not a neon border.
-                        // Keep the source asymmetrical so the tile still reads as a single
-                        // frosted surface rather than an illuminated button.
-                        drawCircle(
-                            activeColor.copy(alpha = .020f),
-                            radius = size.maxDimension * .58f,
-                            center = Offset(size.width * .90f, size.height * .76f)
+                        // "Frosted mirror" active state: the light lives UNDER the glass.
+                        // It is local to the tile, asymmetric and mostly visible at the side;
+                        // there is deliberately no glowing border.
+                        drawRect(
+                            brush = Brush.horizontalGradient(
+                                colors = listOf(
+                                    Color.Transparent,
+                                    activeColor.copy(alpha = .004f),
+                                    activeColor.copy(alpha = .020f),
+                                    activeColor.copy(alpha = .006f),
+                                    Color.Transparent
+                                ),
+                                startX = -size.width * .12f,
+                                endX = size.width * 1.05f
+                            ),
+                            topLeft = Offset(size.width * .48f, size.height * .08f),
+                            size = Size(size.width * .44f, size.height * .84f)
                         )
                         drawRect(
                             brush = Brush.radialGradient(
@@ -652,25 +664,36 @@ private fun GlassSurface(
                                     activeColor.copy(alpha = .008f),
                                     Color.Transparent
                                 ),
-                                center = Offset(size.width * .86f, size.height * .82f),
-                                radius = size.maxDimension * .72f
+                                center = Offset(size.width * .82f, size.height * .58f),
+                                radius = size.maxDimension * .46f
                             )
                         )
                         drawRoundRect(
-                            brush = Brush.horizontalGradient(
+                            brush = Brush.verticalGradient(
                                 colors = listOf(
                                     Color.Transparent,
-                                    activeColor.copy(alpha = .012f),
+                                    activeColor.copy(alpha = .010f),
                                     Color.Transparent
-                                ),
-                                startX = size.width * .18f,
-                                endX = size.width * .98f
+                                )
                             ),
-                            topLeft = Offset(size.width * .16f, size.height * .90f),
-                            size = Size(size.width * .68f, size.height * .06f),
-                            cornerRadius = CornerRadius(size.height * .03f)
+                            topLeft = Offset(size.width * .06f, size.height * .84f),
+                            size = Size(size.width * .88f, size.height * .08f),
+                            cornerRadius = CornerRadius(size.height * .04f)
                         )
                     }
+                    // Convex glass: hairline highlight above, soft dark roll-off below.
+                    drawRoundRect(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(
+                                Color.White.copy(alpha = .055f),
+                                Color.Transparent,
+                                Color.Black.copy(alpha = .030f)
+                            )
+                        ),
+                        topLeft = Offset(1.dp.toPx(), 1.dp.toPx()),
+                        size = Size(size.width - 2.dp.toPx(), size.height - 2.dp.toPx()),
+                        cornerRadius = CornerRadius(21.dp.toPx())
+                    )
                     drawRoundRect(
                         color = t.border.copy(alpha = .30f),
                         style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
