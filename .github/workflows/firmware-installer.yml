@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: firmware-installer-\${{ github.ref }}
+  group: firmware-installer-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -55,14 +55,14 @@ jobs:
             "erase_all": true,
             "size": $SIZE,
             "sha256": "$SHA",
-            "commit": "\${GITHUB_SHA}",
+            "commit": "${GITHUB_SHA}",
             "generated_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           }
           EOF
       - name: Publish installer image
         shell: bash
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           gh release delete installer-latest --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
