@@ -25,32 +25,24 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.draw.BlurredEdgeTreatment
-import kotlin.math.roundToInt
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.imageResource
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.Image
 import kotlin.math.max
 import kotlinx.coroutines.launch
 
 
-private data class GlassBackdrop(
-    val size: IntSize = IntSize.Zero,
-    val origin: Offset = Offset.Zero
-)
-
-private val LocalGlassBackdrop = compositionLocalOf { GlassBackdrop() }
+private val LocalHazeState = compositionLocalOf<HazeState?> { null }
 
 private data class HomeMetrics(
     val boilerH: Dp,
@@ -238,22 +230,24 @@ fun GlassHome(ui: Ui, connected: Boolean) {
     val hasMultiplePages = pages.size > 1
 
     // TEST BACKGROUND: exact user-provided reference image. It remains the visual test field.
-    var backdrop by remember { mutableStateOf(GlassBackdrop()) }
-    Box(
-        Modifier
-            .fillMaxSize()
-            .onGloballyPositioned { c ->
-                backdrop = GlassBackdrop(c.size, c.positionInRoot())
-            }
-    ) {
-        Image(
-            painter = painterResource(id = R.drawable.modern_glass_test_bg),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
-        )
+    // Haze captures this source once; every GlassSurface then samples the real
+    // backdrop behind its own bounds. No manual screen-coordinate math.
+    val hazeState = remember { HazeState() }
+    Box(Modifier.fillMaxSize()) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .hazeSource(state = hazeState)
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.modern_glass_test_bg),
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+        }
 
-        CompositionLocalProvider(LocalGlassBackdrop provides backdrop) {
+        CompositionLocalProvider(LocalHazeState provides hazeState) {
         Column(
             Modifier.fillMaxSize().padding(bottom = 150.dp)
         ) {
@@ -564,42 +558,31 @@ private fun GlassSurface(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val t = LocalTeklaGlassTheme.current
+    val hazeState = LocalHazeState.current
     val shape = RoundedCornerShape(22.dp)
-    val backdrop = LocalGlassBackdrop.current
-    var surfaceOrigin by remember { mutableStateOf(Offset.Unspecified) }
+    val glassStyle = remember {
+        HazeStyle(
+            backgroundColor = Color.Transparent,
+            tints = listOf(
+                HazeTint(Color(0xFF1A222B).copy(alpha = .14f)),
+                HazeTint(Color.White.copy(alpha = .035f))
+            ),
+            blurRadius = 18.dp,
+            noiseFactor = .06f
+        )
+    }
 
     Box(
         modifier
-            .onGloballyPositioned { c -> surfaceOrigin = c.positionInRoot() }
             .clip(shape)
+            .hazeEffect(
+                state = hazeState,
+                style = glassStyle
+            )
     ) {
-        // Real frosted layer: draw the background directly into a card-sized
-        // canvas at the exact dashboard-relative offset, then blur that canvas.
-        // This avoids oversized child-layout/render-effect artefacts in lower tiles.
-        if (backdrop.size.width > 0 && backdrop.size.height > 0 && surfaceOrigin != Offset.Unspecified) {
-            val localX = (surfaceOrigin.x - backdrop.origin.x).roundToInt()
-            val localY = (surfaceOrigin.y - backdrop.origin.y).roundToInt()
-            val bgBitmap = ImageBitmap.imageResource(id = R.drawable.modern_glass_test_bg)
-            Canvas(
-                Modifier
-                    .matchParentSize()
-                    .blur(
-                        radiusX = 11.dp,
-                        radiusY = 11.dp,
-                        edgeTreatment = BlurredEdgeTreatment.Unbounded
-                    )
-                    .alpha(.76f)
-            ) {
-                drawImage(
-                    image = bgBitmap,
-                    dstOffset = IntOffset(-localX, -localY),
-                    dstSize = backdrop.size
-                )
-            }
-        }
-
-        // Only a very light smoked tint over the real blurred backdrop.
-        // No opaque grey fill: the background must remain visible through the glass.
+        // Material-only overlay: translucent, cool and frosted.
+        // The backdrop itself is supplied by Haze, so changing the background
+        // image later automatically changes what every tile blurs.
         Box(
             Modifier
                 .matchParentSize()
@@ -612,8 +595,20 @@ private fun GlassSurface(
                         )
                     }
                     drawRoundRect(
-                        color = t.border.copy(alpha = .22f),
+                        color = t.border.copy(alpha = .24f),
                         style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
+                        cornerRadius = CornerRadius(22.dp.toPx())
+                    )
+                    drawRoundRect(
+                        brush = Brush.verticalGradient(
+                            listOf(
+                                Color.White.copy(alpha = .055f),
+                                Color.Transparent
+                            ),
+                            startY = 0f,
+                            endY = size.height * .28f
+                        ),
+                        style = androidx.compose.ui.graphics.drawscope.Fill,
                         cornerRadius = CornerRadius(22.dp.toPx())
                     )
                 }
