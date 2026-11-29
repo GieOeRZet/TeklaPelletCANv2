@@ -183,6 +183,32 @@ private fun SimpleHomeGlyph(kind: String, size: Dp, tint: Color, modifier: Modif
 }
 
 @Composable
+private fun ErgieLogo(modifier: Modifier = Modifier) {
+    // Small header version of the supplied ERGIE mark: blue ER + silver GIE
+    // with the characteristic silver crossover. No extra decoration.
+    Box(modifier.height(32.dp), contentAlignment = Alignment.Center) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("ER", color = Color(0xFF16A9DE), fontSize = 28.sp, fontWeight = FontWeight.Black, letterSpacing = (-1.6).sp)
+            Box(Modifier.width(3.dp))
+            Text("GIE", color = Color(0xFFD4D7D9), fontSize = 28.sp, fontWeight = FontWeight.Black, letterSpacing = (-1.8).sp)
+        }
+        Canvas(Modifier.matchParentSize()) {
+            val p = androidx.compose.ui.graphics.Path().apply {
+                moveTo(size.width * .42f, size.height * .18f)
+                cubicTo(size.width * .48f, size.height * .04f, size.width * .58f, size.height * .04f, size.width * .63f, size.height * .18f)
+                cubicTo(size.width * .66f, size.height * .28f, size.width * .60f, size.height * .43f, size.width * .56f, size.height * .55f)
+                cubicTo(size.width * .52f, size.height * .68f, size.width * .50f, size.height * .78f, size.width * .54f, size.height * .88f)
+            }
+            drawPath(
+                p,
+                color = Color(0xFFD4D7D9),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round)
+            )
+        }
+    }
+}
+
+@Composable
 fun GlassHomeHeader(ui: Ui, connected: Boolean) {
     val t = LocalTeklaGlassTheme.current
     Row(
@@ -190,19 +216,14 @@ fun GlassHomeHeader(ui: Ui, connected: Boolean) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.width(42.dp))
-        Row(
+        Column(
             Modifier.weight(1f),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            SimpleHomeGlyph("flame", 34.dp, t.accent)
-            Spacer(Modifier.width(9.dp))
-            Column(horizontalAlignment = Alignment.Start) {
-                Text("TeklaPellet", color = t.text, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.size(10.dp).clip(CircleShape).background(if (connected) t.activeGreen else t.alarm))
-                    Text(if (connected) "Połączono" else "Brak połączenia", color = t.textSecondary, fontSize = 12.sp)
-                }
+            ErgieLogo(Modifier.width(118.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.size(9.dp).clip(CircleShape).background(if (connected) t.activeGreen else t.alarm))
+                Text(if (connected) "Połączono" else "Brak połączenia", color = t.textSecondary, fontSize = 12.sp)
             }
         }
         Box(
@@ -587,7 +608,13 @@ private fun GlassSurface(
         modifier
             // A restrained outer shadow gives the tile the slight physical separation
             // visible in the reference: it should feel convex, never like a flat panel.
-            .shadow(9.dp, shape, clip = false, ambientColor = Color.Black.copy(alpha = .50f), spotColor = Color.Black.copy(alpha = .62f))
+            .shadow(
+                if (active) 12.dp else 9.dp,
+                shape,
+                clip = false,
+                ambientColor = Color.Black.copy(alpha = .52f),
+                spotColor = if (active) activeColor.copy(alpha = .28f) else Color.Black.copy(alpha = .62f)
+            )
             .clip(shape)
             .hazeEffect(
                 state = hazeState,
@@ -611,32 +638,42 @@ private fun GlassSurface(
                     if (active) {
                         // Active small tiles: diffuse side light trapped under the frosted glass.
                         // No rectangular highlight and no painted reflection.
+                        // One shared active treatment for every module: warm orange
+                        // light is trapped underneath the frosted sheet, strongest at the
+                        // lower edge and right side. It is not a painted reflection.
                         drawCircle(
                             brush = Brush.radialGradient(
                                 colors = listOf(
-                                    activeColor.copy(alpha = .082f),
-                                    activeColor.copy(alpha = .034f),
-                                    activeColor.copy(alpha = .010f),
-                                    Color.Transparent
-                                ),
-                                center = Offset(size.width * .98f, size.height * .52f),
-                                radius = size.maxDimension * .78f
-                            ),
-                            radius = size.maxDimension * .78f,
-                            center = Offset(size.width * .98f, size.height * .52f)
-                        )
-                        drawCircle(
-                            brush = Brush.radialGradient(
-                                colors = listOf(
-                                    activeColor.copy(alpha = .040f),
+                                    activeColor.copy(alpha = .13f),
+                                    activeColor.copy(alpha = .055f),
                                     activeColor.copy(alpha = .012f),
                                     Color.Transparent
                                 ),
-                                center = Offset(size.width * .72f, size.height * .90f),
-                                radius = size.maxDimension * .52f
+                                center = Offset(size.width * .82f, size.height * .86f),
+                                radius = size.maxDimension * .72f
                             ),
-                            radius = size.maxDimension * .52f,
-                            center = Offset(size.width * .72f, size.height * .90f)
+                            radius = size.maxDimension * .72f,
+                            center = Offset(size.width * .82f, size.height * .86f)
+                        )
+                        drawRoundRect(
+                            brush = Brush.horizontalGradient(
+                                colors = listOf(
+                                    Color.Transparent,
+                                    activeColor.copy(alpha = .34f),
+                                    activeColor.copy(alpha = .18f),
+                                    Color.Transparent
+                                )
+                            ),
+                            topLeft = Offset(size.width * .10f, size.height - 2.2.dp.toPx()),
+                            size = Size(size.width * .80f, 1.8.dp.toPx()),
+                            cornerRadius = CornerRadius(1.dp.toPx())
+                        )
+                        drawRoundRect(
+                            color = activeColor.copy(alpha = .11f),
+                            topLeft = Offset(1.0.dp.toPx(), 1.0.dp.toPx()),
+                            size = Size(size.width - 2.0.dp.toPx(), size.height - 2.0.dp.toPx()),
+                            cornerRadius = CornerRadius(22.dp.toPx()),
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.0.dp.toPx())
                         )
                     }
 // Modern Glass: no white reflection; depth comes from material, shadow and dark inner bevel.
