@@ -236,51 +236,42 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                 )
             )
     ) {
-        // Duże, rozmyte plamy światła są częścią „szkła” całego panelu.
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.radialGradient(
-                        colors = listOf(
-                            Color(0xFF7890A8).copy(alpha = .24f),
-                            Color(0xFF7890A8).copy(alpha = .055f),
-                            Color.Transparent
-                        ),
-                        center = Offset(0.18f, 0.20f),
-                        radius = 900f
-                    )
+        // Ambient glass backplate. Gradient centres are calculated from the actual
+        // panel size so the light remains visible on every phone resolution.
+        Canvas(Modifier.fillMaxSize()) {
+            drawRect(
+                Brush.radialGradient(
+                    colors = listOf(
+                        Color(0xFF8A9CAF).copy(alpha = .24f),
+                        Color(0xFF617789).copy(alpha = .09f),
+                        Color.Transparent
+                    ),
+                    center = Offset(size.width * .18f, size.height * .18f),
+                    radius = size.maxDimension * .72f
                 )
-        )
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.radialGradient(
-                        colors = listOf(
-                            t.accent.copy(alpha = .16f),
-                            t.accent.copy(alpha = .035f),
-                            Color.Transparent
-                        ),
-                        center = Offset(0.88f, 0.63f),
-                        radius = 720f
-                    )
+            )
+            drawRect(
+                Brush.radialGradient(
+                    colors = listOf(
+                        t.accent.copy(alpha = .16f),
+                        Color(0xFFC17A2E).copy(alpha = .045f),
+                        Color.Transparent
+                    ),
+                    center = Offset(size.width * .90f, size.height * .67f),
+                    radius = size.maxDimension * .58f
                 )
-        )
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.radialGradient(
-                        colors = listOf(
-                            Color(0xFF4F7694).copy(alpha = .15f),
-                            Color.Transparent
-                        ),
-                        center = Offset(0.50f, 0.98f),
-                        radius = 900f
-                    )
+            )
+            drawRect(
+                Brush.radialGradient(
+                    colors = listOf(
+                        Color(0xFF4F7694).copy(alpha = .12f),
+                        Color.Transparent
+                    ),
+                    center = Offset(size.width * .48f, size.height * .98f),
+                    radius = size.maxDimension * .68f
                 )
-        ) {
+            )
+        }
         Column(
             Modifier.fillMaxSize().padding(bottom = 150.dp)
         ) {
@@ -535,23 +526,6 @@ private fun GlassTileTemplate(
         activeColor = activeColor
     ) {
         Box(Modifier.fillMaxSize()) {
-            // Subtelny „projektowy” refleks szkła — daje głębię bez neonowego efektu.
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .align(Alignment.TopCenter)
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(
-                                Color.Transparent,
-                                t.glassHighlight.copy(alpha = .62f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            )
-
             Row(
                 Modifier
                     .fillMaxSize()
