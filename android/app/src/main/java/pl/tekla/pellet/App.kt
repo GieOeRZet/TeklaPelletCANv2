@@ -111,59 +111,61 @@ fun TeklaApp() {
             val ui = Ui(src, vals, level, full, ::go, { dlg = it }, { Toast.makeText(ctx, it, Toast.LENGTH_SHORT).show() }, alarmActive, hist.toList())
             val screen = stack.last()
             CompositionLocalProvider(LocalFrame provides frame) {
-                Scaffold(
-                    // Home owns its visual field below the header; the content
-                    // surface itself stays transparent so the test background can
-                    // reach every dynamic tile.
-                    containerColor = if (screen == "home") Color.Transparent else LocalTeklaGlassTheme.current.background,
-                    topBar = { if (screen == "home") GlassHomeHeader(ui, conn) else TopBar(ui, screen, conn, src.isDemo) },
-                    bottomBar = {
-                        if (screen != "home") GlassBottomBar(ui, screen)
-                    }
-                ) { pad ->
-                    val homeHaze = remember { HazeState() }
-                    Box(Modifier.padding(pad).fillMaxSize()) {
-                        if (screen == "home") {
-                            Box(
-                                Modifier
-                                    .fillMaxSize()
-                                    .hazeSource(state = homeHaze)
-                            ) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.modern_glass_test_bg),
-                                    contentDescription = null,
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentScale = ContentScale.Crop
-                                )
-                            }
-                        } else {
-                            Box(
-                                Modifier
-                                    .fillMaxSize()
-                                    .background(
-                                        Brush.verticalGradient(
-                                            listOf(
-                                                LocalTeklaGlassTheme.current.background,
-                                                Color(0xFF111A23)
-                                            )
-                                        )
-                                    )
+                val homeHaze = remember { HazeState() }
+                Box(Modifier.fillMaxSize()) {
+                    if (screen == "home") {
+                        // The photographic test background belongs to the whole dashboard,
+                        // including the header/status area and the bottom glass bar.
+                        // It is the single Haze source for every Frosted Glass surface.
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .hazeSource(state = homeHaze)
+                        ) {
+                            Image(
+                                painter = painterResource(id = R.drawable.modern_glass_test_bg),
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop
                             )
                         }
+                    } else {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .background(
+                                    Brush.verticalGradient(
+                                        listOf(
+                                            LocalTeklaGlassTheme.current.background,
+                                            Color(0xFF111A23)
+                                        )
+                                    )
+                                )
+                        )
+                    }
 
-                        CompositionLocalProvider(LocalHazeState provides homeHaze) {
-                            if (screen == "home") {
-                                Box(
-                                    Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 7.dp)
-                                ) {
-                                    key(screen) { Body(ui, screen) }
-                                }
-                            } else {
-                                Column(
-                                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                                ) {
-                                    key(screen) { Body(ui, screen) }
+                    CompositionLocalProvider(LocalHazeState provides homeHaze) {
+                        Scaffold(
+                            containerColor = Color.Transparent,
+                            topBar = { if (screen == "home") GlassHomeHeader(ui, conn) else TopBar(ui, screen, conn, src.isDemo) },
+                            bottomBar = {
+                                if (screen != "home") GlassBottomBar(ui, screen)
+                            }
+                        ) { pad ->
+                            Box(Modifier.padding(pad).fillMaxSize()) {
+                                if (screen == "home") {
+                                    Box(
+                                        Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 7.dp)
+                                    ) {
+                                        key(screen) { Body(ui, screen) }
+                                    }
+                                } else {
+                                    Column(
+                                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
+                                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        key(screen) { Body(ui, screen) }
+                                    }
                                 }
                             }
                         }
