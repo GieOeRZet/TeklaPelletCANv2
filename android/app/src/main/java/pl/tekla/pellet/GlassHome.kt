@@ -219,75 +219,73 @@ fun GlassHome(ui: Ui, connected: Boolean) {
     val pager = rememberPagerState(pageCount = { pages.size })
     val hasMultiplePages = pages.size > 1
 
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        // Navigation is part of the fixed Home composition. Content is laid out above it,
-        // so the page dots can never drift with the number/height of tiles.
-        val navReserve = 160.dp
-        val contentHeight = (maxHeight - navReserve).coerceAtLeast(0.dp)
-        val rows = pages.firstOrNull()?.chunked(2)?.size?.coerceAtLeast(1) ?: 1
-        val metrics = HomeMetrics.from(contentHeight, rows)
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.fillMaxSize().padding(bottom = 160.dp)
+        ) {
+            GlassBoilerCard(
+                ui = ui,
+                modifier = Modifier.fillMaxWidth().weight(0.39f)
+            )
 
-        Box(Modifier.fillMaxSize()) {
-            Column(
-                Modifier.fillMaxSize().padding(bottom = navReserve)
-            ) {
-                GlassBoilerCard(ui, metrics)
+            Spacer(Modifier.height(8.dp))
 
-                if (hasMultiplePages) {
-                    HorizontalPager(
-                        state = pager,
-                        modifier = Modifier.fillMaxWidth().height(metrics.gridH),
-                        pageSpacing = 8.dp
-                    ) { page ->
-                        GlassHomeModuleGrid(pages[page], ui, metrics)
-                    }
-
-                    Spacer(Modifier.weight(1f))
-
-                    // Stała pozycja: bezpośrednio nad dolną belką.
-                    Row(
-                        Modifier.fillMaxWidth().height(28.dp),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        repeat(pages.size) { i ->
-                            Box(
-                                Modifier
-                                    .padding(horizontal = 3.dp)
-                                    .size(if (i == pager.currentPage) 8.dp else 7.dp)
-                                    .clip(CircleShape)
-                                    .background(if (i == pager.currentPage) t.accent else t.idleLed)
-                            )
-                        }
-                    }
-                } else {
-                    GlassHomeModuleGrid(pages.first(), ui, metrics)
-                    Spacer(Modifier.weight(1f))
+            if (hasMultiplePages) {
+                HorizontalPager(
+                    state = pager,
+                    modifier = Modifier.fillMaxWidth().weight(0.56f),
+                    pageSpacing = 8.dp
+                ) { page ->
+                    GlassHomeModuleGrid(pages[page], ui)
                 }
-            }
 
-            Box(
-                Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-            ) {
-                GlassBottomBar(ui, "home")
+                Spacer(Modifier.weight(0.04f))
+
+                Row(
+                    Modifier.fillMaxWidth().height(28.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    repeat(pages.size) { i ->
+                        Box(
+                            Modifier
+                                .padding(horizontal = 3.dp)
+                                .size(if (i == pager.currentPage) 8.dp else 7.dp)
+                                .clip(CircleShape)
+                                .background(if (i == pager.currentPage) t.accent else t.idleLed)
+                        )
+                    }
+                }
+            } else {
+                GlassHomeModuleGrid(
+                    pages.first(),
+                    ui,
+                    Modifier.weight(0.60f)
+                )
             }
+        }
+
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+            GlassBottomBar(ui, "home")
         }
     }
 }
+
 
 @Composable
 private fun GlassHomeModuleGrid(
     modules: List<GlassModule>,
     ui: Ui,
-    metrics: HomeMetrics
+    modifier: Modifier = Modifier
 ) {
+    val rows = modules.chunked(2)
     Column(
-        Modifier.fillMaxWidth().height(metrics.gridH),
+        modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        for (row in modules.chunked(2)) {
+        for (row in rows) {
             Row(
-                Modifier.fillMaxWidth().height(metrics.tileH),
+                Modifier.fillMaxWidth().weight(1f),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 val left = row.getOrNull(0)
@@ -307,8 +305,9 @@ private fun GlassHomeModuleGrid(
     }
 }
 
+
 @Composable
-private fun GlassBoilerCard(ui: Ui, metrics: HomeMetrics) {
+private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
     val t = LocalTeklaGlassTheme.current
     val temp = ui.n("0x2001")
     val set = ui.n("0x2004")
@@ -318,10 +317,10 @@ private fun GlassBoilerCard(ui: Ui, metrics: HomeMetrics) {
     val burn = ui.n("0x3710") ?: 0.0
     val image = if (ui.src.isDemo) 14 else (ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12)
 
-    GlassSurface(Modifier.fillMaxWidth().height(metrics.boilerH).clickable { ui.go("kociol") }) {
+    GlassSurface(modifier.clickable { ui.go("kociol") }) {
         Column(Modifier.fillMaxSize()) {
             Row(
-                Modifier.fillMaxWidth().height(metrics.boilerTopH),
+                Modifier.fillMaxWidth().weight(1f),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(Modifier.width(142.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
@@ -361,7 +360,7 @@ private fun GlassBoilerCard(ui: Ui, metrics: HomeMetrics) {
             if (cells.isNotEmpty()) {
                 Spacer(Modifier.height(1.dp).fillMaxWidth().background(t.border.copy(alpha = 0.65f)))
                 Row(
-                    Modifier.fillMaxWidth().height(metrics.boilerOutH),
+                    Modifier.fillMaxWidth().height(46.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
