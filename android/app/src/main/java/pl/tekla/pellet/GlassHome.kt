@@ -238,11 +238,9 @@ fun GlassHome(ui: Ui, connected: Boolean) {
         ) {
             GlassBoilerCard(
                 ui = ui,
-                modifier = Modifier.fillMaxWidth().weight(0.28f)
+                modifier = Modifier.fillMaxWidth().weight(0.39f)
             )
 
-            Spacer(Modifier.height(8.dp))
-            GlassBoilerOutputs(ui, Modifier.fillMaxWidth().height(46.dp))
             Spacer(Modifier.height(8.dp))
 
             if (hasMultiplePages) {
@@ -335,72 +333,77 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
     GlassSurface(modifier.clickable { ui.go("kociol") }) {
         Column(Modifier.fillMaxSize()) {
             Row(
-                Modifier.fillMaxWidth().weight(1f),
+                Modifier.fillMaxWidth().weight(1f).padding(horizontal = 10.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(Modifier.width(142.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                    Ic(image, 128.dp)
+                Box(Modifier.width(150.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                    Ic(image, 136.dp)
                 }
-                Column(
-                    Modifier.weight(1f).fillMaxHeight(),
-                    verticalArrangement = Arrangement.Center
-                ) {
+                Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Kocioł", color = t.text, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Kocioł", color = t.text, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.weight(1f))
-                        Text("›", color = t.text, fontSize = 39.sp, fontWeight = FontWeight.Light)
+                        Text("›", color = t.text, fontSize = 42.sp, fontWeight = FontWeight.Light)
                     }
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Box(Modifier.size(8.dp).clip(CircleShape).background(if (running) t.activeGreen else t.idleLed))
-                        Text(if (running) "Praca" else "Postój", color = if (running) t.activeGreen else t.textSecondary, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Box(Modifier.size(11.dp).clip(CircleShape).background(if (running) t.activeGreen else t.idleLed))
+                        Text(if (running) "Praca" else "Postój", color = if (running) t.activeGreen else t.textSecondary, fontSize = 18.sp, fontWeight = FontWeight.Medium)
                     }
                     Row(verticalAlignment = Alignment.Bottom) {
-                        Text(f1(temp), color = t.text, fontSize = 42.sp, fontWeight = FontWeight.Light)
-                        Text("°C", color = t.textSecondary, fontSize = 16.sp, modifier = Modifier.padding(bottom = 6.dp, start = 2.dp))
+                        Text(f1(temp), color = t.text, fontSize = 48.sp, fontWeight = FontWeight.Light)
+                        Text("°C", color = t.textSecondary, fontSize = 17.sp, modifier = Modifier.padding(bottom = 7.dp, start = 2.dp))
                     }
-                    Text("→ ${f1(set, 1)} °C", color = t.accent, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                    Text("→ ${f1(set, 1)} °C", color = t.accent, fontSize = 18.sp, fontWeight = FontWeight.Medium)
                 }
-                Column(
-                    Modifier.width(82.dp).fillMaxHeight(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    SimpleHomeGlyph("flame", 30.dp, t.accent)
-                    Text("${f1(power, 0)} %", color = t.text, fontSize = 18.sp)
-                    Text("${f1(burn, 1)} kg/h", color = t.textSecondary, fontSize = 13.sp)
+                Column(Modifier.width(88.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    SimpleHomeGlyph("flame", 34.dp, t.accent)
+                    Text("${f1(power, 0)} %", color = t.text, fontSize = 19.sp)
+                    Text("${f1(burn, 1)} kg/h", color = t.textSecondary, fontSize = 14.sp)
                 }
             }
 
+            val cells = ui.m.screens["kociol"]?.bar ?: emptyList()
+            if (cells.isNotEmpty()) {
+                Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp).height(1.dp).background(t.border.copy(alpha = .55f)))
+                Row(
+                    Modifier.fillMaxWidth().height(54.dp).padding(horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val frame = LocalFrame.current
+                    for (cell in cells) {
+                        val raw = ui.n(cell.p)?.toInt() ?: 0
+                        val on = raw != 0
+                        val activeTint = when (cell.k) {
+                            "pump" -> t.activeGreen
+                            "mixer" -> t.accent
+                            else -> t.accent
+                        }
+                        val led = if (on) activeTint else t.idleLed.copy(alpha = .30f)
+                        Column(
+                            Modifier.weight(1f).fillMaxHeight(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                if (on) {
+                                    Box(Modifier.size(24.dp).clip(CircleShape).background(activeTint.copy(alpha = .10f)))
+                                    Box(Modifier.size(9.dp).clip(CircleShape).background(activeTint).shadow(7.dp, CircleShape))
+                                } else {
+                                    Box(Modifier.size(10.dp).clip(CircleShape).border(1.dp, led, CircleShape).background(Color.Transparent))
+                                }
+                            }
+                            Spacer(Modifier.height(3.dp))
+                            GlassOutputGlyph(cell.k, 25.dp, led, frame, raw)
+                        }
+                    }
+                }
+            }
         }
     }
 }
 
-@Composable
-private fun GlassBoilerOutputs(ui: Ui, modifier: Modifier = Modifier) {
-    val t = LocalTeklaGlassTheme.current
-    val cells = ui.m.screens["kociol"]?.bar ?: emptyList()
-    if (cells.isEmpty()) return
-    GlassSurface(modifier) {
-        Row(
-            Modifier.fillMaxSize(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            val frame = LocalFrame.current
-            for (c in cells) {
-                val raw = ui.n(c.p)?.toInt() ?: 0
-                val on = raw != 0
-                val tint = if (on) t.accent.copy(alpha = .82f) else t.textMuted.copy(alpha = .72f)
-                Box(
-                    Modifier.weight(1f).fillMaxHeight(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    GlassOutputGlyph(c.k, 31.dp, tint, frame, raw)
-                }
-            }
-        }
-    }
-}
+
 
 @Composable
 private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Unit) {
