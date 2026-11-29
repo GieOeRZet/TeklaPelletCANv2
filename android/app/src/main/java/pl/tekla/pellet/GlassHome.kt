@@ -629,6 +629,32 @@ private fun GlassSurface(
                     )
                 }
 
+                // Frosted diffusion: broad low-contrast washes baked into the glass material.
+                // No runtime blur/effect is used here so the Android emulator and real devices
+                // keep deterministic rendering while still reading as soft frosted glass.
+                drawRoundRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            Color(0xFFD4DEE5).copy(alpha = .055f),
+                            Color.Transparent
+                        ),
+                        center = Offset(size.width * .20f, size.height * .18f),
+                        radius = size.maxDimension * .72f
+                    ),
+                    cornerRadius = CornerRadius(22.dp.toPx())
+                )
+                drawRoundRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            t.accent.copy(alpha = .025f),
+                            Color.Transparent
+                        ),
+                        center = Offset(size.width * .88f, size.height * .76f),
+                        radius = size.maxDimension * .82f
+                    ),
+                    cornerRadius = CornerRadius(22.dp.toPx())
+                )
+
                 // Exactly one quiet perimeter rim.
                 drawRoundRect(
                     color = t.border.copy(alpha = .28f),
@@ -638,41 +664,6 @@ private fun GlassSurface(
             }
             .padding(horizontal = 10.dp, vertical = 4.dp)
     ) {
-        // Frosted layer: a very soft, diffused light field inside the material.
-        // It is intentionally broad and low-contrast; it must read as milky glass,
-        // not as a neon glow or a second border.
-        Box(
-            Modifier
-                .matchParentSize()
-                .blur(24.dp)
-                .alpha(.72f)
-                .background(
-                    Brush.radialGradient(
-                        colors = listOf(
-                            Color(0xFFB7C5CF).copy(alpha = .075f),
-                            Color.Transparent
-                        ),
-                        center = Offset(0.18f * 360f, 0.06f * 260f),
-                        radius = 260f
-                    )
-                )
-        )
-        Box(
-            Modifier
-                .matchParentSize()
-                .blur(30.dp)
-                .alpha(.62f)
-                .background(
-                    Brush.radialGradient(
-                        colors = listOf(
-                            t.accent.copy(alpha = .045f),
-                            Color.Transparent
-                        ),
-                        center = Offset(0.92f * 360f, 0.78f * 260f),
-                        radius = 300f
-                    )
-                )
-        )
         Column(content = content)
     }
 }
