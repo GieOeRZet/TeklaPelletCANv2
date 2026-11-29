@@ -7,9 +7,9 @@ import androidx.compose.ui.graphics.Color
 @Immutable
 data class TeklaGlassTheme(
     val background: Color = Color(0xFF080D12),
-    val surface: Color = Color(0x8A273039),
-    val surfaceStrong: Color = Color(0xA82D3740),
-    val border: Color = Color(0x526E7982),
+    val surface: Color = Color(0x6E35424D),
+    val surfaceStrong: Color = Color(0x7A3A4651),
+    val border: Color = Color(0x5C9AA6B0),
     val text: Color = Color(0xFFF0F1F2),
     val textSecondary: Color = Color(0xFFB0B6BB),
     val textMuted: Color = Color(0xFF858D93),
@@ -17,8 +17,8 @@ data class TeklaGlassTheme(
     val activeGreen: Color = Color(0xFF8BC34A),
     val alarm: Color = Color(0xFFE85C5C),
     val idleLed: Color = Color(0xFF4A535B),
-    val glassHighlight: Color = Color(0x2E87919A),
-    val glassShadow: Color = Color(0x70000000)
+    val glassHighlight: Color = Color(0x428F9DA8),
+    val glassShadow: Color = Color(0x55000000)
 )
 
 val LocalTeklaGlassTheme = compositionLocalOf { TeklaGlassTheme() }
