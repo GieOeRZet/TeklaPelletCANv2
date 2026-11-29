@@ -43,7 +43,7 @@ private data class HomeMetrics(
 ) {
     companion object {
         fun from(available: Dp, rows: Int): HomeMetrics {
-            val boilerH = available * 0.39f
+            val boilerH = available * 0.36f
             val boilerOutH = (boilerH * 0.20f).coerceIn(34.dp, 52.dp)
             val boilerTopH = boilerH - boilerOutH - 1.dp
             val gridH = available * if (rows >= 3) 0.60f else 0.30f
@@ -277,7 +277,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
         ) {
             GlassBoilerCard(
                 ui = ui,
-                modifier = Modifier.fillMaxWidth().weight(0.39f)
+                modifier = Modifier.fillMaxWidth().weight(0.36f)
             )
 
             Spacer(Modifier.height(8.dp))
@@ -285,7 +285,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
             if (hasMultiplePages) {
                 HorizontalPager(
                     state = pager,
-                    modifier = Modifier.fillMaxWidth().weight(0.48f),
+                    modifier = Modifier.fillMaxWidth().weight(0.51f),
                     pageSpacing = 8.dp
                 ) { page ->
                     GlassHomeModuleGrid(pages[page], ui)
@@ -312,7 +312,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                 GlassHomeModuleGrid(
                     pages.first(),
                     ui,
-                    Modifier.weight(0.48f)
+                    Modifier.weight(0.51f)
                 )
             }
         }
@@ -404,7 +404,7 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
             val cells = ui.m.screens["kociol"]?.bar ?: emptyList()
             if (cells.isNotEmpty()) {
                 Row(
-                    Modifier.fillMaxWidth().height(50.dp).padding(horizontal = 8.dp),
+                    Modifier.fillMaxWidth().height(46.dp).padding(horizontal = 8.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -424,7 +424,7 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                             verticalArrangement = Arrangement.Center
                         ) {
                             // Ikona jest jedynym wskaźnikiem stanu. Lista jest dynamiczna z modelu kotła.
-                            GlassOutputGlyph(cell.k, 28.dp, led, frame, raw)
+                            GlassOutputGlyph(cell.k, 29.dp, led, frame, raw)
                         }
                     }
                 }
@@ -487,18 +487,18 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
                 Modifier.size(28.dp)
                     .clip(CircleShape)
                     .background(
-                        if (m.active) m.accent.copy(alpha = .12f) else Color.Transparent
+                        if (m.active) m.accent.copy(alpha = .07f) else Color.Transparent
                     )
                     .border(
                         1.dp,
-                        if (m.active) m.accent.copy(alpha = .58f) else t.border.copy(alpha = .72f),
+                        if (m.active) m.accent.copy(alpha = .42f) else t.border.copy(alpha = .72f),
                         CircleShape
                     ),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     "›",
-                    color = if (m.active) m.accent else t.textSecondary,
+                    color = if (m.active) m.accent.copy(alpha = .88f) else t.textSecondary,
                     fontSize = 19.sp,
                     fontWeight = FontWeight.Light
                 )
