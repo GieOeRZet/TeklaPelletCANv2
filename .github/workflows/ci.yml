@@ -5,6 +5,7 @@ on:
   push:
     paths: ["esp/**", "ui/**", "tools/**", "data/**", "android/**", "ha/**", "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/device_model.json", ".github/workflows/ci.yml"]
   workflow_dispatch:
+  pull_request:
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
