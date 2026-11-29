@@ -115,6 +115,7 @@ fun TeklaApp() {
                 val homeHaze = remember { HazeState() }
                 Box(Modifier.fillMaxSize()) {
                     if (screen == "home") {
+                        // Requested background: user image only
                         // User-provided background: one image across the whole dashboard.
                         // No additional color fields or painted reflections are added here.
                         Box(
