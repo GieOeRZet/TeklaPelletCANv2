@@ -266,9 +266,9 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                         Box(
                             Modifier
                                 .padding(horizontal = 3.dp)
-                                .size(if (i == pager.currentPage) 8.dp else 7.dp)
+                                .size(if (i == pager.settledPage) 8.dp else 6.dp)
                                 .clip(CircleShape)
-                                .background(if (i == pager.currentPage) t.accent else t.idleLed)
+                                .background(if (i == pager.settledPage) t.accent else t.idleLed)
                         )
                     }
                 }
@@ -286,7 +286,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
         ) {
-            GlassBottomBar(ui, "home")
+            GlassBottomBar(ui, "home", Modifier.offset(y = 5.dp))
         }
     }
 }
@@ -586,7 +586,12 @@ private fun GlassSurface(
             Modifier
                 .matchParentSize()
                 .background(
-                    Color(0xFF070D13).copy(alpha = .56f)
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            Color(0xFF18212A).copy(alpha = .48f),
+                            Color(0xFF070D13).copy(alpha = .62f)
+                        )
+                    )
                 )
                 .drawBehind {
                     if (active) {
@@ -595,9 +600,9 @@ private fun GlassSurface(
                         drawCircle(
                             brush = Brush.radialGradient(
                                 colors = listOf(
-                                    activeColor.copy(alpha = .095f),
-                                    activeColor.copy(alpha = .040f),
-                                    activeColor.copy(alpha = .012f),
+                                    activeColor.copy(alpha = .082f),
+                                    activeColor.copy(alpha = .034f),
+                                    activeColor.copy(alpha = .010f),
                                     Color.Transparent
                                 ),
                                 center = Offset(size.width * .98f, size.height * .52f),
@@ -623,16 +628,26 @@ private fun GlassSurface(
 // Modern Glass: no white reflection; depth comes from material, shadow and dark inner bevel.
                     // Only the material edge remains. No white reflection is painted.
                     // Subtle inner bevel: gives the tile a light convex body without a highlight.
+                    // The sheet has a thin material rim: brighter at the upper/left edge,
+                    // darker at the lower/right edge. This creates the "piece of frosted glass"
+                    // volume without adding a painted reflection.
                     drawRoundRect(
-                        color = Color.Black.copy(alpha = .18f),
-                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.15.dp.toPx()),
-                        topLeft = Offset(1.2.dp.toPx(), 1.2.dp.toPx()),
-                        size = Size(size.width - 2.4.dp.toPx(), size.height - 2.4.dp.toPx()),
+                        color = Color.White.copy(alpha = .075f),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.0.dp.toPx()),
+                        topLeft = Offset(1.0.dp.toPx(), 1.0.dp.toPx()),
+                        size = Size(size.width - 2.0.dp.toPx(), size.height - 2.0.dp.toPx()),
                         cornerRadius = CornerRadius(22.dp.toPx(), 22.dp.toPx())
                     )
                     drawRoundRect(
-                        color = t.border.copy(alpha = .28f),
-                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
+                        color = Color.Black.copy(alpha = .34f),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.15.dp.toPx()),
+                        topLeft = Offset(2.0.dp.toPx(), 2.0.dp.toPx()),
+                        size = Size(size.width - 4.0.dp.toPx(), size.height - 4.0.dp.toPx()),
+                        cornerRadius = CornerRadius(21.dp.toPx(), 21.dp.toPx())
+                    )
+                    drawRoundRect(
+                        color = t.border.copy(alpha = .22f),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 0.8.dp.toPx()),
                         cornerRadius = CornerRadius(22.dp.toPx())
                     )
                     // A very restrained lower edge gives the tile its slight convex separation.
@@ -682,15 +697,15 @@ private fun glassModules(ui: Ui): List<GlassModule> {
     }
     if ((cfg("0x2106") ?: 0.0) != 0.0) out += GlassModule("cwu", "CWU", GlassGlyph.Water, "0x2110", "0x201A", active = (v["0x2014"] ?: 0.0) > 0, accent = Color(0xFFFF9F24))
     out += GlassModule("fuel", "Paliwo", GlassGlyph.Fuel, "0x3601", null, secondPid = "0x3600", secondLabel = "pojemność", accent = Color(0xFFFF9F24))
-    if (demo || (cfg("0x2107") ?: 0.0) != 0.0) out += GlassModule("bufor", "Bufor", GlassGlyph.Buffer, "0x2112", null, secondPid = "0x2113", secondLabel = "dół", accent = Color(0xFF5AB4FF))
+    if (demo || (cfg("0x2107") ?: 0.0) != 0.0) out += GlassModule("bufor", "Bufor", GlassGlyph.Buffer, "0x2112", null, secondPid = "0x2113", secondLabel = "dół", accent = Color(0xFFFF9F24))
     if (demo || (cfg("0x2108") ?: 0.0) != 0.0) out += GlassModule("solary", "Solary", GlassGlyph.Solar, "0x2109", null, secondPid = "0x2101", secondLabel = "moc", accent = Color(0xFFFF9F24))
     if ((cfg("0x350C") ?: 0.0) != 0.0) out += GlassModule("kaskada", "Kaskada", GlassGlyph.Cascade, null, null, accent = Color(0xFFFF9F24))
-    if ((cfg("0x3525") ?: 0.0) != 0.0) out += GlassModule("magazyn", "Magazyn paliwa", GlassGlyph.Warehouse, null, null, accent = Color(0xFFFFA52E))
+    if ((cfg("0x3525") ?: 0.0) != 0.0) out += GlassModule("magazyn", "Magazyn paliwa", GlassGlyph.Warehouse, null, null, accent = Color(0xFFFF9F24))
     return out
 }
 
 @Composable
-fun GlassBottomBar(ui: Ui, screen: String) {
+fun GlassBottomBar(ui: Ui, screen: String, modifier: Modifier = Modifier) {
     val t = LocalTeklaGlassTheme.current
     val scope = rememberCoroutineScope()
     val v = ui.v
@@ -703,7 +718,7 @@ fun GlassBottomBar(ui: Ui, screen: String) {
         add(Triple("power", "Power", 4))
         add(Triple("more", "Menu", 5))
     }.take(6)
-    GlassSurface(Modifier.navigationBarsPadding().fillMaxWidth().height(74.dp)) {
+    GlassSurface(modifier.navigationBarsPadding().fillMaxWidth().height(74.dp)) {
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             for ((id, title, icon) in tabs) {
                 val selected = screen == id
@@ -726,7 +741,7 @@ fun GlassBottomBar(ui: Ui, screen: String) {
                         1 -> SimpleHomeGlyph("boiler", 25.dp, if (selected) t.accent else t.textSecondary)
                         2 -> GlassGlyphIcon(GlassGlyph.Heating, 25.dp, if (selected) t.accent else t.textSecondary)
                         3 -> GlassGlyphIcon(GlassGlyph.Water, 25.dp, if (selected) t.accent else t.textSecondary)
-                        4 -> SimpleHomeGlyph("power", 25.dp, if ((v["0x2005"] ?: 0.0) > 0) t.activeGreen else if (selected) t.accent else t.textSecondary)
+                        4 -> SimpleHomeGlyph("power", 25.dp, if ((v["0x2005"] ?: 0.0) > 0) t.activeGreen else t.alarm)
                         5 -> SimpleHomeGlyph("menu", 25.dp, if (selected) t.accent else t.textSecondary)
                     }
                     Text(title, color = if (selected) t.accent else t.textSecondary, fontSize = 10.sp, maxLines = 1)
