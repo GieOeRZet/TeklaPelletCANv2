@@ -4,6 +4,8 @@ set -eu
 APK=android/app/build/outputs/apk/debug/app-debug.apk
 
 timeout 60 adb wait-for-device
+# Screenshot gate must always start from a clean app state so HOME is the built-in DEMO when no real device is paired.
+timeout 20 adb shell pm clear pl.tekla.pellet >/dev/null 2>&1 || true
 timeout 60 adb install -r "$APK"
 # Screenshoty HOME muszą startować z czystym stanem, aby CI nie odziedziczyło sparowanego urządzenia.
 timeout 30 adb shell pm clear pl.tekla.pellet >/dev/null
