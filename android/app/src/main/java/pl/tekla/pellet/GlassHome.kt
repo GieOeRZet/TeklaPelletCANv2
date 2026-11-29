@@ -257,21 +257,10 @@ fun GlassHome(ui: Ui, connected: Boolean) {
 
                 Spacer(Modifier.weight(0.02f))
 
-                Row(
-                    Modifier.fillMaxWidth().height(28.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    repeat(pages.size) { i ->
-                        Box(
-                            Modifier
-                                .padding(horizontal = 3.dp)
-                                .size(if (i == pager.settledPage) 8.dp else 6.dp)
-                                .clip(CircleShape)
-                                .background(if (i == pager.settledPage) t.accent else t.idleLed)
-                        )
-                    }
-                }
+                // Reserve exactly the same 28.dp slot as before so the module
+                // geometry does not move. The visible page indicator is placed
+                // independently, immediately above the lowered bottom bar.
+                Spacer(Modifier.fillMaxWidth().height(28.dp))
             } else {
                 GlassHomeModuleGrid(
                     pages.first(),
@@ -281,12 +270,37 @@ fun GlassHome(ui: Ui, connected: Boolean) {
             }
         }
 
+        if (hasMultiplePages) {
+            Row(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(bottom = 66.dp)
+                    .height(20.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                repeat(pages.size) { i ->
+                    Box(
+                        Modifier
+                            .padding(horizontal = 3.dp)
+                            .size(if (i == pager.settledPage) 8.dp else 6.dp)
+                            .clip(CircleShape)
+                            .background(if (i == pager.settledPage) t.accent else t.idleLed)
+                    )
+                }
+            }
+        }
+
         Box(
             Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
         ) {
-            GlassBottomBar(ui, "home", Modifier.offset(y = 5.dp))
+            // Lower the app navigation so its bottom breathing room matches
+            // the 8.dp rhythm used between tiles.
+            GlassBottomBar(ui, "home", Modifier.offset(y = 16.dp))
         }
     }
 }
