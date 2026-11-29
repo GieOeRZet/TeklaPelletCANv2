@@ -80,3 +80,26 @@ Nie ruszać już bez potrzeby geometrii całego Home. Kolejny pass ma być punkt
 - Nie zmieniano modelu dynamicznych kafelków ani zasady stron przewijanych w prawo.
 - Potwierdzenie: CI Run #317, wszystkie joby PASS, prawdziwy `home.png` sprawdzony wizualnie.
 - Kolejny etap: dopracowanie materiału Frosted Glass i hierarchii/pazura bez ponownego naruszania geometrii ekranu.
+
+
+## Run #318 — 2026-11-29 — KANONICZNY PUNKT WYJŚCIA
+
+- Commit: 0cefee8d7e3398a0dcf975d8d61705901c164a0e.
+- CI #318: host-tests PASS, idf-build PASS, android-build PASS, android-shots PASS.
+- Screenshot artifact: android-screenshots ID 15316412745.
+- Rzeczywisty Home 1080×2400 został pobrany i obejrzany.
+
+### Co uznajemy za osiągnięte
+- Frosted Glass działa na pełnym, kontrastowym tle testowym i pozostawia widoczną rozmytą treść pod szkłem.
+- Nie ma neonowych obrysów ani podwójnej górnej krawędzi.
+- Każdy mały kafel korzysta ze wspólnego template.
+- Home jest dynamiczny i stronowany poziomo; 2×3 jest tylko rozmiarem strony, nie stałą liczbą modułów.
+- Duży Kocioł jest stały i zawiera dynamiczne wskaźniki wyjść.
+- MenuTree pozostaje zachowany.
+
+### Status
+**RUN #318 = NOWY KANONICZNY PUNKT WYJŚCIA.**
+
+Dalsze prace mają być iteracyjne i punktowe. Najpierw dopracowanie „pazura” wspólnego template, potem subtelne światło aktywnego modułu spod powierzchni szkła.
+
+Pełna specyfikacja: docs/ANDROID_HOME_CANONICAL_2026-11-29.md.
