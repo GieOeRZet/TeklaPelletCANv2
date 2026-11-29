@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -571,29 +572,29 @@ private fun GlassSurface(
             .onGloballyPositioned { c -> surfaceOrigin = c.positionInRoot() }
             .clip(shape)
     ) {
-        // Real frosted layer: a blurred copy of the exact dashboard background,
-        // spatially aligned with this surface. This is backdrop blur, not a grey fill.
+        // Real frosted layer: draw the background directly into a card-sized
+        // canvas at the exact dashboard-relative offset, then blur that canvas.
+        // This avoids oversized child-layout/render-effect artefacts in lower tiles.
         if (backdrop.size.width > 0 && backdrop.size.height > 0 && surfaceOrigin != Offset.Unspecified) {
             val localX = (surfaceOrigin.x - backdrop.origin.x).roundToInt()
             val localY = (surfaceOrigin.y - backdrop.origin.y).roundToInt()
-            val density = androidx.compose.ui.platform.LocalDensity.current
-            Image(
-                painter = painterResource(id = R.drawable.modern_glass_test_bg),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .requiredSize(
-                        with(density) { backdrop.size.width.toDp() },
-                        with(density) { backdrop.size.height.toDp() }
-                    )
-                    .offset { IntOffset(-localX, -localY) }
+            val bgBitmap = remember { ImageBitmap.imageResource(id = R.drawable.modern_glass_test_bg) }
+            Canvas(
+                Modifier
+                    .matchParentSize()
                     .blur(
                         radiusX = 11.dp,
                         radiusY = 11.dp,
                         edgeTreatment = BlurredEdgeTreatment.Unbounded
                     )
                     .alpha(.76f)
-            )
+            ) {
+                drawImage(
+                    image = bgBitmap,
+                    dstOffset = IntOffset(-localX, -localY),
+                    dstSize = backdrop.size
+                )
+            }
         }
 
         // Thin smoked/frosted tint. It must remain translucent so the blurred
