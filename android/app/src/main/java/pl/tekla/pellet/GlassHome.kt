@@ -466,24 +466,29 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
         },
         trailing = {
             Box(
-                Modifier.size(28.dp)
+                Modifier
+                    .size(28.dp)
                     .clip(CircleShape)
-                    .background(
-                        if (m.active) m.accent.copy(alpha = .07f) else Color.Transparent
-                    )
-                    .border(
-                        1.dp,
-                        if (m.active) m.accent.copy(alpha = .42f) else t.border.copy(alpha = .72f),
-                        CircleShape
-                    ),
+                    .border(1.dp, t.border.copy(alpha = .72f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    "›",
-                    color = if (m.active) m.accent.copy(alpha = .88f) else t.textSecondary,
-                    fontSize = 19.sp,
-                    fontWeight = FontWeight.Light
-                )
+                Canvas(Modifier.size(12.dp)) {
+                    val w = 1.8.dp.toPx()
+                    drawLine(
+                        color = t.textSecondary,
+                        start = Offset(3.dp.toPx(), 2.dp.toPx()),
+                        end = Offset(8.dp.toPx(), 6.dp.toPx()),
+                        strokeWidth = w,
+                        cap = StrokeCap.Round
+                    )
+                    drawLine(
+                        color = t.textSecondary,
+                        start = Offset(8.dp.toPx(), 6.dp.toPx()),
+                        end = Offset(3.dp.toPx(), 10.dp.toPx()),
+                        strokeWidth = w,
+                        cap = StrokeCap.Round
+                    )
+                }
             }
         }
     )
@@ -515,19 +520,10 @@ private fun GlassTileTemplate(
                 Box(
                     Modifier
                         .width(55.dp)
-                        .fillMaxHeight()
-                        .background(
-                            Brush.radialGradient(
-                                colors = listOf(
-                                    if (active) activeColor.copy(alpha = .050f) else Color.White.copy(alpha = .020f),
-                                    Color.Transparent
-                                ),
-                                radius = 42f
-                            )
-                        ),
+                        .fillMaxHeight(),
                     contentAlignment = Alignment.Center
                 ) {
-                    // Ikona pozostaje czysta; „pazur” daje światło materiału, nie neonowa obwódka.
+                    // Ikona jest czysta. Żadnego prostokątnego podświetlenia za ikoną.
                     icon()
                 }
 
