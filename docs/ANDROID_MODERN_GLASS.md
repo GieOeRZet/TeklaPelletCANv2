@@ -55,3 +55,98 @@ Istniejąca warstwa `RemoteSource` pozostaje źródłem danych i wykonuje komuni
 ## Ważne
 
 ESP nie serwuje interfejsu. Android jest niezależnym klientem. Tryb DEMO jest tym samym UI z innym `DataSource`; po dodaniu urządzenia DEMO znika zgodnie z istniejącą logiką `Ctl`.
+
+
+## Aktualizacja 2026-11-29 — stan implementacji Run #363
+
+### Material stack
+
+`GlassSurface()` jest wspólną warstwą materiałową dla dużego Kocioł, małych modułów i dolnej nawigacji.
+
+Kolejność koncepcyjna:
+1. tło Home,
+2. Haze source,
+3. Haze effect + blur/diffusion,
+4. ciemna translucent surface,
+5. aktywne światło pod szkłem, jeśli aktywne,
+6. material rim / inner bevel,
+7. treść.
+
+Nie dodawać osobnego „reflection overlay” nad każdym kaflem.
+
+### Haze
+
+Implementacja używa:
+- `HazeState`
+- `hazeSource`
+- `hazeEffect`
+- `HazeStyle`
+- blur radius `42.dp`
+- noise factor `.024f`
+- bardzo niskiego Haze tint.
+
+Historyczny runtime `.blur()` eksperyment powodował czarny obraz w CI i został usunięty. Każda próba jego powrotu wymaga pełnej weryfikacji emulatora.
+
+### Depth / convex glass
+
+Wypukłość jest uzyskiwana przez:
+- shadow,
+- translucent dark body,
+- cienki upper/left rim,
+- ciemniejszy lower/right inner rim,
+- subtelne dolne odseparowanie powierzchni.
+
+Nie stosować szerokiej białej refleksji ani ukośnego pasa światła.
+
+### Active state
+
+Aktywny mały kafel nie zmienia koloru całej powierzchni.
+
+Aktywność = delikatne światło uwięzione pod szkłem:
+- radial wash,
+- bardzo cienki dolny streak,
+- subtelny inner active rim.
+
+W Run #363 wspólny accent jest niebieski `#1597C2`.
+
+Nie implementować per-module rainbow/RGB.
+
+### OFF output state
+
+OFF wskaźnik Kocioł:
+- neutralny,
+- ostry,
+- niska jasność,
+- bez blur,
+- bez offsetu,
+- bez ghost layer,
+- bez kolorowej poświaty.
+
+To jest celowa korekta względem wcześniejszego eksperymentu „zaparowane lustro”.
+
+### Navigation affordance
+
+Okrągła strzałka na małym kaflu jest wyłącznie wskaźnikiem wejścia do szczegółów. Jej kolor pozostaje neutralny.
+
+### Background
+
+Home background jest ładowany w `App.kt` jako `R.raw.modern_glass_background`, skalowany `ContentScale.Crop` na cały ekran i stanowi Haze source.
+
+To tło jest częścią testu materiału: ma być widoczne jako rozmyta/frozen tekstura pod szkłem.
+
+### Branding
+
+Header używa `ErgieLogo()` z niebieskim ER i srebrnym GIE. Logo nie ma glow, flame, reflection ani dodatkowej dekoracji.
+
+### Geometria
+
+Run #363 nie zmienia ustalonego układu:
+- boiler weight `0.34f`,
+- module area weight `0.53f`,
+- output strip `46.dp`,
+- grid spacing `8.dp`,
+- bottom navigation `74.dp`,
+- pager dots tylko przy >1 stronie,
+- navigation bar jest obniżona zgodnie z ustalonym rytmem odstępów.
+
+Każda zmiana tych wartości jest zmianą geometrii, a nie zwykłym tuningiem materiału.
