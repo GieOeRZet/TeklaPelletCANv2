@@ -570,10 +570,10 @@ private fun GlassSurface(
             backgroundColor = Color.Transparent,
             tints = listOf(
                 // Darker glass: keep the colored background as atmosphere, not as the card color.
-                HazeTint(Color(0xFF0A1118).copy(alpha = .070f))
+                HazeTint(Color(0xFF0A1118).copy(alpha = .055f))
             ),
-            blurRadius = 38.dp,
-            noiseFactor = .030f
+            blurRadius = 42.dp,
+            noiseFactor = .024f
         )
     }
 
@@ -581,7 +581,7 @@ private fun GlassSurface(
         modifier
             // A restrained outer shadow gives the tile the slight physical separation
             // visible in the reference: it should feel convex, never like a flat panel.
-            .shadow(9.dp, shape, clip = false, ambientColor = Color.Black.copy(alpha = .48f), spotColor = Color.Black.copy(alpha = .58f))
+            .shadow(9.dp, shape, clip = false, ambientColor = Color.Black.copy(alpha = .50f), spotColor = Color.Black.copy(alpha = .62f))
             .clip(shape)
             .hazeEffect(
                 state = hazeState,
@@ -594,42 +594,50 @@ private fun GlassSurface(
             Modifier
                 .matchParentSize()
                 .background(
-                    Color(0xFF070D13).copy(alpha = .68f)
+                    Color(0xFF070D13).copy(alpha = .56f)
                 )
                 .drawBehind {
                     if (active) {
-                        // Active small tiles: side-lit colour trapped UNDER the frosted glass.
-                        // It is asymmetric and deliberately softer than an LED/neon glow.
-                        drawRect(
-                            brush = Brush.horizontalGradient(
+                        // Active small tiles: diffuse side light trapped under the frosted glass.
+                        // No rectangular highlight and no painted reflection.
+                        drawCircle(
+                            brush = Brush.radialGradient(
                                 colors = listOf(
-                                    Color.Transparent,
-                                    activeColor.copy(alpha = .018f),
-                                    activeColor.copy(alpha = .060f),
-                                    activeColor.copy(alpha = .022f),
+                                    activeColor.copy(alpha = .075f),
+                                    activeColor.copy(alpha = .032f),
+                                    activeColor.copy(alpha = .008f),
                                     Color.Transparent
                                 ),
-                                startX = -size.width * .10f,
-                                endX = size.width * 1.05f
+                                center = Offset(size.width * .98f, size.height * .52f),
+                                radius = size.maxDimension * .78f
                             ),
-                            topLeft = Offset(size.width * .60f, size.height * .10f),
-                            size = Size(size.width * .34f, size.height * .80f)
+                            radius = size.maxDimension * .78f,
+                            center = Offset(size.width * .98f, size.height * .52f)
                         )
                         drawCircle(
                             brush = Brush.radialGradient(
                                 colors = listOf(
-                                    activeColor.copy(alpha = .052f),
-                                    activeColor.copy(alpha = .016f),
+                                    activeColor.copy(alpha = .030f),
+                                    activeColor.copy(alpha = .008f),
                                     Color.Transparent
                                 ),
-                                center = Offset(size.width * .94f, size.height * .62f),
-                                radius = size.maxDimension * .42f
+                                center = Offset(size.width * .72f, size.height * .90f),
+                                radius = size.maxDimension * .52f
                             ),
-                            radius = size.maxDimension * .42f,
-                            center = Offset(size.width * .94f, size.height * .62f)
+                            radius = size.maxDimension * .52f,
+                            center = Offset(size.width * .72f, size.height * .90f)
                         )
                     }
+// Modern Glass: no white reflection; depth comes from material, shadow and dark inner bevel.
                     // Only the material edge remains. No white reflection is painted.
+                    // Subtle inner bevel: gives the tile a light convex body without a highlight.
+                    drawRoundRect(
+                        color = Color.Black.copy(alpha = .18f),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.15.dp.toPx()),
+                        topLeft = Offset(1.2.dp.toPx(), 1.2.dp.toPx()),
+                        size = Size(size.width - 2.4.dp.toPx(), size.height - 2.4.dp.toPx()),
+                        cornerRadius = CornerRadius(22.dp.toPx(), 22.dp.toPx())
+                    )
                     drawRoundRect(
                         color = t.border.copy(alpha = .28f),
                         style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
