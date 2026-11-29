@@ -103,3 +103,21 @@ Nie ruszać już bez potrzeby geometrii całego Home. Kolejny pass ma być punkt
 Dalsze prace mają być iteracyjne i punktowe. Najpierw dopracowanie „pazura” wspólnego template, potem subtelne światło aktywnego modułu spod powierzchni szkła.
 
 Pełna specyfikacja: docs/ANDROID_HOME_CANONICAL_2026-11-29.md.
+
+## Run #319–#320 — „pazur” + OFF jako zaparowane szkło — 2026-11-29
+
+### Run #319 — commit `afdd85a6c093bcb22fea74932782f890264a9396`
+- CI #319: host-tests PASS, android-build PASS, idf-build PASS, android-shots PASS.
+- Dodano subtelną, asymetryczną głębię materiału Frosted Glass: miękka refleksja + delikatne przyciemnienie dolnej części powierzchni.
+- Zredukowano kolorową poświatę nieaktywnych kafli; stan bazowy jest neutralny.
+- Duży Kocioł nadal ma dynamiczną listę wyjść z modelu.
+- OFF dla wyjść pozostaje bez koloru.
+
+### Run #320 — commit `d6511b7146f7e760d5ea209298f770e703d6b381`
+- CI #320: host-tests PASS, android-build PASS, idf-build PASS, android-shots PASS.
+- OFF wyjścia dostało testowy efekt **„zaparowane lustro / ślad palca”**: miękki, neutralny ghost + wyraźniejszy jasny ślad ikony, bez koloru i bez kropek.
+- Efekt jest celowo subtelny — ma wyglądać jak znak na matowym/zaparowanym szkle, a nie jak neon.
+- Prawdziwy PNG `home_run.png` z CI został pobrany i obejrzany; efekt nie powoduje regresji geometrii Home.
+
+### Ocena po własnym przebiegu
+**Run #320 jest aktualnym punktem wizualnym do dalszego „pazura”.** Frosted Glass jest już czytelny na kontrastowym tle, a małe kafle zachowują jeden template. Następny przebieg powinien rozwijać charakter materiału i hierarchię, bez zmiany ustalonego układu/dynamiki. Aktywne podświetlenie kafla pozostaje osobnym kolejnym etapem.
