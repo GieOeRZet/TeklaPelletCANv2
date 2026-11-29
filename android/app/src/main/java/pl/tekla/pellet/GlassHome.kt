@@ -227,9 +227,9 @@ fun GlassHome(ui: Ui, connected: Boolean) {
             .background(
                 Brush.linearGradient(
                     colors = listOf(
-                        Color(0xFF0B121B),
-                        Color(0xFF111C27),
-                        Color(0xFF0A1119)
+                        Color(0xFF0C151E),
+                        Color(0xFF162430),
+                        Color(0xFF0B141D)
                     ),
                     start = Offset(0f, 0f),
                     end = Offset(0f, 1900f)
@@ -243,8 +243,8 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                 .background(
                     Brush.radialGradient(
                         colors = listOf(
-                            Color(0xFF7890A8).copy(alpha = .16f),
-                            Color(0xFF7890A8).copy(alpha = .035f),
+                            Color(0xFF7890A8).copy(alpha = .20f),
+                            Color(0xFF7890A8).copy(alpha = .045f),
                             Color.Transparent
                         ),
                         center = Offset(0.18f, 0.20f),
@@ -258,8 +258,8 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                 .background(
                     Brush.radialGradient(
                         colors = listOf(
-                            t.accent.copy(alpha = .085f),
-                            t.accent.copy(alpha = .025f),
+                            t.accent.copy(alpha = .11f),
+                            t.accent.copy(alpha = .03f),
                             Color.Transparent
                         ),
                         center = Offset(0.88f, 0.63f),
@@ -273,7 +273,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
                 .background(
                     Brush.radialGradient(
                         colors = listOf(
-                            Color(0xFF4F7694).copy(alpha = .10f),
+                            Color(0xFF4F7694).copy(alpha = .13f),
                             Color.Transparent
                         ),
                         center = Offset(0.50f, 0.98f),
@@ -616,34 +616,16 @@ private fun GlassSurface(
             .background(
                 Brush.linearGradient(
                     listOf(
-                        t.surfaceStrong.copy(alpha = .72f),
-                        t.surface.copy(alpha = .62f),
-                        if (active) activeColor.copy(alpha = .045f) else t.surface.copy(alpha = .56f)
+                        t.surfaceStrong.copy(alpha = .66f),
+                        t.surface.copy(alpha = .54f),
+                        if (active) activeColor.copy(alpha = .040f) else t.surface.copy(alpha = .48f)
                     )
                 )
             )
             .border(1.dp, t.border.copy(alpha = .72f), RoundedCornerShape(22.dp))
             .padding(horizontal = 10.dp, vertical = 4.dp)
     ) {
-        // Cienka warstwa światła wewnątrz tafli. Ma wyglądać jak odbicie na szkle,
-        // nie jak obwódka LED.
-        Box(Modifier.fillMaxSize()) {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(42.dp)
-                    .align(Alignment.TopCenter)
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(
-                                t.glassHighlight.copy(alpha = .13f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            )
-            Column(content = content)
-        }
+        Column(content = content)
     }
 }
 
