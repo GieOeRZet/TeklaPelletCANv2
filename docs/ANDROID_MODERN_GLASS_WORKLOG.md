@@ -29,3 +29,18 @@ Screenshot z run #251 jest obecnie punktem wyjściowym do dalszego dopracowania.
 4. zachowanie stałej pozycji kropek/belki.
 
 Pełny handoff: `docs/HANDOFF_2026-11-29_ANDROID_HOME.md`.
+
+
+## Run #289 — 2026-11-29
+
+- Commit: `6cddd36adc13c79afe612c4aae562e6579554ec8`
+- CI: run #289 / `46254495321` — PASS.
+- Home verified from the real CI PNG: `docs/zrzuty_android/home.png` / artifact `android-screenshots`.
+- Change from the previous baseline:
+  - boiler card reduced vertically (weight 0.39) so its lower edge no longer dominates the Home screen;
+  - boiler output indicators moved into a 50dp lower strip and reduced to 28dp glyphs, keeping them inside the main boiler glass card;
+  - frosted-glass material made slightly more translucent and given broad, low-contrast diffusion washes;
+  - no neon outlines, no extra circular LED frames, and no second top border were introduced.
+- Run #288 exposed that runtime `.blur()` on the inner glass layer caused the CI screenshot to render black. That implementation was removed immediately; the final #289 implementation uses deterministic Canvas gradients only, preserving the frosted visual without a runtime blur dependency.
+- Visual result: the main boiler card is tighter from the bottom, indicators sit higher, and the glass has a softer/frosted read while remaining calm rather than neon.
+- Next visual pass should continue from #289, not from #286/#287. Do not reintroduce runtime blur unless verified on the Android CI emulator first.
