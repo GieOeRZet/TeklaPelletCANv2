@@ -38,6 +38,7 @@ import kotlin.math.roundToInt
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.Image
 import kotlin.math.max
