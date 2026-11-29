@@ -2,6 +2,8 @@
 #!/bin/sh
 # Zrzuty ekranow aplikacji w emulatorze (CI). Wynik: docs/zrzuty_android/*.png
 set -eu
+# diagnostyka: przy kazdym wyjsciu wypisz koncowke logcat (przyczyna zawieszen/crashy w CI)
+trap 'echo "--- LOGCAT (koniec) ---"; timeout 40 adb logcat -d -t 400 2>&1 | grep -E "AndroidRuntime|FATAL|ANR|tekla|Process: pl.tekla" | tail -80 || true' EXIT
 APK=android/app/build/outputs/apk/debug/app-debug.apk
 
 timeout 60 adb wait-for-device
@@ -18,11 +20,11 @@ capture() {
   screen="$1"
   tick=""
   if [ "$#" -ge 2 ]; then tick="$2"; fi
-  timeout 20 adb shell am force-stop pl.tekla.pellet
+  timeout 20 adb shell am force-stop pl.tekla.pellet || echo 'force-stop: timeout'
   if [ -n "$tick" ]; then
-    timeout 20 adb shell am start -n pl.tekla.pellet/.MainActivity --es screen "$screen" --ei tick "$tick" >/dev/null
+    timeout 20 adb shell am start -n pl.tekla.pellet/.MainActivity --es screen "$screen" --ei tick "$tick" >/dev/null || echo "am start: timeout/blad"
   else
-    timeout 20 adb shell am start -n pl.tekla.pellet/.MainActivity --es screen "$screen" >/dev/null
+    timeout 20 adb shell am start -n pl.tekla.pellet/.MainActivity --es screen "$screen" >/dev/null || echo "am start: timeout/blad"
   fi
   sleep 6
   suffix=""
