@@ -589,6 +589,15 @@ private fun GlassSurface(
         )
     }
 
+    // Aktywny modul = "kropla wody na mrozonej szybie": szklo klarowne (slaby blur, prawie bez tintu), kolor tylko w refleksach przy krawedziach.
+    val clearStyle = remember {
+        HazeStyle(
+            backgroundColor = Color.Transparent,
+            tints = listOf(HazeTint(Color(0xFF9FD8FF).copy(alpha = .035f))),
+            blurRadius = 7.dp,
+            noiseFactor = 0f
+        )
+    }
     // Szklo polozone na wierzchu: nieaktywny modul = spokojne, polprzezroczyste szklo z cienkim jasnym brzegiem od gory;
     // aktywny = to samo szklo z niebieskim podswietleniem krawedzi (swiatlo pod szklem), najsilniejszym od lewego-dolnego rogu.
     // Jeden wspolny wyglad dla wszystkich modulow (bez kolorow per modul).
@@ -605,7 +614,7 @@ private fun GlassSurface(
             .clip(shape)
             .hazeEffect(
                 state = hazeState,
-                style = glassStyle
+                style = if (active) clearStyle else glassStyle
             )
     ) {
         Box(
@@ -613,30 +622,43 @@ private fun GlassSurface(
                 .matchParentSize()
                 .background(
                     brush = Brush.verticalGradient(
-                        colors = if (active) listOf(Color(0xFF86A3B6).copy(alpha = .22f), Color(0xFF0F1B26).copy(alpha = .32f))
+                        colors = if (active) listOf(Color.White.copy(alpha = .075f), Color(0xFF1597C2).copy(alpha = .07f))
                         else listOf(Color(0xFF7F95A5).copy(alpha = .15f), Color(0xFF0E1822).copy(alpha = .30f))
                     )
                 )
                 .drawBehind {
                     val r = 22.dp.toPx()
                     if (active) {
-                        // swiatlo pod szklem: miekka poswiata przy krawedzi + ostry cienki brzeg + rozblysk z lewego-dolnego rogu
-                        for ((wDp, a) in listOf(10f to .05f, 6f to .09f, 3f to .17f)) {
+                        // Refleksy w kolorze (jak swiatlo zalamane w kropli): szeroka miekka poswiata przy krawedzi, waski jasny brzeg,
+                        // jasny refleks wzdluz gornej krawedzi i skupione swiatlo przy dolnej krawedzi i lewym-dolnym rogu. Srodek zostaje klarowny.
+                        for ((wDp, a) in listOf(9f to .045f, 5f to .08f, 2.4f to .16f)) {
                             val w = wDp.dp.toPx()
                             drawRoundRect(
-                                brush = Brush.linearGradient(listOf(glow.copy(alpha = a), glow.copy(alpha = a * .55f)), start = Offset(0f, size.height), end = Offset(size.width, 0f)),
+                                brush = Brush.linearGradient(listOf(glow.copy(alpha = a * .8f), glow.copy(alpha = a), glow.copy(alpha = a * .6f)), start = Offset(0f, 0f), end = Offset(size.width, size.height)),
                                 topLeft = Offset(w / 2, w / 2), size = Size(size.width - w, size.height - w), cornerRadius = CornerRadius(r - w / 2),
                                 style = androidx.compose.ui.graphics.drawscope.Stroke(width = w)
                             )
                         }
+                        drawRoundRect(   // waski brzeg: jasniejszy od lewej-gory, nasycony przy dole
+                            brush = Brush.linearGradient(listOf(Color.White.copy(alpha = .55f), glow.copy(alpha = .70f), glow.copy(alpha = .35f)), start = Offset(0f, 0f), end = Offset(size.width * .6f, size.height)),
+                            topLeft = Offset(.6.dp.toPx(), .6.dp.toPx()), size = Size(size.width - 1.2.dp.toPx(), size.height - 1.2.dp.toPx()), cornerRadius = CornerRadius(r - .6.dp.toPx()),
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.1.dp.toPx())
+                        )
+                        drawRoundRect(   // refleks wzdluz gornej krawedzi
+                            brush = Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = .38f), Color.White.copy(alpha = .10f), Color.Transparent), startX = size.width * .06f, endX = size.width * .94f),
+                            topLeft = Offset(size.width * .06f, 2.dp.toPx()), size = Size(size.width * .88f, 1.6.dp.toPx()), cornerRadius = CornerRadius(1.dp.toPx())
+                        )
+                        drawRoundRect(   // skupione swiatlo przy dolnej krawedzi (kaustyka)
+                            brush = Brush.horizontalGradient(listOf(Color.Transparent, glow.copy(alpha = .85f), glow.copy(alpha = .45f), Color.Transparent), startX = size.width * .05f, endX = size.width * .95f),
+                            topLeft = Offset(size.width * .05f, size.height - 3.6.dp.toPx()), size = Size(size.width * .9f, 2.2.dp.toPx()), cornerRadius = CornerRadius(1.1.dp.toPx())
+                        )
                         drawRoundRect(
-                            brush = Brush.linearGradient(listOf(glow.copy(alpha = .95f), glow.copy(alpha = .55f)), start = Offset(0f, size.height), end = Offset(size.width, 0f)),
-                            topLeft = Offset(.7.dp.toPx(), .7.dp.toPx()), size = Size(size.width - 1.4.dp.toPx(), size.height - 1.4.dp.toPx()), cornerRadius = CornerRadius(r - .7.dp.toPx()),
-                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.4.dp.toPx())
+                            brush = Brush.verticalGradient(listOf(Color.Transparent, glow.copy(alpha = .20f)), startY = size.height * .55f, endY = size.height),
+                            topLeft = Offset(3.dp.toPx(), size.height * .55f), size = Size(size.width - 6.dp.toPx(), size.height * .45f - 3.dp.toPx()), cornerRadius = CornerRadius(r)
                         )
                         drawCircle(
-                            brush = Brush.radialGradient(listOf(glow.copy(alpha = .16f), Color.Transparent), center = Offset(size.width * .08f, size.height * .98f), radius = size.maxDimension * .8f),
-                            radius = size.maxDimension * .8f, center = Offset(size.width * .08f, size.height * .98f)
+                            brush = Brush.radialGradient(listOf(glow.copy(alpha = .28f), Color.Transparent), center = Offset(size.width * .06f, size.height * .96f), radius = size.maxDimension * .55f),
+                            radius = size.maxDimension * .55f, center = Offset(size.width * .06f, size.height * .96f)
                         )
                     } else {
                         // cienki jasny brzeg od gory-lewej i delikatny cien przy dolnej krawedzi
