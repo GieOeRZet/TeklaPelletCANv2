@@ -426,14 +426,10 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
         activeColor = m.accent,
         click = click,
         icon = {
-            val iconTint = when (m.id) {
-                "co1", "co2", "co3", "co4" -> t.accent.copy(alpha = .82f)
-                "cwu" -> Color(0xFF63B8E8).copy(alpha = .82f)
-                "fuel" -> Color(0xFFD8A15C).copy(alpha = .82f)
-                "bufor" -> Color(0xFF70AFCB).copy(alpha = .82f)
-                "solary" -> Color(0xFFE0A64E).copy(alpha = .82f)
-                else -> t.textSecondary
-            }
+            // One shared module template: no per-module colours.
+            // OFF and ON keep the same neutral glyph; ON is shown by the
+            // common orange light trapped under the glass.
+            val iconTint = t.textSecondary
             if (m.id == "fuel") {
                 val fuel = Ctl.source?.values?.value?.get("0x3601") ?: 0.0
                 val cap = Ctl.source?.values?.value?.get("0x3600") ?: 0.0
@@ -599,9 +595,9 @@ private fun GlassSurface(
                         drawCircle(
                             brush = Brush.radialGradient(
                                 colors = listOf(
-                                    activeColor.copy(alpha = .075f),
-                                    activeColor.copy(alpha = .032f),
-                                    activeColor.copy(alpha = .008f),
+                                    activeColor.copy(alpha = .095f),
+                                    activeColor.copy(alpha = .040f),
+                                    activeColor.copy(alpha = .012f),
                                     Color.Transparent
                                 ),
                                 center = Offset(size.width * .98f, size.height * .52f),
@@ -613,8 +609,8 @@ private fun GlassSurface(
                         drawCircle(
                             brush = Brush.radialGradient(
                                 colors = listOf(
-                                    activeColor.copy(alpha = .030f),
-                                    activeColor.copy(alpha = .008f),
+                                    activeColor.copy(alpha = .040f),
+                                    activeColor.copy(alpha = .012f),
                                     Color.Transparent
                                 ),
                                 center = Offset(size.width * .72f, size.height * .90f),
@@ -681,14 +677,14 @@ private fun glassModules(ui: Ui): List<GlassModule> {
             spec.third[0],
             spec.third[1],
             active = (v[spec.third[2]] ?: 0.0) > 0,
-            accent = Color(0xFF72D94C)
+            accent = Color(0xFFFF9F24)
         )
     }
-    if ((cfg("0x2106") ?: 0.0) != 0.0) out += GlassModule("cwu", "CWU", GlassGlyph.Water, "0x2110", "0x201A", active = (v["0x2014"] ?: 0.0) > 0, accent = Color(0xFF5AB4FF))
-    out += GlassModule("fuel", "Paliwo", GlassGlyph.Fuel, "0x3601", null, secondPid = "0x3600", secondLabel = "pojemność", accent = Color(0xFFFFA52E))
+    if ((cfg("0x2106") ?: 0.0) != 0.0) out += GlassModule("cwu", "CWU", GlassGlyph.Water, "0x2110", "0x201A", active = (v["0x2014"] ?: 0.0) > 0, accent = Color(0xFFFF9F24))
+    out += GlassModule("fuel", "Paliwo", GlassGlyph.Fuel, "0x3601", null, secondPid = "0x3600", secondLabel = "pojemność", accent = Color(0xFFFF9F24))
     if (demo || (cfg("0x2107") ?: 0.0) != 0.0) out += GlassModule("bufor", "Bufor", GlassGlyph.Buffer, "0x2112", null, secondPid = "0x2113", secondLabel = "dół", accent = Color(0xFF5AB4FF))
-    if (demo || (cfg("0x2108") ?: 0.0) != 0.0) out += GlassModule("solary", "Solary", GlassGlyph.Solar, "0x2109", null, secondPid = "0x2101", secondLabel = "moc", accent = Color(0xFFFFB52E))
-    if ((cfg("0x350C") ?: 0.0) != 0.0) out += GlassModule("kaskada", "Kaskada", GlassGlyph.Cascade, null, null, accent = Color(0xFFB48CFF))
+    if (demo || (cfg("0x2108") ?: 0.0) != 0.0) out += GlassModule("solary", "Solary", GlassGlyph.Solar, "0x2109", null, secondPid = "0x2101", secondLabel = "moc", accent = Color(0xFFFF9F24))
+    if ((cfg("0x350C") ?: 0.0) != 0.0) out += GlassModule("kaskada", "Kaskada", GlassGlyph.Cascade, null, null, accent = Color(0xFFFF9F24))
     if ((cfg("0x3525") ?: 0.0) != 0.0) out += GlassModule("magazyn", "Magazyn paliwa", GlassGlyph.Warehouse, null, null, accent = Color(0xFFFFA52E))
     return out
 }
