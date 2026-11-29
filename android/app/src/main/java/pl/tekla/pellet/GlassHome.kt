@@ -536,8 +536,24 @@ private fun glassModules(ui: Ui): List<GlassModule> {
     fun cfg(pid: String): Double? = if (demo) ui.m.demoConfig[pid] else v[pid]
     val out = mutableListOf<GlassModule>()
     val co = (cfg("0x2105") ?: 0.0).toInt()
-    if (co >= 1) out += GlassModule("co1", if (co >= 2) "CO1" else "CO", GlassGlyph.Heating, "0x4001", "0x22F5", active = (v["0x2064"] ?: 0.0) > 0, accent = Color(0xFF72D94C))
-    if (co >= 2) out += GlassModule("co2", "CO2", GlassGlyph.Heating, "0x4002", "0x22F6", active = (v["0x2065"] ?: 0.0) > 0, accent = Color(0xFF72D94C))
+    val coSpecs = listOf(
+        Triple("co1", "CO1", arrayOf("0x4001", "0x22F5", "0x2064")),
+        Triple("co2", "CO2", arrayOf("0x4002", "0x22F6", "0x2065")),
+        Triple("co3", "CO3", arrayOf("0x4003", "0x22F7", "0x2066")),
+        Triple("co4", "CO4", arrayOf("0x4004", "0x22F8", "0x2067"))
+    )
+    for (i in 0 until co.coerceIn(0, 4)) {
+        val spec = coSpecs[i]
+        out += GlassModule(
+            spec.first,
+            if (i == 0 && co == 1) "CO" else spec.second,
+            GlassGlyph.Heating,
+            spec.third[0],
+            spec.third[1],
+            active = (v[spec.third[2]] ?: 0.0) > 0,
+            accent = Color(0xFF72D94C)
+        )
+    }
     if ((cfg("0x2106") ?: 0.0) != 0.0) out += GlassModule("cwu", "CWU", GlassGlyph.Water, "0x2110", "0x201A", active = (v["0x2014"] ?: 0.0) > 0, accent = Color(0xFF5AB4FF))
     out += GlassModule("fuel", "Paliwo", GlassGlyph.Fuel, "0x3601", null, secondPid = "0x3600", secondLabel = "pojemność", accent = Color(0xFFFFA52E))
     if (demo || (cfg("0x2107") ?: 0.0) != 0.0) out += GlassModule("bufor", "Bufor", GlassGlyph.Buffer, "0x2112", null, secondPid = "0x2113", secondLabel = "dół", accent = Color(0xFF5AB4FF))
