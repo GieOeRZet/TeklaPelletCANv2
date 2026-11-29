@@ -437,7 +437,6 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
             }
         },
         trailing = {
-            {
                 Box(
                     Modifier.size(26.dp)
                         .clip(CircleShape)
