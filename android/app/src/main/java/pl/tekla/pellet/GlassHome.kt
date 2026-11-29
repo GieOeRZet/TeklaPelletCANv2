@@ -42,7 +42,7 @@ import kotlin.math.max
 import kotlinx.coroutines.launch
 
 
-private val LocalHazeState = compositionLocalOf<HazeState?> { null }
+private val LocalHazeState = compositionLocalOf<HazeState> { error("Haze state is not provided") }
 
 private data class HomeMetrics(
     val boilerH: Dp,
