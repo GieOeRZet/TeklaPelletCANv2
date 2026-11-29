@@ -14,6 +14,7 @@ timeout 60 adb install -r "$APK"
 timeout 90 adb shell pm clear pl.tekla.pellet >/dev/null 2>&1 || echo 'pm clear: timeout/blad (ignorowane)'
 timeout 90 adb install -r "$APK"
 mkdir -p docs/zrzuty_android
+FAILED=0
 : > docs/zrzuty_android/crash.log
 
 capture() {
@@ -36,7 +37,7 @@ capture() {
     if timeout 90 adb exec-out screencap -p > "docs/zrzuty_android/$safe_screen$suffix.png" && [ -s "docs/zrzuty_android/$safe_screen$suffix.png" ]; then ok=1; break; fi
     echo "screencap $screen: proba $try nieudana"; sleep 5
   done
-  [ "$ok" = 1 ] || echo "screencap $screen: BRAK ZRZUTU"
+  if [ "$ok" != 1 ]; then echo "screencap $screen: BRAK ZRZUTU"; rm -f "docs/zrzuty_android/$safe_screen$suffix.png"; FAILED=1; fi
 }
 
 for s in home kociol palnik co1 co2 cwu config sched:co1 more module alarms stats; do
@@ -47,3 +48,5 @@ for s in palnik kociol home; do
 done
 
 timeout 20 adb logcat -d -s AndroidRuntime:E > docs/zrzuty_android/crash.log || true
+# zadne puste/brakujace zrzuty nie moga trafic do repo
+if [ "$FAILED" != 0 ]; then echo "BLAD: nie zrobiono wszystkich zrzutow"; exit 1; fi
