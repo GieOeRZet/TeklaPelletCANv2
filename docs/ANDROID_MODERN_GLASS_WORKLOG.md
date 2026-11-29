@@ -44,3 +44,30 @@ Pełny handoff: `docs/HANDOFF_2026-11-29_ANDROID_HOME.md`.
 - Run #288 exposed that runtime `.blur()` on the inner glass layer caused the CI screenshot to render black. That implementation was removed immediately; the final #289 implementation uses deterministic Canvas gradients only, preserving the frosted visual without a runtime blur dependency.
 - Visual result: the main boiler card is tighter from the bottom, indicators sit higher, and the glass has a softer/frosted read while remaining calm rather than neon.
 - Next visual pass should continue from #289, not from #286/#287. Do not reintroduce runtime blur unless verified on the Android CI emulator first.
+
+
+## Run #290–#292 — 2026-11-29 — iteracyjne zacieśnianie Kocioł → wyjścia
+
+- **Run #290 / commit `a17aff7b376b323befb9855e1cc58bbc9b5c2fb8` / CI `46255394235` — PASS.**
+  - Kocioł zmniejszony z weight 0.39 do 0.36.
+  - Pasek wyjść zmniejszony do 46dp, ikony pozostają jedynymi wskaźnikami stanu.
+  - Aktywne obwódki małych kafli przygaszone, aby uniknąć neonowego efektu.
+  - Rzeczywisty PNG run #290 został obejrzany.
+- **Run #291 / commit `7767bb0c98a7cc22921fa8819627c1186bf2652f` / CI `46255846210` — PASS.**
+  - Treść głównego kafla przesunięta o 10dp w dół, żeby zmniejszyć pustą przestrzeń pomiędzy temperaturą/setpointem a wskaźnikami wyjść.
+  - Rzeczywisty PNG run #291 został obejrzany.
+- **Run #292 / commit `05c00dec0788595ff88f29d957fb1fbac5ac8bcf` / CI `46256323857` — PASS.**
+  - Główny kafel zmniejszony ponownie do weight 0.34.
+  - Obszar dynamicznych kafelków zwiększony do weight 0.53, zachowując układ zależny od konfiguracji i HorizontalPager.
+  - Rzeczywisty PNG run #292 został obejrzany.
+
+### Stan po #292
+- Odstęp pomiędzy główną treścią Kocioł a wskaźnikami wyjść jest wyraźnie mniejszy i główny kafel nie ma już zbędnego ciężaru od dołu.
+- Wyjścia pozostają **wewnątrz głównego kafla**, dynamiczne z modelu `ui.m.screens["kociol"].bar`, bez osobnego panelu.
+- Wskaźniki są ikonami, bez dodatkowych kropek/okrągłych ramek LED.
+- Małe kafle nadal korzystają z jednego wspólnego `GlassTileTemplate`.
+- Paliwo korzysta z `HopperIcon`: wizualna metafora szklanego zasobnika, ciągłe wypełnienie od dołu i delikatna fala; **nie jest to interpretowane jako ciecz**.
+- Glass pozostaje frosted/smoked i spokojny; nie wprowadzamy neonowych obrysów ani runtime blur, który wcześniej powodował czarny render CI.
+
+### Następny cel wizualny
+Nie ruszać już bez potrzeby geometrii całego Home. Kolejny pass ma być punktowy: dopracowanie charakteru wspólnego małego kafla, ikon oraz materiału Frosted Glass na podstawie rzeczywistego PNG #292.
