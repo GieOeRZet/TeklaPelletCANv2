@@ -328,7 +328,7 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
     val running = state in 1..8
     val power = ui.n("0x4005") ?: 0.0
     val burn = ui.n("0x3710") ?: 0.0
-    val image = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12
+    val image = if (ui.src.isDemo) 14 else (ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12)
 
     GlassSurface(modifier.clickable { ui.go("kociol") }) {
         Column(Modifier.fillMaxSize()) {
@@ -336,15 +336,15 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                 Modifier.fillMaxWidth().weight(1f),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(Modifier.width(136.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                    Ic(image, 120.dp)
+                Box(Modifier.width(142.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                    Ic(image, 128.dp)
                 }
                 Column(
                     Modifier.weight(1f).fillMaxHeight(),
                     verticalArrangement = Arrangement.Center
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Kocioł", color = t.text, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Kocioł", color = t.text, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.weight(1f))
                         Text("›", color = t.text, fontSize = 39.sp, fontWeight = FontWeight.Light)
                     }
@@ -353,7 +353,7 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                         Text(if (running) "Praca" else "Postój", color = if (running) t.activeGreen else t.textSecondary, fontSize = 17.sp, fontWeight = FontWeight.Medium)
                     }
                     Row(verticalAlignment = Alignment.Bottom) {
-                        Text(f1(temp), color = t.text, fontSize = 39.sp, fontWeight = FontWeight.Light)
+                        Text(f1(temp), color = t.text, fontSize = 42.sp, fontWeight = FontWeight.Light)
                         Text("°C", color = t.textSecondary, fontSize = 16.sp, modifier = Modifier.padding(bottom = 6.dp, start = 2.dp))
                     }
                     Text("→ ${f1(set, 1)} °C", color = t.accent, fontSize = 17.sp, fontWeight = FontWeight.Medium)
@@ -364,8 +364,8 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                     verticalArrangement = Arrangement.Center
                 ) {
                     SimpleHomeGlyph("flame", 30.dp, t.accent)
-                    Text("${f1(power, 0)} %", color = t.text, fontSize = 17.sp)
-                    Text("${f1(burn, 1)} kg/h", color = t.textSecondary, fontSize = 12.sp)
+                    Text("${f1(power, 0)} %", color = t.text, fontSize = 18.sp)
+                    Text("${f1(burn, 1)} kg/h", color = t.textSecondary, fontSize = 13.sp)
                 }
             }
 
@@ -511,18 +511,18 @@ private fun GlassSurface(
     val t = LocalTeklaGlassTheme.current
     Box(
         modifier
-            .shadow(8.dp, RoundedCornerShape(20.dp), ambientColor = Color.Black.copy(alpha = .20f), spotColor = Color.Black.copy(alpha = .28f))
-            .clip(RoundedCornerShape(20.dp))
+            .shadow(6.dp, RoundedCornerShape(22.dp), ambientColor = Color.Black.copy(alpha = .20f), spotColor = Color.Black.copy(alpha = .28f))
+            .clip(RoundedCornerShape(22.dp))
             .background(
                 Brush.linearGradient(
                     listOf(
-                        t.surfaceStrong.copy(alpha = .98f),
-                        t.surface.copy(alpha = .96f),
-                        if (active) activeColor.copy(alpha = .075f) else t.surface.copy(alpha = .92f)
+                        t.surfaceStrong.copy(alpha = .86f),
+                        t.surface.copy(alpha = .78f),
+                        if (active) activeColor.copy(alpha = .055f) else t.surface.copy(alpha = .70f)
                     )
                 )
             )
-            .border(1.dp, t.border, RoundedCornerShape(20.dp))
+            .border(1.dp, t.border.copy(alpha = .72f), RoundedCornerShape(22.dp))
             .padding(horizontal = 10.dp, vertical = 4.dp)
     ) {
         Column(content = content)
