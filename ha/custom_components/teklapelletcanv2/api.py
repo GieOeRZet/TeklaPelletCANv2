@@ -43,8 +43,8 @@ class TeklaApi:
     async def identity(self) -> dict[str, Any]:
         return await self.call("GET", "/api/identity")
 
-    async def pair(self, password: str, name: str) -> dict[str, Any]:
-        return await self.call("POST", "/api/pair", {"password": password, "name": name})
+    async def pair(self, password: str, name: str, write: bool = False) -> dict[str, Any]:
+        return await self.call("POST", "/api/pair", {"password": password, "name": name, "write": write})
 
     async def state(self) -> dict[str, float]:
         j = await self.call("GET", "/api/state?all=1")
@@ -60,5 +60,6 @@ class TeklaApi:
             out.update({k: float(v) for k, v in (j.get("values") or {}).items()})
         return out
 
-    async def set_level(self, pin: str) -> int:
-        return int((await self.call("POST", "/api/level", {"pin": pin})).get("level", 0))
+    async def write(self, pid: str, value: float) -> float:
+        """Zapis parametru (tylko token z uprawnieniem zapisu); zwraca wartosc po odczycie zwrotnym."""
+        return float((await self.call("PUT", f"/api/param/{pid}", {"value": value}, timeout=12)).get("v", value))

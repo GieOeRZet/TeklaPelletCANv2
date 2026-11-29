@@ -112,6 +112,8 @@ fun AppSettings(ui: Ui) {
     }
 
     BleSetupCard(ui)
+    BoilerAccessCard(ui)
+    ClockCard()
     AppPinCard(ui)
 
     pairing?.let { (h, n) ->
@@ -136,29 +138,24 @@ private fun phoneSsids(c: Context): List<String> = try {
 } catch (e: Exception) { emptyList() }
 
 @Composable
+private fun ClockCard() {
+    var on by remember { mutableStateOf(Ctl.autoTime) }
+    Card("Zegar kotła") {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) { Text("Automatyczna synchronizacja z telefonem", color = Txt); Text("Domyślnie wyłączona. To zapis do kotła (wymaga tokenu z uprawnieniem zapisu); koryguje zegar przy różnicy powyżej 2 min. Ręcznie: Moduł ESP › Zegar kotła.", color = Mut, fontSize = 12.sp) }
+            Switch(on, { on = it; Ctl.autoTime = it })
+        }
+    }
+}
+
+@Composable
 private fun BoilerAccessCard(ui: Ui) {
-    var p1 by remember { mutableStateOf("") }
-    var p2 by remember { mutableStateOf("") }
-    var p3 by remember { mutableStateOf("") }
-    Card("Poziomy dostępu kotła") {
-        Text("PIN-y są przechowywane wyłącznie w Androidzie. ESP pozostaje Full i nigdy ich nie otrzymuje.", color = Mut, fontSize = 13.sp)
-        Text("Aktualny poziom: \${BoilerAccess.level()}", color = Acc, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
-        for (level in 1..3) {
-            val value = when (level) { 1 -> p1; 2 -> p2; else -> p3 }
-            val set = BoilerAccess.hasPin(level)
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(value, { v ->
-                    val z = v.filter(Char::isDigit).take(4)
-                    when (level) { 1 -> p1 = z; 2 -> p2 = z; else -> p3 = z }
-                }, label = { Text("PIN poziomu \$level") }, singleLine = true, visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), modifier = Modifier.weight(1f))
-                Spacer(Modifier.width(8.dp))
-                Button({
-                    if (value.length == 4) { BoilerAccess.setPin(level, value); when (level) { 1 -> p1 = ""; 2 -> p2 = ""; else -> p3 = "" }; ui.toast("PIN poziomu \$level ustawiony") }
-                    else ui.toast("PIN poziomu \$level musi mieć 4 cyfry")
-                }) { Text(if (set) "Zmień" else "Ustaw") }
-                if (set) TextButton({ BoilerAccess.clearPin(level); ui.toast("PIN poziomu \$level usunięty") }) { Text("×", color = Bad) }
-            }
+    Card("Poziom dostępu (PIN panelu)") {
+        Text("Domyślnie widać wszystko z poziomu 0; PIN panelu odblokowuje kolejne poziomy (jak w kotle). PIN-y są wspólne dla wszystkich klientów i obsługiwane w aplikacji - moduł ESP jest tylko bramką.", color = Mut, fontSize = 13.sp)
+        Text("Aktualny poziom: " + BoilerAccess.level() + if (BoilerAccess.dev()) " · opcje deweloperskie włączone" else "", color = Acc, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
+        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button({ ui.open(Dlg.Pin) }) { Text("Wpisz PIN") }
+            OutlinedButton({ BoilerAccess.lock(); ui.toast("Poziom 0") }) { Text("Zablokuj", color = Txt) }
         }
     }
 }

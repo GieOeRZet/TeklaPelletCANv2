@@ -8,3 +8,6 @@
 **Czym NIE jest:** nie sprawdza CAN, Wi‑Fi, mDNS, pamięci NVS, OTA ani niczego, co zależy od sprzętu; zachowuje stan tylko w pamięci i upraszcza część zachowań. **Zielony test na atrapie nie znaczy, że moduł działa**; do tego służy lista kontrolna ze sprzętem (`docs/ZADANIA.md` pkt 8). Nie trafia do firmware ani do aplikacji (Android ma własny wbudowany tryb demo).
 
 Uruchomienie: `npm install && node server.js` (port 8099, hasło `demo`, PIN-y `1111/2222/3333`, hasło DEV ustawiasz sam przez `/api/dev/set`). Test: `NODE_PATH=$(npm root -g) node e2e.js` (zrzuty w `/tmp/tp_shots`). Każda zmiana `docs/API_ESP.md` powinna iść w parze ze zmianą atrapy.
+
+
+**Stan 2026-11-29:** atrapa obsługuje tylko API (klient WWW wycofany do `archiwum_v1/klient_www_v2/`). Kontrakt zgodny z `docs/API_ESP.md`: parowanie z `write`, `GET/POST /api/clients`, `403 read_only_client`, `/api/time`; brak `/api/mode` i `/api/level`. Hasło `demo`.

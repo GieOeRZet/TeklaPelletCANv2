@@ -1,20 +1,17 @@
 """Czujniki wybrane w konfiguratorze (Opcje -> Encje). Wartosci w jednostkach wyswietlanych, jak w panelu."""
 from __future__ import annotations
 
-import json
-from pathlib import Path
-
 from homeassistant.components.sensor import SensorEntity, SensorStateClass
 
+from .catalog import CATALOG, is_writable
 from .const import CONF_PIDS, DOMAIN
 from .entity import TeklaEntity
-
-CATALOG = {e["pid"]: e for e in json.loads((Path(__file__).parent / "catalog.json").read_text(encoding="utf-8"))["pids"]}
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
     c = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities([TeklaSensor(c, p) for p in entry.options.get(CONF_PIDS, []) if p in CATALOG])
+    # zapisywalne PID-y (token z zapisem + poziom) tworza number/select/switch zamiast czujnika
+    async_add_entities([TeklaSensor(c, p) for p in entry.options.get(CONF_PIDS, []) if p in CATALOG and not is_writable(entry.data, entry.options, p)])
 
 
 class TeklaSensor(TeklaEntity, SensorEntity):

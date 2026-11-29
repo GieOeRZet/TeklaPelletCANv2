@@ -729,7 +729,7 @@ fun Dialogs(ui: Ui, d: Dlg, close: () -> Unit) {
     when (d) {
         is Dlg.Pin -> { var pin by remember { mutableStateOf("") }
             AlertDialog(onDismissRequest = close, title = { Text("PIN poziomu") }, text = { Column { OutlinedTextField(pin, { pin = it }, singleLine = true, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)); if (err.isNotEmpty()) Text(err, color = Bad, fontSize = 13.sp) } },
-                confirmButton = { TextButton({ scope.launch { val level = BoilerAccess.unlock(pin); ui.toast(if (level > 0) "Poziom $level" else "Błędny PIN poziomu"); if (level > 0) close() } }) { Text("OK") } }, dismissButton = { TextButton(close) { Text("Anuluj") } }) }
+                confirmButton = { TextButton({ scope.launch { val level = BoilerAccess.unlock(pin); ui.toast(when { level > 0 -> "Poziom $level"; level == -1 -> "Opcje deweloperskie włączone"; level == -2 -> "Zbyt wiele prób - spróbuj za minutę"; else -> "Błędny PIN" }); if (level != 0 && level != -2) close() } }) { Text("OK") } }, dismissButton = { TextButton(close) { Text("Anuluj") } }) }
         is Dlg.Fuel -> { val fuel = ui.n("0x3601") ?: 0.0; val cap = ui.n("0x3600") ?: 0.0; val res = ui.n("0x3603") ?: 0.0; val level = if (cap > 0.0) (fuel / cap).toFloat().coerceIn(0f, 1f) else 0f; val empty = res > 0.0 && fuel <= res
             AlertDialog(onDismissRequest = close, title = { Text("Paliwo") }, text = { Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) { HopperIcon(level, empty, 72.dp, 86.dp); BigNum(f1(fuel, 0), "kg", 40) }
@@ -835,7 +835,7 @@ fun LogView(ui: Ui) {
 fun ModuleView(ui: Ui) {
     val scope = rememberCoroutineScope(); var wifi by remember { mutableStateOf("…") }; var nets by remember { mutableStateOf<List<Pair<String, Int>>?>(null) }
     var ask by remember { mutableStateOf<String?>(null) }; var ssid by remember { mutableStateOf("") }; var txt by remember { mutableStateOf("") }; var err by remember { mutableStateOf("") }
-    var otaKind by remember { mutableStateOf("fw") }; var unlocked by remember { mutableStateOf(ui.src.serviceUnlocked) }; var cl by remember { mutableStateOf<List<Pair<Int, String>>>(emptyList()) }; var recCode by remember { mutableStateOf("") }; var recSaved by remember { mutableStateOf(false) }; var ipi by remember { mutableStateOf<IpInfo?>(null) }; var ipBusy by remember { mutableStateOf(false) }
+    var otaKind by remember { mutableStateOf("fw") }; var unlocked by remember { mutableStateOf(ui.src.serviceUnlocked) }; var cl by remember { mutableStateOf<List<ClientRow>>(emptyList()) }; var recCode by remember { mutableStateOf("") }; var recSaved by remember { mutableStateOf(false) }; var beta by remember { mutableStateOf<Pair<String, String>?>(null) }; var bst by remember { mutableStateOf<Pair<Int, String>?>(null) }; var ipi by remember { mutableStateOf<IpInfo?>(null) }; var ipBusy by remember { mutableStateOf(false) }
     val clip = androidx.compose.ui.platform.LocalClipboardManager.current
     val picker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) scope.launch { val data = withContext(kotlinx.coroutines.Dispatchers.IO) { Ctl.ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } }; if (data == null) ui.toast("Nie można odczytać pliku") else { val e = ui.src.ota(otaKind, data); ui.toast(e ?: "Wgrano" ) } }
@@ -847,8 +847,9 @@ fun ModuleView(ui: Ui) {
         RowItem("Adres IP (DHCP / stały)", "ustaw ›") { scope.launch { ipi = ui.src.ipInfo(); if (ipi == null && !unlocked) ui.toast("Najpierw odblokuj operacje serwisowe") else if (ipi != null) { err = ""; ask = "ip" } } }
         RowItem("Wi-Fi (z wykrywaniem sieci)", wifi) { scope.launch { val n = ui.src.wifiScan(); if (n.isEmpty() && !unlocked) ui.toast("Najpierw odblokuj operacje serwisowe") else { nets = n; ask = "scan" } } }
         RowItem("Hasło urządzenia", "zmień ›") { txt = ""; err = ""; ask = "pw" }
-        RowItem("Aktualizacja: firmware", "wgraj ›") { otaKind = "fw"; picker.launch("*/*") }
-        RowItem("Aktualizacja: paczka UI", "wgraj ›") { otaKind = "ui"; picker.launch("*/*") }
+        RowItem("Zegar kotła z telefonu", "ustaw teraz ›") { scope.launch { val e = ui.src.syncClockNow(); ui.toast(e ?: "Zegar kotła ustawiony") } }
+        if (BoilerAccess.dev()) { RowItem("Aktualizacja: plik firmware (.bin)", "wgraj ›") { otaKind = "fw"; picker.launch("*/*") }
+            RowItem("Kanał BETA (OTA z GitHub)", "›") { txt = ""; err = ""; scope.launch { beta = ui.src.betaInfo(); ask = "beta" } } }
         RowItem("Sparowani klienci", "›") { scope.launch { cl = ui.src.clients(); if (cl.isEmpty() && !unlocked) ui.toast("Najpierw odblokuj operacje serwisowe") else ask = "clients" } }
         RowItem("Kod odzyskiwania hasła", "nowy ›") { recCode = newRecoveryCode(); recSaved = false; err = ""; ask = "recovery" }
         RowItem("Dziennik", "›") { ui.go("log") }
@@ -868,7 +869,20 @@ fun ModuleView(ui: Ui) {
                 Text("Po zmianie aplikacja połączy się z nowym adresem i potwierdzi go (do 60 s). Bez potwierdzenia moduł wraca do poprzednich ustawień.", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
                 if (err.isNotEmpty()) Text(err, color = Bad, fontSize = 13.sp) } },
                 confirmButton = { TextButton({ ipBusy = true; err = ""; scope.launch { val e = ui.src.ipApply(IpInfo(dh, a.trim(), m.trim(), g.trim(), d1.trim(), d2.trim())); ipBusy = false; if (e == null) { ui.toast("Adres zmieniony i potwierdzony"); ask = null } else err = e } }, enabled = !ipBusy) { Text(if (ipBusy) "Zmieniam…" else "Zastosuj") } }, dismissButton = { TextButton({ ask = null }, enabled = !ipBusy) { Text("Anuluj") } }) }
-        "clients" -> AlertDialog(onDismissRequest = { ask = null }, title = { Text("Sparowani klienci") }, text = { Column { for ((i, n) in cl) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Text(n, color = Txt, modifier = Modifier.weight(1f)); TextButton({ scope.launch { val e = ui.src.revokeClient(i); if (e == null) cl = ui.src.clients() else ui.toast(e) } }) { Text("Usuń", color = Bad) } }; if (cl.isEmpty()) Text("Brak") } }, confirmButton = {}, dismissButton = { TextButton({ ask = null }) { Text("Zamknij") } })
+        "beta" -> AlertDialog(onDismissRequest = { ask = null }, title = { Text("Kanał BETA") }, text = { Column {
+            Text("Pracuje: " + (beta?.first ?: "?") + " · w kanale: " + (beta?.second ?: "brak połączenia"), color = Txt)
+            Text("Wymaga hasła konta DEV (osobne hasło w module, ustawiane na stronie serwisowej).", color = Mut, fontSize = 12.sp)
+            OutlinedTextField(txt, { txt = it }, label = { Text("Hasło konta DEV") }, singleLine = true, visualTransformation = PasswordVisualTransformation())
+            bst?.let { Text("Stan: " + it.first + " " + it.second, color = Acc2, fontSize = 13.sp) }
+            if (err.isNotEmpty()) Text(err, color = Bad, fontSize = 13.sp) } },
+            confirmButton = { TextButton({ scope.launch { err = ""; var e = ui.src.devUnlock(txt); if (e == null) e = ui.src.betaStart(); if (e != null) err = e else { repeat(120) { kotlinx.coroutines.delay(2000); bst = ui.src.betaStatus() } } } }) { Text("Aktualizuj z BETA") } },
+            dismissButton = { TextButton({ ask = null }) { Text("Zamknij") } })
+        "clients" -> AlertDialog(onDismissRequest = { ask = null }, title = { Text("Sparowani klienci") }, text = { Column {
+            Text("Zapis do kotła jest dozwolony tylko dla klientów z uprawnieniem „odczyt i zapis”. Zmiana wchodzi od razu.", color = Mut, fontSize = 12.sp)
+            for (c in cl) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text(c.name, color = Txt); Text(if (c.write) "odczyt i zapis" else "tylko odczyt", color = Mut, fontSize = 11.sp) }
+                Switch(c.write, { v -> scope.launch { val e = ui.src.setClientWrite(c.i, v); if (e == null) cl = ui.src.clients() else ui.toast(e) } })
+                TextButton({ scope.launch { val e = ui.src.revokeClient(c.i); if (e == null) cl = ui.src.clients() else ui.toast(e) } }) { Text("Usuń", color = Bad) } }
+            if (cl.isEmpty()) Text("Brak") } }, confirmButton = {}, dismissButton = { TextButton({ ask = null }) { Text("Zamknij") } })
         "recovery" -> AlertDialog(onDismissRequest = { ask = null }, title = { Text("Kod odzyskiwania hasła") }, text = { Column {
             Text(recCode, color = Acc2, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             Text(if (recSaved) "Zapisano w module. Zapisz ten kod w bezpiecznym miejscu - nie będzie już widoczny; poprzedni kod przestał działać." else "Nowy kod zastąpi poprzedni. Najpierw zapisz go w module, potem zanotuj. Pozwala ustawić nowe hasło bez fizycznego dostępu.", color = Mut, fontSize = 13.sp)

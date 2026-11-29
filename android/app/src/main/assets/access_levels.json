@@ -1,0 +1,9 @@
+{
+  "note": "Fabryczne PIN-y poziomow dostepu panelu Estyma igneoTouch (FW2213TK), MEASURED w emulatorze: analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/dialogs_edit_pin.json. Obslugiwane po stronie KLIENTOW (Android, Home Assistant, kolejne); ESP (most CAN) ich nie zna. Kody specjalne panelu 6666/1992 zapisuja parametry - klienci ich NIE implementuja. Plik jest kopiowany do klientow (CI sprawdza zgodnosc).",
+  "levels": [
+    { "pin": "900", "level": 1 },
+    { "pin": "999", "level": 2 },
+    { "pin": "7153", "level": 3 }
+  ],
+  "dev": { "pin": "1948", "unlocks": ["beta_ota"] }
+}

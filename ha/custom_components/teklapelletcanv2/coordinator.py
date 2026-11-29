@@ -36,6 +36,14 @@ class TeklaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except TeklaError:
             return {}
 
+    async def async_write(self, pid: str, value: float) -> float:
+        """Zapis do kotla przez modul (odczyt zwrotny po stronie ESP); aktualizuje dane od razu."""
+        v = await self.api.write(pid, value)
+        self.extra[pid] = v
+        if self.data is not None:
+            self.async_set_updated_data({"v": {**self.data["v"], pid: v}})
+        return v
+
     async def _async_update_data(self) -> dict[str, Any]:
         try:
             v = await self.api.state()

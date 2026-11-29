@@ -6,8 +6,11 @@ Jedna paczka (`ha/custom_components/teklapelletcanv2/`): **integracja** (config 
 - HACS (repozytorium niestandardowe) albo ręcznie: skopiuj `ha/custom_components/teklapelletcanv2/` do `/config/custom_components/`, zrestartuj HA.
 - *Ustawienia → Urządzenia i usługi*: moduł pojawia się sam (zeroconf `_teklapellet._tcp`) → **Sparuj** (hasło urządzenia, raz; HA zapamiętuje token klienta, nie hasło) albo „Dodaj integrację → TeklaPelletCANv2” z adresem ręcznym. Zmiana adresu IP modułu aktualizuje wpis sama (po `id`).
 
+## Tryb: tylko odczyt / odczyt i zapis
+Wybierany przy dodawaniu integracji (pole „Uprawnienie”) i zmieniany w „Rekonfiguruj” (nowe parowanie hasłem; stary token można usunąć w aplikacji/stronie serwisowej). Token „tylko odczyt” nie może zapisać nic nawet przy błędzie lub wycieku. Przy „odczyt i zapis” parametry z list panelu (PID jednoznaczny, `catalog.json` → `write`) są encjami `number`/`select`/`switch`; każdy zapis ma odczyt zwrotny w module.
+
 ## Konfigurator (Opcje integracji)
-- **Poziom dostępu 0-3** (jak PIN-y poziomów w panelu; PIN służy tylko do sprawdzenia i **nie jest zapisywany**) - decyduje, które parametry można wybrać jako encje.
+- **Poziom dostępu** jak w panelu: wpisz PIN panelu (900 → poziom 1, 999 → 2, 7153 → 3; `access_levels.json`), bez PIN-u poziom 0. PIN służy tylko do ustalenia poziomu i **nie jest zapisywany**. Poziom decyduje, które parametry można wybrać jako encje.
 - **Wybór encji**: domyślnie powstaje tylko `binary_sensor` **Połączenie** (atrybuty: fw, api, can, tryb, id). Reszta (≈190 parametrów z `catalog.json`) tylko na Twoje życzenie, jako czujniki. Odznaczenie usuwa encję.
 - Odświeżanie 2-60 s. Offline: czujnik połączenia = wyłączony, encje „niedostępne”.
 
@@ -20,7 +23,7 @@ type: custom:teklapelletcan-card
 Ekrany panelu to obrazy wyrenderowane z oprogramowania panelu FW2213TK (`analiza/`), więc układ jest identyczny z panelem; **na żywo** są pola tekstowe powiązane z PID (temperatury, kg w zasobniku, zegar HA itd.), a ikony/wskaźniki i niepowiązane teksty pokazują stan z renderu (OPEN: pełne wskaźniki na żywo wymagają kompozycji bitmap wg `home_indicators.json`). Menu i listy nastaw to prosty widok (nie piksel w piksel); wartości list czytane z kotła na żądanie. **Karta jest tylko do odczytu** - niczego nie zapisuje do kotła. Karta nie wymaga tworzenia encji (dane z koordynatora integracji).
 
 ## Czego NIE sprawdzono
-Integracja i karta **nie były uruchomione w prawdziwym Home Assistancie ani z prawdziwym modułem** (karta: test w Chromium z atrapą `hass`; Python: tylko kompilacja). Zapisy do kotła z HA nie są zaimplementowane (decyzja bezpieczeństwa; tryb zapisu jest globalny w module i wymaga hasła).
+Integracja i karta **nie były uruchomione w prawdziwym Home Assistancie ani z prawdziwym modułem** (karta: test w Chromium z atrapą `hass`; Python: tylko kompilacja). Zapis z HA (`number`/`select`/`switch`) jest zaimplementowany, ale **niesprawdzony**; wymaga tokenu z uprawnieniem zapisu. Nie testuj zapisu na prawdziwym kotle bez zgody właściciela.
 
 ## Odtworzenie katalogu PID-ów
 `python3 tools/gen_ha_catalog.py` (z `ui/gen/model.min.json` i listy „na żywo” z firmware).

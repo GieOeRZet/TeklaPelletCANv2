@@ -41,41 +41,31 @@ object AppLock {
     }
 }
 
-/** Poziomy dostępu Estyma odtworzone po stronie Androida. ESP nie zna tych PIN-ów. */
+/** Poziomy dostępu jak w panelu Estyma: fabryczne PIN-y z data/access_levels.json (wspólne dla wszystkich klientów), obsługiwane tylko po stronie klienta.
+ *  ESP jest bramką i ich nie zna; o zapisie decyduje uprawnienie tokenu. Domyślnie poziom 0; PIN odblokowuje poziom na 5 min bezczynności. PIN deweloperski odblokowuje opcje dev (BETA/OTA). */
 object BoilerAccess {
-    private const val ITER = 120_000
-    private fun p() = Ctl.ctx.getSharedPreferences("boiler_access", Context.MODE_PRIVATE)
-    private fun hash(pin: String, salt: ByteArray): ByteArray =
-        SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
-            .generateSecret(PBEKeySpec(pin.toCharArray(), salt, ITER, 256)).encoded
-
     private const val AUTOLOCK_MS = 5 * 60 * 1000L
-    fun level(): Int { val l = p().getInt("level", 0); val t = p().getLong("at", 0L); if (l > 0 && (t == 0L || System.currentTimeMillis() - t > AUTOLOCK_MS)) { lock(); return 0 }; return l }
-    fun setPin(level: Int, pin: String): Boolean {
-        if (level !in 1..3 || pin.length != 4) return false
-        val s = ByteArray(16).also { SecureRandom().nextBytes(it) }
-        p().edit().putString("s$level", Base64.encodeToString(s, Base64.NO_WRAP))
-            .putString("h$level", Base64.encodeToString(hash(pin, s), Base64.NO_WRAP)).apply()
-        return true
+    private fun p() = Ctl.ctx.getSharedPreferences("boiler_access", Context.MODE_PRIVATE)
+    private val table: Pair<Map<String, Int>, String?> by lazy {
+        try {
+            val j = org.json.JSONObject(Ctl.ctx.assets.open("access_levels.json").bufferedReader().use { it.readText() }); val m = HashMap<String, Int>()
+            val a = j.getJSONArray("levels"); for (i in 0 until a.length()) m[a.getJSONObject(i).getString("pin").trimStart('0')] = a.getJSONObject(i).getInt("level")
+            m to j.optJSONObject("dev")?.optString("pin")?.trimStart('0')
+        } catch (e: Exception) { emptyMap<String, Int>() to null }
     }
-    fun clearPin(level: Int) { if (level in 1..3) p().edit().remove("s$level").remove("h$level").apply() }
-    fun hasPin(level: Int): Boolean = p().contains("h$level")
-
+    @Volatile private var dev = false
+    private var fails = 0; private var until = 0L
+    fun level(): Int { val l = p().getInt("level", 0); val t = p().getLong("at", 0L); if (l > 0 && (t == 0L || System.currentTimeMillis() - t > AUTOLOCK_MS)) { lock(); return 0 }; return l }
+    fun dev(): Boolean = dev
+    /** Wynik: 1..3 = poziom, 0 = błędny PIN, -1 = PIN deweloperski, -2 = zablokowane po zbyt wielu próbach. */
     fun unlock(pin: String): Int {
-        for (level in 3 downTo 1) {
-            val s0 = p().getString("s$level", "") ?: ""
-            val h0 = p().getString("h$level", "") ?: ""
-            if (s0.isNotEmpty() && h0.isNotEmpty()) {
-                val s = Base64.decode(s0, Base64.DEFAULT)
-                val h = Base64.decode(h0, Base64.DEFAULT)
-                if (MessageDigest.isEqual(hash(pin, s), h)) {
-                    p().edit().putInt("level", level).putLong("at", System.currentTimeMillis()).apply()
-                    return level
-                }
-            }
-        }
-        p().edit().putInt("level", 0).apply()
+        val now = System.currentTimeMillis(); if (now < until) return -2
+        val k = pin.trim().trimStart('0')
+        if (k.isNotEmpty() && k == table.second) { dev = true; fails = 0; return -1 }
+        val lv = table.first[k]
+        if (lv != null) { fails = 0; p().edit().putInt("level", lv).putLong("at", now).apply(); return lv }
+        if (++fails >= 5) { until = now + 60000; fails = 0 }
         return 0
     }
-    fun lock() { p().edit().putInt("level", 0).remove("at").apply() }
+    fun lock() { dev = false; p().edit().putInt("level", 0).remove("at").apply() }
 }

@@ -30,4 +30,6 @@ class TeklaConnected(TeklaEntity, BinarySensorEntity):
     @property
     def extra_state_attributes(self):
         i = self.coordinator.info or {}
-        return {k: i.get(k) for k in ("fw", "api", "can", "mode", "uptime", "id") if i.get(k) is not None}
+        a = {k: i.get(k) for k in ("fw", "api", "can", "uptime", "id") if i.get(k) is not None}
+        a["zapis"] = bool(self.coordinator.entry.data.get("write"))
+        return a
