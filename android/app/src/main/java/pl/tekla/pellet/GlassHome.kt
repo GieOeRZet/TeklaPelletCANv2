@@ -222,7 +222,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // Navigation is part of the fixed Home composition. Content is laid out above it,
         // so the page dots can never drift with the number/height of tiles.
-        val navReserve = 90.dp
+        val navReserve = 160.dp
         val contentHeight = (maxHeight - navReserve).coerceAtLeast(0.dp)
         val rows = pages.firstOrNull()?.chunked(2)?.size?.coerceAtLeast(1) ?: 1
         val metrics = HomeMetrics.from(contentHeight, rows)
@@ -316,7 +316,7 @@ private fun GlassBoilerCard(ui: Ui, metrics: HomeMetrics) {
     val running = state in 1..8
     val power = ui.n("0x4005") ?: 0.0
     val burn = ui.n("0x3710") ?: 0.0
-    val image = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12
+    val image = if (ui.src.isDemo) 14 else (ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12)
 
     GlassSurface(Modifier.fillMaxWidth().height(metrics.boilerH).clickable { ui.go("kociol") }) {
         Column(Modifier.fillMaxSize()) {
