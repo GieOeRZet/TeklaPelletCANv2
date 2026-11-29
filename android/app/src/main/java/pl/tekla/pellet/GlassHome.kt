@@ -598,9 +598,9 @@ private fun GlassSurface(
                 drawRoundRect(
                     brush = Brush.linearGradient(
                         listOf(
-                            Color(0xB83C4853),
-                            Color(0x8E27333D),
-                            Color(0xA0131B22)
+                            Color(0xA83C4853),
+                            Color(0x7C27333D),
+                            Color(0x90131B22)
                         ),
                         start = Offset(0f, 0f),
                         end = Offset(size.width, size.height)
@@ -613,7 +613,7 @@ private fun GlassSurface(
                 drawRoundRect(
                     brush = Brush.verticalGradient(
                         listOf(
-                            t.glassHighlight.copy(alpha = .20f),
+                            t.glassHighlight.copy(alpha = .16f),
                             Color.Transparent
                         ),
                         startY = 0f,
@@ -626,7 +626,7 @@ private fun GlassSurface(
                 // no luminous outline.
                 if (active) {
                     drawCircle(
-                        activeColor.copy(alpha = .045f),
+                        activeColor.copy(alpha = .018f),
                         radius = size.maxDimension * .52f,
                         center = Offset(size.width * .88f, size.height * .48f)
                     )
@@ -634,7 +634,7 @@ private fun GlassSurface(
 
                 // Exactly one quiet perimeter rim.
                 drawRoundRect(
-                    color = t.border.copy(alpha = .30f),
+                    color = t.border.copy(alpha = .34f),
                     style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
                     cornerRadius = CornerRadius(22.dp.toPx())
                 )
