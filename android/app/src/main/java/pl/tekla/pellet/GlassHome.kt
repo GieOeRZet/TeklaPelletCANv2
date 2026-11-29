@@ -579,7 +579,7 @@ private fun GlassSurface(
         if (backdrop.size.width > 0 && backdrop.size.height > 0 && surfaceOrigin != Offset.Unspecified) {
             val localX = (surfaceOrigin.x - backdrop.origin.x).roundToInt()
             val localY = (surfaceOrigin.y - backdrop.origin.y).roundToInt()
-            val bgBitmap = remember { ImageBitmap.imageResource(id = R.drawable.modern_glass_test_bg) }
+            val bgBitmap = ImageBitmap.imageResource(id = R.drawable.modern_glass_test_bg)
             Canvas(
                 Modifier
                     .matchParentSize()
