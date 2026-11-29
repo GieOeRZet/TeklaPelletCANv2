@@ -445,15 +445,27 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
             }
         },
         trailing = {
-                Box(
-                    Modifier.size(26.dp)
-                        .clip(CircleShape)
-                        .border(1.dp, t.border.copy(alpha = .70f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("›", color = t.textSecondary, fontSize = 17.sp, fontWeight = FontWeight.Light)
-                }
+            Box(
+                Modifier.size(28.dp)
+                    .clip(CircleShape)
+                    .background(
+                        if (m.active) m.accent.copy(alpha = .12f) else Color.Transparent
+                    )
+                    .border(
+                        1.dp,
+                        if (m.active) m.accent.copy(alpha = .58f) else t.border.copy(alpha = .72f),
+                        CircleShape
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    "›",
+                    color = if (m.active) m.accent else t.textSecondary,
+                    fontSize = 19.sp,
+                    fontWeight = FontWeight.Light
+                )
             }
+        }
     )
 }
 
@@ -468,43 +480,84 @@ private fun GlassTileTemplate(
     trailing: (@Composable () -> Unit)?
 ) {
     val t = LocalTeklaGlassTheme.current
-    GlassSurface(modifier.clickable(onClick = click), active = active, activeColor = activeColor) {
+    GlassSurface(
+        modifier = modifier.clickable(onClick = click),
+        active = active,
+        activeColor = activeColor
+    ) {
         Box(Modifier.fillMaxSize()) {
-            Column(
-                Modifier.fillMaxSize().padding(end = 4.dp),
-                verticalArrangement = Arrangement.Center
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier.size(48.dp),
-                        contentAlignment = Alignment.Center
-                    ) { icon() }
-                    Spacer(Modifier.width(9.dp))
-                    Column(
-                        Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                        content = body
+            // Subtelny „projektowy” refleks szkła — daje głębię bez neonowego efektu.
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .align(Alignment.TopCenter)
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(
+                                Color.Transparent,
+                                t.glassHighlight.copy(alpha = .62f),
+                                Color.Transparent
+                            )
+                        )
                     )
-                }
-            }
-            if (trailing != null) {
+            )
+
+            Row(
+                Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 1.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Box(
-                    Modifier.align(Alignment.TopEnd).padding(top = 1.dp),
+                    Modifier
+                        .width(55.dp)
+                        .fillMaxHeight(),
                     contentAlignment = Alignment.Center
-                ) { trailing() }
-            }
-            if (active) {
-                Box(
-                    Modifier.align(Alignment.BottomEnd)
-                        .padding(end = 2.dp, bottom = 2.dp)
-                        .size(5.dp)
-                        .clip(CircleShape)
-                        .background(activeColor.copy(alpha = .80f))
+                ) {
+                    // Bardzo miękki halo tylko pod ikoną — nie „LED/neon”, lecz głębia szkła.
+                    Box(
+                        Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .background(activeColor.copy(alpha = if (active) .075f else .028f))
+                    )
+                    Box(
+                        Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .border(
+                                1.dp,
+                                activeColor.copy(alpha = if (active) .28f else .10f),
+                                CircleShape
+                            )
+                    )
+                    icon()
+                }
+
+                Spacer(Modifier.width(8.dp))
+
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .padding(vertical = 1.dp),
+                    verticalArrangement = Arrangement.Center,
+                    content = body
                 )
+
+                if (trailing != null) {
+                    Box(
+                        Modifier
+                            .padding(start = 5.dp, end = 1.dp)
+                            .width(30.dp),
+                        contentAlignment = Alignment.Center
+                    ) { trailing() }
+                }
             }
         }
     }
 }
+
 
 @Composable
 private fun GlassSurface(
