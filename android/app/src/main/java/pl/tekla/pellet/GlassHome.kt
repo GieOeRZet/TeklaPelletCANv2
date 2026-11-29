@@ -629,8 +629,8 @@ private fun GlassSurface(
                 .background(
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            Color(0xFF18212A).copy(alpha = .48f),
-                            Color(0xFF070D13).copy(alpha = .62f)
+                            Color(0xFF24313B).copy(alpha = .28f),
+                            Color(0xFF080F16).copy(alpha = .40f)
                         )
                     )
                 )
@@ -644,9 +644,9 @@ private fun GlassSurface(
                         drawCircle(
                             brush = Brush.radialGradient(
                                 colors = listOf(
-                                    activeColor.copy(alpha = .13f),
-                                    activeColor.copy(alpha = .055f),
-                                    activeColor.copy(alpha = .012f),
+                                    activeColor.copy(alpha = .072f),
+                                    activeColor.copy(alpha = .030f),
+                                    activeColor.copy(alpha = .008f),
                                     Color.Transparent
                                 ),
                                 center = Offset(size.width * .82f, size.height * .86f),
@@ -659,8 +659,8 @@ private fun GlassSurface(
                             brush = Brush.horizontalGradient(
                                 colors = listOf(
                                     Color.Transparent,
-                                    activeColor.copy(alpha = .34f),
-                                    activeColor.copy(alpha = .18f),
+                                    activeColor.copy(alpha = .22f),
+                                    activeColor.copy(alpha = .10f),
                                     Color.Transparent
                                 )
                             ),
@@ -669,7 +669,7 @@ private fun GlassSurface(
                             cornerRadius = CornerRadius(1.dp.toPx())
                         )
                         drawRoundRect(
-                            color = activeColor.copy(alpha = .11f),
+                            color = activeColor.copy(alpha = .075f),
                             topLeft = Offset(1.0.dp.toPx(), 1.0.dp.toPx()),
                             size = Size(size.width - 2.0.dp.toPx(), size.height - 2.0.dp.toPx()),
                             cornerRadius = CornerRadius(22.dp.toPx()),
