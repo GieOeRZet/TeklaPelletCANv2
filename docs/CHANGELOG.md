@@ -1,3 +1,6 @@
+## 0.4.9 — poprawne wartości parametrów 8-bitowych
+- ESP: wartości „na żywo” typu PLAIN dekodowane według typu PID z modelu panelu. Parametry 8-bitowe zwracały słowo ze starszym bajtem 0x01 (np. liczba obwodów CO 0x2105 = **257** zamiast 1, CWU 0x2106 = 257, bufor 0x2107 = **256** zamiast 0, solar 0x2108 = 256, zasilanie 0x2005 = 257). Skutek w aplikacji: „CO 1-4” zamiast „CO”, menu Konfiguracja pokazywało wszystko (bufor, solary jakby były), złe warunki widoczności. Wykryte przez `probe` na prawdziwym module.
+
 ## 0.4.8 — diagnostyka awarii aplikacji
 - Android: po awarii aplikacja zapisuje stos wyjątku i przy następnym uruchomieniu pokazuje okno z przyciskami „Kopiuj” i „Udostępnij” (bez adb/logcat; nic nie jest wysyłane w sieć). Dodane, by ustalić przyczynę zamykania się aplikacji przy „Szukaj modułów” (Bluetooth). Dodatkowo zabezpieczone uruchomienie prośby o uprawnienia Bluetooth.
 
