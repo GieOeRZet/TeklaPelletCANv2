@@ -20,6 +20,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.text.drawText
@@ -320,21 +321,22 @@ fun BarView(ui: Ui, cells: List<Cell>) {
     Row(Modifier.fillMaxWidth().padding(top = 12.dp).background(Panel2, RoundedCornerShape(12.dp)).border(1.dp, Line, RoundedCornerShape(12.dp)).padding(10.dp).heightIn(min = 66.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
         for (c in cells) {
             val s = ui.n(c.p)?.toInt() ?: 0
-            if (s == 0) continue    // stan 0 = ikona niewidoczna (jak w panelu)
+            val on = s != 0   // stan 0: statyczny blady slad ikony (jak wypalenie na wyswietlaczu), bez animacji
             // stały układ komórki: linia opisu (14 dp) + kwadrat ikony (32 dp) wyśrodkowany => ikony zawsze na tej samej wysokości
             var label = ""; var icon = 0; var isz = 30
             when (c.k) {
-                "pump" -> { icon = ui.m.pumpFrames[frame % ui.m.pumpFrames.size]; isz = 20 }
-                "mixer" -> { icon = if (s == 1) 106 else 107; isz = 22; label = "mieszacz" }
-                "grate" -> { icon = 59; isz = 28; label = if (s == 1) "◀◀◀" else "▶▶▶" }
+                "pump" -> { icon = ui.m.pumpFrames[if (on) frame % ui.m.pumpFrames.size else 0]; isz = 20 }
+                "mixer" -> { icon = if (s == 1) 106 else 107; isz = 22; label = if (on) "mieszacz" else "" }
+                "grate" -> { icon = 59; isz = 28; label = if (!on) "" else if (s == 1) "◀◀◀" else "▶▶▶" }
                 else -> {
                     if (c.n != null) { val x = ui.n(c.n) ?: 0.0; label = if (c.hm) { val mi = Math.round(x).toInt(); "${mi / 60}:${(mi % 60).toString().padStart(2, '0')}" } else if (c.nd) f1(x, 1) else if (x != 0.0) Math.round(x).toString() else "" }
-                    icon = c.fr[frame % c.fr.size]
+                    icon = c.fr[if (on) frame % c.fr.size else 0]
+                    if (!on) label = ""
                 }
             }
             Column(Modifier.width(44.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.height(14.dp), contentAlignment = Alignment.Center) { Text(label, color = Acc2, fontSize = 10.sp, maxLines = 1, softWrap = false) }
-                Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) { Ic(icon, isz.dp) }
+                Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) { Ic(icon, isz.dp, Modifier.alpha(if (on) 1f else .2f), tint = if (!Pal.dark && c.k != "mixer") Color(0xFF3F4E5A) else null) }
             }
         }
     }

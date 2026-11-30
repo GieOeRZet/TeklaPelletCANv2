@@ -400,33 +400,14 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                     for (cell in cells) {
                         val raw = ui.n(cell.p)?.toInt() ?: 0
                         val on = raw != 0
-                        val activeTint = when (cell.k) {
-                            "pump" -> t.activeGreen
-                            "mixer" -> t.accent
-                            else -> t.accent
-                        }
-                        val led = if (on) activeTint.copy(alpha = .92f) else (if (Pal.dark) Color.White else Color(0xFF3F4E5A)).copy(alpha = .18f)
+                        val ind = indicatorIcon(ui.m, cell, raw, frame)
                         Column(
                             Modifier.weight(1f).fillMaxHeight(),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
-                            // OFF = test "zaparowane lustro": neutralny, miękki ślad ikony,
-                            // bez koloru i bez kropki. ON zachowuje prawdziwy akcent funkcji.
-                            if (on) {
-                                GlassOutputGlyph(cell.k, 29.dp, led, frame, raw)
-                            } else {
-                                // OFF = zwykła, wyłączona ikona. Zero blur, zero offset,
-                                // zero "poświaty". Ma być stabilna i czytelna; stan OFF
-                                // komunikuje wyłącznie niska jasność neutralnego glyphu.
-                                GlassOutputGlyph(
-                                    cell.k,
-                                    29.dp,
-                                    (if (Pal.dark) Color.White else Color(0xFF3F4E5A)).copy(alpha = .30f),
-                                    frame,
-                                    raw
-                                )
-                            }
+                            // Oryginalne bitmapy panelu Estyma: aktywny = animacja klatek panelu, nieaktywny = statyczny blady slad (bez animacji)
+                            Ic(ind.icon, (ind.dp + 6).dp, Modifier.alpha(if (on) 1f else .2f), tint = if (!Pal.dark && ind.mono) Color(0xFF3F4E5A) else null)
                         }
                     }
                 }

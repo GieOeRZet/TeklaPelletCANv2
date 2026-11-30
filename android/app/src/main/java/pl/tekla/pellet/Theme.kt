@@ -50,7 +50,20 @@ fun TeklaTheme(theme: TeklaGlassTheme = if (Pal.dark) TeklaGlassTheme() else Tek
 
 /** Grafika panelu z assets/ic/N.png (wbudowana w aplikacje). */
 @Composable
-fun Ic(n: Int, size: Dp, modifier: Modifier = Modifier) {
+fun Ic(n: Int, size: Dp, modifier: Modifier = Modifier, tint: Color? = null) {
     val bmp = Ctl.icon(n) ?: return
-    Image(bmp, null, modifier.size(size), contentScale = ContentScale.Fit, filterQuality = FilterQuality.Medium)
+    Image(bmp, null, modifier.size(size), contentScale = ContentScale.Fit, filterQuality = FilterQuality.Medium, colorFilter = tint?.let { androidx.compose.ui.graphics.ColorFilter.tint(it) })
+}
+
+/** Wskaznik stanu z oryginalnych bitmap panelu Estyma (pompa, podajnik/wyjscie, mieszacz, ruszt). Aktywny = animacja klatek panelu;
+ *  nieaktywny = statyczny, blady slad pierwszej klatki (jak "wypalenie" na wyswietlaczu), bez animacji. Zwraca (numer bitmapy, rozmiar dp, biala-ikona?). */
+data class IndicatorIcon(val icon: Int, val dp: Int, val mono: Boolean)
+fun indicatorIcon(m: AppModel, c: Cell, state: Int, frame: Int): IndicatorIcon {
+    val on = state != 0
+    return when (c.k) {
+        "pump" -> IndicatorIcon(m.pumpFrames[if (on) frame % m.pumpFrames.size else 0], 22, true)
+        "mixer" -> IndicatorIcon(if (state == 2) 107 else 106, 24, false)
+        "grate" -> IndicatorIcon(59, 28, true)
+        else -> IndicatorIcon(c.fr[if (on) frame % c.fr.size else 0], 30, true)
+    }
 }
