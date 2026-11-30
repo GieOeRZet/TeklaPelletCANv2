@@ -1163,6 +1163,42 @@
 "write":false
 },
 {
+"pid":"0x22F5",
+"name":"CH needed temp. [C]",
+"unit":null,
+"level_min":0,
+"live":true,
+"list":null,
+"write":false
+},
+{
+"pid":"0x22F6",
+"name":"CH needed temp. [C]",
+"unit":null,
+"level_min":0,
+"live":true,
+"list":null,
+"write":false
+},
+{
+"pid":"0x22F7",
+"name":"CH needed temp. [C]",
+"unit":null,
+"level_min":0,
+"live":true,
+"list":null,
+"write":false
+},
+{
+"pid":"0x22F8",
+"name":"CH needed temp. [C]",
+"unit":null,
+"level_min":0,
+"live":true,
+"list":null,
+"write":false
+},
+{
 "pid":"0x22F9",
 "name":"Obniżenie Tco dla ochrony powrotu",
 "unit":null,
@@ -1174,6 +1210,42 @@
 "min":0.0,
 "max":1.0,
 "step":1.0,
+"write":false
+},
+{
+"pid":"0x22FD",
+"name":"CH status",
+"unit":null,
+"level_min":0,
+"live":true,
+"list":null,
+"write":false
+},
+{
+"pid":"0x22FE",
+"name":"CH status",
+"unit":null,
+"level_min":0,
+"live":true,
+"list":null,
+"write":false
+},
+{
+"pid":"0x22FF",
+"name":"CH status",
+"unit":null,
+"level_min":0,
+"live":true,
+"list":null,
+"write":false
+},
+{
+"pid":"0x2300",
+"name":"CH status",
+"unit":null,
+"level_min":0,
+"live":true,
+"list":null,
 "write":false
 },
 {
@@ -2533,6 +2605,42 @@
 {
 "pid":"0x4000",
 "name":"Boiler return temp [dC]",
+"unit":null,
+"level_min":0,
+"live":true,
+"list":null,
+"write":false
+},
+{
+"pid":"0x4001",
+"name":"CH temp measured",
+"unit":null,
+"level_min":0,
+"live":true,
+"list":null,
+"write":false
+},
+{
+"pid":"0x4002",
+"name":"CH temp measured",
+"unit":null,
+"level_min":0,
+"live":true,
+"list":null,
+"write":false
+},
+{
+"pid":"0x4003",
+"name":"CH temp measured",
+"unit":null,
+"level_min":0,
+"live":true,
+"list":null,
+"write":false
+},
+{
+"pid":"0x4004",
+"name":"CH temp measured",
 "unit":null,
 "level_min":0,
 "live":true,
