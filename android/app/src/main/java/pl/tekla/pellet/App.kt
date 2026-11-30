@@ -263,10 +263,10 @@ fun BoilerImage(ui: Ui) {
 }
 
 @Composable
-fun BarView(ui: Ui, cells: List<Cell>, compact: Boolean = false) {
+fun BarView(ui: Ui, cells: List<Cell>, compact: Boolean = false, start: Boolean = false) {
     if (cells.isEmpty()) return
     val frame = LocalFrame.current
-    Row((if (compact) Modifier.fillMaxWidth().padding(top = 8.dp) else Modifier.fillMaxWidth().padding(top = 12.dp).background(Panel2, RoundedCornerShape(12.dp)).border(1.dp, Line, RoundedCornerShape(12.dp)).padding(10.dp).heightIn(min = 66.dp)), horizontalArrangement = if (compact) Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally) else Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+    Row((if (compact) Modifier.fillMaxWidth().padding(top = 8.dp) else Modifier.fillMaxWidth().padding(top = 12.dp).background(Panel2, RoundedCornerShape(12.dp)).border(1.dp, Line, RoundedCornerShape(12.dp)).padding(10.dp).heightIn(min = 66.dp)), horizontalArrangement = if (compact && !start) Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally) else Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
         for (c in cells) {
             val s = ui.n(c.p)?.toInt() ?: 0
             val on = s != 0   // stan 0: statyczny blady slad ikony (jak wypalenie na wyswietlaczu), bez animacji
@@ -274,7 +274,7 @@ fun BarView(ui: Ui, cells: List<Cell>, compact: Boolean = false) {
             var label = ""; var icon = 0; var isz = 30
             when (c.k) {
                 "pump" -> { icon = ui.m.pumpFrames[if (on) frame % ui.m.pumpFrames.size else 0]; isz = 20 }
-                "mixer" -> { icon = if (s == 1) 106 else 107; isz = 22; label = if (on) "mieszacz" else "" }
+                "mixer" -> { isz = 22 }
                 "grate" -> { icon = 59; isz = 28; label = if (!on) "" else if (s == 1) "◀◀◀" else "▶▶▶" }
                 else -> {
                     if (c.n != null) { val x = ui.n(c.n) ?: 0.0; label = if (c.hm) { val mi = Math.round(x).toInt(); "${mi / 60}:${(mi % 60).toString().padStart(2, '0')}" } else if (c.nd) f1(x, 1) else if (x != 0.0) Math.round(x).toString() else "" }
@@ -284,7 +284,7 @@ fun BarView(ui: Ui, cells: List<Cell>, compact: Boolean = false) {
             }
             Column(Modifier.width(44.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.height(14.dp), contentAlignment = Alignment.Center) { Text(label, color = Acc2, fontSize = 10.sp, maxLines = 1, softWrap = false) }
-                Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) { Ic(icon, isz.dp, Modifier.alpha(if (on) 1f else .2f), tint = if (!Pal.dark && c.k != "mixer") Color(0xFF3F4E5A) else null) }
+                Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) { IndicatorImage(indicatorIcon(ui.m, c, s, frame), on) }
             }
         }
     }
@@ -588,9 +588,10 @@ fun SchedMini(ui: Ui, id: String, framed: Boolean = true) {
 
 @Composable
 fun ScreenView(ui: Ui, s: ScreenDef) {
-    // Glowny kafel w ukladzie kafla Kociol z Pulpitu: grafika po lewej; po prawej status, duza wartosc, "-> nastawa"; na dole wskazniki wyjsc, a pod nimi (tam, gdzie jest) wybor trybu pracy
-    Column(Modifier.fillMaxWidth().glassFace(RoundedCornerShape(18.dp), radius = 18.dp, depth = true, hazeState = LocalHazeOpt.current).padding(horizontal = 14.dp, vertical = 16.dp)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 150.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    // Glowny kafel w ukladzie kafla Kociol z Pulpitu: grafika po lewej; po prawej status, duza wartosc, "-> nastawa" i (przy kilku wyjsciach) wskazniki; bez pustki na dole
+    val wide = s.bar.size > 3   // palnik: 5 wskaznikow - osobny rzad na dole kafla
+    Column(Modifier.fillMaxWidth().glassFace(RoundedCornerShape(18.dp), radius = 18.dp, depth = true, hazeState = LocalHazeOpt.current).padding(horizontal = 14.dp, vertical = 14.dp)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 120.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.weight(.38f), contentAlignment = Alignment.Center) { PanelArt(ui, s) }
             Column(Modifier.weight(.62f), verticalArrangement = Arrangement.Center) {
                 val statusText = when {
@@ -611,14 +612,17 @@ fun ScreenView(ui: Ui, s: ScreenDef) {
                 }
                 if (s.pill != null) Text("→ ${f1(ui.n(s.pill), 1)} °C", color = Acc, fontSize = 18.sp, fontWeight = FontWeight.Medium)
                 if (s.big == null || s.state != null) for (k in s.kv.filter { it.cond == null || (ui.n(it.cond) ?: 0.0) != 0.0 }.take(5)) Text("${k.label}: ${f1(ui.n(k.pid), k.dec)} ${k.unit}".trim(), color = Txt, fontSize = 14.sp)
+                if (!wide && s.bar.isNotEmpty()) Box(Modifier.padding(top = 2.dp)) { BarView(ui, s.bar, compact = true, start = true) }
             }
         }
-        if (s.bar.isNotEmpty()) Box(Modifier.fillMaxWidth().padding(top = 4.dp), contentAlignment = Alignment.Center) { BarView(ui, s.bar, compact = true) }
-        if (s.mode != null) ModeChips(ui, s.mode)
-        else if (s.image) Text("Tryb: " + if ((ui.n("0x3729") ?: 0.0) == 1.0) "Auto" else "Ręczny", color = Mut, fontSize = 13.sp, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        if (wide) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { BarView(ui, s.bar, compact = true) }
     }
-    // Pod kaflem: harmonogram (tylko gdy dotyczy trybu "Harmonogram"; kociol zawsze) i nastawy z menu panelu wg poziomu PIN
-    if (s.sched != null && (s.mode == null || ui.n(s.mode)?.toInt() == 2)) Card("Harmonogram") { SchedMini(ui, s.sched, framed = false); Text("Dotknij paska, aby edytować dni i godziny", color = Mut, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp)) }
+    // Pierwsza pozycja pod kaflem: tryb pracy; gdy wybrany "Harmonogram" (kociol: zawsze) - ponizej wiersz harmonogramu; inny tryb - nic wiecej
+    val showSched = s.sched != null && (s.mode == null || ui.n(s.mode)?.toInt() == 2)
+    if (s.mode != null || showSched) Card("Praca") {
+        if (s.mode != null) { Text("Tryb pracy", color = Txt, fontSize = 15.sp); ModeChips(ui, s.mode) }
+        if (showSched) { if (s.mode != null) HorizontalDivider(color = Line, modifier = Modifier.padding(vertical = 6.dp)); Text("Harmonogram", color = Txt, fontSize = 15.sp, modifier = Modifier.padding(bottom = 6.dp)); SchedMini(ui, s.sched!!, framed = false) }
+    }
     ListView(ui, s.list)
 }
 
