@@ -643,51 +643,36 @@ private fun GlassSurface(
                 )
                 .drawBehind {
                     val r = 14.dp.toPx()
+                    val W = size.width; val H = size.height
+                    // 1) bump map (nieregularny relief oswietlony z boku); kazdy kafel inny fragment tekstury
                     val ox = ((seed * 7919) and 0x1FF).toFloat(); val oy = ((seed * 104729) and 0x1FF).toFloat()
                     translate(left = -ox, top = -oy) { drawRect(brush = if (active) brushActive else brushNeutral, topLeft = Offset(ox, oy), size = size) }
-                    if (active) {
-                        // Refleksy w kolorze (jak swiatlo zalamane w kropli): szeroka miekka poswiata przy krawedzi, waski jasny brzeg,
-                        // jasny refleks wzdluz gornej krawedzi i skupione swiatlo przy dolnej krawedzi i lewym-dolnym rogu. Srodek zostaje klarowny.
-                        for ((wDp, a) in listOf(9f to .03f, 5f to .05f, 2.4f to .10f)) {
-                            val w = wDp.dp.toPx()
-                            drawRoundRect(
-                                brush = Brush.linearGradient(listOf(glow.copy(alpha = a * .8f), glow.copy(alpha = a), glow.copy(alpha = a * .6f)), start = Offset(0f, 0f), end = Offset(size.width, size.height)),
-                                topLeft = Offset(w / 2, w / 2), size = Size(size.width - w, size.height - w), cornerRadius = CornerRadius(r - w / 2),
-                                style = androidx.compose.ui.graphics.drawscope.Stroke(width = w)
-                            )
-                        }
-                        drawRoundRect(   // obwodka taka sama jak na nieaktywnym (cienka, jasna); kolor zostaje tylko w refleksach
-                            brush = Brush.linearGradient(listOf(Color.White.copy(alpha = .22f), Color.White.copy(alpha = .08f)), start = Offset(0f, 0f), end = Offset(size.width, size.height)),
-                            topLeft = Offset(.5.dp.toPx(), .5.dp.toPx()), size = Size(size.width - 1.dp.toPx(), size.height - 1.dp.toPx()), cornerRadius = CornerRadius(r - .5.dp.toPx()),
-                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
-                        )
-                        drawCircle(
-                            brush = Brush.radialGradient(listOf(glow.copy(alpha = .16f), Color.Transparent), center = Offset(size.width * .06f, size.height * .96f), radius = size.maxDimension * .55f),
-                            radius = size.maxDimension * .55f, center = Offset(size.width * .06f, size.height * .96f)
-                        )
-                    } else {
-                        // wypukla, "mrozona" tafla (pomysl z FrostedTile): miekka poswiata w gornej-lewej czesci i delikatny ukosny polysk;
-                        // kolory neutralne (bez cyjanu), bardzo niskie alfa. Rozmycie tla robi Haze (Modifier.blur rozmywalby zawartosc kafla).
-                        // neutralna baza: biala poswiata u gory-lewej (gloss) + delikatny cien u dolu-prawej; zero barwy
-                        drawRect(
-                            brush = Brush.radialGradient(
-                                listOf(Color.White.copy(alpha = .08f), Color.White.copy(alpha = .02f), Color.Transparent),
-                                center = Offset(size.width * .35f, size.height * .25f), radius = size.width * .75f
-                            )
-                        )
-                        drawRect(
-                            brush = Brush.linearGradient(
-                                listOf(Color.Transparent, Color.Black.copy(alpha = .07f)),
-                                start = Offset(size.width * .45f, size.height * .45f), end = Offset(size.width, size.height)
-                            )
-                        )
-                        // cienki jasny brzeg dookola (jasniejszy od gory-lewej); szklo jasniejsze od tla, bez ciemnej obwodki
-                        drawRoundRect(
-                            brush = Brush.linearGradient(listOf(Color.White.copy(alpha = .22f), Color.White.copy(alpha = .08f)), start = Offset(0f, 0f), end = Offset(size.width, size.height)),
-                            topLeft = Offset(.5.dp.toPx(), .5.dp.toPx()), size = Size(size.width - 1.dp.toPx(), size.height - 1.dp.toPx()), cornerRadius = CornerRadius(r - .5.dp.toPx()),
-                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
-                        )
+                    // 2) KOPULA: kafel jak kropla wody (w przekroju luk). Swiatlo wchodzi od gory-lewej: rozjasnia krawedz i rozlewa sie do srodka;
+                    //    po przeciwnej stronie (dol, prawo) strona kopuly jest ciemniejsza i swiatlo wychodzi, zostawiajac refleks.
+                    val w = 18.dp.toPx()
+                    val lightIn = if (active) listOf(Color(0xFFCFEAFB).copy(alpha = .34f), glow.copy(alpha = .10f), Color.Transparent)
+                                  else listOf(Color.White.copy(alpha = .17f), Color.White.copy(alpha = .05f), Color.Transparent)
+                    drawRect(brush = Brush.linearGradient(lightIn, start = Offset(0f, 0f), end = Offset(0f, w)), topLeft = Offset(0f, 0f), size = Size(W, w))
+                    drawRect(brush = Brush.linearGradient(lightIn, start = Offset(0f, 0f), end = Offset(w, 0f)), topLeft = Offset(0f, 0f), size = Size(w, H))
+                    val dark = listOf(Color.Transparent, Color.Black.copy(alpha = .15f))
+                    drawRect(brush = Brush.linearGradient(dark, start = Offset(0f, H - w * 1.3f), end = Offset(0f, H)), topLeft = Offset(0f, H - w * 1.3f), size = Size(W, w * 1.3f))
+                    drawRect(brush = Brush.linearGradient(dark, start = Offset(W - w * 1.3f, 0f), end = Offset(W, 0f)), topLeft = Offset(W - w * 1.3f, 0f), size = Size(w * 1.3f, H))
+                    // 3) refleks wyjscia swiatla przy dolnej i prawej krawedzi (aktywny: niebieski i mocniejszy)
+                    val exitC = if (active) glow else Color.White
+                    val exitA = if (active) .60f else .16f
+                    val t = if (active) 2.4.dp.toPx() else 1.6.dp.toPx()
+                    val ec = listOf(Color.Transparent, exitC.copy(alpha = exitA), exitC.copy(alpha = exitA * .5f), Color.Transparent)
+                    drawRect(brush = Brush.linearGradient(ec, start = Offset(W * .12f, 0f), end = Offset(W * .95f, 0f)), topLeft = Offset(W * .12f, H - 6.dp.toPx()), size = Size(W * .83f, t))
+                    drawRect(brush = Brush.linearGradient(ec, start = Offset(0f, H * .1f), end = Offset(0f, H * .92f)), topLeft = Offset(W - 6.dp.toPx(), H * .1f), size = Size(t, H * .82f))
+                    if (active) {   // miekka poswiata przy wyjsciu swiatla
+                        drawRect(brush = Brush.linearGradient(listOf(Color.Transparent, glow.copy(alpha = .20f)), start = Offset(0f, H - 14.dp.toPx()), end = Offset(0f, H)), topLeft = Offset(W * .08f, H - 14.dp.toPx()), size = Size(W * .84f, 14.dp.toPx()))
                     }
+                    // 4) obwodka: bez zmian (cienka, jasna, dookola)
+                    drawRoundRect(
+                        brush = Brush.linearGradient(listOf(Color.White.copy(alpha = .22f), Color.White.copy(alpha = .08f)), start = Offset(0f, 0f), end = Offset(W, H)),
+                        topLeft = Offset(.5.dp.toPx(), .5.dp.toPx()), size = Size(W - 1.dp.toPx(), H - 1.dp.toPx()), cornerRadius = CornerRadius(r - .5.dp.toPx()),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
+                    )
                 }
         )
 
