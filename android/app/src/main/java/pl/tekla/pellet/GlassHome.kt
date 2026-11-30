@@ -582,7 +582,7 @@ private fun GlassSurface(
             backgroundColor = Color.Transparent,
             tints = listOf(
                 // Darker glass: keep the colored background as atmosphere, not as the card color.
-                HazeTint(Color(0xFF0A1118).copy(alpha = .055f))
+                HazeTint(Color.Black.copy(alpha = .06f))
             ),
             blurRadius = 42.dp,
             noiseFactor = .024f
@@ -593,7 +593,7 @@ private fun GlassSurface(
     val clearStyle = remember {
         HazeStyle(
             backgroundColor = Color.Transparent,
-            tints = listOf(HazeTint(Color(0xFF9FD8FF).copy(alpha = .035f))),
+            tints = listOf(HazeTint(Color.White.copy(alpha = .03f))),
             blurRadius = 7.dp,
             noiseFactor = 0f
         )
@@ -622,7 +622,7 @@ private fun GlassSurface(
                 .matchParentSize()
                 .background(
                     brush = Brush.verticalGradient(
-                        colors = if (active) listOf(Color.White.copy(alpha = .06f), Color(0xFF1597C2).copy(alpha = .05f))
+                        colors = if (active) listOf(Color.White.copy(alpha = .07f), Color.White.copy(alpha = .04f))
                         else listOf(Color.White.copy(alpha = .075f), Color.White.copy(alpha = .04f))
                     )
                 )
@@ -651,16 +651,17 @@ private fun GlassSurface(
                     } else {
                         // wypukla, "mrozona" tafla (pomysl z FrostedTile): miekka poswiata w gornej-lewej czesci i delikatny ukosny polysk;
                         // kolory neutralne (bez cyjanu), bardzo niskie alfa. Rozmycie tla robi Haze (Modifier.blur rozmywalby zawartosc kafla).
+                        // neutralna baza: biala poswiata u gory-lewej (gloss) + delikatny cien u dolu-prawej; zero barwy
                         drawRect(
                             brush = Brush.radialGradient(
-                                listOf(Color.White.copy(alpha = .10f), Color(0xFFBFD4E6).copy(alpha = .03f), Color.Transparent),
-                                center = Offset(size.width * .3f, size.height * .2f), radius = size.width * .8f
+                                listOf(Color.White.copy(alpha = .16f), Color.White.copy(alpha = .04f), Color.Transparent),
+                                center = Offset(size.width * .35f, size.height * .25f), radius = size.width * .75f
                             )
                         )
                         drawRect(
                             brush = Brush.linearGradient(
-                                listOf(Color.Transparent, Color.White.copy(alpha = .05f), Color.Transparent),
-                                start = Offset(0f, 0f), end = Offset(size.width, size.height)
+                                listOf(Color.Transparent, Color.Black.copy(alpha = .12f)),
+                                start = Offset(size.width * .45f, size.height * .45f), end = Offset(size.width, size.height)
                             )
                         )
                         // cienki jasny brzeg dookola (jasniejszy od gory-lewej); szklo jasniejsze od tla, bez ciemnej obwodki
