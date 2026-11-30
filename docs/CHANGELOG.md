@@ -1,5 +1,6 @@
 ## 0.5.4 — wysokość kafli Pulpitu, okno Paliwo jak w oryginale
 - Android: wiersze kafli na Pulpicie mają stałą wysokość (maks. 112 dp) zamiast rozciągania na całe wolne miejsce, gdy kafli jest mniej.
+- Android: przełączniki w Nastawach **smuklejsze** (ok. 80% rozmiaru, bez dużego pola dotyku; dotknięcie całego wiersza też przełącza).
 - Android: okno „Paliwo” w układzie oryginału (zbiornik, plus, wartość w kg, minus, OK; krok 5 kg - INFERENCE). Zapis licznika 0x3601 wymaga kodowania zapisu, którego model jeszcze nie ma (czeka na zgodę właściciela); do tego czasu przyciski pokazują komunikat.
 
 ## 0.5.3 — wykrywanie wydań, wybór wersji i pliku
