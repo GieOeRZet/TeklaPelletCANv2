@@ -13,6 +13,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -557,7 +558,7 @@ fun Led(t: String, on: Boolean, c: Color) {
 /** Grafika ekranu jak w panelu Estyma (kociol wg 0x370A, palnik, grzejnik CO, zasobnik CWU/bufor, solary, magazyn). */
 @Composable
 fun PanelArt(ui: Ui, s: ScreenDef) {
-    if (s.image) { val id = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12; Ic(id, 128.dp); return }
+    if (s.image) { val id = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12; Ic(id, 140.dp); return }
     val res = when {
         s.id == "palnik" -> R.drawable.panel_burner
         s.id.startsWith("co") -> R.drawable.panel_radiator
@@ -567,7 +568,7 @@ fun PanelArt(ui: Ui, s: ScreenDef) {
         s.id == "magazyn" -> R.drawable.panel_warehouse
         else -> 0
     }
-    if (res != 0) Image(androidx.compose.ui.res.painterResource(res), null, Modifier.fillMaxWidth().height(112.dp), contentScale = ContentScale.Fit)
+    if (res != 0) Image(androidx.compose.ui.res.painterResource(res), null, Modifier.fillMaxWidth().height(130.dp), contentScale = ContentScale.Fit)
 }
 
 /** Miniatura dobowego harmonogramu (0-24 h) dzisiejszego dnia, jak przycisk z paskiem czasu w panelu; dotkniecie otwiera harmonogram. */
@@ -587,29 +588,36 @@ fun SchedMini(ui: Ui, id: String, framed: Boolean = true) {
 
 @Composable
 fun ScreenView(ui: Ui, s: ScreenDef) {
-    // Glowny kafel jak ekran panelu: grafika po lewej, duza wartosc/stan, po prawej przyciski trybu i harmonogramu, na dole wskazniki wyjsc i ikona ustawien
-    Column(Modifier.fillMaxWidth().glassFace(RoundedCornerShape(18.dp), radius = 18.dp, depth = true, hazeState = LocalHazeOpt.current).padding(14.dp)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 140.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.weight(.36f), contentAlignment = Alignment.Center) { PanelArt(ui, s) }
-            Column(Modifier.weight(.64f), horizontalAlignment = Alignment.CenterHorizontally) {
-                if (s.big != null) {
-                    if (s.state != null) Text(ui.m.statusTables[s.state]?.getOrNull(ui.n(s.stateP ?: s.big)?.toInt() ?: 0) ?: "?", color = Txt, fontSize = 26.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                    else BigValue(f1(ui.n(s.big)), s.bigUnit)
+    // Glowny kafel w ukladzie kafla Kociol z Pulpitu: grafika po lewej; po prawej status, duza wartosc, "-> nastawa"; na dole wskazniki wyjsc, a pod nimi (tam, gdzie jest) wybor trybu pracy
+    Column(Modifier.fillMaxWidth().glassFace(RoundedCornerShape(18.dp), radius = 18.dp, depth = true, hazeState = LocalHazeOpt.current).padding(horizontal = 14.dp, vertical = 16.dp)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 150.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.weight(.38f), contentAlignment = Alignment.Center) { PanelArt(ui, s) }
+            Column(Modifier.weight(.62f), verticalArrangement = Arrangement.Center) {
+                val statusText = when {
+                    s.state != null -> null
+                    s.status != null -> ui.m.statusTables["ch"]?.getOrNull(ui.n(s.status)?.toInt() ?: 0)
+                    s.image -> if ((ui.n("0x2007") ?: 0.0).toInt() in 1..8) "Praca" else "Postój"
+                    else -> null
                 }
-                if (s.status != null) Text(ui.m.statusTables["ch"]?.getOrNull(ui.n(s.status)?.toInt() ?: 0) ?: "", color = Acc2, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                if (s.pill != null) Text("${f1(ui.n(s.pill), 0)}°C", color = Acc2, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp).glassFace(RoundedCornerShape(10.dp), radius = 10.dp).padding(horizontal = 12.dp, vertical = 4.dp))
-                if (s.big == null || s.state != null) for (k in s.kv.filter { it.cond == null || (ui.n(it.cond) ?: 0.0) != 0.0 }.take(4)) Text("${k.label}: ${f1(ui.n(k.pid), k.dec)} ${k.unit}".trim(), color = Txt, fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                if (!statusText.isNullOrBlank()) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.size(10.dp).clip(CircleShape).background(if (statusText == "Postój") Mut.copy(alpha = .5f) else Okc)); Text(statusText, color = if (statusText == "Postój") Mut else Okc, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                }
+                if (s.big != null) {
+                    if (s.state != null) Text(ui.m.statusTables[s.state]?.getOrNull(ui.n(s.stateP ?: s.big)?.toInt() ?: 0) ?: "?", color = Txt, fontSize = 30.sp, fontWeight = FontWeight.Light)
+                    else Row(verticalAlignment = Alignment.Bottom) {
+                        Text(f1(ui.n(s.big)), color = Txt, fontSize = 48.sp, fontWeight = FontWeight.Light)
+                        Text(s.bigUnit, color = Mut, fontSize = 17.sp, modifier = Modifier.padding(bottom = 7.dp, start = 2.dp))
+                    }
+                }
+                if (s.pill != null) Text("→ ${f1(ui.n(s.pill), 1)} °C", color = Acc, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                if (s.big == null || s.state != null) for (k in s.kv.filter { it.cond == null || (ui.n(it.cond) ?: 0.0) != 0.0 }.take(5)) Text("${k.label}: ${f1(ui.n(k.pid), k.dec)} ${k.unit}".trim(), color = Txt, fontSize = 14.sp)
             }
         }
-        BarView(ui, s.bar, compact = true)
-        // aktualny tryb pracy - informacja na dole kafla (wybor trybu i harmonogram sa ponizej, w nastawach)
-        val curMode = s.mode?.let { ui.n(it)?.toInt() }?.let { v -> ui.m.programModes.firstOrNull { it.v == v } }
-        if (curMode != null) Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            Ic(curMode.icon, 18.dp, tint = if (!Pal.dark) Color(0xFF3F4E5A) else null); Spacer(Modifier.width(6.dp)); Text("Tryb: " + curMode.label, color = Mut, fontSize = 13.sp)
-        } else if (s.image) Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center) { Text("Tryb: " + if ((ui.n("0x3729") ?: 0.0) == 1.0) "Auto" else "Ręczny", color = Mut, fontSize = 13.sp) }
+        if (s.bar.isNotEmpty()) Box(Modifier.fillMaxWidth().padding(top = 4.dp), contentAlignment = Alignment.Center) { BarView(ui, s.bar, compact = true) }
+        if (s.mode != null) ModeChips(ui, s.mode)
+        else if (s.image) Text("Tryb: " + if ((ui.n("0x3729") ?: 0.0) == 1.0) "Auto" else "Ręczny", color = Mut, fontSize = 13.sp, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
-    // Pod kaflem: tryb pracy (lista wyboru), harmonogram (tylko gdy dotyczy trybu "Harmonogram"; kociol zawsze) i nastawy z menu panelu wg poziomu PIN
-    if (s.mode != null) Card("Tryb pracy") { ModeChips(ui, s.mode) }
+    // Pod kaflem: harmonogram (tylko gdy dotyczy trybu "Harmonogram"; kociol zawsze) i nastawy z menu panelu wg poziomu PIN
     if (s.sched != null && (s.mode == null || ui.n(s.mode)?.toInt() == 2)) Card("Harmonogram") { SchedMini(ui, s.sched, framed = false); Text("Dotknij paska, aby edytować dni i godziny", color = Mut, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp)) }
     ListView(ui, s.list)
 }
