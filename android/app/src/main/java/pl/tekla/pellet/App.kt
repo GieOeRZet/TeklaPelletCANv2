@@ -126,8 +126,13 @@ fun TeklaApp() {
                 val homeHaze = remember { HazeState() }
                 Box(Modifier.fillMaxSize()) {
                     if (screen == "home" && !Pal.dark) {
-                        // tryb jasny: jasne tlo zamiast zdjecia (zdjecie jest ciemne); haze widzi ten gradient
-                        Box(Modifier.fillMaxSize().hazeSource(state = homeHaze).background(Brush.verticalGradient(listOf(LocalTeklaGlassTheme.current.background, LocalTeklaGlassTheme.current.backgroundEnd))))
+                        // tryb jasny: tapeta od wlasciciela (szczotkowany metal + logo), res/raw/modern_glass_light.webp; haze widzi ten obraz
+                        Box(Modifier.fillMaxSize().hazeSource(state = homeHaze).background(LocalTeklaGlassTheme.current.background)) {
+                            val lbg = remember {
+                                runCatching { ctx.resources.openRawResource(R.raw.modern_glass_light).use { android.graphics.BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()
+                            }
+                            if (lbg != null) Image(bitmap = lbg, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                        }
                     } else if (screen == "home") {
                         // Requested background: user image only
                         // User-provided background: one image across the whole dashboard.
