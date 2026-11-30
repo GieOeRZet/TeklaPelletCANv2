@@ -10,8 +10,8 @@ Jedna paczka (`custom_components/teklapelletcanv2/`): **integracja** (config flo
 Wybierany przy dodawaniu integracji (pole „Uprawnienie”) i zmieniany w „Rekonfiguruj” (nowe parowanie hasłem; stary token można usunąć w aplikacji/stronie serwisowej). Token „tylko odczyt” nie może zapisać nic nawet przy błędzie lub wycieku. Przy „odczyt i zapis” parametry z list panelu (PID jednoznaczny, `catalog.json` → `write`) są encjami `number`/`select`/`switch`; każdy zapis ma odczyt zwrotny w module.
 
 ## Konfigurator (Opcje integracji)
-- **Poziom dostępu** jak w panelu: wpisz PIN panelu (900 → poziom 1, 999 → 2, 7153 → 3; `access_levels.json`), bez PIN-u poziom 0. PIN służy tylko do ustalenia poziomu i **nie jest zapisywany**. Poziom decyduje, które parametry można wybrać jako encje.
-- **Wybór encji**: domyślnie powstaje tylko `binary_sensor` **Połączenie** (atrybuty: fw, api, can, tryb, id). Reszta (≈190 parametrów z `catalog.json`) tylko na Twoje życzenie, jako czujniki. Odznaczenie usuwa encję.
+- **Poziomy dostępu (PIN)** obsługuje karta (przycisk klucza), nie integracja: PIN-y z `access_levels.json` (900 → poziom 1, 999 → 2, 7153 → 3), niczego nie zapisuje się w konfiguracji.
+- **Wybór encji** (przy dodawaniu, w „Rekonfiguruj” i w Opcjach; bez ograniczeń poziomem — zapis wymaga tokenu z zapisem): domyślnie powstaje tylko `binary_sensor` **Połączenie** (atrybuty: fw, api, can, tryb, id). Reszta (≈190 parametrów z `catalog.json`) tylko na Twoje życzenie, jako czujniki. Odznaczenie usuwa encję.
 - Odświeżanie 2-60 s. Offline: czujnik połączenia = wyłączony, encje „niedostępne”.
 
 ## Aktualizacje i diagnostyka
@@ -25,7 +25,7 @@ Wybierany przy dodawaniu integracji (pole „Uprawnienie”) i zmieniany w „Re
 ```yaml
 type: custom:teklapelletcan-card
 # entry_id: ...     # tylko gdy masz kilka modułów
-# level: 1          # opcjonalnie; domyślnie poziom z konfiguratora
+# level: 1          # opcjonalnie, na sztywno; domyślnie poziom ustawia PIN wpisany w karcie (klucz)
 ```
 Ekrany panelu to obrazy wyrenderowane z oprogramowania panelu FW2213TK (`analiza/`), więc układ jest identyczny z panelem; **na żywo** są pola tekstowe powiązane z PID (temperatury, kg w zasobniku, zegar HA itd.), a ikony/wskaźniki i niepowiązane teksty pokazują stan z renderu (OPEN: pełne wskaźniki na żywo wymagają kompozycji bitmap wg `home_indicators.json`). Menu i listy nastaw to prosty widok (nie piksel w piksel); wartości list czytane z kotła na żądanie. **Karta jest tylko do odczytu** - niczego nie zapisuje do kotła. Karta nie wymaga tworzenia encji (dane z koordynatora integracji).
 

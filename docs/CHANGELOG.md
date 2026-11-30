@@ -1,6 +1,7 @@
-## 0.4.5 — kontrola aktualizacji nie blokuje modułu
+## 0.4.6 — integracja bez PIN-ów, kontrola aktualizacji nie blokuje modułu
 - ESP: `GET /api/update` zwraca wynik kontroli wykonywanej w tle (po starcie, potem co 30 min) zamiast pobierać `latest.json` w obsłudze zapytania. Wcześniej, gdy moduł nie miał dostępu do GitHub, zapytanie blokowało serwer HTTP do ok. 18 s i HA/aplikacja widziały błędy „network". Przed pierwszym wynikiem: `503 {"code":"checking"}`.
 - HA: encja aktualizacji odpytuje co 30 min (wcześniej 3 h).
+- HA: **z integracji usunięto PIN i poziomy dostępu** (obsługuje je karta). Wybór encji jest w kroku dodawania modułu, w „Rekonfiguruj” i w Opcjach (obok odświeżania); „Rekonfiguruj” zmienia uprawnienie tokenu tylko po zaznaczeniu „Zmień uprawnienie”. Karta klasyczna ma przycisk klucza z PIN-em.
 
 ## 0.4.4 — instalacja integracji HA przez HACS, diagnostyka
 - Repozytorium: `custom_components/` i `hacs.json` w katalogu głównym (wymóg HACS; wcześniej `ha/custom_components/`). Dodanie: HACS → Własne repozytoria → `GieOeRZet/TeklaPelletCANv2` (Integration).

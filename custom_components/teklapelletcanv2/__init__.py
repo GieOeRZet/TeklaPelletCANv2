@@ -20,7 +20,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
 from .api import TeklaApi, TeklaError
-from .const import CONF_ID, CONF_LEVEL, CONF_PIDS, CONF_TOKEN, DOMAIN, URL_BASE, VERSION
+from .const import CONF_ID, CONF_PIDS, CONF_TOKEN, DOMAIN, URL_BASE, VERSION
 from .coordinator import TeklaCoordinator
 from .diag_sensor import DIAG_KEYS
 
@@ -116,7 +116,7 @@ def _coord(hass: HomeAssistant, entry_id: str | None) -> TeklaCoordinator | None
 
 
 def _snapshot(c: TeklaCoordinator) -> dict:
-    return {"values": c.values, "connected": bool(c.last_update_success), "level": int(c.entry.options.get(CONF_LEVEL, 0)), "name": c.entry.title,
+    return {"values": c.values, "connected": bool(c.last_update_success), "level": 0, "name": c.entry.title,
             "fw": (c.info or {}).get("fw"), "can": (c.info or {}).get("can")}
 
 
