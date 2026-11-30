@@ -557,34 +557,75 @@ fun Led(t: String, on: Boolean, c: Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) { Box(Modifier.size(34.dp, 7.dp).background(if (on) c else Mut.copy(alpha = .35f), RoundedCornerShape(4.dp))); Text(t, color = Mut, fontSize = 11.sp) }
 }
 
+/** Grafika ekranu jak w panelu Estyma (kociol wg 0x370A, palnik, grzejnik CO, zasobnik CWU/bufor, solary, magazyn). */
+@Composable
+fun PanelArt(ui: Ui, s: ScreenDef) {
+    if (s.image) { val id = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12; Ic(id, 128.dp); return }
+    val res = when {
+        s.id == "palnik" -> R.drawable.panel_burner
+        s.id.startsWith("co") -> R.drawable.panel_radiator
+        s.id == "cwu" -> R.drawable.panel_tank_cwu
+        s.id == "bufor" -> R.drawable.panel_tank_buffer
+        s.id == "solary" -> R.drawable.panel_solar
+        s.id == "magazyn" -> R.drawable.panel_warehouse
+        else -> 0
+    }
+    if (res != 0) Image(androidx.compose.ui.res.painterResource(res), null, Modifier.heightIn(max = 128.dp).widthIn(max = 150.dp), contentScale = ContentScale.Fit, filterQuality = androidx.compose.ui.graphics.FilterQuality.Medium)
+}
+
+/** Miniatura dobowego harmonogramu (0-24 h) dzisiejszego dnia, jak przycisk z paskiem czasu w panelu; dotkniecie otwiera harmonogram. */
+@Composable
+fun SchedMini(ui: Ui, id: String) {
+    val c = ui.m.circuits.firstOrNull { it.id == id } ?: return
+    val day = (java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7   // pon=0 .. nie=6
+    val pid = c.pids.getOrNull(day) ?: return
+    var mask by remember(pid) { mutableIntStateOf(0) }
+    LaunchedEffect(pid) { mask = ui.src.read(listOf(pid))[pid]?.toLong()?.toInt() ?: 0 }
+    val on = Color(0xFFE5483E); val off = Mut.copy(alpha = .25f)
+    Column(Modifier.fillMaxWidth().glassFace(RoundedCornerShape(10.dp), radius = 10.dp).clickable { ui.go("sched:" + id) }.padding(horizontal = 8.dp, vertical = 6.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(12.dp)) { val w = size.width / 24f; for (h in 0 until 24) drawRect(if ((mask shr h) and 1 == 1) on else off, Offset(h * w + .5f, 0f), androidx.compose.ui.geometry.Size(w - 1f, size.height)) }
+        Row(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) { for (t in listOf("0", "6", "12", "18", "24")) Text(t, color = Mut, fontSize = 8.sp) }
+    }
+}
+
 @Composable
 fun ScreenView(ui: Ui, s: ScreenDef) {
-    Card(s.title) {
-        // Wartosci (duza liczba, status, nastawa, tryb) - wspolne dla ukladu pionowego i "obrazek po lewej"
-        val values: @Composable () -> Unit = {
-            if (s.big != null) {
-                if (s.state != null) Text(ui.m.statusTables[s.state]?.getOrNull(ui.n(s.stateP ?: s.big)?.toInt() ?: 0) ?: "?", color = Txt, fontSize = 30.sp)
-                else BigValue(f1(ui.n(s.big)), s.bigUnit)
+    var showSet by remember(s.id) { mutableStateOf(false) }
+    var showModes by remember(s.id) { mutableStateOf(false) }
+    // Glowny kafel jak ekran panelu: grafika po lewej, duza wartosc/stan, po prawej przyciski trybu i harmonogramu, na dole wskazniki wyjsc i ikona ustawien
+    Column(Modifier.fillMaxWidth().glassFace(RoundedCornerShape(18.dp), radius = 18.dp).padding(14.dp)) {
+        Text(s.title.uppercase(), color = Mut, fontSize = 11.sp, letterSpacing = 0.9.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(6.dp))
+        Row(Modifier.fillMaxWidth().heightIn(min = 140.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.weight(.36f), contentAlignment = Alignment.Center) { PanelArt(ui, s) }
+            Column(Modifier.weight(.40f), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (s.big != null) {
+                    if (s.state != null) Text(ui.m.statusTables[s.state]?.getOrNull(ui.n(s.stateP ?: s.big)?.toInt() ?: 0) ?: "?", color = Txt, fontSize = 26.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    else BigValue(f1(ui.n(s.big)), s.bigUnit)
+                }
+                if (s.status != null) Text(ui.m.statusTables["ch"]?.getOrNull(ui.n(s.status)?.toInt() ?: 0) ?: "", color = Acc2, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                if (s.pill != null) Text("${f1(ui.n(s.pill), 0)}°C", color = Acc2, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp).glassFace(RoundedCornerShape(10.dp), radius = 10.dp).padding(horizontal = 12.dp, vertical = 4.dp))
+                if (s.big == null || s.state != null) for (k in s.kv.filter { it.cond == null || (ui.n(it.cond) ?: 0.0) != 0.0 }.take(4)) Text("${k.label}: ${f1(ui.n(k.pid), k.dec)} ${k.unit}".trim(), color = Txt, fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
-            if (s.status != null) Text(ui.m.statusTables["ch"]?.getOrNull(ui.n(s.status)?.toInt() ?: 0) ?: "", color = Acc2, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-            if (s.pill != null) Text("${f1(ui.n(s.pill), 0)}°C", color = Acc2, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp).glassFace(RoundedCornerShape(10.dp), radius = 10.dp).padding(horizontal = 12.dp, vertical = 5.dp))
-            if (s.mode != null) ModeChips(ui, s.mode)
-        }
-        if (s.image) {
-            // obrazek po lewej, po prawej wartosci i wskazniki stanow (bez ciemnego pudelka pod spodem)
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.weight(.44f), contentAlignment = Alignment.Center) { val id = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12; Ic(id, 128.dp) }
-                Column(Modifier.weight(.56f), horizontalAlignment = Alignment.CenterHorizontally) { values(); BarView(ui, s.bar, compact = true) }
+            Column(Modifier.weight(.24f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val mp = s.mode
+                if (mp != null) {
+                    val cur = ui.n(mp)?.toInt(); val m = ui.m.programModes.firstOrNull { it.v == cur }
+                    GlassButton({ showModes = !showModes }, Modifier.fillMaxWidth()) { if (m != null) Ic(m.icon, 22.dp, tint = if (!Pal.dark) Color(0xFF3F4E5A) else null) else Text("—", color = Mut) }
+                } else if (s.image) {
+                    val auto = (ui.n("0x3729") ?: 0.0) == 1.0
+                    Box(Modifier.fillMaxWidth().glassFace(RoundedCornerShape(16.dp), radius = 16.dp).padding(vertical = 10.dp), contentAlignment = Alignment.Center) { Ic(if (auto) 105 else 110, 26.dp, tint = if (!Pal.dark) Color(0xFF3F4E5A) else null) }
+                }
+                if (s.sched != null) SchedMini(ui, s.sched)
             }
-        } else {
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) { values() }
-            BarView(ui, s.bar)
         }
-        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
-            GlassButton({ ui.go("set:" + s.list) }) { Text("Nastawy", color = Txt) }
-            if (s.sched != null) GlassButton({ ui.go("sched:" + s.sched) }) { Text("Harmonogram", color = Txt) }
+        if (showModes && s.mode != null) ModeChips(ui, s.mode)
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { BarView(ui, s.bar, compact = true) }
+            GlassButton({ showSet = !showSet }, Modifier.padding(start = 8.dp)) { Ic(143, 24.dp, tint = if (!Pal.dark) Color(0xFF3F4E5A) else null) }
         }
     }
+    if (showSet) ListView(ui, s.list)
     val rows = s.kv.filter { it.cond == null || (ui.n(it.cond) ?: 0.0) != 0.0 }
     Card("Wartości") { if (rows.isEmpty()) Text("Brak danych", color = Mut); for (k in rows) RowItem(k.label, f1(ui.n(k.pid), k.dec) + " " + k.unit) }
 }
