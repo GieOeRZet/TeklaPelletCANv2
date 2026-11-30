@@ -1,3 +1,7 @@
+## 0.4.2 — poprawki po pierwszym uruchomieniu na sprzęcie
+- ESP: **`GET /api/state` zwraca teraz `ok:true`** zgodnie z `docs/API_ESP.md` (wcześniej, gdy moduł miał dane z kotła, odpowiedź nie zawierała `ok` i aplikacja uznawała moduł za offline). Skan Wi‑Fi na stronie serwisowej: ponowienie przy błędzie i log wyniku.
+- Android: wiersz „Aktualizacje” w Ustawienia › Dostęp; lista sieci Wi‑Fi przy konfiguracji BLE (skan na żądanie, bieżąca sieć, „Odśwież”); zabezpieczenia przed wyjątkiem uprawnień Bluetooth.
+
 ## 0.4.1 — czysty start po aktualizacji ze starego firmware v1
 - ESP: po aktualizacji OTA ze starego firmware PelletCAN v1 moduł **czyści dane starego firmware** (NVS: Wi‑Fi, hasło, tokeny) i startuje jak fabrycznie — parowanie od nowa przez BLE/AP. Niczego ze starego soft nie przenosi.
 - Pakiet `tekla_pellet_v1_signed.bin` (podpis wbudowany) do aktualizacji ze starego firmware przez jego stronę ustawień lub `tools/ota_upload.py --legacy --presigned` (potrzebny tylko jednorazowo stary token API).
