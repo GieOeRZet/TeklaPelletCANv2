@@ -584,11 +584,6 @@ private fun GlassSurface(
     seed: Int = 0,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    // bump map 'mrozonego szkla' (tools/gen_frost_texture.py): nieregularne maznieciia oswietlone z boku; kazdy kafel ma inny fragment tekstury (seed)
-    val texNeutral = ImageBitmap.imageResource(R.drawable.frost_bump)
-    val texActive = ImageBitmap.imageResource(R.drawable.frost_bump_active)
-    val brushNeutral = remember(texNeutral) { ShaderBrush(ImageShader(texNeutral, TileMode.Repeated, TileMode.Repeated)) }
-    val brushActive = remember(texActive) { ShaderBrush(ImageShader(texActive, TileMode.Repeated, TileMode.Repeated)) }
     val t = LocalTeklaGlassTheme.current
     val hazeState = LocalHazeState.current
     val shape = RoundedCornerShape(14.dp)
@@ -644,10 +639,7 @@ private fun GlassSurface(
                 .drawBehind {
                     val r = 14.dp.toPx()
                     val W = size.width; val H = size.height
-                    // 1) bump map (nieregularny relief oswietlony z boku); kazdy kafel inny fragment tekstury
-                    val ox = ((seed * 7919) and 0x1FF).toFloat(); val oy = ((seed * 104729) and 0x1FF).toFloat()
-                    translate(left = -ox, top = -oy) { drawRect(brush = if (active) brushActive else brushNeutral, topLeft = Offset(ox, oy), size = size, alpha = if (active) .75f else .50f) }
-                    // 2) KOPULA: kafel jak kropla wody (w przekroju luk). Swiatlo wchodzi od gory-lewej: rozjasnia krawedz i rozlewa sie do srodka;
+                    // 1) KOPULA: kafel jak kropla wody (w przekroju luk). Swiatlo wchodzi od gory-lewej: rozjasnia krawedz i rozlewa sie do srodka;
                     //    po przeciwnej stronie (dol, prawo) strona kopuly jest ciemniejsza i swiatlo wychodzi, zostawiajac refleks.
                     val w = 18.dp.toPx()
                     val lightIn = if (active) listOf(Color(0xFFCFEAFB).copy(alpha = .34f), glow.copy(alpha = .10f), Color.Transparent)
@@ -657,7 +649,7 @@ private fun GlassSurface(
                     val dark = listOf(Color.Transparent, Color.Black.copy(alpha = .15f))
                     drawRect(brush = Brush.linearGradient(dark, start = Offset(0f, H - w * 1.3f), end = Offset(0f, H)), topLeft = Offset(0f, H - w * 1.3f), size = Size(W, w * 1.3f))
                     drawRect(brush = Brush.linearGradient(dark, start = Offset(W - w * 1.3f, 0f), end = Offset(W, 0f)), topLeft = Offset(W - w * 1.3f, 0f), size = Size(w * 1.3f, H))
-                    // 3) refleks wyjscia swiatla przy dolnej i prawej krawedzi (aktywny: niebieski i mocniejszy)
+                    // 2) refleks wyjscia swiatla przy dolnej i prawej krawedzi (aktywny: niebieski i mocniejszy)
                     val exitC = if (active) glow else Color.White
                     val exitA = if (active) .60f else .16f
                     val t = if (active) 2.4.dp.toPx() else 1.6.dp.toPx()
@@ -667,7 +659,7 @@ private fun GlassSurface(
                     if (active) {   // miekka poswiata przy wyjsciu swiatla
                         drawRect(brush = Brush.linearGradient(listOf(Color.Transparent, glow.copy(alpha = .20f)), start = Offset(0f, H - 14.dp.toPx()), end = Offset(0f, H)), topLeft = Offset(W * .08f, H - 14.dp.toPx()), size = Size(W * .84f, 14.dp.toPx()))
                     }
-                    // 4) obwodka: bez zmian (cienka, jasna, dookola)
+                    // 3) obwodka: bez zmian (cienka, jasna, dookola)
                     drawRoundRect(
                         brush = Brush.linearGradient(listOf(Color.White.copy(alpha = .22f), Color.White.copy(alpha = .08f)), start = Offset(0f, 0f), end = Offset(W, H)),
                         topLeft = Offset(.5.dp.toPx(), .5.dp.toPx()), size = Size(W - 1.dp.toPx(), H - 1.dp.toPx()), cornerRadius = CornerRadius(r - .5.dp.toPx()),
