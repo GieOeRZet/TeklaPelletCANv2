@@ -64,6 +64,10 @@ class TeklaApi:
         """Zapis parametru (tylko token z uprawnieniem zapisu); zwraca wartosc po odczycie zwrotnym."""
         return float((await self.call("PUT", f"/api/param/{pid}", {"value": value}, timeout=12)).get("v", value))
 
+    async def alarms(self, n: int = 1) -> dict[str, Any]:
+        """Najnowsze alarmy z pierscienia historii kotla (GET /api/alarms?n=N): {pos, count, alarms:[{n, code, active, acked, ts}]}."""
+        return await self.call("GET", f"/api/alarms?n={n}")
+
     async def diag(self) -> dict[str, Any]:
         """Diagnostyka modulu (wersje, reset, pamiec, Wi-Fi, CAN) - GET /api/diag."""
         return await self.call("GET", "/api/diag")

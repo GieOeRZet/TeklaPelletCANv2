@@ -3,12 +3,16 @@ from __future__ import annotations
 
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass, BinarySensorEntity
 
+import json
+from pathlib import Path
+
 from .const import DOMAIN
 from .entity import TeklaEntity
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    async_add_entities([TeklaConnected(hass.data[DOMAIN][entry.entry_id])])
+    c = hass.data[DOMAIN][entry.entry_id]
+    async_add_entities([TeklaConnected(c), TeklaAlarm(c)])
 
 
 class TeklaConnected(TeklaEntity, BinarySensorEntity):
@@ -33,3 +37,34 @@ class TeklaConnected(TeklaEntity, BinarySensorEntity):
         a = {k: i.get(k) for k in ("fw", "api", "can", "uptime", "id") if i.get(k) is not None}
         a["zapis"] = bool(self.coordinator.entry.data.get("write"))
         return a
+
+
+ALARM_TEXTS: dict[str, str] = json.loads((Path(__file__).parent / "alarm_codes.json").read_text(encoding="utf-8"))   # kod -> tekst panelu (PL)
+
+
+def alarm_text(code) -> str:
+    return ALARM_TEXTS.get(str(int(code)), f"kod {int(code)}") if code else ""
+
+
+class TeklaAlarm(TeklaEntity, BinarySensorEntity):
+    """Alarm kotla: wlaczony, gdy najnowszy wpis historii alarmow jest aktywny (bit 16 rejestru alarmu)."""
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+    _attr_name = "Alarm"
+
+    def __init__(self, coordinator):
+        super().__init__(coordinator)
+        self._attr_unique_id = f"{self._dev}_alarm"
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.last_update_success and self.coordinator.alarm is not None
+
+    @property
+    def is_on(self) -> bool | None:
+        a = self.coordinator.alarm
+        return bool(a and a.get("active")) if a is not None else None
+
+    @property
+    def extra_state_attributes(self):
+        a = self.coordinator.alarm or {}
+        return {"kod": a.get("code"), "opis": alarm_text(a.get("code")), "potwierdzony": a.get("acked"), "czas_modulu": a.get("ts"), "zapisanych_alarmow": a.get("count")}

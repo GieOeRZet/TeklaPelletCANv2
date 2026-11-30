@@ -37,3 +37,6 @@ cat = sorted(out.values(), key=lambda e: e['pid'])
 dst = R / 'custom_components/teklapelletcanv2/catalog.json'; dst.parent.mkdir(parents=True, exist_ok=True)
 json.dump({'note': 'Generowane przez tools/gen_ha_catalog.py; nazwy wg list panelu (PL).', 'pids': cat}, open(dst, 'w'), ensure_ascii=False, indent=0, separators=(',', ':'))
 print(len(cat), 'PID-ow ->', dst)
+# kody alarmow -> tekst panelu (PL) dla encji alarmu w integracji HA
+am = json.load(open(R / 'data/device_model.json', encoding='utf-8'))['alarms']['codes']
+json.dump({k: v['panel_text_pl'] for k, v in am.items()}, open(R / 'custom_components/teklapelletcanv2/alarm_codes.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0, sort_keys=True)
