@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.nativeCanvas
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.hazeEffect
 import androidx.compose.ui.unit.dp
@@ -65,7 +66,7 @@ fun Modifier.glassFace(shape: Shape, strong: Boolean = false, radius: androidx.c
 /** Cien zewnetrzny jak CSS box-shadow (rozmycie gaussowskie, przesuniecie w dol), wycieta wewnetrzna czesc kafelka. */
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.outerShadow(radiusPx: Float, dy: Float, blurPx: Float, color: Color) {
     val path = androidx.compose.ui.graphics.Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, size.width, size.height, radiusPx, radiusPx)) }
-    androidx.compose.ui.graphics.drawscope.clipPath(path, androidx.compose.ui.graphics.ClipOp.Difference) {
+    clipPath(path, androidx.compose.ui.graphics.ClipOp.Difference) {
         drawIntoCanvas { c ->
             val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { this.color = color.toArgb(); maskFilter = android.graphics.BlurMaskFilter(blurPx / 2f, android.graphics.BlurMaskFilter.Blur.NORMAL) }
             c.nativeCanvas.drawRoundRect(0f, dy, size.width, size.height + dy, radiusPx, radiusPx, p)
