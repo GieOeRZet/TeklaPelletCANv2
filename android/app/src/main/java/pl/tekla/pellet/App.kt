@@ -272,10 +272,10 @@ fun BoilerImage(ui: Ui) {
 }
 
 @Composable
-fun BarView(ui: Ui, cells: List<Cell>, compact: Boolean = false, start: Boolean = false) {
+fun BarView(ui: Ui, cells: List<Cell>, compact: Boolean = false, start: Boolean = false, mini: Boolean = false) {
     if (cells.isEmpty()) return
     val frame = LocalFrame.current
-    Row((if (compact) Modifier.fillMaxWidth().padding(top = 8.dp) else Modifier.fillMaxWidth().padding(top = 12.dp).background(Panel2, RoundedCornerShape(12.dp)).border(1.dp, Line, RoundedCornerShape(12.dp)).padding(10.dp).heightIn(min = 66.dp)), horizontalArrangement = if (compact && !start) Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally) else Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+    Row((if (compact) Modifier.fillMaxWidth().padding(top = 8.dp) else Modifier.fillMaxWidth().padding(top = 12.dp).background(Panel2, RoundedCornerShape(12.dp)).border(1.dp, Line, RoundedCornerShape(12.dp)).padding(10.dp).heightIn(min = 66.dp)), horizontalArrangement = if (mini) Arrangement.spacedBy(0.dp, Alignment.CenterHorizontally) else if (compact && !start) Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally) else Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
         for (c in cells) {
             val s = ui.n(c.p)?.toInt() ?: 0
             val on = s != 0   // stan 0: statyczny blady slad ikony (jak wypalenie na wyswietlaczu), bez animacji
@@ -291,9 +291,9 @@ fun BarView(ui: Ui, cells: List<Cell>, compact: Boolean = false, start: Boolean 
                     if (!on) label = ""
                 }
             }
-            Column(Modifier.width(44.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.height(14.dp), contentAlignment = Alignment.Center) { Text(label, color = Acc2, fontSize = 10.sp, maxLines = 1, softWrap = false) }
-                Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) { IndicatorImage(indicatorIcon(ui.m, c, s, frame), on) }
+            Column(Modifier.width(if (mini) 26.dp else 44.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (!mini) Box(Modifier.height(14.dp), contentAlignment = Alignment.Center) { Text(label, color = Acc2, fontSize = 10.sp, maxLines = 1, softWrap = false) }
+                Box(Modifier.size(if (mini) 26.dp else 32.dp), contentAlignment = Alignment.Center) { val ind = indicatorIcon(ui.m, c, s, frame); IndicatorImage(ind, on, if (mini) minOf(ind.dp, 20) else ind.dp) }
             }
         }
     }
@@ -566,7 +566,7 @@ fun Led(t: String, on: Boolean, c: Color) {
 
 /** Grafika ekranu jak w panelu Estyma (kociol wg 0x370A, palnik, grzejnik CO, zasobnik CWU/bufor, solary, magazyn). */
 @Composable
-fun PanelArt(ui: Ui, s: ScreenDef) {
+fun PanelArt(ui: Ui, s: ScreenDef, artH: Int = 130) {
     if (s.image) { val id = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12; Ic(id, 140.dp); return }
     val res = when {
         s.id == "palnik" -> R.drawable.panel_burner
@@ -577,7 +577,7 @@ fun PanelArt(ui: Ui, s: ScreenDef) {
         s.id == "magazyn" -> R.drawable.panel_warehouse
         else -> 0
     }
-    if (res != 0) Image(androidx.compose.ui.res.painterResource(res), null, Modifier.fillMaxWidth().height(130.dp), contentScale = ContentScale.Fit)
+    if (res != 0) Image(androidx.compose.ui.res.painterResource(res), null, Modifier.fillMaxWidth().height(artH.dp), contentScale = ContentScale.Fit)
 }
 
 /** Miniatura dobowego harmonogramu (0-24 h) dzisiejszego dnia, jak przycisk z paskiem czasu w panelu; dotkniecie otwiera harmonogram. */
@@ -601,7 +601,7 @@ fun ScreenView(ui: Ui, s: ScreenDef) {
     val wide = s.bar.size > 3   // palnik: 5 wskaznikow - osobny rzad na dole kafla
     Column(Modifier.fillMaxWidth().glassFace(RoundedCornerShape(18.dp), radius = 18.dp, depth = true, hazeState = LocalHazeOpt.current).height(196.dp).padding(horizontal = 14.dp, vertical = 14.dp)) {
         Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.weight(.38f), contentAlignment = Alignment.Center) { PanelArt(ui, s) }
+            Column(Modifier.weight(.38f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) { PanelArt(ui, s, if (wide) 92 else 130); if (wide) BarView(ui, s.bar, compact = true, mini = true) }   // palnik (5 wskaznikow): pod grafika
             Column(Modifier.weight(.62f), verticalArrangement = Arrangement.Center) {
                 val statusText = when {
                     s.state != null -> null
@@ -624,7 +624,6 @@ fun ScreenView(ui: Ui, s: ScreenDef) {
                 if (!wide && s.bar.isNotEmpty()) Box(Modifier.padding(top = 2.dp)) { BarView(ui, s.bar, compact = true, start = true) }
             }
         }
-        if (wide) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { BarView(ui, s.bar, compact = true) }
     }
     // Nastawy: pierwsza pozycja "Tryb pracy" (na koncu wiersza aktualny tryb; dotkniecie = zmiana); gdy tryb zwiazany z harmonogramem (kociol: zawsze) - ponizej wiersz "Harmonogram"
     val modePid = s.mode ?: if (s.id == "kociol") "0x2002" else null   // 0x2002 = "Boiler program" (u16 0..3) - program kotla
