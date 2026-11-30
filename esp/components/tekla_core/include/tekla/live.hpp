@@ -10,7 +10,7 @@ struct LiveDef { uint16_t pid; LiveKind kind; uint16_t period_ms; uint8_t sets; 
 enum LiveScreen : uint8_t { LS_BASE = 1, LS_KOCIOL = 2, LS_PALNIK = 4, LS_CO = 8, LS_CWU = 16, LS_BUFOR = 32, LS_SOLAR = 64, LS_MAGAZYN = 128 };
 // Zrodlo: docs/ESP_API_V2.md 13.4 i data/device_model.json -> presenter_widget_map. Temperatury 1 Hz (1000 ms), stany wyjsc 1-2 s.
 static const LiveDef kLive[] = {
-  {0x2001, LK_DC, 1000, LS_BASE}, {0x2004, LK_PLAIN, 2000, LS_BASE}, {0x2005, LK_PLAIN, 2000, LS_BASE}, {0x2002, LK_PLAIN, 2000, LS_BASE}, {0x2007, LK_PLAIN, 1000, LS_BASE},
+  {0x2001, LK_DC, 1000, LS_BASE}, {0x2004, LK_PLAIN, 2000, LS_BASE}, {0x2005, LK_PLAIN, 2000, LS_BASE}, {0x2002, LK_PLAIN, 2000, LS_BASE}, {0x2007, LK_STATE, 1000, LS_BASE},
   {0x4000, LK_DC, 1000, LS_BASE | LS_KOCIOL}, {0x350A, LK_PLAIN, 30000, LS_BASE | LS_KOCIOL}, {0x350D, LK_PLAIN, 30000, LS_BASE | LS_KOCIOL}, {0x3333, LK_U16, 2000, LS_KOCIOL}, {0x3628, LK_PLAIN, 10000, LS_KOCIOL},
   {0x215F, LK_DC, 5000, LS_BASE}, {0x3721, LK_DC, 5000, LS_BASE}, {0x3729, LK_PLAIN, 60000, LS_BASE},
   {0x3600, LK_PLAIN, 30000, LS_BASE}, {0x3601, LK_PLAIN, 5000, LS_BASE}, {0x3603, LK_PLAIN, 30000, LS_BASE},
