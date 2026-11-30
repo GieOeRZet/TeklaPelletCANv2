@@ -24,6 +24,12 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.ImageShader
+import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -357,7 +363,7 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
     val burn = ui.n("0x3710") ?: 0.0
     val image = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12
 
-    GlassSurface(modifier.clickable { ui.go("kociol") }) {
+    GlassSurface(modifier.clickable { ui.go("kociol") }, seed = 11) {
         Column(Modifier.fillMaxSize()) {
             Row(
                 Modifier.fillMaxWidth().weight(1f).padding(horizontal = 10.dp, vertical = 7.dp).offset(y = 10.dp),
@@ -444,6 +450,7 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
         modifier = modifier,
         active = m.active,
         activeColor = m.accent,
+        seed = m.id.hashCode(),
         click = click,
         icon = {
             // One shared module template: no per-module colours.
@@ -518,13 +525,15 @@ private fun GlassTileTemplate(
     click: () -> Unit,
     icon: @Composable () -> Unit,
     body: @Composable ColumnScope.() -> Unit,
-    trailing: (@Composable () -> Unit)?
+    trailing: (@Composable () -> Unit)?,
+    seed: Int = 0
 ) {
     val t = LocalTeklaGlassTheme.current
     GlassSurface(
         modifier = modifier.clickable(onClick = click),
         active = active,
-        activeColor = activeColor
+        activeColor = activeColor,
+        seed = seed
     ) {
         Box(Modifier.fillMaxSize()) {
             Row(
@@ -572,8 +581,14 @@ private fun GlassSurface(
     modifier: Modifier = Modifier,
     active: Boolean = false,
     activeColor: Color = Color.Transparent,
+    seed: Int = 0,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    // bump map 'mrozonego szkla' (tools/gen_frost_texture.py): nieregularne maznieciia oswietlone z boku; kazdy kafel ma inny fragment tekstury (seed)
+    val texNeutral = ImageBitmap.imageResource(R.drawable.frost_bump)
+    val texActive = ImageBitmap.imageResource(R.drawable.frost_bump_active)
+    val brushNeutral = remember(texNeutral) { ShaderBrush(ImageShader(texNeutral, TileMode.Repeated, TileMode.Repeated)) }
+    val brushActive = remember(texActive) { ShaderBrush(ImageShader(texActive, TileMode.Repeated, TileMode.Repeated)) }
     val t = LocalTeklaGlassTheme.current
     val hazeState = LocalHazeState.current
     val shape = RoundedCornerShape(14.dp)
@@ -628,6 +643,8 @@ private fun GlassSurface(
                 )
                 .drawBehind {
                     val r = 14.dp.toPx()
+                    val ox = ((seed * 7919) and 0x1FF).toFloat(); val oy = ((seed * 104729) and 0x1FF).toFloat()
+                    translate(left = -ox, top = -oy) { drawRect(brush = if (active) brushActive else brushNeutral, topLeft = Offset(ox, oy), size = size) }
                     if (active) {
                         // Refleksy w kolorze (jak swiatlo zalamane w kropli): szeroka miekka poswiata przy krawedzi, waski jasny brzeg,
                         // jasny refleks wzdluz gornej krawedzi i skupione swiatlo przy dolnej krawedzi i lewym-dolnym rogu. Srodek zostaje klarowny.
@@ -732,7 +749,7 @@ fun GlassBottomBar(ui: Ui, screen: String, modifier: Modifier = Modifier) {
         add(Triple("power", "Power", 4))
         add(Triple("more", "Menu", 5))
     }.take(6)
-    GlassSurface(modifier.navigationBarsPadding().fillMaxWidth().height(74.dp)) {
+    GlassSurface(modifier.navigationBarsPadding().fillMaxWidth().height(74.dp), seed = 23) {
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             for ((id, title, icon) in tabs) {
                 val selected = screen == id
