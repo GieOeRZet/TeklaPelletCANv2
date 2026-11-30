@@ -51,6 +51,17 @@ bool beta_check(char* version, size_t vn, char* err, size_t en, bool stable) {
   char base[160], url[200]; if (stable) strlcpy(base, cfg::kReleaseBaseUrl, sizeof base); else beta_get_url(base, sizeof base); snprintf(url, sizeof url, "%s/%s", base, stable ? "latest.json" : "beta.json"); static Txt t; t.n = 0; t.b[0] = 0; int st = http_get(url, txt_cb, &t);
   if (st != 200) { snprintf(err, en, "http_%d", st); return false; } cJSON* j = cJSON_Parse(t.b); const cJSON* v = j ? cJSON_GetObjectItem(j, "version") : nullptr; bool ok = v && cJSON_IsString(v); if (ok) strlcpy(version, v->valuestring, vn); else strlcpy(err, "bad_manifest", en); cJSON_Delete(j); return ok;
 }
+static char g_uver[48], g_uerr[32]; static volatile int g_ustate;       // 0 = brak wyniku, 1 = ok, -1 = blad
+int update_cached(char* version, size_t vn, char* err, size_t en) { if (g_ustate == 1) strlcpy(version, g_uver, vn); else if (g_ustate == -1) strlcpy(err, g_uerr, en); return g_ustate; }
+static void update_check_task(void*) {
+  vTaskDelay(pdMS_TO_TICKS(20000));
+  for (;;) {
+    char v[48] = {}, e[32] = {}; bool ok = beta_check(v, sizeof v, e, sizeof e, true);
+    if (ok) { strlcpy(g_uver, v, sizeof g_uver); g_ustate = 1; } else { strlcpy(g_uerr, e, sizeof g_uerr); if (g_ustate != 1) g_ustate = -1; }
+    vTaskDelay(pdMS_TO_TICKS(ok ? 1800000 : 300000));
+  }
+}
+void update_check_start() { xTaskCreate(update_check_task, "updchk", 6144, nullptr, 2, nullptr); }
 struct Dl { esp_ota_handle_t h; const esp_partition_t* part; size_t total, got; bool started; };
 static bool dl_cb(void* u, esp_http_client_handle_t cl, const uint8_t* d, int n) {
   Dl* x = (Dl*)u;

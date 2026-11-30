@@ -1,7 +1,7 @@
 {
   "domain": "teklapelletcanv2",
   "name": "TeklaPelletCANv2",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "documentation": "https://github.com/GieOeRZet/TeklaPelletCANv2/tree/main/ha",
   "issue_tracker": "https://github.com/GieOeRZet/TeklaPelletCANv2/issues",
   "codeowners": [
