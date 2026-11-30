@@ -1,3 +1,6 @@
+## 0.5.0 — aktualizacja modułu z telefonu (jak WLED)
+- Android: karta „Aktualizacje” ma przycisk **Sprawdź aktualizacje** (GitHub). Gdy jest nowsze firmware, przycisk **Zaktualizuj moduł do X**: **telefon pobiera plik `tekla_pellet.bin` z wydania GitHub i wgrywa go do modułu** (`POST /api/ota/fw`), więc moduł nie musi mieć dostępu do internetu (np. sieć IoT bez wyjścia). Wymaga hasła urządzenia (operacje serwisowe, hasło nie jest zapisywane). Po wgraniu aplikacja czeka na restart i sprawdza wersję. Gdy moduł sam ma internet, dostępny jest też przycisk „Niech moduł pobierze sam”.
+
 ## 0.4.9 — poprawne wartości parametrów 8-bitowych
 - ESP: wartości „na żywo” typu PLAIN dekodowane według typu PID z modelu panelu. Parametry 8-bitowe zwracały słowo ze starszym bajtem 0x01 (np. liczba obwodów CO 0x2105 = **257** zamiast 1, CWU 0x2106 = 257, bufor 0x2107 = **256** zamiast 0, solar 0x2108 = 256, zasilanie 0x2005 = 257). Skutek w aplikacji: „CO 1-4” zamiast „CO”, menu Konfiguracja pokazywało wszystko (bufor, solary jakby były), złe warunki widoczności. Wykryte przez `probe` na prawdziwym module.
 
