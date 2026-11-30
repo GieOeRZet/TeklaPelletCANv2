@@ -683,10 +683,27 @@ fun ListView(ui: Ui, key: String, readOnly: Boolean = false, top: (@Composable C
                 val pid = r.pid ?: continue
                 val cur = lv[pid]
                 val shown = if (cur == null) "…" else r.options?.firstOrNull { it.v == Math.round(cur).toInt() }?.label ?: f1(cur, if (ui.m.scale(pid) < 1.0) 1 else 0)
-                RowItem(r.label, shown, false, if (readOnly) null else { { ui.open(Dlg.EditRow(r, cur) { nv -> lv = lv + (pid to nv) }) } })
+                if (!readOnly && r.kind == "switch" && r.dialog != "radio") SwitchRow(ui, r.label, pid, cur) { nv -> lv = lv + (pid to nv) }   // jak w oryginale: przelacznik w wierszu, bez okna z suwakiem 0-1
+                else RowItem(r.label, shown, false, if (readOnly) null else { { ui.open(Dlg.EditRow(r, cur) { nv -> lv = lv + (pid to nv) }) } })
             }
         }
     }
+}
+
+/** Wiersz z przelacznikiem (parametry 0/1 z listy nastaw): zapis od razu po dotknieciu, potem odczyt zwrotny z kotla. */
+@Composable
+fun SwitchRow(ui: Ui, label: String, pid: String, cur: Double?, onSet: (Double) -> Unit) {
+    val scope = rememberCoroutineScope()
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label.trim(), color = Txt, fontSize = 15.sp, modifier = Modifier.weight(1f))
+        Switch(checked = (cur ?: 0.0) != 0.0, enabled = cur != null, colors = SwitchDefaults.colors(checkedTrackColor = Acc, checkedThumbColor = OnAcc), onCheckedChange = { on ->
+            scope.launch {
+                val v = if (on) 1.0 else 0.0; val e = ui.src.write(pid, v)
+                if (e == null) { onSet(ui.src.read(listOf(pid))[pid] ?: v); ui.toast(if (on) "Włączono" else "Wyłączono") } else ui.toast(e)
+            }
+        })
+    }
+    HorizontalDivider(color = Line)
 }
 
 @Composable
