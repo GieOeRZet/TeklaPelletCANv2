@@ -555,113 +555,20 @@ private fun GlassSurface(
     activeColor: Color = Color.Transparent,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val t = LocalTeklaGlassTheme.current
-    val hazeState = LocalHazeState.current
+    // Styl jak szklane przyciski w calej aplikacji (GlassKit.glassFace): lekka, przezroczysta tafla z cienkim jasnym brzegiem, bez rozmycia i ciezkich efektow.
+    // Aktywny modul = ta sama tafla + subtelny niebieski brzeg i delikatna poswiata przy dolnej krawedzi.
     val shape = RoundedCornerShape(14.dp)
-    val dark = Pal.dark   // tryb jasny: mleczne biale szklo; ciemny: bez zmian
-    val glassStyle = remember(dark) {
-        HazeStyle(
-            backgroundColor = Color.Transparent,
-            tints = listOf(
-                // Darker glass: keep the colored background as atmosphere, not as the card color.
-                HazeTint(if (dark) Color.Black.copy(alpha = .06f) else Color.White.copy(alpha = .08f))
-            ),
-            blurRadius = 42.dp,
-            noiseFactor = .024f
-        )
-    }
-
-    // Aktywny modul = "kropla wody na mrozonej szybie": szklo klarowne (slaby blur, prawie bez tintu), kolor tylko w refleksach przy krawedziach.
-    val clearStyle = remember(dark) {
-        HazeStyle(
-            backgroundColor = Color.Transparent,
-            tints = listOf(HazeTint(Color.White.copy(alpha = if (dark) .03f else .16f))),
-            blurRadius = 7.dp,
-            noiseFactor = 0f
-        )
-    }
-    // Szklo polozone na wierzchu: nieaktywny modul = spokojne, polprzezroczyste szklo z cienkim jasnym brzegiem od gory;
-    // aktywny = to samo szklo z niebieskim podswietleniem krawedzi (swiatlo pod szklem), najsilniejszym od lewego-dolnego rogu.
-    // Jeden wspolny wyglad dla wszystkich modulow (bez kolorow per modul).
     val glow = Color(0xFF5BB0D6)
     Box(
         modifier
-            .shadow(
-                if (active) 8.dp else 3.dp,
-                shape,
-                clip = false,
-                ambientColor = Color.Black.copy(alpha = if (dark) .30f else .12f),
-                spotColor = if (active) glow.copy(alpha = .38f) else Color.Black.copy(alpha = if (dark) .28f else .12f)
-            )
-            .clip(shape)
-            .hazeEffect(
-                state = hazeState,
-                style = if (active) clearStyle else glassStyle
-            )
+            .shadow(if (active) 6.dp else 3.dp, shape, clip = false, ambientColor = Color.Black.copy(alpha = if (Pal.dark) .28f else .10f), spotColor = if (active) glow.copy(alpha = .30f) else Color.Black.copy(alpha = if (Pal.dark) .24f else .10f))
+            .glassFace(shape, strong = active)
+            .then(if (active) Modifier.drawBehind {
+                drawRoundRect(color = glow.copy(alpha = .55f), topLeft = Offset(.5.dp.toPx(), .5.dp.toPx()), size = Size(size.width - 1.dp.toPx(), size.height - 1.dp.toPx()), cornerRadius = CornerRadius(14.dp.toPx() - .5.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()))
+                drawCircle(brush = Brush.radialGradient(listOf(glow.copy(alpha = .18f), Color.Transparent), center = Offset(size.width * .08f, size.height * .98f), radius = size.maxDimension * .6f), radius = size.maxDimension * .6f, center = Offset(size.width * .08f, size.height * .98f))
+            } else Modifier)
     ) {
-        Box(
-            Modifier
-                .matchParentSize()
-                .background(
-                    brush = Brush.verticalGradient(
-                        colors = if (!dark) (if (active) listOf(Color.White.copy(alpha = .16f), Color.White.copy(alpha = .08f)) else listOf(Color.White.copy(alpha = .30f), Color.White.copy(alpha = .16f)))
-                        else if (active) listOf(Color.White.copy(alpha = .07f), Color.White.copy(alpha = .04f))
-                        else listOf(Color.White.copy(alpha = .06f), Color.White.copy(alpha = .035f))
-                    )
-                )
-                .drawBehind {
-                    val r = 14.dp.toPx()
-                    if (active) {
-                        // Refleksy w kolorze (jak swiatlo zalamane w kropli): szeroka miekka poswiata przy krawedzi, waski jasny brzeg,
-                        // jasny refleks wzdluz gornej krawedzi i skupione swiatlo przy dolnej krawedzi i lewym-dolnym rogu. Srodek zostaje klarowny.
-                        for ((wDp, a) in listOf(9f to .03f, 5f to .05f, 2.4f to .10f)) {
-                            val w = wDp.dp.toPx()
-                            drawRoundRect(
-                                brush = Brush.linearGradient(listOf(glow.copy(alpha = a * .8f), glow.copy(alpha = a), glow.copy(alpha = a * .6f)), start = Offset(0f, 0f), end = Offset(size.width, size.height)),
-                                topLeft = Offset(w / 2, w / 2), size = Size(size.width - w, size.height - w), cornerRadius = CornerRadius(r - w / 2),
-                                style = androidx.compose.ui.graphics.drawscope.Stroke(width = w)
-                            )
-                        }
-                        drawRoundRect(   // obwodka taka sama jak na nieaktywnym (cienka, jasna); kolor zostaje tylko w refleksach
-                            brush = Brush.linearGradient(if (dark) listOf(Color.White.copy(alpha = .22f), Color.White.copy(alpha = .08f)) else listOf(Color(0xFF5C7488).copy(alpha = .40f), Color(0xFF5C7488).copy(alpha = .16f)), start = Offset(0f, 0f), end = Offset(size.width, size.height)),
-                            topLeft = Offset(.5.dp.toPx(), .5.dp.toPx()), size = Size(size.width - 1.dp.toPx(), size.height - 1.dp.toPx()), cornerRadius = CornerRadius(r - .5.dp.toPx()),
-                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
-                        )
-                        drawCircle(
-                            brush = Brush.radialGradient(listOf(glow.copy(alpha = .16f), Color.Transparent), center = Offset(size.width * .06f, size.height * .96f), radius = size.maxDimension * .55f),
-                            radius = size.maxDimension * .55f, center = Offset(size.width * .06f, size.height * .96f)
-                        )
-                    } else {
-                        // wypukla, "mrozona" tafla (pomysl z FrostedTile): miekka poswiata w gornej-lewej czesci i delikatny ukosny polysk;
-                        // kolory neutralne (bez cyjanu), bardzo niskie alfa. Rozmycie tla robi Haze (Modifier.blur rozmywalby zawartosc kafla).
-                        // neutralna baza: biala poswiata u gory-lewej (gloss) + delikatny cien u dolu-prawej; zero barwy
-                        drawRect(
-                            brush = Brush.radialGradient(
-                                listOf(Color.White.copy(alpha = if (dark) .08f else .22f), Color.White.copy(alpha = if (dark) .02f else .06f), Color.Transparent),
-                                center = Offset(size.width * .35f, size.height * .25f), radius = size.width * .75f
-                            )
-                        )
-                        drawRect(
-                            brush = Brush.linearGradient(
-                                listOf(Color.Transparent, Color.Black.copy(alpha = if (dark) .07f else .04f)),
-                                start = Offset(size.width * .45f, size.height * .45f), end = Offset(size.width, size.height)
-                            )
-                        )
-                        // cienki jasny brzeg dookola (jasniejszy od gory-lewej); szklo jasniejsze od tla, bez ciemnej obwodki
-                        drawRoundRect(
-                            brush = Brush.linearGradient(if (dark) listOf(Color.White.copy(alpha = .22f), Color.White.copy(alpha = .08f)) else listOf(Color(0xFF5C7488).copy(alpha = .40f), Color(0xFF5C7488).copy(alpha = .16f)), start = Offset(0f, 0f), end = Offset(size.width, size.height)),
-                            topLeft = Offset(.5.dp.toPx(), .5.dp.toPx()), size = Size(size.width - 1.dp.toPx(), size.height - 1.dp.toPx()), cornerRadius = CornerRadius(r - .5.dp.toPx()),
-                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
-                        )
-                    }
-                }
-        )
-
-        Box(
-            Modifier
-                .fillMaxSize()
-                .padding(horizontal = 10.dp, vertical = 4.dp)
-        ) {
+        Box(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 4.dp)) {
             Column(content = content)
         }
     }
