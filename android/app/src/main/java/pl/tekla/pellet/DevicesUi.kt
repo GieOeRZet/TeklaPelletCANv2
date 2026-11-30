@@ -136,8 +136,18 @@ fun AppSettings(ui: Ui) {
 }
 private fun phoneSsids(c: Context): List<String> = try {
     val ok = c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-    @Suppress("DEPRECATION") if (!ok) emptyList() else (c.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager).scanResults.map { it.SSID }.filter { it.isNotEmpty() }.distinct()
+    @Suppress("DEPRECATION") if (!ok) emptyList() else {
+        val w = c.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+        val cur = w.connectionInfo?.ssid?.trim('"')?.takeIf { it.isNotEmpty() && it != "<unknown ssid>" }
+        (listOfNotNull(cur) + w.scanResults.sortedByDescending { it.level }.map { it.SSID }).filter { it.isNotEmpty() }.distinct()
+    }
 } catch (e: Exception) { emptyList() }
+
+/** Odswieza liste sieci telefonu: prosi system o skan (Android ogranicza czestotliwosc), czeka chwile i czyta wyniki. */
+private suspend fun refreshPhoneSsids(c: Context): List<String> {
+    try { @Suppress("DEPRECATION") (c.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager).startScan() } catch (e: Exception) { }
+    delay(3000); return phoneSsids(c)
+}
 
 @Composable
 private fun ClockCard() {
@@ -196,7 +206,10 @@ fun BleSetupCard(ui: Ui) {
             Text("${i.optString("name")} · ${i.optString("id")} · fw ${i.optString("fw")}", color = Mut, fontSize = 12.sp)
             if (i.optInt("api") != 2) Text("Niezgodna wersja API modułu.", color = Bad, fontSize = 13.sp)
             Text("Sieć Wi-Fi", color = Txt, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
-            if (nets.isNotEmpty()) Row(Modifier.fillMaxWidth()) { Column { for (n in nets.take(6)) TextButton({ ssid = n }) { Text(n, color = if (n == ssid) Acc else Txt) } } }
+            LaunchedEffect(sel) { nets = phoneSsids(ctx); val r = refreshPhoneSsids(ctx); if (r.isNotEmpty()) nets = r }
+            if (nets.isNotEmpty()) Row(Modifier.fillMaxWidth()) { Column { for (n in nets.take(8)) TextButton({ ssid = n }) { Text(n, color = if (n == ssid) Acc else Txt) } } }
+            else Text("Telefon nie podał listy sieci (potrzebna zgoda na lokalizację i włączona lokalizacja w telefonie). Wpisz nazwę sieci ręcznie.", color = Mut, fontSize = 12.sp)
+            TextButton({ scope.launch { nets = refreshPhoneSsids(ctx) } }) { Text("Odśwież listę sieci") }
             OutlinedTextField(ssid, { ssid = it }, label = { Text("Nazwa sieci (SSID)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(wpw, { wpw = it }, label = { Text("Hasło Wi-Fi") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
             if (setup) {
