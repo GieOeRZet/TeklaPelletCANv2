@@ -15,7 +15,24 @@ Plik .bin = esp/build/tekla_pellet.bin (z `idf.py build`) albo zalacznik wydania
 """
 import argparse, getpass, hashlib, json, os, sys, urllib.request
 
-RELEASE = "https://github.com/GieOeRZet/TeklaPelletCANv2/releases/latest/download/tekla_pellet.bin"
+REPO = "GieOeRZet/TeklaPelletCANv2"
+
+
+def latest_release_url():
+    """Adres tekla_pellet.bin ostatniego wydania vX.Y.Z (lista wydan, bo /releases/latest bywa zajete przez wydanie instalatora)."""
+    import re
+    with urllib.request.urlopen(urllib.request.Request(f"https://api.github.com/repos/{REPO}/releases?per_page=30", headers={"Accept": "application/vnd.github+json"}), timeout=30) as r:
+        rels = json.loads(r.read())
+    best = None
+    for x in rels:
+        tag = x.get("tag_name", "")
+        if re.fullmatch(r"v\d+\.\d+\.\d+", tag) and not x.get("draft") and not x.get("prerelease"):
+            key = tuple(int(n) for n in tag[1:].split("."))
+            if best is None or key > best[0]:
+                best = (key, tag)
+    if best is None:
+        sys.exit("nie znaleziono wydania vX.Y.Z na GitHub")
+    return f"https://github.com/{REPO}/releases/download/{best[1]}/tekla_pellet.bin"
 
 
 def call(base, method, path, body=None, token=None, timeout=15):
@@ -60,8 +77,9 @@ def main():
     ap.add_argument("--password", help="haslo urzadzenia (domyslnie: zmienna TPC_PASSWORD albo pytanie)")
     a = ap.parse_args()
     if a.latest:
-        print("pobieram", RELEASE)
-        image = urllib.request.urlopen(RELEASE, timeout=60).read()
+        url = latest_release_url()
+        print("pobieram", url)
+        image = urllib.request.urlopen(url, timeout=60).read()
     elif a.bin:
         image = open(a.bin, "rb").read()
     else:

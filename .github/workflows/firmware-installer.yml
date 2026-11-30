@@ -84,7 +84,7 @@ jobs:
           set -euo pipefail
           F=$(find img -name tekla_pellet_flash.bin | head -1); M=$(find img -name manifest.json | head -1)
           gh release delete installer-latest --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
-          gh release create installer-latest "$F" "$M" \
+          gh release create installer-latest "$F" "$M" --latest=false \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "TeklaPelletCANv2 — instalator" \
