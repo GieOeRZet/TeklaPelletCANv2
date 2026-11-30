@@ -265,10 +265,10 @@ fun BoilerImage(ui: Ui) {
 }
 
 @Composable
-fun BarView(ui: Ui, cells: List<Cell>) {
+fun BarView(ui: Ui, cells: List<Cell>, compact: Boolean = false) {
     if (cells.isEmpty()) return
     val frame = LocalFrame.current
-    Row(Modifier.fillMaxWidth().padding(top = 12.dp).background(Panel2, RoundedCornerShape(12.dp)).border(1.dp, Line, RoundedCornerShape(12.dp)).padding(10.dp).heightIn(min = 66.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+    Row((if (compact) Modifier.fillMaxWidth().padding(top = 8.dp) else Modifier.fillMaxWidth().padding(top = 12.dp).background(Panel2, RoundedCornerShape(12.dp)).border(1.dp, Line, RoundedCornerShape(12.dp)).padding(10.dp).heightIn(min = 66.dp)), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
         for (c in cells) {
             val s = ui.n(c.p)?.toInt() ?: 0
             val on = s != 0   // stan 0: statyczny blady slad ikony (jak wypalenie na wyswietlaczu), bez animacji
@@ -560,17 +560,26 @@ fun Led(t: String, on: Boolean, c: Color) {
 @Composable
 fun ScreenView(ui: Ui, s: ScreenDef) {
     Card(s.title) {
-        if (s.image) BoilerImage(ui)
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        // Wartosci (duza liczba, status, nastawa, tryb) - wspolne dla ukladu pionowego i "obrazek po lewej"
+        val values: @Composable () -> Unit = {
             if (s.big != null) {
                 if (s.state != null) Text(ui.m.statusTables[s.state]?.getOrNull(ui.n(s.stateP ?: s.big)?.toInt() ?: 0) ?: "?", color = Txt, fontSize = 30.sp)
                 else BigValue(f1(ui.n(s.big)), s.bigUnit)
             }
             if (s.status != null) Text(ui.m.statusTables["ch"]?.getOrNull(ui.n(s.status)?.toInt() ?: 0) ?: "", color = Acc2, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-            if (s.pill != null) Text("${f1(ui.n(s.pill), 0)}°C", color = Acc2, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp).background(Panel2, RoundedCornerShape(6.dp)).border(1.dp, Line, RoundedCornerShape(6.dp)).padding(horizontal = 9.dp, vertical = 3.dp))
+            if (s.pill != null) Text("${f1(ui.n(s.pill), 0)}°C", color = Acc2, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp).glassFace(RoundedCornerShape(10.dp), radius = 10.dp).padding(horizontal = 12.dp, vertical = 5.dp))
             if (s.mode != null) ModeChips(ui, s.mode)
         }
-        BarView(ui, s.bar)
+        if (s.image) {
+            // obrazek po lewej, po prawej wartosci i wskazniki stanow (bez ciemnego pudelka pod spodem)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.weight(.44f), contentAlignment = Alignment.Center) { val id = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12; Ic(id, 128.dp) }
+                Column(Modifier.weight(.56f), horizontalAlignment = Alignment.CenterHorizontally) { values(); BarView(ui, s.bar, compact = true) }
+            }
+        } else {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) { values() }
+            BarView(ui, s.bar)
+        }
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
             GlassButton({ ui.go("set:" + s.list) }) { Text("Nastawy", color = Txt) }
             if (s.sched != null) GlassButton({ ui.go("sched:" + s.sched) }) { Text("Harmonogram", color = Txt) }
