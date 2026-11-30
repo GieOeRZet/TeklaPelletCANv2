@@ -196,28 +196,22 @@ private fun ErgieLogo(modifier: Modifier = Modifier) {
 @Composable
 fun GlassHomeHeader(ui: Ui, connected: Boolean) {
     val t = LocalTeklaGlassTheme.current
+    // Jeden rzad, wyrownany w pionie: logo z lewej, "kontrolka + Polaczono" na srodku, ikona powiadomien z prawej
     Row(
-        Modifier.fillMaxWidth().statusBarsPadding().height(54.dp).padding(start = 14.dp, end = 8.dp),
+        Modifier.fillMaxWidth().statusBarsPadding().height(44.dp).padding(start = 14.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
-            ErgieLogo(Modifier.height(30.dp).aspectRatio(600f / 118f))   // wysokosc jak ikona powiadomien
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.size(9.dp).clip(CircleShape).background(if (connected) t.activeGreen else t.alarm))
-                Text(if (connected) "Połączono" else "Brak połączenia", color = t.textSecondary, fontSize = 12.sp)
-            }
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) { ErgieLogo(Modifier.height(28.dp).aspectRatio(600f / 118f)) }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.size(9.dp).clip(CircleShape).background(if (connected) t.activeGreen else t.alarm))
+            Text(if (connected) "Połączono" else "Brak połączenia", color = t.textSecondary, fontSize = 12.sp, maxLines = 1)
         }
-        Box(
-            Modifier.width(42.dp).height(54.dp).clickable { ui.go("alarms") },
-            contentAlignment = Alignment.Center
-        ) {
-            SimpleHomeGlyph("alarm", 30.dp, t.textSecondary)
-            if (ui.alarmActive) {
-                Box(
-                    Modifier.align(Alignment.TopEnd).size(12.dp)
-                        .clip(CircleShape).background(t.alarm)
-                        .border(1.dp, t.background, CircleShape)
-                )
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+            Box(Modifier.size(42.dp).clickable { ui.go("alarms") }, contentAlignment = Alignment.Center) {
+                SimpleHomeGlyph("alarm", 28.dp, t.textSecondary)
+                if (ui.alarmActive) {
+                    Box(Modifier.align(Alignment.TopEnd).size(12.dp).clip(CircleShape).background(t.alarm).border(1.dp, t.background, CircleShape))
+                }
             }
         }
     }
