@@ -31,6 +31,9 @@ jobs:
           python3 tools/gen_ha_catalog.py
           git diff --exit-code -- ha/custom_components/teklapelletcanv2/catalog.json
           node --check ha/custom_components/teklapelletcanv2/www/teklapelletcan-card.js
+          node --check ha/custom_components/teklapelletcanv2/www/teklapelletcan-modern-card.js
+          W=ha/custom_components/teklapelletcanv2/www
+          cmp ui/gen/app.json $W/app.json && cmp ui/gen/model.min.json $W/model.min.json && cmp data/access_levels.json $W/access_levels.json && diff -rq ui/assets/ic $W/ic
       - name: Testy rdzenia (natywne)
         run: sh esp/components/tekla_core/test/run.sh
   idf-build:

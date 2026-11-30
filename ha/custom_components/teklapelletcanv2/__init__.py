@@ -33,9 +33,11 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     www = Path(__file__).parent / "www"
     await hass.http.async_register_static_paths([StaticPathConfig(URL_BASE, str(www), False)])
     add_extra_js_url(hass, f"{URL_BASE}/teklapelletcan-card.js?v={VERSION}")   # karta ladowana automatycznie (bez recznego dodawania zasobu)
+    add_extra_js_url(hass, f"{URL_BASE}/teklapelletcan-modern-card.js?v={VERSION}")   # karta "Modern Glass" (poziomo)
     websocket_api.async_register_command(hass, ws_subscribe)
     websocket_api.async_register_command(hass, ws_read)
     websocket_api.async_register_command(hass, ws_write)
+    websocket_api.async_register_command(hass, ws_alarms)
     websocket_api.async_register_command(hass, ws_devices)
     return True
 
@@ -133,3 +135,19 @@ async def ws_write(hass, connection, msg):
         connection.send_error(msg["id"], e.code or "error", str(e))
         return
     connection.send_result(msg["id"], {"value": v})
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/alarms", vol.Optional("entry_id"): str})
+@websocket_api.async_response
+async def ws_alarms(hass, connection, msg):
+    """Lista alarmow z modułu (GET /api/alarms) dla karty."""
+    c = _coord(hass, msg.get("entry_id"))
+    if c is None:
+        connection.send_error(msg["id"], "not_found", "Brak skonfigurowanego modułu")
+        return
+    try:
+        j = await c.api.call("GET", "/api/alarms")
+    except TeklaError as e:
+        connection.send_error(msg["id"], e.code or "error", str(e))
+        return
+    connection.send_result(msg["id"], {"alarms": j.get("alarms") or j.get("list") or []})
