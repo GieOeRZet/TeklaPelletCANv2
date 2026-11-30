@@ -46,7 +46,7 @@ capture() {
   if [ "$ok" != 1 ]; then echo "screencap $screen: BRAK ZRZUTU"; rm -f "docs/zrzuty_android/$safe_screen$suffix.png"; FAILED=1; fi
 }
 
-for s in home kociol palnik co1 co2 cwu config sched:co1 more module alarms stats; do
+for s in home kociol palnik co1 co2 cwu bufor solary magazyn kaskada config sched:co1 more module alarms stats; do
   capture "$s"
 done
 for s in palnik kociol home; do
