@@ -309,13 +309,17 @@ private fun GlassHomeModuleGrid(
     modifier: Modifier = Modifier
 ) {
     val rows = modules.chunked(2)
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+    // wysokosc wiersza jak przy pelnej stronie (3 wiersze), a nie rozciagana na cale wolne miejsce, gdy kafli jest mniej
+    val gap = 8.dp; val nRows = rows.size.coerceAtLeast(1)
+    val rowH = ((maxHeight - gap * (nRows - 1)) / nRows).coerceAtMost(112.dp)
     Column(
-        modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(gap)
     ) {
         for (row in rows) {
             Row(
-                Modifier.fillMaxWidth().weight(1f),
+                Modifier.fillMaxWidth().height(rowH),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 val left = row.getOrNull(0)
@@ -332,6 +336,7 @@ private fun GlassHomeModuleGrid(
                 }
             }
         }
+    }
     }
 }
 

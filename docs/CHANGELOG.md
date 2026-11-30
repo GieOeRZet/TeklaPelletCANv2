@@ -1,3 +1,7 @@
+## 0.5.4 — wysokość kafli Pulpitu, okno Paliwo jak w oryginale
+- Android: wiersze kafli na Pulpicie mają stałą wysokość (maks. 112 dp) zamiast rozciągania na całe wolne miejsce, gdy kafli jest mniej.
+- Android: okno „Paliwo” w układzie oryginału (zbiornik, plus, wartość w kg, minus, OK; krok 5 kg - INFERENCE). Zapis licznika 0x3601 wymaga kodowania zapisu, którego model jeszcze nie ma (czeka na zgodę właściciela); do tego czasu przyciski pokazują komunikat.
+
 ## 0.5.3 — wykrywanie wydań, wybór wersji i pliku
 - **Przyczyna „Sprawdź aktualizacje nic nie wykrywa”:** wydanie instalatora USB (`installer-latest`) było oznaczane na GitHub jako „latest”, więc `/releases/latest` zwracało je zamiast `vX.Y.Z`. Aplikacja i `tools/ota_upload.py --latest` pobierają teraz **listę wydań** i biorą najwyższą wersję `vX.Y.Z`; workflow instalatora publikuje wydanie z `--latest=false`.
 - Android: pod „Sprawdź aktualizacje” są **„Wybierz wersję…”** (lista wydań, także starsza wersja) i **„Wgraj z pliku…”** (wybór pliku `tekla_pellet.bin` z telefonu).

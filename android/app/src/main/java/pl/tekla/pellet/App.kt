@@ -802,13 +802,24 @@ fun Dialogs(ui: Ui, d: Dlg, close: () -> Unit) {
         is Dlg.Pin -> { var pin by remember { mutableStateOf("") }
             AlertDialog(onDismissRequest = close, title = { Text("PIN poziomu") }, text = { Column { OutlinedTextField(pin, { pin = it }, singleLine = true, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)); if (err.isNotEmpty()) Text(err, color = Bad, fontSize = 13.sp) } },
                 confirmButton = { TextButton({ scope.launch { val level = BoilerAccess.unlock(pin); ui.toast(when { level > 0 -> "Poziom $level"; level == -1 -> "Opcje deweloperskie włączone"; level == -2 -> "Zbyt wiele prób - spróbuj za minutę"; else -> "Błędny PIN" }); if (level != 0 && level != -2) close() } }) { Text("OK") } }, dismissButton = { TextButton(close) { Text("Anuluj") } }) }
-        is Dlg.Fuel -> { val fuel = ui.n("0x3601") ?: 0.0; val cap = ui.n("0x3600") ?: 0.0; val res = ui.n("0x3603") ?: 0.0; val level = if (cap > 0.0) (fuel / cap).toFloat().coerceIn(0f, 1f) else 0f; val empty = res > 0.0 && fuel <= res
-            AlertDialog(onDismissRequest = close, title = { Text("Paliwo") }, text = { Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) { HopperIcon(level, empty, 72.dp, 86.dp); BigNum(f1(fuel, 0), "kg", 40) }
-                LinearProgressIndicator(progress = { if (cap > 0) (fuel / cap).coerceIn(0.0, 1.0).toFloat() else 0f }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp), color = Acc2, trackColor = Line)
-                KvRow("pojemność", f1(cap, 0) + " kg"); KvRow("rezerwa", f1(res, 0) + " kg")
-                Text("Zmiana poziomu paliwa z aplikacji nie jest jeszcze obsługiwana: panel nie ma zmierzonego kodowania zapisu dla tego parametru (0x3601).", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp)) } },
-                confirmButton = { TextButton(close) { Text("Zamknij") } }) }
+        is Dlg.Fuel -> { val fuelLive = ui.n("0x3601") ?: 0.0; var shown by remember { mutableStateOf<Double?>(null) }
+            val fuel = shown ?: fuelLive; val cap = ui.n("0x3600") ?: 0.0; val res = ui.n("0x3603") ?: 0.0; val level = if (cap > 0.0) (fuel / cap).toFloat().coerceIn(0f, 1f) else 0f; val empty = res > 0.0 && fuel <= res
+            // jak w oryginale (okno HOME "Paliwo"): zbiornik z poziomem, plus / wartosc w kg / minus, OK. Krok 5 kg (INFERENCE), zapis licznika 0x3601 przez modul (token z zapisem)
+            fun step(dv: Double) { scope.launch { val nv = (fuel + dv).coerceIn(0.0, 65535.0); val e = ui.src.write("0x3601", nv); if (e == null) shown = nv else ui.toast(if (e == ERR["no_encoding"]) "Zapis poziomu paliwa nie jest jeszcze włączony (kodowanie zapisu 0x3601 nie zostało zmierzone)." else e) } }
+            AlertDialog(onDismissRequest = close, text = {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                        HopperIcon(level, empty, 96.dp, 118.dp)
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Paliwo", color = Txt, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                            Button({ step(5.0) }, Modifier.width(88.dp)) { Text("+", fontSize = 22.sp) }
+                            Text(f1(fuel, 0) + " kg", color = Txt, fontSize = 26.sp, fontWeight = FontWeight.Light)
+                            Button({ step(-5.0) }, Modifier.width(88.dp)) { Text("−", fontSize = 22.sp) }
+                        }
+                    }
+                    Text("pojemność " + f1(cap, 0) + " kg · rezerwa " + f1(res, 0) + " kg", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(top = 12.dp))
+                }
+            }, confirmButton = { TextButton(close) { Text("OK") } }) }
         is Dlg.Mode -> { AlertDialog(onDismissRequest = close, title = { Text("Dostęp ESP") }, text = { Text("ESP pracuje w trybie Full. Uprawnienia zapisu są kontrolowane lokalnie przez poziom dostępu aplikacji oraz walidację modelu urządzenia.") }, confirmButton = { TextButton(close) { Text("OK") } }) }
         is Dlg.EditRow -> { val r = d.row; val pid = r.pid!!
             if (ui.level < r.levelMin) { LaunchedEffect(Unit) { ui.toast("Wymagany PIN poziomu ${r.levelMin}"); close(); ui.open(Dlg.Pin) }; return }
