@@ -61,6 +61,11 @@ class Ui(val src: DataSource, val v: Map<String, Double>, val level: Int, val fu
     fun n(p: String?): Double? = if (p == null) null else v[p]
 }
 
+/** Liczba obwodow CO z konfiguracji kotla (0x2105). Jeden obwod = "CO" / okno "Ogrzewanie"; wiecej = numerowane ("CO 1", "Ogrzewanie - obwod 1"). */
+fun coCount(v: Map<String, Double>): Int = (v["0x2105"] ?: 1.0).toInt().coerceIn(0, 4)
+fun coLabel(i: Int, v: Map<String, Double>): String = if (coCount(v) <= 1) "CO" else "CO $i"
+fun fixCoTitle(t: String, v: Map<String, Double>): String { val m = Regex("^Ogrzewanie (\\d)$").matchEntire(t) ?: return t; return if (coCount(v) <= 1) "Ogrzewanie" else "Ogrzewanie - obwód ${m.groupValues[1]}" }
+
 fun f1(x: Double?, d: Int = 1): String = if (x == null || x.isNaN()) "--" else if (d == 0) Math.round(x).toString() else String.format(java.util.Locale.US, "%.${d}f", x)
 val PROGICON = listOf(133, 135, 122, 128, 120)
 fun navTabs(v: Map<String, Double>): List<Triple<String, String, String>> {
@@ -95,7 +100,8 @@ fun TeklaApp() {
             val src = Ctl.source ?: return@CompositionLocalProvider
             val ctx = Ctl.ctx
             val vals by src.values.collectAsState()
-            val level by src.level.collectAsState()
+            val level by BoilerAccess.flow.collectAsState()
+            LaunchedEffect(Unit) { while (true) { BoilerAccess.level(); delay(5000) } }
             val full by src.fullMode.collectAsState()
             val conn by src.connected.collectAsState()
             val tabs = navTabs(vals)
@@ -179,7 +185,7 @@ fun TopBar(ui: Ui, screen: String, conn: Boolean, demo: Boolean) {
         screen == "appset" -> "Ustawienia aplikacji"
         screen.startsWith("set:") -> "Nastawy"
         screen.startsWith("sched:") -> "Harmonogram"
-        else -> ui.m.screens[screen]?.title ?: ui.m.menu.firstOrNull { ui.m.routeOf(it) == screen }?.title ?: screen
+        else -> fixCoTitle(ui.m.screens[screen]?.title ?: ui.m.menu.firstOrNull { ui.m.routeOf(it) == screen }?.title ?: screen, ui.v)
     }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
@@ -196,7 +202,9 @@ fun TopBar(ui: Ui, screen: String, conn: Boolean, demo: Boolean) {
         }
         Chip("", if (demo) Warn else if (conn) Okc else Bad) { ui.go("appset") }
         Spacer(Modifier.width(6.dp))
-        Chip("PIN " + ui.level, Mut) { ui.open(Dlg.Pin) }
+        // poziom dostepu: klucz z cyfra (bitmapy panelu 91-93) tylko gdy odblokowany; na poziomie 0 nic nie widac (dotyk w to miejsce otwiera okno PIN)
+        if (ui.level in 1..3) Box(Modifier.glassFace(RoundedCornerShape(20.dp), radius = 16.dp).clickable { ui.open(Dlg.Pin) }.padding(horizontal = 12.dp, vertical = 5.dp)) { Ic(90 + ui.level, 24.dp, tint = if (!Pal.dark) Color(0xFF3F4E5A) else null) }
+        else Box(Modifier.size(44.dp, 34.dp).clickable { ui.open(Dlg.Pin) })
     }
 }
 @Composable
@@ -352,7 +360,7 @@ fun BigNum(big: String, small: String = "", size: Int = 26) {
     Row(verticalAlignment = Alignment.Bottom) { Text(big, color = Txt, fontSize = size.sp, fontWeight = FontWeight.Light, style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum")); if (small.isNotEmpty()) Text(small, color = Mut, fontSize = 12.sp, modifier = Modifier.padding(start = 3.dp, bottom = 3.dp)) }
 }
 
-fun tileTitle(id: String, s: ScreenDef) = if (id.startsWith("co") && id.length == 3) "CO ${id.last()}" else if (id == "cwu") "CWU" else s.title
+fun tileTitle(id: String, s: ScreenDef) = if (id.startsWith("co") && id.length == 3) "CO ${id.last()}" else if (id == "cwu") "CWU" else s.title   // (kafle starego widoku; nazwy CO: coLabel)
 
 @Composable
 fun SysTile(ui: Ui, id: String, modifier: Modifier) {
@@ -579,7 +587,7 @@ fun SchedMini(ui: Ui, id: String, framed: Boolean = true) {
     val pid = c.pids.getOrNull(day) ?: return
     var mask by remember(pid) { mutableIntStateOf(0) }
     LaunchedEffect(pid) { mask = ui.src.read(listOf(pid))[pid]?.toLong()?.toInt() ?: 0 }
-    val on = Color(0xFFE5483E); val off = Mut.copy(alpha = .25f)
+    val on = Acc; val off = Mut.copy(alpha = .25f)
     Column(Modifier.fillMaxWidth().then(if (framed) Modifier.glassFace(RoundedCornerShape(10.dp), radius = 10.dp) else Modifier).clickable { ui.go("sched:" + id) }.padding(horizontal = 8.dp, vertical = 6.dp)) {
         Canvas(Modifier.fillMaxWidth().height(12.dp)) { val w = size.width / 24f; for (h in 0 until 24) drawRect(if ((mask shr h) and 1 == 1) on else off, Offset(h * w + .5f, 0f), androidx.compose.ui.geometry.Size(w - 1f, size.height)) }
         Row(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) { for (t in listOf("0", "6", "12", "18", "24")) Text(t, color = Mut, fontSize = 8.sp) }
@@ -590,8 +598,8 @@ fun SchedMini(ui: Ui, id: String, framed: Boolean = true) {
 fun ScreenView(ui: Ui, s: ScreenDef) {
     // Glowny kafel w ukladzie kafla Kociol z Pulpitu: grafika po lewej; po prawej status, duza wartosc, "-> nastawa" i (przy kilku wyjsciach) wskazniki; bez pustki na dole
     val wide = s.bar.size > 3   // palnik: 5 wskaznikow - osobny rzad na dole kafla
-    Column(Modifier.fillMaxWidth().glassFace(RoundedCornerShape(18.dp), radius = 18.dp, depth = true, hazeState = LocalHazeOpt.current).padding(horizontal = 14.dp, vertical = 14.dp)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 120.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth().glassFace(RoundedCornerShape(18.dp), radius = 18.dp, depth = true, hazeState = LocalHazeOpt.current).height(188.dp).padding(horizontal = 14.dp, vertical = 14.dp)) {
+        Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.weight(.38f), contentAlignment = Alignment.Center) { PanelArt(ui, s) }
             Column(Modifier.weight(.62f), verticalArrangement = Arrangement.Center) {
                 val statusText = when {
@@ -617,13 +625,13 @@ fun ScreenView(ui: Ui, s: ScreenDef) {
         }
         if (wide) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { BarView(ui, s.bar, compact = true) }
     }
-    // Pierwsza pozycja pod kaflem: tryb pracy; gdy wybrany "Harmonogram" (kociol: zawsze) - ponizej wiersz harmonogramu; inny tryb - nic wiecej
+    // Nastawy: pierwsza pozycja "Tryb pracy" (na koncu wiersza aktualny tryb; dotkniecie = zmiana); gdy tryb zwiazany z harmonogramem (kociol: zawsze) - ponizej wiersz "Harmonogram"
     val showSched = s.sched != null && (s.mode == null || ui.n(s.mode)?.toInt() == 2)
-    if (s.mode != null || showSched) Card("Praca") {
-        if (s.mode != null) { Text("Tryb pracy", color = Txt, fontSize = 15.sp); ModeChips(ui, s.mode) }
-        if (showSched) { if (s.mode != null) HorizontalDivider(color = Line, modifier = Modifier.padding(vertical = 6.dp)); Text("Harmonogram", color = Txt, fontSize = 15.sp, modifier = Modifier.padding(bottom = 6.dp)); SchedMini(ui, s.sched!!, framed = false) }
-    }
-    ListView(ui, s.list)
+    val modeRow = s.mode?.let { SetRow(it, "Tryb pracy", 0, 0.0, 3.0, 1.0, 0.0, ui.m.programModes.map { m -> Opt(m.v, m.label) }) }
+    ListView(ui, s.list, top = {
+        if (modeRow != null) { val cur = ui.n(s.mode); RowItem("Tryb pracy", ui.m.programModes.firstOrNull { it.v == cur?.toInt() }?.label ?: "…") { ui.open(Dlg.EditRow(modeRow, cur) { }) } }
+        if (showSched) RowItem("Harmonogram", "›") { ui.go("sched:" + s.sched) }
+    })
 }
 
 @Composable
@@ -641,7 +649,7 @@ fun ModeChips(ui: Ui, pid: String) {
 }
 
 @Composable
-fun ListView(ui: Ui, key: String, readOnly: Boolean = false) {
+fun ListView(ui: Ui, key: String, readOnly: Boolean = false, top: (@Composable ColumnScope.() -> Unit)? = null) {
     val rows = ui.m.lists[key] ?: emptyList(); var lv by remember { mutableStateOf<Map<String, Double>>(emptyMap()) }
     LaunchedEffect(key) { lv = ui.src.read(rows.mapNotNull { it.pid }) }
     val visible = rows.filter { it.pid != null && it.label.isNotBlank() }
@@ -649,8 +657,9 @@ fun ListView(ui: Ui, key: String, readOnly: Boolean = false) {
     for (level in 0..3) {
         if (level > ui.level) break
         val grp = visible.filter { it.levelMin == level }
-        if (grp.isEmpty()) continue
+        if (grp.isEmpty() && !(level == 0 && top != null)) continue
         Card(if (level == 0) "Nastawy" else "Nastawy - poziom $level") {
+            if (level == 0 && top != null) top()
             for (r in grp) {
                 val pid = r.pid ?: continue
                 val cur = lv[pid]
@@ -659,7 +668,6 @@ fun ListView(ui: Ui, key: String, readOnly: Boolean = false) {
             }
         }
     }
-    if (visible.any { ui.level < it.levelMin }) Text("Kolejne nastawy po wpisaniu PIN wyższego poziomu", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 4.dp))
 }
 
 @Composable

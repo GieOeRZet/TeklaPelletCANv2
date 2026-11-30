@@ -67,6 +67,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         Ctl.startTick = intent?.getIntExtra("tick", 0) ?: 0
         Ctl.init(this)
         Ctl.appUnlocked = !AppLock.isSet()
+        intent?.getStringExtra("pin")?.let { BoilerAccess.unlock(it) }   // do zrzutow w CI: --es pin 900 (fabryczny PIN poziomu 1 z data/access_levels.json)
         Pal.mode = Ctl.themeMode
         intent?.getStringExtra("theme")?.let { Pal.mode = when (it) { "light" -> 1; "dark" -> 2; else -> 0 } }   // do zrzutow w CI: --es theme light
         Ctl.startScreen = intent?.getStringExtra("screen")   // do zrzutow w CI: am start --es screen kociol

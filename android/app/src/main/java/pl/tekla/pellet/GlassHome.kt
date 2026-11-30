@@ -189,7 +189,7 @@ private fun ErgieLogo(modifier: Modifier = Modifier) {
         painter = androidx.compose.ui.res.painterResource(R.drawable.ergie_logo),
         contentDescription = "ERGIE",
         modifier = modifier,
-        contentScale = androidx.compose.ui.layout.ContentScale.FillWidth
+        contentScale = androidx.compose.ui.layout.ContentScale.Fit
     )
 }
 
@@ -197,15 +197,11 @@ private fun ErgieLogo(modifier: Modifier = Modifier) {
 fun GlassHomeHeader(ui: Ui, connected: Boolean) {
     val t = LocalTeklaGlassTheme.current
     Row(
-        Modifier.fillMaxWidth().statusBarsPadding().height(54.dp).padding(horizontal = 8.dp),
+        Modifier.fillMaxWidth().statusBarsPadding().height(54.dp).padding(start = 14.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(Modifier.width(42.dp))
-        Column(
-            Modifier.weight(1f),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            ErgieLogo(Modifier.width(128.dp))
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
+            ErgieLogo(Modifier.height(30.dp).aspectRatio(600f / 118f))   // wysokosc jak ikona powiadomien
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.size(9.dp).clip(CircleShape).background(if (connected) t.activeGreen else t.alarm))
                 Text(if (connected) "Połączono" else "Brak połączenia", color = t.textSecondary, fontSize = 12.sp)
@@ -559,7 +555,7 @@ private fun GlassSurface(
     // Aktywny modul = ta sama tafla + subtelny niebieski brzeg i delikatna poswiata przy dolnej krawedzi.
     val shape = RoundedCornerShape(18.dp)   // promien jak ha-card-border-radius w motywie HA
     Box(modifier.glassFace(shape, strong = active, radius = 18.dp, depth = true, hazeState = LocalHazeState.current)) {
-        Box(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 4.dp).then(if (active) Modifier else Modifier.alpha(.82f))) {
+        Box(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 4.dp)) {
             Column(content = content)
         }
     }
@@ -582,7 +578,7 @@ private fun glassModules(ui: Ui): List<GlassModule> {
         val spec = coSpecs[i]
         out += GlassModule(
             spec.first,
-            if (i == 0 && co == 1) "CO" else spec.second,
+            coLabel(i + 1, v),
             GlassGlyph.Heating,
             spec.third[0],
             spec.third[1],
