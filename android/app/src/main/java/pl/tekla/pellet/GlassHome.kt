@@ -576,7 +576,7 @@ private fun GlassSurface(
 ) {
     val t = LocalTeklaGlassTheme.current
     val hazeState = LocalHazeState.current
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(14.dp)
     val glassStyle = remember {
         HazeStyle(
             backgroundColor = Color.Transparent,
@@ -605,11 +605,11 @@ private fun GlassSurface(
     Box(
         modifier
             .shadow(
-                if (active) 10.dp else 6.dp,
+                if (active) 8.dp else 3.dp,
                 shape,
                 clip = false,
-                ambientColor = Color.Black.copy(alpha = .40f),
-                spotColor = if (active) glow.copy(alpha = .38f) else Color.Black.copy(alpha = .50f)
+                ambientColor = Color.Black.copy(alpha = .30f),
+                spotColor = if (active) glow.copy(alpha = .38f) else Color.Black.copy(alpha = .28f)
             )
             .clip(shape)
             .hazeEffect(
@@ -622,12 +622,12 @@ private fun GlassSurface(
                 .matchParentSize()
                 .background(
                     brush = Brush.verticalGradient(
-                        colors = if (active) listOf(Color.White.copy(alpha = .075f), Color(0xFF1597C2).copy(alpha = .07f))
-                        else listOf(Color(0xFF7F95A5).copy(alpha = .15f), Color(0xFF0E1822).copy(alpha = .30f))
+                        colors = if (active) listOf(Color.White.copy(alpha = .10f), Color(0xFF1597C2).copy(alpha = .10f))
+                        else listOf(Color.White.copy(alpha = .15f), Color.White.copy(alpha = .09f))
                     )
                 )
                 .drawBehind {
-                    val r = 22.dp.toPx()
+                    val r = 14.dp.toPx()
                     if (active) {
                         // Refleksy w kolorze (jak swiatlo zalamane w kropli): szeroka miekka poswiata przy krawedzi, waski jasny brzeg,
                         // jasny refleks wzdluz gornej krawedzi i skupione swiatlo przy dolnej krawedzi i lewym-dolnym rogu. Srodek zostaje klarowny.
@@ -649,15 +649,10 @@ private fun GlassSurface(
                             radius = size.maxDimension * .55f, center = Offset(size.width * .06f, size.height * .96f)
                         )
                     } else {
-                        // cienki jasny brzeg od gory-lewej i delikatny cien przy dolnej krawedzi
+                        // cienki jasny brzeg dookola (jasniejszy od gory-lewej); szklo jasniejsze od tla, bez ciemnej obwodki
                         drawRoundRect(
-                            brush = Brush.linearGradient(listOf(Color.White.copy(alpha = .30f), Color.White.copy(alpha = .07f), Color.Transparent), start = Offset(0f, 0f), end = Offset(size.width, size.height)),
-                            topLeft = Offset(.6.dp.toPx(), .6.dp.toPx()), size = Size(size.width - 1.2.dp.toPx(), size.height - 1.2.dp.toPx()), cornerRadius = CornerRadius(r - .6.dp.toPx()),
-                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.1.dp.toPx())
-                        )
-                        drawRoundRect(
-                            brush = Brush.linearGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .20f)), start = Offset(size.width * .2f, size.height * .3f), end = Offset(size.width, size.height)),
-                            topLeft = Offset(1.6.dp.toPx(), 1.6.dp.toPx()), size = Size(size.width - 3.2.dp.toPx(), size.height - 3.2.dp.toPx()), cornerRadius = CornerRadius(r - 1.6.dp.toPx()),
+                            brush = Brush.linearGradient(listOf(Color.White.copy(alpha = .30f), Color.White.copy(alpha = .12f)), start = Offset(0f, 0f), end = Offset(size.width, size.height)),
+                            topLeft = Offset(.5.dp.toPx(), .5.dp.toPx()), size = Size(size.width - 1.dp.toPx(), size.height - 1.dp.toPx()), cornerRadius = CornerRadius(r - .5.dp.toPx()),
                             style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
                         )
                     }
