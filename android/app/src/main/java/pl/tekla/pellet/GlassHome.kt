@@ -646,7 +646,7 @@ private fun GlassSurface(
                     val W = size.width; val H = size.height
                     // 1) bump map (nieregularny relief oswietlony z boku); kazdy kafel inny fragment tekstury
                     val ox = ((seed * 7919) and 0x1FF).toFloat(); val oy = ((seed * 104729) and 0x1FF).toFloat()
-                    translate(left = -ox, top = -oy) { drawRect(brush = if (active) brushActive else brushNeutral, topLeft = Offset(ox, oy), size = size) }
+                    translate(left = -ox, top = -oy) { drawRect(brush = if (active) brushActive else brushNeutral, topLeft = Offset(ox, oy), size = size, alpha = if (active) .75f else .50f) }
                     // 2) KOPULA: kafel jak kropla wody (w przekroju luk). Swiatlo wchodzi od gory-lewej: rozjasnia krawedz i rozlewa sie do srodka;
                     //    po przeciwnej stronie (dol, prawo) strona kopuly jest ciemniejsza i swiatlo wychodzi, zostawiajac refleks.
                     val w = 18.dp.toPx()
