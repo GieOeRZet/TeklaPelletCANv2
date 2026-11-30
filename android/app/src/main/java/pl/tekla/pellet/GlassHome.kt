@@ -601,7 +601,7 @@ private fun GlassSurface(
     // Szklo polozone na wierzchu: nieaktywny modul = spokojne, polprzezroczyste szklo z cienkim jasnym brzegiem od gory;
     // aktywny = to samo szklo z niebieskim podswietleniem krawedzi (swiatlo pod szklem), najsilniejszym od lewego-dolnego rogu.
     // Jeden wspolny wyglad dla wszystkich modulow (bez kolorow per modul).
-    val glow = Color(0xFF2AB4F2)
+    val glow = Color(0xFF5BB0D6)
     Box(
         modifier
             .shadow(
@@ -622,8 +622,8 @@ private fun GlassSurface(
                 .matchParentSize()
                 .background(
                     brush = Brush.verticalGradient(
-                        colors = if (active) listOf(Color.White.copy(alpha = .10f), Color(0xFF1597C2).copy(alpha = .10f))
-                        else listOf(Color.White.copy(alpha = .15f), Color.White.copy(alpha = .09f))
+                        colors = if (active) listOf(Color.White.copy(alpha = .06f), Color(0xFF1597C2).copy(alpha = .05f))
+                        else listOf(Color.White.copy(alpha = .075f), Color.White.copy(alpha = .04f))
                     )
                 )
                 .drawBehind {
@@ -631,7 +631,7 @@ private fun GlassSurface(
                     if (active) {
                         // Refleksy w kolorze (jak swiatlo zalamane w kropli): szeroka miekka poswiata przy krawedzi, waski jasny brzeg,
                         // jasny refleks wzdluz gornej krawedzi i skupione swiatlo przy dolnej krawedzi i lewym-dolnym rogu. Srodek zostaje klarowny.
-                        for ((wDp, a) in listOf(9f to .045f, 5f to .08f, 2.4f to .16f)) {
+                        for ((wDp, a) in listOf(9f to .03f, 5f to .05f, 2.4f to .10f)) {
                             val w = wDp.dp.toPx()
                             drawRoundRect(
                                 brush = Brush.linearGradient(listOf(glow.copy(alpha = a * .8f), glow.copy(alpha = a), glow.copy(alpha = a * .6f)), start = Offset(0f, 0f), end = Offset(size.width, size.height)),
@@ -640,18 +640,18 @@ private fun GlassSurface(
                             )
                         }
                         drawRoundRect(   // waski brzeg: jasniejszy od lewej-gory, nasycony przy dole
-                            brush = Brush.linearGradient(listOf(Color.White.copy(alpha = .55f), glow.copy(alpha = .70f), glow.copy(alpha = .35f)), start = Offset(0f, 0f), end = Offset(size.width * .6f, size.height)),
+                            brush = Brush.linearGradient(listOf(Color.White.copy(alpha = .38f), glow.copy(alpha = .45f), glow.copy(alpha = .22f)), start = Offset(0f, 0f), end = Offset(size.width * .6f, size.height)),
                             topLeft = Offset(.6.dp.toPx(), .6.dp.toPx()), size = Size(size.width - 1.2.dp.toPx(), size.height - 1.2.dp.toPx()), cornerRadius = CornerRadius(r - .6.dp.toPx()),
                             style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.1.dp.toPx())
                         )
                         drawCircle(
-                            brush = Brush.radialGradient(listOf(glow.copy(alpha = .28f), Color.Transparent), center = Offset(size.width * .06f, size.height * .96f), radius = size.maxDimension * .55f),
+                            brush = Brush.radialGradient(listOf(glow.copy(alpha = .16f), Color.Transparent), center = Offset(size.width * .06f, size.height * .96f), radius = size.maxDimension * .55f),
                             radius = size.maxDimension * .55f, center = Offset(size.width * .06f, size.height * .96f)
                         )
                     } else {
                         // cienki jasny brzeg dookola (jasniejszy od gory-lewej); szklo jasniejsze od tla, bez ciemnej obwodki
                         drawRoundRect(
-                            brush = Brush.linearGradient(listOf(Color.White.copy(alpha = .30f), Color.White.copy(alpha = .12f)), start = Offset(0f, 0f), end = Offset(size.width, size.height)),
+                            brush = Brush.linearGradient(listOf(Color.White.copy(alpha = .22f), Color.White.copy(alpha = .08f)), start = Offset(0f, 0f), end = Offset(size.width, size.height)),
                             topLeft = Offset(.5.dp.toPx(), .5.dp.toPx()), size = Size(size.width - 1.dp.toPx(), size.height - 1.dp.toPx()), cornerRadius = CornerRadius(r - .5.dp.toPx()),
                             style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
                         )
