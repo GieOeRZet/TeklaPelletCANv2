@@ -1,3 +1,6 @@
+## 0.4.3 — komplet danych w aplikacji
+- Android: odpytywanie `/api/state?all=1` — wcześniej aplikacja dostawała tylko zestaw podstawowy (kocioł), a CO, CWU i paliwo pokazywały „--”.
+
 ## 0.4.2 — poprawki po pierwszym uruchomieniu na sprzęcie
 - ESP: **`GET /api/state` zwraca teraz `ok:true`** zgodnie z `docs/API_ESP.md` (wcześniej, gdy moduł miał dane z kotła, odpowiedź nie zawierała `ok` i aplikacja uznawała moduł za offline). Skan Wi‑Fi na stronie serwisowej: ponowienie przy błędzie i log wyniku.
 - Android: wiersz „Aktualizacje” w Ustawienia › Dostęp; lista sieci Wi‑Fi przy konfiguracji BLE (skan na żądanie, bieżąca sieć, „Odśwież”); zabezpieczenia przed wyjątkiem uprawnień Bluetooth.

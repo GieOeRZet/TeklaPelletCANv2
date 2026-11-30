@@ -202,7 +202,7 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
     override suspend fun betaStatus(): Pair<Int, String>? { val j = call("GET", "/api/dev/beta/status"); return if (j.optBoolean("ok")) j.optInt("state") to j.optString("msg") else null }
 
     private suspend fun poll(): Boolean {
-        val j = call("GET", "/api/state")
+        val j = call("GET", "/api/state?all=1")   // REST: bez all=1 modul zwraca tylko zestaw podstawowy (CO/CWU/paliwo = "--")
         if (!j.optBoolean("ok")) { connected.value = false; if (j.optString("code") == "unauthorized" && !authNotified) { authNotified = true; Ctl.notify("Moduł odwołał to połączenie - sparuj go ponownie w Ustawieniach.") }; return false }
         connected.value = true; fullMode.value = true; val v = j.optJSONObject("v") ?: return true; val m = HashMap(_values.value)
         for (k in v.keys()) m[normPid(k)] = v.getDouble(k); _values.value = m
