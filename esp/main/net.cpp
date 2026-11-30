@@ -5,6 +5,7 @@
 #include "esp_netif.h"
 #include "esp_event.h"
 #include "esp_log.h"
+#include "lwip/ip4_addr.h"
 #include "esp_timer.h"
 #include "nvs.h"
 #include "mdns.h"
@@ -79,12 +80,24 @@ void refresh_identity() {
   mdns_service_txt_item_set("_teklapellet", "_tcp", "id", device::id()); mdns_service_txt_item_set("_teklapellet", "_tcp", "name", device::name()); mdns_service_txt_item_set("_teklapellet", "_tcp", "fw", cfg::kVersion);
   mdns_service_txt_item_set("_teklapellet", "_tcp", "api", api); mdns_service_txt_item_set("_teklapellet", "_tcp", "node", node);
 }
+// Migracja ze starego firmware PelletCAN v1 (przestrzen NVS "tpc": ssid, wpass, dhcp, ip, mask, gw, dns): po aktualizacji OTA modul od razu wchodzi do sieci Wi-Fi z dawnymi danymi,
+// a klient (aplikacja) dokonczy konfiguracje przez mDNS (nowe haslo urzadzenia). Haslo i tokeny v1 NIE sa przenoszone (inny format).
+static void migrate_v1() {
+  char s0[33] = {}, p0[65] = {}; if (wifi_load(s0, sizeof s0, p0, sizeof p0)) return;                 // nowa konfiguracja Wi-Fi juz jest
+  nvs_handle_t h; if (nvs_open("tpc", NVS_READONLY, &h) != ESP_OK) return;
+  char ss[33] = {}, pp[65] = {}, ip[16] = {}, mk[16] = {}, gw[16] = {}, dn[16] = {}; size_t n; uint8_t dhcp = 1;
+  n = sizeof ss; bool ok = nvs_get_str(h, "ssid", ss, &n) == ESP_OK && ss[0]; n = sizeof pp; nvs_get_str(h, "wpass", pp, &n); nvs_get_u8(h, "dhcp", &dhcp);
+  n = sizeof ip; nvs_get_str(h, "ip", ip, &n); n = sizeof mk; nvs_get_str(h, "mask", mk, &n); n = sizeof gw; nvs_get_str(h, "gw", gw, &n); n = sizeof dn; nvs_get_str(h, "dns", dn, &n); nvs_close(h);
+  if (!ok) return; wifi_store(ss, pp);
+  if (!dhcp) { auto cv = [](const char* a) -> uint32_t { ip4_addr_t x; return ip4addr_aton(a, &x) ? lwip_ntohl(ip4_addr_get_u32(&x)) : 0u; }; IpCfg c; c.dhcp = false; c.ip = cv(ip); c.mask = cv(mk); c.gw = cv(gw); c.dns1 = cv(dn); if (c.ip) ip_save(c); }
+  ESP_LOGI("net", "zaimportowano Wi-Fi ze starego firmware v1");
+}
 void start() {
   esp_netif_init(); esp_event_loop_create_default(); g_sta = esp_netif_create_default_wifi_sta(); esp_netif_create_default_wifi_ap();
   esp_netif_set_hostname(g_sta, device::host());
   wifi_init_config_t ic = WIFI_INIT_CONFIG_DEFAULT(); esp_wifi_init(&ic);
   esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, on_event, nullptr); esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, on_event, nullptr);
-  char ssid[33] = {}, pass[65] = {}; bool have = wifi_load(ssid, sizeof ssid, pass, sizeof pass);
+  migrate_v1(); char ssid[33] = {}, pass[65] = {}; bool have = wifi_load(ssid, sizeof ssid, pass, sizeof pass);
   IpCfg ic4 = ip_load(); if (!ic4.dhcp && have) ip_set(ic4);                                              // staly adres zapisany wczesniej
   if (have) { esp_wifi_set_mode(WIFI_MODE_STA); sta_config(ssid, pass); }
   else { ap_config(); esp_wifi_set_mode(WIFI_MODE_AP); g_ap = true; }                                    // AP otwarty tylko do pierwszej konfiguracji
