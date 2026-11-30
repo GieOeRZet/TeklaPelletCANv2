@@ -1,9 +1,9 @@
 # Home Assistant: integracja TeklaPelletCANv2 + karta TeklaPelletCAN-card
 
-Jedna paczka (`ha/custom_components/teklapelletcanv2/`): **integracja** (config flow, wykrywanie, encje) i **karta** panelu 1:1 (ładowana automatycznie, bez ręcznego dodawania zasobu). API modułu: `docs/API_ESP.md` (wersja 2).
+Jedna paczka (`custom_components/teklapelletcanv2/`): **integracja** (config flow, wykrywanie, encje) i **karta** panelu 1:1 (ładowana automatycznie, bez ręcznego dodawania zasobu). API modułu: `docs/API_ESP.md` (wersja 2).
 
 ## Instalacja
-- HACS (repozytorium niestandardowe) albo ręcznie: skopiuj `ha/custom_components/teklapelletcanv2/` do `/config/custom_components/`, zrestartuj HA.
+- HACS (repozytorium niestandardowe) albo ręcznie: skopiuj `custom_components/teklapelletcanv2/` do `/config/custom_components/`, zrestartuj HA.
 - *Ustawienia → Urządzenia i usługi*: moduł pojawia się sam (zeroconf `_teklapellet._tcp`) → **Sparuj** (hasło urządzenia, raz; HA zapamiętuje token klienta, nie hasło) albo „Dodaj integrację → TeklaPelletCANv2” z adresem ręcznym. Zmiana adresu IP modułu aktualizuje wpis sama (po `id`).
 
 ## Tryb: tylko odczyt / odczyt i zapis

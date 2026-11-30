@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 import logging
+import time
 from datetime import timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.util import dt as dt_util
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import TeklaApi, TeklaError
@@ -25,6 +27,7 @@ class TeklaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.info: dict[str, Any] = {}
         self.diag: dict[str, Any] = {}
         self._n = 0
+        self.stats: dict[str, Any] = {"updates": 0, "failures": 0, "last_error": None, "last_ms": None, "last_ok": None, "last_fail": None}
 
     @property
     def values(self) -> dict[str, float]:
@@ -46,6 +49,7 @@ class TeklaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return v
 
     async def _async_update_data(self) -> dict[str, Any]:
+        t0 = time.monotonic()
         try:
             v = await self.api.state()
             if self._n % 12 == 0:
@@ -59,7 +63,10 @@ class TeklaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self.extra.update(await self.api.params(sel))
             self._n += 1
         except TeklaError as e:
+            self.stats["failures"] += 1; self.stats["last_error"] = f"{e.code}: {e}"; self.stats["last_fail"] = dt_util.utcnow().isoformat()
+            _LOGGER.warning("Modul %s: odczyt nieudany (%s: %s)", self.entry.title, e.code, e)
             if e.code in ("unauthorized", "bad_password"):
                 raise ConfigEntryAuthFailed("Token odwolany - sparuj ponownie") from e
             raise UpdateFailed(f"{e.code}: {e}") from e
+        self.stats["updates"] += 1; self.stats["last_ms"] = round((time.monotonic() - t0) * 1000); self.stats["last_ok"] = dt_util.utcnow().isoformat()
         return {"v": {**self.extra, **v}}

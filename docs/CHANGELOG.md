@@ -1,3 +1,7 @@
+## 0.4.4 — instalacja integracji HA przez HACS, diagnostyka
+- Repozytorium: `custom_components/` i `hacs.json` w katalogu głównym (wymóg HACS; wcześniej `ha/custom_components/`). Dodanie: HACS → Własne repozytoria → `GieOeRZet/TeklaPelletCANv2` (Integration).
+- HA: usługa `teklapelletcanv2.probe` (tylko odczyt) zwraca czasy i wyniki każdego punktu API modułu, statystyki koordynatora i dziennik; koordynator loguje ostrzeżenie przy nieudanym odczycie.
+
 ## 0.4.3 — komplet danych w aplikacji
 - ESP: każde `GET /api/state` włącza odpytywanie wszystkich zestawów (na 20 s) — także starsze aplikacje dostają komplet danych.
 - Android: odpytywanie `/api/state?all=1` — wcześniej aplikacja dostawała tylko zestaw podstawowy (kocioł), a CO, CWU i paliwo pokazywały „--”.
