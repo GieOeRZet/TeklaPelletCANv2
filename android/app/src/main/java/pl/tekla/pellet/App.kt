@@ -590,12 +590,11 @@ fun SchedMini(ui: Ui, id: String) {
 
 @Composable
 fun ScreenView(ui: Ui, s: ScreenDef) {
-    var showModes by remember(s.id) { mutableStateOf(false) }
     // Glowny kafel jak ekran panelu: grafika po lewej, duza wartosc/stan, po prawej przyciski trybu i harmonogramu, na dole wskazniki wyjsc i ikona ustawien
     Column(Modifier.fillMaxWidth().glassFace(RoundedCornerShape(18.dp), radius = 18.dp).padding(14.dp)) {
         Row(Modifier.fillMaxWidth().heightIn(min = 140.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.weight(.36f), contentAlignment = Alignment.Center) { PanelArt(ui, s) }
-            Column(Modifier.weight(.40f), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.weight(.64f), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (s.big != null) {
                     if (s.state != null) Text(ui.m.statusTables[s.state]?.getOrNull(ui.n(s.stateP ?: s.big)?.toInt() ?: 0) ?: "?", color = Txt, fontSize = 26.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     else BigValue(f1(ui.n(s.big)), s.bigUnit)
@@ -604,22 +603,17 @@ fun ScreenView(ui: Ui, s: ScreenDef) {
                 if (s.pill != null) Text("${f1(ui.n(s.pill), 0)}°C", color = Acc2, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp).glassFace(RoundedCornerShape(10.dp), radius = 10.dp).padding(horizontal = 12.dp, vertical = 4.dp))
                 if (s.big == null || s.state != null) for (k in s.kv.filter { it.cond == null || (ui.n(it.cond) ?: 0.0) != 0.0 }.take(4)) Text("${k.label}: ${f1(ui.n(k.pid), k.dec)} ${k.unit}".trim(), color = Txt, fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
-            Column(Modifier.weight(.24f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val mp = s.mode
-                if (mp != null) {
-                    val cur = ui.n(mp)?.toInt(); val m = ui.m.programModes.firstOrNull { it.v == cur }
-                    GlassButton({ showModes = !showModes }, Modifier.fillMaxWidth()) { if (m != null) Ic(m.icon, 22.dp, tint = if (!Pal.dark) Color(0xFF3F4E5A) else null) else Text("—", color = Mut) }
-                } else if (s.image) {
-                    val auto = (ui.n("0x3729") ?: 0.0) == 1.0
-                    Box(Modifier.fillMaxWidth().glassFace(RoundedCornerShape(16.dp), radius = 16.dp).padding(vertical = 10.dp), contentAlignment = Alignment.Center) { Ic(if (auto) 105 else 110, 26.dp, tint = if (!Pal.dark) Color(0xFF3F4E5A) else null) }
-                }
-                if (s.sched != null) SchedMini(ui, s.sched)
-            }
         }
-        if (showModes && s.mode != null) ModeChips(ui, s.mode)
         BarView(ui, s.bar, compact = true)
+        // aktualny tryb pracy - informacja na dole kafla (wybor trybu i harmonogram sa ponizej, w nastawach)
+        val curMode = s.mode?.let { ui.n(it)?.toInt() }?.let { v -> ui.m.programModes.firstOrNull { it.v == v } }
+        if (curMode != null) Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            Ic(curMode.icon, 18.dp, tint = if (!Pal.dark) Color(0xFF3F4E5A) else null); Spacer(Modifier.width(6.dp)); Text("Tryb: " + curMode.label, color = Mut, fontSize = 13.sp)
+        } else if (s.image) Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center) { Text("Tryb: " + if ((ui.n("0x3729") ?: 0.0) == 1.0) "Auto" else "Ręczny", color = Mut, fontSize = 13.sp) }
     }
-    // Pod kaflem wylacznie nastawy tego widoku z menu panelu (to, co panel pokazuje po ikonie ustawien) - bez dodatkowych wartosci
+    // Pod kaflem: tryb pracy (lista wyboru), harmonogram (tylko gdy dotyczy trybu "Harmonogram"; kociol zawsze) i nastawy z menu panelu wg poziomu PIN
+    if (s.mode != null) Card("Tryb pracy") { ModeChips(ui, s.mode) }
+    if (s.sched != null && (s.mode == null || ui.n(s.mode)?.toInt() == 2)) Card("Harmonogram") { SchedMini(ui, s.sched); Text("Dotknij paska, aby edytować dni i godziny", color = Mut, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp)) }
     ListView(ui, s.list)
 }
 
@@ -641,13 +635,15 @@ fun ModeChips(ui: Ui, pid: String) {
 fun ListView(ui: Ui, key: String, readOnly: Boolean = false) {
     val rows = ui.m.lists[key] ?: emptyList(); var lv by remember { mutableStateOf<Map<String, Double>>(emptyMap()) }
     LaunchedEffect(key) { lv = ui.src.read(rows.mapNotNull { it.pid }) }
-    Card("Nastawy - " + (key.split("|").getOrNull(1) ?: key)) {
+    Card("Nastawy") {
+        val hidden = rows.count { it.pid != null && it.label.isNotBlank() && ui.level < it.levelMin }
         for (r in rows) {
-            val pid = r.pid ?: continue; if (r.label.isBlank()) continue
-            val cur = lv[pid]; val locked = ui.level < r.levelMin
+            val pid = r.pid ?: continue; if (r.label.isBlank() || ui.level < r.levelMin) continue   // widocznosc wg PIN jak w panelu
+            val cur = lv[pid]; val locked = false
             val shown = if (cur == null) "…" else r.options?.firstOrNull { it.v == Math.round(cur).toInt() }?.label ?: f1(cur, if (ui.m.scale(pid) < 1.0) 1 else 0)
             RowItem(r.label, shown, locked, if (readOnly) null else { { ui.open(Dlg.EditRow(r, cur) { nv -> lv = lv + (pid to nv) }) } })
         }
+        if (hidden > 0) Text("Więcej nastaw po wpisaniu PIN (ikona PIN u góry)", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
     }
 }
 
