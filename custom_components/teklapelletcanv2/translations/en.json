@@ -47,14 +47,14 @@
       "api_mismatch": "API version mismatch.",
       "not_configured": "Module is not configured.",
       "reauth_successful": "Re-paired.",
-      "reconfigure_successful": "Access changed."
+      "reconfigure_successful": "Changes saved."
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Refresh and entities",
-        "description": "Data refresh interval and the boiler parameters to expose as entities. Access levels (PIN) are handled by the card.",
+        "description": "Data refresh interval and the boiler parameters to expose as entities.",
         "data": {
           "scan_interval": "Data refresh",
           "pids": "Parameters as entities"

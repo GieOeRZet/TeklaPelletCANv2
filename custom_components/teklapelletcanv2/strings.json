@@ -47,14 +47,14 @@
       "api_mismatch": "Niezgodna wersja API modułu.",
       "not_configured": "Moduł nie jest skonfigurowany.",
       "reauth_successful": "Ponownie sparowano.",
-      "reconfigure_successful": "Zmieniono uprawnienie."
+      "reconfigure_successful": "Zapisano zmiany."
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Odświeżanie i encje",
-        "description": "Częstotliwość odświeżania danych i wybór parametrów kotła jako encji. Poziomy dostępu (PIN) obsługuje karta.",
+        "description": "Częstotliwość odświeżania danych i wybór parametrów kotła jako encji.",
         "data": {
           "scan_interval": "Odświeżanie danych",
           "pids": "Parametry jako encje"

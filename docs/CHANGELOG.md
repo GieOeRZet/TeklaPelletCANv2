@@ -1,5 +1,6 @@
 ## 0.4.7 — stan palnika
 - ESP: **0x2007 (kod stanu palnika) zwracany jako młodszy bajt** (`LK_STATE`). Moduł zwracał słowo 16-bitowe (np. 257 = 0x0101), więc aplikacja i karty nie rozpoznawały stanu (pokazywały „Postój" zamiast np. „Rozpalanie"). Tabela kodów: `data/device_model.json` → `statuses.burner_state_codes`.
+- HA: z opisów w Opcjach/Rekonfiguracji usunięto wzmianki o PIN-ach; komunikat po rekonfiguracji: „Zapisano zmiany”.
 - HA: usługa `probe` zwraca wszystkie aktualne wartości (`pids`), do porównania z tym, co pokazują karty i aplikacja.
 
 ## 0.4.6 — integracja bez PIN-ów, kontrola aktualizacji nie blokuje modułu
