@@ -89,3 +89,14 @@ fun IndicatorImage(ind: IndicatorIcon, on: Boolean, sizeDp: Int = ind.dp) {
         if (ind.overlay != null) Ic(ind.overlay, (sizeDp * .6f).dp, Modifier.align(androidx.compose.ui.Alignment.TopCenter))
     }
 }
+
+/** Wskazniki wyjsc zalezne od konfiguracji kotla: pokazujemy tylko te, ktore kiedykolwiek byly aktywne (zapamietane per modul) - brak "duchow" nieistniejacych wyjsc
+ *  (np. rusztu, mieszacza, drugiej pompy w kotle bez nich). Tryb demo pokazuje wszystkie. */
+object IndicatorMemory {
+    private fun prefs() = Ctl.ctx.getSharedPreferences("tp", android.content.Context.MODE_PRIVATE)
+    private fun key(pid: String) = (Ctl.activeId ?: "demo") + ":" + pid
+    fun has(pid: String): Boolean = prefs().getStringSet("seen_ind", emptySet())?.contains(key(pid)) == true
+    fun mark(pid: String) { val k = key(pid); val cur = prefs().getStringSet("seen_ind", emptySet()) ?: emptySet(); if (k !in cur) prefs().edit().putStringSet("seen_ind", cur + k).apply() }
+    /** Czy komorke wskaznika pokazac (aktywna teraz albo kiedys widziana jako aktywna; w demo zawsze). */
+    fun visible(ui: Ui, c: Cell): Boolean { val on = (ui.n(c.p) ?: 0.0) != 0.0; if (on) mark(c.p); return ui.src.isDemo || on || has(c.p) }
+}
