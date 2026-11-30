@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import androidx.compose.ui.draw.scale
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -700,14 +701,20 @@ fun ListView(ui: Ui, key: String, readOnly: Boolean = false, top: (@Composable C
 @Composable
 fun SwitchRow(ui: Ui, label: String, pid: String, cur: Double?, onSet: (Double) -> Unit) {
     val scope = rememberCoroutineScope()
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    val on = (cur ?: 0.0) != 0.0
+    fun toggle(to: Boolean) {
+        scope.launch {
+            val v = if (to) 1.0 else 0.0; val e = ui.src.write(pid, v)
+            if (e == null) { onSet(ui.src.read(listOf(pid))[pid] ?: v); ui.toast(if (to) "Włączono" else "Wyłączono") } else ui.toast(e)
+        }
+    }
+    // smukly przelacznik (skalowany do ok. 80%, bez 48 dp minimalnego pola dotyku); dotkniecie calego wiersza tez przelacza
+    Row(Modifier.fillMaxWidth().clickable(enabled = cur != null) { toggle(!on) }.padding(vertical = 6.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label.trim(), color = Txt, fontSize = 15.sp, modifier = Modifier.weight(1f))
-        Switch(checked = (cur ?: 0.0) != 0.0, enabled = cur != null, colors = SwitchDefaults.colors(checkedTrackColor = Acc, checkedThumbColor = OnAcc), onCheckedChange = { on ->
-            scope.launch {
-                val v = if (on) 1.0 else 0.0; val e = ui.src.write(pid, v)
-                if (e == null) { onSet(ui.src.read(listOf(pid))[pid] ?: v); ui.toast(if (on) "Włączono" else "Wyłączono") } else ui.toast(e)
-            }
-        })
+        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides androidx.compose.ui.unit.Dp.Unspecified) {
+            Switch(checked = on, enabled = cur != null, onCheckedChange = { toggle(it) }, modifier = Modifier.scale(0.78f),
+                colors = SwitchDefaults.colors(checkedTrackColor = Acc, checkedThumbColor = OnAcc, uncheckedTrackColor = Color.Transparent, uncheckedThumbColor = Mut, uncheckedBorderColor = Mut.copy(alpha = .6f)))
+        }
     }
     HorizontalDivider(color = Line)
 }
