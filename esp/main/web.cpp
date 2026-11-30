@@ -84,7 +84,13 @@ static esp_err_t h_param_put(httpd_req_t* r) { NEED_SESSION; if (!S->write) retu
   const PidEntry* e = find_pid((uint16_t)pid); if (!bus::write((uint16_t)pid, w.raw)) return jerr(r, "502 Bad Gateway", "can_timeout");
   uint32_t back; if (!bus::read((uint16_t)pid, &back) || (e->type == TT_U8 ? (back & 0xFF) != (w.raw & 0xFF) : e->type == TT_U32 ? back != w.raw : (back & 0xFFFF) != (w.raw & 0xFFFF))) return jerr(r, "502 Bad Gateway", "verify_failed");   // odczyt zwrotny po zapisie
   double shown = decode_raw(e, back); char b[64]; snprintf(b, sizeof b, "{\"ok\":true,\"v\":%g}", shown); ws_broadcast_param((uint16_t)pid, shown); return jsend(r, "200 OK", b); }
-static esp_err_t h_alarms(httpd_req_t* r) { NEED_SESSION; (void)S; return jsend(r, "200 OK", "{\"ok\":true,\"alarms\":[]}"); }          // TODO: historia alarmow (rejestry 0x4011-0x404B)
+static esp_err_t h_alarms(httpd_req_t* r) { NEED_SESSION; (void)S;   // pierscien historii: 0x404C = nastepna pozycja (INFERENCE: najnowszy = poprzednia), 0x404D = liczba zapisanych, 0x4010+i = rejestr (bity 0-15 kod, 16 aktywny, 17 potwierdzony), 0x4024+i = czas
+  char q[16] = {}, v[8] = {}; int want = 1; if (httpd_req_get_url_query_str(r, q, sizeof q) == ESP_OK && httpd_query_key_value(q, "n", v, sizeof v) == ESP_OK) want = atoi(v); if (want < 1) want = 1; if (want > 8) want = 8;
+  uint32_t pos = 0, cnt = 0; if (!bus::read(0x404C, &pos) || !bus::read(0x404D, &cnt)) return jerr(r, "502 Bad Gateway", "no_can"); pos &= 0xFF; cnt &= 0xFF; int have = cnt > 20 ? 20 : (int)cnt; if (want > have) want = have;
+  static char out[900]; size_t k = snprintf(out, sizeof out, "{\"ok\":true,\"pos\":%u,\"count\":%u,\"alarms\":[", (unsigned)pos, (unsigned)cnt);
+  for (int j = 0; j < want; j++) { int i = ((int)(pos % 20) + 19 - j) % 20; uint32_t reg = 0, ts = 0; if (!bus::read((uint16_t)(0x4010 + i), &reg)) break; bus::read((uint16_t)(0x4024 + i), &ts);
+    k += snprintf(out + k, sizeof out - k, "%s{\"n\":%d,\"code\":%u,\"active\":%s,\"acked\":%s,\"ts\":%u}", j ? "," : "", i, (unsigned)(reg & 0xFFFF), (reg >> 16 & 1) ? "true" : "false", (reg >> 17 & 1) ? "true" : "false", (unsigned)ts); }
+  snprintf(out + k, sizeof out - k, "]}"); return jsend(r, "200 OK", out); }
 static void logx(const char* m);
 static esp_err_t h_time(httpd_req_t* r) {
   NEED_SESSION;

@@ -50,7 +50,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await coord.async_config_entry_first_refresh()
     hass.data[DOMAIN][entry.entry_id] = coord
     # usun encje, ktorych nie wybrano w konfiguratorze (zostaje czujnik polaczenia)
-    keep = {f"{entry.data[CONF_ID]}_{p}" for p in entry.options.get(CONF_PIDS, [])} | {f"{entry.data[CONF_ID]}_connected", f"{entry.data[CONF_ID]}_update"} | {f"{entry.data[CONF_ID]}_diag_{k}" for k in DIAG_KEYS}
+    keep = {f"{entry.data[CONF_ID]}_{p}" for p in entry.options.get(CONF_PIDS, [])} | {f"{entry.data[CONF_ID]}_connected", f"{entry.data[CONF_ID]}_update", f"{entry.data[CONF_ID]}_alarm", f"{entry.data[CONF_ID]}_last_alarm"} | {f"{entry.data[CONF_ID]}_diag_{k}" for k in DIAG_KEYS}
     reg = er.async_get(hass)
     for e in er.async_entries_for_config_entry(reg, entry.entry_id):
         if e.unique_id not in keep:
@@ -97,13 +97,14 @@ async def _probe(call: ServiceCall) -> dict:
         params = await _timed("params", a.params(_PROBE_PIDS))
         log = await _timed("log", a.log())
         upd = await _timed("update", a.update_info())
+        alm = await _timed("alarms", a.alarms(3))
         if log.get("ok"):
             log["data"] = (log["data"] or [])[-40:]
         out["modules"][eid] = {
             "title": c.entry.title, "host": a.host, "write_token": bool(c.entry.data.get("write")),
             "coordinator": {"last_update_success": c.last_update_success, "interval_s": c.update_interval.total_seconds() if c.update_interval else None,
                             "values": len(c.values), "stats": c.stats, "pids_known": sorted(c.values)[:80]},
-            "api": {"state": {**state, "data": (len(state["data"]) if state.get("ok") else None)}, "info": info, "diag": diag, "params": params, "update": upd, "log": log},
+            "api": {"state": {**state, "data": (len(state["data"]) if state.get("ok") else None)}, "info": info, "diag": diag, "params": params, "update": upd, "alarms": alm, "log": log},
         }
     return out
 

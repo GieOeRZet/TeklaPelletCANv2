@@ -26,6 +26,7 @@ class TeklaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.extra: dict[str, float] = {}
         self.info: dict[str, Any] = {}
         self.diag: dict[str, Any] = {}
+        self.alarm: dict[str, Any] | None = None   # najnowszy wpis historii alarmow (None = brak danych / starsze firmware)
         self._n = 0
         self.stats: dict[str, Any] = {"updates": 0, "failures": 0, "last_error": None, "last_ms": None, "last_ok": None, "last_fail": None}
 
@@ -57,6 +58,13 @@ class TeklaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 try:
                     self.diag = await self.api.diag()
                 except TeklaError:   # starsze firmware bez /api/diag
+                    pass
+            if self._n % 6 == 0:   # co ok. 30 s (przy odswiezaniu 5 s): najnowszy alarm z historii kotla
+                try:
+                    aj = await self.api.alarms(1)
+                    lst = aj.get("alarms") or []
+                    self.alarm = {**lst[0], "count": aj.get("count", 0)} if lst else {"code": 0, "active": False, "acked": False, "ts": 0, "count": aj.get("count", 0)}
+                except TeklaError:
                     pass
             sel = [p for p in self.entry.options.get(CONF_PIDS, []) if p not in v]
             if sel and self._n % EXTRA_EVERY == 0:
