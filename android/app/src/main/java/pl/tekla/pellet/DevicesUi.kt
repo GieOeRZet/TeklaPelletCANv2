@@ -111,6 +111,7 @@ fun AppSettings(ui: Ui) {
         Button({ pairing = host.trim() to host.trim() }, Modifier.fillMaxWidth().padding(top = 8.dp), enabled = host.trim().isNotEmpty()) { Text("Sprawdź i sparuj") }
     }
 
+    ThemeCard()
     UpdatesCard(ui)
     BleSetupCard(ui)
     BoilerAccessCard(ui)
@@ -228,5 +229,19 @@ fun BleSetupCard(ui: Ui) {
             }
         }
         if (msg.isNotEmpty()) Text(msg, color = if (bad) Bad else Mut, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
+    }
+}
+
+@Composable
+private fun ThemeCard() {
+    var mode by remember { mutableStateOf(Ctl.themeMode) }
+    Card("WYGLĄD") {
+        Text("Motyw aplikacji", color = Txt)
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for ((v, n) in listOf(0 to "Systemowy", 1 to "Jasny", 2 to "Ciemny")) {
+                if (mode == v) Button({ }, Modifier.weight(1f)) { Text(n, fontSize = 13.sp) }
+                else OutlinedButton({ mode = v; Ctl.themeMode = v }, Modifier.weight(1f)) { Text(n, color = Txt, fontSize = 13.sp) }
+            }
+        }
     }
 }
