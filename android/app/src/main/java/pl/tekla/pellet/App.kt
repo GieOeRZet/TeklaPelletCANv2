@@ -118,8 +118,8 @@ fun TeklaApp() {
             LaunchedEffect(src) { while (true) { delay(15000); src.values.value["0x2001"]?.let { hist.add(it.toFloat()); while (hist.size > 120) hist.removeAt(0) } } }
             LaunchedEffect(src) {   // powiadomienie o nowej wersji (raz na uruchomienie): aplikacja i firmware modulu
                 delay(6000); val a = Updates.latest()
-                if (Updates.appUpdate(a)) Ctl.notify("Dostępna nowa wersja aplikacji ${a!!.version} (Ustawienia › Aktualizacje)")
-                if (!src.isDemo) { val f = src.fwUpdateInfo(); if (f != null && f.third) Ctl.notify("Dostępna nowa wersja firmware modułu ${f.second} (Ustawienia › Aktualizacje)") }
+                if (Updates.appUpdate(a)) Ctl.notify("Dostępna nowa wersja aplikacji ${a!!.version} (Ustawienia › Dostęp › Aktualizacje)")
+                if (!src.isDemo) { val f = src.fwUpdateInfo(); if (f != null && f.third) Ctl.notify("Dostępna nowa wersja firmware modułu ${f.second} (Ustawienia › Dostęp › Aktualizacje)") }
             }
             var alarmActive by remember { mutableStateOf(false) }
             LaunchedEffect(src) { while (true) { alarmActive = src.alarms().any { it.state == "AKTYWNY" }; delay(5000) } }
@@ -684,6 +684,7 @@ fun ConfigView(ui: Ui) {
         RowItem("Dostęp ESP", "Full · zapis modelowy")
         RowItem("Poziom PIN", ui.level.toString()) { ui.open(Dlg.Pin) }
         RowItem("Ustawienia aplikacji (demo / ESP)", "›") { ui.go("appset") }
+        RowItem("Aktualizacje (aplikacja i moduł)", "›") { ui.go("appset") }
     }
 }
 
