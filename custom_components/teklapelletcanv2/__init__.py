@@ -103,7 +103,7 @@ async def _probe(call: ServiceCall) -> dict:
         out["modules"][eid] = {
             "title": c.entry.title, "host": a.host, "write_token": bool(c.entry.data.get("write")),
             "coordinator": {"last_update_success": c.last_update_success, "interval_s": c.update_interval.total_seconds() if c.update_interval else None,
-                            "values": len(c.values), "stats": c.stats, "pids_known": sorted(c.values)[:80]},
+                            "values": len(c.values), "stats": c.stats, "pids": {k: c.values[k] for k in sorted(c.values)}},
             "api": {"state": {**state, "data": (len(state["data"]) if state.get("ok") else None)}, "info": info, "diag": diag, "params": params, "update": upd, "alarms": alm, "log": log},
         }
     return out
