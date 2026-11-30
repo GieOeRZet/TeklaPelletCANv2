@@ -268,7 +268,7 @@ fun BoilerImage(ui: Ui) {
 fun BarView(ui: Ui, cells: List<Cell>, compact: Boolean = false) {
     if (cells.isEmpty()) return
     val frame = LocalFrame.current
-    Row((if (compact) Modifier.fillMaxWidth().padding(top = 8.dp) else Modifier.fillMaxWidth().padding(top = 12.dp).background(Panel2, RoundedCornerShape(12.dp)).border(1.dp, Line, RoundedCornerShape(12.dp)).padding(10.dp).heightIn(min = 66.dp)), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+    Row((if (compact) Modifier.fillMaxWidth().padding(top = 8.dp) else Modifier.fillMaxWidth().padding(top = 12.dp).background(Panel2, RoundedCornerShape(12.dp)).border(1.dp, Line, RoundedCornerShape(12.dp)).padding(10.dp).heightIn(min = 66.dp)), horizontalArrangement = if (compact) Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally) else Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
         for (c in cells) {
             val s = ui.n(c.p)?.toInt() ?: 0
             val on = s != 0   // stan 0: statyczny blady slad ikony (jak wypalenie na wyswietlaczu), bez animacji
