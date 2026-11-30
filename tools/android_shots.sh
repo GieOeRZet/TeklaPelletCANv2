@@ -25,6 +25,7 @@ capture() {
   timeout 20 adb shell am force-stop pl.tekla.pellet || echo 'force-stop: timeout'
   th=""
   if [ -n "$theme" ]; then th="--es theme $theme"; fi
+  if [ -n "${PIN:-}" ]; then th="$th --es pin $PIN"; fi
   if [ -n "$tick" ]; then
     timeout 20 adb shell am start -n pl.tekla.pellet/.MainActivity --es screen "$screen" --ei tick "$tick" $th >/dev/null || echo "am start: timeout/blad"
   else
@@ -34,6 +35,7 @@ capture() {
   suffix=""
   if [ -n "$tick" ]; then suffix="_run"; fi
   if [ "$theme" = "light" ]; then suffix="${suffix}_jasny"; fi
+  if [ -n "${PIN:-}" ]; then suffix="${suffix}_pin${PIN}"; fi
   safe_screen=$(echo "$screen" | tr : _)
   # emulator CI renderuje programowo: przy wiekszej liczbie efektow screencap bywa wolny -> dluzszy timeout i do 3 prob
   ok=0
@@ -57,6 +59,13 @@ for s in home kociol more appset; do capture "$s"; done
 capture home 25
 THEME=
 capture appset
+# odciecia nastaw po wpisaniu PIN-u (fabryczne PIN-y poziomow z data/access_levels.json)
+PIN=900
+capture co1
+capture kociol
+PIN=999
+capture co1
+PIN=
 
 timeout 20 adb logcat -d -s AndroidRuntime:E > docs/zrzuty_android/crash.log || true
 # zadne puste/brakujace zrzuty nie moga trafic do repo

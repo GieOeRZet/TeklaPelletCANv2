@@ -54,8 +54,10 @@ object BoilerAccess {
         } catch (e: Exception) { emptyMap<String, Int>() to null }
     }
     @Volatile private var dev = false
+    /** Biezacy poziom dla interfejsu (odswiezany po wpisaniu PIN-u, blokadzie i auto-blokadzie). */
+    val flow = kotlinx.coroutines.flow.MutableStateFlow(0)
     private var fails = 0; private var until = 0L
-    fun level(): Int { val l = p().getInt("level", 0); val t = p().getLong("at", 0L); if (l > 0 && (t == 0L || System.currentTimeMillis() - t > AUTOLOCK_MS)) { lock(); return 0 }; return l }
+    fun level(): Int { val l = p().getInt("level", 0); val t = p().getLong("at", 0L); if (l > 0 && (t == 0L || System.currentTimeMillis() - t > AUTOLOCK_MS)) { lock(); return 0 }; flow.value = l; return l }
     fun dev(): Boolean = dev
     /** Wynik: 1..3 = poziom, 0 = błędny PIN, -1 = PIN deweloperski, -2 = zablokowane po zbyt wielu próbach. */
     fun unlock(pin: String): Int {
@@ -63,9 +65,9 @@ object BoilerAccess {
         val k = pin.trim().trimStart('0')
         if (k.isNotEmpty() && k == table.second) { dev = true; fails = 0; return -1 }
         val lv = table.first[k]
-        if (lv != null) { fails = 0; p().edit().putInt("level", lv).putLong("at", now).apply(); return lv }
+        if (lv != null) { fails = 0; p().edit().putInt("level", lv).putLong("at", now).apply(); flow.value = lv; return lv }
         if (++fails >= 5) { until = now + 60000; fails = 0 }
         return 0
     }
-    fun lock() { dev = false; p().edit().putInt("level", 0).remove("at").apply() }
+    fun lock() { dev = false; p().edit().putInt("level", 0).remove("at").apply(); flow.value = 0 }
 }
