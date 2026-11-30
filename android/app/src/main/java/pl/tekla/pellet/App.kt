@@ -251,7 +251,7 @@ fun TopBar(ui: Ui, screen: String, conn: Boolean, demo: Boolean) {
 }
 @Composable
 fun Chip(t: String, dot: Color, click: () -> Unit) {
-    Row(Modifier.clip(RoundedCornerShape(20.dp)).border(1.dp, Line, RoundedCornerShape(20.dp)).background(Panel).clickable(onClick = click).padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.glassFace(RoundedCornerShape(20.dp)).clickable(onClick = click).padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(7.dp).background(dot, RoundedCornerShape(4.dp))); if (t.isNotEmpty()) { Spacer(Modifier.width(6.dp)); Text(t, color = Mut, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
     }
 }
@@ -383,7 +383,7 @@ val CardBrush: Brush get() = if (Pal.dark) Brush.verticalGradient(listOf(Color(0
 /** Karta/kafel z cienką linią LED przy górnej krawędzi (kolor stanu; gdy null - wygaszona). */
 @Composable
 fun GlowCard(modifier: Modifier, led: Color?, click: (() -> Unit)?, content: @Composable ColumnScope.() -> Unit) {
-    Box(modifier.clip(CardShape).background(CardBrush).border(1.dp, Line, CardShape).then(if (click != null) Modifier.clickable(onClick = click) else Modifier)) {
+    Box(modifier.glassFace(CardShape).then(if (click != null) Modifier.clickable(onClick = click) else Modifier)) {
         Box(Modifier.align(Alignment.TopCenter).fillMaxWidth(0.64f).height(2.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, led ?: Mut.copy(alpha = .35f), Color.Transparent))))
         Column(Modifier.fillMaxSize().padding(horizontal = 13.dp, vertical = 11.dp), content = content)
     }
@@ -596,7 +596,7 @@ fun HomeView(ui: Ui) {
             GlowCard(Modifier.weight(1f).height(92.dp),if(on)Okc else null,{ui.go("kociol")} ){Text("ZASILANIE",color=Mut,fontSize=9.sp,letterSpacing=.8.sp);Text(if(on)"Włączone" else "Wyłączone",color=Txt,fontSize=18.sp,fontWeight=FontWeight.Medium);Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)){Ix(IxData("Kocioł","",on,Okc));Ic(prog,20.dp)}}
         }
         if(entries.isNotEmpty())TileGrid(ui,entries,112.dp)
-        if(ui.src.isDemo&&Ctl.devices.isEmpty()){GlowCard(Modifier.fillMaxWidth(),Warn,null){Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("TRYB DEMO",color=Warn,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=.8.sp);Text("Połącz aplikację z własnym modułem",color=Txt,fontSize=14.sp,fontWeight=FontWeight.Medium);Text("Dane powyżej są demonstracyjne.",color=Mut,fontSize=11.sp)};OutlinedButton({ui.go("appset")}){Text("Połącz")}}}}
+        if(ui.src.isDemo&&Ctl.devices.isEmpty()){GlowCard(Modifier.fillMaxWidth(),Warn,null){Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("TRYB DEMO",color=Warn,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=.8.sp);Text("Połącz aplikację z własnym modułem",color=Txt,fontSize=14.sp,fontWeight=FontWeight.Medium);Text("Dane powyżej są demonstracyjne.",color=Mut,fontSize=11.sp)};GlassButton({ui.go("appset")}){Text("Połącz")}}}}
         if(solar||buffer){Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){if(solar)GlowCard(Modifier.weight(1f).height(70.dp),Okc,{ui.go("more")}){Text("SOLARY",color=Mut,fontSize=9.sp);Text("Aktywne",color=Txt,fontSize=14.sp)};if(buffer)GlowCard(Modifier.weight(1f).height(70.dp),Okc,{ui.go("more")}){Text("BUFOR",color=Mut,fontSize=9.sp);Text("Aktywny",color=Txt,fontSize=14.sp)}}}
     }
 }
@@ -620,8 +620,8 @@ fun ScreenView(ui: Ui, s: ScreenDef) {
         }
         BarView(ui, s.bar)
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
-            OutlinedButton({ ui.go("set:" + s.list) }) { Text("Nastawy", color = Txt) }
-            if (s.sched != null) OutlinedButton({ ui.go("sched:" + s.sched) }) { Text("Harmonogram", color = Txt) }
+            GlassButton({ ui.go("set:" + s.list) }) { Text("Nastawy", color = Txt) }
+            if (s.sched != null) GlassButton({ ui.go("sched:" + s.sched) }) { Text("Harmonogram", color = Txt) }
         }
     }
     val rows = s.kv.filter { it.cond == null || (ui.n(it.cond) ?: 0.0) != 0.0 }
@@ -634,7 +634,7 @@ fun ModeChips(ui: Ui, pid: String) {
     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
         for (m in ui.m.programModes) {
             val sel = cur == m.v
-            Row(Modifier.background(if (sel) Acc else Panel2, RoundedCornerShape(20.dp)).border(1.dp, if (sel) Acc else Line, RoundedCornerShape(20.dp))
+            Row(Modifier.then(if (sel) Modifier.background(Acc, RoundedCornerShape(20.dp)).border(1.dp, Acc, RoundedCornerShape(20.dp)) else Modifier.glassFace(RoundedCornerShape(20.dp)))
                 .clickable { scope.launch { val e = ui.src.write(pid, m.v.toDouble()); ui.toast(e ?: "Zapisano") } }.padding(horizontal = 7.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Ic(m.icon, 16.dp); Spacer(Modifier.width(3.dp)); Text(m.label, color = if (sel) OnAcc else Mut, fontSize = 10.sp, maxLines = 1, softWrap = false, fontWeight = FontWeight.SemiBold)
             }
@@ -678,16 +678,16 @@ fun SchedView(ui: Ui, id: String) {
     val pid = c.pids[day]; val mask = masks[pid] ?: 0
     Card("Harmonogram - " + c.title) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            for ((i, d) in ui.m.days.withIndex()) Box(Modifier.weight(1f).background(if (i == day) Acc else Panel2, RoundedCornerShape(20.dp)).clickable { day = i }.padding(vertical = 7.dp), contentAlignment = Alignment.Center) { Text(d, color = if (i == day) OnAcc else Mut, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+            for ((i, d) in ui.m.days.withIndex()) Box(Modifier.weight(1f).then(if (i == day) Modifier.background(Acc, RoundedCornerShape(20.dp)) else Modifier.glassFace(RoundedCornerShape(20.dp))).clickable { day = i }.padding(vertical = 7.dp), contentAlignment = Alignment.Center) { Text(d, color = if (i == day) OnAcc else Mut, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
         }
         Text(ui.m.dayNames[day], color = Txt, fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth().padding(top = 10.dp), textAlign = TextAlign.Center)
         for (row in 0 until 4) Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             for (col in 0 until 6) { val h = row * 6 + col; val on = (mask shr h) and 1 == 1
-                Box(Modifier.weight(1f).height(44.dp).background(if (on) Acc else Panel2, RoundedCornerShape(10.dp)).border(1.dp, if (on) Acc else Line, RoundedCornerShape(10.dp)).clickable { masks[pid] = mask xor (1 shl h) }, contentAlignment = Alignment.Center) { Text("$h", color = if (on) OnAcc else Mut, fontWeight = FontWeight.SemiBold) } }
+                Box(Modifier.weight(1f).height(44.dp).then(if (on) Modifier.background(Acc, RoundedCornerShape(10.dp)).border(1.dp, Acc, RoundedCornerShape(10.dp)) else Modifier.glassFace(RoundedCornerShape(10.dp))).clickable { masks[pid] = mask xor (1 shl h) }, contentAlignment = Alignment.Center) { Text("$h", color = if (on) OnAcc else Mut, fontWeight = FontWeight.SemiBold) } }
         }
         Text("pomarańczowe = komfort, szare = eko", color = Mut, fontSize = 12.sp, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), textAlign = TextAlign.Center)
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
-            OutlinedButton({ for (p in c.pids) masks[p] = mask; ui.toast("Skopiowano na wszystkie dni (zapisz każdy dzień)") }) { Text("Kopiuj na wszystkie dni", color = Txt, fontSize = 12.sp) }
+            GlassButton({ for (p in c.pids) masks[p] = mask; ui.toast("Skopiowano na wszystkie dni (zapisz każdy dzień)") }) { Text("Kopiuj na wszystkie dni", color = Txt, fontSize = 12.sp) }
             Button({ if (ui.level < 1) { ui.toast("Wymagany PIN poziomu 1"); ui.open(Dlg.Pin) } else scope.launch { val e = ui.src.write(pid, mask.toLong().and(0xFFFFFF).toDouble()); ui.toast(e ?: "Zapisano") } }) { Text("Zapisz") }
         }
     }
@@ -799,7 +799,7 @@ fun AppPinCard(ui: Ui) {
         OutlinedTextField(pin, { pin = it.filter(Char::isDigit).take(12) }, label = { Text("Nowy PIN (4–12 cyfr)") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Button({ if (pin.length >= 4) { AppLock.set(pin); pin = ""; set = true; Ctl.appUnlocked = true; ui.toast("PIN ustawiony") } else ui.toast("Min. 4 cyfry") }) { Text(if (set) "Zmień PIN" else "Ustaw PIN") }
-            if (set) OutlinedButton({ AppLock.clear(); BoilerAccess.lock(); set = false; bio = false; Ctl.appUnlocked = true; ui.toast("Zabezpieczenie wyłączone") }) { Text("Wyłącz", color = Txt) }
+            if (set) GlassButton({ AppLock.clear(); BoilerAccess.lock(); set = false; bio = false; Ctl.appUnlocked = true; ui.toast("Zabezpieczenie wyłączone") }) { Text("Wyłącz", color = Txt) }
         }
         if (set) {
             Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -841,7 +841,7 @@ fun LockScreen(onOk: () -> Unit) {
         if (err.isNotEmpty()) Text(err, color = Bad, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
         Button({ val e = AppLock.check(pin); if (e == null) onOk() else { err = e; pin = "" } }, Modifier.padding(top = 12.dp)) { Text("Odblokuj PIN-em") }
         if (AppLock.biometricEnabled() && ctx is androidx.fragment.app.FragmentActivity) {
-            OutlinedButton({ showBiometric(ctx, onOk) { err = it } }, Modifier.padding(top = 8.dp)) { Text("Odblokuj biometrią") }
+            GlassButton({ showBiometric(ctx, onOk) { err = it } }, Modifier.padding(top = 8.dp)) { Text("Odblokuj biometrią") }
         }
     }
 }
