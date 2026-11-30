@@ -94,7 +94,11 @@ void start() {
 size_t scan_json(char* out, size_t cap) {   // blokujacy skan (kilka sekund); {"ok":true,"networks":[{"ssid":..,"rssi":..}]}
   wifi_mode_t m; esp_wifi_get_mode(&m); if (m == WIFI_MODE_AP) esp_wifi_set_mode(WIFI_MODE_APSTA);
   wifi_scan_config_t sc{}; size_t k = snprintf(out, cap, "{\"ok\":true,\"networks\":[");
-  if (esp_wifi_scan_start(&sc, true) == ESP_OK) { uint16_t n = 12; wifi_ap_record_t r[12]; esp_wifi_scan_get_ap_records(&n, r);
+  sc.show_hidden = false; sc.scan_type = WIFI_SCAN_TYPE_ACTIVE; sc.scan_time.active.min = 80; sc.scan_time.active.max = 200;
+  esp_err_t se = esp_wifi_scan_start(&sc, true);
+  if (se != ESP_OK) { ESP_LOGW(TAG, "skan Wi-Fi: blad %d, ponawiam", (int)se); if (!g_up) esp_wifi_disconnect(); vTaskDelay(pdMS_TO_TICKS(500)); se = esp_wifi_scan_start(&sc, true); }
+  if (se != ESP_OK) ESP_LOGW(TAG, "skan Wi-Fi: blad %d", (int)se);
+  if (se == ESP_OK) { uint16_t n = 0; esp_wifi_scan_get_ap_num(&n); if (n > 12) n = 12; wifi_ap_record_t r[12]; esp_wifi_scan_get_ap_records(&n, r); ESP_LOGI(TAG, "skan Wi-Fi: %d sieci", (int)n);
     for (uint16_t i = 0; i < n && k + 80 < cap; i++) { char s[40]; size_t o = 0; for (const char* p = (const char*)r[i].ssid; *p && o < sizeof s - 1; p++) if (*p != '"' && *p != '\\' && (unsigned char)*p >= 32) s[o++] = *p; s[o] = 0; k += snprintf(out + k, cap - k, "%s{\"ssid\":\"%s\",\"rssi\":%d}", i ? "," : "", s, r[i].rssi); } }
   k += snprintf(out + k, cap - k, "]}"); return k;
 }
