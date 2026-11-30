@@ -19,7 +19,7 @@
 | USB + web installer / `esptool` z `tekla_pellet_flash.bin` | pierwsze wgranie, moduł „ceglą”, zmiana układu partycji |
 
 ## Aktualizacja ze starego firmware PelletCAN v1 (bez kabla) — NAJPROŚCIEJ
-Stary firmware przyjmuje tylko pakiet **z podpisem wbudowanym**. Surowy `tekla_pellet.bin` stary firmware odrzuca (brak podpisu). W wydaniu jest gotowy plik **`tekla_pellet_v1_signed.bin`** (obraz + podpis kluczem deweloperskim z repo; klucz publiczny jest wbudowany w KAŻDE wydanie TeklaPelletCAN v1.0.x — sprawdzone w obrazie v1.0.8, a .sig v1.0.8 weryfikuje się tym kluczem). Wgraj go na stronie starego modułu: *Ustawienia → Aktualizacja oprogramowania → Wgraj plik ręcznie* (albo skryptem: `python3 tools/ota_upload.py --legacy --presigned --host IP --token TOKEN_V1 tekla_pellet_v1_signed.bin`). Plik można też zrobić samemu: `python3 tools/sign_legacy_ota.py tekla_pellet.bin wynik.bin`. Gdy i to nie przejdzie (np. moduł ma własny, inny klucz): USB + `tekla_pellet_flash.bin`.
+Stary firmware przyjmuje tylko pakiet **z podpisem wbudowanym**. Surowy `tekla_pellet.bin` stary firmware odrzuca (brak podpisu). W wydaniu jest gotowy plik **`tekla_pellet_v1_signed.bin`** (obraz + podpis kluczem deweloperskim z repo; klucz publiczny jest wbudowany w KAŻDE wydanie TeklaPelletCAN v1.0.x — sprawdzone w obrazie v1.0.8, a .sig v1.0.8 weryfikuje się tym kluczem). Po wgraniu moduł **czyści wszystko po starym firmware** (Wi‑Fi, hasło, tokeny — niczego nie importuje) i startuje jak fabrycznie: sparuj go od nowa w aplikacji przez BLE. Wgraj go na stronie starego modułu: *Ustawienia → Aktualizacja oprogramowania → Wgraj plik ręcznie* (albo skryptem: `python3 tools/ota_upload.py --legacy --presigned --host IP --token TOKEN_V1 tekla_pellet_v1_signed.bin`). Plik można też zrobić samemu: `python3 tools/sign_legacy_ota.py tekla_pellet.bin wynik.bin`. Gdy i to nie przejdzie (np. moduł ma własny, inny klucz): USB + `tekla_pellet_flash.bin`.
 
 ### Wariant ze skryptem i kluczem (dawny opis)
 Układ partycji v2 jest **identyczny jak w v1** (`nvs 0x9000`, `otadata`, `phy`, `ota_0 0x20000/0x1D0000`, `ota_1 0x1F0000/0x1D0000`, `storage 0x3C0000`; obraz v2 ma ok. 1,3 MB, slot 1,81 MB). Stary firmware przyjmuje obraz podpisany kluczem ECDSA (w repo jest klucz deweloperski `analiza/tools/dev-keys/ota-dev-private.pem`, zgodny z kluczem publicznym wbudowanym w v1):
@@ -27,7 +27,7 @@ Układ partycji v2 jest **identyczny jak w v1** (`nvs 0x9000`, `otadata`, `phy`,
 python3 tools/ota_upload.py --legacy --host IP_MODULU --token TOKEN_V1 \
     --key analiza/tools/dev-keys/ota-dev-private.pem tekla_pellet.bin
 ```
-Nie sprawdzone na sprzęcie. Po wgraniu moduł startuje jako nowy firmware **bez konfiguracji** (NVS v1 jest inny): włącza BLE/AP pierwszej konfiguracji (Android → *Dodaj moduł*). Starego firmware v1 nie da się cofnąć OTA (v2 nie przyjmuje podpisu v1); powrót = USB.
+Nie sprawdzone na sprzęcie. Po wgraniu moduł startuje jako nowy firmware **bez konfiguracji**: włącza BLE/AP pierwszej konfiguracji (Android → *Dodaj moduł*). Starego firmware v1 nie da się cofnąć OTA (v2 nie przyjmuje podpisu v1); powrót = USB.
 
 ## Diagnostyka modułu
 - `GET /api/diag` (wersje, powód restartu, RAM, Wi‑Fi RSSI, wiek odpowiedzi kotła, aktywny slot), `GET /api/log` / `/api/log/export` (dziennik w RAM, ostatnie 64 zdarzenia).

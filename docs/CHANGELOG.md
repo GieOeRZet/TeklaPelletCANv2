@@ -1,3 +1,7 @@
+## 0.4.1 — czysty start po aktualizacji ze starego firmware v1
+- ESP: po aktualizacji OTA ze starego firmware PelletCAN v1 moduł **czyści dane starego firmware** (NVS: Wi‑Fi, hasło, tokeny) i startuje jak fabrycznie — parowanie od nowa przez BLE/AP. Niczego ze starego soft nie przenosi.
+- Pakiet `tekla_pellet_v1_signed.bin` (podpis wbudowany) do aktualizacji ze starego firmware przez jego stronę ustawień lub `tools/ota_upload.py --legacy --presigned` (potrzebny tylko jednorazowo stary token API).
+
 ## 0.4.0 — nowy wygląd aplikacji, karta HA „Modern Glass”, aktualizacje z poziomu aplikacji
 - Android: motyw Frosted Glass wg Twojego HA (ciemny/jasny/systemowy w Ustawieniach), tła z logiem, spójne karty i widoki kotła (kafel jak na Pulpicie, tryb pracy i harmonogram jako pierwsze pozycje nastaw, odcięcia nastaw wg PIN), oryginalne ikony panelu (pompa, mieszacz z symbolu i strzałki, płomień), wskaźniki wyjść zależne od konfiguracji kotla, nazwy CO wg liczby obwodów, klucz poziomu w górnym pasku, powiadomienia o nowych wersjach aplikacji i firmware.
 - HA: nowa karta „Modern Glass” (pozioma, proporcje panelu 480:272, układ ekranów i menu panelu, edycja nastaw, tryb, harmonogram, PIN, Power), polecenia websocket `write` i `alarms` (zapis tylko dla administratora HA i tokenu z zapisem).
