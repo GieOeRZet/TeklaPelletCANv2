@@ -121,8 +121,8 @@ class TeklaPelletCANModernCard extends HTMLElement {
     this._animate(); this._after(cur);
   }
   _after(cur) {
-    if (cur.k === "list" && !cur._loading) { cur._loading = true; const rows = this._rowsFor(cur.key); const pids = rows.map(r => r.pid).filter(Boolean);
-      if (this._hass && pids.length) this._ws({ type: "teklapelletcanv2/read", pids: pids.slice(0, 40) }).then(v => { Object.assign(this._read, v); cur._loading = false; if (this._stack[this._stack.length - 1] === cur && !this._dlg) this._renderBody(); }).catch(() => { cur._loading = false; }); }
+    if (cur.k === "list" && !cur._loaded) { cur._loaded = true; const rows = this._rowsFor(cur.key); const pids = rows.map(r => r.pid).filter(Boolean);
+      if (this._hass && pids.length) this._ws({ type: "teklapelletcanv2/read", pids: pids.slice(0, 40) }).then(v => { Object.assign(this._read, v); if (this._stack[this._stack.length - 1] === cur && !this._dlg) this._renderBody(); }).catch(() => {}); }
     if (cur.k === "sched" && !cur._loaded && this._hass) { cur._loaded = true; const c = this._d.A.schedules.circuits.find(x => x.id === cur.id); this._ws({ type: "teklapelletcanv2/read", pids: Object.values(c.pids) }).then(v => { Object.assign(this._read, v); this._renderBody(); }).catch(() => {}); }
     if (cur.k === "alarms" && !cur._loaded && this._hass) { cur._loaded = true; this._ws({ type: "teklapelletcanv2/alarms" }).then(v => { cur._data = v.alarms || []; this._renderBody(); }).catch(() => { cur._data = []; this._renderBody(); }); }
   }
@@ -163,7 +163,7 @@ class TeklaPelletCANModernCard extends HTMLElement {
     const set = s.pill ? `<div class="acc" style="font-size:34px;margin-top:6px">→ ${f1(v(s.pill))} °C</div>` : "";
     const kv = (!s.big || s.state) ? s.kv.filter(k => !k[4] || (v(k[4]) ?? this._cfgv(k[4])) != 0).map(k => `<div style="font-size:22px">${k[0]}: ${f1(v(k[1]), k[3])} ${k[2]}</div>`).join("") : "";
     const modePid = s.mode || (id === "kociol" ? "0x2002" : null); const mode = modePid ? this._modeOf(modePid) : null;
-    const btns = `<div class="col" style="gap:12px;width:190px;justify-content:center">${mode ? `<div class="btn g" data-a="mode" data-pid="${modePid}">${ic(mode.icon, "mono")}<span>${mode.label}</span></div>` : ""}${s.sched && mode && mode.v === 2 ? `<div class="btn g" data-go="sched:${s.sched}:${s.t}">${ic(137, "mono")}<span>Harmonogram</span></div>` : ""}</div>`;
+    const btns = `<div class="col" style="gap:12px;width:190px;justify-content:center">${mode ? `<div class="btn g" data-a="mode" data-pid="${modePid}">${ic(mode.icon, "mono")}<span>Tryb: ${mode.label}</span></div>` : ""}${s.sched && mode && mode.v === 2 ? `<div class="btn g" data-go="sched:${s.sched}:${s.t}">${ic(137, "mono")}<span>Edycja harmonogramu</span></div>` : ""}</div>`;
     const body = `<div class="g" style="position:absolute;inset:0;display:flex;align-items:center;gap:26px;padding:20px 28px"><div style="flex:0 0 28%;display:flex;justify-content:center">${art}</div><div class="col" style="flex:1;gap:6px">${status ? `<div style="font-size:26px;color:var(--ok)">● ${status}</div>` : ""}${big}${set}${kv}</div>${btns}</div>`;
     const cells = s.bar.filter(c => this._indVisible(c)).map(c => this._indicator(c)).join("");
     const bar = `<div class="row" style="flex:1;gap:14px;align-items:center">${cells}</div><span class="btn g" data-a="gear" data-key="${s.list}" data-title="${s.t}">${ic(159, "mono")}</span>`;
