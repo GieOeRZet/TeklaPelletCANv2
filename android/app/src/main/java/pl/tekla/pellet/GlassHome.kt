@@ -557,17 +557,9 @@ private fun GlassSurface(
 ) {
     // Styl jak szklane przyciski w calej aplikacji (GlassKit.glassFace): lekka, przezroczysta tafla z cienkim jasnym brzegiem, bez rozmycia i ciezkich efektow.
     // Aktywny modul = ta sama tafla + subtelny niebieski brzeg i delikatna poswiata przy dolnej krawedzi.
-    val shape = RoundedCornerShape(14.dp)
-    val glow = Color(0xFF5BB0D6)
-    Box(
-        modifier
-            .glassFace(shape, strong = active)
-            .then(if (active) Modifier.drawBehind {
-                drawRoundRect(color = glow.copy(alpha = .55f), topLeft = Offset(.5.dp.toPx(), .5.dp.toPx()), size = Size(size.width - 1.dp.toPx(), size.height - 1.dp.toPx()), cornerRadius = CornerRadius(14.dp.toPx() - .5.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()))
-                drawCircle(brush = Brush.radialGradient(listOf(glow.copy(alpha = .18f), Color.Transparent), center = Offset(size.width * .08f, size.height * .98f), radius = size.maxDimension * .6f), radius = size.maxDimension * .6f, center = Offset(size.width * .08f, size.height * .98f))
-            } else Modifier)
-    ) {
-        Box(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 4.dp)) {
+    val shape = RoundedCornerShape(18.dp)   // promien jak ha-card-border-radius w motywie HA
+    Box(modifier.glassFace(shape, strong = active)) {
+        Box(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 4.dp).then(if (active) Modifier else Modifier.alpha(.82f))) {
             Column(content = content)
         }
     }
