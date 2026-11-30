@@ -641,14 +641,20 @@ fun ScreenTile(ui: Ui, s: ScreenDef) {
 }
 
 /** Nastawy pod glownym kaflem (przewijane). */
+private val BoilerModes = listOf(ProgramMode(0, "Harmonogram auto", 133), ProgramMode(1, "Harmonogram ręczny", 135), ProgramMode(2, "Auto", 122), ProgramMode(3, "Ręczny", 128))
+
 @Composable
 fun ScreenSettings(ui: Ui, s: ScreenDef) {
     // Nastawy: pierwsza pozycja "Tryb pracy" (na koncu wiersza aktualny tryb; dotkniecie = zmiana); gdy tryb zwiazany z harmonogramem (kociol: zawsze) - ponizej wiersz "Harmonogram"
     val modePid = s.mode ?: if (s.id == "kociol") "0x2002" else null   // 0x2002 = "Boiler program" (u16 0..3) - program kotla
-    val showSched = s.sched != null && ui.n(modePid)?.toInt() == 2
-    val modeRow = modePid?.let { SetRow(it, "Tryb pracy", 0, 0.0, 3.0, 1.0, 0.0, ui.m.programModes.map { m -> Opt(m.v, m.label) }) }
+    // Kociol ma wlasna tabele trybow (MEASURED, ikony panelu 133/135/122/128): 0 harmonogram auto, 1 harmonogram reczny, 2 AUTO, 3 MAN; obwody CO/CWU: Wylaczony/Eko/Harmonogram/Komfort
+    val modes = if (s.id == "kociol") BoilerModes else ui.m.programModes
+    val curMode = ui.n(modePid)?.toInt()
+    val showSched = s.sched != null && (if (s.id == "kociol") curMode == 0 || curMode == 1 else curMode == 2)
+    val modeLabel = if (s.id.startsWith("co")) "Program" else "Tryb pracy"   // na liscie CO oryginal ma wlasny wiersz "Tryb pracy" (reczny/pogodowy)
+    val modeRow = modePid?.let { SetRow(it, modeLabel, 0, 0.0, 3.0, 1.0, 0.0, modes.map { m -> Opt(m.v, m.label) }) }
     ListView(ui, s.list, top = {
-        if (modeRow != null) { val cur = ui.n(modePid); RowItem("Tryb pracy", ui.m.programModes.firstOrNull { it.v == cur?.toInt() }?.label ?: "…") { ui.open(Dlg.EditRow(modeRow, cur) { }) } }
+        if (modeRow != null) { val cur = ui.n(modePid); RowItem(modeLabel, modes.firstOrNull { it.v == cur?.toInt() }?.label ?: "…") { ui.open(Dlg.EditRow(modeRow, cur) { }) } }
         if (showSched) RowItem("Harmonogram", "›") { ui.go("sched:" + s.sched) }
     })
 }
@@ -713,12 +719,6 @@ fun ConfigView(ui: Ui) {
             val cur = ui.n(r.pid); RowItem(r.label, if (cur == null) "…" else r.options?.firstOrNull { it.v == Math.round(cur).toInt() }?.label ?: f1(cur, 0), false) { ui.open(Dlg.EditCfg(r)) }
         }
     }
-    Card("Dostęp") {
-        RowItem("Dostęp ESP", "Full · zapis modelowy")
-        RowItem("Poziom PIN", ui.level.toString()) { ui.open(Dlg.Pin) }
-        RowItem("Ustawienia aplikacji (demo / ESP)", "›") { ui.go("appset") }
-        RowItem("Aktualizacje (aplikacja i moduł)", "›") { ui.go("appset") }
-    }
 }
 
 @Composable
@@ -777,7 +777,7 @@ fun LevelSep(t: String) { Row(Modifier.fillMaxWidth().padding(top = 14.dp, botto
 
 @Composable
 fun MoreView(ui: Ui) {
-    val items = ui.m.menu.filter { ui.m.menuVisible(it, ui.v, ui.level) }.mapNotNull { m -> ui.m.routeOf(m)?.let { it to m } }.filter { it.first !in listOf("cwu", "co1", "co2", "co3", "co4") }
+    val items = ui.m.menu.filter { ui.m.menuVisible(it, ui.v, ui.level) }.mapNotNull { m -> ui.m.routeOf(m)?.let { it to m } }
     val names = mapOf(1 to "POZIOM 1 — INSTALATOR", 2 to "POZIOM 2", 3 to "POZIOM 3")
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (Ctl.devices.isEmpty()) {
@@ -785,12 +785,13 @@ fun MoreView(ui: Ui) {
         } else { Card("URZĄDZENIE") { RowItem("Aktywny moduł",Ctl.activeName()){ui.go("appset")}; RowItem("Moduły",Ctl.devices.size.toString()){ui.go("appset")} } }
         Card("MENU KOTŁA") {
             for (lv in 0..3) { val g=items.filter{it.second.levelMin==lv}; if(g.isEmpty()) continue; if(lv>=1) LevelSep(names.getValue(lv)); for((r,m) in g) Row(Modifier.fillMaxWidth().heightIn(min=52.dp).clickable{ui.go(r)}.padding(horizontal=4.dp),verticalAlignment=Alignment.CenterVertically){Ic(m.icon,24.dp);Spacer(Modifier.width(12.dp));Text(m.title,color=Txt,fontSize=15.sp,modifier=Modifier.weight(1f));if(m.levelMin>0)Text("PIN "+m.levelMin,color=Mut,fontSize=10.sp);Text("›",color=Mut,fontSize=22.sp)} }
+            Row(Modifier.fillMaxWidth().heightIn(min=52.dp).clickable{ui.open(Dlg.Pin)}.padding(horizontal=4.dp),verticalAlignment=Alignment.CenterVertically){Text("Poziom menu (PIN)",color=Txt,fontSize=15.sp,modifier=Modifier.weight(1f));Text("poziom "+ui.level,color=Mut,fontSize=11.sp)}   // jak w oryginale (wiersz 14 menu)
         }
         if(ui.level>=1){Card("SERWIS"){BeepRow(ui)}}
         Card("USTAWIENIA APLIKACJI I MODUŁU") {
             Row(Modifier.fillMaxWidth().heightIn(min=52.dp).clickable{ui.go("appset")}.padding(horizontal=4.dp),verticalAlignment=Alignment.CenterVertically){Text("Dodaj / przełącz moduł",color=Txt,fontSize=15.sp,modifier=Modifier.weight(1f));Text("›",color=Mut,fontSize=22.sp)}
             Row(Modifier.fillMaxWidth().heightIn(min=52.dp).clickable{ui.go("module")}.padding(horizontal=4.dp),verticalAlignment=Alignment.CenterVertically){Text("Konfiguracja modułu ESP",color=Txt,fontSize=15.sp,modifier=Modifier.weight(1f));Text("Wi‑Fi · CAN · OTA ›",color=Mut,fontSize=11.sp)}
-            Row(Modifier.fillMaxWidth().heightIn(min=52.dp).clickable{ui.open(Dlg.Pin)}.padding(horizontal=4.dp),verticalAlignment=Alignment.CenterVertically){Text("Poziom dostępu kotła",color=Txt,fontSize=15.sp,modifier=Modifier.weight(1f));Text("PIN "+ui.level,color=Mut,fontSize=11.sp)}
+            Row(Modifier.fillMaxWidth().heightIn(min=52.dp).clickable{ui.go("appset")}.padding(horizontal=4.dp),verticalAlignment=Alignment.CenterVertically){Text("Aktualizacje (aplikacja i moduł)",color=Txt,fontSize=15.sp,modifier=Modifier.weight(1f));Text("›",color=Mut,fontSize=22.sp)}
         }
     }
 }

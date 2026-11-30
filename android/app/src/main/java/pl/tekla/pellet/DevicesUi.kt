@@ -163,7 +163,6 @@ private fun ClockCard() {
 @Composable
 private fun BoilerAccessCard(ui: Ui) {
     Card("Poziom dostępu (PIN panelu)") {
-        Text("Domyślnie widać wszystko z poziomu 0; PIN panelu odblokowuje kolejne poziomy (jak w kotle). PIN-y są wspólne dla wszystkich klientów i obsługiwane w aplikacji - moduł ESP jest tylko bramką.", color = Mut, fontSize = 13.sp)
         Text("Aktualny poziom: " + BoilerAccess.level() + if (BoilerAccess.dev()) " · opcje deweloperskie włączone" else "", color = Acc, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
         Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button({ ui.open(Dlg.Pin) }) { Text("Wpisz PIN") }
