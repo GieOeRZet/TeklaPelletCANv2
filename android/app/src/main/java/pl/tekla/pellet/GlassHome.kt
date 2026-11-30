@@ -623,7 +623,7 @@ private fun GlassSurface(
                 .background(
                     brush = Brush.verticalGradient(
                         colors = if (active) listOf(Color.White.copy(alpha = .07f), Color.White.copy(alpha = .04f))
-                        else listOf(Color.White.copy(alpha = .075f), Color.White.copy(alpha = .04f))
+                        else listOf(Color.White.copy(alpha = .06f), Color.White.copy(alpha = .035f))
                     )
                 )
                 .drawBehind {
@@ -639,10 +639,10 @@ private fun GlassSurface(
                                 style = androidx.compose.ui.graphics.drawscope.Stroke(width = w)
                             )
                         }
-                        drawRoundRect(   // waski brzeg: jasniejszy od lewej-gory, nasycony przy dole
-                            brush = Brush.linearGradient(listOf(Color.White.copy(alpha = .38f), glow.copy(alpha = .45f), glow.copy(alpha = .22f)), start = Offset(0f, 0f), end = Offset(size.width * .6f, size.height)),
-                            topLeft = Offset(.6.dp.toPx(), .6.dp.toPx()), size = Size(size.width - 1.2.dp.toPx(), size.height - 1.2.dp.toPx()), cornerRadius = CornerRadius(r - .6.dp.toPx()),
-                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.1.dp.toPx())
+                        drawRoundRect(   // obwodka taka sama jak na nieaktywnym (cienka, jasna); kolor zostaje tylko w refleksach
+                            brush = Brush.linearGradient(listOf(Color.White.copy(alpha = .22f), Color.White.copy(alpha = .08f)), start = Offset(0f, 0f), end = Offset(size.width, size.height)),
+                            topLeft = Offset(.5.dp.toPx(), .5.dp.toPx()), size = Size(size.width - 1.dp.toPx(), size.height - 1.dp.toPx()), cornerRadius = CornerRadius(r - .5.dp.toPx()),
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
                         )
                         drawCircle(
                             brush = Brush.radialGradient(listOf(glow.copy(alpha = .16f), Color.Transparent), center = Offset(size.width * .06f, size.height * .96f), radius = size.maxDimension * .55f),
@@ -654,13 +654,13 @@ private fun GlassSurface(
                         // neutralna baza: biala poswiata u gory-lewej (gloss) + delikatny cien u dolu-prawej; zero barwy
                         drawRect(
                             brush = Brush.radialGradient(
-                                listOf(Color.White.copy(alpha = .16f), Color.White.copy(alpha = .04f), Color.Transparent),
+                                listOf(Color.White.copy(alpha = .08f), Color.White.copy(alpha = .02f), Color.Transparent),
                                 center = Offset(size.width * .35f, size.height * .25f), radius = size.width * .75f
                             )
                         )
                         drawRect(
                             brush = Brush.linearGradient(
-                                listOf(Color.Transparent, Color.Black.copy(alpha = .12f)),
+                                listOf(Color.Transparent, Color.Black.copy(alpha = .07f)),
                                 start = Offset(size.width * .45f, size.height * .45f), end = Offset(size.width, size.height)
                             )
                         )

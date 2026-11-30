@@ -145,7 +145,7 @@ fun TeklaApp() {
                                     modifier = Modifier.fillMaxSize()
                                 )
                                 // przyciemnienie tla (mniej jasno i mniej niebieskosci); haze widzi juz przyciemniona warstwe
-                                Box(Modifier.fillMaxSize().background(Color(0xFF05090D).copy(alpha = .34f)))
+                                Box(Modifier.fillMaxSize().background(Color(0xFF05090D).copy(alpha = .42f)))
                             } else {
                                 Box(Modifier.fillMaxSize().background(Color.Black))
                             }
