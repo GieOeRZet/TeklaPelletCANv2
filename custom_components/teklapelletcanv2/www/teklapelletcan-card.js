@@ -1,5 +1,5 @@
 /* TeklaPelletCAN-card v0.1 - karta Lovelace: panel Estyma igneoTouch 1:1 (ekrany renderowane z oprogramowania panelu FW2213TK) z danymi na zywo z modulu.
-   Typ karty: custom:teklapelletcan-card   Opcje: entry_id (gdy kilka modulow), level (0-3, nadpisuje poziom z konfiguratora integracji), title.
+   Typ karty: custom:teklapelletcan-card   Opcje: entry_id (gdy kilka modulow), level (0-3, na sztywno; bez tego poziom ustawia PIN wpisany w karcie - przycisk klucza), title.
    Zrodlo danych: integracja TeklaPelletCANv2 (polecenie websocket teklapelletcanv2/subscribe) - bez tworzenia encji. TYLKO ODCZYT: karta niczego nie zapisuje do kotla.
    Czesc ekranow panelu to obrazy wyrenderowane z firmware; zywe sa pola tekstowe z powiazaniem PID (reszta, np. ikony, pokazuje stan z renderu). Szczegoly: ha/README.md. */
 const BASE = "/teklapelletcanv2/";
@@ -13,19 +13,20 @@ const CSS = `:host{display:block}ha-card{overflow:hidden;background:#0f1218}
 .list{max-width:480px;margin:0 auto;color:#e8ecf4;font:15px system-ui,sans-serif;min-height:272px;background:#1a1f2a}
 .hd{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #2a3040;font-weight:600}.hd button{background:none;border:0;color:#e8703a;font-size:20px;cursor:pointer}
 .row{display:flex;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid #232938;cursor:pointer}.row:hover{background:#222a38}.row .v{color:#e8703a;white-space:nowrap}.mut{color:#8b93a7;padding:14px}
-.st{position:absolute;right:6px;top:4px;font:11px system-ui,sans-serif;color:#ffb066;background:#000a;border-radius:6px;padding:2px 6px;pointer-events:none;z-index:5}`;
+.key{position:absolute;left:44%;bottom:6px;z-index:6;min-width:30px;height:26px;border-radius:13px;border:1px solid #fff4;background:#000a;color:#ffb066;font:12px system-ui,sans-serif;cursor:pointer;padding:0 8px}.pin{position:absolute;inset:0;z-index:7;background:#000c;display:flex;align-items:center;justify-content:center}.pin div{background:#1a1f2a;border:1px solid #2a3040;border-radius:10px;padding:14px;color:#e8ecf4;font:14px system-ui,sans-serif;display:flex;flex-direction:column;gap:8px;min-width:200px}.pin input{font-size:18px;padding:6px;border-radius:6px;border:1px solid #2a3040;background:#0f1218;color:#e8ecf4}.pin button{padding:6px 10px;border-radius:6px;border:0;background:#e8703a;color:#fff;cursor:pointer}.pin .e{color:#ff8a80;min-height:1em}.st{position:absolute;right:6px;top:4px;font:11px system-ui,sans-serif;color:#ffb066;background:#000a;border-radius:6px;padding:2px 6px;pointer-events:none;z-index:5}`;
 let LOAD = null;
 function loadAll() {
   if (LOAD) return LOAD;
   const names = ["HOME", "PROGRAM"].concat(Object.values(SCREEN_BY_ROW)), S = {};
   LOAD = Promise.all(names.map(n => fetch(BASE + "screens/" + n + ".json").then(r => r.ok ? r.json() : null).then(j => { if (j) S[n] = j; }).catch(() => {})))
-    .then(() => fetch(BASE + "model.json")).then(r => r.json()).then(M => ({ S, M }));
+    .then(() => Promise.all([fetch(BASE + "model.json").then(r => r.json()), fetch(BASE + "access_levels.json").then(r => r.json())])).then(([M, L]) => ({ S, M, L }));
   return LOAD;
 }
 class TeklaPelletCANCard extends HTMLElement {
-  setConfig(c) { this._cfg = Object.assign({}, c || {}); this._stack = ["SCR:HOME:Ekran glowny:HOME:-1"]; this._live = {}; this._read = {}; this._conn = null; this._lvl = 0; if (this._root) this._render(); }
+  setConfig(c) { this._cfg = Object.assign({}, c || {}); this._stack = ["SCR:HOME:Ekran glowny:HOME:-1"]; this._live = {}; this._read = {}; this._conn = null; this._lvl = 0; this._lvlAt = 0; if (this._root) this._render(); }
   connectedCallback() {
     if (!this._root) { this._root = this.attachShadow({ mode: "open" }); this._root.innerHTML = "<style>" + CSS + "</style><ha-card><div class='wrap'><div class='stage'></div></div></ha-card>"; this._stage = this._root.querySelector(".stage"); this._wrap = this._root.querySelector(".wrap");
+      const kb = document.createElement("button"); kb.className = "key"; kb.title = "PIN poziomu dostępu"; kb.onclick = () => this._pinDialog(); this._wrap.append(kb); this._keyBtn();
       new ResizeObserver(() => this._fit()).observe(this._wrap); }
     loadAll().then(d => { this._d = d; this._render(); this._timer = setInterval(() => this._tick(), 1000); }).catch(e => { this._stage.textContent = "Błąd ładowania panelu: " + e; });
     this._subscribe();
@@ -35,12 +36,22 @@ class TeklaPelletCANCard extends HTMLElement {
   _subscribe() {
     if (!this._hass || this._unsub || !this._hass.connection) return;
     const msg = { type: "teklapelletcanv2/subscribe" }; if (this._cfg && this._cfg.entry_id) msg.entry_id = this._cfg.entry_id;
-    this._unsub = this._hass.connection.subscribeMessage(ev => { this._live = ev.values || {}; this._conn = !!ev.connected; this._lvl = ev.level || 0; this._tick(); }, msg);
+    this._unsub = this._hass.connection.subscribeMessage(ev => { this._live = ev.values || {}; this._conn = !!ev.connected; this._tick(); }, msg);
     this._unsub.catch(() => { this._unsub = null; this._conn = null; });
   }
   getCardSize() { return 6; }
   static getStubConfig() { return {}; }
-  get level() { return this._cfg && this._cfg.level !== undefined ? +this._cfg.level : this._lvl; }
+  get level() { if (this._cfg && this._cfg.level !== undefined) return +this._cfg.level; if (this._lvl > 0 && Date.now() - this._lvlAt > 300000) this._lvl = 0; return this._lvl || 0; }
+  _unlock(pin) { const t = (pin || "").replace(/^0+/, ""); const l = this._d.L.levels.find(x => String(+x.pin) === t); if (l) { this._lvl = l.level; this._lvlAt = Date.now(); return true; } return false; }
+  _keyBtn() { const b = this._root.querySelector(".key"); if (b) b.textContent = "\u{1F511} " + (this.level || ""); }
+  _pinDialog() {
+    if (this._wrap.querySelector(".pin")) return; const d = document.createElement("div"); d.className = "pin";
+    d.innerHTML = "<div><span>PIN panelu</span><input type='password' inputmode='numeric' autocomplete='off'><span class='e'></span><button>OK</button><button style='background:#444'>Anuluj</button></div>";
+    const inp = d.querySelector("input"), err = d.querySelector(".e"), [ok, no] = d.querySelectorAll("button");
+    const go = () => { if (this._unlock(inp.value)) { d.remove(); this._keyBtn(); this._render(); } else { err.textContent = "Błędny PIN"; inp.value = ""; } };
+    ok.onclick = go; no.onclick = () => d.remove(); inp.onkeydown = e => { if (e.key === "Enter") go(); };
+    this._wrap.append(d); inp.focus();
+  }
   _cfgVal(pid) { const v = this._live[pid]; return v === undefined ? CFG_DEFAULT[pid] : v; }
   _visible(r) { if ((r.level_min || 0) > this.level) return false; return (r.config_cond || []).every(x => (OPS[x.op] || (() => true))(this._cfgVal(x.pid) ?? 0, x.val)); }
   _fit() { const sc = this._stage.querySelector(".scr"); if (!sc) return; const k = this._wrap.clientWidth / 480; sc.style.transform = "scale(" + k + ")"; this._stage.style.height = Math.round(272 * k) + "px"; }

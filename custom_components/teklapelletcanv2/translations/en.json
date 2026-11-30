@@ -1,71 +1,73 @@
 {
- "config": {
-  "flow_title": "{name}",
-  "step": {
-   "user": {
-    "title": "Add TeklaPellet module",
-    "description": "Modules on the network are discovered automatically. Otherwise enter its address (IP or name, VPN works too).",
-    "data": {
-     "host": "Module address"
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Add TeklaPellet module",
+        "description": "Modules on the network are discovered automatically. Otherwise enter its address (IP or name, VPN works too).",
+        "data": {
+          "host": "Module address"
+        }
+      },
+      "pair": {
+        "title": "Pair with {name}",
+        "description": "Enter the device password (same as in the app). Used once; Home Assistant stores a token, not the password. \"Read only\" = sensors and card; \"Read and write\" also lets you change boiler parameters (number/select/switch entities chosen in Options). Change it later via Reconfigure.",
+        "data": {
+          "password": "Device password",
+          "access": "Access"
+        }
+      },
+      "entities": {
+        "title": "Entities",
+        "description": "Pick the boiler parameters to expose as Home Assistant entities (you can skip and add them later in Options or Reconfigure). The panel card works regardless of this choice.",
+        "data": {
+          "pids": "Parameters as entities"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure",
+        "description": "Change the entity selection. Tick \"Change access\" to pair the module again with the device password and switch between read-only and read/write.",
+        "data": {
+          "pids": "Parameters as entities",
+          "change_access": "Change access (pair again)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the module.",
+      "invalid_auth": "Wrong password.",
+      "locked": "Too many attempts, try again in a minute.",
+      "too_many_clients": "The module already has 8 paired clients.",
+      "api_mismatch": "API version mismatch.",
+      "not_configured": "Module is not configured yet - use the app (Bluetooth) or its service page."
+    },
+    "abort": {
+      "already_configured": "This module is already added.",
+      "cannot_connect": "Cannot connect to the module.",
+      "api_mismatch": "API version mismatch.",
+      "not_configured": "Module is not configured.",
+      "reauth_successful": "Re-paired.",
+      "reconfigure_successful": "Access changed."
     }
-   },
-   "pair": {
-    "title": "Pair with {name}",
-    "description": "Enter the device password (same as in the app). Used once; Home Assistant stores a token, not the password. \"Read only\" = sensors and card; \"Read and write\" also lets you change boiler parameters (number/select/switch entities chosen in Options). Change it later via Reconfigure.",
-    "data": {
-     "password": "Device password",
-     "access": "Access"
-    }
-   }
   },
-  "error": {
-   "cannot_connect": "Cannot connect to the module.",
-   "invalid_auth": "Wrong password.",
-   "locked": "Too many attempts, try again in a minute.",
-   "too_many_clients": "The module already has 8 paired clients.",
-   "api_mismatch": "API version mismatch.",
-   "not_configured": "Module is not configured yet - use the app (Bluetooth) or its service page."
-  },
-  "abort": {
-   "already_configured": "This module is already added.",
-   "cannot_connect": "Cannot connect to the module.",
-   "api_mismatch": "API version mismatch.",
-   "not_configured": "Module is not configured.",
-   "reauth_successful": "Re-paired.",
-   "reconfigure_successful": "Access changed."
-  }
- },
- "options": {
-  "step": {
-   "init": {
-    "title": "Access level and refresh",
-    "description": "Panel-style level: enter the panel PIN (900 / 999 / 7153) to unlock higher levels; without a PIN level 0 applies (or the current one is kept). The PIN only selects the level and is never stored. Current level: {level}.",
-    "data": {
-     "pin": "Panel PIN (optional)",
-     "keep_level": "Keep the current level if no PIN is given",
-     "scan_interval": "Refresh interval"
+  "options": {
+    "step": {
+      "init": {
+        "title": "Refresh and entities",
+        "description": "Data refresh interval and the boiler parameters to expose as entities. Access levels (PIN) are handled by the card.",
+        "data": {
+          "scan_interval": "Data refresh",
+          "pids": "Parameters as entities"
+        }
+      }
     }
-   },
-   "entities": {
-    "title": "Entities",
-    "description": "Only the connectivity sensor is created by default. The panel card works independently of this selection.",
-    "data": {
-     "pids": "Parameters as entities"
-    }
-   }
   },
-  "error": {
-   "bad_pin": "Wrong PIN.",
-   "pin_level_too_low": "This PIN gives a lower level than selected.",
-   "locked": "Too many attempts, try again in 5 minutes."
+  "selector": {
+    "access": {
+      "options": {
+        "read": "Read only",
+        "write": "Read and write"
+      }
+    }
   }
- },
- "selector": {
-  "access": {
-   "options": {
-    "read": "Read only",
-    "write": "Read and write"
-   }
-  }
- }
 }

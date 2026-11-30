@@ -1,71 +1,73 @@
 {
- "config": {
-  "flow_title": "{name}",
-  "step": {
-   "user": {
-    "title": "Dodaj moduł TeklaPellet",
-    "description": "Moduły w sieci są wykrywane automatycznie. Jeśli nie widzisz swojego, wpisz jego adres (IP lub nazwa, także przez VPN).",
-    "data": {
-     "host": "Adres modułu"
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Dodaj moduł TeklaPellet",
+        "description": "Moduły w sieci są wykrywane automatycznie. Jeśli nie widzisz swojego, wpisz jego adres (IP lub nazwa, także przez VPN).",
+        "data": {
+          "host": "Adres modułu"
+        }
+      },
+      "pair": {
+        "title": "Parowanie z {name}",
+        "description": "Podaj hasło urządzenia (to samo co w aplikacji). Jest potrzebne tylko teraz - Home Assistant zapamięta token, nie hasło. „Tylko odczyt” = czujniki i karta; „Odczyt i zapis” pozwala też zmieniać parametry kotła (encje number/select/switch wybrane w Opcjach). Zmianę trybu zrobisz później w „Rekonfiguruj”.",
+        "data": {
+          "password": "Hasło urządzenia",
+          "access": "Uprawnienie"
+        }
+      },
+      "entities": {
+        "title": "Encje",
+        "description": "Wybierz parametry kotła, które mają być encjami w Home Assistancie (możesz pominąć i dodać później w Opcjach lub Rekonfiguruj). Karta panelu działa niezależnie od tego wyboru.",
+        "data": {
+          "pids": "Parametry jako encje"
+        }
+      },
+      "reconfigure": {
+        "title": "Rekonfiguracja",
+        "description": "Zmień wybór encji. Zaznacz „Zmień uprawnienie”, aby ponownie sparować moduł hasłem urządzenia i zmienić tryb (tylko odczyt / odczyt i zapis).",
+        "data": {
+          "pids": "Parametry jako encje",
+          "change_access": "Zmień uprawnienie (nowe parowanie)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nie można połączyć się z modułem.",
+      "invalid_auth": "Błędne hasło.",
+      "locked": "Zbyt wiele prób, spróbuj za minutę.",
+      "too_many_clients": "Moduł ma już 8 sparowanych klientów - usuń któregoś na stronie serwisowej.",
+      "api_mismatch": "Niezgodna wersja API modułu - zaktualizuj integrację lub firmware.",
+      "not_configured": "Moduł nie jest skonfigurowany - użyj aplikacji (Bluetooth) albo strony serwisowej modułu."
+    },
+    "abort": {
+      "already_configured": "Ten moduł jest już dodany.",
+      "cannot_connect": "Nie można połączyć się z modułem.",
+      "api_mismatch": "Niezgodna wersja API modułu.",
+      "not_configured": "Moduł nie jest skonfigurowany.",
+      "reauth_successful": "Ponownie sparowano.",
+      "reconfigure_successful": "Zmieniono uprawnienie."
     }
-   },
-   "pair": {
-    "title": "Parowanie z {name}",
-    "description": "Podaj hasło urządzenia (to samo co w aplikacji). Jest potrzebne tylko teraz - Home Assistant zapamięta token, nie hasło. „Tylko odczyt” = czujniki i karta; „Odczyt i zapis” pozwala też zmieniać parametry kotła (encje number/select/switch wybrane w Opcjach). Zmianę trybu zrobisz później w „Rekonfiguruj”.",
-    "data": {
-     "password": "Hasło urządzenia",
-     "access": "Uprawnienie"
-    }
-   }
   },
-  "error": {
-   "cannot_connect": "Nie można połączyć się z modułem.",
-   "invalid_auth": "Błędne hasło.",
-   "locked": "Zbyt wiele prób, spróbuj za minutę.",
-   "too_many_clients": "Moduł ma już 8 sparowanych klientów - usuń któregoś na stronie serwisowej.",
-   "api_mismatch": "Niezgodna wersja API modułu - zaktualizuj integrację lub firmware.",
-   "not_configured": "Moduł nie jest skonfigurowany - użyj aplikacji (Bluetooth) albo strony serwisowej modułu."
-  },
-  "abort": {
-   "already_configured": "Ten moduł jest już dodany.",
-   "cannot_connect": "Nie można połączyć się z modułem.",
-   "api_mismatch": "Niezgodna wersja API modułu.",
-   "not_configured": "Moduł nie jest skonfigurowany.",
-   "reauth_successful": "Ponownie sparowano.",
-   "reconfigure_successful": "Zmieniono uprawnienie."
-  }
- },
- "options": {
-  "step": {
-   "init": {
-    "title": "Poziom dostępu i odświeżanie",
-    "description": "Poziom jak w panelu kotła: wpisz PIN panelu (900 / 999 / 7153), aby odblokować kolejne poziomy; bez PIN-u działa poziom 0 (lub zostaje obecny). PIN służy tylko do ustalenia poziomu i nie jest zapisywany. Obecny poziom: {level}.",
-    "data": {
-     "pin": "PIN panelu (opcjonalnie)",
-     "keep_level": "Zachowaj obecny poziom, jeśli nie podano PIN-u",
-     "scan_interval": "Odświeżanie danych"
+  "options": {
+    "step": {
+      "init": {
+        "title": "Odświeżanie i encje",
+        "description": "Częstotliwość odświeżania danych i wybór parametrów kotła jako encji. Poziomy dostępu (PIN) obsługuje karta.",
+        "data": {
+          "scan_interval": "Odświeżanie danych",
+          "pids": "Parametry jako encje"
+        }
+      }
     }
-   },
-   "entities": {
-    "title": "Encje",
-    "description": "Domyślnie tworzony jest tylko czujnik połączenia. Wybierz, co dodać do Home Assistanta. Karta panelu działa niezależnie od tego wyboru.",
-    "data": {
-     "pids": "Parametry jako encje"
-    }
-   }
   },
-  "error": {
-   "bad_pin": "Błędny PIN.",
-   "pin_level_too_low": "Ten PIN daje niższy poziom niż wybrany.",
-   "locked": "Zbyt wiele prób, spróbuj za 5 minut."
+  "selector": {
+    "access": {
+      "options": {
+        "read": "Tylko odczyt",
+        "write": "Odczyt i zapis"
+      }
+    }
   }
- },
- "selector": {
-  "access": {
-   "options": {
-    "read": "Tylko odczyt",
-    "write": "Odczyt i zapis"
-   }
-  }
- }
 }
