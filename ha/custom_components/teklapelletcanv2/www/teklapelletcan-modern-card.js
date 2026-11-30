@@ -6,6 +6,7 @@
 (() => {
 const BASE = "/teklapelletcanv2/";
 const W = 960, H = 544;
+const KEYED = new Set([105, 59, 8, 9, 10, 34, 35, 36, 37, 38, 40, 41, 42, 65, 66, 67]);   // ikony z ciemnym tlem: wersje przezroczyste (ic_t)
 const OPS = { ">=": (a, b) => a >= b, "!=": (a, b) => a != b, "==": (a, b) => a == b };
 const ROUTES = { KOCIOL: "kociol", PALNIK: "palnik", CWU: "cwu", SOLARY: "solary", BUFOR: "bufor", KASKADA: "kaskada", MAGAZYN: "magazyn", ALARMY: "alarms", INFO: "info", KONFIGURACJA: "config", STATYSTYKI: "stats", SIEC: "network", TEST_WYJSC: "outtest", INTERNET: "internet" };
 const CSS = `
@@ -17,8 +18,10 @@ const CSS = `
 .stage{position:relative;width:${W}px;height:${H}px;transform-origin:0 0;background-size:cover;background-position:center}
 .hd{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;gap:14px;padding:0 18px}
 .hd .t{flex:1;font-size:26px;font-weight:600;text-align:center}
-.body{position:absolute;left:18px;right:18px;top:72px;bottom:70px}
-.bar{position:absolute;left:18px;right:18px;bottom:10px;height:52px;display:flex;align-items:center;gap:14px}
+.body{position:absolute;left:18px;right:18px;top:72px;bottom:96px}
+.g.nav{position:absolute;left:18px;right:18px;bottom:14px;height:70px;display:flex;align-items:stretch;justify-content:space-around;padding:4px 8px}
+.nav .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:var(--mut);font-size:15px}
+.nav .tab.sel{color:var(--acc)}.nav .tab svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .g{border-radius:18px;border:.5px solid rgba(234,235,238,.22);background:transparent;backdrop-filter:blur(10px) saturate(1.25);-webkit-backdrop-filter:blur(10px) saturate(1.25);
  box-shadow:3px 3px .5px -3.5px rgba(255,255,255,.30) inset,-2px -2px .5px -2px rgba(255,255,255,.20) inset,0 0 8px 1px rgba(255,255,255,.06) inset,0 0 2px 0 rgba(0,0,0,.18),0 14px 38px rgba(0,0,0,.34),0 2px 10px rgba(0,0,0,.24);position:relative}
 .card.light .g{border-color:rgba(255,255,255,.3);box-shadow:3px 3px .5px -3.5px rgba(255,255,255,.30) inset,-2px -2px .5px -2px rgba(255,255,255,.30) inset,0 0 8px 1px rgba(255,255,255,.10) inset,0 0 2px 0 rgba(0,0,0,.10),0 10px 32px rgba(21,25,45,.12),0 2px 8px rgba(21,25,45,.08)}
@@ -26,7 +29,7 @@ const CSS = `
  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.16),3px 3px .5px -3.5px rgba(255,255,255,.30) inset,0 6px 20px rgba(0,0,0,.25)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 18px;min-height:40px;border-radius:16px;cursor:pointer;user-select:none;font-size:18px;color:var(--tx)}
 .btn img,.ico{height:30px;width:auto;image-rendering:auto}
-.card:not(.light) .ico.mono{filter:none}.card.light .ico.mono{filter:invert(1) brightness(.35)}
+.card.light .ico.mono{filter:invert(1) brightness(.35)}
 .acc{color:var(--acc)}.mut{color:var(--mut)}
 .row{display:flex;gap:14px}.col{display:flex;flex-direction:column}
 .grid{position:absolute;inset:0;display:grid;gap:14px}
@@ -40,11 +43,11 @@ const CSS = `
 .ov{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:5;backdrop-filter:blur(3px)}
 .dlg{width:640px;padding:26px 30px;background:rgba(20,28,38,.86);backdrop-filter:blur(18px)}.card.light .dlg{background:rgba(255,255,255,.88)}
 .dlg h3{margin:0 0 14px;font-size:24px;font-weight:600}
-.dlg .val{font-size:56px;font-weight:300;text-align:center;margin:6px 0 16px}
+.dlg .val{font-size:48px;font-weight:300;text-align:center;margin:2px 0 8px}
 .dlg input[type=range]{width:100%;accent-color:var(--acc)}
 .opt{padding:12px 16px;margin:6px 0;border-radius:14px;font-size:22px;cursor:pointer;border:1px solid var(--line)}.opt.sel{background:var(--acc);color:#000;border-color:var(--acc)}
 .card.light .opt.sel{color:#fff}
-.key{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.key .btn{font-size:28px;min-height:58px}
+.key{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}.key .btn{font-size:24px;min-height:46px;padding:4px}.dlg{max-height:500px;overflow:auto}
 .mgrid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-content:start;overflow:auto}
 .mgrid .tile{display:flex;align-items:center;gap:14px;height:78px;font-size:24px}
 .sch{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;margin-top:10px}.sch div{height:64px;border-radius:6px;background:rgba(var(--ink),.14);cursor:pointer}.sch div.on{background:var(--acc)}
@@ -101,23 +104,23 @@ class TeklaPelletCANModernCard extends HTMLElement {
   _back() { if (this._stack.length > 1) this._stack.pop(); this._dlg = null; this._render(); }
   _toast(t) { this._toastT = t; const e = this._stage.querySelector(".toast"); if (e) e.remove(); const d = document.createElement("div"); d.className = "toast"; d.textContent = t; this._stage.append(d); setTimeout(() => d.remove(), 2600); }
   _tickLive(full) { if (!this._d) return; if (full || this._cur === "home" || this._cur === "detail") { const keep = this._dlg; if (!keep) this._renderBody(); } else { this._animate(); } }
-  _animate() { this._stage.querySelectorAll("[data-fr]").forEach(e => { const a = e.dataset.fr.split(","); e.src = BASE + "ic/" + a[this._frame % a.length] + ".png"; }); }
+  _animate() { this._stage.querySelectorAll("[data-fr]").forEach(e => { const a = e.dataset.fr.split(","); { const n = +a[this._frame % a.length]; e.src = BASE + (KEYED.has(n) ? "ic_t/" : "ic/") + n + ".png"; } }); }
 
   /* ---------- widoki ---------- */
   _render() { if (!this._d) return; this._theme(); this._fit(); this._renderBody(); }
   _renderBody() {
     const cur = this._stack[this._stack.length - 1]; this._cur = cur.k === "detail" ? "detail" : cur.k;
-    const hd = this._header(cur); let body = "", bar = "";
+    const hd = this._header(cur); let body = "";
     if (cur.k === "home") body = this._home();
     else if (cur.k === "menu") body = this._menu();
-    else if (cur.k === "detail") { const r = this._detail(cur.id); body = r.body; bar = r.bar; }
+    else if (cur.k === "detail") body = this._detail(cur.id).body;
     else if (cur.k === "list") body = this._listView(cur);
     else if (cur.k === "sched") body = this._sched(cur);
     else if (cur.k === "alarms") body = this._alarms();
     else if (cur.k === "info") body = this._info();
     else body = `<div class="list mut" style="font-size:22px;padding:20px">Ten ekran panelu nie jest jeszcze dostępny w tej karcie.</div>`;
     const st = this._conn === false ? "offline - ostatnie wartości" : this._conn === null ? "brak danych z modułu" : "";
-    this._stage.innerHTML = `${hd}<div class="body">${body}</div>${bar ? `<div class="bar">${bar}</div>` : ""}${st ? `<div class="st">${st}</div>` : ""}${this._dlg ? this._dialog() : ""}`;
+    this._stage.innerHTML = `${hd}<div class="body">${body}</div>${this._nav(cur)}${st ? `<div class="st">${st}</div>` : ""}${this._dlg ? this._dialog() : ""}`;
     this._animate(); this._after(cur);
   }
   _after(cur) {
@@ -127,13 +130,13 @@ class TeklaPelletCANModernCard extends HTMLElement {
     if (cur.k === "alarms" && !cur._loaded && this._hass) { cur._loaded = true; this._ws({ type: "teklapelletcanv2/alarms" }).then(v => { cur._data = v.alarms || []; this._renderBody(); }).catch(() => { cur._data = []; this._renderBody(); }); }
   }
   _header(cur) {
-    const back = cur.k === "home" ? `<img src="${BASE}img/ergie_logo.png" style="height:34px">` : `<span class="btn g" data-a="back">‹ ${cur.k === "menu" ? "Powrót" : "MENU"}</span>`;
+    const back = cur.k === "home" ? `<img src="${BASE}img/ergie_logo.png" style="height:34px">` : `<span class="btn g" data-a="back">‹ Wstecz</span>`;
     const lvl = this.level > 0 ? `<span class="btn g" data-a="pin">${ic(90 + Math.min(3, this.level), "mono")}</span>` : `<span class="btn" data-a="pin" style="width:48px"></span>`;
-    const home = cur.k === "home" ? `<span class="btn g" data-a="alarms">${ic(97, "mono")}</span>` : `<span class="btn g" data-a="home">${ic(85 === 0 ? 85 : 99, "mono")}</span>`;
+    const home = `<span class="btn g" data-a="alarms">${ic(97, "mono")}</span>`;
     let title = cur.title || ({ home: "", menu: "MENU", alarms: "Alarmy", info: "Informacje" })[cur.k] || "";
     if (cur.k === "home") title = `<span class="dot" style="background:${this._conn ? "var(--ok)" : "var(--bad)"}"></span><span class="mut" style="font-size:20px">${this._conn ? "Połączono" : this._conn === false ? "Brak połączenia" : "Czekam na moduł"}</span>`;
     else if (cur.k === "detail") title = this._coTitle(cur.title);
-    return `<div class="hd">${back}<div class="t">${title}</div>${lvl}${cur.k === "home" ? "" : `<span class="btn g" data-a="menu">☰</span>`}${home}</div>`;
+    return `<div class="hd">${back}<div class="t">${title}</div>${lvl}${home}</div>`;
   }
   _home() {
     const A = this._d.A, v = k => this._live[k]; const run = [1, 2, 3, 4, 5, 6, 7, 8].includes(Math.round(v("0x2007") ?? 0));
@@ -163,11 +166,19 @@ class TeklaPelletCANModernCard extends HTMLElement {
     const set = s.pill ? `<div class="acc" style="font-size:34px;margin-top:6px">→ ${f1(v(s.pill))} °C</div>` : "";
     const kv = (!s.big || s.state) ? s.kv.filter(k => !k[4] || (v(k[4]) ?? this._cfgv(k[4])) != 0).map(k => `<div style="font-size:22px">${k[0]}: ${f1(v(k[1]), k[3])} ${k[2]}</div>`).join("") : "";
     const modePid = s.mode || (id === "kociol" ? "0x2002" : null); const mode = modePid ? this._modeOf(modePid) : null;
-    const btns = `<div class="col" style="gap:12px;width:190px;justify-content:center">${mode ? `<div class="btn g" data-a="mode" data-pid="${modePid}">${ic(mode.icon, "mono")}<span>Tryb: ${mode.label}</span></div>` : ""}${s.sched && mode && mode.v === 2 ? `<div class="btn g" data-go="sched:${s.sched}:${s.t}">${ic(137, "mono")}<span>Edycja harmonogramu</span></div>` : ""}</div>`;
-    const body = `<div class="g" style="position:absolute;inset:0;display:flex;align-items:center;gap:26px;padding:20px 28px"><div style="flex:0 0 28%;display:flex;justify-content:center">${art}</div><div class="col" style="flex:1;gap:6px">${status ? `<div style="font-size:26px;color:var(--ok)">● ${status}</div>` : ""}${big}${set}${kv}</div>${btns}</div>`;
     const cells = s.bar.filter(c => this._indVisible(c)).map(c => this._indicator(c)).join("");
-    const bar = `<div class="row" style="flex:1;gap:14px;align-items:center">${cells}</div><span class="btn g" data-a="gear" data-key="${s.list}" data-title="${s.t}">${ic(159, "mono")}</span>`;
-    return { body, bar };
+    const btns = `<div class="col" style="gap:12px;width:210px;justify-content:center">${mode ? `<div class="btn g" data-a="mode" data-pid="${modePid}">${ic(mode.icon, "mono")}<span>Tryb: ${mode.label}</span></div>` : ""}<div class="btn g" data-a="gear" data-key="${s.list}" data-title="${s.t}">${ic(159, "mono")}<span>Nastawy</span></div>${s.sched && mode && mode.v === 2 ? `<div class="btn g" data-go="sched:${s.sched}:${s.t}">${ic(137, "mono")}<span>Edycja harmonogramu</span></div>` : ""}</div>`;
+    const body = `<div class="g" style="position:absolute;inset:0;display:flex;align-items:center;gap:26px;padding:20px 28px"><div style="flex:0 0 28%;display:flex;justify-content:center">${art}</div><div class="col" style="flex:1;gap:6px">${status ? `<div style="font-size:26px;color:var(--ok)">● ${status}</div>` : ""}${big}${set}${kv}${cells ? `<div class="row" style="gap:14px;align-items:flex-end;margin-top:10px">${cells}</div>` : ""}</div>${btns}</div>`;
+    return { body };
+  }
+  _nav(cur) {
+    const svg = { home: '<path d="M4 11l8-7 8 7v9H4z"/>', boiler: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6"/>', co: '<path d="M6 4v16M10 4v16M14 4v16M18 4v16M4 8h16M4 16h16"/>', cwu: '<path d="M12 3C8 9 6 12 6 15a6 6 0 0012 0c0-3-2-6-6-12z"/>', power: '<path d="M12 3v8"/><path d="M6.5 7a8 8 0 1011 0"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>' };
+    const on = this._live["0x2005"] > 0, here = cur.k === "detail" ? cur.id : cur.k;
+    const tabs = [["home", "Pulpit", "home"], ["kociol", "Kocioł", "boiler"]];
+    if (this._coCount() >= 1) tabs.push(["co1", "CO", "co"]);
+    if (this._cfgv("0x2106")) tabs.push(["cwu", "CWU", "cwu"]);
+    tabs.push(["power", "Power", "power"], ["menu", "Menu", "menu"]);
+    return `<div class="g nav">${tabs.map(([id, t, g]) => `<div class="tab ${here === id || (id === "co1" && /^co\d$/.test(here)) ? "sel" : ""}" data-a="nav" data-id="${id}" ${id === "power" ? `style="color:${on ? "var(--ok)" : "var(--bad)"}"` : ""}><svg viewBox="0 0 24 24">${svg[g]}</svg><span>${t}</span></div>`).join("")}</div>`;
   }
   _art(id, s) {
     const A = this._d.A; if (s.image) return ic(A.boiler_images[String(Math.round(this._cfgv("0x370A")))] || 12).replace("<img", '<img style="height:210px"');
@@ -182,7 +193,7 @@ class TeklaPelletCANModernCard extends HTMLElement {
     else if (c.k === "mixer") { icon = 105; ov = on ? (s === 2 ? 107 : 106) : ""; }
     else if (c.k === "grate") icon = 59; else { icon = c.fr[0]; frames = c.fr.join(","); }
     const label = c.n && on ? f1(this._live[c.n], c.nd ? 1 : 0) : "";
-    return `<div style="position:relative;opacity:${on ? 1 : .22};text-align:center;min-width:52px"><div class="mut" style="font-size:14px;height:16px">${label}</div><img class="ico mono" style="height:34px" ${on && frames ? `data-fr="${frames}"` : ""} src="${BASE}ic/${icon}.png">${ov ? `<img class="ico" style="position:absolute;left:50%;top:14px;transform:translateX(-50%);height:12px" src="${BASE}ic/${ov}.png">` : ""}</div>`;
+    return `<div style="position:relative;opacity:${on ? 1 : .22};text-align:center;min-width:52px"><div class="mut" style="font-size:14px;height:16px">${label}</div><img class="ico mono" style="height:34px" ${on && frames ? `data-fr="${frames}" data-t="1"` : ""} src="${BASE}${KEYED.has(icon) ? "ic_t" : "ic"}/${icon}.png">${ov ? `<img class="ico" style="position:absolute;left:50%;top:14px;transform:translateX(-50%);height:12px" src="${BASE}ic/${ov}.png">` : ""}</div>`;
   }
   _modeOf(pid) { const v = this._live[pid]; return this._d.A.program_modes.find(m => m.v === Math.round(v ?? -1)) || null; }
   _rowsFor(key) { return (this._d.M.lists[key] || []).filter(r => r.pid && (r.label_pl || r.label || "").trim()); }
@@ -220,6 +231,7 @@ class TeklaPelletCANModernCard extends HTMLElement {
   _dialog() {
     const d = this._dlg;
     if (d.k === "pin") return `<div class="ov"><div class="g dlg"><h3>Wpisz PIN</h3><div class="val">${"●".repeat(d.pin.length) || "&nbsp;"}</div><div class="key">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "⌫", 0, "OK"].map(k => `<span class="btn g" data-a="key" data-k="${k}">${k}</span>`).join("")}</div><div class="row" style="margin-top:12px"><span class="btn g" data-a="close">Anuluj</span></div></div></div>`;
+    if (d.k === "power") return `<div class="ov"><div class="g dlg"><h3>Zasilanie kotła</h3><div class="val">${d.on ? "Włączone" : "Wyłączone"}</div><div class="row" style="gap:12px"><span class="btn g" data-a="power" data-v="${d.on ? 0 : 1}">${d.on ? "Wyłącz kocioł" : "Włącz kocioł"}</span><span class="btn g" data-a="close">Anuluj</span></div></div></div>`;
     if (d.k === "mode") return `<div class="ov"><div class="g dlg"><h3>Tryb pracy</h3>${this._d.A.program_modes.map(m => `<div class="opt ${m.v === d.cur ? "sel" : ""}" data-a="setmode" data-v="${m.v}">${ic(m.icon, "mono")} ${m.label}</div>`).join("")}<div class="row" style="margin-top:12px"><span class="btn g" data-a="close">Anuluj</span></div></div></div>`;
     if (d.k === "edit") { const r = d.row; const o = this._opts(r), sc = this._scale(r.pid);
       if (o) return `<div class="ov"><div class="g dlg"><h3>${r.label_pl}</h3>${o.map(x => `<div class="opt ${x.v === Math.round(d.cur) ? "sel" : ""}" data-a="setopt" data-v="${x.v}">${x.label}</div>`).join("")}<div class="row" style="margin-top:12px"><span class="btn g" data-a="close">Anuluj</span></div></div></div>`;
@@ -238,8 +250,10 @@ class TeklaPelletCANModernCard extends HTMLElement {
   _click(e) {
     const t = e.target.closest("[data-a],[data-go]"); if (!t) return; const a = t.dataset.a, go = t.dataset.go, cur = this._stack[this._stack.length - 1]; const A = this._d.A;
     if (go) { if (go.startsWith("sched:")) { const [, id, title] = go.split(":"); this._go({ k: "sched", id, title: "Harmonogram - " + this._coTitle(title) }); return; } const s = A.screens[go]; if (s) this._go({ k: "detail", id: go, title: s.t }); else this._go({ k: go, title: go }); return; }
+    if (a === "nav") { const id = t.dataset.id; if (id === "home") { this._stack = [{ k: "home" }]; this._render(); } else if (id === "menu") { this._stack = [{ k: "home" }, { k: "menu" }]; this._render(); } else if (id === "power") { this._dlg = { k: "power", on: (this._live["0x2005"] ?? 0) > 0 }; this._renderBody(); } else { const s0 = A.screens[id]; this._stack = [{ k: "home" }, { k: "detail", id, title: s0.t }]; this._render(); } return; }
     if (a === "back") this._back(); else if (a === "home") { this._stack = [{ k: "home" }]; this._render(); } else if (a === "menu") this._go({ k: "menu" }); else if (a === "alarms") this._go({ k: "alarms", title: "Alarmy" });
     else if (a === "pin") { this._dlg = { k: "pin", pin: "" }; this._renderBody(); }
+    else if (a === "power") { const v = +t.dataset.v; this._dlg = null; this._write("0x2005", v).then(() => this._renderBody()); }
     else if (a === "close") { this._dlg = null; this._renderBody(); }
     else if (a === "key") { const k = t.dataset.k, d = this._dlg; if (k === "⌫") d.pin = d.pin.slice(0, -1); else if (k === "OK") { const l = this._unlock(d.pin); this._dlg = null; this._toast(l ? "Poziom " + l : "Błędny PIN"); } else if (d.pin.length < 6) d.pin += k; this._renderBody(); }
     else if (a === "gear") { const s = A.screens[cur.id]; this._go({ k: "list", key: t.dataset.key, title: "Nastawy - " + this._coTitle(t.dataset.title), modePid: s.mode || (cur.id === "kociol" ? "0x2002" : null), sched: s.sched }); }
