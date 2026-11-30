@@ -126,63 +126,13 @@ fun TeklaApp() {
             CompositionLocalProvider(LocalFrame provides frame) {
                 val homeHaze = remember { HazeState() }
                 Box(Modifier.fillMaxSize()) {
-                    if (screen == "home" && !Pal.dark) {
-                        // tryb jasny: tapeta od wlasciciela (szczotkowany metal + logo), res/raw/modern_glass_light.webp; haze widzi ten obraz
-                        Box(Modifier.fillMaxSize().hazeSource(state = homeHaze).background(LocalTeklaGlassTheme.current.background)) {
-                            val lbg = remember {
-                                runCatching { ctx.resources.openRawResource(R.raw.modern_glass_light).use { android.graphics.BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()
-                            }
-                            if (lbg != null) Image(bitmap = lbg, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                        }
-                    } else if (screen == "home") {
-                        // Requested background: user image only
-                        // User-provided background: one image across the whole dashboard.
-                        // No additional color fields or painted reflections are added here.
-                        Box(
-                            Modifier
-                                .fillMaxSize()
-                                .hazeSource(state = homeHaze)
-                        ) {
-                            val bg = remember {
-                                runCatching {
-                                    val encoded = ctx.resources
-                                        .openRawResource(R.raw.modern_glass_background)
-                                        .bufferedReader()
-                                        .use { it.readText() }
-                                    val bytes = android.util.Base64.decode(encoded, android.util.Base64.DEFAULT)
-                                    android.graphics.BitmapFactory.decodeByteArray(
-                                        bytes,
-                                        0,
-                                        bytes.size
-                                    )?.asImageBitmap()
-                                }.getOrNull()
-                            }
-                            if (bg != null) {
-                                Image(
-                                    bitmap = bg,
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                                // przyciemnienie tla (mniej jasno i mniej niebieskosci); haze widzi juz przyciemniona warstwe
-                                Box(Modifier.fillMaxSize().background(Color(0xFF05090D).copy(alpha = .42f)))
-                            } else {
-                                Box(Modifier.fillMaxSize().background(Color.Black))
-                            }
-                        }
-                    } else {
-                        Box(
-                            Modifier
-                                .fillMaxSize()
-                                .background(
-                                    Brush.verticalGradient(
-                                        listOf(
-                                            LocalTeklaGlassTheme.current.background,
-                                            LocalTeklaGlassTheme.current.backgroundEnd
-                                        )
-                                    )
-                                )
-                        )
+                    // Tlo: z motywu HA "Frosted Glass" (ciemne: frosted-glass-dark-background.jpg, kadr pionowy "center / cover");
+                    // jasne = wersja wyprowadzona z ciemnego (ten sam uklad poswiat, jasne pastele). Pliki: res/raw/bg_dark_ha.webp, bg_light_ha.webp.
+                    val bgBmp = remember(Pal.dark) {
+                        runCatching { ctx.resources.openRawResource(if (Pal.dark) R.raw.bg_dark_ha else R.raw.bg_light_ha).use { android.graphics.BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()
+                    }
+                    Box(Modifier.fillMaxSize().background(LocalTeklaGlassTheme.current.background).then(if (screen == "home") Modifier.hazeSource(state = homeHaze) else Modifier)) {
+                        if (bgBmp != null) Image(bitmap = bgBmp, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     }
 
                     CompositionLocalProvider(LocalHazeState provides homeHaze) {

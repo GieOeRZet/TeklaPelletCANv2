@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
  *  Rozmycie tla (backdrop) wlacza podanie hazeState (Pulpit); saturate(1.25/1.5) nie jest odwzorowane (Haze go nie ma). */
 fun Modifier.glassFace(shape: Shape, strong: Boolean = false, radius: androidx.compose.ui.unit.Dp = 18.dp, depth: Boolean = false, hazeState: dev.chrisbanes.haze.HazeState? = null): Modifier = this
     .drawBehind {   // cien zewnetrzny (tylko poza kafelkiem, bez przeswitywania przez przezroczysta tafle)
+        run { val rp = radius.toPx(); outerShadow(rp, 0f, 2.dp.toPx(), Color.Black.copy(alpha = if (Pal.dark) .18f else .10f)) }   // 0 0 2px 0 czarny (ostatni element ha-card-glass-inset-shadow)
         if (depth) {
             val rp = radius.toPx()
             if (strong) outerShadow(rp, 6.dp.toPx(), 20.dp.toPx(), Color.Black.copy(alpha = .25f))
@@ -43,23 +44,20 @@ fun Modifier.glassFace(shape: Shape, strong: Boolean = false, radius: androidx.c
         }
     }
     .clip(shape)
-    .then(if (hazeState != null) Modifier.hazeEffect(state = hazeState, style = HazeStyle(backgroundColor = Color.Transparent, tints = emptyList(), blurRadius = if (strong) 18.dp else 10.dp, noiseFactor = 0f)) else Modifier)
+    .then(if (hazeState != null) Modifier.hazeEffect(state = hazeState, style = HazeStyle(backgroundColor = Color.Transparent, tints = emptyList(), blurRadius = if (strong) 18.dp else if (Pal.dark) 10.dp else 8.dp, noiseFactor = 0f)) else Modifier)
     .then(if (strong) Modifier.background(Brush.verticalGradient(listOf(Color.White.copy(alpha = .16f), Color.White.copy(alpha = .05f)))) else Modifier)
     .drawBehind {
+        // Cienie wewnetrzne dokladnie jak CSS "box-shadow: ... inset": wypelnienie = ksztalt kafelka minus "dziura" (zwezona o spread, przesunieta o dx,dy), rozmyte o blur.
         val dk = Pal.dark
-        val rp = radius.toPx(); val w = size.width; val h = size.height
-        val st = { wd: Float -> androidx.compose.ui.graphics.drawscope.Stroke(width = wd) }
-        // wewnetrzna poswiata 0 0 8px 1px (trzy warstwy ~ miekki zanik do srodka)
-        val glowA = (if (dk) .06f else .10f) / 3f
-        for (wd in listOf(2.5f, 5.5f, 8f)) drawRoundRect(Color.White.copy(alpha = glowA), cornerRadius = androidx.compose.ui.geometry.CornerRadius(rp), style = st(wd.dp.toPx()))
-        // luki odbic w rogach: lewy-gorny (.30) i prawy-dolny (.20 / jasny .30)
-        val sw = 1.3.dp.toPx(); val d = 2 * rp - sw
-        drawArc(Color.White.copy(alpha = .30f), 180f, 90f, false, Offset(sw / 2, sw / 2), androidx.compose.ui.geometry.Size(d, d), style = st(sw))
-        drawArc(Color.White.copy(alpha = if (dk) .20f else .30f), 0f, 90f, false, Offset(w - 2 * rp + sw / 2, h - 2 * rp + sw / 2), androidx.compose.ui.geometry.Size(d, d), style = st(sw))
-        if (strong) {
-            // inset 0 0 0 1px biel .16 oraz inset 0 1px 0 biel .35 (jasna gorna krawedz)
-            drawRoundRect(Color.White.copy(alpha = .16f), topLeft = Offset(.5.dp.toPx(), .5.dp.toPx()), size = androidx.compose.ui.geometry.Size(w - 1.dp.toPx(), h - 1.dp.toPx()), cornerRadius = androidx.compose.ui.geometry.CornerRadius(rp - .5.dp.toPx()), style = st(1.dp.toPx()))
-            drawRoundRect(Brush.verticalGradient(0f to Color.White.copy(alpha = .35f), (3.dp.toPx() / h).coerceAtMost(.5f) to Color.Transparent, 1f to Color.Transparent), topLeft = Offset(.5.dp.toPx(), .5.dp.toPx()), size = androidx.compose.ui.geometry.Size(w - 1.dp.toPx(), h - 1.dp.toPx()), cornerRadius = androidx.compose.ui.geometry.CornerRadius(rp - .5.dp.toPx()), style = st(1.dp.toPx()))
+        val rp = radius.toPx()
+        fun ins(dx: Float, dy: Float, blur: Float, spread: Float, a: Float, c: Color = Color.White) = insetShadow(rp, dx.dp.toPx(), dy.dp.toPx(), blur.dp.toPx(), spread.dp.toPx(), c.copy(alpha = a))
+        // ha-card-glass-inset-shadow: ciemny 3 3 .5 -3.5 .30 | -2 -2 .5 -2 .20 | 0 0 8 1 .06 ; jasny 3 3 .5 -3.5 .30 | -2 -2 .5 -2 .30 | 0 0 8 1 .10
+        ins(3f, 3f, .5f, -3.5f, .30f)
+        ins(-2f, -2f, .5f, -2f, if (dk) .20f else .30f)
+        ins(0f, 0f, 8f, 1f, if (dk) .06f else .10f)
+        if (strong) {   // szablon dom_room, stan on: inset 0 1px 0 biel .35, inset 0 0 0 1px biel .16
+            ins(0f, 1f, 0f, 0f, .35f)
+            ins(0f, 0f, 0f, 1f, .16f)
         }
     }
     .border(.5.dp, if (Pal.dark) Color(0xFFEAEBEE).copy(alpha = .22f) else Color.White.copy(alpha = .30f), shape)
@@ -83,4 +81,16 @@ fun GlassButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boo
         modifier.defaultMinSize(minHeight = 40.dp).alpha(if (enabled) 1f else .45f).glassFace(shape, radius = 16.dp).clickable(enabled = enabled, onClick = onClick).padding(horizontal = 18.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center, content = content
     )
+}
+
+/** CSS inset box-shadow: kolor wypelnia ksztalt kafelka poza "dziura" (kafelek zwezony o spread, przesuniety o dx/dy), rozmycie gaussowskie blur/2. */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.insetShadow(r: Float, dx: Float, dy: Float, blur: Float, spread: Float, color: Color) {
+    val box = android.graphics.Path().apply { addRoundRect(android.graphics.RectF(0f, 0f, size.width, size.height), r, r, android.graphics.Path.Direction.CW) }
+    val rr = (r - spread).coerceAtLeast(0f)
+    val hole = android.graphics.Path().apply { addRoundRect(android.graphics.RectF(spread + dx, spread + dy, size.width - spread + dx, size.height - spread + dy), rr, rr, android.graphics.Path.Direction.CW) }
+    box.op(hole, android.graphics.Path.Op.DIFFERENCE)
+    drawIntoCanvas { c ->
+        val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { this.color = color.toArgb(); if (blur > 0f) maskFilter = android.graphics.BlurMaskFilter(blur / 2f, android.graphics.BlurMaskFilter.Blur.NORMAL) }
+        c.nativeCanvas.drawPath(box, p)
+    }
 }
