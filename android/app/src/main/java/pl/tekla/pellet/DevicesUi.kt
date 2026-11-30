@@ -196,7 +196,7 @@ fun BleSetupCard(ui: Ui) {
         }
         if (sel == null) {
             Text("Gdy moduł jest nowy albo nie ma Wi-Fi, udostępnia Bluetooth tylko na czas konfiguracji (po połączeniu z siecią Bluetooth się wyłącza).", color = Mut, fontSize = 13.sp)
-            Button({ launcher.launch(perms) }, Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(if (scanning) "Szukam… (odśwież)" else "Szukaj modułów") }
+            Button({ try { launcher.launch(perms) } catch (e: Exception) { scan() } }, Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(if (scanning) "Szukam… (odśwież)" else "Szukaj modułów") }
             for (d in devs.values.sortedByDescending { it.rssi }) Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable {
                 Ble.stopScan(); scanning = false; sel = d; info = null; msg = "Łączę z ${d.name}…"; bad = false
                 scope.launch { val s = Ble.Session(ctx, d.address); val e = try { s.connect() } catch (x: Exception) { "Błąd Bluetooth" }; val i = if (e == null) s.info() else null; s.close(); if (i != null) { info = i; msg = "" } else { msg = e ?: "Nie udało się odczytać modułu."; bad = true; sel = null } }
