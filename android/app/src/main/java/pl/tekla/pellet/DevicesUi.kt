@@ -157,7 +157,7 @@ private fun BoilerAccessCard(ui: Ui) {
         Text("Aktualny poziom: " + BoilerAccess.level() + if (BoilerAccess.dev()) " · opcje deweloperskie włączone" else "", color = Acc, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
         Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button({ ui.open(Dlg.Pin) }) { Text("Wpisz PIN") }
-            OutlinedButton({ BoilerAccess.lock(); ui.toast("Poziom 0") }) { Text("Zablokuj", color = Txt) }
+            GlassButton({ BoilerAccess.lock(); ui.toast("Poziom 0") }) { Text("Zablokuj", color = Txt) }
         }
     }
 }
@@ -225,7 +225,7 @@ fun BleSetupCard(ui: Ui) {
                         if (p != null) { Ctl.addPaired(p); msg = "Gotowe: moduł sparowany."; bad = false; sel = null; info = null; pw = ""; wpw = ""; ui.go("home") } else { msg = "Moduł zapisał konfigurację, ale nie pojawił się w sieci. Sprawdź hasło Wi-Fi i spróbuj „Wykryte w sieci”."; bad = true }
                     }
                 }, enabled = ready) { Text(if (busy) "…" else "Skonfiguruj") }
-                OutlinedButton({ sel = null; info = null; msg = "" }, enabled = !busy) { Text("Anuluj", color = Txt) }
+                GlassButton({ sel = null; info = null; msg = "" }, enabled = !busy) { Text("Anuluj", color = Txt) }
             }
         }
         if (msg.isNotEmpty()) Text(msg, color = if (bad) Bad else Mut, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
@@ -240,7 +240,7 @@ private fun ThemeCard() {
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for ((v, n) in listOf(0 to "Systemowy", 1 to "Jasny", 2 to "Ciemny")) {
                 if (mode == v) Button({ }, Modifier.weight(1f)) { Text(n, fontSize = 13.sp) }
-                else OutlinedButton({ mode = v; Ctl.themeMode = v }, Modifier.weight(1f)) { Text(n, color = Txt, fontSize = 13.sp) }
+                else GlassButton({ mode = v; Ctl.themeMode = v }, Modifier.weight(1f)) { Text(n, color = Txt, fontSize = 13.sp) }
             }
         }
     }
