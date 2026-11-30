@@ -1,3 +1,6 @@
+## 0.5.1 — przypięty kafel na ekranach podrzędnych
+- Android: na ekranach podrzędnych (Kocioł, Palnik, CO, CWU, Bufor, Solary…) główny kafel jest **zablokowany na górze**, a pod nim przewijają się tylko Nastawy. Zawiera też zmiany z 0.5.0 (aktualizacja modułu z telefonu), bo 0.5.0 nie została wydana osobno.
+
 ## 0.5.0 — aktualizacja modułu z telefonu (jak WLED)
 - Android: karta „Aktualizacje” ma przycisk **Sprawdź aktualizacje** (GitHub). Gdy jest nowsze firmware, przycisk **Zaktualizuj moduł do X**: **telefon pobiera plik `tekla_pellet.bin` z wydania GitHub i wgrywa go do modułu** (`POST /api/ota/fw`), więc moduł nie musi mieć dostępu do internetu (np. sieć IoT bez wyjścia). Wymaga hasła urządzenia (operacje serwisowe, hasło nie jest zapisywane). Po wgraniu aplikacja czeka na restart i sprawdza wersję. Gdy moduł sam ma internet, dostępny jest też przycisk „Niech moduł pobierze sam”.
 

@@ -157,6 +157,14 @@ fun TeklaApp() {
                                     ) {
                                         key(screen) { Body(ui, screen) }
                                     }
+                                } else if (ui.m.screens.containsKey(screen)) {
+                                    // ekrany podrzedne (kociol, palnik, CO, CWU...): kafel na gorze zablokowany, pod nim przewijane nastawy
+                                    Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        key(screen) { ScreenTile(ui, ui.m.screens[screen]!!) }
+                                        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                            key(screen) { ScreenSettings(ui, ui.m.screens[screen]!!) }
+                                        }
+                                    }
                                 } else {
                                     Column(
                                         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
@@ -597,7 +605,11 @@ fun SchedMini(ui: Ui, id: String, framed: Boolean = true) {
 }
 
 @Composable
-fun ScreenView(ui: Ui, s: ScreenDef) {
+fun ScreenView(ui: Ui, s: ScreenDef) { ScreenTile(ui, s); ScreenSettings(ui, s) }
+
+/** Glowny kafel ekranu podrzednego: przypiety na gorze, nie przewija sie razem z nastawami. */
+@Composable
+fun ScreenTile(ui: Ui, s: ScreenDef) {
     // Glowny kafel w ukladzie kafla Kociol z Pulpitu: grafika po lewej; po prawej status, duza wartosc, "-> nastawa" i (przy kilku wyjsciach) wskazniki; bez pustki na dole
     val wide = s.bar.count { IndicatorMemory.visible(ui, it) } > 3   // palnik: 5 wskaznikow - osobny rzad na dole kafla
     Column(Modifier.fillMaxWidth().glassFace(RoundedCornerShape(18.dp), radius = 18.dp, depth = true, hazeState = LocalHazeOpt.current).height(196.dp).padding(horizontal = 14.dp, vertical = 14.dp)) {
@@ -626,6 +638,11 @@ fun ScreenView(ui: Ui, s: ScreenDef) {
             }
         }
     }
+}
+
+/** Nastawy pod glownym kaflem (przewijane). */
+@Composable
+fun ScreenSettings(ui: Ui, s: ScreenDef) {
     // Nastawy: pierwsza pozycja "Tryb pracy" (na koncu wiersza aktualny tryb; dotkniecie = zmiana); gdy tryb zwiazany z harmonogramem (kociol: zawsze) - ponizej wiersz "Harmonogram"
     val modePid = s.mode ?: if (s.id == "kociol") "0x2002" else null   // 0x2002 = "Boiler program" (u16 0..3) - program kotla
     val showSched = s.sched != null && ui.n(modePid)?.toInt() == 2
