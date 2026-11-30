@@ -56,6 +56,7 @@ def main():
     ap.add_argument("--legacy", action="store_true", help="stary firmware v1 (podpis ECDSA, /api/v1/ota)")
     ap.add_argument("--token", help="token API v1 (tylko --legacy)")
     ap.add_argument("--key", help="klucz prywatny ECDSA P-256 PEM (tylko --legacy)")
+    ap.add_argument("--presigned", action="store_true", help="plik juz podpisany (obraz + TPCSIG01 + 64 B podpisu, np. z workflow tools/legacy_sign_workflow.yml) - wysylany bez zmian (tylko --legacy)")
     ap.add_argument("--password", help="haslo urzadzenia (domyslnie: zmienna TPC_PASSWORD albo pytanie)")
     a = ap.parse_args()
     if a.latest:
@@ -65,16 +66,21 @@ def main():
         image = open(a.bin, "rb").read()
     else:
         ap.error("podaj plik .bin albo --latest")
+    if a.presigned and not a.legacy:
+        sys.exit("--presigned dziala tylko z --legacy")
     if len(image) < 100000 or image[0] != 0xE9:
         sys.exit("To nie wyglada na obraz aplikacji ESP (naglowek 0xE9). Uzyj tekla_pellet.bin, nie tekla_pellet_flash.bin.")
-    if len(image) > 0x1D0000:
+    if len(image) > 0x1D0000 + 72:
         sys.exit("Obraz wiekszy niz slot OTA (1,8125 MiB).")
     print(f"obraz: {len(image)} B, sha256 {hashlib.sha256(image).hexdigest()[:16]}…")
     base = a.host if a.host.startswith("http") else "http://" + a.host
     if a.legacy:
-        if not (a.token and a.key):
-            sys.exit("--legacy wymaga --token i --key")
-        code, txt = post_bin(base + "/api/v1/ota", image, {"Authorization": "Bearer " + a.token, "X-Signature": sign(a.key, image)})
+        if not a.token or not (a.key or a.presigned):
+            sys.exit("--legacy wymaga --token oraz --key (albo --presigned)")
+        hdr = {"Authorization": "Bearer " + a.token}
+        if not a.presigned:
+            hdr["X-Signature"] = sign(a.key, image)   # bez --presigned podpis idzie w naglowku X-Signature
+        code, txt = post_bin(base + "/api/v1/ota", image, hdr)
     else:
         pw = a.password or os.environ.get("TPC_PASSWORD") or getpass.getpass("Haslo urzadzenia: ")
         j = call(base, "POST", "/api/login", {"password": pw})
