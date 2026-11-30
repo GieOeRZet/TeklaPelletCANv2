@@ -649,6 +649,20 @@ private fun GlassSurface(
                             radius = size.maxDimension * .55f, center = Offset(size.width * .06f, size.height * .96f)
                         )
                     } else {
+                        // wypukla, "mrozona" tafla (pomysl z FrostedTile): miekka poswiata w gornej-lewej czesci i delikatny ukosny polysk;
+                        // kolory neutralne (bez cyjanu), bardzo niskie alfa. Rozmycie tla robi Haze (Modifier.blur rozmywalby zawartosc kafla).
+                        drawRect(
+                            brush = Brush.radialGradient(
+                                listOf(Color.White.copy(alpha = .10f), Color(0xFFBFD4E6).copy(alpha = .03f), Color.Transparent),
+                                center = Offset(size.width * .3f, size.height * .2f), radius = size.width * .8f
+                            )
+                        )
+                        drawRect(
+                            brush = Brush.linearGradient(
+                                listOf(Color.Transparent, Color.White.copy(alpha = .05f), Color.Transparent),
+                                start = Offset(0f, 0f), end = Offset(size.width, size.height)
+                            )
+                        )
                         // cienki jasny brzeg dookola (jasniejszy od gory-lewej); szklo jasniejsze od tla, bez ciemnej obwodki
                         drawRoundRect(
                             brush = Brush.linearGradient(listOf(Color.White.copy(alpha = .22f), Color.White.copy(alpha = .08f)), start = Offset(0f, 0f), end = Offset(size.width, size.height)),
