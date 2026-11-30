@@ -635,16 +635,22 @@ fun ModeChips(ui: Ui, pid: String) {
 fun ListView(ui: Ui, key: String, readOnly: Boolean = false) {
     val rows = ui.m.lists[key] ?: emptyList(); var lv by remember { mutableStateOf<Map<String, Double>>(emptyMap()) }
     LaunchedEffect(key) { lv = ui.src.read(rows.mapNotNull { it.pid }) }
-    Card("Nastawy") {
-        val hidden = rows.count { it.pid != null && it.label.isNotBlank() && ui.level < it.levelMin }
-        for (r in rows) {
-            val pid = r.pid ?: continue; if (r.label.isBlank() || ui.level < r.levelMin) continue   // widocznosc wg PIN jak w panelu
-            val cur = lv[pid]; val locked = false
-            val shown = if (cur == null) "…" else r.options?.firstOrNull { it.v == Math.round(cur).toInt() }?.label ?: f1(cur, if (ui.m.scale(pid) < 1.0) 1 else 0)
-            RowItem(r.label, shown, locked, if (readOnly) null else { { ui.open(Dlg.EditRow(r, cur) { nv -> lv = lv + (pid to nv) }) } })
+    val visible = rows.filter { it.pid != null && it.label.isNotBlank() }
+    // Jak w panelu: nastawy poziomu 0 zawsze; po wpisaniu PIN poziomu N dochodzi odciecie "Poziom 1..N" z nastawami danego poziomu
+    for (level in 0..3) {
+        if (level > ui.level) break
+        val grp = visible.filter { it.levelMin == level }
+        if (grp.isEmpty()) continue
+        Card(if (level == 0) "Nastawy" else "Nastawy - poziom $level") {
+            for (r in grp) {
+                val pid = r.pid ?: continue
+                val cur = lv[pid]
+                val shown = if (cur == null) "…" else r.options?.firstOrNull { it.v == Math.round(cur).toInt() }?.label ?: f1(cur, if (ui.m.scale(pid) < 1.0) 1 else 0)
+                RowItem(r.label, shown, false, if (readOnly) null else { { ui.open(Dlg.EditRow(r, cur) { nv -> lv = lv + (pid to nv) }) } })
+            }
         }
-        if (hidden > 0) Text("Więcej nastaw po wpisaniu PIN (ikona PIN u góry)", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
     }
+    if (visible.any { ui.level < it.levelMin }) Text("Kolejne nastawy po wpisaniu PIN wyższego poziomu (ikona PIN u góry)", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 4.dp))
 }
 
 @Composable
