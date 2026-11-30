@@ -712,7 +712,6 @@ fun ConfigView(ui: Ui) {
         for (r in ui.m.config.filter { it.levelMin <= ui.level }) {
             val cur = ui.n(r.pid); RowItem(r.label, if (cur == null) "…" else r.options?.firstOrNull { it.v == Math.round(cur).toInt() }?.label ?: f1(cur, 0), false) { ui.open(Dlg.EditCfg(r)) }
         }
-        if (ui.level < 1) Text("Więcej opcji po wpisaniu PIN poziomu 1", color = Mut, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
     }
     Card("Dostęp") {
         RowItem("Dostęp ESP", "Full · zapis modelowy")

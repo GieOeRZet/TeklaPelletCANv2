@@ -1,6 +1,7 @@
 ## 0.5.2 — dane CO, przełączniki w nastawach
 - ESP: do danych „na żywo” dodane **temperatury i status obwodów CO** (0x4001-0x4004, 0x22F5-0x22F8, 0x22FD-0x2300). Wcześniej kafel CO na Pulpicie i ekran CO pokazywały „--”. Bufory zwiększone do 96 pozycji.
 - Android: w Nastawach parametry typu przełącznik (np. **Zagrzej teraz**, **Antylegionella**, **Priorytet CWU**, **Automatyczny tryb lato**) mają **przełącznik w wierszu** jak w oryginalnym panelu, zamiast okna z suwakiem 0-1. Zapis od razu, potem odczyt zwrotny z kotła. Wiersze z wyborem „radio” (np. tryb pracy ręczny/pogodowy, źródło) zostają z oknem.
+- Android: usunięty napis „Więcej opcji po wpisaniu PIN poziomu 1” z ekranu Konfiguracji.
 
 ## 0.5.1 — przypięty kafel na ekranach podrzędnych
 - Android: na ekranach podrzędnych (Kocioł, Palnik, CO, CWU, Bufor, Solary…) główny kafel jest **zablokowany na górze**, a pod nim przewijają się tylko Nastawy. Zawiera też zmiany z 0.5.0 (aktualizacja modułu z telefonu), bo 0.5.0 nie została wydana osobno.
