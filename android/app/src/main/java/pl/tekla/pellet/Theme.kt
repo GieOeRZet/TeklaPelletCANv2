@@ -7,6 +7,8 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -52,7 +54,7 @@ fun TeklaTheme(theme: TeklaGlassTheme = if (Pal.dark) TeklaGlassTheme() else Tek
 @Composable
 fun Ic(n: Int, size: Dp, modifier: Modifier = Modifier, tint: Color? = null) {
     val bmp = Ctl.icon(n) ?: return
-    Image(bmp, null, modifier.size(size), contentScale = ContentScale.Fit, filterQuality = FilterQuality.Medium, colorFilter = tint?.let { monoFilter(it) })
+    Image(bmp, null, modifier.size(size), contentScale = ContentScale.Fit, filterQuality = FilterQuality.Medium, colorFilter = tint?.let { c -> if (remember(bmp) { (bmp.asAndroidBitmap().getPixel(0, 0) ushr 24) == 255 }) monoFilter(c) else androidx.compose.ui.graphics.ColorFilter.tint(c) })   // ikona z nieprzezroczystym tlem: jasnosc->alfa; z przezroczystym: zwykly tint
 }
 
 /** Wskaznik stanu z oryginalnych bitmap panelu Estyma (pompa, podajnik/wyjscie, mieszacz, ruszt). Aktywny = animacja klatek panelu;

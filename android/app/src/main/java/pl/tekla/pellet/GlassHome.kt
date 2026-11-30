@@ -561,7 +561,6 @@ private fun GlassSurface(
     val glow = Color(0xFF5BB0D6)
     Box(
         modifier
-            .shadow(if (active) 6.dp else 3.dp, shape, clip = false, ambientColor = Color.Black.copy(alpha = if (Pal.dark) .28f else .10f), spotColor = if (active) glow.copy(alpha = .30f) else Color.Black.copy(alpha = if (Pal.dark) .24f else .10f))
             .glassFace(shape, strong = active)
             .then(if (active) Modifier.drawBehind {
                 drawRoundRect(color = glow.copy(alpha = .55f), topLeft = Offset(.5.dp.toPx(), .5.dp.toPx()), size = Size(size.width - 1.dp.toPx(), size.height - 1.dp.toPx()), cornerRadius = CornerRadius(14.dp.toPx() - .5.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()))
