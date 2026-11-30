@@ -570,7 +570,7 @@ fun PanelArt(ui: Ui, s: ScreenDef) {
         s.id == "magazyn" -> R.drawable.panel_warehouse
         else -> 0
     }
-    if (res != 0) Image(androidx.compose.ui.res.painterResource(res), null, Modifier.heightIn(max = 128.dp).widthIn(max = 150.dp), contentScale = ContentScale.Fit)
+    if (res != 0) Image(androidx.compose.ui.res.painterResource(res), null, Modifier.fillMaxWidth().height(112.dp), contentScale = ContentScale.Fit)
 }
 
 /** Miniatura dobowego harmonogramu (0-24 h) dzisiejszego dnia, jak przycisk z paskiem czasu w panelu; dotkniecie otwiera harmonogram. */
@@ -622,11 +622,12 @@ fun ScreenView(ui: Ui, s: ScreenDef) {
         if (showModes && s.mode != null) ModeChips(ui, s.mode)
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { BarView(ui, s.bar, compact = true) }
-            GlassButton({ showSet = !showSet }, Modifier.padding(start = 8.dp)) { Ic(143, 24.dp, tint = if (!Pal.dark) Color(0xFF3F4E5A) else null) }
+            GlassButton({ showSet = !showSet }, Modifier.padding(start = 8.dp)) { Ic(159, 26.dp, tint = if (!Pal.dark) Color(0xFF3F4E5A) else null) }
         }
     }
     if (showSet) ListView(ui, s.list)
     val rows = s.kv.filter { it.cond == null || (ui.n(it.cond) ?: 0.0) != 0.0 }
+    if (s.big == null || s.state != null) return   // dane tych ekranow (palnik, solary, magazyn) sa juz w glownym kaflu
     Card("Wartości") { if (rows.isEmpty()) Text("Brak danych", color = Mut); for (k in rows) RowItem(k.label, f1(ui.n(k.pid), k.dec) + " " + k.unit) }
 }
 
