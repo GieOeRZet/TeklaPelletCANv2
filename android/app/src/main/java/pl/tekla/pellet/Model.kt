@@ -19,6 +19,7 @@ class Opt(val v: Int, val label: String)
 class SetRow(
     val pid: String?, val label: String, val levelMin: Int, val min: Double, val max: Double,
     val step: Double, val def: Double, val options: List<Opt>?,
+    val kind: String = "", val dialog: String = "",   // kind "switch" + dialog != "radio": w panelu przelacznik w wierszu (bez okna)
 )
 
 class Cond(val pid: String, val op: String, val v: Int)
@@ -77,7 +78,7 @@ class AppModel(ctx: Context) {
                 val od = r.optJSONObject("options")
                 val opts: List<Opt>? = if (od != null) od.keys().asSequence().map { it.toInt() }.sorted().map { k -> Opt(k, if (od.isNull(k.toString())) (if (k == 0) "Wyłączone" else "Włączone") else od.getString(k.toString())) }.toList()
                 else r.optJSONArray("options_dialog")?.strs()?.drop(1)?.mapIndexed { i, s -> Opt(i, s) }
-                SetRow(r.str("pid")?.let { normPid(it) }, r.str("label_pl") ?: "", r.optInt("level_min", 0), r.dbl("min", 0.0), r.dbl("max", 0.0), r.dbl("step", 1.0), r.dbl("default", 0.0), opts)
+                SetRow(r.str("pid")?.let { normPid(it) }, r.str("label_pl") ?: "", r.optInt("level_min", 0), r.dbl("min", 0.0), r.dbl("max", 0.0), r.dbl("step", 1.0), r.dbl("default", 0.0), opts, r.str("kind") ?: "", r.str("dialog") ?: "")
             }
         }
     }
