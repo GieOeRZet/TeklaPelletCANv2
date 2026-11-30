@@ -1,7 +1,7 @@
 name: Wydanie
 # Wydanie powstaje po wypchnieciu zmiany pliku VERSION na galaz main (albo recznie). Tag vX.Y.Z + zalaczniki:
 #   tekla_pellet.bin (OTA modulu; pobiera go sam modul i tools/ota_upload.py), tekla_pellet_flash.bin (pierwsze wgranie przez USB),
-#   TeklaPellet.apk (Android), latest.json (manifest sprawdzany przez modul). Aplikacja Android i HA pytaja GitHub o /releases/latest.
+#   tekla_pellet_v1_signed.bin (aktualizacja ZE STAREGO firmware v1: strona ustawien "Wgraj plik recznie"), TeklaPellet.apk (Android), latest.json (manifest sprawdzany przez modul). Aplikacja Android i HA pytaja GitHub o /releases/latest.
 on:
   push:
     branches: [main]
@@ -66,8 +66,17 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           set -e
+          pip install cryptography >/dev/null
           V="$(tr -d ' \r\n' < VERSION)"; TAG="v$V"
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "Wydanie $TAG juz istnieje - podnies VERSION"; exit 1; fi
-          mkdir out; cp art/release-firmware/tekla_pellet.bin art/release-firmware/tekla_pellet_flash.bin art/release-apk/TeklaPellet.apk out/
+          mkdir out
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # wydanie juz istnieje: dokladamy tylko pakiet dla starego firmware v1 (podpisany z JUZ opublikowanego tekla_pellet.bin)
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p tekla_pellet.bin -D out
+            python3 tools/sign_legacy_ota.py out/tekla_pellet.bin out/tekla_pellet_v1_signed.bin
+            gh release upload "$TAG" out/tekla_pellet_v1_signed.bin --repo "$GITHUB_REPOSITORY" --clobber
+            exit 0
+          fi
+          cp art/release-firmware/tekla_pellet.bin art/release-firmware/tekla_pellet_flash.bin art/release-apk/TeklaPellet.apk out/
+          python3 tools/sign_legacy_ota.py out/tekla_pellet.bin out/tekla_pellet_v1_signed.bin
           printf '{"version":"%s","fw":"tekla_pellet.bin","apk":"TeklaPellet.apk"}' "$V" > out/latest.json
           gh release create "$TAG" out/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "TeklaPelletCANv2 $V" --notes-file docs/CHANGELOG.md
