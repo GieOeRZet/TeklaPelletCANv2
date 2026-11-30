@@ -200,11 +200,12 @@ fun TopBar(ui: Ui, screen: String, conn: Boolean, demo: Boolean) {
             Text(title, color = Txt, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             Text(java.text.SimpleDateFormat("EEE, d MMM · HH:mm", java.util.Locale("pl")).format(now), color = Mut, fontSize = 11.sp)
         }
-        Chip("", if (demo) Warn else if (conn) Okc else Bad) { ui.go("appset") }
-        Spacer(Modifier.width(6.dp))
         // poziom dostepu: klucz z cyfra (bitmapy panelu 91-93) tylko gdy odblokowany; na poziomie 0 nic nie widac (dotyk w to miejsce otwiera okno PIN)
         if (ui.level in 1..3) Box(Modifier.glassFace(RoundedCornerShape(20.dp), radius = 16.dp).clickable { ui.open(Dlg.Pin) }.padding(horizontal = 12.dp, vertical = 5.dp)) { Ic(90 + ui.level, 24.dp, tint = if (!Pal.dark) Color(0xFF3F4E5A) else null) }
         else Box(Modifier.size(44.dp, 34.dp).clickable { ui.open(Dlg.Pin) })
+        Spacer(Modifier.width(6.dp))
+        Chip("", if (demo) Warn else if (conn) Okc else Bad) { ui.go("appset") }   // stan polaczenia: zolty = tryb demo (brak sparowanego modulu), zielony = polaczono, czerwony = brak polaczenia
+
     }
 }
 @Composable
@@ -626,10 +627,11 @@ fun ScreenView(ui: Ui, s: ScreenDef) {
         if (wide) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { BarView(ui, s.bar, compact = true) }
     }
     // Nastawy: pierwsza pozycja "Tryb pracy" (na koncu wiersza aktualny tryb; dotkniecie = zmiana); gdy tryb zwiazany z harmonogramem (kociol: zawsze) - ponizej wiersz "Harmonogram"
-    val showSched = s.sched != null && (s.mode == null || ui.n(s.mode)?.toInt() == 2)
-    val modeRow = s.mode?.let { SetRow(it, "Tryb pracy", 0, 0.0, 3.0, 1.0, 0.0, ui.m.programModes.map { m -> Opt(m.v, m.label) }) }
+    val modePid = s.mode ?: if (s.id == "kociol") "0x2002" else null   // 0x2002 = "Boiler program" (u16 0..3) - program kotla
+    val showSched = s.sched != null && ui.n(modePid)?.toInt() == 2
+    val modeRow = modePid?.let { SetRow(it, "Tryb pracy", 0, 0.0, 3.0, 1.0, 0.0, ui.m.programModes.map { m -> Opt(m.v, m.label) }) }
     ListView(ui, s.list, top = {
-        if (modeRow != null) { val cur = ui.n(s.mode); RowItem("Tryb pracy", ui.m.programModes.firstOrNull { it.v == cur?.toInt() }?.label ?: "…") { ui.open(Dlg.EditRow(modeRow, cur) { }) } }
+        if (modeRow != null) { val cur = ui.n(modePid); RowItem("Tryb pracy", ui.m.programModes.firstOrNull { it.v == cur?.toInt() }?.label ?: "…") { ui.open(Dlg.EditRow(modeRow, cur) { }) } }
         if (showSched) RowItem("Harmonogram", "›") { ui.go("sched:" + s.sched) }
     })
 }
