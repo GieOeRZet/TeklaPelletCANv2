@@ -45,6 +45,8 @@ interface DataSource {
     suspend fun devUnlock(password: String): String?            // konto DEV (osobne haslo modulu) - opcje BETA/OTA
     suspend fun fwUpdateInfo(): Triple<String, String, Boolean>?   // (wersja modulu, ostatnie wydanie, dostepna aktualizacja)
     suspend fun fwUpdateStart(): String?                           // modul sam pobiera wydanie (wymaga tokenu z zapisem); null = rozpoczeto
+    suspend fun moduleFw(): String?                                // wersja firmware modulu (GET /api/info); null = brak odpowiedzi
+    suspend fun fwInstall(bin: ByteArray, expected: String, onStatus: (String) -> Unit): String?   // wgranie pliku firmware z telefonu (POST /api/ota/fw, wymaga odblokowania operacji serwisowych); null = sukces
     suspend fun fwUpdateStatus(): Pair<Int, String>?               // (stan 0-5, komunikat)
     suspend fun betaInfo(): Pair<String, String>?               // (wersja pracujaca, wersja w kanale BETA)
     suspend fun betaStart(): String?
@@ -112,6 +114,8 @@ class DemoSource(private val model: AppModel, private val scope: CoroutineScope)
     override suspend fun devUnlock(password: String): String? = null
     override suspend fun fwUpdateInfo(): Triple<String, String, Boolean>? = null
     override suspend fun fwUpdateStart(): String? = "Aktualizacja niedostępna w trybie demo"
+    override suspend fun moduleFw(): String? = null
+    override suspend fun fwInstall(bin: ByteArray, expected: String, onStatus: (String) -> Unit): String? = "Aktualizacja niedostępna w trybie demo"
     override suspend fun fwUpdateStatus(): Pair<Int, String>? = 0 to ""
     override suspend fun betaInfo(): Pair<String, String>? = "demo" to "demo"
     override suspend fun betaStart(): String? = "Aktualizacja niedostępna w trybie demo"
@@ -196,6 +200,26 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
     override suspend fun devUnlock(password: String): String? { offline()?.let { return it }; val j = call("POST", "/api/dev/unlock", JSONObject().put("password", password)); return if (j.optBoolean("ok")) null else err(j) }
     override suspend fun fwUpdateInfo(): Triple<String, String, Boolean>? { val j = call("GET", "/api/update"); return if (j.optBoolean("ok")) Triple(j.optString("current"), j.optString("latest"), j.optBoolean("available")) else null }
     override suspend fun fwUpdateStart(): String? { offline()?.let { return it }; val j = call("POST", "/api/update"); return if (j.optBoolean("ok")) null else if (j.optString("code") == "read_only_client") "Ten telefon jest sparowany tylko do odczytu (zmień w Moduł ESP › Sparowani klienci)." else err(j) }
+    override suspend fun moduleFw(): String? { val j = call("GET", "/api/info"); return if (j.optBoolean("ok")) j.optString("fw").ifEmpty { null } else null }
+    override suspend fun fwInstall(bin: ByteArray, expected: String, onStatus: (String) -> Unit): String? {
+        svc()?.let { return it }
+        onStatus("Wgrywam do modułu (ok. 20 s)…")
+        val up: String? = withContext(Dispatchers.IO) {
+            try {
+                val c = http.newBuilder().writeTimeout(120, TimeUnit.SECONDS).readTimeout(120, TimeUnit.SECONDS).build()
+                val req = Request.Builder().url(base() + "/api/ota/fw").post(bin.toRequestBody("application/octet-stream".toMediaType())).apply { token?.let { header("Authorization", "Bearer $it") } }.build()
+                c.newCall(req).execute().use { r ->
+                    val t = r.body?.string() ?: ""
+                    if (r.isSuccessful && t.contains("\"ok\":true")) null
+                    else { val code = try { JSONObject(t).optString("code") } catch (e: Exception) { "" }; if (code == "bad_pack") "Moduł odrzucił plik (to nie jest firmware tego modułu albo plik uszkodzony)" else ERR[code] ?: ("Moduł odrzucił plik (" + code.ifEmpty { "http ${r.code}" } + ")") }
+                }
+            } catch (e: Exception) { "?" }   // moduł mógł zrestartować się zanim odpowiedział - sprawdzimy wersję poniżej
+        }
+        if (up != null && up != "?") return up
+        onStatus("Moduł się restartuje, sprawdzam wersję…")
+        for (i in 0 until 40) { delay(3000); val v = moduleFw(); if (v != null && v.removePrefix("v") == expected.removePrefix("v")) return null; if (v != null && i > 4 && up == null) return "Moduł działa na wersji $v zamiast $expected (możliwe wycofanie po nieudanym starcie)" }
+        return "Moduł nie zgłosił wersji $expected w ciągu 2 minut"
+    }
     override suspend fun fwUpdateStatus(): Pair<Int, String>? { val j = call("GET", "/api/update/status"); return if (j.optBoolean("ok")) j.optInt("state") to j.optString("msg") else null }
     override suspend fun betaInfo(): Pair<String, String>? { val j = call("GET", "/api/dev/beta"); return if (j.optBoolean("ok")) j.optString("current") to j.optString("version") else null }
     override suspend fun betaStart(): String? { val j = call("POST", "/api/dev/beta/update"); return if (j.optBoolean("ok")) null else err(j) }

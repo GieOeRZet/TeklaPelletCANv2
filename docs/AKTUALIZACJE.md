@@ -13,7 +13,8 @@
 ## Jak zaktualizować moduł
 | Sposób | Kiedy |
 |---|---|
-| Aplikacja / HA (przycisk) | zwykła aktualizacja, moduł ma internet |
+| Aplikacja Android: „Zaktualizuj moduł” | **telefon pobiera plik z GitHub i wgrywa go do modułu** (moduł nie potrzebuje internetu; wymaga hasła urządzenia) |
+| Aplikacja / HA: „Niech moduł pobierze sam” | zwykła aktualizacja, moduł ma internet |
 | `tools/ota_upload.py` z Debiana/komputera | brak internetu w module, albo plik własny: `python3 tools/ota_upload.py --host IP --latest` (albo plik `tekla_pellet.bin`); pyta o hasło urządzenia |
 | Strona serwisowa modułu (`http://IP/`) → wgraj plik | j.w., z przeglądarki |
 | USB + web installer / `esptool` z `tekla_pellet_flash.bin` | pierwsze wgranie, moduł „ceglą”, zmiana układu partycji |
