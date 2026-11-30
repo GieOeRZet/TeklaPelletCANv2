@@ -24,12 +24,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.ImageShader
-import androidx.compose.ui.graphics.ShaderBrush
-import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -363,7 +357,7 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
     val burn = ui.n("0x3710") ?: 0.0
     val image = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12
 
-    GlassSurface(modifier.clickable { ui.go("kociol") }, seed = 11) {
+    GlassSurface(modifier.clickable { ui.go("kociol") }) {
         Column(Modifier.fillMaxSize()) {
             Row(
                 Modifier.fillMaxWidth().weight(1f).padding(horizontal = 10.dp, vertical = 7.dp).offset(y = 10.dp),
@@ -450,7 +444,6 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
         modifier = modifier,
         active = m.active,
         activeColor = m.accent,
-        seed = m.id.hashCode(),
         click = click,
         icon = {
             // One shared module template: no per-module colours.
@@ -525,15 +518,13 @@ private fun GlassTileTemplate(
     click: () -> Unit,
     icon: @Composable () -> Unit,
     body: @Composable ColumnScope.() -> Unit,
-    trailing: (@Composable () -> Unit)?,
-    seed: Int = 0
+    trailing: (@Composable () -> Unit)?
 ) {
     val t = LocalTeklaGlassTheme.current
     GlassSurface(
         modifier = modifier.clickable(onClick = click),
         active = active,
-        activeColor = activeColor,
-        seed = seed
+        activeColor = activeColor
     ) {
         Box(Modifier.fillMaxSize()) {
             Row(
@@ -581,7 +572,6 @@ private fun GlassSurface(
     modifier: Modifier = Modifier,
     active: Boolean = false,
     activeColor: Color = Color.Transparent,
-    seed: Int = 0,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val t = LocalTeklaGlassTheme.current
@@ -638,33 +628,49 @@ private fun GlassSurface(
                 )
                 .drawBehind {
                     val r = 14.dp.toPx()
-                    val W = size.width; val H = size.height
-                    // 1) KOPULA: kafel jak kropla wody (w przekroju luk). Swiatlo wchodzi od gory-lewej: rozjasnia krawedz i rozlewa sie do srodka;
-                    //    po przeciwnej stronie (dol, prawo) strona kopuly jest ciemniejsza i swiatlo wychodzi, zostawiajac refleks.
-                    val w = 18.dp.toPx()
-                    val lightIn = if (active) listOf(Color(0xFFCFEAFB).copy(alpha = .34f), glow.copy(alpha = .10f), Color.Transparent)
-                                  else listOf(Color.White.copy(alpha = .17f), Color.White.copy(alpha = .05f), Color.Transparent)
-                    drawRect(brush = Brush.linearGradient(lightIn, start = Offset(0f, 0f), end = Offset(0f, w)), topLeft = Offset(0f, 0f), size = Size(W, w))
-                    drawRect(brush = Brush.linearGradient(lightIn, start = Offset(0f, 0f), end = Offset(w, 0f)), topLeft = Offset(0f, 0f), size = Size(w, H))
-                    val dark = listOf(Color.Transparent, Color.Black.copy(alpha = .15f))
-                    drawRect(brush = Brush.linearGradient(dark, start = Offset(0f, H - w * 1.3f), end = Offset(0f, H)), topLeft = Offset(0f, H - w * 1.3f), size = Size(W, w * 1.3f))
-                    drawRect(brush = Brush.linearGradient(dark, start = Offset(W - w * 1.3f, 0f), end = Offset(W, 0f)), topLeft = Offset(W - w * 1.3f, 0f), size = Size(w * 1.3f, H))
-                    // 2) refleks wyjscia swiatla przy dolnej i prawej krawedzi (aktywny: niebieski i mocniejszy)
-                    val exitC = if (active) glow else Color.White
-                    val exitA = if (active) .60f else .16f
-                    val t = if (active) 2.4.dp.toPx() else 1.6.dp.toPx()
-                    val ec = listOf(Color.Transparent, exitC.copy(alpha = exitA), exitC.copy(alpha = exitA * .5f), Color.Transparent)
-                    drawRect(brush = Brush.linearGradient(ec, start = Offset(W * .12f, 0f), end = Offset(W * .95f, 0f)), topLeft = Offset(W * .12f, H - 6.dp.toPx()), size = Size(W * .83f, t))
-                    drawRect(brush = Brush.linearGradient(ec, start = Offset(0f, H * .1f), end = Offset(0f, H * .92f)), topLeft = Offset(W - 6.dp.toPx(), H * .1f), size = Size(t, H * .82f))
-                    if (active) {   // miekka poswiata przy wyjsciu swiatla
-                        drawRect(brush = Brush.linearGradient(listOf(Color.Transparent, glow.copy(alpha = .20f)), start = Offset(0f, H - 14.dp.toPx()), end = Offset(0f, H)), topLeft = Offset(W * .08f, H - 14.dp.toPx()), size = Size(W * .84f, 14.dp.toPx()))
+                    if (active) {
+                        // Refleksy w kolorze (jak swiatlo zalamane w kropli): szeroka miekka poswiata przy krawedzi, waski jasny brzeg,
+                        // jasny refleks wzdluz gornej krawedzi i skupione swiatlo przy dolnej krawedzi i lewym-dolnym rogu. Srodek zostaje klarowny.
+                        for ((wDp, a) in listOf(9f to .03f, 5f to .05f, 2.4f to .10f)) {
+                            val w = wDp.dp.toPx()
+                            drawRoundRect(
+                                brush = Brush.linearGradient(listOf(glow.copy(alpha = a * .8f), glow.copy(alpha = a), glow.copy(alpha = a * .6f)), start = Offset(0f, 0f), end = Offset(size.width, size.height)),
+                                topLeft = Offset(w / 2, w / 2), size = Size(size.width - w, size.height - w), cornerRadius = CornerRadius(r - w / 2),
+                                style = androidx.compose.ui.graphics.drawscope.Stroke(width = w)
+                            )
+                        }
+                        drawRoundRect(   // obwodka taka sama jak na nieaktywnym (cienka, jasna); kolor zostaje tylko w refleksach
+                            brush = Brush.linearGradient(listOf(Color.White.copy(alpha = .22f), Color.White.copy(alpha = .08f)), start = Offset(0f, 0f), end = Offset(size.width, size.height)),
+                            topLeft = Offset(.5.dp.toPx(), .5.dp.toPx()), size = Size(size.width - 1.dp.toPx(), size.height - 1.dp.toPx()), cornerRadius = CornerRadius(r - .5.dp.toPx()),
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
+                        )
+                        drawCircle(
+                            brush = Brush.radialGradient(listOf(glow.copy(alpha = .16f), Color.Transparent), center = Offset(size.width * .06f, size.height * .96f), radius = size.maxDimension * .55f),
+                            radius = size.maxDimension * .55f, center = Offset(size.width * .06f, size.height * .96f)
+                        )
+                    } else {
+                        // wypukla, "mrozona" tafla (pomysl z FrostedTile): miekka poswiata w gornej-lewej czesci i delikatny ukosny polysk;
+                        // kolory neutralne (bez cyjanu), bardzo niskie alfa. Rozmycie tla robi Haze (Modifier.blur rozmywalby zawartosc kafla).
+                        // neutralna baza: biala poswiata u gory-lewej (gloss) + delikatny cien u dolu-prawej; zero barwy
+                        drawRect(
+                            brush = Brush.radialGradient(
+                                listOf(Color.White.copy(alpha = .08f), Color.White.copy(alpha = .02f), Color.Transparent),
+                                center = Offset(size.width * .35f, size.height * .25f), radius = size.width * .75f
+                            )
+                        )
+                        drawRect(
+                            brush = Brush.linearGradient(
+                                listOf(Color.Transparent, Color.Black.copy(alpha = .07f)),
+                                start = Offset(size.width * .45f, size.height * .45f), end = Offset(size.width, size.height)
+                            )
+                        )
+                        // cienki jasny brzeg dookola (jasniejszy od gory-lewej); szklo jasniejsze od tla, bez ciemnej obwodki
+                        drawRoundRect(
+                            brush = Brush.linearGradient(listOf(Color.White.copy(alpha = .22f), Color.White.copy(alpha = .08f)), start = Offset(0f, 0f), end = Offset(size.width, size.height)),
+                            topLeft = Offset(.5.dp.toPx(), .5.dp.toPx()), size = Size(size.width - 1.dp.toPx(), size.height - 1.dp.toPx()), cornerRadius = CornerRadius(r - .5.dp.toPx()),
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
+                        )
                     }
-                    // 3) obwodka: bez zmian (cienka, jasna, dookola)
-                    drawRoundRect(
-                        brush = Brush.linearGradient(listOf(Color.White.copy(alpha = .22f), Color.White.copy(alpha = .08f)), start = Offset(0f, 0f), end = Offset(W, H)),
-                        topLeft = Offset(.5.dp.toPx(), .5.dp.toPx()), size = Size(W - 1.dp.toPx(), H - 1.dp.toPx()), cornerRadius = CornerRadius(r - .5.dp.toPx()),
-                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
-                    )
                 }
         )
 
@@ -726,7 +732,7 @@ fun GlassBottomBar(ui: Ui, screen: String, modifier: Modifier = Modifier) {
         add(Triple("power", "Power", 4))
         add(Triple("more", "Menu", 5))
     }.take(6)
-    GlassSurface(modifier.navigationBarsPadding().fillMaxWidth().height(74.dp), seed = 23) {
+    GlassSurface(modifier.navigationBarsPadding().fillMaxWidth().height(74.dp)) {
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             for ((id, title, icon) in tabs) {
                 val selected = screen == id
