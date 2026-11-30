@@ -81,8 +81,14 @@ fun fuelDots(fuel: Double, cap: Double, res: Double): Pair<Int, Boolean> {
 
 @Composable
 fun TeklaApp() {
+    Pal.systemDark = androidx.compose.foundation.isSystemInDarkTheme()
+    val view = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.SideEffect {   // ikony paska stanu/nawigacji czytelne na jasnym i ciemnym tle
+        val w = (view.context as? android.app.Activity)?.window
+        if (w != null) androidx.core.view.WindowCompat.getInsetsController(w, view).apply { isAppearanceLightStatusBars = !Pal.dark; isAppearanceLightNavigationBars = !Pal.dark }
+    }
     TeklaTheme {
-        CompositionLocalProvider(LocalTeklaGlassTheme provides TeklaGlassTheme()) {
+        CompositionLocalProvider(LocalTeklaGlassTheme provides (if (Pal.dark) TeklaGlassTheme() else TeklaGlassLight)) {
             if (AppLock.isSet() && !Ctl.appUnlocked) { LockScreen { Ctl.appUnlocked = true }; return@CompositionLocalProvider }
             val src = Ctl.source ?: return@CompositionLocalProvider
             val ctx = Ctl.ctx
@@ -119,7 +125,10 @@ fun TeklaApp() {
             CompositionLocalProvider(LocalFrame provides frame) {
                 val homeHaze = remember { HazeState() }
                 Box(Modifier.fillMaxSize()) {
-                    if (screen == "home") {
+                    if (screen == "home" && !Pal.dark) {
+                        // tryb jasny: jasne tlo zamiast zdjecia (zdjecie jest ciemne); haze widzi ten gradient
+                        Box(Modifier.fillMaxSize().hazeSource(state = homeHaze).background(Brush.verticalGradient(listOf(LocalTeklaGlassTheme.current.background, LocalTeklaGlassTheme.current.backgroundEnd))))
+                    } else if (screen == "home") {
                         // Requested background: user image only
                         // User-provided background: one image across the whole dashboard.
                         // No additional color fields or painted reflections are added here.
@@ -163,7 +172,7 @@ fun TeklaApp() {
                                     Brush.verticalGradient(
                                         listOf(
                                             LocalTeklaGlassTheme.current.background,
-                                            Color(0xFF111A23)
+                                            LocalTeklaGlassTheme.current.backgroundEnd
                                         )
                                     )
                                 )
@@ -333,8 +342,8 @@ val CCLOSE = Color(0xFF5AB4FF); val COPEN = Color(0xFFFF5D5D)
 @Composable
 fun Ix(d: IxData) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        Box(Modifier.size(6.dp).drawBehind { if (d.on) drawCircle(d.color.copy(alpha = 0.35f), radius = size.minDimension * 0.95f); drawCircle(if (d.on) d.color else Color(0xFF2A2A32)) })
-        Text(d.label, color = if (d.on) Color(0xFFB4B4BE) else Color(0xFF5D5D68), fontSize = 10.5.sp, maxLines = 1, softWrap = false)
+        Box(Modifier.size(6.dp).drawBehind { if (d.on) drawCircle(d.color.copy(alpha = 0.35f), radius = size.minDimension * 0.95f); drawCircle(if (d.on) d.color else Mut.copy(alpha = .35f)) })
+        Text(d.label, color = if (d.on) Txt else Mut, fontSize = 10.5.sp, maxLines = 1, softWrap = false)
         if (d.value.isNotEmpty()) Text(d.value, color = d.color, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
     }
 }
@@ -364,13 +373,13 @@ fun KvRow(l: String, v: String) {
 }
 
 val CardShape = RoundedCornerShape(18.dp)
-val CardBrush = Brush.verticalGradient(listOf(Color(0xFF17171C), Color(0xFF121216)))
+val CardBrush: Brush get() = if (Pal.dark) Brush.verticalGradient(listOf(Color(0xFF1B2833), Color(0xFF15202A))) else Brush.verticalGradient(listOf(Color(0xFFFFFFFF), Color(0xFFF1F5F8)))
 
 /** Karta/kafel z cienką linią LED przy górnej krawędzi (kolor stanu; gdy null - wygaszona). */
 @Composable
 fun GlowCard(modifier: Modifier, led: Color?, click: (() -> Unit)?, content: @Composable ColumnScope.() -> Unit) {
     Box(modifier.clip(CardShape).background(CardBrush).border(1.dp, Line, CardShape).then(if (click != null) Modifier.clickable(onClick = click) else Modifier)) {
-        Box(Modifier.align(Alignment.TopCenter).fillMaxWidth(0.64f).height(2.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, led ?: Color(0xFF2A2A32), Color.Transparent))))
+        Box(Modifier.align(Alignment.TopCenter).fillMaxWidth(0.64f).height(2.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, led ?: Mut.copy(alpha = .35f), Color.Transparent))))
         Column(Modifier.fillMaxSize().padding(horizontal = 13.dp, vertical = 11.dp), content = content)
     }
 }
@@ -395,7 +404,7 @@ fun SysTile(ui: Ui, id: String, modifier: Modifier) {
     val s = ui.m.screens.getValue(id)
     val active = (id.startsWith("co") || id == "cwu") && (ui.n(s.mode)?.toInt() ?: 0) > 0
     val mi = s.mode?.let { m -> ui.m.programModes.firstOrNull { it.v == (ui.n(m)?.toInt() ?: -1) }?.icon }
-    Tile(tileTitle(id, s), mi, if (active) Color(0xFFE8E8EE) else null, modifier, { ui.go(id) }, s.bar.mapNotNull { barIx(ui, it, id) }) {
+    Tile(tileTitle(id, s), mi, if (active) (if (Pal.dark) Color(0xFFE8E8EE) else Acc) else null, modifier, { ui.go(id) }, s.bar.mapNotNull { barIx(ui, it, id) }) {
         if (s.state != null) Text(ui.m.statusTables[s.state]?.getOrNull(ui.n(s.stateP ?: s.big)?.toInt() ?: 0) ?: "?", color = Txt, fontSize = 20.sp, fontWeight = FontWeight.Medium)
         else if (s.big != null) BigNum(f1(ui.n(s.big)), (if (s.bigUnit == "°C") "°" else s.bigUnit) + (if (s.pill != null) " / ${f1(ui.n(s.pill), 0)}°" else ""))
     }
@@ -411,7 +420,7 @@ fun HopperIcon(
 ) {
     Canvas(Modifier.size(w, h)) {
         val sc = size.width / 40f
-        val outline = Color(0xFFB8C0C8)
+        val outline = if (Pal.dark) Color(0xFFB8C0C8) else Color(0xFF55636E)
         val fill = Acc2
         val stroke = 1.8f * sc
         val left = 5f * sc
@@ -541,7 +550,7 @@ fun Spark(hist: List<Float>, set: Float?, modifier: Modifier) {
         val line = androidx.compose.ui.graphics.Path().apply { moveTo(px(0), py(hist[0])); for (i in 1 until hist.size) lineTo(px(i), py(hist[i])) }
         val fill = androidx.compose.ui.graphics.Path().apply { addPath(line); lineTo(size.width, size.height); lineTo(0f, size.height); close() }
         drawPath(fill, Brush.verticalGradient(listOf(Acc.copy(alpha = 0.22f), Color.Transparent)))
-        if (set != null) drawLine(Color(0xFF5D5D68), Offset(0f, py(set)), Offset(size.width, py(set)), 1.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8f, 8f)))
+        if (set != null) drawLine(Mut, Offset(0f, py(set)), Offset(size.width, py(set)), 1.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8f, 8f)))
         drawPath(line, Acc2, style = Stroke(1.6.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
         drawCircle(Acc2, 3.dp.toPx(), Offset(size.width, py(hist.last())))
     }
@@ -578,7 +587,7 @@ fun HomeView(ui: Ui) {
             if(ui.hist.size>=2){Spacer(Modifier.height(5.dp));Row(Modifier.fillMaxWidth()){Text("Temperatura kotła",color=Mut,fontSize=10.sp,modifier=Modifier.weight(1f));Text("trend",color=Color(0xFF5D5D68),fontSize=10.sp)};Spark(ui.hist,set?.toFloat(),Modifier.fillMaxWidth().height(32.dp))}
         }
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
-            GlowCard(Modifier.weight(1f).height(92.dp),null,null){Text("ZEWN.",color=Mut,fontSize=9.sp,letterSpacing=.8.sp);BigNum(f1(wx,0),"°C",27);Text(if((ui.n("0x3729")?:0.0)==1.0)"AUTO" else "RĘCZNY",color=Color.Black,fontSize=9.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=8.dp,vertical=3.dp).background(Acc,RoundedCornerShape(6.dp)))}
+            GlowCard(Modifier.weight(1f).height(92.dp),null,null){Text("ZEWN.",color=Mut,fontSize=9.sp,letterSpacing=.8.sp);BigNum(f1(wx,0),"°C",27);Text(if((ui.n("0x3729")?:0.0)==1.0)"AUTO" else "RĘCZNY",color=OnAcc,fontSize=9.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=8.dp,vertical=3.dp).background(Acc,RoundedCornerShape(6.dp)))}
             GlowCard(Modifier.weight(1f).height(92.dp),if(on)Okc else null,{ui.go("kociol")} ){Text("ZASILANIE",color=Mut,fontSize=9.sp,letterSpacing=.8.sp);Text(if(on)"Włączone" else "Wyłączone",color=Txt,fontSize=18.sp,fontWeight=FontWeight.Medium);Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)){Ix(IxData("Kocioł","",on,Okc));Ic(prog,20.dp)}}
         }
         if(entries.isNotEmpty())TileGrid(ui,entries,112.dp)
@@ -588,7 +597,7 @@ fun HomeView(ui: Ui) {
 }
 @Composable
 fun Led(t: String, on: Boolean, c: Color) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) { Box(Modifier.size(34.dp, 7.dp).background(if (on) c else Color(0xFF3A3A42), RoundedCornerShape(4.dp))); Text(t, color = Mut, fontSize = 11.sp) }
+    Column(horizontalAlignment = Alignment.CenterHorizontally) { Box(Modifier.size(34.dp, 7.dp).background(if (on) c else Mut.copy(alpha = .35f), RoundedCornerShape(4.dp))); Text(t, color = Mut, fontSize = 11.sp) }
 }
 
 @Composable
@@ -622,7 +631,7 @@ fun ModeChips(ui: Ui, pid: String) {
             val sel = cur == m.v
             Row(Modifier.background(if (sel) Acc else Panel2, RoundedCornerShape(20.dp)).border(1.dp, if (sel) Acc else Line, RoundedCornerShape(20.dp))
                 .clickable { scope.launch { val e = ui.src.write(pid, m.v.toDouble()); ui.toast(e ?: "Zapisano") } }.padding(horizontal = 7.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Ic(m.icon, 16.dp); Spacer(Modifier.width(3.dp)); Text(m.label, color = if (sel) Color.Black else Mut, fontSize = 10.sp, maxLines = 1, softWrap = false, fontWeight = FontWeight.SemiBold)
+                Ic(m.icon, 16.dp); Spacer(Modifier.width(3.dp)); Text(m.label, color = if (sel) OnAcc else Mut, fontSize = 10.sp, maxLines = 1, softWrap = false, fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -664,12 +673,12 @@ fun SchedView(ui: Ui, id: String) {
     val pid = c.pids[day]; val mask = masks[pid] ?: 0
     Card("Harmonogram - " + c.title) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            for ((i, d) in ui.m.days.withIndex()) Box(Modifier.weight(1f).background(if (i == day) Acc else Panel2, RoundedCornerShape(20.dp)).clickable { day = i }.padding(vertical = 7.dp), contentAlignment = Alignment.Center) { Text(d, color = if (i == day) Color.Black else Mut, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+            for ((i, d) in ui.m.days.withIndex()) Box(Modifier.weight(1f).background(if (i == day) Acc else Panel2, RoundedCornerShape(20.dp)).clickable { day = i }.padding(vertical = 7.dp), contentAlignment = Alignment.Center) { Text(d, color = if (i == day) OnAcc else Mut, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
         }
         Text(ui.m.dayNames[day], color = Txt, fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth().padding(top = 10.dp), textAlign = TextAlign.Center)
         for (row in 0 until 4) Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             for (col in 0 until 6) { val h = row * 6 + col; val on = (mask shr h) and 1 == 1
-                Box(Modifier.weight(1f).height(44.dp).background(if (on) Acc else Panel2, RoundedCornerShape(10.dp)).border(1.dp, if (on) Acc else Line, RoundedCornerShape(10.dp)).clickable { masks[pid] = mask xor (1 shl h) }, contentAlignment = Alignment.Center) { Text("$h", color = if (on) Color.Black else Mut, fontWeight = FontWeight.SemiBold) } }
+                Box(Modifier.weight(1f).height(44.dp).background(if (on) Acc else Panel2, RoundedCornerShape(10.dp)).border(1.dp, if (on) Acc else Line, RoundedCornerShape(10.dp)).clickable { masks[pid] = mask xor (1 shl h) }, contentAlignment = Alignment.Center) { Text("$h", color = if (on) OnAcc else Mut, fontWeight = FontWeight.SemiBold) } }
         }
         Text("pomarańczowe = komfort, szare = eko", color = Mut, fontSize = 12.sp, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), textAlign = TextAlign.Center)
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {

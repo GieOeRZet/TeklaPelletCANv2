@@ -44,6 +44,10 @@ object Ctl {
     fun deviceMoved(id: String, host: String) { devices.firstOrNull { it.id == id }?.let { it.host = host; DeviceStore.save(ctx, devices) } }
     fun activeName(): String = devices.firstOrNull { it.id == activeId }?.name ?: "TeklaPellet"
     fun notify(msg: String) { scope.launch { android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_LONG).show() } }
+    /** Wyglad: 0 systemowy, 1 jasny, 2 ciemny (pamietany w aplikacji). */
+    var themeMode: Int
+        get() = ctx.getSharedPreferences("tp", Context.MODE_PRIVATE).getInt("theme_mode", 0)
+        set(v) { ctx.getSharedPreferences("tp", Context.MODE_PRIVATE).edit().putInt("theme_mode", v).apply(); Pal.mode = v }
     /** Automatyczna synchronizacja zegara kotla z telefonem (zapis do kotla) - domyslnie WYLACZONA. */
     var autoTime: Boolean
         get() = ctx.getSharedPreferences("tp", Context.MODE_PRIVATE).getBoolean("auto_time", false)
@@ -63,6 +67,8 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         Ctl.startTick = intent?.getIntExtra("tick", 0) ?: 0
         Ctl.init(this)
         Ctl.appUnlocked = !AppLock.isSet()
+        Pal.mode = Ctl.themeMode
+        intent?.getStringExtra("theme")?.let { Pal.mode = when (it) { "light" -> 1; "dark" -> 2; else -> 0 } }   // do zrzutow w CI: --es theme light
         Ctl.startScreen = intent?.getStringExtra("screen")   // do zrzutow w CI: am start --es screen kociol
         setContent { TeklaApp() }
     }

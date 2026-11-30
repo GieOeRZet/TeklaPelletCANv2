@@ -4,23 +4,47 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 
-val Bg = Color(0xFF09090B); val Panel = Color(0xFF141418); val Panel2 = Color(0xFF1A1A1F); val Line = Color(0xFF26262C)
-val Txt = Color(0xFFF3F3F5); val Mut = Color(0xFF8A8A94); val Acc = Color(0xFFFF7A1A); val Acc2 = Color(0xFFFFB066); val Okc = Color(0xFF4FE38A); val Warn = Color(0xFFFFC233); val Bad = Color(0xFFFF4D4D)
+/** Tryb wygladu: 0 = systemowy, 1 = jasny, 2 = ciemny (ustawienia aplikacji). Kolory ponizej sa getterami, wiec zmiana trybu odswieza caly interfejs. */
+object Pal {
+    var mode by mutableIntStateOf(0)
+    var systemDark by mutableStateOf(true)
+    val dark: Boolean get() = mode == 2 || (mode == 0 && systemDark)
+}
+// ciemny = paleta Modern Glass z Pulpitu; jasny = jasne tlo, ciemny tekst, ten sam niebieski akcent (przyciemniony dla kontrastu)
+val Bg: Color get() = if (Pal.dark) Color(0xFF09141D) else Color(0xFFEAF0F5)
+val Panel: Color get() = if (Pal.dark) Color(0xFF16222D) else Color(0xFFFFFFFF)
+val Panel2: Color get() = if (Pal.dark) Color(0xFF1D2A36) else Color(0xFFE1E8EF)
+val Line: Color get() = if (Pal.dark) Color(0xFF2E3B46) else Color(0xFFC9D4DE)
+val Txt: Color get() = if (Pal.dark) Color(0xFFF0F1F2) else Color(0xFF13202B)
+val Mut: Color get() = if (Pal.dark) Color(0xFF9AA3AA) else Color(0xFF55636E)
+val Acc: Color get() = if (Pal.dark) Color(0xFF4C9FC2) else Color(0xFF1F7AA0)
+val Acc2: Color get() = if (Pal.dark) Color(0xFF86C3DC) else Color(0xFF3B93B8)
+val Okc: Color get() = if (Pal.dark) Color(0xFF8BC34A) else Color(0xFF3F7F16)
+val Warn: Color get() = if (Pal.dark) Color(0xFFFFC233) else Color(0xFFB5760A)
+val Bad: Color get() = if (Pal.dark) Color(0xFFE85C5C) else Color(0xFFC23A3A)
+val OnAcc: Color get() = if (Pal.dark) Color.Black else Color.White   // tekst na tle akcentu
 
 val LocalFrame = compositionLocalOf { 0 }
 
 @Composable
-fun TeklaTheme(theme: TeklaGlassTheme = TeklaGlassTheme(), content: @Composable () -> Unit) {
+fun TeklaTheme(theme: TeklaGlassTheme = if (Pal.dark) TeklaGlassTheme() else TeklaGlassLight, content: @Composable () -> Unit) {
     androidx.compose.runtime.CompositionLocalProvider(LocalTeklaGlassTheme provides theme) {
-        MaterialTheme(colorScheme = darkColorScheme(primary = Acc, onPrimary = Color.Black, background = Bg, surface = Panel, onSurface = Txt, onBackground = Txt, surfaceVariant = Panel2, outline = Line), content = content)
+        val cs = if (Pal.dark) darkColorScheme(primary = Acc, onPrimary = OnAcc, background = Bg, surface = Panel, onSurface = Txt, onBackground = Txt, surfaceVariant = Panel2, outline = Line)
+        else lightColorScheme(primary = Acc, onPrimary = OnAcc, background = Bg, surface = Panel, onSurface = Txt, onBackground = Txt, surfaceVariant = Panel2, outline = Line)
+        MaterialTheme(colorScheme = cs, content = content)
     }
 }
 

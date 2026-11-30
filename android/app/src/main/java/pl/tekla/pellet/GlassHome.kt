@@ -405,7 +405,7 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                             "mixer" -> t.accent
                             else -> t.accent
                         }
-                        val led = if (on) activeTint.copy(alpha = .92f) else Color.White.copy(alpha = .18f)
+                        val led = if (on) activeTint.copy(alpha = .92f) else (if (Pal.dark) Color.White else Color(0xFF3F4E5A)).copy(alpha = .18f)
                         Column(
                             Modifier.weight(1f).fillMaxHeight(),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -422,7 +422,7 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                                 GlassOutputGlyph(
                                     cell.k,
                                     29.dp,
-                                    Color.White.copy(alpha = .22f),
+                                    (if (Pal.dark) Color.White else Color(0xFF3F4E5A)).copy(alpha = .30f),
                                     frame,
                                     raw
                                 )
@@ -577,12 +577,13 @@ private fun GlassSurface(
     val t = LocalTeklaGlassTheme.current
     val hazeState = LocalHazeState.current
     val shape = RoundedCornerShape(14.dp)
-    val glassStyle = remember {
+    val dark = Pal.dark   // tryb jasny: mleczne biale szklo; ciemny: bez zmian
+    val glassStyle = remember(dark) {
         HazeStyle(
             backgroundColor = Color.Transparent,
             tints = listOf(
                 // Darker glass: keep the colored background as atmosphere, not as the card color.
-                HazeTint(Color.Black.copy(alpha = .06f))
+                HazeTint(if (dark) Color.Black.copy(alpha = .06f) else Color.White.copy(alpha = .38f))
             ),
             blurRadius = 42.dp,
             noiseFactor = .024f
@@ -590,10 +591,10 @@ private fun GlassSurface(
     }
 
     // Aktywny modul = "kropla wody na mrozonej szybie": szklo klarowne (slaby blur, prawie bez tintu), kolor tylko w refleksach przy krawedziach.
-    val clearStyle = remember {
+    val clearStyle = remember(dark) {
         HazeStyle(
             backgroundColor = Color.Transparent,
-            tints = listOf(HazeTint(Color.White.copy(alpha = .03f))),
+            tints = listOf(HazeTint(Color.White.copy(alpha = if (dark) .03f else .16f))),
             blurRadius = 7.dp,
             noiseFactor = 0f
         )
@@ -608,8 +609,8 @@ private fun GlassSurface(
                 if (active) 8.dp else 3.dp,
                 shape,
                 clip = false,
-                ambientColor = Color.Black.copy(alpha = .30f),
-                spotColor = if (active) glow.copy(alpha = .38f) else Color.Black.copy(alpha = .28f)
+                ambientColor = Color.Black.copy(alpha = if (dark) .30f else .12f),
+                spotColor = if (active) glow.copy(alpha = .38f) else Color.Black.copy(alpha = if (dark) .28f else .12f)
             )
             .clip(shape)
             .hazeEffect(
@@ -622,7 +623,8 @@ private fun GlassSurface(
                 .matchParentSize()
                 .background(
                     brush = Brush.verticalGradient(
-                        colors = if (active) listOf(Color.White.copy(alpha = .07f), Color.White.copy(alpha = .04f))
+                        colors = if (!dark) (if (active) listOf(Color.White.copy(alpha = .40f), Color.White.copy(alpha = .26f)) else listOf(Color.White.copy(alpha = .58f), Color.White.copy(alpha = .40f)))
+                        else if (active) listOf(Color.White.copy(alpha = .07f), Color.White.copy(alpha = .04f))
                         else listOf(Color.White.copy(alpha = .06f), Color.White.copy(alpha = .035f))
                     )
                 )
@@ -640,7 +642,7 @@ private fun GlassSurface(
                             )
                         }
                         drawRoundRect(   // obwodka taka sama jak na nieaktywnym (cienka, jasna); kolor zostaje tylko w refleksach
-                            brush = Brush.linearGradient(listOf(Color.White.copy(alpha = .22f), Color.White.copy(alpha = .08f)), start = Offset(0f, 0f), end = Offset(size.width, size.height)),
+                            brush = Brush.linearGradient(if (dark) listOf(Color.White.copy(alpha = .22f), Color.White.copy(alpha = .08f)) else listOf(Color(0xFF5C7488).copy(alpha = .40f), Color(0xFF5C7488).copy(alpha = .16f)), start = Offset(0f, 0f), end = Offset(size.width, size.height)),
                             topLeft = Offset(.5.dp.toPx(), .5.dp.toPx()), size = Size(size.width - 1.dp.toPx(), size.height - 1.dp.toPx()), cornerRadius = CornerRadius(r - .5.dp.toPx()),
                             style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
                         )
@@ -654,19 +656,19 @@ private fun GlassSurface(
                         // neutralna baza: biala poswiata u gory-lewej (gloss) + delikatny cien u dolu-prawej; zero barwy
                         drawRect(
                             brush = Brush.radialGradient(
-                                listOf(Color.White.copy(alpha = .08f), Color.White.copy(alpha = .02f), Color.Transparent),
+                                listOf(Color.White.copy(alpha = if (dark) .08f else .30f), Color.White.copy(alpha = if (dark) .02f else .08f), Color.Transparent),
                                 center = Offset(size.width * .35f, size.height * .25f), radius = size.width * .75f
                             )
                         )
                         drawRect(
                             brush = Brush.linearGradient(
-                                listOf(Color.Transparent, Color.Black.copy(alpha = .07f)),
+                                listOf(Color.Transparent, Color.Black.copy(alpha = if (dark) .07f else .04f)),
                                 start = Offset(size.width * .45f, size.height * .45f), end = Offset(size.width, size.height)
                             )
                         )
                         // cienki jasny brzeg dookola (jasniejszy od gory-lewej); szklo jasniejsze od tla, bez ciemnej obwodki
                         drawRoundRect(
-                            brush = Brush.linearGradient(listOf(Color.White.copy(alpha = .22f), Color.White.copy(alpha = .08f)), start = Offset(0f, 0f), end = Offset(size.width, size.height)),
+                            brush = Brush.linearGradient(if (dark) listOf(Color.White.copy(alpha = .22f), Color.White.copy(alpha = .08f)) else listOf(Color(0xFF5C7488).copy(alpha = .40f), Color(0xFF5C7488).copy(alpha = .16f)), start = Offset(0f, 0f), end = Offset(size.width, size.height)),
                             topLeft = Offset(.5.dp.toPx(), .5.dp.toPx()), size = Size(size.width - 1.dp.toPx(), size.height - 1.dp.toPx()), cornerRadius = CornerRadius(r - .5.dp.toPx()),
                             style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx())
                         )
