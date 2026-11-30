@@ -1,3 +1,9 @@
+## 0.4.0 — nowy wygląd aplikacji, karta HA „Modern Glass”, aktualizacje z poziomu aplikacji
+- Android: motyw Frosted Glass wg Twojego HA (ciemny/jasny/systemowy w Ustawieniach), tła z logiem, spójne karty i widoki kotła (kafel jak na Pulpicie, tryb pracy i harmonogram jako pierwsze pozycje nastaw, odcięcia nastaw wg PIN), oryginalne ikony panelu (pompa, mieszacz z symbolu i strzałki, płomień), wskaźniki wyjść zależne od konfiguracji kotla, nazwy CO wg liczby obwodów, klucz poziomu w górnym pasku, powiadomienia o nowych wersjach aplikacji i firmware.
+- HA: nowa karta „Modern Glass” (pozioma, proporcje panelu 480:272, układ ekranów i menu panelu, edycja nastaw, tryb, harmonogram, PIN, Power), polecenia websocket `write` i `alarms` (zapis tylko dla administratora HA i tokenu z zapisem).
+- Narzędzia: `tools/gen_app_background.py`, `tools/gen_card_icons.py`, test karty w Chromium `tools/test/modern_card_shots.js`.
+- Poprawka błędu: poziom PIN odświeża się w interfejsie po wpisaniu kodu (wcześniej tylko przy starcie).
+
 ## 0.3.1 — wydanie podpisane kluczem właściciela (aktualizacje APK „na wierzch” od tej wersji)
 - Bez zmian funkcjonalnych względem 0.3.0. Użytkownicy 0.3.0 (podpis debug) odinstalowują aplikację jednorazowo.
 
