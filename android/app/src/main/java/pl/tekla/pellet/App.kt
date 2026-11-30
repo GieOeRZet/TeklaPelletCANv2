@@ -598,7 +598,7 @@ fun SchedMini(ui: Ui, id: String, framed: Boolean = true) {
 fun ScreenView(ui: Ui, s: ScreenDef) {
     // Glowny kafel w ukladzie kafla Kociol z Pulpitu: grafika po lewej; po prawej status, duza wartosc, "-> nastawa" i (przy kilku wyjsciach) wskazniki; bez pustki na dole
     val wide = s.bar.size > 3   // palnik: 5 wskaznikow - osobny rzad na dole kafla
-    Column(Modifier.fillMaxWidth().glassFace(RoundedCornerShape(18.dp), radius = 18.dp, depth = true, hazeState = LocalHazeOpt.current).height(188.dp).padding(horizontal = 14.dp, vertical = 14.dp)) {
+    Column(Modifier.fillMaxWidth().glassFace(RoundedCornerShape(18.dp), radius = 18.dp, depth = true, hazeState = LocalHazeOpt.current).height(196.dp).padding(horizontal = 14.dp, vertical = 14.dp)) {
         Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.weight(.38f), contentAlignment = Alignment.Center) { PanelArt(ui, s) }
             Column(Modifier.weight(.62f), verticalArrangement = Arrangement.Center) {
@@ -612,14 +612,14 @@ fun ScreenView(ui: Ui, s: ScreenDef) {
                     Box(Modifier.size(10.dp).clip(CircleShape).background(if (statusText == "Postój") Mut.copy(alpha = .5f) else Okc)); Text(statusText, color = if (statusText == "Postój") Mut else Okc, fontSize = 16.sp, fontWeight = FontWeight.Medium)
                 }
                 if (s.big != null) {
-                    if (s.state != null) Text(ui.m.statusTables[s.state]?.getOrNull(ui.n(s.stateP ?: s.big)?.toInt() ?: 0) ?: "?", color = Txt, fontSize = 30.sp, fontWeight = FontWeight.Light)
+                    if (s.state != null) Text(ui.m.statusTables[s.state]?.getOrNull(ui.n(s.stateP ?: s.big)?.toInt() ?: 0) ?: "?", color = Txt, fontSize = 24.sp, fontWeight = FontWeight.Light)
                     else Row(verticalAlignment = Alignment.Bottom) {
                         Text(f1(ui.n(s.big)), color = Txt, fontSize = 48.sp, fontWeight = FontWeight.Light)
                         Text(s.bigUnit, color = Mut, fontSize = 17.sp, modifier = Modifier.padding(bottom = 7.dp, start = 2.dp))
                     }
                 }
                 if (s.pill != null) Text("→ ${f1(ui.n(s.pill), 1)} °C", color = Acc, fontSize = 18.sp, fontWeight = FontWeight.Medium)
-                if (s.big == null || s.state != null) for (k in s.kv.filter { it.cond == null || (ui.n(it.cond) ?: 0.0) != 0.0 }.take(5)) Text("${k.label}: ${f1(ui.n(k.pid), k.dec)} ${k.unit}".trim(), color = Txt, fontSize = 14.sp)
+                if (s.big == null || s.state != null) for (k in s.kv.filter { it.cond == null || (ui.n(it.cond) ?: 0.0) != 0.0 }.take(5)) Text("${k.label}: ${f1(ui.n(k.pid), k.dec)} ${k.unit}".trim(), color = Txt, fontSize = 12.sp)
                 if (!wide && s.bar.isNotEmpty()) Box(Modifier.padding(top = 2.dp)) { BarView(ui, s.bar, compact = true, start = true) }
             }
         }

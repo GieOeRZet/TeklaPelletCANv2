@@ -64,7 +64,7 @@ PIN=900
 capture co1
 capture kociol
 PIN=999
-capture co1
+capture kociol
 PIN=
 
 timeout 20 adb logcat -d -s AndroidRuntime:E > docs/zrzuty_android/crash.log || true
