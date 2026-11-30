@@ -570,7 +570,7 @@ fun PanelArt(ui: Ui, s: ScreenDef) {
         s.id == "magazyn" -> R.drawable.panel_warehouse
         else -> 0
     }
-    if (res != 0) Image(androidx.compose.ui.res.painterResource(res), null, Modifier.heightIn(max = 128.dp).widthIn(max = 150.dp), contentScale = ContentScale.Fit, filterQuality = androidx.compose.ui.graphics.FilterQuality.Medium)
+    if (res != 0) Image(androidx.compose.ui.res.painterResource(res), null, Modifier.heightIn(max = 128.dp).widthIn(max = 150.dp), contentScale = ContentScale.Fit)
 }
 
 /** Miniatura dobowego harmonogramu (0-24 h) dzisiejszego dnia, jak przycisk z paskiem czasu w panelu; dotkniecie otwiera harmonogram. */
