@@ -407,7 +407,7 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                             verticalArrangement = Arrangement.Center
                         ) {
                             // Oryginalne bitmapy panelu Estyma: aktywny = animacja klatek panelu, nieaktywny = statyczny blady slad (bez animacji)
-                            Ic(ind.icon, (ind.dp + 6).dp, Modifier.alpha(if (on) 1f else .2f), tint = if (!Pal.dark && ind.mono) Color(0xFF3F4E5A) else null)
+                            IndicatorImage(ind, on, ind.dp + 6)
                         }
                     }
                 }

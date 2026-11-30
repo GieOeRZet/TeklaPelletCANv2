@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.layout.ContentScale
@@ -59,12 +60,12 @@ fun Ic(n: Int, size: Dp, modifier: Modifier = Modifier, tint: Color? = null) {
 
 /** Wskaznik stanu z oryginalnych bitmap panelu Estyma (pompa, podajnik/wyjscie, mieszacz, ruszt). Aktywny = animacja klatek panelu;
  *  nieaktywny = statyczny, blady slad pierwszej klatki (jak "wypalenie" na wyswietlaczu), bez animacji. Zwraca (numer bitmapy, rozmiar dp, biala-ikona?). */
-data class IndicatorIcon(val icon: Int, val dp: Int, val mono: Boolean)
+data class IndicatorIcon(val icon: Int, val dp: Int, val mono: Boolean, val overlay: Int? = null)
 fun indicatorIcon(m: AppModel, c: Cell, state: Int, frame: Int): IndicatorIcon {
     val on = state != 0
     return when (c.k) {
         "pump" -> IndicatorIcon(m.pumpFrames[if (on) frame % m.pumpFrames.size else 0], 22, true)
-        "mixer" -> IndicatorIcon(if (state == 2) 107 else 106, 24, false)
+        "mixer" -> IndicatorIcon(105, 22, true, if (on) (if (state == 2) 107 else 106) else null)   // mieszacz = symbol 105 + strzalka kierunku 106/107 (dwie bitmapy panelu)
         "grate" -> IndicatorIcon(59, 28, true)
         else -> IndicatorIcon(c.fr[if (on) frame % c.fr.size else 0], 30, true)
     }
@@ -77,3 +78,13 @@ fun monoFilter(c: Color): androidx.compose.ui.graphics.ColorFilter = androidx.co
     0f, 0f, 0f, 0f, c.blue * 255f,
     0.42f, 0.83f, 0.15f, 0f, -55f
 )))
+
+/** Wskaznik wyjscia z bitmap panelu: aktywny = pelna jasnosc (+ strzalka kierunku dla mieszacza), nieaktywny = blady statyczny slad. */
+@Composable
+fun IndicatorImage(ind: IndicatorIcon, on: Boolean, sizeDp: Int = ind.dp) {
+    val ink = if (Pal.dark) Color.White else Color(0xFF3F4E5A)
+    androidx.compose.foundation.layout.Box(Modifier.size(sizeDp.dp + 4.dp).alpha(if (on) 1f else .2f), contentAlignment = androidx.compose.ui.Alignment.Center) {
+        Ic(ind.icon, sizeDp.dp, tint = if (ind.mono) ink else null)
+        if (ind.overlay != null) Ic(ind.overlay, (sizeDp * .6f).dp, Modifier.align(androidx.compose.ui.Alignment.TopCenter))
+    }
+}
