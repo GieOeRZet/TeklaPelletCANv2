@@ -21,7 +21,7 @@ object Ble {
     val devices = MutableStateFlow<Map<String, BleDev>>(emptyMap())
     private var scanner: BluetoothLeScanner? = null
     private val cb = object : ScanCallback() {
-        override fun onScanResult(t: Int, r: ScanResult) { val n = r.scanRecord?.deviceName ?: r.device.name ?: "TeklaPellet"; devices.value = devices.value + (r.device.address to BleDev(r.device.address, n, r.rssi)) }
+        override fun onScanResult(t: Int, r: ScanResult) { val n = try { r.scanRecord?.deviceName ?: r.device.name ?: "TeklaPellet" } catch (e: Exception) { "TeklaPellet" }; devices.value = devices.value + (r.device.address to BleDev(r.device.address, n, r.rssi)) }
     }
     private fun adapter(c: Context): BluetoothAdapter? = (c.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
     fun available(c: Context): Boolean = adapter(c)?.isEnabled == true
@@ -45,12 +45,12 @@ object Ble {
         }
         suspend fun connect(): String? {
             val dev = adapter(c)?.getRemoteDevice(address) ?: return "Bluetooth niedostępny"; step = CompletableDeferred()
-            gatt = dev.connectGatt(c, false, gcb, BluetoothDevice.TRANSPORT_LE)
+            try { gatt = dev.connectGatt(c, false, gcb, BluetoothDevice.TRANSPORT_LE) } catch (e: Exception) { return "Brak uprawnienia Bluetooth" }
             val r = withTimeoutOrNull(15000) { step!!.await() } ?: return "Brak odpowiedzi modułu (Bluetooth)"
             return when (r) { 0 -> null; -2 -> "To nie jest moduł TeklaPellet"; else -> "Połączenie Bluetooth przerwane" }
         }
         suspend fun info(): JSONObject? {
-            read = CompletableDeferred(); gatt?.readCharacteristic(info) ?: return null
+            read = CompletableDeferred(); try { gatt?.readCharacteristic(info) } catch (e: Exception) { null } ?: return null
             val s = withTimeoutOrNull(8000) { read!!.await() } ?: return null; return try { JSONObject(s) } catch (e: Exception) { null }
         }
         /** Zapis konfiguracji; przy pierwszym zapisie Android sam wymusza parowanie (szyfrowanie lacza) - wtedy ponawiamy. Zwraca kod stanu modulu (INFO.state) albo blad. */

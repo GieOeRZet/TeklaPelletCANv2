@@ -189,7 +189,7 @@ fun BleSetupCard(ui: Ui) {
             Button({ launcher.launch(perms) }, Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(if (scanning) "Szukam… (odśwież)" else "Szukaj modułów") }
             for (d in devs.values.sortedByDescending { it.rssi }) Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable {
                 Ble.stopScan(); scanning = false; sel = d; info = null; msg = "Łączę z ${d.name}…"; bad = false
-                scope.launch { val s = Ble.Session(ctx, d.address); val e = s.connect(); val i = if (e == null) s.info() else null; s.close(); if (i != null) { info = i; msg = "" } else { msg = e ?: "Nie udało się odczytać modułu."; bad = true; sel = null } }
+                scope.launch { val s = Ble.Session(ctx, d.address); val e = try { s.connect() } catch (x: Exception) { "Błąd Bluetooth" }; val i = if (e == null) s.info() else null; s.close(); if (i != null) { info = i; msg = "" } else { msg = e ?: "Nie udało się odczytać modułu."; bad = true; sel = null } }
             }.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) { Text(d.name, color = Txt, modifier = Modifier.weight(1f)); Text("${d.rssi} dBm", color = Mut, fontSize = 12.sp) }
         } else if (info != null) {
             val i = info!!
