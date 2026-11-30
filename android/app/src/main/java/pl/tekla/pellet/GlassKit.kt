@@ -73,6 +73,9 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.outerShadow(radiusP
     }
 }
 
+/** Stan rozmycia tla (Haze) dostepny bezpiecznie takze poza Pulpitem; null = bez rozmycia. */
+val LocalHazeOpt = androidx.compose.runtime.staticCompositionLocalOf<dev.chrisbanes.haze.HazeState?> { null }
+
 /** Przycisk nieaktywny/drugorzedny w stylu szkla (zamiast OutlinedButton). */
 @Composable
 fun GlassButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) {
