@@ -18,7 +18,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
-from .api import TeklaApi
+from .api import TeklaApi, TeklaError
 from .const import CONF_ID, CONF_LEVEL, CONF_PIDS, CONF_TOKEN, DOMAIN, URL_BASE, VERSION
 from .coordinator import TeklaCoordinator
 from .diag_sensor import DIAG_KEYS
@@ -35,6 +35,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     add_extra_js_url(hass, f"{URL_BASE}/teklapelletcan-card.js?v={VERSION}")   # karta ladowana automatycznie (bez recznego dodawania zasobu)
     websocket_api.async_register_command(hass, ws_subscribe)
     websocket_api.async_register_command(hass, ws_read)
+    websocket_api.async_register_command(hass, ws_write)
     websocket_api.async_register_command(hass, ws_devices)
     return True
 
@@ -112,3 +113,23 @@ async def ws_read(hass, connection, msg):
         connection.send_error(msg["id"], "not_found", "Brak skonfigurowanego modułu")
         return
     connection.send_result(msg["id"], await c.read_now(msg["pids"][:40]))
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/write", vol.Required("pid"): str, vol.Required("value"): vol.Coerce(float), vol.Optional("entry_id"): str})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_write(hass, connection, msg):
+    """Zapis parametru z karty (tylko administrator HA i tylko gdy wpis ma token z uprawnieniem zapisu). Moduł sam waliduje PID wg modelu i robi odczyt zwrotny."""
+    c = _coord(hass, msg.get("entry_id"))
+    if c is None:
+        connection.send_error(msg["id"], "not_found", "Brak skonfigurowanego modułu")
+        return
+    if not c.entry.data.get("write"):
+        connection.send_error(msg["id"], "read_only", "Integracja ma token tylko do odczytu (zmień w Rekonfiguruj)")
+        return
+    try:
+        v = await c.async_write(msg["pid"], msg["value"])
+    except TeklaError as e:
+        connection.send_error(msg["id"], e.code or "error", str(e))
+        return
+    connection.send_result(msg["id"], {"value": v})

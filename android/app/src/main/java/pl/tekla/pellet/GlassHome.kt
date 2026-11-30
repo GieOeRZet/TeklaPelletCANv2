@@ -379,7 +379,7 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                 }
             }
 
-            val cells = ui.m.screens["kociol"]?.bar ?: emptyList()
+            val cells = (ui.m.screens["kociol"]?.bar ?: emptyList()).filter { IndicatorMemory.visible(ui, it) }
             if (cells.isNotEmpty()) {
                 Row(
                     Modifier.fillMaxWidth().height(46.dp).padding(horizontal = 8.dp),

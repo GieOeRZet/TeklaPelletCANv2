@@ -272,7 +272,8 @@ fun BoilerImage(ui: Ui) {
 }
 
 @Composable
-fun BarView(ui: Ui, cells: List<Cell>, compact: Boolean = false, start: Boolean = false, mini: Boolean = false) {
+fun BarView(ui: Ui, cells0: List<Cell>, compact: Boolean = false, start: Boolean = false, mini: Boolean = false) {
+    val cells = cells0.filter { IndicatorMemory.visible(ui, it) }
     if (cells.isEmpty()) return
     val frame = LocalFrame.current
     Row((if (compact) Modifier.fillMaxWidth().padding(top = 8.dp) else Modifier.fillMaxWidth().padding(top = 12.dp).background(Panel2, RoundedCornerShape(12.dp)).border(1.dp, Line, RoundedCornerShape(12.dp)).padding(10.dp).heightIn(min = 66.dp)), horizontalArrangement = if (mini) Arrangement.spacedBy(0.dp, Alignment.CenterHorizontally) else if (compact && !start) Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally) else Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
@@ -598,7 +599,7 @@ fun SchedMini(ui: Ui, id: String, framed: Boolean = true) {
 @Composable
 fun ScreenView(ui: Ui, s: ScreenDef) {
     // Glowny kafel w ukladzie kafla Kociol z Pulpitu: grafika po lewej; po prawej status, duza wartosc, "-> nastawa" i (przy kilku wyjsciach) wskazniki; bez pustki na dole
-    val wide = s.bar.size > 3   // palnik: 5 wskaznikow - osobny rzad na dole kafla
+    val wide = s.bar.count { IndicatorMemory.visible(ui, it) } > 3   // palnik: 5 wskaznikow - osobny rzad na dole kafla
     Column(Modifier.fillMaxWidth().glassFace(RoundedCornerShape(18.dp), radius = 18.dp, depth = true, hazeState = LocalHazeOpt.current).height(196.dp).padding(horizontal = 14.dp, vertical = 14.dp)) {
         Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Column(Modifier.weight(.38f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) { PanelArt(ui, s, if (wide) 92 else 130); if (wide) BarView(ui, s.bar, compact = true, mini = true) }   // palnik (5 wskaznikow): pod grafika
