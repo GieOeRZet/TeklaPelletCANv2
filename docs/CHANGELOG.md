@@ -2,7 +2,7 @@
 - Android: po awarii aplikacja zapisuje stos wyjątku i przy następnym uruchomieniu pokazuje okno z przyciskami „Kopiuj” i „Udostępnij” (bez adb/logcat; nic nie jest wysyłane w sieć). Dodane, by ustalić przyczynę zamykania się aplikacji przy „Szukaj modułów” (Bluetooth). Dodatkowo zabezpieczone uruchomienie prośby o uprawnienia Bluetooth.
 
 ## 0.4.7 — stan palnika
-- ESP: **0x2007 (kod stanu palnika) zwracany jako młodszy bajt** (`LK_STATE`). Moduł zwracał słowo 16-bitowe (np. 257 = 0x0101), więc aplikacja i karty nie rozpoznawały stanu (pokazywały „Postój" zamiast np. „Rozpalanie"). Tabela kodów: `data/device_model.json` → `statuses.burner_state_codes`.
+- ESP: **0x2007 (kod stanu palnika) zwracany jako młodszy bajt** (`LK_STATE`). Moduł zwracał słowo 16-bitowe (np. 257 = 0x0101), więc aplikacja i karty nie rozpoznawały stanu (pokazywały „Postój" zamiast np. „Rozpalanie"). Tabela kodów: `data/device_model.json` → `statuses.burner_state_codes`. **MEASURED (właściciel, 2026-11-30, prawdziwy kocioł):** surowe 257 (0x0101) = kod 1 „Rozpalanie” (kocioł się rozpalał), po nagrzaniu do nastawy kod 0 „Wyłączony”.
 - HA: z opisów w Opcjach/Rekonfiguracji usunięto wzmianki o PIN-ach; komunikat po rekonfiguracji: „Zapisano zmiany”.
 - HA: usługa `probe` zwraca wszystkie aktualne wartości (`pids`), do porównania z tym, co pokazują karty i aplikacja.
 
