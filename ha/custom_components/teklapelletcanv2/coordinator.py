@@ -23,6 +23,7 @@ class TeklaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.entry = entry
         self.extra: dict[str, float] = {}
         self.info: dict[str, Any] = {}
+        self.diag: dict[str, Any] = {}
         self._n = 0
 
     @property
@@ -49,6 +50,10 @@ class TeklaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             v = await self.api.state()
             if self._n % 12 == 0:
                 self.info = await self.api.info()
+                try:
+                    self.diag = await self.api.diag()
+                except TeklaError:   # starsze firmware bez /api/diag
+                    pass
             sel = [p for p in self.entry.options.get(CONF_PIDS, []) if p not in v]
             if sel and self._n % EXTRA_EVERY == 0:
                 self.extra.update(await self.api.params(sel))

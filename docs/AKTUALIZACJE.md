@@ -1,0 +1,31 @@
+# Wersje i aktualizacje
+
+## Wersjonowanie
+- Jeden numer `X.Y.Z` w pliku `VERSION` (korzeń repo). Z niego biorą wersję: firmware ESP (`PROJECT_VER`, `fw` w `/api/info`), aplikacja Android (`versionName`, `versionCode = X*10000+Y*100+Z`) i integracja HA (`manifest.json`/`const.py` — podbijaj ręcznie razem z `VERSION`).
+- Gałęzie: **`main`** = wydania; praca na gałęziach roboczych (np. `ccr-…`), scalanie do `main` po sprawdzeniu. Wydanie powstaje, gdy na `main` zmieni się plik `VERSION` (workflow `release.yml`): tag `vX.Y.Z` + zasoby `tekla_pellet.bin`, `tekla_pellet_flash.bin`, `TeklaPellet.apk`, `latest.json`. Zasady: patch = poprawki, minor = nowe funkcje, major = zmiana kontraktu API.
+- **Podpis APK**: aby nowy APK instalował się „na wierzch”, wydania muszą być podpisane tym samym kluczem. Dodaj sekrety repo `ANDROID_KEYSTORE_B64` (plik `.jks` w base64), `ANDROID_KEYSTORE_PASS` (alias klucza: `tekla`). Bez nich APK jest podpisany kluczem debug (CI ostrzega) i trzeba odinstalować starą wersję. Klucza nigdy nie wkładaj do repo.
+
+## Powiadomienia
+- **Aplikacja Android**: po starcie (po ok. 6 s) sprawdza GitHub (`releases/latest`) i pyta moduł (`GET /api/update`); jeśli jest nowsza wersja aplikacji lub firmware, pokazuje komunikat. Ekran *Ustawienia → Aktualizacje*: przycisk **Pobierz nową wersję aplikacji** (otwiera APK) i **Zaktualizuj moduł** (moduł sam pobiera i wgrywa firmware; wymaga tokenu z zapisem; po 30 s zdrowego startu wersja zostaje, inaczej automatyczny powrót).
+- **Home Assistant**: encja `update` „Firmware modułu” (powiadomienie w interfejsie HA; przycisk *Zainstaluj* przy trybie „odczyt i zapis”).
+- Moduł musi mieć dostęp do internetu (HTTPS do github.com). Bez internetu: pobierz plik i wgraj ręcznie (niżej).
+
+## Jak zaktualizować moduł
+| Sposób | Kiedy |
+|---|---|
+| Aplikacja / HA (przycisk) | zwykła aktualizacja, moduł ma internet |
+| `tools/ota_upload.py` z Debiana/komputera | brak internetu w module, albo plik własny: `python3 tools/ota_upload.py --host IP --latest` (albo plik `tekla_pellet.bin`); pyta o hasło urządzenia |
+| Strona serwisowa modułu (`http://IP/`) → wgraj plik | j.w., z przeglądarki |
+| USB + web installer / `esptool` z `tekla_pellet_flash.bin` | pierwsze wgranie, moduł „ceglą”, zmiana układu partycji |
+
+## Aktualizacja ze starego firmware PelletCAN v1 (bez kabla)
+Układ partycji v2 jest **identyczny jak w v1** (`nvs 0x9000`, `otadata`, `phy`, `ota_0 0x20000/0x1D0000`, `ota_1 0x1F0000/0x1D0000`, `storage 0x3C0000`; obraz v2 ma ok. 1,3 MB, slot 1,81 MB). Stary firmware przyjmuje obraz podpisany kluczem ECDSA (w repo jest klucz deweloperski `analiza/tools/dev-keys/ota-dev-private.pem`, zgodny z kluczem publicznym wbudowanym w v1):
+```
+python3 tools/ota_upload.py --legacy --host IP_MODULU --token TOKEN_V1 \
+    --key analiza/tools/dev-keys/ota-dev-private.pem tekla_pellet.bin
+```
+Nie sprawdzone na sprzęcie. Po wgraniu moduł startuje jako nowy firmware **bez konfiguracji** (NVS v1 jest inny): włącza BLE/AP pierwszej konfiguracji (Android → *Dodaj moduł*). Starego firmware v1 nie da się cofnąć OTA (v2 nie przyjmuje podpisu v1); powrót = USB.
+
+## Diagnostyka modułu
+- `GET /api/diag` (wersje, powód restartu, RAM, Wi‑Fi RSSI, wiek odpowiedzi kotła, aktywny slot), `GET /api/log` / `/api/log/export` (dziennik w RAM, ostatnie 64 zdarzenia).
+- HA: *Urządzenie → ⋮ → Pobierz diagnostykę* (zawiera `diag` i dziennik; SSID/token zamaskowane) + opcjonalne czujniki diagnostyczne (domyślnie wyłączone).

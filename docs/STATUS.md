@@ -38,10 +38,10 @@ Nic nie było uruchomione na prawdziwym kotle, module ESP ani telefonie. W szcze
 
 
 ## Układ flash (4 MB) i rozmiar firmware
-NVS 24 kB · otadata 8 kB · phy 4 kB · **ota_0 i ota_1 po 0x1E0000 (1,875 MB)** · store 128 kB (0x3E0000). Brak partycji UI (klienci mają własny interfejs). Obraz z BLE+HTTPS+mDNS przy `-Os` zajmuje ok. 1,34 MB, czyli w slocie zostaje ok. 0,5 MB zapasu. Zmiana tablicy partycji wymaga wgrania **jednego pliku `tekla_pellet_flash.bin`** (artefakt CI, adres 0x0) przez UART/USB; kolejne aktualizacje już przez OTA samym `tekla_pellet.bin`.
+NVS 24 kB · otadata 8 kB · phy 4 kB · **ota_0 0x20000 i ota_1 0x1F0000, po 0x1D0000 (1,8125 MB) — układ identyczny jak w v1 (aktualizacja OTA ze starego firmware)** · storage 256 kB (0x3C0000, zarezerwowane). Brak partycji UI (klienci mają własny interfejs). Obraz z BLE+HTTPS+mDNS przy `-Os` zajmuje ok. 1,34 MB, czyli w slocie zostaje ok. 0,5 MB zapasu. Zmiana tablicy partycji wymaga wgrania **jednego pliku `tekla_pellet_flash.bin`** (artefakt CI, adres 0x0) przez UART/USB; kolejne aktualizacje już przez OTA samym `tekla_pellet.bin`.
 ## Aktualizacja 2026-11-26 — przygotowanie pierwszego testu sprzętowego
 - Web installer został utwardzony: przed automatycznym flashowaniem pobiera `manifest.json`, sprawdza projekt/układ/adres/tryb kasowania, rozmiar obrazu i SHA-256; błędny obraz nie jest flashowany.
-- Workflow `.github/workflows/firmware-installer.yml` sprawdza rozmiar `tekla_pellet.bin` względem pojedynczego slotu OTA (1,875 MiB); powyżej 1,60 MiB daje ostrzeżenie, a przekroczenie slotu zatrzymuje build.
+- Workflow `.github/workflows/firmware-installer.yml` sprawdza rozmiar `tekla_pellet.bin` względem pojedynczego slotu OTA (1,8125 MiB); powyżej 1,60 MiB daje ostrzeżenie, a przekroczenie slotu zatrzymuje build.
 - Instalator nadal wykonuje pełne kasowanie i zapis `tekla_pellet_flash.bin` od `0x000000`. Po takim flashu NVS jest puste i urządzenie powinno wejść w pierwszą konfigurację.
 - Po flashu plan testu właściciela: BLE provisioning Android → Wi-Fi → mDNS → `/api/identity` → `/api/pair` → REST/WebSocket. Następnie dopiero odczyt CAN z prawdziwego kotła.
 - Stan: zmiany kodu przygotowane; wynik CI i faktyczny rozmiar obrazu z bieżącego builda należy potwierdzić po zakończeniu workflow. Sprzęt nadal nie był testowany.
@@ -53,11 +53,11 @@ NVS 24 kB · otadata 8 kB · phy 4 kB · **ota_0 i ota_1 po 0x1E0000 (1,875 MB)*
 - Odczyt i zapis są dwustronne, a zapis nadal przechodzi przez model PID, znane kodowanie, zakres, listę blokad i odczyt zwrotny.
 - Logi rozszerzono do 64 wpisów w pamięci roboczej i dodano eksport tekstowy przez /api/log/export.
 - /api/clients zwraca stan connected dla klientów aktywnie autoryzowanych przez WebSocket oraz łączną liczbę aktywnych połączeń.
-- Dodano docs/AGENT_CONTINUITY.md jako obowiązkową instrukcję ciągłości pracy.
+- Dodano docs/archiwum/AGENT_CONTINUITY.md jako obowiązkową instrukcję ciągłości pracy.
 - Status tej zmiany: CI dla bieżącego commita jest uruchomione; sprzęt nadal NOT TESTED.
 
 ## Przejęcie projektu
-Stan i zasady przejęcia z 2026-11-26 są zapisane w `docs/PRZEJECIE_PROJEKTU_2026-11-26.md`. Dokument rozróżnia TESTED/CONFIRMED, CI PASS, EMULATED, MOCK, INFERENCE i OPEN oraz wskazuje kolejność dalszych prac.
+Stan i zasady przejęcia z 2026-11-26 są zapisane w `docs/archiwum/PRZEJECIE_PROJEKTU_2026-11-26.md`. Dokument rozróżnia TESTED/CONFIRMED, CI PASS, EMULATED, MOCK, INFERENCE i OPEN oraz wskazuje kolejność dalszych prac.
 
 
 ## Aktualizacja 2026-11-28 — Android Modern Glass / autonomiczna iteracja
@@ -85,7 +85,7 @@ Stan i zasady przejęcia z 2026-11-26 są zapisane w `docs/PRZEJECIE_PROJEKTU_20
 - Kropki: tylko gdy istnieje druga strona; zawsze tuż nad dolną belką.
 - Przy jednej stronie: brak kropek i brak przewijania.
 - `tools/android_shots.sh` czyści stan aplikacji przed screenshotem, dzięki czemu DEMO jest deterministyczne.
-- Pełny dokument przekazania: `docs/HANDOFF_2026-11-29_ANDROID_HOME.md`.
+- Pełny dokument przekazania: `docs/archiwum/HANDOFF_2026-11-29_ANDROID_HOME.md`.
 - **Otwarte:** dalsze dopracowanie proporcji kafli, Kocioł, ikon i wskaźników wyjść; nie zmieniać ustalonej geometrii bez porównania z baseline'em.
 
 
@@ -101,7 +101,7 @@ Stan i zasady przejęcia z 2026-11-26 są zapisane w `docs/PRZEJECIE_PROJEKTU_20
 - Małe kafelki korzystają ze wspólnego GlassTileTemplate.
 - Kocioł jest stałym dużym komponentem i zawiera dynamiczne wskaźniki wyjść.
 - MenuTree pozostaje źródłem struktury menu; Modern Glass zmienia prezentację, nie logikę MenuTree.
-- Pełny dokument: docs/ANDROID_HOME_CANONICAL_2026-11-29.md.
+- Pełny dokument: docs/archiwum/ANDROID_HOME_CANONICAL_2026-11-29.md.
 - Następny etap: dopracowanie „pazura” wspólnego kafelka, a potem subtelnego światła aktywnego modułu spod szkła.
 
 ## Aktualizacja 2026-11-29 — Run #363 / aktualny Android Home
@@ -142,3 +142,10 @@ Nadal **NOT TESTED ON REAL HARDWARE**: ESP32-C6, prawdziwy kocioł i fizyczny te
 - **HA**: tryb „tylko odczyt” / „odczyt i zapis” wybierany przy dodawaniu i w „Rekonfiguruj”; przy zapisie encje `number`/`select`/`switch` dla parametrów z list panelu (PID jednoznaczny), zgodnie z poziomem.
 - **Pulpit Androida (Modern Glass)**: nowy kierunek do rozwinięcia; do czasu ustaleń nie zmieniany.
 - CI instalatora: poprawiono wyrażenia `${{ }}` (publikacja obrazu nie działała).
+
+
+## Aktualizacja 2026-11-30 — wersjonowanie, aktualizacje, diagnostyka
+- Branch `main` + `VERSION` (0.3.0) + workflow `release.yml`; opis: `docs/AKTUALIZACJE.md`. Układ partycji cofnięty do układu v1 (slot 1,8125 MB; obraz ≈1,34 MB mieści się). Pierwsze wgranie nowego układu nadal wymaga pełnego obrazu (USB) **albo** aktualizacji ze starego firmware przez `tools/ota_upload.py --legacy` (niesprawdzone).
+- Nowe API: `GET/POST /api/update`, `GET /api/update/status`, `GET /api/diag` (docs/API_ESP.md 10, 13a). Android: *Ustawienia → Aktualizacje* + powiadomienia. HA: encja `update`, diagnostyka, czujniki diagnostyczne.
+- Pulpit Androida cofnięty do stanu 7ba183f (przed bump mapami/kopułą): zrzuty CI z kopułą padały (emulator).
+- **Niesprawdzone**: kompilacja zmian ESP w tym kroku (CI), działanie `/api/update` i `/api/diag` na sprzęcie, pobieranie z GitHub przez moduł, encja `update` w prawdziwym HA, aktualizacja v1→v2 przez `ota_upload.py --legacy`, podpisywanie APK sekretem.

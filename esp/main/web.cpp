@@ -20,6 +20,9 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_system.h"
+#include "esp_wifi.h"
+#include "esp_ota_ops.h"
+#include "esp_app_desc.h"
 #include <cstring>
 #include <cstdlib>
 using namespace tekla;
@@ -157,6 +160,13 @@ static esp_err_t h_beta(httpd_req_t* r) { NEED_SESSION; NEED_DEV; char v[48] = {
 static esp_err_t h_beta_update(httpd_req_t* r) { NEED_SESSION; NEED_DEV; if (!ota::beta_start()) return jerr(r, "409 Conflict", "busy"); logx("OTA BETA start"); return jsend(r, "200 OK", "{\"ok\":true}"); }
 static esp_err_t h_beta_status(httpd_req_t* r) { NEED_SESSION; NEED_DEV; ota::BetaStatus st = ota::beta_status(); char b[160]; snprintf(b, sizeof b, "{\"ok\":true,\"state\":%d,\"pct\":%d,\"msg\":\"%s\"}", st.state, st.pct, st.msg); return jsend(r, "200 OK", b); }
 static esp_err_t h_beta_url(httpd_req_t* r) { NEED_SESSION; NEED_DEV; cJSON* j = body_json(r); const cJSON* u = jstr(j, "url"); bool ok = u && ota::beta_set_url(u->valuestring); cJSON_Delete(j); return ok ? jsend(r, "200 OK", "{\"ok\":true}") : jerr(r, "400 Bad Request", "bad_url"); }
+// ---- aktualizacja ze stabilnego wydania (GitHub releases/latest) + diagnostyka (docs/API_ESP.md sekcje 15-16)
+static esp_err_t h_update(httpd_req_t* r) { NEED_SESSION; (void)S; char v[48] = {}, e[32] = {}; if (!ota::beta_check(v, sizeof v, e, sizeof e, true)) { char b[96]; snprintf(b, sizeof b, "{\"ok\":false,\"code\":\"%s\"}", e); return jsend(r, "502 Bad Gateway", b); }
+  char b[200]; snprintf(b, sizeof b, "{\"ok\":true,\"current\":\"%s\",\"latest\":\"%s\",\"available\":%s}", cfg::kVersion, v, ota::version_newer(v, cfg::kVersion) ? "true" : "false"); return jsend(r, "200 OK", b); }
+static esp_err_t h_update_start(httpd_req_t* r) { NEED_SESSION; if (!S->write) return jerr(r, "403 Forbidden", "read_only_client"); if (!ota::beta_start(true)) return jerr(r, "409 Conflict", "busy"); logx("aktualizacja firmware (wydanie stabilne) start"); return jsend(r, "200 OK", "{\"ok\":true}"); }
+static esp_err_t h_update_status(httpd_req_t* r) { NEED_SESSION; (void)S; ota::BetaStatus st = ota::beta_status(); char b[160]; snprintf(b, sizeof b, "{\"ok\":true,\"state\":%d,\"pct\":%d,\"msg\":\"%s\"}", st.state, st.pct, st.msg); return jsend(r, "200 OK", b); }
+static esp_err_t h_diag(httpd_req_t* r) { NEED_SESSION; (void)S; wifi_ap_record_t ap{}; int rssi = esp_wifi_sta_get_ap_info(&ap) == ESP_OK ? ap.rssi : 0; const esp_partition_t* run = esp_ota_get_running_partition(); const esp_app_desc_t* d = esp_app_get_description(); char ssid[40] = {}; net::current_ssid(ssid, sizeof ssid);
+  char b[560]; snprintf(b, sizeof b, "{\"ok\":true,\"fw\":\"%s\",\"idf\":\"%s\",\"built\":\"%s %s\",\"slot\":\"%s\",\"reset\":%d,\"uptime\":%d,\"heap_free\":%u,\"heap_min\":%u,\"rssi\":%d,\"ssid\":\"%s\",\"wifi_up_s\":%d,\"can\":%s,\"can_age_ms\":%u,\"api\":%d}", cfg::kVersion, d ? d->idf_ver : "", d ? d->date : "", d ? d->time : "", run ? run->label : "", (int)esp_reset_reason(), (int)(esp_timer_get_time() / 1000000), (unsigned)esp_get_free_heap_size(), (unsigned)esp_get_minimum_free_heap_size(), rssi, ssid, (int)net::up_s(), bus::can_ok() ? "true" : "false", (unsigned)bus::last_reply_age_ms(), cfg::kApiVersion); return jsend(r, "200 OK", b); }
 static esp_err_t h_ota_fw(httpd_req_t* r) { NEED_SESSION; NEED_SERVICE; return ota::handle_fw(r); }
 static esp_err_t h_page(httpd_req_t* r) { httpd_resp_set_type(r, "text/html; charset=utf-8"); httpd_resp_set_hdr(r, "Cache-Control", "no-cache"); return httpd_resp_send(r, kServicePage, sizeof kServicePage - 1); }
 bool web::start() {
@@ -169,6 +179,7 @@ bool web::start() {
   reg("/api/ota/fw", HTTP_POST, h_ota_fw); reg("/api/identity", HTTP_GET, h_identity); reg("/api/pair", HTTP_POST, h_pair); reg("/api/service/unlock", HTTP_POST, h_unlock);
   reg("/api/clients", HTTP_GET, h_clients); reg("/api/clients", HTTP_DELETE, h_clients); reg("/api/clients/*", HTTP_DELETE, h_client_del); reg("/api/clients/*", HTTP_POST, h_client_set); reg("/api/device", HTTP_POST, h_device);
   reg("/api/ip", HTTP_GET, h_ip); reg("/api/ip", HTTP_POST, h_ip); reg("/api/net/confirm", HTTP_POST, h_net_confirm); reg("/api/dev", HTTP_GET, h_dev); reg("/api/dev/unlock", HTTP_POST, h_dev_unlock); reg("/api/dev/set", HTTP_POST, h_dev_set); reg("/api/dev/beta", HTTP_GET, h_beta); reg("/api/dev/beta/update", HTTP_POST, h_beta_update); reg("/api/dev/beta/status", HTTP_GET, h_beta_status); reg("/api/dev/beta/url", HTTP_POST, h_beta_url);
+  reg("/api/update", HTTP_GET, h_update); reg("/api/update", HTTP_POST, h_update_start); reg("/api/update/status", HTTP_GET, h_update_status); reg("/api/diag", HTTP_GET, h_diag);
   reg("/", HTTP_GET, h_page); reg("/index.html", HTTP_GET, h_page);
   xTaskCreate(ws_task, "ws", 4096, nullptr, 4, nullptr); ESP_LOGI(TAG, "serwer HTTP/WS uruchomiony"); return true;
 }

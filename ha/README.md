@@ -14,6 +14,10 @@ Wybierany przy dodawaniu integracji (pole „Uprawnienie”) i zmieniany w „Re
 - **Wybór encji**: domyślnie powstaje tylko `binary_sensor` **Połączenie** (atrybuty: fw, api, can, tryb, id). Reszta (≈190 parametrów z `catalog.json`) tylko na Twoje życzenie, jako czujniki. Odznaczenie usuwa encję.
 - Odświeżanie 2-60 s. Offline: czujnik połączenia = wyłączony, encje „niedostępne”.
 
+## Aktualizacje i diagnostyka
+- Encja `update` **Firmware modułu**: pokazuje nową wersję z GitHub (sprawdza sam moduł); *Zainstaluj* działa przy trybie „odczyt i zapis” (moduł pobiera i wgrywa firmware, rollback przy nieudanym starcie).
+- *Urządzenie → ⋮ → Pobierz diagnostykę*: wersje, powód restartu, RAM, RSSI, stan CAN i dziennik modułu (SSID/token zamaskowane). Czujniki diagnostyczne (czas pracy, RAM, RSSI, …) są domyślnie wyłączone w rejestrze encji.
+
 ## Karta
 ```yaml
 type: custom:teklapelletcan-card

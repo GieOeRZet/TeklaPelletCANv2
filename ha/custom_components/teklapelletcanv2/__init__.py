@@ -21,9 +21,10 @@ from homeassistant.helpers.typing import ConfigType
 from .api import TeklaApi
 from .const import CONF_ID, CONF_LEVEL, CONF_PIDS, CONF_TOKEN, DOMAIN, URL_BASE, VERSION
 from .coordinator import TeklaCoordinator
+from .diag_sensor import DIAG_KEYS
 
 _LOGGER = logging.getLogger(__name__)
-PLATFORMS = ["binary_sensor", "sensor", "number", "select", "switch"]
+PLATFORMS = ["binary_sensor", "sensor", "number", "select", "switch", "update"]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
@@ -44,7 +45,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await coord.async_config_entry_first_refresh()
     hass.data[DOMAIN][entry.entry_id] = coord
     # usun encje, ktorych nie wybrano w konfiguratorze (zostaje czujnik polaczenia)
-    keep = {f"{entry.data[CONF_ID]}_{p}" for p in entry.options.get(CONF_PIDS, [])} | {f"{entry.data[CONF_ID]}_connected"}
+    keep = {f"{entry.data[CONF_ID]}_{p}" for p in entry.options.get(CONF_PIDS, [])} | {f"{entry.data[CONF_ID]}_connected", f"{entry.data[CONF_ID]}_update"} | {f"{entry.data[CONF_ID]}_diag_{k}" for k in DIAG_KEYS}
     reg = er.async_get(hass)
     for e in er.async_entries_for_config_entry(reg, entry.entry_id):
         if e.unique_id not in keep:
