@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 
 /** Tryb wygladu: 0 = systemowy, 1 = jasny, 2 = ciemny (ustawienia aplikacji). Kolory ponizej sa getterami, wiec zmiana trybu odswieza caly interfejs. */
 object Pal {
