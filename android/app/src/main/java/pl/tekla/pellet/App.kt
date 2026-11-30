@@ -131,11 +131,11 @@ fun TeklaApp() {
                     val bgBmp = remember(Pal.dark) {
                         runCatching { ctx.resources.openRawResource(if (Pal.dark) R.raw.bg_dark_ha else R.raw.bg_light_ha).use { android.graphics.BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()
                     }
-                    Box(Modifier.fillMaxSize().background(LocalTeklaGlassTheme.current.background).then(if (screen == "home") Modifier.hazeSource(state = homeHaze) else Modifier)) {
+                    Box(Modifier.fillMaxSize().background(LocalTeklaGlassTheme.current.background).hazeSource(state = homeHaze)) {
                         if (bgBmp != null) Image(bitmap = bgBmp, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     }
 
-                    CompositionLocalProvider(LocalHazeState provides homeHaze) {
+                    CompositionLocalProvider(LocalHazeState provides homeHaze, LocalHazeOpt provides homeHaze) {
                         Scaffold(
                             containerColor = Color.Transparent,
                             topBar = { if (screen == "home") GlassHomeHeader(ui, conn) else TopBar(ui, screen, conn, src.isDemo) },
@@ -185,8 +185,6 @@ fun TopBar(ui: Ui, screen: String, conn: Boolean, demo: Boolean) {
     val t = LocalTeklaGlassTheme.current
     Row(
         Modifier.fillMaxWidth()
-            .background(Brush.linearGradient(listOf(t.surfaceStrong, t.surface)))
-            .border(1.dp, t.border, RoundedCornerShape(0.dp))
             .statusBarsPadding()
             .padding(horizontal = 14.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -212,8 +210,7 @@ fun Card(title: String?, modifier: Modifier = Modifier, content: @Composable Col
     val t = LocalTeklaGlassTheme.current
     Column(
         modifier.fillMaxWidth()
-            .background(Brush.linearGradient(listOf(t.surfaceStrong, t.surface)), RoundedCornerShape(18.dp))
-            .border(1.dp, t.border, RoundedCornerShape(18.dp))
+            .glassFace(RoundedCornerShape(18.dp), radius = 18.dp, depth = true, hazeState = LocalHazeOpt.current)   // ta sama szklana tafla co kafle Pulpitu
             .padding(14.dp)
     ) {
         if (title != null) {
@@ -591,7 +588,7 @@ fun SchedMini(ui: Ui, id: String) {
 @Composable
 fun ScreenView(ui: Ui, s: ScreenDef) {
     // Glowny kafel jak ekran panelu: grafika po lewej, duza wartosc/stan, po prawej przyciski trybu i harmonogramu, na dole wskazniki wyjsc i ikona ustawien
-    Column(Modifier.fillMaxWidth().glassFace(RoundedCornerShape(18.dp), radius = 18.dp).padding(14.dp)) {
+    Column(Modifier.fillMaxWidth().glassFace(RoundedCornerShape(18.dp), radius = 18.dp, depth = true, hazeState = LocalHazeOpt.current).padding(14.dp)) {
         Row(Modifier.fillMaxWidth().heightIn(min = 140.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.weight(.36f), contentAlignment = Alignment.Center) { PanelArt(ui, s) }
             Column(Modifier.weight(.64f), horizontalAlignment = Alignment.CenterHorizontally) {
