@@ -583,7 +583,7 @@ private fun GlassSurface(
             backgroundColor = Color.Transparent,
             tints = listOf(
                 // Darker glass: keep the colored background as atmosphere, not as the card color.
-                HazeTint(if (dark) Color.Black.copy(alpha = .06f) else Color.White.copy(alpha = .38f))
+                HazeTint(if (dark) Color.Black.copy(alpha = .06f) else Color.White.copy(alpha = .08f))
             ),
             blurRadius = 42.dp,
             noiseFactor = .024f
@@ -623,7 +623,7 @@ private fun GlassSurface(
                 .matchParentSize()
                 .background(
                     brush = Brush.verticalGradient(
-                        colors = if (!dark) (if (active) listOf(Color.White.copy(alpha = .40f), Color.White.copy(alpha = .26f)) else listOf(Color.White.copy(alpha = .58f), Color.White.copy(alpha = .40f)))
+                        colors = if (!dark) (if (active) listOf(Color.White.copy(alpha = .16f), Color.White.copy(alpha = .08f)) else listOf(Color.White.copy(alpha = .30f), Color.White.copy(alpha = .16f)))
                         else if (active) listOf(Color.White.copy(alpha = .07f), Color.White.copy(alpha = .04f))
                         else listOf(Color.White.copy(alpha = .06f), Color.White.copy(alpha = .035f))
                     )
@@ -656,7 +656,7 @@ private fun GlassSurface(
                         // neutralna baza: biala poswiata u gory-lewej (gloss) + delikatny cien u dolu-prawej; zero barwy
                         drawRect(
                             brush = Brush.radialGradient(
-                                listOf(Color.White.copy(alpha = if (dark) .08f else .30f), Color.White.copy(alpha = if (dark) .02f else .08f), Color.Transparent),
+                                listOf(Color.White.copy(alpha = if (dark) .08f else .22f), Color.White.copy(alpha = if (dark) .02f else .06f), Color.Transparent),
                                 center = Offset(size.width * .35f, size.height * .25f), radius = size.width * .75f
                             )
                         )

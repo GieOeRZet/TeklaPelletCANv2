@@ -25,9 +25,9 @@ import androidx.compose.ui.unit.dp
  *  cien u dolu-prawej i cienki brzeg - ta sama receptura co nieaktywny kafel Pulpitu, bez rozmycia (lekkie dla emulatora i slabszych telefonow). */
 fun Modifier.glassFace(shape: Shape, strong: Boolean = false): Modifier = this
     .clip(shape)
-    .background(Brush.verticalGradient(if (Pal.dark) listOf(Color.White.copy(alpha = if (strong) .14f else .10f), Color.White.copy(alpha = .05f)) else listOf(Color.White.copy(alpha = .78f), Color.White.copy(alpha = .50f))))
+    .background(Brush.verticalGradient(if (Pal.dark) listOf(Color.White.copy(alpha = if (strong) .14f else .10f), Color.White.copy(alpha = .05f)) else listOf(Color.White.copy(alpha = .46f), Color.White.copy(alpha = .26f))))
     .drawBehind {
-        drawRect(Brush.radialGradient(listOf(Color.White.copy(alpha = if (Pal.dark) .10f else .40f), Color.Transparent), center = Offset(size.width * .30f, size.height * .20f), radius = size.width * .75f))
+        drawRect(Brush.radialGradient(listOf(Color.White.copy(alpha = if (Pal.dark) .10f else .30f), Color.Transparent), center = Offset(size.width * .30f, size.height * .20f), radius = size.width * .75f))
         drawRect(Brush.linearGradient(listOf(Color.Transparent, Color.Black.copy(alpha = if (Pal.dark) .10f else .05f)), start = Offset(size.width * .45f, size.height * .45f), end = Offset(size.width, size.height)))
     }
     .border(1.dp, Brush.linearGradient(if (Pal.dark) listOf(Color.White.copy(alpha = .26f), Color.White.copy(alpha = .08f)) else listOf(Color(0xFF5C7488).copy(alpha = .42f), Color(0xFF5C7488).copy(alpha = .16f))), shape)
