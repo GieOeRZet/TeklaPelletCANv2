@@ -52,7 +52,7 @@ fun TeklaTheme(theme: TeklaGlassTheme = if (Pal.dark) TeklaGlassTheme() else Tek
 @Composable
 fun Ic(n: Int, size: Dp, modifier: Modifier = Modifier, tint: Color? = null) {
     val bmp = Ctl.icon(n) ?: return
-    Image(bmp, null, modifier.size(size), contentScale = ContentScale.Fit, filterQuality = FilterQuality.Medium, colorFilter = tint?.let { androidx.compose.ui.graphics.ColorFilter.tint(it) })
+    Image(bmp, null, modifier.size(size), contentScale = ContentScale.Fit, filterQuality = FilterQuality.Medium, colorFilter = tint?.let { monoFilter(it) })
 }
 
 /** Wskaznik stanu z oryginalnych bitmap panelu Estyma (pompa, podajnik/wyjscie, mieszacz, ruszt). Aktywny = animacja klatek panelu;
@@ -67,3 +67,11 @@ fun indicatorIcon(m: AppModel, c: Cell, state: Int, frame: Int): IndicatorIcon {
         else -> IndicatorIcon(c.fr[if (on) frame % c.fr.size else 0], 30, true)
     }
 }
+
+/** Ikony panelu to biale ksztalty na ciemnym (nieprzezroczystym) tle: jasnosc -> przezroczystosc, kolor = tint (tryb jasny: ciemny ksztalt, bez ciemnego kwadratu). */
+fun monoFilter(c: Color): androidx.compose.ui.graphics.ColorFilter = androidx.compose.ui.graphics.ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix(floatArrayOf(
+    0f, 0f, 0f, 0f, c.red * 255f,
+    0f, 0f, 0f, 0f, c.green * 255f,
+    0f, 0f, 0f, 0f, c.blue * 255f,
+    0.42f, 0.83f, 0.15f, 0f, -55f
+)))

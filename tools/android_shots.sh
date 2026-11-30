@@ -21,7 +21,7 @@ capture() {
   screen="$1"
   tick=""
   if [ "$#" -ge 2 ]; then tick="$2"; fi
-  theme="${THEME:-}"
+  theme="${THEME:-dark}"   # domyslnie ciemny (emulator ma jasny motyw systemowy)
   timeout 20 adb shell am force-stop pl.tekla.pellet || echo 'force-stop: timeout'
   th=""
   if [ -n "$theme" ]; then th="--es theme $theme"; fi
