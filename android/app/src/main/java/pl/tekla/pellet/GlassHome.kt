@@ -558,7 +558,7 @@ private fun GlassSurface(
     // Styl jak szklane przyciski w calej aplikacji (GlassKit.glassFace): lekka, przezroczysta tafla z cienkim jasnym brzegiem, bez rozmycia i ciezkich efektow.
     // Aktywny modul = ta sama tafla + subtelny niebieski brzeg i delikatna poswiata przy dolnej krawedzi.
     val shape = RoundedCornerShape(18.dp)   // promien jak ha-card-border-radius w motywie HA
-    Box(modifier.glassFace(shape, strong = active)) {
+    Box(modifier.glassFace(shape, strong = active, radius = 18.dp, depth = true, hazeState = LocalHazeState.current)) {
         Box(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 4.dp).then(if (active) Modifier else Modifier.alpha(.82f))) {
             Column(content = content)
         }
@@ -587,15 +587,15 @@ private fun glassModules(ui: Ui): List<GlassModule> {
             spec.third[0],
             spec.third[1],
             active = (v[spec.third[2]] ?: 0.0) > 0,
-            accent = Color(0xFF1597C2)
+            accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0))
         )
     }
-    if ((cfg("0x2106") ?: 0.0) != 0.0) out += GlassModule("cwu", "CWU", GlassGlyph.Water, "0x2110", "0x201A", active = (v["0x2014"] ?: 0.0) > 0, accent = Color(0xFF1597C2))
-    out += GlassModule("fuel", "Paliwo", GlassGlyph.Fuel, "0x3601", null, secondPid = "0x3600", secondLabel = "pojemność", accent = Color(0xFF1597C2))
-    if (demo || (cfg("0x2107") ?: 0.0) != 0.0) out += GlassModule("bufor", "Bufor", GlassGlyph.Buffer, "0x2112", null, secondPid = "0x2113", secondLabel = "dół", accent = Color(0xFF1597C2))
-    if (demo || (cfg("0x2108") ?: 0.0) != 0.0) out += GlassModule("solary", "Solary", GlassGlyph.Solar, "0x2109", null, secondPid = "0x2101", secondLabel = "moc", accent = Color(0xFF1597C2))
-    if ((cfg("0x350C") ?: 0.0) != 0.0) out += GlassModule("kaskada", "Kaskada", GlassGlyph.Cascade, null, null, accent = Color(0xFF1597C2))
-    if ((cfg("0x3525") ?: 0.0) != 0.0) out += GlassModule("magazyn", "Magazyn paliwa", GlassGlyph.Warehouse, null, null, accent = Color(0xFF1597C2))
+    if ((cfg("0x2106") ?: 0.0) != 0.0) out += GlassModule("cwu", "CWU", GlassGlyph.Water, "0x2110", "0x201A", active = (v["0x2014"] ?: 0.0) > 0, accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0)))
+    out += GlassModule("fuel", "Paliwo", GlassGlyph.Fuel, "0x3601", null, secondPid = "0x3600", secondLabel = "pojemność", accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0)))
+    if (demo || (cfg("0x2107") ?: 0.0) != 0.0) out += GlassModule("bufor", "Bufor", GlassGlyph.Buffer, "0x2112", null, secondPid = "0x2113", secondLabel = "dół", accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0)))
+    if (demo || (cfg("0x2108") ?: 0.0) != 0.0) out += GlassModule("solary", "Solary", GlassGlyph.Solar, "0x2109", null, secondPid = "0x2101", secondLabel = "moc", accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0)))
+    if ((cfg("0x350C") ?: 0.0) != 0.0) out += GlassModule("kaskada", "Kaskada", GlassGlyph.Cascade, null, null, accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0)))
+    if ((cfg("0x3525") ?: 0.0) != 0.0) out += GlassModule("magazyn", "Magazyn paliwa", GlassGlyph.Warehouse, null, null, accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0)))
     return out
 }
 
