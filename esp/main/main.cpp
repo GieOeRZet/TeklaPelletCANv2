@@ -12,6 +12,7 @@ extern "C" void app_main() {
   {   // Aktualizacja OTA ze starego firmware PelletCAN v1: jego dane w NVS (przestrzen "tpc": Wi-Fi, haslo, tokeny) NIE sa przenoszone - czysty start, parowanie od nowa (BLE / AP)
     nvs_handle_t h; if (nvs_open("tpc", NVS_READONLY, &h) == ESP_OK) { nvs_close(h); ESP_LOGW("main", "wykryto dane starego firmware v1 - czyszcze NVS (czysty start)"); nvs_flash_erase(); nvs_flash_init(); }
   }
+  ota::update_check_start();
   ota::boot_checks();                                   // rollback slotu UI + zadanie "zdrowego startu" (FW oznaczony poprawnym po 30 s, gdy HTTP i CAN dzialaja)
   net::start(); ble::start();
   bool can = bus::start(); bool http = web::start();

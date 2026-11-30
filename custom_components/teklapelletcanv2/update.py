@@ -12,7 +12,7 @@ from .api import TeklaError
 from .const import CONF_WRITE, DOMAIN
 from .entity import TeklaEntity
 
-SCAN_INTERVAL = timedelta(hours=3)
+SCAN_INTERVAL = timedelta(minutes=30)
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
