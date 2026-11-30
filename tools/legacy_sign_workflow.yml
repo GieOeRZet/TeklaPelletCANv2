@@ -1,0 +1,38 @@
+# Podpisanie tekla_pellet.bin kluczem ze STAREGO repozytorium TeklaPelletCAN (sekret OTA_SIGNING_KEY), gdy klucz prywatny istnieje tylko w CI.
+# Uzycie: skopiuj ten plik do STAREGO repo jako .github/workflows/sign-ota.yml, wejdz w Actions > "Podpisz OTA" > Run workflow
+# (url domyslnie: najnowsze wydanie TeklaPelletCANv2), po zakonczeniu pobierz artefakt tekla_pellet_signed.bin i wyslij go:
+#   python3 tools/ota_upload.py --legacy --presigned --host IP --token TOKEN_V1 tekla_pellet_signed.bin
+# Format: obraz aplikacji + "TPCSIG01" + 64 B podpisu (ECDSA P-256 / SHA-256, r||s) - jak oczekuje stary firmware (ota.h).
+name: Podpisz OTA
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: URL tekla_pellet.bin do podpisania
+        default: https://github.com/GieOeRZet/TeklaPelletCANv2/releases/latest/download/tekla_pellet.bin
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Podpis
+        env:
+          KEY: ${{ secrets.OTA_SIGNING_KEY }}
+        run: |
+          set -e
+          pip install cryptography >/dev/null
+          curl -fsSL -o app.bin "${{ inputs.url }}"
+          python3 - <<'PY'
+          import os, base64
+          from cryptography.hazmat.primitives import hashes, serialization
+          from cryptography.hazmat.primitives.asymmetric import ec, utils
+          raw = os.environ["KEY"].strip().encode()
+          if b"BEGIN" not in raw:
+              raw = base64.b64decode(raw)   # sekret moze byc zapisany jako base64 PEM
+          k = serialization.load_pem_private_key(raw, None)
+          d = open("app.bin", "rb").read()
+          r, s = utils.decode_dss_signature(k.sign(d, ec.ECDSA(hashes.SHA256())))
+          open("tekla_pellet_signed.bin", "wb").write(d + b"TPCSIG01" + r.to_bytes(32, "big") + s.to_bytes(32, "big"))
+          print("podpisano", len(d) + 72, "B")
+          PY
+      - uses: actions/upload-artifact@v4
+        with: { name: tekla_pellet_signed, path: tekla_pellet_signed.bin }
