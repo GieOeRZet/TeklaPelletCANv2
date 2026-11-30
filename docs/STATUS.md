@@ -149,3 +149,9 @@ Nadal **NOT TESTED ON REAL HARDWARE**: ESP32-C6, prawdziwy kocioł i fizyczny te
 - Nowe API: `GET/POST /api/update`, `GET /api/update/status`, `GET /api/diag` (docs/API_ESP.md 10, 13a). Android: *Ustawienia → Aktualizacje* + powiadomienia. HA: encja `update`, diagnostyka, czujniki diagnostyczne.
 - Pulpit Androida cofnięty do stanu 7ba183f (przed bump mapami/kopułą): zrzuty CI z kopułą padały (emulator).
 - **Niesprawdzone**: kompilacja zmian ESP w tym kroku (CI), działanie `/api/update` i `/api/diag` na sprzęcie, pobieranie z GitHub przez moduł, encja `update` w prawdziwym HA, aktualizacja v1→v2 przez `ota_upload.py --legacy`, podpisywanie APK sekretem.
+
+
+## Aktualizacja 2026-11-30 (wieczór) — wersja 0.4.0
+- Android: nowy wygląd na wszystkich ekranach (zrzuty w `docs/zrzuty_android/`), wskaźniki wyjść wg konfiguracji (pamięć aktywności), poziom PIN jako stan UI, nazwy CO wg liczby obwodów. **Niesprawdzone**: animacje na telefonie, działanie z prawdziwym modułem, aktywne wskaźniki mieszacza ze strzałką w stanie ≠ 0, rozwijana lista zmiany trybu na sprzęcie.
+- HA: karta `teklapelletcan-modern-card` (test w Chromium z atrapą hass, tryb ciemny i jasny); karta klasyczna `teklapelletcan-card` nadal tylko do odczytu. **Niesprawdzone**: działanie w prawdziwym Home Assistant, zapis z karty (wymaga tokenu z zapisem i administratora HA), alarmy z modułu (lista historii w ESP jeszcze pusta). Braki w karcie Modern: ekrany Sieć, Internet, Statystyki, Konfiguracja, Test wyjść.
+- Podpis APK wydań: klucz właściciela (sekrety repo), odcisk w `docs/AKTUALIZACJE.md`.

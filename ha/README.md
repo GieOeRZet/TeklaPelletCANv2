@@ -18,6 +18,9 @@ Wybierany przy dodawaniu integracji (pole „Uprawnienie”) i zmieniany w „Re
 - Encja `update` **Firmware modułu**: pokazuje nową wersję z GitHub (sprawdza sam moduł); *Zainstaluj* działa przy trybie „odczyt i zapis” (moduł pobiera i wgrywa firmware, rollback przy nieudanym starcie).
 - *Urządzenie → ⋮ → Pobierz diagnostykę*: wersje, powód restartu, RAM, RSSI, stan CAN i dziennik modułu (SSID/token zamaskowane). Czujniki diagnostyczne (czas pracy, RAM, RSSI, …) są domyślnie wyłączone w rejestrze encji.
 
+## Karta „Modern Glass” (pozioma)
+`type: custom:teklapelletcan-modern-card` (opcje: `entry_id`, `mode: auto|dark|light`, `level`). Ten sam układ ekranów, menu i PID-y co panel Estyma, w wyglądzie aplikacji Android i w proporcjach panelu 480:272 (rysowana w 960×544, skaluje się do szerokości karty). Funkcje: ekran główny z modułami, widoki Kocioł/Palnik/CO/CWU/Bufor/Solary/Magazyn, nastawy z odcięciami wg PIN, edycja (suwak/lista), tryb pracy, harmonogram, Power, alarmy. **Zapis** działa tylko, gdy wpis integracji ma token z zapisem i użytkownik HA jest administratorem (polecenie `teklapelletcanv2/write`). Brak jeszcze: Sieć, Internet, Statystyki, Konfiguracja, Test wyjść. Test bez HA: `node tools/test/modern_card_shots.js <katalog>` (Playwright).
+
 ## Karta
 ```yaml
 type: custom:teklapelletcan-card
