@@ -1,4 +1,5 @@
 ## 0.4.3 — komplet danych w aplikacji
+- ESP: każde `GET /api/state` włącza odpytywanie wszystkich zestawów (na 20 s) — także starsze aplikacje dostają komplet danych.
 - Android: odpytywanie `/api/state?all=1` — wcześniej aplikacja dostawała tylko zestaw podstawowy (kocioł), a CO, CWU i paliwo pokazywały „--”.
 
 ## 0.4.2 — poprawki po pierwszym uruchomieniu na sprzęcie
