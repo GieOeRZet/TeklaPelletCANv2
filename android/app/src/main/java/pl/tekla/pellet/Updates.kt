@@ -1,0 +1,48 @@
+package pl.tekla.pellet
+
+import android.content.Intent
+import android.net.Uri
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import org.json.JSONObject
+import java.util.concurrent.TimeUnit
+
+/** Sprawdzanie nowych wydan (GitHub Releases): aplikacja Android i firmware modulu. Wydanie = tag vX.Y.Z; zalaczniki: TeklaPellet.apk, tekla_pellet.bin, latest.json. */
+object Updates {
+    const val REPO = "GieOeRZet/TeklaPelletCANv2"
+    const val RELEASES_PAGE = "https://github.com/$REPO/releases/latest"
+    data class Release(val version: String, val apkUrl: String?, val page: String)
+    private val http = OkHttpClient.Builder().connectTimeout(8, TimeUnit.SECONDS).readTimeout(10, TimeUnit.SECONDS).build()
+    private var cache: Pair<Long, Release?>? = null
+
+    /** Ostatnie wydanie stabilne (cache 1 h; null = brak sieci/wydania). */
+    suspend fun latest(force: Boolean = false): Release? = withContext(Dispatchers.IO) {
+        val c = cache; if (!force && c != null && System.currentTimeMillis() - c.first < 3600_000L) return@withContext c.second
+        val r = runCatching {
+            http.newCall(Request.Builder().url("https://api.github.com/repos/$REPO/releases/latest").header("Accept", "application/vnd.github+json").build()).execute().use { resp ->
+                if (!resp.isSuccessful) null else {
+                    val j = JSONObject(resp.body?.string() ?: "{}"); val ver = j.optString("tag_name").removePrefix("v"); val a = j.optJSONArray("assets"); var apk: String? = null
+                    if (a != null) for (i in 0 until a.length()) { val o = a.getJSONObject(i); if (o.optString("name").endsWith(".apk")) apk = o.optString("browser_download_url") }
+                    if (ver.isEmpty()) null else Release(ver, apk, j.optString("html_url", RELEASES_PAGE))
+                }
+            }
+        }.getOrNull()
+        if (r != null) cache = System.currentTimeMillis() to r
+        r
+    }
+
+    /** true, gdy latest > current (X.Y.Z; przyrostek po '-' ignorowany). */
+    fun newer(latest: String, current: String): Boolean {
+        fun p(v: String) = v.removePrefix("v").substringBefore("-").split(".").map { it.toIntOrNull() ?: 0 } + listOf(0, 0, 0)
+        val a = p(latest); val b = p(current); for (i in 0 until 3) if (a[i] != b[i]) return a[i] > b[i]; return false
+    }
+    fun appUpdate(r: Release?): Boolean = r != null && newer(r.version, BuildConfig.VERSION_NAME)
+
+    /** Pobranie APK: otwiera adres w przegladarce/menedzerze pobierania (instalacje potwierdza uzytkownik w systemie). */
+    fun openDownload(r: Release) {
+        val i = Intent(Intent.ACTION_VIEW, Uri.parse(r.apkUrl ?: r.page)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { Ctl.ctx.startActivity(i) }
+    }
+}

@@ -111,6 +111,7 @@ fun AppSettings(ui: Ui) {
         Button({ pairing = host.trim() to host.trim() }, Modifier.fillMaxWidth().padding(top = 8.dp), enabled = host.trim().isNotEmpty()) { Text("Sprawdź i sparuj") }
     }
 
+    UpdatesCard(ui)
     BleSetupCard(ui)
     BoilerAccessCard(ui)
     ClockCard()

@@ -1,0 +1,73 @@
+name: Wydanie
+# Wydanie powstaje po wypchnieciu zmiany pliku VERSION na galaz main (albo recznie). Tag vX.Y.Z + zalaczniki:
+#   tekla_pellet.bin (OTA modulu; pobiera go sam modul i tools/ota_upload.py), tekla_pellet_flash.bin (pierwsze wgranie przez USB),
+#   TeklaPellet.apk (Android), latest.json (manifest sprawdzany przez modul). Aplikacja Android i HA pytaja GitHub o /releases/latest.
+on:
+  push:
+    branches: [main]
+    paths: ["VERSION"]
+  workflow_dispatch:
+concurrency: { group: release, cancel-in-progress: false }
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.4.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kompilacja ESP-IDF (esp32c6)
+        shell: bash
+        run: |
+          set -eo pipefail
+          . $IDF_PATH/export.sh
+          cd esp
+          idf.py set-target esp32c6
+          idf.py build
+          idf.py merge-bin -o "$PWD/build/tekla_pellet_flash.bin"
+          SIZE=$(stat -c %s build/tekla_pellet.bin); echo "rozmiar tekla_pellet.bin: $SIZE (slot 1900544)"
+          [ "$SIZE" -le 1900544 ] || { echo "obraz wiekszy niz slot OTA"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-firmware
+          path: |
+            esp/build/tekla_pellet.bin
+            esp/build/tekla_pellet_flash.bin
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.9" }
+      - name: APK (podpisany kluczem z sekretu, jesli jest; inaczej debug)
+        working-directory: android
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          TPC_KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/tekla.jks"; export TPC_KEYSTORE="$RUNNER_TEMP/tekla.jks"
+            gradle --no-daemon assembleRelease; cp app/build/outputs/apk/release/*.apk "$RUNNER_TEMP/TeklaPellet.apk"
+          else
+            echo "::warning::Brak sekretu ANDROID_KEYSTORE_B64 - APK podpisany kluczem debug (kolejne wydania nie zaktualizuja sie 'na wierzch' bez odinstalowania)"
+            gradle --no-daemon assembleDebug; cp app/build/outputs/apk/debug/*.apk "$RUNNER_TEMP/TeklaPellet.apk"
+          fi
+      - uses: actions/upload-artifact@v4
+        with: { name: release-apk, path: "${{ runner.temp }}/TeklaPellet.apk" }
+  publish:
+    needs: [firmware, android]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: art }
+      - name: Wydanie GitHub
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -e
+          V="$(tr -d ' \r\n' < VERSION)"; TAG="v$V"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "Wydanie $TAG juz istnieje - podnies VERSION"; exit 1; fi
+          mkdir out; cp art/release-firmware/tekla_pellet.bin art/release-firmware/tekla_pellet_flash.bin art/release-apk/TeklaPellet.apk out/
+          printf '{"version":"%s","fw":"tekla_pellet.bin","apk":"TeklaPellet.apk"}' "$V" > out/latest.json
+          gh release create "$TAG" out/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "TeklaPelletCANv2 $V" --notes-file docs/CHANGELOG.md

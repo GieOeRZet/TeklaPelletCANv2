@@ -43,6 +43,9 @@ interface DataSource {
     suspend fun setRecovery(code: String): String?
     suspend fun syncClockNow(): String?                          // reczne ustawienie zegara kotla z telefonu (zapis 0x372F/0x2165; wymaga tokenu z zapisem)
     suspend fun devUnlock(password: String): String?            // konto DEV (osobne haslo modulu) - opcje BETA/OTA
+    suspend fun fwUpdateInfo(): Triple<String, String, Boolean>?   // (wersja modulu, ostatnie wydanie, dostepna aktualizacja)
+    suspend fun fwUpdateStart(): String?                           // modul sam pobiera wydanie (wymaga tokenu z zapisem); null = rozpoczeto
+    suspend fun fwUpdateStatus(): Pair<Int, String>?               // (stan 0-5, komunikat)
     suspend fun betaInfo(): Pair<String, String>?               // (wersja pracujaca, wersja w kanale BETA)
     suspend fun betaStart(): String?
     suspend fun betaStatus(): Pair<Int, String>?                // (stan 0-5, komunikat)
@@ -106,6 +109,9 @@ class DemoSource(private val model: AppModel, private val scope: CoroutineScope)
     override suspend fun setRecovery(code: String): String? = null
     override suspend fun syncClockNow(): String? = "Tryb demo: brak kotła"
     override suspend fun devUnlock(password: String): String? = null
+    override suspend fun fwUpdateInfo(): Triple<String, String, Boolean>? = null
+    override suspend fun fwUpdateStart(): String? = "Aktualizacja niedostępna w trybie demo"
+    override suspend fun fwUpdateStatus(): Pair<Int, String>? = 0 to ""
     override suspend fun betaInfo(): Pair<String, String>? = "demo" to "demo"
     override suspend fun betaStart(): String? = "Aktualizacja niedostępna w trybie demo"
     override suspend fun betaStatus(): Pair<Int, String>? = 0 to ""
@@ -187,6 +193,9 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
     }
     override suspend fun syncClockNow(): String? { offline()?.let { return it }; return syncPhoneTime(true) }
     override suspend fun devUnlock(password: String): String? { offline()?.let { return it }; val j = call("POST", "/api/dev/unlock", JSONObject().put("password", password)); return if (j.optBoolean("ok")) null else err(j) }
+    override suspend fun fwUpdateInfo(): Triple<String, String, Boolean>? { val j = call("GET", "/api/update"); return if (j.optBoolean("ok")) Triple(j.optString("current"), j.optString("latest"), j.optBoolean("available")) else null }
+    override suspend fun fwUpdateStart(): String? { offline()?.let { return it }; val j = call("POST", "/api/update"); return if (j.optBoolean("ok")) null else if (j.optString("code") == "read_only_client") "Ten telefon jest sparowany tylko do odczytu (zmień w Moduł ESP › Sparowani klienci)." else err(j) }
+    override suspend fun fwUpdateStatus(): Pair<Int, String>? { val j = call("GET", "/api/update/status"); return if (j.optBoolean("ok")) j.optInt("state") to j.optString("msg") else null }
     override suspend fun betaInfo(): Pair<String, String>? { val j = call("GET", "/api/dev/beta"); return if (j.optBoolean("ok")) j.optString("current") to j.optString("version") else null }
     override suspend fun betaStart(): String? { val j = call("POST", "/api/dev/beta/update"); return if (j.optBoolean("ok")) null else err(j) }
     override suspend fun betaStatus(): Pair<Int, String>? { val j = call("GET", "/api/dev/beta/status"); return if (j.optBoolean("ok")) j.optInt("state") to j.optString("msg") else null }

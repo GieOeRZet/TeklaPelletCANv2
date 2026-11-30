@@ -63,3 +63,22 @@ class TeklaApi:
     async def write(self, pid: str, value: float) -> float:
         """Zapis parametru (tylko token z uprawnieniem zapisu); zwraca wartosc po odczycie zwrotnym."""
         return float((await self.call("PUT", f"/api/param/{pid}", {"value": value}, timeout=12)).get("v", value))
+
+    async def diag(self) -> dict[str, Any]:
+        """Diagnostyka modulu (wersje, reset, pamiec, Wi-Fi, CAN) - GET /api/diag."""
+        return await self.call("GET", "/api/diag")
+
+    async def log(self) -> list[str]:
+        """Dziennik modulu (ostatnie linie w RAM) - GET /api/log."""
+        return [str(x) for x in (await self.call("GET", "/api/log")).get("lines", [])]
+
+    async def update_info(self) -> dict[str, Any]:
+        """Ostatnie wydanie firmware (modul sam pyta GitHub) - GET /api/update."""
+        return await self.call("GET", "/api/update", timeout=25)
+
+    async def update_start(self) -> None:
+        """Start aktualizacji firmware (token z zapisem) - POST /api/update."""
+        await self.call("POST", "/api/update", timeout=12)
+
+    async def update_status(self) -> dict[str, Any]:
+        return await self.call("GET", "/api/update/status")

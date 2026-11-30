@@ -10,6 +10,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include <cstring>
+#include <cstdlib>
 namespace ota {
 static const char* TAG = "ota"; static volatile bool g_http, g_can;
 // Bez klucza/podpisu: obraz to zwykly plik .bin. Ochrona = haslo (odblokowanie serwisowe / konto DEV) + kontrola formatu obrazu przez esp_ota_end (naglowek, suma, SHA-256)
@@ -46,8 +47,8 @@ static int http_get(const char* url, DataCb cb, void* user) {          // zwraca
 }
 struct Txt { char b[512]; size_t n; };
 static bool txt_cb(void* u, esp_http_client_handle_t, const uint8_t* d, int n) { Txt* t = (Txt*)u; if (t->n + n >= sizeof t->b) return false; memcpy(t->b + t->n, d, n); t->n += n; t->b[t->n] = 0; return true; }
-bool beta_check(char* version, size_t vn, char* err, size_t en) {
-  char base[160], url[200]; beta_get_url(base, sizeof base); snprintf(url, sizeof url, "%s/beta.json", base); static Txt t; t.n = 0; t.b[0] = 0; int st = http_get(url, txt_cb, &t);
+bool beta_check(char* version, size_t vn, char* err, size_t en, bool stable) {
+  char base[160], url[200]; if (stable) strlcpy(base, cfg::kReleaseBaseUrl, sizeof base); else beta_get_url(base, sizeof base); snprintf(url, sizeof url, "%s/%s", base, stable ? "latest.json" : "beta.json"); static Txt t; t.n = 0; t.b[0] = 0; int st = http_get(url, txt_cb, &t);
   if (st != 200) { snprintf(err, en, "http_%d", st); return false; } cJSON* j = cJSON_Parse(t.b); const cJSON* v = j ? cJSON_GetObjectItem(j, "version") : nullptr; bool ok = v && cJSON_IsString(v); if (ok) strlcpy(version, v->valuestring, vn); else strlcpy(err, "bad_manifest", en); cJSON_Delete(j); return ok;
 }
 struct Dl { esp_ota_handle_t h; const esp_partition_t* part; size_t total, got; bool started; };
@@ -57,8 +58,9 @@ static bool dl_cb(void* u, esp_http_client_handle_t cl, const uint8_t* d, int n)
   if (esp_ota_write(x->h, d, n) != ESP_OK) return false;
   x->got += n; g_bpct = (int)(x->got * 100 / x->total); return true;
 }
+static volatile bool g_stable;
 static void beta_task(void*) {
-  char base[160], url[200]; beta_get_url(base, sizeof base); snprintf(url, sizeof url, "%s/tekla_pellet_beta.bin", base); static Dl x; memset(&x, 0, sizeof x); g_bpct = 0; bmsg(1, "laczenie");
+  char base[160], url[200]; bool stable = g_stable; if (stable) strlcpy(base, cfg::kReleaseBaseUrl, sizeof base); else beta_get_url(base, sizeof base); snprintf(url, sizeof url, "%s/%s", base, stable ? "tekla_pellet.bin" : "tekla_pellet_beta.bin"); static Dl x; memset(&x, 0, sizeof x); g_bpct = 0; bmsg(1, "laczenie");
   int st = http_get(url, dl_cb, &x);
   if (st != 200 || !x.started || x.got != x.total) { if (x.started) esp_ota_abort(x.h); char m[64]; snprintf(m, sizeof m, "pobieranie nieudane (http %d)", st); bmsg(5, m); g_bbusy = false; vTaskDelete(nullptr); return; }
   bmsg(3, "kontrola obrazu");
@@ -66,7 +68,9 @@ static void beta_task(void*) {
   if (esp_ota_set_boot_partition(x.part) != ESP_OK) { bmsg(5, "zapis slotu nieudany"); g_bbusy = false; vTaskDelete(nullptr); return; }
   bmsg(4, "gotowe, restart"); vTaskDelay(pdMS_TO_TICKS(2000)); esp_restart();
 }
-bool beta_start() { if (g_bbusy) return false; g_bbusy = true; bmsg(1, "start"); if (xTaskCreate(beta_task, "beta", 8192, nullptr, 4, nullptr) != pdPASS) { g_bbusy = false; return false; } return true; }
+bool beta_start(bool stable) { if (g_bbusy) return false; g_stable = stable; g_bbusy = true; bmsg(1, "start"); if (xTaskCreate(beta_task, "beta", 8192, nullptr, 4, nullptr) != pdPASS) { g_bbusy = false; return false; } return true; }
+static bool parse_ver(const char* s, int* v) { v[0] = v[1] = v[2] = 0; if (*s == 'v') s++; int n = 0; while (*s && n < 3) { v[n++] = atoi(s); while (*s && *s != '.' && *s != '-') s++; if (*s == '.') s++; else break; } return n > 0; }
+bool version_newer(const char* latest, const char* current) { int a[3], b[3]; if (!parse_ver(latest, a) || !parse_ver(current, b)) return false; for (int i = 0; i < 3; i++) { if (a[i] != b[i]) return a[i] > b[i]; } return false; }
 void note_healthy_condition(bool http_up, bool can_ok) { g_http = http_up; g_can = can_ok; }
 static void healthy_task(void*) {
   vTaskDelay(pdMS_TO_TICKS(cfg::kHealthyMs)); for (int i = 0; i < 18 && !(g_http && g_can); i++) vTaskDelay(pdMS_TO_TICKS(5000));   // do ok. 120 s

@@ -57,7 +57,7 @@ const srv = http.createServer(async (req, res) => {
     fails.delete(ip); const t = Math.random().toString(36).slice(2) + Date.now().toString(36); sessions.set(t, { level: 0, write: false }); return json(res, 200, { ok: true, token: t, write: false });
   }
   if (p === '/api/recover' && req.method === 'POST') { const b = await body(req); if (String(b.code || '') !== 'DEMO-DEMO-DEMO-DEMO-DEMO') return json(res, 403, { ok: false, code: 'bad_code' }); if (String(b.new || '').length < 8) return json(res, 400, { ok: false, code: 'bad_request' }); return json(res, 200, { ok: true }); }   // atrapa: haslo nie zmienia sie (zawsze demo)
-  if (p === '/api/identity') return json(res, 200, { ok: true, id: DEV.id, name: DEV.name, model: 'TeklaPellet', fw: 'v0.2', api: 2, node: 95, setup_needed: false, recovery: true });
+  if (p === '/api/identity') return json(res, 200, { ok: true, id: DEV.id, name: DEV.name, model: 'TeklaPellet', fw: '0.3.0', api: 2, node: 95, setup_needed: false, recovery: true });
   if (p === '/api/pair' && req.method === 'POST') {
     const b = await body(req), f = fails.get(ip) || { n: 0, t: 0 }; if (f.n >= 5 && Date.now() - f.t < 60000) return json(res, 429, { ok: false, code: 'locked' });
     if (!b.name || b.name.length > 23 || /["\\]/.test(b.name)) return json(res, 400, { ok: false, code: 'bad_name' });
@@ -82,13 +82,17 @@ const srv = http.createServer(async (req, res) => {
   if (p === '/api/dev/set' && req.method === 'POST') { if (SVC()) return; if (DEV.devPw && !okDev(tok)) return json(res, 403, { ok: false, code: 'dev_locked' }); const b = await body(req); if (!b.password || b.password.length < 8) return json(res, 400, { ok: false, code: 'bad_request' }); DEV.devPw = b.password; return json(res, 200, { ok: true }); }
   if (p === '/api/dev/unlock' && req.method === 'POST') { const b = await body(req); if (!DEV.devPw || b.password !== DEV.devPw) return json(res, 403, { ok: false, code: 'bad_password' }); DEV.dev.set(tok, Date.now() + 300000); return json(res, 200, { ok: true, valid_s: 300 }); }
   if (p === '/api/dev/beta' && req.method === 'GET') { if (!okDev(tok)) return json(res, 403, { ok: false, code: 'dev_locked' }); return json(res, 200, { ok: true, version: 'v0.3.0-beta.1', current: 'v0.2' }); }
-  if (p === '/api/info') return json(res, 200, { ok: true, id: DEV.id, name: DEV.name, fw: 'v0.2', api: 2, node: 95, can: 'mock', uptime: Math.floor(process.uptime()), client: !!ses.client, write: !!ses.write });
+  if (p === '/api/info') return json(res, 200, { ok: true, id: DEV.id, name: DEV.name, fw: '0.3.0', api: 2, node: 95, can: 'mock', uptime: Math.floor(process.uptime()), client: !!ses.client, write: !!ses.write });
   if (p === '/api/state') return json(res, 200, { ok: true, v: live() });
   if (p === '/api/params' && u.searchParams.get('pids')) { const values = {}; for (const k of u.searchParams.get('pids').split(',')) values[k] = settings[k.toLowerCase()] ?? live()[k] ?? 0; return json(res, 200, { ok: true, values }); }
   if (p === '/api/network') return json(res, 200, { ok: true, nodes: [{ node: 4, name: 'Kocioł', state: 'pracuje', age_s: 1 }, { node: 95, name: 'TeklaPellet (ten moduł)', state: 'pracuje', age_s: 0 }] });
   if (p === '/api/wifi/scan') return json(res, 200, { ok: true, networks: [{ ssid: 'DomowaSiec', rssi: -52 }, { ssid: 'Goscinna', rssi: -70 }] });
   if (p === '/api/wifi' && req.method === 'GET') return json(res, 200, { ok: true, ssid: 'DomowaSiec', connected: true });
   if (p === '/api/wifi' && req.method === 'POST') { if (!okSvc(tok)) return json(res, 403, { ok: false, code: 'service_locked' }); return json(res, 200, { ok: true, apply_s: 40 }); }
+  if (p === '/api/update' && req.method === 'GET') return json(res, 200, { ok: true, current: '0.3.0', latest: '0.3.1', available: true });
+  if (p === '/api/update' && req.method === 'POST') { if (!ses.write) return json(res, 403, { ok: false, code: 'read_only_client' }); return json(res, 200, { ok: true }); }
+  if (p === '/api/update/status') return json(res, 200, { ok: true, state: 0, pct: 0, msg: '' });
+  if (p === '/api/diag') return json(res, 200, { ok: true, fw: '0.3.0', idf: 'v5.4.1', built: 'mock', slot: 'ota_0', reset: 1, uptime: Math.floor(process.uptime()), heap_free: 120000, heap_min: 90000, rssi: -58, ssid: 'mock', wifi_up_s: 1000, can: true, can_age_ms: 200, api: 2 });
   if (p === '/api/log') return json(res, 200, { ok: true, lines: ['start modułu', 'CAN: kocioł odpowiada (węzeł 4)', 'Wi-Fi: połączono'] });
   if ((p === '/api/restart' || p === '/api/factory_reset' || p === '/api/password' || p === '/api/recovery') && req.method === 'POST') { if (!okSvc(tok)) return json(res, 403, { ok: false, code: 'service_locked' }); return json(res, 200, { ok: true }); }
   if (p === '/api/params') { const rows = model.lists[u.searchParams.get('list')] || []; const values = {}; for (const r of rows) if (r.pid) values[r.pid] = settings[r.pid.toLowerCase()]; return json(res, 200, { ok: true, values }); }
