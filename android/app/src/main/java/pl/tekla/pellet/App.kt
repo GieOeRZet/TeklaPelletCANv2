@@ -572,14 +572,14 @@ fun PanelArt(ui: Ui, s: ScreenDef) {
 
 /** Miniatura dobowego harmonogramu (0-24 h) dzisiejszego dnia, jak przycisk z paskiem czasu w panelu; dotkniecie otwiera harmonogram. */
 @Composable
-fun SchedMini(ui: Ui, id: String) {
+fun SchedMini(ui: Ui, id: String, framed: Boolean = true) {
     val c = ui.m.circuits.firstOrNull { it.id == id } ?: return
     val day = (java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7   // pon=0 .. nie=6
     val pid = c.pids.getOrNull(day) ?: return
     var mask by remember(pid) { mutableIntStateOf(0) }
     LaunchedEffect(pid) { mask = ui.src.read(listOf(pid))[pid]?.toLong()?.toInt() ?: 0 }
     val on = Color(0xFFE5483E); val off = Mut.copy(alpha = .25f)
-    Column(Modifier.fillMaxWidth().glassFace(RoundedCornerShape(10.dp), radius = 10.dp).clickable { ui.go("sched:" + id) }.padding(horizontal = 8.dp, vertical = 6.dp)) {
+    Column(Modifier.fillMaxWidth().then(if (framed) Modifier.glassFace(RoundedCornerShape(10.dp), radius = 10.dp) else Modifier).clickable { ui.go("sched:" + id) }.padding(horizontal = 8.dp, vertical = 6.dp)) {
         Canvas(Modifier.fillMaxWidth().height(12.dp)) { val w = size.width / 24f; for (h in 0 until 24) drawRect(if ((mask shr h) and 1 == 1) on else off, Offset(h * w + .5f, 0f), androidx.compose.ui.geometry.Size(w - 1f, size.height)) }
         Row(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) { for (t in listOf("0", "6", "12", "18", "24")) Text(t, color = Mut, fontSize = 8.sp) }
     }
@@ -610,7 +610,7 @@ fun ScreenView(ui: Ui, s: ScreenDef) {
     }
     // Pod kaflem: tryb pracy (lista wyboru), harmonogram (tylko gdy dotyczy trybu "Harmonogram"; kociol zawsze) i nastawy z menu panelu wg poziomu PIN
     if (s.mode != null) Card("Tryb pracy") { ModeChips(ui, s.mode) }
-    if (s.sched != null && (s.mode == null || ui.n(s.mode)?.toInt() == 2)) Card("Harmonogram") { SchedMini(ui, s.sched); Text("Dotknij paska, aby edytować dni i godziny", color = Mut, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp)) }
+    if (s.sched != null && (s.mode == null || ui.n(s.mode)?.toInt() == 2)) Card("Harmonogram") { SchedMini(ui, s.sched, framed = false); Text("Dotknij paska, aby edytować dni i godziny", color = Mut, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp)) }
     ListView(ui, s.list)
 }
 
@@ -647,7 +647,7 @@ fun ListView(ui: Ui, key: String, readOnly: Boolean = false) {
             }
         }
     }
-    if (visible.any { ui.level < it.levelMin }) Text("Kolejne nastawy po wpisaniu PIN wyższego poziomu (ikona PIN u góry)", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 4.dp))
+    if (visible.any { ui.level < it.levelMin }) Text("Kolejne nastawy po wpisaniu PIN wyższego poziomu", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 4.dp))
 }
 
 @Composable
