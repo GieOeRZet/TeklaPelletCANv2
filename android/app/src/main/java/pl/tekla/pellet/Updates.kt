@@ -15,7 +15,6 @@ object Updates {
     const val RELEASES_PAGE = "https://github.com/$REPO/releases/latest"
     data class Release(val version: String, val apkUrl: String?, val page: String)
     private val http = OkHttpClient.Builder().connectTimeout(8, TimeUnit.SECONDS).readTimeout(10, TimeUnit.SECONDS).build()
-    private var cache: Pair<Long, Release?>? = null
     private val dl = OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build()
 
     /** Adres pliku firmware modulu w wydaniu GitHub (wersja bez przedrostka v). */
@@ -40,21 +39,32 @@ object Updates {
         } catch (e: Exception) { Pair<ByteArray?, String?>(null, "Brak połączenia z internetem (telefon nie pobrał pliku)") }
     }
 
-    /** Ostatnie wydanie stabilne (cache 1 h; null = brak sieci/wydania). */
-    suspend fun latest(force: Boolean = false): Release? = withContext(Dispatchers.IO) {
-        val c = cache; if (!force && c != null && System.currentTimeMillis() - c.first < 3600_000L) return@withContext c.second
+    private var listCache: Pair<Long, List<Release>>? = null
+
+    /** Wydania stabilne (tag vX.Y.Z; bez wersji roboczych/probnych), od najnowszego. Lista (a nie /releases/latest), bo inne wydania repozytorium (np. instalator USB) potrafia byc oznaczone jako "latest". Cache 1 h. */
+    suspend fun releases(force: Boolean = false): List<Release> = withContext(Dispatchers.IO) {
+        val c = listCache; if (!force && c != null && System.currentTimeMillis() - c.first < 3600_000L) return@withContext c.second
         val r = runCatching {
-            http.newCall(Request.Builder().url("https://api.github.com/repos/$REPO/releases/latest").header("Accept", "application/vnd.github+json").build()).execute().use { resp ->
+            http.newCall(Request.Builder().url("https://api.github.com/repos/$REPO/releases?per_page=30").header("Accept", "application/vnd.github+json").build()).execute().use { resp ->
                 if (!resp.isSuccessful) null else {
-                    val j = JSONObject(resp.body?.string() ?: "{}"); val ver = j.optString("tag_name").removePrefix("v"); val a = j.optJSONArray("assets"); var apk: String? = null
-                    if (a != null) for (i in 0 until a.length()) { val o = a.getJSONObject(i); if (o.optString("name").endsWith(".apk")) apk = o.optString("browser_download_url") }
-                    if (ver.isEmpty()) null else Release(ver, apk, j.optString("html_url", RELEASES_PAGE))
+                    val arr = org.json.JSONArray(resp.body?.string() ?: "[]"); val out = ArrayList<Release>()
+                    for (k in 0 until arr.length()) {
+                        val j = arr.getJSONObject(k); val tag = j.optString("tag_name")
+                        if (j.optBoolean("draft") || j.optBoolean("prerelease") || !Regex("v\\d+\\.\\d+\\.\\d+").matches(tag)) continue
+                        val a = j.optJSONArray("assets"); var apk: String? = null
+                        if (a != null) for (i in 0 until a.length()) { val o = a.getJSONObject(i); if (o.optString("name").endsWith(".apk")) apk = o.optString("browser_download_url") }
+                        out.add(Release(tag.removePrefix("v"), apk, j.optString("html_url", RELEASES_PAGE)))
+                    }
+                    out.sortedWith { x, y -> if (newer(x.version, y.version)) -1 else if (newer(y.version, x.version)) 1 else 0 }
                 }
             }
         }.getOrNull()
-        if (r != null) cache = System.currentTimeMillis() to r
-        r
+        if (r != null) listCache = System.currentTimeMillis() to r
+        r ?: emptyList()
     }
+
+    /** Ostatnie wydanie stabilne (null = brak sieci/wydan). */
+    suspend fun latest(force: Boolean = false): Release? = releases(force).firstOrNull()
 
     /** true, gdy latest > current (X.Y.Z; przyrostek po '-' ignorowany). */
     fun newer(latest: String, current: String): Boolean {
