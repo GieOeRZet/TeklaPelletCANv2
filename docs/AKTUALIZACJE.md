@@ -29,3 +29,10 @@ Nie sprawdzone na sprzęcie. Po wgraniu moduł startuje jako nowy firmware **bez
 ## Diagnostyka modułu
 - `GET /api/diag` (wersje, powód restartu, RAM, Wi‑Fi RSSI, wiek odpowiedzi kotła, aktywny slot), `GET /api/log` / `/api/log/export` (dziennik w RAM, ostatnie 64 zdarzenia).
 - HA: *Urządzenie → ⋮ → Pobierz diagnostykę* (zawiera `diag` i dziennik; SSID/token zamaskowane) + opcjonalne czujniki diagnostyczne (domyślnie wyłączone).
+
+## Notatka: klucz podpisu APK (stan 2026-11-30)
+- Klucz wydań Androida został wygenerowany 2026-11-30 (RSA 2048, alias `tekla`, ważny 100 lat). **Wartości klucza i hasła NIE są w repo** (repo publiczne, `CLAUDE.md` reguła 3) — właściciel trzyma je w menedżerze haseł jako `ANDROID_KEYSTORE_B64` (plik `.jks` w base64) i `ANDROID_KEYSTORE_PASS`.
+- Sekrety repo `ANDROID_KEYSTORE_B64` i `ANDROID_KEYSTORE_PASS` wpisuje właściciel ręcznie: *Settings → Secrets and variables → Actions → New repository secret* (agent nie ma dostępu do sekretów). Do czasu wpisania wydania są podpisane kluczem debug.
+- Odcisk klucza (publiczny, do weryfikacji wydania): SHA‑256 `7D:91:40:45:24:2D:76:A2:64:9E:28:44:21:AE:A0:C7:7D:CC:A4:23:5A:BE:90:10:DD:4B:DF:2F:59:85:EA:60`. Sprawdzenie APK: `apksigner verify --print-certs TeklaPellet.apk` powinno pokazać ten odcisk.
+- Po wpisaniu sekretów: podnieś `VERSION` (np. 0.3.1; razem z `ha/.../manifest.json` i `const.py`) i wypchnij na `main` → wydanie podpisane tym kluczem. Użytkownicy wydania 0.3.0 (podpis debug) odinstalowują aplikację jednorazowo.
+- Utrata klucza = brak aktualizacji „na wierzch” (konieczne odinstalowanie). Zapasową kopią jest wartość `ANDROID_KEYSTORE_B64` zapisana poza GitHubem.
