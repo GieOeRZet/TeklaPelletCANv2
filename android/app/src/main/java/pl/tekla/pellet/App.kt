@@ -590,12 +590,9 @@ fun SchedMini(ui: Ui, id: String) {
 
 @Composable
 fun ScreenView(ui: Ui, s: ScreenDef) {
-    var showSet by remember(s.id) { mutableStateOf(false) }
     var showModes by remember(s.id) { mutableStateOf(false) }
     // Glowny kafel jak ekran panelu: grafika po lewej, duza wartosc/stan, po prawej przyciski trybu i harmonogramu, na dole wskazniki wyjsc i ikona ustawien
     Column(Modifier.fillMaxWidth().glassFace(RoundedCornerShape(18.dp), radius = 18.dp).padding(14.dp)) {
-        Text(s.title.uppercase(), color = Mut, fontSize = 11.sp, letterSpacing = 0.9.sp, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth().heightIn(min = 140.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.weight(.36f), contentAlignment = Alignment.Center) { PanelArt(ui, s) }
             Column(Modifier.weight(.40f), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -620,15 +617,10 @@ fun ScreenView(ui: Ui, s: ScreenDef) {
             }
         }
         if (showModes && s.mode != null) ModeChips(ui, s.mode)
-        Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { BarView(ui, s.bar, compact = true) }
-            GlassButton({ showSet = !showSet }, Modifier.padding(start = 8.dp)) { Ic(159, 26.dp, tint = if (!Pal.dark) Color(0xFF3F4E5A) else null) }
-        }
+        BarView(ui, s.bar, compact = true)
     }
-    if (showSet) ListView(ui, s.list)
-    val rows = s.kv.filter { it.cond == null || (ui.n(it.cond) ?: 0.0) != 0.0 }
-    if (s.big == null || s.state != null) return   // dane tych ekranow (palnik, solary, magazyn) sa juz w glownym kaflu
-    Card("Wartości") { if (rows.isEmpty()) Text("Brak danych", color = Mut); for (k in rows) RowItem(k.label, f1(ui.n(k.pid), k.dec) + " " + k.unit) }
+    // Pod kaflem wylacznie nastawy tego widoku z menu panelu (to, co panel pokazuje po ikonie ustawien) - bez dodatkowych wartosci
+    ListView(ui, s.list)
 }
 
 @Composable
