@@ -3,7 +3,7 @@ name: CI
 # Oszczednie: tylko zmiany w kodzie/modelu (paths) albo reczny start. Kompilacja ESP-IDF jak w starym projekcie (kontener espressif/idf).
 on:
   push:
-    paths: ["VERSION", "esp/**", "ui/**", "tools/**", "data/**", "android/**", "ha/**", "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/device_model.json", ".github/workflows/ci.yml"]
+    paths: ["VERSION", "esp/**", "ui/**", "tools/**", "data/**", "android/**", "ha/**", "custom_components/**", "hacs.json", "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/device_model.json", ".github/workflows/ci.yml"]
   workflow_dispatch:
   pull_request:
 concurrency:
@@ -24,15 +24,15 @@ jobs:
           git diff --exit-code -- esp/components/tekla_core/gen ui/gen
       - name: Integracja HA - kompilacja Pythona, katalog PID aktualny, skladnia karty
         run: |
-          python3 -m compileall -q ha/custom_components/teklapelletcanv2 tools/ota_upload.py
-          V=$(tr -d ' \r\n' < VERSION); grep -q "\"version\": \"$V\"" ha/custom_components/teklapelletcanv2/manifest.json && grep -q "VERSION = \"$V\"" ha/custom_components/teklapelletcanv2/const.py
+          python3 -m compileall -q custom_components/teklapelletcanv2 tools/ota_upload.py
+          V=$(tr -d ' \r\n' < VERSION); grep -q "\"version\": \"$V\"" custom_components/teklapelletcanv2/manifest.json && grep -q "VERSION = \"$V\"" custom_components/teklapelletcanv2/const.py
           cmp data/access_levels.json android/app/src/main/assets/access_levels.json
-          cmp data/access_levels.json ha/custom_components/teklapelletcanv2/access_levels.json
+          cmp data/access_levels.json custom_components/teklapelletcanv2/access_levels.json
           python3 tools/gen_ha_catalog.py
-          git diff --exit-code -- ha/custom_components/teklapelletcanv2/catalog.json
-          node --check ha/custom_components/teklapelletcanv2/www/teklapelletcan-card.js
-          node --check ha/custom_components/teklapelletcanv2/www/teklapelletcan-modern-card.js
-          W=ha/custom_components/teklapelletcanv2/www
+          git diff --exit-code -- custom_components/teklapelletcanv2/catalog.json
+          node --check custom_components/teklapelletcanv2/www/teklapelletcan-card.js
+          node --check custom_components/teklapelletcanv2/www/teklapelletcan-modern-card.js
+          W=custom_components/teklapelletcanv2/www
           cmp ui/gen/app.json $W/app.json && cmp ui/gen/model.min.json $W/model.min.json && cmp data/access_levels.json $W/access_levels.json && diff -rq ui/assets/ic $W/ic
       - name: Testy rdzenia (natywne)
         run: sh esp/components/tekla_core/test/run.sh

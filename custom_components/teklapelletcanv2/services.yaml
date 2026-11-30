@@ -1,0 +1,3 @@
+probe:
+  name: Diagnostyka modułu
+  description: Odpytuje moduł (stan, informacje, diagnostyka, wybrane PID-y, dziennik) i zwraca czasy odpowiedzi oraz błędy. Tylko odczyt.

@@ -4,7 +4,7 @@ import os, sys
 from PIL import Image
 import numpy as np
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC, DST = R + '/ui/assets/ic/', R + '/ha/custom_components/teklapelletcanv2/www/ic_t/'
+SRC, DST = R + '/ui/assets/ic/', R + '/custom_components/teklapelletcanv2/www/ic_t/'
 os.makedirs(DST, exist_ok=True)
 for n in [105, 59, 8, 9, 10, 34, 35, 36, 37, 38, 40, 41, 42, 65, 66, 67]:
     f = SRC + f'{n}.png'

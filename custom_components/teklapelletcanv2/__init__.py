@@ -5,6 +5,7 @@ Domyslnie tworzy tylko to, co niezbedne (czujnik polaczenia). Pozostale encje wy
 from __future__ import annotations
 
 import logging
+import time
 from pathlib import Path
 
 import homeassistant.helpers.config_validation as cv
@@ -13,7 +14,7 @@ from homeassistant.components import websocket_api
 from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
@@ -39,6 +40,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     websocket_api.async_register_command(hass, ws_write)
     websocket_api.async_register_command(hass, ws_alarms)
     websocket_api.async_register_command(hass, ws_devices)
+    hass.services.async_register(DOMAIN, "probe", _probe, supports_response=SupportsResponse.ONLY)
     return True
 
 
@@ -70,6 +72,40 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 CONF_HOST_KEY = "host"
+_PROBE_PIDS = ["0x2001", "0x2002", "0x2105", "0x2106", "0x2107", "0x2108", "0x3729"]
+
+
+async def _timed(name: str, coro) -> dict:
+    t0 = time.monotonic()
+    try:
+        r = await coro
+        return {"ok": True, "ms": round((time.monotonic() - t0) * 1000), "data": r}
+    except TeklaError as e:
+        return {"ok": False, "ms": round((time.monotonic() - t0) * 1000), "code": e.code, "msg": str(e)}
+    except Exception as e:  # noqa: BLE001 - narzedzie diagnostyczne ma nie wyrzucac wyjatkow
+        return {"ok": False, "ms": round((time.monotonic() - t0) * 1000), "code": type(e).__name__, "msg": str(e)}
+
+
+async def _probe(call: ServiceCall) -> dict:
+    """Narzedzie diagnostyczne: odpytuje modul (czas i wynik kazdego punktu API), pokazuje stan koordynatora. Tylko odczyt; nic nie zapisuje do kotla."""
+    out: dict = {"integration": VERSION, "modules": {}}
+    for eid, c in call.hass.data.get(DOMAIN, {}).items():
+        a = c.api
+        state = await _timed("state", a.state())
+        info = await _timed("info", a.info())
+        diag = await _timed("diag", a.diag())
+        params = await _timed("params", a.params(_PROBE_PIDS))
+        log = await _timed("log", a.log())
+        upd = await _timed("update", a.update_info())
+        if log.get("ok"):
+            log["data"] = (log["data"] or [])[-40:]
+        out["modules"][eid] = {
+            "title": c.entry.title, "host": a.host, "write_token": bool(c.entry.data.get("write")),
+            "coordinator": {"last_update_success": c.last_update_success, "interval_s": c.update_interval.total_seconds() if c.update_interval else None,
+                            "values": len(c.values), "stats": c.stats, "pids_known": sorted(c.values)[:80]},
+            "api": {"state": {**state, "data": (len(state["data"]) if state.get("ok") else None)}, "info": info, "diag": diag, "params": params, "update": upd, "log": log},
+        }
+    return out
 
 
 def _coord(hass: HomeAssistant, entry_id: str | None) -> TeklaCoordinator | None:

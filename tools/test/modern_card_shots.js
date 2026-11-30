@@ -1,7 +1,7 @@
 // Test karty "modern" w Chromium z atrapa `hass` (bez prawdziwego HA): node tools/test/modern_card_shots.js <katalog_wyjsciowy> [dark|light]
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
-const ROOT = path.join(__dirname, '../../ha/custom_components/teklapelletcanv2/www');
+const ROOT = path.join(__dirname, '../../custom_components/teklapelletcanv2/www');
 const OUT = process.argv[2] || '/tmp/modern_shots', MODE = process.argv[3] || 'dark';
 fs.mkdirSync(OUT, { recursive: true });
 const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.replace('/teklapelletcanv2/', '').split('?')[0]));

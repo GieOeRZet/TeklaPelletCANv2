@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generuje katalog PID-ow dla integracji Home Assistant (ha/custom_components/teklapelletcanv2/catalog.json) z ui/gen/model.min.json i listy 'na zywo' z firmware.
+"""Generuje katalog PID-ow dla integracji Home Assistant (custom_components/teklapelletcanv2/catalog.json) z ui/gen/model.min.json i listy 'na zywo' z firmware.
 Uzycie: python3 tools/gen_ha_catalog.py   (po zmianie modelu danych)"""
 import json, re, pathlib
 R = pathlib.Path(__file__).resolve().parent.parent
@@ -34,6 +34,6 @@ for pid, ks in lists_of.items():   # PID wystepujacy w kilku listach (instancje 
 for e in out.values():
     e.setdefault('write', 'kind' in e)
 cat = sorted(out.values(), key=lambda e: e['pid'])
-dst = R / 'ha/custom_components/teklapelletcanv2/catalog.json'; dst.parent.mkdir(parents=True, exist_ok=True)
+dst = R / 'custom_components/teklapelletcanv2/catalog.json'; dst.parent.mkdir(parents=True, exist_ok=True)
 json.dump({'note': 'Generowane przez tools/gen_ha_catalog.py; nazwy wg list panelu (PL).', 'pids': cat}, open(dst, 'w'), ensure_ascii=False, indent=0, separators=(',', ':'))
 print(len(cat), 'PID-ow ->', dst)
