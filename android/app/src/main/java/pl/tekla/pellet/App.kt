@@ -70,9 +70,10 @@ fun fixCoTitle(t: String, v: Map<String, Double>): String { val m = Regex("^Ogrz
 /** Kafelek zadanej jak w panelu Estyma (Home): liczba + AUTO/MAN (0x2002: 0,2 = AUTO; 1,3 = MAN - INFERENCE dla programow harmonogramowych). */
 @Composable
 fun SetBadge(value: Double, program: Int?) {
-    Row(Modifier.clip(RoundedCornerShape(8.dp)).background(Color.Black.copy(alpha = 0.35f)).border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(f1(value, 0), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
-        if (program != null) Text(if (program == 1 || program == 3) "MAN" else "AUTO", color = Color.White.copy(alpha = 0.75f), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+    val t = LocalTeklaGlassTheme.current
+    Row(Modifier.clip(RoundedCornerShape(8.dp)).background(t.text.copy(alpha = 0.10f)).border(1.dp, t.text.copy(alpha = 0.20f), RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(f1(value, 0), color = t.text, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+        if (program != null) Text(if (program == 1 || program == 3) "MAN" else "AUTO", color = t.textSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
     }
 }
 
