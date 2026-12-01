@@ -155,16 +155,15 @@ async def ws_read(hass, connection, msg):
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/write", vol.Required("pid"): str, vol.Required("value"): vol.Coerce(float), vol.Optional("entry_id"): str})
-@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_write(hass, connection, msg):
-    """Zapis parametru z karty (tylko administrator HA i tylko gdy wpis ma token z uprawnieniem zapisu). Moduł sam waliduje PID wg modelu i robi odczyt zwrotny."""
+    """Zapis parametru z karty: dostępny dla każdego użytkownika HA, o ile konfiguracja integracji ma włączony zapis (Rekonfiguruj). Moduł sam waliduje PID wg modelu i robi odczyt zwrotny."""
     c = _coord(hass, msg.get("entry_id"))
     if c is None:
         connection.send_error(msg["id"], "not_found", "Brak skonfigurowanego modułu")
         return
     if not c.entry.data.get("write"):
-        connection.send_error(msg["id"], "read_only", "Integracja ma token tylko do odczytu (zmień w Rekonfiguruj)")
+        connection.send_error(msg["id"], "read_only", "Zapis jest wyłączony w konfiguracji integracji (Ustawienia → Urządzenia → TeklaPellet → Rekonfiguruj → uprawnienie).")
         return
     try:
         v = await c.async_write(msg["pid"], msg["value"])
