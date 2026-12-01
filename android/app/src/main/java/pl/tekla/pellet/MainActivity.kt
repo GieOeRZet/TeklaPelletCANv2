@@ -57,6 +57,10 @@ object Ctl {
 }
 
 class MainActivity : androidx.fragment.app.FragmentActivity() {
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        PermResult.cb?.let { PermResult.cb = null; it() }
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
