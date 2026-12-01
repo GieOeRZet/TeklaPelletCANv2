@@ -243,7 +243,7 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
     }
     override suspend fun read(pids: List<String>): Map<String, Double> {
         val out = HashMap<String, Double>()
-        for (chunk in pids.chunked(24)) { val j = call("GET", "/api/params?pids=" + chunk.joinToString(",")); val v = j.optJSONObject("values") ?: continue; for (k in v.keys()) out[normPid(k)] = v.getDouble(k) }
+        for (chunk in pids.chunked(12)) { val j = call("GET", "/api/params?pids=" + chunk.joinToString(",")); val v = j.optJSONObject("values") ?: continue; for (k in v.keys()) out[normPid(k)] = v.getDouble(k) }
         return out
     }
     override suspend fun write(pid: String, v: Double): String? {
