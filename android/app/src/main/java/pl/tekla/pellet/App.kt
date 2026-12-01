@@ -68,7 +68,7 @@ fun coLabel(i: Int, v: Map<String, Double>): String = if (coCount(v) <= 1) "CO" 
 fun fixCoTitle(t: String, v: Map<String, Double>): String { val m = Regex("^Ogrzewanie (\\d)$").matchEntire(t) ?: return t; return if (coCount(v) <= 1) "Ogrzewanie" else "Ogrzewanie - obwód ${m.groupValues[1]}" }
 
 /** Zadana kotla przy strzalce: wynikowa 0x2004 (zakres 60..150), a gdy kociol zwraca wartosc spoza zakresu (postoj: 7) - zadana reczna 0x2003 (decyzja wlasciciela). */
-fun setValue(v: Map<String, Double>, pid: String?): Double? { val x = v[pid ?: return null]; return if (pid == "0x2004" && (x == null || x < 60.0)) v["0x2003"] else x }
+fun boilerSet(v: Map<String, Double>, pid: String?): Double? { val x = v[pid ?: return null]; return if (pid == "0x2004" && (x == null || x < 60.0)) v["0x2003"] else x }
 
 fun f1(x: Double?, d: Int = 1): String = if (x == null || x.isNaN()) "--" else if (d == 0) Math.round(x).toString() else String.format(java.util.Locale.US, "%.${d}f", x)
 val PROGICON = listOf(133, 135, 122, 128, 120)
@@ -637,7 +637,7 @@ fun ScreenTile(ui: Ui, s: ScreenDef) {
                         Text(s.bigUnit, color = Mut, fontSize = 17.sp, modifier = Modifier.padding(bottom = 7.dp, start = 2.dp))
                     }
                 }
-                if (s.pill != null && setValue(ui.v, s.pill) != null) Text("→ ${f1(setValue(ui.v, s.pill), 1)} °C", color = Acc, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                if (s.pill != null && boilerSet(ui.v, s.pill) != null) Text("→ ${f1(boilerSet(ui.v, s.pill), 1)} °C", color = Acc, fontSize = 18.sp, fontWeight = FontWeight.Medium)
                 if (s.big == null || s.state != null) for (k in s.kv.filter { it.cond == null || (ui.n(it.cond) ?: 0.0) != 0.0 }.take(5)) Text("${k.label}: ${f1(ui.n(k.pid), k.dec)} ${k.unit}".trim(), color = Txt, fontSize = 12.sp)
                 if (!wide && s.bar.isNotEmpty()) Box(Modifier.padding(top = 2.dp)) { BarView(ui, s.bar, compact = true, start = true) }
             }

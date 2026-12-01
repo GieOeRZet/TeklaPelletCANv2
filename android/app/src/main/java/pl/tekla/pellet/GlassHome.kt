@@ -345,7 +345,7 @@ private fun GlassHomeModuleGrid(
 private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
     val t = LocalTeklaGlassTheme.current
     val temp = ui.n("0x2001")
-    val set = setValue(ui.v, "0x2004")
+    val set = boilerSet(ui.v, "0x2004")
     val state = ui.n("0x2007")?.toInt() ?: 0
     val running = state in 1..8
     val kw = ui.n("0x3706") ?: 0.0   // moc palnika [kW] (panel: moc[kW] = 0x3706); wczesniej blednie 0x4005 w %
