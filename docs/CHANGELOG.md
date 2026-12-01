@@ -1,7 +1,11 @@
+## 0.5.14 — karta HA classic: ekrany podrzędne warstwowo, zapis dla każdego użytkownika
+- HA: zapis z karty (`teklapelletcanv2/write`) nie wymaga już konta administratora — mogą z niego korzystać wszyscy użytkownicy HA; czy karta tylko czyta, czy też zapisuje, wynika z konfiguracji integracji (Rekonfiguruj → uprawnienie). Gdy zapis jest wyłączony, karta pokazuje: „Zapis jest wyłączony w konfiguracji integracji…”.
+- Karta classic: ekrany Kocioł, Palnik, Ogrzewanie 1–4, CWU, Bufor, Solary, Magazyn i Kaskada składane warstwowo z bitmap panelu i danych na żywo: nagłówek „< MENU / tytuł / klucz poziomu PIN / dom”, obraz, duża liczba, nazwa stanu (palnik, obwody CO, solary), przycisk zadanej z ikoną trybu (zmiana trybu oknem), pasek harmonogramu 0–24 z dzisiejszej maski, wskaźniki dolnego paska zależne od stanu, przycisk nastaw (koło zębate). Pozostałe ekrany (Alarmy, Info, Sieć…) bez zmian.
+
 ## 0.5.13 — karta HA classic: Home warstwowy, PIN w menu, edycja nastaw
 - Karta classic (`teklapelletcan-card`): Home składany warstwowo z bitmap panelu i danych na żywo (zegar, dzień, duża temperatura, nazwa stanu palnika z tabeli, zadana z AUTO/MAN, dolny pasek zależny od konfiguracji — przy 1 obwodzie CO jeden radiator, bez CO2; paski stanu palnika/CO/CWU/zasilania, kłódka palnika przy poziomie 0).
 - Usunięty wymyślony przycisk klucza. PIN wpisuje się jak w panelu: Menu → „Poziom menu (PIN)”; 900/999 itd. (z `access_levels.json`) odsłaniają nastawy wyższych poziomów w listach i w „Konfiguracji kotła”.
-- Okna edycji jak w panelu: przełączniki, wybory (radio) i liczby z suwakiem oraz przyciskami +/−; okno Paliwo (−15/−1/+1/+15, zapis 0x3601) i okno Zasilanie (0x2005) z Home. Zapis idzie przez `teklapelletcanv2/write` (administrator HA + token z zapisem; moduł robi odczyt zwrotny).
+- Okna edycji jak w panelu: przełączniki, wybory (radio) i liczby z suwakiem oraz przyciskami +/−; okno Paliwo (−15/−1/+1/+15, zapis 0x3601) i okno Zasilanie (0x2005) z Home. Zapis idzie przez `teklapelletcanv2/write` (moduł robi odczyt zwrotny).
 - Do zrobienia: ekrany podrzędne (Kocioł, Palnik, CO, CWU…) są jeszcze obrazami z firmware z kilkoma polami żywymi; przebudowa warstwowa w kolejnych wydaniach.
 
 ## 0.5.12 — przyciski +/− przy suwakach
