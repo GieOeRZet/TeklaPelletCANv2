@@ -348,7 +348,7 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
     val set = ui.n("0x2004")
     val state = ui.n("0x2007")?.toInt() ?: 0
     val running = state in 1..8
-    val power = ui.n("0x4005") ?: 0.0
+    val kw = ui.n("0x3706") ?: 0.0   // moc palnika [kW] (panel: moc[kW] = 0x3706); wczesniej blednie 0x4005 w %
     val burn = ui.n("0x3710") ?: 0.0
     val image = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12
 
@@ -379,11 +379,12 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                 }
                 Column(Modifier.width(88.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     Image(painterResource(R.drawable.flame_panel), null, Modifier.height(34.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit, colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(t.accent))   // plomien z bitmapy panelu (menu Palnik, nr 85)
+                    Text("${f1(kw, 1)} kW", color = t.text, fontSize = 19.sp)
                     Text("${f1(burn, 1)} kg/h", color = t.textSecondary, fontSize = 14.sp)
                 }
             }
 
-            val cells = (ui.m.screens["kociol"]?.bar ?: emptyList()).filter { IndicatorMemory.visible(ui, it) }
+            val cells = (ui.m.screens["palnik"]?.bar ?: emptyList()).filter { IndicatorMemory.visible(ui, it) }   // pod kaflem Kociol: stany PALNIKA (dmuchawa, podajniki, zapalarka, ruszt), nie pompa/mieszacz kotla
             if (cells.isNotEmpty()) {
                 Row(
                     Modifier.fillMaxWidth().height(46.dp).padding(horizontal = 8.dp),
