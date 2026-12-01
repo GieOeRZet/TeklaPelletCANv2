@@ -368,8 +368,8 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                         Text("›", color = t.text, fontSize = 42.sp, fontWeight = FontWeight.Light)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Box(Modifier.size(11.dp).clip(CircleShape).background(if (running) t.activeGreen else t.idleLed))
-                        Text(ui.m.statusTables["burner"]?.getOrNull(state)?.takeIf { it.isNotBlank() } ?: "Wyłączony", color = if (running) t.activeGreen else t.textSecondary, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)   // nazwa stanu palnika wg tabeli panelu (Rozpalanie, Modulacja...)
+                        Box(Modifier.size(11.dp).clip(CircleShape).background(if (state == 10) Color(0xFFE5534B) else if (running) t.activeGreen else t.idleLed))
+                        Text(ui.m.statusTables["burner"]?.getOrNull(state)?.takeIf { it.isNotBlank() } ?: "Wyłączony", color = if (state == 10) Color(0xFFE5534B) else if (running) t.activeGreen else t.textSecondary, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)   // nazwa stanu palnika wg tabeli panelu (Rozpalanie, Modulacja...)
                     }
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(f1(temp), color = t.text, fontSize = 48.sp, fontWeight = FontWeight.Light)
@@ -564,7 +564,7 @@ private fun glassModules(ui: Ui): List<GlassModule> {
     val v = ui.v
     val demo = ui.src.isDemo
     // Demo configuration is the authoritative module visibility source; live values remain the value source.
-    fun cfg(pid: String): Double? = if (demo) ui.m.demoConfig[pid] else v[pid]
+    fun cfg(pid: String): Double? = if (demo && !Ctl.injected.containsKey(pid)) ui.m.demoConfig[pid] else v[pid]   // wstrzykniete (CI) wartosci maja pierwszenstwo
     val out = mutableListOf<GlassModule>()
     val co = (cfg("0x2105") ?: 0.0).toInt()
     val coSpecs = listOf(
@@ -587,8 +587,8 @@ private fun glassModules(ui: Ui): List<GlassModule> {
     }
     if ((cfg("0x2106") ?: 0.0) != 0.0) out += GlassModule("cwu", "CWU", GlassGlyph.Water, "0x2110", "0x201A", active = (v["0x2014"] ?: 0.0) > 0, accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0)))
     out += GlassModule("fuel", "Paliwo", GlassGlyph.Fuel, "0x3601", null, secondPid = "0x3600", secondLabel = "pojemność", accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0)))
-    if (demo || (cfg("0x2107") ?: 0.0) != 0.0) out += GlassModule("bufor", "Bufor", GlassGlyph.Buffer, "0x2112", null, secondPid = "0x2113", secondLabel = "dół", accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0)))
-    if (demo || (cfg("0x2108") ?: 0.0) != 0.0) out += GlassModule("solary", "Solary", GlassGlyph.Solar, "0x2109", null, secondPid = "0x2101", secondLabel = "moc", accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0)))
+    if ((demo && !Ctl.injected.containsKey("0x2107")) || (cfg("0x2107") ?: 0.0) != 0.0) out += GlassModule("bufor", "Bufor", GlassGlyph.Buffer, "0x2112", null, secondPid = "0x2113", secondLabel = "dół", accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0)))
+    if ((demo && !Ctl.injected.containsKey("0x2108")) || (cfg("0x2108") ?: 0.0) != 0.0) out += GlassModule("solary", "Solary", GlassGlyph.Solar, "0x2109", null, secondPid = "0x2101", secondLabel = "moc", accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0)))
     if ((cfg("0x350C") ?: 0.0) != 0.0) out += GlassModule("kaskada", "Kaskada", GlassGlyph.Cascade, null, null, accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0)))
     if ((cfg("0x3525") ?: 0.0) != 0.0) out += GlassModule("magazyn", "Magazyn paliwa", GlassGlyph.Warehouse, null, null, accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0)))
     return out
