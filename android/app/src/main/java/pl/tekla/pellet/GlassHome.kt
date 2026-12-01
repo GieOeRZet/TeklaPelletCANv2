@@ -369,7 +369,7 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                         Box(Modifier.size(11.dp).clip(CircleShape).background(if (running) t.activeGreen else t.idleLed))
-                        Text(if (running) "Praca" else "Postój", color = if (running) t.activeGreen else t.textSecondary, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                        Text(ui.m.statusTables["burner"]?.getOrNull(state)?.takeIf { it.isNotBlank() } ?: "Wyłączony", color = if (running) t.activeGreen else t.textSecondary, fontSize = 18.sp, fontWeight = FontWeight.Medium)   // nazwa stanu palnika wg tabeli panelu (Rozpalanie, Modulacja...)
                     }
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(f1(temp), color = t.text, fontSize = 48.sp, fontWeight = FontWeight.Light)
@@ -379,7 +379,6 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                 }
                 Column(Modifier.width(88.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     Image(painterResource(R.drawable.flame_panel), null, Modifier.height(34.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit, colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(t.accent))   // plomien z bitmapy panelu (menu Palnik, nr 85)
-                    Text("${f1(power, 0)} %", color = t.text, fontSize = 19.sp)
                     Text("${f1(burn, 1)} kg/h", color = t.textSecondary, fontSize = 14.sp)
                 }
             }

@@ -1,3 +1,7 @@
+## 0.5.5 — stan palnika na Pulpicie, zapis licznika paliwa
+- Android: kafel Kocioł (Pulpit i ekran Kocioł) pokazuje **nazwę stanu palnika z tabeli panelu** (Rozpalanie, Rozżarzanie, Modulacja, Czyszczenie…) zamiast ogólnego „Praca/Postój”. Usunięta wartość „%” obok płomienia (`0x4005`): w oryginalnym ekranie głównym panelu jej nie ma (HOME: dzień, grafika, napis stanu, kapsuła nastawy, pasek przycisków), a nie ma pomiaru, że panel pokazuje ją tak samo.
+- ESP/model: **zapis licznika paliwa 0x3601** włączony (kodowanie zwykłe u16, komenda 0x42 jak 0x3600/0x3603; INFERENCE + „jedyny dotychczasowy zapis na żywym kotle”; zgoda właściciela 2026-12-01). Wymaga tokenu z uprawnieniem zapisu i odczytu zwrotnego; w aplikacji okno „Paliwo” (+/- 5 kg).
+
 ## 0.5.4 — wysokość kafli Pulpitu, okno Paliwo jak w oryginale
 - Android: wiersze kafli na Pulpicie mają stałą wysokość (maks. 112 dp) zamiast rozciągania na całe wolne miejsce, gdy kafli jest mniej.
 - Android: przełączniki w Nastawach **smuklejsze** (ok. 80% rozmiaru, bez dużego pola dotyku; dotknięcie całego wiersza też przełącza).
