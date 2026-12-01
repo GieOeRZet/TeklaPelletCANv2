@@ -1,3 +1,6 @@
+## 0.5.10 — kafelek zadanej AUTO/MAN jak w panelu
+- Android: na kaflu Kocioł (pulpit i ekran Kocioł) zamiast „→ 65 °C” kafelek jak na ekranie Home panelu: liczba zadanej + AUTO/MAN (z `0x2002`: 0 i 2 = AUTO, 1 i 3 = MAN — INFERENCE dla programów harmonogramowych). Liczba: `0x2004`, a gdy < 60 — `0x2003`. CO/CWU bez zmian.
+
 ## 0.5.9 — zadana kotła przy strzałce
 - Android: liczba po strzałce na kaflu Kocioł (pulpit i ekran Kocioł) to wynikowa zadana `0x2004`, a gdy kocioł zwraca wartość spoza zakresu 60–150 (w postoju 7) — zadana ręczna `0x2003` (decyzja właściciela). Zawsze realna wartość z kotła.
 
