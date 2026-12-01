@@ -67,6 +67,9 @@ fun coCount(v: Map<String, Double>): Int = (v["0x2105"] ?: 1.0).toInt().coerceIn
 fun coLabel(i: Int, v: Map<String, Double>): String = if (coCount(v) <= 1) "CO" else "CO $i"
 fun fixCoTitle(t: String, v: Map<String, Double>): String { val m = Regex("^Ogrzewanie (\\d)$").matchEntire(t) ?: return t; return if (coCount(v) <= 1) "Ogrzewanie" else "Ogrzewanie - obwód ${m.groupValues[1]}" }
 
+/** Temperatura zadana wyniku kotla (0x2004) ma zakres 60..150; poza nim (postoj: 7) panel jej nie pokazuje. */
+fun setShown(pid: String?, v: Double?): Boolean = v != null && !(pid == "0x2004" && v < 60.0)
+
 fun f1(x: Double?, d: Int = 1): String = if (x == null || x.isNaN()) "--" else if (d == 0) Math.round(x).toString() else String.format(java.util.Locale.US, "%.${d}f", x)
 val PROGICON = listOf(133, 135, 122, 128, 120)
 fun navTabs(v: Map<String, Double>): List<Triple<String, String, String>> {
@@ -634,7 +637,7 @@ fun ScreenTile(ui: Ui, s: ScreenDef) {
                         Text(s.bigUnit, color = Mut, fontSize = 17.sp, modifier = Modifier.padding(bottom = 7.dp, start = 2.dp))
                     }
                 }
-                if (s.pill != null) Text("→ ${f1(ui.n(s.pill), 1)} °C", color = Acc, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                if (s.pill != null && setShown(s.pill, ui.n(s.pill))) Text("→ ${f1(ui.n(s.pill), 1)} °C", color = Acc, fontSize = 18.sp, fontWeight = FontWeight.Medium)
                 if (s.big == null || s.state != null) for (k in s.kv.filter { it.cond == null || (ui.n(it.cond) ?: 0.0) != 0.0 }.take(5)) Text("${k.label}: ${f1(ui.n(k.pid), k.dec)} ${k.unit}".trim(), color = Txt, fontSize = 12.sp)
                 if (!wide && s.bar.isNotEmpty()) Box(Modifier.padding(top = 2.dp)) { BarView(ui, s.bar, compact = true, start = true) }
             }
@@ -811,21 +814,25 @@ fun Dialogs(ui: Ui, d: Dlg, close: () -> Unit) {
             AlertDialog(onDismissRequest = close, title = { Text("PIN poziomu") }, text = { Column { OutlinedTextField(pin, { pin = it }, singleLine = true, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)); if (err.isNotEmpty()) Text(err, color = Bad, fontSize = 13.sp) } },
                 confirmButton = { TextButton({ scope.launch { val level = BoilerAccess.unlock(pin); ui.toast(when { level > 0 -> "Poziom $level"; level == -1 -> "Opcje deweloperskie włączone"; level == -2 -> "Zbyt wiele prób - spróbuj za minutę"; else -> "Błędny PIN" }); if (level != 0 && level != -2) close() } }) { Text("OK") } }, dismissButton = { TextButton(close) { Text("Anuluj") } }) }
         is Dlg.Fuel -> { val fuelLive = ui.n("0x3601") ?: 0.0; var shown by remember { mutableStateOf<Double?>(null) }
-            val fuel = shown ?: fuelLive; val cap = ui.n("0x3600") ?: 0.0; val res = ui.n("0x3603") ?: 0.0; val level = if (cap > 0.0) (fuel / cap).toFloat().coerceIn(0f, 1f) else 0f; val empty = res > 0.0 && fuel <= res
-            // jak w oryginale (okno HOME "Paliwo"): zbiornik z poziomem, plus / wartosc w kg / minus, OK. Krok 5 kg (INFERENCE), zapis licznika 0x3601 przez modul (token z zapisem)
-            fun step(dv: Double) { scope.launch { val nv = (fuel + dv).coerceIn(0.0, 65535.0); val e = ui.src.write("0x3601", nv); if (e == null) shown = nv else ui.toast(if (e == ERR["no_encoding"]) "Zapis poziomu paliwa nie jest jeszcze włączony (kodowanie zapisu 0x3601 nie zostało zmierzone)." else e) } }
+            val cap = (ui.n("0x3600") ?: 0.0).let { if (it > 0.0) it else 135.0 }; val res = ui.n("0x3603") ?: 0.0
+            val fuel = shown ?: fuelLive; val level = (fuel / cap).toFloat().coerceIn(0f, 1f); val empty = res > 0.0 && fuel <= res
+            // okno paliwa (wzor: panel Estyma): zbiornik z poziomem, suwak 0..pojemnosc (0x3600 z konfiguracji kotla), przyciski -15/-1/+1/+15 kg; kazda zmiana = zapis licznika 0x3601 przez modul (token z zapisem) z odczytem zwrotnym
+            fun commit(nv0: Double) { val nv = nv0.coerceIn(0.0, cap); shown = nv; scope.launch { val e = ui.src.write("0x3601", nv); if (e != null) { shown = null; ui.toast(e) } } }
             AlertDialog(onDismissRequest = close, text = {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                        HopperIcon(level, empty, 96.dp, 118.dp)
-                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Paliwo", color = Txt, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-                            Button({ step(5.0) }, Modifier.width(88.dp)) { Text("+", fontSize = 22.sp) }
-                            Text(f1(fuel, 0) + " kg", color = Txt, fontSize = 26.sp, fontWeight = FontWeight.Light)
-                            Button({ step(-5.0) }, Modifier.width(88.dp)) { Text("−", fontSize = 22.sp) }
-                        }
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                    Text("Paliwo", color = Txt, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp), modifier = Modifier.padding(vertical = 10.dp)) {
+                        HopperIcon(level, empty, 80.dp, 100.dp)
+                        Text(f1(fuel, 0) + " kg", color = Txt, fontSize = 34.sp, fontWeight = FontWeight.Light)
                     }
-                    Text("pojemność " + f1(cap, 0) + " kg · rezerwa " + f1(res, 0) + " kg", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(top = 12.dp))
+                    var drag by remember { mutableFloatStateOf(fuel.toFloat()) }
+                    LaunchedEffect(fuel) { drag = fuel.toFloat() }
+                    Slider(value = drag.coerceIn(0f, cap.toFloat()), onValueChange = { drag = it; shown = Math.round(it).toDouble() }, onValueChangeFinished = { commit(Math.round(drag).toDouble()) }, valueRange = 0f..cap.toFloat())
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("0", color = Mut, fontSize = 11.sp); Text(f1(cap, 0) + " kg", color = Mut, fontSize = 11.sp) }
+                    Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        for ((lbl, dv) in listOf("−15" to -15.0, "−1" to -1.0, "+1" to 1.0, "+15" to 15.0)) OutlinedButton({ commit(fuel + dv) }, Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 2.dp)) { Text(lbl, fontSize = 16.sp, maxLines = 1, softWrap = false) }
+                    }
+                    Text("rezerwa " + f1(res, 0) + " kg (z konfiguracji kotła)", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
                 }
             }, confirmButton = { TextButton(close) { Text("OK") } }) }
         is Dlg.Mode -> { AlertDialog(onDismissRequest = close, title = { Text("Dostęp ESP") }, text = { Text("ESP pracuje w trybie Full. Uprawnienia zapisu są kontrolowane lokalnie przez poziom dostępu aplikacji oraz walidację modelu urządzenia.") }, confirmButton = { TextButton(close) { Text("OK") } }) }
