@@ -5,8 +5,6 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.net.wifi.WifiManager
 import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -193,17 +191,23 @@ fun BleSetupCard(ui: Ui) {
         if (!scanning) { msg = Ble.lastError.ifEmpty { "Nie udało się uruchomić skanowania." } + (if (Build.VERSION.SDK_INT < 31) " Na tym Androidzie skanowanie wymaga też włączonej lokalizacji w telefonie." else ""); bad = true }
         else { msg = ""; needSettings = false; nets = phoneSsids(ctx) }
     }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { _ ->
+    fun afterPerms() {
         if (blePerms.all { granted(it) }) scan()
         else { msg = "Bez uprawnienia „Urządzenia w pobliżu” (Bluetooth) nie wykryję modułu. Włącz je w ustawieniach aplikacji."; bad = true; needSettings = true }
     }
     fun requestAndScan() {
         val miss = allPerms.filter { !granted(it) }
         if (miss.isEmpty()) { scan(); return }
-        try { launcher.launch(miss.toTypedArray()) }
-        catch (e: Throwable) { msg = "Nie można wyświetlić prośby o uprawnienia (" + e.javaClass.simpleName + (e.message?.let { ": " + it.take(80) } ?: "") + "). Włącz je w ustawieniach aplikacji."; bad = true; needSettings = true }
+        // klasyczna prosba (nie ActivityResult API): FragmentActivity odrzuca kody zadan > 16 bit
+        var c: android.content.Context = ctx
+        while (c is android.content.ContextWrapper && c !is android.app.Activity) c = c.baseContext
+        val act = c as? android.app.Activity
+        if (act == null) { msg = "Nie można wyświetlić prośby o uprawnienia. Włącz je w ustawieniach aplikacji."; bad = true; needSettings = true; return }
+        PermResult.cb = { afterPerms() }
+        try { androidx.core.app.ActivityCompat.requestPermissions(act, miss.toTypedArray(), 77) }
+        catch (e: Throwable) { PermResult.cb = null; msg = "Nie można wyświetlić prośby o uprawnienia (" + e.javaClass.simpleName + (e.message?.let { ": " + it.take(80) } ?: "") + "). Włącz je w ustawieniach aplikacji."; bad = true; needSettings = true }
     }
-    DisposableEffect(Unit) { onDispose { Ble.stopScan() } }
+    DisposableEffect(Unit) { onDispose { Ble.stopScan(); PermResult.cb = null } }
     Card("Nowy moduł (Bluetooth)") {
         val setup = info?.optBoolean("setup_needed") == true
         if (newCode != null) {
@@ -276,3 +280,6 @@ private fun ThemeCard() {
         }
     }
 }
+
+/** Wynik klasycznej prosby o uprawnienia (MainActivity.onRequestPermissionsResult). */
+object PermResult { @Volatile var cb: (() -> Unit)? = null }

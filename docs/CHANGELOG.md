@@ -1,3 +1,6 @@
+## 0.5.7 — prośba o uprawnienia Bluetooth (poprawka)
+- Android: „Szukaj modułów” nie wyświetlało prośby o uprawnienia — `IllegalArgumentException: Can only use lower 16 bits for requestCode` (FragmentActivity odrzuca kody żądań z ActivityResult API). Prośba idzie teraz klasycznie (`ActivityCompat.requestPermissions`, wynik w `MainActivity.onRequestPermissionsResult`). To była prawdziwa przyczyna wcześniejszego „Włącz Bluetooth” i awarii.
+
 ## 0.5.6 — uprawnienia i skanowanie Bluetooth
 - Android: przycisk „Szukaj modułów” sprawdza uprawnienia przed skanowaniem i prosi tylko o brakujące: „Urządzenia w pobliżu” (BLUETOOTH_SCAN/CONNECT, Android 12+) oraz do listy sieci Wi‑Fi telefonu NEARBY_WIFI_DEVICES (Android 13+) albo lokalizacja (starsze). Dodane `ACCESS_COARSE_LOCATION` i `NEARBY_WIFI_DEVICES` w manifeście (Android 12+ wymaga COARSE razem z FINE). Gdy prośba nie może się wyświetlić lub uprawnienie jest zablokowane: komunikat z powodem i przycisk „Otwórz ustawienia aplikacji”. Wcześniej błąd prośby był maskowany próbą skanowania bez uprawnień i komunikatem „Włącz Bluetooth”.
 - Android: komunikat po nieudanym skanowaniu podaje konkretny powód (Bluetooth wyłączony, skaner niedostępny, wyjątek z nazwą i opisem).
