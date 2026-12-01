@@ -67,6 +67,15 @@ fun coCount(v: Map<String, Double>): Int = (v["0x2105"] ?: 1.0).toInt().coerceIn
 fun coLabel(i: Int, v: Map<String, Double>): String = if (coCount(v) <= 1) "CO" else "CO $i"
 fun fixCoTitle(t: String, v: Map<String, Double>): String { val m = Regex("^Ogrzewanie (\\d)$").matchEntire(t) ?: return t; return if (coCount(v) <= 1) "Ogrzewanie" else "Ogrzewanie - obwód ${m.groupValues[1]}" }
 
+/** Kafelek zadanej jak w panelu Estyma (Home): liczba + AUTO/MAN (0x2002: 0,2 = AUTO; 1,3 = MAN - INFERENCE dla programow harmonogramowych). */
+@Composable
+fun SetBadge(value: Double, program: Int?) {
+    Row(Modifier.clip(RoundedCornerShape(8.dp)).background(Color.Black.copy(alpha = 0.35f)).border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(f1(value, 0), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+        if (program != null) Text(if (program == 1 || program == 3) "MAN" else "AUTO", color = Color.White.copy(alpha = 0.75f), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
 /** Zadana kotla przy strzalce: wynikowa 0x2004 (zakres 60..150), a gdy kociol zwraca wartosc spoza zakresu (postoj: 7) - zadana reczna 0x2003 (decyzja wlasciciela). */
 fun boilerSet(v: Map<String, Double>, pid: String?): Double? { val x = v[pid ?: return null]; return if (pid == "0x2004" && (x == null || x < 60.0)) v["0x2003"] else x }
 
@@ -637,7 +646,7 @@ fun ScreenTile(ui: Ui, s: ScreenDef) {
                         Text(s.bigUnit, color = Mut, fontSize = 17.sp, modifier = Modifier.padding(bottom = 7.dp, start = 2.dp))
                     }
                 }
-                if (s.pill != null && boilerSet(ui.v, s.pill) != null) Text("→ ${f1(boilerSet(ui.v, s.pill), 1)} °C", color = Acc, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                if (s.pill != null && boilerSet(ui.v, s.pill) != null) { if (s.pill == "0x2004") SetBadge(boilerSet(ui.v, s.pill)!!, ui.n("0x2002")?.toInt()) else Text("→ ${f1(boilerSet(ui.v, s.pill), 1)} °C", color = Acc, fontSize = 18.sp, fontWeight = FontWeight.Medium) }
                 if (s.big == null || s.state != null) for (k in s.kv.filter { it.cond == null || (ui.n(it.cond) ?: 0.0) != 0.0 }.take(5)) Text("${k.label}: ${f1(ui.n(k.pid), k.dec)} ${k.unit}".trim(), color = Txt, fontSize = 12.sp)
                 if (!wide && s.bar.isNotEmpty()) Box(Modifier.padding(top = 2.dp)) { BarView(ui, s.bar, compact = true, start = true) }
             }
