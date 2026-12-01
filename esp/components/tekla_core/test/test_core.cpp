@@ -37,7 +37,8 @@ int main() {
   CHECK(plan_write(Mode::Full, 3, 4, 0x2001, 20).err == WriteErr::NotWritable);
   CHECK(plan_write(Mode::Full, 3, 4, 0x1234, 1).err == WriteErr::UnknownPid);
   // licznik paliwa 0x3601 (jedyny dotychczasowy zapis na zywym kotle): plain kg
-  const PidEntry* fe = find_pid(0x3601); CHECK(fe != nullptr);
+  const PidEntry* fe = find_pid(0x3601); CHECK(fe != nullptr && fe->enc == WE_PLAIN);
+  CHECK(plan_write(Mode::Full, 3, 4, 0x3601, 100).err == WriteErr::Ok && plan_write(Mode::Full, 3, 4, 0x3601, 70000).err == WriteErr::OutOfRange);
   // reguly ikon
   CHECK(mixer_icon(0x100) == MIX_NONE && mixer_icon(0x101) == MIX_CLOSE_BLUE_106 && mixer_icon(0x102) == MIX_OPEN_RED_107);
   CHECK(!burner_led_on(0) && burner_led_on(1) && burner_led_on(8) && !burner_led_on(9) && !burner_led_on(10));

@@ -430,7 +430,7 @@
   {0x352A, TT_U8, PM_LIVE, 0LL, 1LL, WE_NONE, 1.0f}, /* Ext. fuel stor. reserve sens. state */
   {0x352B, TT_U8, PM_SETTING, 5LL, 100LL, WE_PLAIN, 1.0f}, /* Ext. fuel storage max cycles no. */
   {0x3600, TT_U16, PM_SETTING, 10LL, 1500LL, WE_PLAIN, 1.0f}, /* Tank capacity [kg] */
-  {0x3601, TT_U16, PM_SETTING, 0LL, 65535LL, WE_NONE, 1.0f}, /* How much fuel left in tank [kg] */
+  {0x3601, TT_U16, PM_SETTING, 0LL, 65535LL, WE_PLAIN, 1.0f}, /* How much fuel left in tank [kg] */
   {0x3602, TT_U8, PM_LIVE, 0LL, 1LL, WE_NONE, 1.0f}, /* Is fuel reserve */
   {0x3603, TT_U16, PM_SETTING, 0LL, 100LL, WE_PLAIN, 1.0f}, /* Fuel reserve [kg] */
   {0x3604, TT_U16, PM_SETTING, 0LL, 100LL, WE_PLAIN, 1.0f}, /* Fuel reserve [kg] */

@@ -620,11 +620,12 @@ fun ScreenTile(ui: Ui, s: ScreenDef) {
                 val statusText = when {
                     s.state != null -> null
                     s.status != null -> ui.m.statusTables["ch"]?.getOrNull(ui.n(s.status)?.toInt() ?: 0)
-                    s.image -> if ((ui.n("0x2007") ?: 0.0).toInt() in 1..8) "Praca" else "Postój"
+                    s.image -> ui.m.statusTables["burner"]?.getOrNull((ui.n("0x2007") ?: 0.0).toInt())?.takeIf { it.isNotBlank() } ?: "Wyłączony"   // nazwa stanu palnika wg tabeli panelu
                     else -> null
                 }
+                val burnerIdle = s.image && (ui.n("0x2007") ?: 0.0).toInt() !in 1..8   // kociol: dioda szara poza stanami 1-8
                 if (!statusText.isNullOrBlank()) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.size(10.dp).clip(CircleShape).background(if (statusText == "Postój") Mut.copy(alpha = .5f) else Okc)); Text(statusText, color = if (statusText == "Postój") Mut else Okc, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                    Box(Modifier.size(10.dp).clip(CircleShape).background(if (burnerIdle) Mut.copy(alpha = .5f) else Okc)); Text(statusText, color = if (burnerIdle) Mut else Okc, fontSize = 16.sp, fontWeight = FontWeight.Medium)
                 }
                 if (s.big != null) {
                     if (s.state != null) Text(ui.m.statusTables[s.state]?.getOrNull(ui.n(s.stateP ?: s.big)?.toInt() ?: 0) ?: "?", color = Txt, fontSize = 24.sp, fontWeight = FontWeight.Light)
