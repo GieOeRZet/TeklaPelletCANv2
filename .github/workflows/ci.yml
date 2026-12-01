@@ -104,7 +104,7 @@ jobs:
           api-level: 34
           arch: x86_64
           profile: pixel_6
-          script: sh tools/android_shots.sh
+          script: sh -c 'sh tools/android_shots.sh; r=$?; sh tools/android_scen.sh || true; exit $r'
       - name: Publikacja zrzutow jako artefakt CI
         uses: actions/upload-artifact@v4
         with:

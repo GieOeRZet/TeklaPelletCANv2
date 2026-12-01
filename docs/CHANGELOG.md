@@ -1,5 +1,8 @@
 ## 0.5.7 — prośba o uprawnienia Bluetooth (poprawka)
 - Android: „Szukaj modułów” nie wyświetlało prośby o uprawnienia — `IllegalArgumentException: Can only use lower 16 bits for requestCode` (FragmentActivity odrzuca kody żądań z ActivityResult API). Prośba idzie teraz klasycznie (`ActivityCompat.requestPermissions`, wynik w `MainActivity.onRequestPermissionsResult`). To była prawdziwa przyczyna wcześniejszego „Włącz Bluetooth” i awarii.
+- Android: kafel „Paliwo” na pulpicie pokazywał „Brak ekranu: fuel” — otwiera teraz okno paliwa (+/- kg).
+- Moduł: po zapisie odczyt zwrotny ponawiany do 4 razy co 150 ms (kocioł zatwierdza z opóźnieniem); przy `verify_failed` odpowiedź zawiera `sent`/`back`, a aplikacja pokazuje „(wysłano X, odczyt Y)” do diagnozy.
+- Narzędzia/CI: `--es inject "PID=wartość;..." --ez freeze true` w trybie demo oraz `tools/android_scen.sh` — zrzuty ekranów dla 8 scenariuszy (postój, rozpalanie, moc, alarm, minimalna konfiguracja, mało paliwa, mróz/gorący) w `docs/zrzuty_android/scen/`.
 
 ## 0.5.6 — uprawnienia i skanowanie Bluetooth
 - Android: przycisk „Szukaj modułów” sprawdza uprawnienia przed skanowaniem i prosi tylko o brakujące: „Urządzenia w pobliżu” (BLUETOOTH_SCAN/CONNECT, Android 12+) oraz do listy sieci Wi‑Fi telefonu NEARBY_WIFI_DEVICES (Android 13+) albo lokalizacja (starsze). Dodane `ACCESS_COARSE_LOCATION` i `NEARBY_WIFI_DEVICES` w manifeście (Android 12+ wymaga COARSE razem z FINE). Gdy prośba nie może się wyświetlić lub uprawnienie jest zablokowane: komunikat z powodem i przycisk „Otwórz ustawienia aplikacji”. Wcześniej błąd prośby był maskowany próbą skanowania bez uprawnień i komunikatem „Włącz Bluetooth”.

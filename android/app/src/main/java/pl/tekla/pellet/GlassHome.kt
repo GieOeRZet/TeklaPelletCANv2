@@ -325,12 +325,12 @@ private fun GlassHomeModuleGrid(
                 val left = row.getOrNull(0)
                 val right = row.getOrNull(1)
                 if (left != null) {
-                    GlassModuleTile(left, Modifier.weight(1f)) { ui.go(left.id) }
+                    GlassModuleTile(left, Modifier.weight(1f)) { if (left.id == "fuel") ui.open(Dlg.Fuel) else ui.go(left.id) }
                 } else {
                     Spacer(Modifier.weight(1f))
                 }
                 if (right != null) {
-                    GlassModuleTile(right, Modifier.weight(1f)) { ui.go(right.id) }
+                    GlassModuleTile(right, Modifier.weight(1f)) { if (right.id == "fuel") ui.open(Dlg.Fuel) else ui.go(right.id) }
                 } else {
                     Spacer(Modifier.weight(1f))
                 }
