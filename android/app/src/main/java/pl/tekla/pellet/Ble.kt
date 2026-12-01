@@ -25,9 +25,16 @@ object Ble {
     }
     private fun adapter(c: Context): BluetoothAdapter? = (c.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
     fun available(c: Context): Boolean = adapter(c)?.isEnabled == true
+    /** Powod ostatniej nieudanej proby skanowania (do pokazania uzytkownikowi zamiast ogolnego "wlacz Bluetooth"). */
+    @Volatile var lastError: String = ""
     fun startScan(c: Context): Boolean {
-        val s = adapter(c)?.takeIf { it.isEnabled }?.bluetoothLeScanner ?: return false; devices.value = emptyMap(); scanner = s
-        return try { s.startScan(listOf(ScanFilter.Builder().setServiceUuid(ParcelUuid(SVC)).build()), ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(), cb); true } catch (e: Exception) { false }
+        lastError = ""
+        val ad = adapter(c) ?: run { lastError = "Ten telefon nie udostępnia Bluetooth."; return false }
+        if (!ad.isEnabled) { lastError = "Bluetooth jest wyłączony w telefonie."; return false }
+        val s = ad.bluetoothLeScanner ?: run { lastError = "Skaner Bluetooth jest niedostępny (spróbuj wyłączyć i włączyć Bluetooth)."; return false }
+        devices.value = emptyMap(); scanner = s
+        return try { s.startScan(listOf(ScanFilter.Builder().setServiceUuid(ParcelUuid(SVC)).build()), ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(), cb); true }
+        catch (e: Exception) { lastError = "Nie udało się uruchomić skanowania (" + e.javaClass.simpleName + (e.message?.let { ": " + it.take(90) } ?: "") + ")."; false }
     }
     fun stopScan() { try { scanner?.stopScan(cb) } catch (e: Exception) { }; scanner = null }
 
