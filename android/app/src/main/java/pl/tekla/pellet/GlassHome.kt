@@ -375,7 +375,7 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                         Text(f1(temp), color = t.text, fontSize = 48.sp, fontWeight = FontWeight.Light)
                         Text("°C", color = t.textSecondary, fontSize = 17.sp, modifier = Modifier.padding(bottom = 7.dp, start = 2.dp))
                     }
-                    Text("→ ${f1(set, 1)} °C", color = t.accent, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                    if (setShown("0x2004", set)) Text("→ ${f1(set, 1)} °C", color = t.accent, fontSize = 18.sp, fontWeight = FontWeight.Medium)
                 }
                 Column(Modifier.width(88.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     Image(painterResource(R.drawable.flame_panel), null, Modifier.height(34.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit, colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(t.accent))   // plomien z bitmapy panelu (menu Palnik, nr 85)

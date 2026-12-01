@@ -1,3 +1,8 @@
+## 0.5.8 — zapis jak w v1, okno paliwa, temperatura zadana kotła
+- Moduł: gdy zapis ramką „jak panel” (0x42) nie zostanie potwierdzony odczytem zwrotnym, ta sama wartość (po strażnikach: PID, zakres, token) jest wysyłana standardowym SDO download (0x2F/0x2B/0x23, sub 1) — kodowanie ze starego TeklaPelletCAN v1, gdzie zapisy działały. Odpowiedź `verify_failed` zawiera `sent`, `back`, `std` (czy próbowano standardowego zapisu). Hipoteza (INFERENCE): kocioł mógł nie traktować 0x42 jako zapisu; do potwierdzenia na sprzęcie.
+- Android: okno Paliwo — suwak 0…pojemność (0x3600 z konfiguracji kotła), przyciski −15/−1/+1/+15 kg, każda zmiana zapisuje licznik 0x3601 z odczytem zwrotnym.
+- Android: temperatura zadana kotła (0x2004, zakres 60–150) nie jest pokazywana, gdy wynosi < 60 (w postoju moduł zwraca 7) — jak w panelu.
+
 ## 0.5.7 — prośba o uprawnienia Bluetooth (poprawka)
 - Android: „Szukaj modułów” nie wyświetlało prośby o uprawnienia — `IllegalArgumentException: Can only use lower 16 bits for requestCode` (FragmentActivity odrzuca kody żądań z ActivityResult API). Prośba idzie teraz klasycznie (`ActivityCompat.requestPermissions`, wynik w `MainActivity.onRequestPermissionsResult`). To była prawdziwa przyczyna wcześniejszego „Włącz Bluetooth” i awarii.
 - Android: kafel „Paliwo” na pulpicie pokazywał „Brak ekranu: fuel” — otwiera teraz okno paliwa (+/- kg).
