@@ -81,7 +81,8 @@ class DemoSource(private val model: AppModel, private val scope: CoroutineScope)
     }
 
     private fun publish() {
-        val m = HashMap(store); val ph = (tick / 8) % 8; val bs = intArrayOf(0, 1, 2, 5, 5, 6, 7, 0)[ph]; val run = bs in 1..8
+        val m = HashMap(store); if (Ctl.freeze) { m.putAll(Ctl.injected); _values.value = m; return }
+        val ph = (tick / 8) % 8; val bs = intArrayOf(0, 1, 2, 5, 5, 6, 7, 0)[ph]; val run = bs in 1..8
         fun w(a: Double, b: Double) = Math.round((a + sin(tick / 6.0) * b) * 10) / 10.0
         m["0x2007"] = bs.toDouble(); m["0x2001"] = w(62.0, 3.0); m["0x4000"] = w(41.0, 1.0); m["0x4001"] = w(48.0, 2.0); m["0x2110"] = w(53.0, 1.0)
         m["0x4005"] = if (run) 30.0 else 0.0; m["0x3706"] = if (run) 5.2 else 0.0; m["0x3710"] = if (run) 1.4 else 0.0; m["0x2250"] = if (run) 100.0 else 0.0
@@ -89,7 +90,7 @@ class DemoSource(private val model: AppModel, private val scope: CoroutineScope)
         m["0x2254"] = if (run) 1.0 else 0.0; m["0x2251"] = if (run && tick % 6 < 3) 1.0 else 0.0
         m["0x2252"] = if (bs == 1 || bs == 5) 1.0 else 0.0; m["0x2253"] = if (bs == 1) 1.0 else 0.0; m["0x2276"] = if (bs == 7) 1.0 else 0.0
         m["0x22B9"] = if (ph == 2) 2.0 else if (ph == 5) 1.0 else 0.0
-        _values.value = m
+        m.putAll(Ctl.injected); _values.value = m
     }
 
     override suspend fun read(pids: List<String>): Map<String, Double> = pids.mapNotNull { p -> store[fmtPid(p)]?.let { fmtPid(p) to it } }.toMap()
@@ -167,7 +168,7 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
             http.newCall(req).execute().use { r -> val t = r.body?.string() ?: "{}"; try { JSONObject(t) } catch (e: Exception) { JSONObject().put("ok", false).put("code", "bad_response") } }
         } catch (e: Exception) { JSONObject().put("ok", false).put("code", "network").put("msg", e.message ?: "brak połączenia") }
     }
-    private fun err(j: JSONObject): String = ERR[j.optString("code")] ?: (j.optString("msg").ifEmpty { "Błąd: " + j.optString("code") })
+    private fun err(j: JSONObject): String = ERR[j.optString("code")]?.let { m -> if (j.has("sent")) m + " (wysłano " + j.optInt("sent") + ", odczyt " + j.optInt("back") + ")" else m } ?: (j.optString("msg").ifEmpty { "Błąd: " + j.optString("code") })
     private fun offline(): String? = if (connected.value) null else OFFLINE_MSG.also { Ctl.notify(it) }
 
     fun start() {
