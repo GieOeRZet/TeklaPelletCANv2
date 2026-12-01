@@ -369,7 +369,7 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                         Box(Modifier.size(11.dp).clip(CircleShape).background(if (running) t.activeGreen else t.idleLed))
-                        Text(ui.m.statusTables["burner"]?.getOrNull(state)?.takeIf { it.isNotBlank() } ?: "Wyłączony", color = if (running) t.activeGreen else t.textSecondary, fontSize = 18.sp, fontWeight = FontWeight.Medium)   // nazwa stanu palnika wg tabeli panelu (Rozpalanie, Modulacja...)
+                        Text(ui.m.statusTables["burner"]?.getOrNull(state)?.takeIf { it.isNotBlank() } ?: "Wyłączony", color = if (running) t.activeGreen else t.textSecondary, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)   // nazwa stanu palnika wg tabeli panelu (Rozpalanie, Modulacja...)
                     }
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(f1(temp), color = t.text, fontSize = 48.sp, fontWeight = FontWeight.Light)

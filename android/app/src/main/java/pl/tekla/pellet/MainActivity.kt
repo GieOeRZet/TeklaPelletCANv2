@@ -72,7 +72,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         }
         Ctl.startTick = intent?.getIntExtra("tick", 0) ?: 0
         Ctl.freeze = intent?.getBooleanExtra("freeze", false) ?: false
-        Ctl.injected = (intent?.getStringExtra("inject") ?: "").split(';').mapNotNull { kv -> val p = kv.split('='); if (p.size == 2) p[0].trim().let { k -> p[1].trim().toDoubleOrNull()?.let { v -> normPid(k) to v } } else null }.toMap()
+        Ctl.injected = (intent?.getStringExtra("inject") ?: "").split(',', ';').mapNotNull { kv -> val p = kv.split('='); if (p.size == 2) p[0].trim().let { k -> p[1].trim().toDoubleOrNull()?.let { v -> normPid(k) to v } } else null }.toMap()
         CrashLog.install(this)
         Ctl.init(this)
         Ctl.appUnlocked = !AppLock.isSet()
