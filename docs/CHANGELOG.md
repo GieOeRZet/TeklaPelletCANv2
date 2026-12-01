@@ -1,3 +1,9 @@
+## 0.5.13 — karta HA classic: Home warstwowy, PIN w menu, edycja nastaw
+- Karta classic (`teklapelletcan-card`): Home składany warstwowo z bitmap panelu i danych na żywo (zegar, dzień, duża temperatura, nazwa stanu palnika z tabeli, zadana z AUTO/MAN, dolny pasek zależny od konfiguracji — przy 1 obwodzie CO jeden radiator, bez CO2; paski stanu palnika/CO/CWU/zasilania, kłódka palnika przy poziomie 0).
+- Usunięty wymyślony przycisk klucza. PIN wpisuje się jak w panelu: Menu → „Poziom menu (PIN)”; 900/999 itd. (z `access_levels.json`) odsłaniają nastawy wyższych poziomów w listach i w „Konfiguracji kotła”.
+- Okna edycji jak w panelu: przełączniki, wybory (radio) i liczby z suwakiem oraz przyciskami +/−; okno Paliwo (−15/−1/+1/+15, zapis 0x3601) i okno Zasilanie (0x2005) z Home. Zapis idzie przez `teklapelletcanv2/write` (administrator HA + token z zapisem; moduł robi odczyt zwrotny).
+- Do zrobienia: ekrany podrzędne (Kocioł, Palnik, CO, CWU…) są jeszcze obrazami z firmware z kilkoma polami żywymi; przebudowa warstwowa w kolejnych wydaniach.
+
 ## 0.5.12 — przyciski +/− przy suwakach
 - Android: okno edycji liczby (nastawy z suwakiem) ma przyciski − i + obok wartości (krok z modelu). Okno Paliwo miało je już (−15/−1/+1/+15).
 
