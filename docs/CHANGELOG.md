@@ -1,3 +1,6 @@
+## 0.5.12 — przyciski +/− przy suwakach
+- Android: okno edycji liczby (nastawy z suwakiem) ma przyciski − i + obok wartości (krok z modelu). Okno Paliwo miało je już (−15/−1/+1/+15).
+
 ## 0.5.11 — kafel Kocioł jak ekran Home panelu
 - Android: główny kafel pulpitu odwzorowuje ekran Home panelu Estyma bez nastaw: kocioł po lewej, duża temperatura, pod nią nazwa stanu palnika, w prawym górnym rogu kafelek zadanej z AUTO/MAN (kolory z motywu), pod spodem moc/zużycie, na dole kontrolki palnika. Usunięty tytuł „Kocioł ›” i osobna kolumna z płomieniem (cały kafel nadal otwiera ekran Kocioł).
 

@@ -868,7 +868,13 @@ fun NumberDialog(title: String, lo: Double, hi: Double, step: Double, cur: Doubl
     var v by remember { mutableFloatStateOf(min(max(cur, lo), hi).toFloat()) }
     val steps = if (step > 0) max(0, Math.round((hi - lo) / step).toInt() - 1) else 0
     AlertDialog(onDismissRequest = close, title = { Text(title) }, text = { Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(f1(v.toDouble(), if (step < 1.0) 1 else 0), fontSize = 40.sp, fontWeight = FontWeight.Light, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+        val st = if (step > 0) step else 1.0
+        fun nudge(d: Double) { v = (Math.round((v - lo) / st + d / st) * st + lo).coerceIn(lo, max(hi, lo)).toFloat() }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            OutlinedButton({ nudge(-st) }, Modifier.width(60.dp), contentPadding = PaddingValues(0.dp)) { Text("−", fontSize = 24.sp) }
+            Text(f1(v.toDouble(), if (step < 1.0) 1 else 0), fontSize = 40.sp, fontWeight = FontWeight.Light, textAlign = TextAlign.Center)
+            OutlinedButton({ nudge(st) }, Modifier.width(60.dp), contentPadding = PaddingValues(0.dp)) { Text("+", fontSize = 24.sp) }
+        }
         Slider(v, { v = it }, valueRange = lo.toFloat()..max(hi, lo + 0.001).toFloat(), steps = steps)
         Row(Modifier.fillMaxWidth()) { Text(f1(lo, if (step < 1.0) 1 else 0), color = Mut, fontSize = 12.sp, modifier = Modifier.weight(1f)); Text(f1(hi, if (step < 1.0) 1 else 0), color = Mut, fontSize = 12.sp) }
         if (err.isNotEmpty()) Text(err, color = Bad, fontSize = 13.sp) } },
