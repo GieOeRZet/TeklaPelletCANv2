@@ -1,3 +1,6 @@
+## 0.5.9 — zadana kotła przy strzałce
+- Android: liczba po strzałce na kaflu Kocioł (pulpit i ekran Kocioł) to wynikowa zadana `0x2004`, a gdy kocioł zwraca wartość spoza zakresu 60–150 (w postoju 7) — zadana ręczna `0x2003` (decyzja właściciela). Zawsze realna wartość z kotła.
+
 ## 0.5.8 — zapis jak w v1, okno paliwa, temperatura zadana kotła
 - Moduł: gdy zapis ramką „jak panel” (0x42) nie zostanie potwierdzony odczytem zwrotnym, ta sama wartość (po strażnikach: PID, zakres, token) jest wysyłana standardowym SDO download (0x2F/0x2B/0x23, sub 1) — kodowanie ze starego TeklaPelletCAN v1, gdzie zapisy działały. Odpowiedź `verify_failed` zawiera `sent`, `back`, `std` (czy próbowano standardowego zapisu). Hipoteza (INFERENCE): kocioł mógł nie traktować 0x42 jako zapisu; do potwierdzenia na sprzęcie.
 - Android: okno Paliwo — suwak 0…pojemność (0x3600 z konfiguracji kotła), przyciski −15/−1/+1/+15 kg, każda zmiana zapisuje licznik 0x3601 z odczytem zwrotnym.
