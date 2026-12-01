@@ -1,7 +1,7 @@
-/* TeklaPelletCAN-card v0.1 - karta Lovelace: panel Estyma igneoTouch 1:1 (ekrany renderowane z oprogramowania panelu FW2213TK) z danymi na zywo z modulu.
-   Typ karty: custom:teklapelletcan-card   Opcje: entry_id (gdy kilka modulow), level (0-3, na sztywno; bez tego poziom ustawia PIN wpisany w karcie - przycisk klucza), title.
-   Zrodlo danych: integracja TeklaPelletCANv2 (polecenie websocket teklapelletcanv2/subscribe) - bez tworzenia encji. TYLKO ODCZYT: karta niczego nie zapisuje do kotla.
-   Czesc ekranow panelu to obrazy wyrenderowane z firmware; zywe sa pola tekstowe z powiazaniem PID (reszta, np. ikony, pokazuje stan z renderu). Szczegoly: ha/README.md. */
+/* TeklaPelletCAN-card v0.2 - karta Lovelace: panel Estyma igneoTouch, zawartosc 1:1 wg firmware FW2213TK, dane na zywo z modulu.
+   Typ karty: custom:teklapelletcan-card   Opcje: entry_id (gdy kilka modulow), level (0-3, na sztywno; bez tego poziom ustawia PIN wpisany w menu: Menu > Poziom menu (PIN)), title.
+   Home: skladany warstwowo z bitmap panelu (stan palnika z tabeli, zadana z AUTO/MAN, dolny pasek zalezny od konfiguracji 0x2105/0x2106, paski stanu). Menu i listy nastaw: zakres wg poziomu PIN (900/999/... z access_levels.json); edycja nastaw przez okna (przelacznik, wybor, liczba z suwakiem i przyciskami +/-) i zapis przez integracje (wymaga administratora HA i tokenu z zapisem; modul robi odczyt zwrotny).
+   Ekrany podrzedne (Kociol, Palnik, CO, CWU...) sa na razie obrazami z firmware z kilkoma zywymi polami - przebudowa warstwowa w toku. Szczegoly: ha/README.md. */
 const BASE = "/teklapelletcanv2/";
 const FONT_PX = [12, 20, 26, 36, 64, 92];
 const SCREEN_BY_ROW = {0:"KOCIOL",1:"PALNIK",2:"OGRZEWANIE1",3:"OGRZEWANIE2",4:"OGRZEWANIE3",5:"OGRZEWANIE4",6:"CWU",7:"SOLARY",8:"BUFOR",9:"KASKADA",10:"MAGAZYN",11:"ALARMY",12:"INFO",17:"TEST_WYJSC",18:"STATYSTYKI",19:"SIEC",20:"INTERNET"};
@@ -13,20 +13,19 @@ const CSS = `:host{display:block}ha-card{overflow:hidden;background:#0f1218}
 .list{max-width:480px;margin:0 auto;color:#e8ecf4;font:15px system-ui,sans-serif;min-height:272px;background:#1a1f2a}
 .hd{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #2a3040;font-weight:600}.hd button{background:none;border:0;color:#e8703a;font-size:20px;cursor:pointer}
 .row{display:flex;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid #232938;cursor:pointer}.row:hover{background:#222a38}.row .v{color:#e8703a;white-space:nowrap}.mut{color:#8b93a7;padding:14px}
-.key{position:absolute;left:44%;bottom:6px;z-index:6;min-width:30px;height:26px;border-radius:13px;border:1px solid #fff4;background:#000a;color:#ffb066;font:12px system-ui,sans-serif;cursor:pointer;padding:0 8px}.pin{position:absolute;inset:0;z-index:7;background:#000c;display:flex;align-items:center;justify-content:center}.pin div{background:#1a1f2a;border:1px solid #2a3040;border-radius:10px;padding:14px;color:#e8ecf4;font:14px system-ui,sans-serif;display:flex;flex-direction:column;gap:8px;min-width:200px}.pin input{font-size:18px;padding:6px;border-radius:6px;border:1px solid #2a3040;background:#0f1218;color:#e8ecf4}.pin button{padding:6px 10px;border-radius:6px;border:0;background:#e8703a;color:#fff;cursor:pointer}.pin .e{color:#ff8a80;min-height:1em}.st{position:absolute;right:6px;top:4px;font:11px system-ui,sans-serif;color:#ffb066;background:#000a;border-radius:6px;padding:2px 6px;pointer-events:none;z-index:5}`;
+.t{position:absolute;color:#fff;white-space:nowrap}.badge{position:absolute;background:linear-gradient(#4a4a4a,#262626);border:1px solid #5a5a5a;border-radius:5px;color:#fff;cursor:pointer}.cell{position:absolute;top:197px;height:75px;background-size:100% 100%;cursor:pointer}.cell img{pointer-events:none}.home img{pointer-events:none}.dlgx{position:absolute;inset:0;z-index:8;background:#000b;display:flex;align-items:center;justify-content:center}.dlgx .box{background:#1a1f2a;border:1px solid #2a3040;border-radius:10px;padding:16px;color:#e8ecf4;font:15px system-ui,sans-serif;min-width:240px;max-width:92%}.dlgx .tt{font-weight:600;margin-bottom:10px}.dlgx .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}.dlgx button{background:#2a3040;color:#e8ecf4;border:0;border-radius:8px;padding:8px 14px;font:14px system-ui,sans-serif;cursor:pointer}.dlgx button.ok,.dlgx button.sel{background:#e8703a;color:#fff}.dlgx .big{font-size:38px;font-weight:300;text-align:center;margin:4px 0}.dlgx .num input{width:100%}.dlgx .rowb{display:flex;gap:6px;margin-top:8px}.dlgx .rowb button{flex:1}.dlgx .radios{display:flex;flex-direction:column;gap:6px}.dlgx .er{color:#ff7a6a;font-size:13px;margin-top:6px}.dlgx .mut2{color:#8b93a7;font-size:12px;margin-top:8px;text-align:center}.key{position:absolute;left:44%;bottom:6px;z-index:6;min-width:30px;height:26px;border-radius:13px;border:1px solid #fff4;background:#000a;color:#ffb066;font:12px system-ui,sans-serif;cursor:pointer;padding:0 8px}.pin{position:absolute;inset:0;z-index:7;background:#000c;display:flex;align-items:center;justify-content:center}.pin div{background:#1a1f2a;border:1px solid #2a3040;border-radius:10px;padding:14px;color:#e8ecf4;font:14px system-ui,sans-serif;display:flex;flex-direction:column;gap:8px;min-width:200px}.pin input{font-size:18px;padding:6px;border-radius:6px;border:1px solid #2a3040;background:#0f1218;color:#e8ecf4}.pin button{padding:6px 10px;border-radius:6px;border:0;background:#e8703a;color:#fff;cursor:pointer}.pin .e{color:#ff8a80;min-height:1em}.st{position:absolute;right:6px;top:4px;font:11px system-ui,sans-serif;color:#ffb066;background:#000a;border-radius:6px;padding:2px 6px;pointer-events:none;z-index:5}`;
 let LOAD = null;
 function loadAll() {
   if (LOAD) return LOAD;
   const names = ["HOME", "PROGRAM"].concat(Object.values(SCREEN_BY_ROW)), S = {};
   LOAD = Promise.all(names.map(n => fetch(BASE + "screens/" + n + ".json").then(r => r.ok ? r.json() : null).then(j => { if (j) S[n] = j; }).catch(() => {})))
-    .then(() => Promise.all([fetch(BASE + "model.json").then(r => r.json()), fetch(BASE + "access_levels.json").then(r => r.json())])).then(([M, L]) => ({ S, M, L }));
+    .then(() => Promise.all([fetch(BASE + "model.json").then(r => r.json()), fetch(BASE + "access_levels.json").then(r => r.json()), fetch(BASE + "app.json").then(r => r.json()), fetch(BASE + "model.min.json").then(r => r.json())])).then(([M, L, A, MM]) => ({ S, M, L, A, MM }));
   return LOAD;
 }
 class TeklaPelletCANCard extends HTMLElement {
   setConfig(c) { this._cfg = Object.assign({}, c || {}); this._stack = ["SCR:HOME:Ekran glowny:HOME:-1"]; this._live = {}; this._read = {}; this._conn = null; this._lvl = 0; this._lvlAt = 0; if (this._root) this._render(); }
   connectedCallback() {
     if (!this._root) { this._root = this.attachShadow({ mode: "open" }); this._root.innerHTML = "<style>" + CSS + "</style><ha-card><div class='wrap'><div class='stage'></div></div></ha-card>"; this._stage = this._root.querySelector(".stage"); this._wrap = this._root.querySelector(".wrap");
-      const kb = document.createElement("button"); kb.className = "key"; kb.title = "PIN poziomu dostępu"; kb.onclick = () => this._pinDialog(); this._wrap.append(kb); this._keyBtn();
       new ResizeObserver(() => this._fit()).observe(this._wrap); }
     loadAll().then(d => { this._d = d; this._render(); this._timer = setInterval(() => this._tick(), 1000); }).catch(e => { this._stage.textContent = "Błąd ładowania panelu: " + e; });
     this._subscribe();
@@ -48,7 +47,7 @@ class TeklaPelletCANCard extends HTMLElement {
     if (this._wrap.querySelector(".pin")) return; const d = document.createElement("div"); d.className = "pin";
     d.innerHTML = "<div><span>PIN panelu</span><input type='password' inputmode='numeric' autocomplete='off'><span class='e'></span><button>OK</button><button style='background:#444'>Anuluj</button></div>";
     const inp = d.querySelector("input"), err = d.querySelector(".e"), [ok, no] = d.querySelectorAll("button");
-    const go = () => { if (this._unlock(inp.value)) { d.remove(); this._keyBtn(); this._render(); } else { err.textContent = "Błędny PIN"; inp.value = ""; } };
+    const go = () => { if (this._unlock(inp.value)) { d.remove(); this._render(); } else { err.textContent = "Błędny PIN"; inp.value = ""; } };
     ok.onclick = go; no.onclick = () => d.remove(); inp.onkeydown = e => { if (e.key === "Enter") go(); };
     this._wrap.append(d); inp.focus();
   }
@@ -65,6 +64,7 @@ class TeklaPelletCANCard extends HTMLElement {
   }
   _tick() {
     if (!this._stage) return;
+    if (this._d && this._stack[this._stack.length - 1].startsWith("SCR:HOME")) this._home(this._stage);
     this._stage.querySelectorAll(".dyn").forEach(e => { e.textContent = this._text(e._f); });
     let st = this._stage.querySelector(".st"); const txt = this._conn === false ? "offline - ostatnie wartości" : this._conn === null ? "brak danych z modułu" : "";
     if (txt) { if (!st) { st = document.createElement("div"); st.className = "st"; this._wrap.append(st); } st.textContent = txt; } else if (st) st.remove();
@@ -72,20 +72,120 @@ class TeklaPelletCANCard extends HTMLElement {
   _go(stack) { this._stack = stack; this._render(); }
   _render() {
     if (!this._d || !this._stage) return; const { M } = this._d, cur = this._stack[this._stack.length - 1], s = this._stage; s.innerHTML = ""; s.style.height = "";
-    if (cur === "MENU") { const w = document.createElement("div"); w.className = "list"; w.append(this._head("MENU")); M.menu_rows.filter(r => this._visible(r)).forEach(r => this._row(w, r.title_pl, "", () => this._open(r))); s.append(w); return; }
+    if (cur === "MENU") { const w = document.createElement("div"); w.className = "list"; w.append(this._head("MENU")); M.menu_rows.filter(r => this._visible(r)).forEach(r => this._row(w, r.title_pl, r.target === "DLG_PIN" ? "poziom " + (this.level || 0) : "", () => this._open(r))); s.append(w); return; }
+    if (cur.startsWith("SCR:HOME")) { this._home(s); return; }
+    if (cur.startsWith("CFG")) { this._cfgView(s); return; }
     if (cur.startsWith("SCR:")) { const [, node, title, target, row] = cur.split(":"); this._screen(s, node, title, target, row); return; }
-    if (cur.startsWith("LISTA:")) { const [, key, title] = cur.split(":"); const w = document.createElement("div"); w.className = "list"; w.append(this._head(title + " - nastawy"));
-      const rows = (M.lists[key] || []).filter(r => r.pid && (r.level_min || 0) <= this.level);
-      if (!rows.length) { const m = document.createElement("div"); m.className = "mut"; m.textContent = "Brak wierszy dla tego poziomu."; w.append(m); }
-      const fmt = r => { const v = this._read[r.pid]; if (v === undefined) return "…"; const d = (r.fmt && r.fmt.decimals) || 0; return (+v).toFixed(d); };
-      rows.forEach(r => this._row(w, r.name, fmt(r), null)); s.append(w);
-      if (this._hass) this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids: rows.map(r => r.pid).slice(0, 40) }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(v => { Object.assign(this._read, v); if (this._stack[this._stack.length - 1] === cur) { w.querySelectorAll(".row .v").forEach((e, i) => { if (rows[i]) e.textContent = fmt(rows[i]); }); } }).catch(() => {});
-      return; }
+    if (cur.startsWith("LISTA:")) { const [, key, title] = cur.split(":"); this._listView(s, cur, key, title); return; }
     const m = document.createElement("div"); m.className = "list"; m.append(this._head((M.nodes[cur] || {}).title || cur)); s.append(m);
+  }
+  // ===== Home warstwowy (zywy), edycja nastaw, PIN =====
+  _pv(p) { const v = this._live[p]; return v === undefined ? undefined : v; }
+  _ic(id) { return BASE + "ic/" + id + ".png"; }
+  _el(tag, cls, css, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (css) Object.assign(e.style, css); if (txt !== undefined) e.textContent = txt; return e; }
+  _home(s) {
+    const A = this._d.A, d = new Date(), co = Math.max(0, Math.min(4, Math.round(this._cfgVal("0x2105") ?? 1))), cwu = (this._cfgVal("0x2106") ?? 0) !== 0;
+    const st = Math.round(this._pv("0x2007") ?? 0), r2004 = this._pv("0x2004"), r2003 = this._pv("0x2003"), set = r2004 !== undefined && r2004 >= 60 ? r2004 : r2003, prog = Math.round(this._pv("0x2002") ?? 2);
+    const sig = JSON.stringify([this._pv("0x2001"), set, prog, st, this._pv("0x3601"), this._pv("0x370A"), co, cwu, this._pv("0x2064"), this._pv("0x2065"), this._pv("0x2066"), this._pv("0x2067"), this._pv("0x2014"), this._pv("0x2005"), this.level, d.getMinutes(), this._conn]);
+    const old = s.querySelector(".scr.home"); if (old && old._sig === sig) return; s.innerHTML = "";
+    const box = this._el("div", "scr home", { background: "#000", cursor: "default" }); box._sig = sig;
+    const day = ["Niedziela", "Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota"][d.getDay()];
+    box.append(this._el("div", "t", { left: "6px", top: "5px", font: "20px/25px 'Roboto Condensed','Arial Narrow',sans-serif" }, d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0")));
+    box.append(this._el("div", "t", { left: "130px", width: "220px", top: "4px", textAlign: "center", font: "22px/26px 'Roboto Condensed','Arial Narrow',sans-serif" }, day));
+    const bi = A.boiler_images[String(Math.round(this._pv("0x370A") ?? 2))] || 12, img = this._el("img", "", { position: "absolute", left: "36px", top: "34px", height: "150px" }); img.src = this._ic(bi); box.append(img);
+    const temp = this._pv("0x2001"); box.append(this._el("div", "t", { left: "150px", top: "28px", width: "210px", height: "104px", textAlign: "center", font: "92px/104px 'Roboto Condensed','Arial Narrow',sans-serif" }, temp === undefined ? "--" : temp.toFixed(1)));
+    box.append(this._el("div", "t", { left: "130px", top: "136px", width: "250px", textAlign: "center", font: "36px/42px 'Roboto Condensed','Arial Narrow',sans-serif", color: st === 10 ? "#ff5a4a" : "#fff" }, (A.status.burner[st] || "")));
+    if (set !== undefined) { const b = this._el("div", "badge", { left: "350px", top: "52px", width: "130px", height: "46px" }); b.append(this._el("span", "", { position: "absolute", left: "14px", top: "2px", font: "36px/42px 'Roboto Condensed','Arial Narrow',sans-serif" }, String(Math.round(set))));
+      const m = this._el("img", "", { position: "absolute", left: "70px", top: "5px", height: "34px" }); m.src = this._ic(prog === 1 || prog === 3 ? 128 : 122); b.append(m); b.onclick = () => this._open({ row: 0, title_pl: "Kociol", target: "KOCIOL" }); box.append(b); }
+    const cells = [{ k: "menu" }, { k: "fuel" }, { k: "burner" }]; for (let i = 1; i <= co; i++) cells.push({ k: "co", n: i }); if (cwu) cells.push({ k: "cwu" }); cells.push({ k: "power" });
+    const W = 480 / cells.length, bar = { burner: [st >= 1 && st <= 8, 31], cwu: [(this._pv("0x2014") ?? 0) > 0, 32], power: [(this._pv("0x2005") ?? 0) === 1, 28] };
+    cells.forEach((c, i) => {
+      const hasBar = c.k === "burner" || c.k === "co" || c.k === "cwu" || c.k === "power", cell = this._el("div", "cell", { left: i * W + "px", width: W + "px", backgroundImage: "url(" + this._ic(hasBar ? 74 : 73) + ")" });
+      let lit = bar[c.k]; if (c.k === "co") lit = [(this._pv("0x" + (0x2064 + c.n - 1).toString(16).toUpperCase()) ?? 0) > 0, 32];
+      if (lit && lit[0]) { const l = this._el("img", "", { position: "absolute", left: (W - 68) / 2 + "px", top: "-2px", width: "68px" }); l.src = this._ic(lit[1]); cell.append(l); }
+      const ic = (id, css) => { const e = this._el("img", "", Object.assign({ position: "absolute", left: "50%", transform: "translateX(-50%)" }, css)); e.src = this._ic(id); cell.append(e); return e; };
+      if (c.k === "menu") ic(77, { top: "24px" });
+      else if (c.k === "fuel") { ic(52, { top: "28px" }); const kg = this._pv("0x3601"); cell.append(this._el("div", "t", { left: 0, width: "100%", top: "0px", textAlign: "center", font: "20px/26px 'Roboto Condensed','Arial Narrow',sans-serif" }, kg === undefined ? "--" : Math.round(kg) + "kg")); }
+      else if (c.k === "burner") { ic(85, { top: "14px", mixBlendMode: "lighten" }); if (this.level < 1) ic(72, { top: "18px", marginLeft: "14px" }); }
+      else if (c.k === "co") { if (co === 1 && c.n === 1) ic(144, { top: "20px" }); else ic(c.n === 1 ? 144 : c.n === 2 ? 146 : 86, { top: "20px" }); }
+      else if (c.k === "cwu") ic(88, { top: "12px", mixBlendMode: "lighten" });
+      else if (c.k === "power") ic(115, { top: "20px" });
+      cell.onclick = () => this._homeTap(c);
+      box.append(cell);
+    });
+    s.append(box); this._fit();
+  }
+  _homeTap(c) {
+    if (c.k === "menu") this._go(this._stack.concat(["MENU"]));
+    else if (c.k === "fuel") this._fuelDialog();
+    else if (c.k === "power") this._powerDialog();
+    else if (c.k === "burner") this._open({ row: 1, title_pl: "Palnik", target: "PALNIK" });
+    else if (c.k === "co") this._open({ row: 1 + c.n, title_pl: "Ogrzewanie " + c.n, target: "OGRZEWANIE" });
+    else if (c.k === "cwu") this._open({ row: 6, title_pl: "Ciepla woda", target: "CWU" });
+  }
+  _dlg(title, body, buttons) {
+    this._wrap.querySelectorAll(".dlgx").forEach(e => e.remove());
+    const o = this._el("div", "dlgx"), b = this._el("div", "box"); b.append(this._el("div", "tt", null, title), body); const bb = this._el("div", "btns");
+    buttons.forEach(([t, cb, cls]) => { const x = this._el("button", cls || "", null, t); x.onclick = () => { if (cb() !== false) o.remove(); }; bb.append(x); }); b.append(bb); o.append(b); this._wrap.append(o); return o;
+  }
+  async _write(pid, value) {
+    try { const r = await this._hass.callWS(Object.assign({ type: "teklapelletcanv2/write", pid, value }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})); this._read[pid] = r && r.value !== undefined ? r.value : value; this._live[pid] = this._read[pid]; return null; }
+    catch (e) { const m = (e && (e.message || e.code)) || String(e); return m === "read_only" || /tokenem/.test(m) ? "Brak uprawnienia zapisu (integracja ma token tylko do odczytu)." : m === "unauthorized" || /admin/i.test(m) ? "Zapis wymaga konta administratora HA." : "Zapis nie powiódł się: " + m; }
+  }
+  _stepper(init, lo, hi, steps, onChange, fmt) {
+    const w = this._el("div", "num"), val = this._el("div", "big"), rng = this._el("input"), row = this._el("div", "rowb"); rng.type = "range"; rng.min = lo; rng.max = hi; rng.step = Math.min(...steps.map(Math.abs).filter(x => x > 0)) || 1;
+    let v = Math.min(hi, Math.max(lo, init)); const upd = (nv, fire) => { v = Math.min(hi, Math.max(lo, Math.round(nv * 1000) / 1000)); val.textContent = fmt(v); rng.value = v; if (fire) onChange(v); }; upd(v, false);
+    steps.forEach(d => { const b = this._el("button", "", null, (d > 0 ? "+" : "−") + Math.abs(d)); b.onclick = () => upd(v + d, true); row.append(b); });
+    rng.oninput = () => upd(+rng.value, false); rng.onchange = () => onChange(+rng.value); w.append(val, rng, row); w._get = () => v; return w;
+  }
+  _fuelDialog() {
+    const cap = this._pv("0x3600") || 135, err = this._el("div", "er"); let cur = this._pv("0x3601") ?? 0;
+    const body = this._stepper(cur, 0, cap, [-15, -1, 1, 15], async v => { err.textContent = ""; const e = await this._write("0x3601", v); if (e) err.textContent = e; }, v => Math.round(v) + " kg");
+    const wrap = this._el("div"); wrap.append(body, err, this._el("div", "mut2", null, "pojemność " + Math.round(cap) + " kg (z konfiguracji kotła)")); this._dlg("Paliwo", wrap, [["OK", () => true]]);
+  }
+  _powerDialog() {
+    const on = (this._pv("0x2005") ?? 0) === 1, err = this._el("div", "er"), wrap = this._el("div"); wrap.append(this._el("div", "mut2", null, "Kocioł jest " + (on ? "włączony." : "wyłączony.")), err);
+    this._dlg("Zasilanie kotła", wrap, [[on ? "Wyłącz kocioł" : "Włącz kocioł", () => { this._write("0x2005", on ? 0 : 1).then(e => { if (e) this._dlg("Zasilanie kotła", this._el("div", "er", null, e), [["OK", () => true]]); }); return true; }, "ok"], ["Anuluj", () => true]]);
+  }
+  _norm(r) {   // wiersz listy (model.min) lub konfiguracji (app.json) -> wspolny opis
+    const sc = ((this._d.MM.pids || {})[r.pid] || [])[5] || 1, o = {}; let opts = null;
+    if (Array.isArray(r.options)) { opts = {}; r.options.forEach(x => { opts[x.v] = x.label; }); }
+    else if (r.options && typeof r.options === "object") { opts = {}; Object.keys(r.options).forEach(k => { opts[+k] = r.options[k]; }); }
+    else if (Array.isArray(r.options_dialog)) { opts = {}; r.options_dialog.slice(1).forEach((x, i) => { opts[i] = x; }); }
+    return { pid: r.pid, label: (r.label_pl || r.label || r.name || "").trim(), min: (r.min ?? 0) * sc, max: (r.max ?? 0) * sc, step: ((r.step > 0 ? r.step : 1) * sc), sc, kind: r.kind, dialog: r.dialog, opts, level: r.level_min || 0 };
+  }
+  _fmtRow(n, v) {
+    if (v === undefined) return "…"; if (n.opts && n.opts[Math.round(v)] !== undefined) return n.opts[Math.round(v)];
+    if (n.kind === "switch") return v ? "Włączone" : "Wyłączone"; return n.sc < 1 || n.step < 1 ? (+v).toFixed(1) : String(Math.round(v));
+  }
+  _editRow(n, after) {
+    if (this.level < n.level) { this._pinDialog(); return; }
+    const err = this._el("div", "er"), save = async v => { err.textContent = ""; const e = await this._write(n.pid, v); if (e) { err.textContent = e; return false; } after && after(); return true; };
+    if (n.kind === "switch" && !(n.opts && n.dialog === "radio")) { const cur = this._read[n.pid] ?? this._live[n.pid] ?? 0; this._write(n.pid, cur ? 0 : 1).then(e => { if (e) this._dlg(n.label, this._el("div", "er", null, e), [["OK", () => true]]); else after && after(); }); return; }
+    if (n.opts) { const wrap = this._el("div", "radios"), cur = Math.round(this._read[n.pid] ?? this._live[n.pid] ?? -1); Object.keys(n.opts).forEach(k => { const b = this._el("button", +k === cur ? "sel" : "", null, n.opts[k]); b.onclick = async () => { if (await save(+k)) wrap.closest(".dlgx").remove(); }; wrap.append(b); }); wrap.append(err); this._dlg(n.label, wrap, [["Anuluj", () => true]]); return; }
+    const cur = this._read[n.pid] ?? this._live[n.pid] ?? n.min, decimals = n.step < 1, st = [-n.step * (n.step >= 1 && n.max - n.min > 40 ? 5 : 1) , -n.step, n.step, n.step * (n.step >= 1 && n.max - n.min > 40 ? 5 : 1)].filter((x, i, a) => a.indexOf(x) === i);
+    const body = this._stepper(cur, n.min, n.max, st, () => {}, v => (decimals ? v.toFixed(1) : String(Math.round(v)))), wrap = this._el("div"); wrap.append(body, err);
+    this._dlg(n.label, wrap, [["Zapisz", () => { save(body._get()).then(ok => { if (ok) wrap.closest(".dlgx").remove(); }); return false; }, "ok"], ["Anuluj", () => true]]);
+  }
+  _rowsView(s, cur, title, rows, readPids) {
+    const w = this._el("div", "list"); w.append(this._head(title));
+    const draw = () => { w.querySelectorAll(".row").forEach(e => e.remove()); rows.forEach(n => { const v = this._read[n.pid] ?? this._live[n.pid]; this._row(w, n.label, this._fmtRow(n, v), () => this._editRow(n, draw)); }); if (!rows.length) { const m = this._el("div", "mut", null, "Brak wierszy dla tego poziomu."); w.append(m); } };
+    draw(); s.append(w);
+    if (this._hass) { const chunks = []; for (let i = 0; i < readPids.length; i += 12) chunks.push(readPids.slice(i, i + 12)); chunks.forEach(c => this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids: c }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(v => { Object.assign(this._read, v); if (this._stack[this._stack.length - 1] === cur) draw(); }).catch(() => {})); }
+  }
+  _listView(s, cur, key, title) {
+    const rows = (this._d.MM.lists[key] || []).filter(r => r.pid && (r.level_min || 0) <= this.level).filter(r => r.kind !== "chart_or_special").map(r => this._norm(r));
+    this._rowsView(s, cur, title + " - nastawy", rows, rows.map(r => r.pid));
+  }
+  _cfgView(s) {
+    const rows = (this._d.A.config || []).filter(r => (r.level_min || 0) <= this.level).map(r => this._norm(r));
+    this._rowsView(s, "CFG", "Konfiguracja kotła", rows, rows.map(r => r.pid));
   }
   _head(t) { const e = document.createElement("div"); e.className = "hd"; if (this._stack.length > 1) { const b = document.createElement("button"); b.textContent = "<"; b.onclick = () => { this._go(this._stack.slice(0, -1)); }; e.append(b); } e.append(t); return e; }
   _row(p, n, v, cb) { const e = document.createElement("div"); e.className = "row"; e.innerHTML = '<span class="n"></span><span class="v"></span>'; e.children[0].textContent = n; e.children[1].textContent = v; if (cb) e.onclick = cb; else e.style.cursor = "default"; p.append(e); }
   _open(r) {
+    if (r.target === "DLG_PIN") { this._pinDialog(); return; }
+    if (r.target === "KONFIGURACJA") { this._go(this._stack.concat(["CFG"])); return; }
     const sn = SCREEN_BY_ROW[r.row], st = this._stack.slice();
     if (sn && this._d.S[sn]) st.push("SCR:" + sn + ":" + r.title_pl + ":" + r.target + ":" + r.row);
     else if (r.target === "KOCIOL") st.push("LISTA:0x00|KOCIOL|inst1:" + r.title_pl);
@@ -119,4 +219,4 @@ class TeklaPelletCANCard extends HTMLElement {
 }
 if (!customElements.get("teklapelletcan-card")) customElements.define("teklapelletcan-card", TeklaPelletCANCard);
 window.customCards = window.customCards || [];
-window.customCards.push({ type: "teklapelletcan-card", name: "TeklaPelletCAN (panel 1:1)", description: "Panel Estyma igneoTouch 1:1 z danymi na żywo z modułu TeklaPelletCANv2 (tylko odczyt)", preview: false });
+window.customCards.push({ type: "teklapelletcan-card", name: "TeklaPelletCAN (panel 1:1)", description: "Panel Estyma igneoTouch 1:1 z danymi na żywo z modułu TeklaPelletCANv2; PIN i zapis nastaw jak w panelu", preview: false });
