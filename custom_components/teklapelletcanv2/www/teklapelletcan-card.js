@@ -15,19 +15,18 @@ const CSS = `:host{display:block}ha-card{overflow:hidden;background:#0f1218}
 .row{display:flex;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid #232938;cursor:pointer}.row:hover{background:#222a38}.row .v{color:#e8703a;white-space:nowrap}.mut{color:#8b93a7;padding:14px}
 .t{position:absolute;color:#fff;white-space:nowrap}.badge{position:absolute;background:linear-gradient(#4a4a4a,#262626);border:1px solid #5a5a5a;border-radius:5px;color:#fff;cursor:pointer}.cell{position:absolute;top:197px;height:75px;background-size:100% 100%;cursor:pointer}.cell img{pointer-events:none}.home img{pointer-events:none}.dlgx{position:absolute;inset:0;z-index:8;background:#000b;display:flex;align-items:center;justify-content:center}.dlgx .box{background:#1a1f2a;border:1px solid #2a3040;border-radius:10px;padding:16px;color:#e8ecf4;font:15px system-ui,sans-serif;min-width:240px;max-width:92%}.dlgx .tt{font-weight:600;margin-bottom:10px}.dlgx .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}.dlgx button{background:#2a3040;color:#e8ecf4;border:0;border-radius:8px;padding:8px 14px;font:14px system-ui,sans-serif;cursor:pointer}.dlgx button.ok,.dlgx button.sel{background:#e8703a;color:#fff}.dlgx .big{font-size:38px;font-weight:300;text-align:center;margin:4px 0}.dlgx .num input{width:100%}.dlgx .rowb{display:flex;gap:6px;margin-top:8px}.dlgx .rowb button{flex:1}.dlgx .radios{display:flex;flex-direction:column;gap:6px}.dlgx .er{color:#ff7a6a;font-size:13px;margin-top:6px}.dlgx .mut2{color:#8b93a7;font-size:12px;margin-top:8px;text-align:center}.key{position:absolute;left:44%;bottom:6px;z-index:6;min-width:30px;height:26px;border-radius:13px;border:1px solid #fff4;background:#000a;color:#ffb066;font:12px system-ui,sans-serif;cursor:pointer;padding:0 8px}.pin{position:absolute;inset:0;z-index:7;background:#000c;display:flex;align-items:center;justify-content:center}.pin div{background:#1a1f2a;border:1px solid #2a3040;border-radius:10px;padding:14px;color:#e8ecf4;font:14px system-ui,sans-serif;display:flex;flex-direction:column;gap:8px;min-width:200px}.pin input{font-size:18px;padding:6px;border-radius:6px;border:1px solid #2a3040;background:#0f1218;color:#e8ecf4}.pin button{padding:6px 10px;border-radius:6px;border:0;background:#e8703a;color:#fff;cursor:pointer}.pin .e{color:#ff8a80;min-height:1em}.st{position:absolute;right:6px;top:4px;font:11px system-ui,sans-serif;color:#ffb066;background:#000a;border-radius:6px;padding:2px 6px;pointer-events:none;z-index:5}`;
 let LOAD = null;
-function loadAll() {
+function loadAll() {   // rdzen (menu, poziomy PIN, model aplikacji); ekrany obrazkowe i pelny model list ladowane na zadanie
   if (LOAD) return LOAD;
-  const names = ["HOME", "PROGRAM"].concat(Object.values(SCREEN_BY_ROW)), S = {};
-  LOAD = Promise.all(names.map(n => fetch(BASE + "screens/" + n + ".json").then(r => r.ok ? r.json() : null).then(j => { if (j) S[n] = j; }).catch(() => {})))
-    .then(() => Promise.all([fetch(BASE + "model.json").then(r => r.json()), fetch(BASE + "access_levels.json").then(r => r.json()), fetch(BASE + "app.json").then(r => r.json()), fetch(BASE + "model.min.json").then(r => r.json())])).then(([M, L, A, MM]) => ({ S, M, L, A, MM }));
+  LOAD = Promise.all([fetch(BASE + "model.json").then(r => r.json()), fetch(BASE + "access_levels.json").then(r => r.json()), fetch(BASE + "app.json").then(r => r.json())]).then(([M, L, A]) => {
+    const d = { S: {}, M, L, A, MM: null }; (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => [11, 12, 13, 28, 31, 32, 52, 58, 60, 72, 73, 74, 77, 85, 88, 91, 92, 93, 105, 115, 122, 128, 138, 144, 146, 158, 159].forEach(i => { new Image().src = BASE + "ic/" + i + ".png"; })); return d; });
   return LOAD;
 }
 class TeklaPelletCANCard extends HTMLElement {
   setConfig(c) { this._cfg = Object.assign({}, c || {}); this._stack = ["SCR:HOME:Ekran glowny:HOME:-1"]; this._live = {}; this._read = {}; this._conn = null; this._lvl = 0; this._lvlAt = 0; if (this._root) this._render(); }
   connectedCallback() {
     if (!this._root) { this._root = this.attachShadow({ mode: "open" }); this._root.innerHTML = "<style>" + CSS + "</style><ha-card><div class='wrap'><div class='stage'></div></div></ha-card>"; this._stage = this._root.querySelector(".stage"); this._wrap = this._root.querySelector(".wrap");
-      new ResizeObserver(() => this._fit()).observe(this._wrap); }
-    loadAll().then(d => { this._d = d; this._render(); this._timer = setInterval(() => this._tick(), 1000); }).catch(e => { this._stage.textContent = "Błąd ładowania panelu: " + e; });
+      new ResizeObserver(() => this._fit()).observe(this._wrap); if (window.IntersectionObserver) new IntersectionObserver(es => { this._vis = es[0].isIntersecting; if (this._vis) this._tick(); }).observe(this); }
+    loadAll().then(d => { this._d = d; this._render(); this._timer = setInterval(() => { if (!document.hidden && this._vis !== false) this._tick(); }, 1000); }).catch(e => { this._stage.textContent = "Błąd ładowania panelu: " + e; });
     this._subscribe();
   }
   disconnectedCallback() { clearInterval(this._timer); if (this._unsub) { this._unsub.then(f => f()).catch(() => {}); this._unsub = null; } }
@@ -66,7 +65,7 @@ class TeklaPelletCANCard extends HTMLElement {
     if (!this._stage) return;
     if (this._d && this._stack[this._stack.length - 1].startsWith("SCR:HOME")) this._home(this._stage); else if (this._d) this._rerender();
     this._stage.querySelectorAll(".dyn").forEach(e => { e.textContent = this._text(e._f); });
-    let st = this._stage.querySelector(".st"); const txt = this._conn === false ? "offline - ostatnie wartości" : this._conn === null ? "brak danych z modułu" : "";
+    let st = this._wrap.querySelector(".st"); const txt = this._conn === false ? "offline - ostatnie wartości" : this._conn === null ? "brak danych z modułu" : "";
     if (txt) { if (!st) { st = document.createElement("div"); st.className = "st"; this._wrap.append(st); } st.textContent = txt; } else if (st) st.remove();
   }
   _go(stack) { this._stack = stack; this._render(); }
@@ -76,7 +75,7 @@ class TeklaPelletCANCard extends HTMLElement {
     if (cur.startsWith("SCR:HOME")) { this._home(s); return; }
     if (this._layered(cur) && this._d.A.screens[this._layered(cur)]) { this._scr2(s, this._layered(cur), cur); return; }
     if (cur.startsWith("CFG")) { this._cfgView(s); return; }
-    if (cur.startsWith("SCR:")) { const [, node, title, target, row] = cur.split(":"); this._screen(s, node, title, target, row); return; }
+    if (cur.startsWith("SCR:")) { const [, node, title, target, row] = cur.split(":"); if (!this._d.S[node]) { s.innerHTML = "<div class='list'><div class='mut'>Ładowanie…</div></div>"; fetch(BASE + "screens/" + node + ".json").then(r => r.ok ? r.json() : null).then(j => { if (j) this._d.S[node] = j; if (this._stack[this._stack.length - 1] === cur) this._render(); }).catch(() => {}); return; } this._screen(s, node, title, target, row); return; }
     if (cur.startsWith("LISTA:")) { const [, key, title] = cur.split(":"); this._listView(s, cur, key, title); return; }
     const m = document.createElement("div"); m.className = "list"; m.append(this._head((M.nodes[cur] || {}).title || cur)); s.append(m);
   }
@@ -84,35 +83,41 @@ class TeklaPelletCANCard extends HTMLElement {
   _pv(p) { const v = this._live[p]; return v === undefined ? undefined : v; }
   _ic(id) { return BASE + "ic/" + id + ".png"; }
   _el(tag, cls, css, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (css) Object.assign(e.style, css); if (txt !== undefined) e.textContent = txt; return e; }
+  _upd(box, el, kind, fn) {   // rejestruje aktualizator elementu: zapis do DOM tylko gdy wartosc sie zmienila
+    const f = () => { const v = fn(); if (el._v === v) return; el._v = v; if (kind === "t") el.textContent = v; else if (kind === "img") { if (v) { if (el.getAttribute("src") !== v) el.src = v; el.style.display = ""; } else el.style.display = "none"; } else if (kind === "op") el.style.opacity = v; else if (kind === "col") el.style.color = v; else if (kind === "disp") el.style.display = v ? "" : "none"; };
+    f(); box._u.push(f);
+  }
+  _mk(s, cls, sig) {   // zwraca istniejacy ekran (po aktualizacji wartosci) albo null, gdy trzeba zbudowac od nowa
+    const box = s.querySelector(".scr." + cls); if (box && box._sig === sig) { box._u.forEach(f => f()); return box; }
+    s.innerHTML = ""; return null;
+  }
   _home(s) {
-    const A = this._d.A, d = new Date(), co = Math.max(0, Math.min(4, Math.round(this._cfgVal("0x2105") ?? 1))), cwu = (this._cfgVal("0x2106") ?? 0) !== 0;
-    const st = Math.round(this._pv("0x2007") ?? 0), r2004 = this._pv("0x2004"), r2003 = this._pv("0x2003"), set = r2004 !== undefined && r2004 >= 60 ? r2004 : r2003, prog = Math.round(this._pv("0x2002") ?? 2);
-    const sig = JSON.stringify([this._pv("0x2001"), set, prog, st, this._pv("0x3601"), this._pv("0x370A"), co, cwu, this._pv("0x2064"), this._pv("0x2065"), this._pv("0x2066"), this._pv("0x2067"), this._pv("0x2014"), this._pv("0x2005"), this.level, d.getMinutes(), this._conn]);
-    const old = s.querySelector(".scr.home"); if (old && old._sig === sig) return; s.innerHTML = "";
-    const box = this._el("div", "scr home", { background: "#000", cursor: "default" }); box._sig = sig;
-    const day = ["Niedziela", "Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota"][d.getDay()];
-    box.append(this._el("div", "t", { left: "6px", top: "5px", font: "20px/25px 'Roboto Condensed','Arial Narrow',sans-serif" }, d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0")));
-    box.append(this._el("div", "t", { left: "130px", width: "220px", top: "4px", textAlign: "center", font: "22px/26px 'Roboto Condensed','Arial Narrow',sans-serif" }, day));
-    const bi = A.boiler_images[String(Math.round(this._pv("0x370A") ?? 2))] || 12, img = this._el("img", "", { position: "absolute", left: "36px", top: "34px", height: "150px" }); img.src = this._ic(bi); box.append(img);
-    const temp = this._pv("0x2001"); box.append(this._el("div", "t", { left: "150px", top: "28px", width: "210px", height: "104px", textAlign: "center", font: "92px/104px 'Roboto Condensed','Arial Narrow',sans-serif" }, temp === undefined ? "--" : temp.toFixed(1)));
-    box.append(this._el("div", "t", { left: "130px", top: "136px", width: "250px", textAlign: "center", font: "36px/42px 'Roboto Condensed','Arial Narrow',sans-serif", color: st === 10 ? "#ff5a4a" : "#fff" }, (A.status.burner[st] || "")));
-    if (set !== undefined) { const b = this._el("div", "badge", { left: "350px", top: "52px", width: "130px", height: "46px" }); b.append(this._el("span", "", { position: "absolute", left: "14px", top: "2px", font: "36px/42px 'Roboto Condensed','Arial Narrow',sans-serif" }, String(Math.round(set))));
-      const m = this._el("img", "", { position: "absolute", left: "70px", top: "5px", height: "34px" }); m.src = this._ic(prog === 1 || prog === 3 ? 128 : 122); b.append(m); b.onclick = () => this._open({ row: 0, title_pl: "Kociol", target: "KOCIOL" }); box.append(b); }
+    const A = this._d.A, co = Math.max(0, Math.min(4, Math.round(this._cfgVal("0x2105") ?? 1))), cwu = (this._cfgVal("0x2106") ?? 0) !== 0, sig = JSON.stringify(["home", co, cwu, this.level]);
+    if (this._mk(s, "home", sig)) return;
+    const box = this._el("div", "scr home", { background: "#000", cursor: "default" }); box._sig = sig; box._u = [];
+    const U = (el, k, fn) => this._upd(box, el, k, fn), F = "'Roboto Condensed','Arial Narrow',sans-serif", pv = p => this._live[p];
+    const setv = () => { const r4 = pv("0x2004"), r3 = pv("0x2003"); return r4 !== undefined && r4 >= 60 ? r4 : r3; }, prog = () => Math.round(pv("0x2002") ?? 2), st = () => Math.round(pv("0x2007") ?? 0);
+    const clock = this._el("div", "t", { left: "6px", top: "5px", font: "20px/25px " + F }), day = this._el("div", "t", { left: "130px", width: "220px", top: "4px", textAlign: "center", font: "22px/26px " + F });
+    U(clock, "t", () => { const d = new Date(); return d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); }); U(day, "t", () => ["Niedziela", "Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota"][new Date().getDay()]); box.append(clock, day);
+    const img = this._el("img", "", { position: "absolute", left: "36px", top: "34px", height: "150px" }); U(img, "img", () => this._ic(A.boiler_images[String(Math.round(pv("0x370A") ?? 2))] || 12)); box.append(img);
+    const temp = this._el("div", "t", { left: "150px", top: "28px", width: "210px", height: "104px", textAlign: "center", font: "92px/104px " + F }); U(temp, "t", () => pv("0x2001") === undefined ? "--" : pv("0x2001").toFixed(1)); box.append(temp);
+    const stx = this._el("div", "t", { left: "130px", top: "136px", width: "250px", textAlign: "center", font: "36px/42px " + F }); U(stx, "t", () => A.status.burner[st()] || ""); U(stx, "col", () => st() === 10 ? "#ff5a4a" : "#fff"); box.append(stx);
+    const b = this._el("div", "badge", { left: "350px", top: "52px", width: "130px", height: "46px" }), bn = this._el("span", "", { position: "absolute", left: "14px", top: "2px", font: "36px/42px " + F }), bm = this._el("img", "", { position: "absolute", left: "70px", top: "5px", height: "34px" });
+    U(b, "disp", () => setv() !== undefined); U(bn, "t", () => setv() === undefined ? "" : String(Math.round(setv()))); U(bm, "img", () => this._ic(prog() === 1 || prog() === 3 ? 128 : 122)); b.append(bn, bm); b.onclick = () => this._open({ row: 0, title_pl: "Kociol", target: "KOCIOL" }); box.append(b);
     const cells = [{ k: "menu" }, { k: "fuel" }, { k: "burner" }]; for (let i = 1; i <= co; i++) cells.push({ k: "co", n: i }); if (cwu) cells.push({ k: "cwu" }); cells.push({ k: "power" });
-    const W = 480 / cells.length, bar = { burner: [st >= 1 && st <= 8, 31], cwu: [(this._pv("0x2014") ?? 0) > 0, 32], power: [(this._pv("0x2005") ?? 0) === 1, 28] };
+    const W = 480 / cells.length;
     cells.forEach((c, i) => {
       const hasBar = c.k === "burner" || c.k === "co" || c.k === "cwu" || c.k === "power", cell = this._el("div", "cell", { left: i * W + "px", width: W + "px", backgroundImage: "url(" + this._ic(hasBar ? 74 : 73) + ")" });
-      let lit = bar[c.k]; if (c.k === "co") lit = [(this._pv("0x" + (0x2064 + c.n - 1).toString(16).toUpperCase()) ?? 0) > 0, 32];
-      if (lit && lit[0]) { const l = this._el("img", "", { position: "absolute", left: (W - 68) / 2 + "px", top: "-2px", width: "68px" }); l.src = this._ic(lit[1]); cell.append(l); }
+      if (hasBar) { const l = this._el("img", "", { position: "absolute", left: (W - 68) / 2 + "px", top: "-2px", width: "68px", display: "none" });
+        U(l, "img", () => c.k === "burner" ? (st() >= 1 && st() <= 8 ? this._ic(31) : "") : c.k === "power" ? ((pv("0x2005") ?? 0) === 1 ? this._ic(28) : "") : c.k === "cwu" ? ((pv("0x2014") ?? 0) > 0 ? this._ic(32) : "") : ((pv("0x" + (0x2064 + c.n - 1).toString(16).toUpperCase()) ?? 0) > 0 ? this._ic(32) : "")); cell.append(l); }
       const ic = (id, css) => { const e = this._el("img", "", Object.assign({ position: "absolute", left: "50%", transform: "translateX(-50%)" }, css)); e.src = this._ic(id); cell.append(e); return e; };
       if (c.k === "menu") ic(77, { top: "24px" });
-      else if (c.k === "fuel") { ic(52, { top: "28px" }); const kg = this._pv("0x3601"); cell.append(this._el("div", "t", { left: 0, width: "100%", top: "0px", textAlign: "center", font: "20px/26px 'Roboto Condensed','Arial Narrow',sans-serif" }, kg === undefined ? "--" : Math.round(kg) + "kg")); }
+      else if (c.k === "fuel") { ic(52, { top: "28px" }); const kg = this._el("div", "t", { left: 0, width: "100%", top: "0px", textAlign: "center", font: "20px/26px " + F }); U(kg, "t", () => pv("0x3601") === undefined ? "--" : Math.round(pv("0x3601")) + "kg"); cell.append(kg); }
       else if (c.k === "burner") { ic(85, { top: "14px", mixBlendMode: "lighten" }); if (this.level < 1) ic(72, { top: "18px", marginLeft: "14px" }); }
-      else if (c.k === "co") { if (co === 1 && c.n === 1) ic(144, { top: "20px" }); else ic(c.n === 1 ? 144 : c.n === 2 ? 146 : 86, { top: "20px" }); }
+      else if (c.k === "co") ic(c.n === 1 ? 144 : c.n === 2 ? 146 : 86, { top: "20px" });
       else if (c.k === "cwu") ic(88, { top: "12px", mixBlendMode: "lighten" });
       else if (c.k === "power") ic(115, { top: "20px" });
-      cell.onclick = () => this._homeTap(c);
-      box.append(cell);
+      cell.onclick = () => this._homeTap(c); box.append(cell);
     });
     s.append(box); this._fit();
   }
@@ -148,6 +153,7 @@ class TeklaPelletCANCard extends HTMLElement {
     const on = (this._pv("0x2005") ?? 0) === 1, err = this._el("div", "er"), wrap = this._el("div"); wrap.append(this._el("div", "mut2", null, "Kocioł jest " + (on ? "włączony." : "wyłączony.")), err);
     this._dlg("Zasilanie kotła", wrap, [[on ? "Wyłącz kocioł" : "Włącz kocioł", () => { this._write("0x2005", on ? 0 : 1).then(e => { if (e) this._dlg("Zasilanie kotła", this._el("div", "er", null, e), [["OK", () => true]]); }); return true; }, "ok"], ["Anuluj", () => true]]);
   }
+  _mm() { const d = this._d; return d.MM ? Promise.resolve(d.MM) : (d._mmp = d._mmp || fetch(BASE + "model.min.json").then(r => r.json()).then(j => (d.MM = j))); }
   _norm(r) {   // wiersz listy (model.min) lub konfiguracji (app.json) -> wspolny opis
     const sc = ((this._d.MM.pids || {})[r.pid] || [])[5] || 1, o = {}; let opts = null;
     if (Array.isArray(r.options)) { opts = {}; r.options.forEach(x => { opts[x.v] = x.label; }); }
@@ -175,64 +181,59 @@ class TeklaPelletCANCard extends HTMLElement {
     if (this._hass) { const chunks = []; for (let i = 0; i < readPids.length; i += 12) chunks.push(readPids.slice(i, i + 12)); chunks.forEach(c => this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids: c }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(v => { Object.assign(this._read, v); if (this._stack[this._stack.length - 1] === cur) draw(); }).catch(() => {})); }
   }
   _listView(s, cur, key, title) {
+    if (!this._d.MM) { s.innerHTML = "<div class='list'><div class='mut'>Ładowanie…</div></div>"; this._mm().then(() => { if (this._stack[this._stack.length - 1] === cur) this._render(); }); return; }
     const rows = (this._d.MM.lists[key] || []).filter(r => r.pid && (r.level_min || 0) <= this.level).filter(r => r.kind !== "chart_or_special").map(r => this._norm(r));
     this._rowsView(s, cur, title + " - nastawy", rows, rows.map(r => r.pid));
   }
   _cfgView(s) {
+    if (!this._d.MM) { s.innerHTML = "<div class='list'><div class='mut'>Ładowanie…</div></div>"; this._mm().then(() => { if (this._stack[this._stack.length - 1] === "CFG") this._render(); }); return; }
     const rows = (this._d.A.config || []).filter(r => (r.level_min || 0) <= this.level).map(r => this._norm(r));
     this._rowsView(s, "CFG", "Konfiguracja kotła", rows, rows.map(r => r.pid));
   }
   // ===== Ekrany podrzedne skladane warstwowo (Kociol, Palnik, Ogrzewanie, CWU, Bufor, Solary, Magazyn, Kaskada) =====
   _layered(cur) { const n = cur.startsWith("SCR:") ? cur.split(":")[1] : ""; return ({ KOCIOL: "kociol", PALNIK: "palnik", OGRZEWANIE1: "co1", OGRZEWANIE2: "co2", OGRZEWANIE3: "co3", OGRZEWANIE4: "co4", CWU: "cwu", BUFOR: "bufor", SOLARY: "solary", MAGAZYN: "magazyn", KASKADA: "kaskada" })[n] || null; }
   _scr2(s, id, cur) {
-    const A = this._d.A, def = A.screens[id], L = this._live, lvl = this.level, d = new Date();
-    const pv = p => (p ? this._live[p] : undefined), val = p => { const v = pv(p); return v === undefined ? "--" : v; };
-    const modePid = id === "kociol" ? "0x2002" : def.mode, prog = modePid ? Math.round(pv(modePid) ?? 0) : null;
-    const sig = JSON.stringify([id, lvl, this._conn, d.getMinutes(), this._sched && this._sched[id], ["0x2001", "0x2004", "0x2003", "0x370A", def.big && def.big[0], def.pill, modePid, def.status, def.stateP, "0x2007"].concat((def.kv || []).map(k => k[1])).concat((def.bar || []).map(b => b.p)).map(p => pv(p))]);
-    const old = s.querySelector(".scr.l2"); if (old && old._sig === sig) return; s.innerHTML = "";
-    const box = this._el("div", "scr l2", { background: "#2a2a2a", cursor: "default" }); box._sig = sig;
-    const F = "'Roboto Condensed','Arial Narrow',sans-serif", add = (css, txt, cls) => { const e = this._el("div", cls || "t", css, txt); box.append(e); return e; };
-    // naglowek jak w panelu: < MENU | TYTUL | klucz poziomu | dom
+    const A = this._d.A, def = A.screens[id], lvl = this.level, pv = p => (p ? this._live[p] : undefined);
+    const kvOn = (def.kv || []).filter(k => !k[4] || (pv(k[4]) ?? 1) !== 0).map(k => k[1]).join(","), barOn = (def.bar || []).filter(b => !b.c || (pv(b.c) ?? 1) !== 0).map(b => b.p).join(",");
+    const sig = JSON.stringify(["l2", id, lvl, kvOn, barOn]); if (this._mk(s, "l2", sig)) return;
+    const box = this._el("div", "scr l2", { background: "#2a2a2a", cursor: "default" }); box._sig = sig; box._u = [];
+    const U = (el, k, fn) => this._upd(box, el, k, fn), F = "'Roboto Condensed','Arial Narrow',sans-serif", add = (css, cls) => { const e = this._el("div", cls || "t", css); box.append(e); return e; };
+    const modePid = id === "kociol" ? "0x2002" : def.mode, prog = () => modePid ? Math.round(pv(modePid) ?? 0) : null;
     const hd = this._el("div", "", { position: "absolute", left: 0, top: 0, width: "480px", height: "45px", background: "linear-gradient(#444,#262626)", borderBottom: "1px solid #111" }); box.append(hd);
-    const back = add({ left: "10px", top: "8px", color: "#3bb7e8", font: "22px/28px " + F, cursor: "pointer" }, "< MENU"); back.onclick = () => this._go(this._stack.slice(0, -1));
-    add({ left: "130px", width: "220px", top: "8px", textAlign: "center", font: "22px/28px " + F }, (id === "cwu" ? "Woda" : def.t).toUpperCase());
+    const back = add({ left: "10px", top: "8px", color: "#3bb7e8", font: "22px/28px " + F, cursor: "pointer" }); back.textContent = "< MENU"; back.onclick = () => this._go(this._stack.slice(0, -1));
+    add({ left: "130px", width: "220px", top: "8px", textAlign: "center", font: "22px/28px " + F }).textContent = (id === "cwu" ? "Woda" : def.t).toUpperCase();
     if (lvl > 0) { const w = this._el("img", "", { position: "absolute", left: "392px", top: "10px", height: "24px" }); w.src = this._ic(90 + Math.min(3, lvl)); hd.append(w); }
     const home = this._el("div", "", { position: "absolute", left: "438px", top: "6px", width: "34px", height: "34px", cursor: "pointer" }); home.innerHTML = "<svg viewBox='0 0 24 24' width='34' height='34'><path fill='#3bb7e8' d='M12 3 2 12h3v8h5v-5h4v5h5v-8h3z'/></svg>"; home.onclick = () => this._go(["SCR:HOME:Ekran glowny:HOME:-1"]); hd.append(home);
-    // obraz po lewej
     const pic = (src, css) => { const e = this._el("img", "", Object.assign({ position: "absolute" }, css)); e.src = src; box.append(e); return e; };
-    if (id === "kociol") pic(this._ic(A.boiler_images[String(Math.round(pv("0x370A") ?? 2))] || 12), { left: "30px", top: "52px", height: "168px" });
+    if (id === "kociol") { const im = pic("", { left: "30px", top: "52px", height: "168px" }); U(im, "img", () => this._ic(A.boiler_images[String(Math.round(pv("0x370A") ?? 2))] || 12)); }
     else if (id === "palnik") pic(BASE + "img/panel_burner.png", { left: "20px", top: "100px", width: "190px" });
     else if (id.startsWith("co")) pic(BASE + "img/panel_radiator.png", { left: "30px", top: "100px", width: "190px" });
     else if (id === "cwu") pic(BASE + "img/panel_tank_cwu.png", { left: "60px", top: "52px", height: "168px" });
     else if (id === "bufor") pic(BASE + "img/panel_tank_buffer.png", { left: "60px", top: "52px", height: "168px" });
     else if (id === "solary") pic(BASE + "img/panel_solar.png", { left: "40px", top: "60px", height: "150px" });
-    // duza liczba / stan
-    const st = id === "palnik" ? (A.status.burner[Math.round(pv("0x2007") ?? 0)] || "") : def.status ? (A.status.ch[Math.round(pv(def.status) ?? 0)] || "") : def.state === "solar" ? (A.status.solar[Math.round(pv(def.stateP) ?? 0)] || "") : "";
-    const stCol = id === "palnik" && Math.round(pv("0x2007") ?? 0) === 10 ? "#ff5a4a" : "#fff";
-    if (id === "palnik") add({ left: "20px", top: "50px", width: "240px", font: "36px/42px " + F, color: stCol }, st);
-    else if (def.big) { const b = val(def.big[0]); add({ left: id.startsWith("co") ? "225px" : "150px", top: id.startsWith("co") ? "62px" : "56px", width: id.startsWith("co") ? "120px" : "195px", height: "100px", textAlign: "center", font: (id.startsWith("co") ? "54px/80px " : "80px/100px ") + F }, typeof b === "number" ? b.toFixed(1) : b); if (st) add({ left: id.startsWith("co") ? "200px" : "140px", top: id.startsWith("co") ? "140px" : "158px", width: "230px", textAlign: "center", font: "30px/36px " + F }, st); }
-    // przycisk trybu + zadana
+    const stName = () => id === "palnik" ? (A.status.burner[Math.round(pv("0x2007") ?? 0)] || "") : def.status ? (A.status.ch[Math.round(pv(def.status) ?? 0)] || "") : def.state === "solar" ? (A.status.solar[Math.round(pv(def.stateP) ?? 0)] || "") : "";
+    if (id === "palnik") { const e = add({ left: "20px", top: "50px", width: "240px", font: "36px/42px " + F }); U(e, "t", stName); U(e, "col", () => Math.round(pv("0x2007") ?? 0) === 10 ? "#ff5a4a" : "#fff"); }
+    else if (def.big) { const co = id.startsWith("co"), e = add({ left: co ? "225px" : "150px", top: co ? "62px" : "56px", width: co ? "120px" : "195px", height: "100px", textAlign: "center", font: (co ? "54px/80px " : "80px/100px ") + F });
+      U(e, "t", () => { const v = pv(def.big[0]); return v === undefined ? "--" : (typeof v === "number" ? v.toFixed(1) : v); });
+      const t2 = add({ left: co ? "200px" : "140px", top: co ? "140px" : "158px", width: "230px", textAlign: "center", font: "30px/36px " + F }); U(t2, "t", stName); }
     if (modePid || def.pill) {
-      let setv = def.pill ? pv(def.pill) : undefined; if (id === "kociol") { const r4 = pv("0x2004"); setv = r4 !== undefined && r4 >= 60 ? r4 : pv("0x2003"); }
-      const bt = this._el("div", "badge", { left: "348px", top: "53px", width: "132px", height: "44px" }); if (setv !== undefined) bt.append(this._el("span", "", { position: "absolute", left: "12px", top: "3px", font: "34px/38px " + F }, String(Math.round(setv))));
-      const modes = id === "kociol" ? [[0, 133], [1, 135], [2, 122], [3, 128]] : A.program_modes.map(m => [m.v, m.icon]), mi = id === "kociol" ? (prog === 1 || prog === 3 ? 128 : 122) : (A.program_modes.find(m => m.v === prog) || {}).icon;
-      if (mi) { const m = this._el("img", "", { position: "absolute", right: "10px", top: "5px", height: "34px" }); m.src = this._ic(mi); bt.append(m); }
-      if (modePid) bt.onclick = () => this._modeDialog(id, modePid, prog); box.append(bt);
-    }
-    // harmonogram (pasek 0-24 dzisiejszego dnia)
+      const setv = () => { if (id === "kociol") { const r4 = pv("0x2004"); return r4 !== undefined && r4 >= 60 ? r4 : pv("0x2003"); } return def.pill ? pv(def.pill) : undefined; };
+      const bt = this._el("div", "badge", { left: "348px", top: "53px", width: "132px", height: "44px" }), bn = this._el("span", "", { position: "absolute", left: "12px", top: "3px", font: "34px/38px " + F }); U(bn, "t", () => setv() === undefined ? "" : String(Math.round(setv()))); bt.append(bn);
+      const m = this._el("img", "", { position: "absolute", right: "10px", top: "5px", height: "34px" }); U(m, "img", () => { const p = prog(); const i = id === "kociol" ? (p === 1 || p === 3 ? 128 : 122) : (A.program_modes.find(x => x.v === p) || {}).icon; return i ? this._ic(i) : ""; }); bt.append(m);
+      if (modePid) bt.onclick = () => this._modeDialog(id, modePid, prog()); box.append(bt); }
     const sc = A.schedules.circuits.find(c => c.id === def.sched);
-    if (sc) { const key = ["Nd", "Pn", "Wt", "Sr", "Cz", "Pt", "Sb"][d.getDay()], pid = sc.pids[key], mask = this._sched && this._sched[id] !== undefined ? this._sched[id] : undefined;
+    if (sc) { const key = ["Nd", "Pn", "Wt", "Sr", "Cz", "Pt", "Sb"][new Date().getDay()], pid = sc.pids[key];
       const sb = this._el("div", "badge", { left: "348px", top: "105px", width: "132px", height: "44px" }); const ruler = this._el("img", "", { position: "absolute", left: "9px", top: "24px", width: "114px", height: "14px" }); ruler.src = this._ic(158); sb.append(ruler);
-      if (mask !== undefined) for (let h = 0; h < 24; h++) if ((mask >> h) & 1) sb.append(this._el("span", "", { position: "absolute", left: 9 + h * 4.75 + "px", top: "6px", width: "4.75px", height: "14px", background: "#e51d1d" }));
+      const blocks = []; for (let h = 0; h < 24; h++) { const sp = this._el("span", "", { position: "absolute", left: 9 + h * 4.75 + "px", top: "6px", width: "4.75px", height: "14px", background: "#e51d1d", display: "none" }); sb.append(sp); blocks.push(sp); }
+      box._u.push(() => { const m = this._sched && this._sched[id]; if (m !== undefined) blocks.forEach((sp, h) => { const on = ((m >> h) & 1) ? "" : "none"; if (sp.style.display !== on) sp.style.display = on; }); });
       sb.onclick = () => this._go(this._stack.concat(["SCR:PROGRAM:Program:PROGRAM:-1"])); box.append(sb);
-      if (this._sched === undefined || this._schedAt !== d.getHours() || this._sched[id] === undefined) { this._schedAt = d.getHours(); this._sched = this._sched || {}; this._hass && pid && this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids: [pid] }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(v => { if (v[pid] !== undefined) { this._sched[id] = Math.round(v[pid]); this._rerender(); } }).catch(() => {}); } }
-    // wiersze kv
-    const kv = (def.kv || []).filter(k => !k[4] || (pv(k[4]) ?? 1) !== 0);
-    if (id === "palnik") kv.forEach((k, i) => add({ left: "270px", top: 52 + i * 26 + "px", font: "20px/24px " + F }, k[0] + ": " + (typeof val(k[1]) === "number" ? (+val(k[1])).toFixed(k[3]) : "--") + (k[2] ? " " + k[2] : "")));
-    else if (kv.length) add({ left: "250px", top: "158px", width: "230px", font: "15px/20px " + F, color: "#b8b8b8", whiteSpace: "normal" }, kv.map(k => k[0] + ": " + (typeof val(k[1]) === "number" ? (+val(k[1])).toFixed(k[3]) : "--") + (k[2] ? " " + k[2] : "")).join(" · "));
-    // dolny pasek: wskazniki (po lewej) + przycisk nastaw (zebatka)
+      const hr = new Date().getHours(); if (this._hass && pid && (!this._sched || this._sched[id] === undefined || this._schedAt !== hr)) { this._schedAt = hr; this._sched = this._sched || {}; this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids: [pid] }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(v => { if (v[pid] !== undefined) { this._sched[id] = Math.round(v[pid]); this._rerender(); } }).catch(() => {}); } }
+    const fv = k => { const v = pv(k[1]); return k[0] + ": " + (typeof v === "number" ? v.toFixed(k[3]) : "--") + (k[2] ? " " + k[2] : ""); }, kv = (def.kv || []).filter(k => !k[4] || (pv(k[4]) ?? 1) !== 0);
+    if (id === "palnik") kv.forEach((k, i) => { const e = add({ left: "270px", top: 52 + i * 26 + "px", font: "20px/24px " + F }); U(e, "t", () => fv(k)); });
+    else if (kv.length) { const e = add({ left: "250px", top: "158px", width: "230px", font: "15px/20px " + F, color: "#b8b8b8", whiteSpace: "normal" }); U(e, "t", () => kv.map(fv).join(" · ")); }
     const bar = this._el("div", "", { position: "absolute", left: 0, top: "226px", width: "480px", height: "46px", background: "linear-gradient(#3a3a3a,#2a2a2a)" }); box.append(bar);
-    (def.bar || []).filter(b => !b.c || (pv(b.c) ?? 1) !== 0).forEach((b, i) => { const on = (pv(b.p) ?? 0) !== 0, fr = b.k === "anim" ? (b.fr || [8])[0] : b.k === "grate" ? 58 : b.k === "mixer" ? 105 : on ? 138 : 60; const c = this._el("div", "", { position: "absolute", left: i * 40 + "px", top: 0, width: "40px", height: "46px", borderRight: "1px solid #1a1a1a", opacity: on ? 1 : 0.3 }); const im = this._el("img", "", { position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", maxHeight: "34px", maxWidth: "34px" }); im.src = this._ic(fr); c.append(im); bar.append(c); });
+    (def.bar || []).filter(b => !b.c || (pv(b.c) ?? 1) !== 0).forEach((b, i) => { const c = this._el("div", "", { position: "absolute", left: i * 40 + "px", top: 0, width: "40px", height: "46px", borderRight: "1px solid #1a1a1a" }); const im = this._el("img", "", { position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", maxHeight: "34px", maxWidth: "34px" });
+      U(im, "img", () => this._ic(b.k === "anim" ? (b.fr || [8])[0] : b.k === "grate" ? 58 : b.k === "mixer" ? 105 : (pv(b.p) ?? 0) !== 0 ? 138 : 60)); U(c, "op", () => (pv(b.p) ?? 0) !== 0 ? "1" : "0.3"); c.append(im); bar.append(c); });
     const gear = this._el("div", "", { position: "absolute", left: "240px", top: 0, width: "240px", height: "46px", background: "linear-gradient(#444,#2e2e2e)", cursor: "pointer", borderLeft: "1px solid #1a1a1a" }); const gi = this._el("img", "", { position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", height: "34px" }); gi.src = this._ic(159); gear.append(gi);
     gear.onclick = () => this._go(this._stack.concat(["LISTA:" + def.list + ":" + def.t])); bar.append(gear);
     s.append(box); this._fit();
@@ -249,7 +250,7 @@ class TeklaPelletCANCard extends HTMLElement {
     if (r.target === "DLG_PIN") { this._pinDialog(); return; }
     if (r.target === "KONFIGURACJA") { this._go(this._stack.concat(["CFG"])); return; }
     const sn = SCREEN_BY_ROW[r.row], st = this._stack.slice();
-    if (sn && this._d.S[sn]) st.push("SCR:" + sn + ":" + r.title_pl + ":" + r.target + ":" + r.row);
+    if (sn) st.push("SCR:" + sn + ":" + r.title_pl + ":" + r.target + ":" + r.row);
     else if (r.target === "KOCIOL") st.push("LISTA:0x00|KOCIOL|inst1:" + r.title_pl);
     else if (r.target) st.push(r.target);
     this._go(st);

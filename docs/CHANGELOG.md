@@ -1,3 +1,8 @@
+## 0.5.15 — karta HA classic: szybkość
+- Karta classic aktualizuje tylko zmienione elementy (zamiast budować ekran od nowa przy każdej zmianie wartości): 200 aktualizacji ≈ 3 ms w testowej przeglądarce, 2 zapisy do DOM na zmianę temperatury; brak migotania ikon.
+- Szybszy start: ładowane tylko menu, poziomy PIN i model aplikacji (3 pliki zamiast ~25); pełny model list i obrazy ekranów podrzędnych dopiero przy wejściu w nastawy / ekran obrazkowy; ikony Home wczytywane w tle.
+- Karta nie liczy nic, gdy jest niewidoczna (inna zakładka/poza ekranem). Naprawiony komunikat „brak danych z modułu”, który mógł zostać na ekranie po nadejściu danych.
+
 ## 0.5.14 — karta HA classic: ekrany podrzędne warstwowo, zapis dla każdego użytkownika
 - HA: zapis z karty (`teklapelletcanv2/write`) nie wymaga już konta administratora — mogą z niego korzystać wszyscy użytkownicy HA; czy karta tylko czyta, czy też zapisuje, wynika z konfiguracji integracji (Rekonfiguruj → uprawnienie). Gdy zapis jest wyłączony, karta pokazuje: „Zapis jest wyłączony w konfiguracji integracji…”.
 - Karta classic: ekrany Kocioł, Palnik, Ogrzewanie 1–4, CWU, Bufor, Solary, Magazyn i Kaskada składane warstwowo z bitmap panelu i danych na żywo: nagłówek „< MENU / tytuł / klucz poziomu PIN / dom”, obraz, duża liczba, nazwa stanu (palnik, obwody CO, solary), przycisk zadanej z ikoną trybu (zmiana trybu oknem), pasek harmonogramu 0–24 z dzisiejszej maski, wskaźniki dolnego paska zależne od stanu, przycisk nastaw (koło zębate). Pozostałe ekrany (Alarmy, Info, Sieć…) bez zmian.
