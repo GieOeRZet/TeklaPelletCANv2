@@ -354,34 +354,24 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
 
     GlassSurface(modifier.clickable { ui.go("kociol") }) {
         Column(Modifier.fillMaxSize()) {
-            Row(
-                Modifier.fillMaxWidth().weight(1f).padding(horizontal = 10.dp, vertical = 7.dp).offset(y = 10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(Modifier.width(150.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                    Ic(image, 136.dp)
-                }
-                Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Kocioł", color = t.text, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
-                        Spacer(Modifier.weight(1f))
-                        Text("›", color = t.text, fontSize = 42.sp, fontWeight = FontWeight.Light)
+            // uklad jak ekran Home panelu Estyma: kociol po lewej, duza temperatura, pod nia nazwa stanu palnika, w prawym gornym rogu kafelek zadanej z AUTO/MAN; bez nastaw
+            val stCol = if (state == 10) Color(0xFFE5534B) else if (running) t.activeGreen else t.textSecondary
+            Box(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 10.dp, vertical = 7.dp)) {
+                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.width(130.dp).fillMaxHeight(), contentAlignment = Alignment.Center) { Ic(image, 124.dp) }
+                    Column(Modifier.weight(1f).fillMaxHeight().padding(top = 18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                        Row(verticalAlignment = Alignment.Bottom) {
+                            Text(f1(temp), color = t.text, fontSize = 60.sp, fontWeight = FontWeight.Light, maxLines = 1, softWrap = false)
+                            Text("°C", color = t.textSecondary, fontSize = 18.sp, modifier = Modifier.padding(bottom = 10.dp, start = 2.dp))
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Box(Modifier.size(10.dp).clip(CircleShape).background(if (state == 10) stCol else if (running) t.activeGreen else t.idleLed))
+                            Text(ui.m.statusTables["burner"]?.getOrNull(state)?.takeIf { it.isNotBlank() } ?: "Wyłączony", color = stCol, fontSize = 20.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)   // nazwa stanu palnika wg tabeli panelu
+                        }
+                        Text("${f1(kw, 1)} kW · ${f1(burn, 1)} kg/h", color = t.textSecondary, fontSize = 13.sp, maxLines = 1, softWrap = false, modifier = Modifier.padding(top = 2.dp))   // moc palnika 0x3706, zuzycie 0x3710
                     }
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Box(Modifier.size(11.dp).clip(CircleShape).background(if (state == 10) Color(0xFFE5534B) else if (running) t.activeGreen else t.idleLed))
-                        Text(ui.m.statusTables["burner"]?.getOrNull(state)?.takeIf { it.isNotBlank() } ?: "Wyłączony", color = if (state == 10) Color(0xFFE5534B) else if (running) t.activeGreen else t.textSecondary, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)   // nazwa stanu palnika wg tabeli panelu (Rozpalanie, Modulacja...)
-                    }
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        Text(f1(temp), color = t.text, fontSize = 48.sp, fontWeight = FontWeight.Light)
-                        Text("°C", color = t.textSecondary, fontSize = 17.sp, modifier = Modifier.padding(bottom = 7.dp, start = 2.dp))
-                    }
-                    if (set != null) SetBadge(set, ui.n("0x2002")?.toInt())
                 }
-                Column(Modifier.width(88.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    Image(painterResource(R.drawable.flame_panel), null, Modifier.height(34.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit, colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(t.accent))   // plomien z bitmapy panelu (menu Palnik, nr 85)
-                    Text("${f1(kw, 1)} kW", color = t.text, fontSize = 19.sp)
-                    Text("${f1(burn, 1)} kg/h", color = t.textSecondary, fontSize = 14.sp)
-                }
+                if (set != null) Box(Modifier.align(Alignment.TopEnd)) { SetBadge(set, ui.n("0x2002")?.toInt()) }
             }
 
             val cells = (ui.m.screens["palnik"]?.bar ?: emptyList()).filter { IndicatorMemory.visible(ui, it) }   // pod kaflem Kociol: stany PALNIKA (dmuchawa, podajniki, zapalarka, ruszt), nie pompa/mieszacz kotla

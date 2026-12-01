@@ -1,3 +1,6 @@
+## 0.5.11 — kafel Kocioł jak ekran Home panelu
+- Android: główny kafel pulpitu odwzorowuje ekran Home panelu Estyma bez nastaw: kocioł po lewej, duża temperatura, pod nią nazwa stanu palnika, w prawym górnym rogu kafelek zadanej z AUTO/MAN (kolory z motywu), pod spodem moc/zużycie, na dole kontrolki palnika. Usunięty tytuł „Kocioł ›” i osobna kolumna z płomieniem (cały kafel nadal otwiera ekran Kocioł).
+
 ## 0.5.10 — kafelek zadanej AUTO/MAN jak w panelu
 - Android: na kaflu Kocioł (pulpit i ekran Kocioł) zamiast „→ 65 °C” kafelek jak na ekranie Home panelu: liczba zadanej + AUTO/MAN (z `0x2002`: 0 i 2 = AUTO, 1 i 3 = MAN — INFERENCE dla programów harmonogramowych). Liczba: `0x2004`, a gdy < 60 — `0x2003`. CO/CWU bez zmian.
 
