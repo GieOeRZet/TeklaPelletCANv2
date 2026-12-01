@@ -135,7 +135,7 @@ fun AppSettings(ui: Ui) {
     }
 }
 private fun phoneSsids(c: Context): List<String> = try {
-    val ok = c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+    val ok = c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED || (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.NEARBY_WIFI_DEVICES) == PackageManager.PERMISSION_GRANTED)
     @Suppress("DEPRECATION") if (!ok) emptyList() else {
         val w = c.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
         val cur = w.connectionInfo?.ssid?.trim('"')?.takeIf { it.isNotEmpty() && it != "<unknown ssid>" }
@@ -182,9 +182,27 @@ fun BleSetupCard(ui: Ui) {
     var ssid by remember { mutableStateOf("") }; var wpw by remember { mutableStateOf("") }; var pw by remember { mutableStateOf("") }
     var useRec by remember { mutableStateOf(false) }; var rec by remember { mutableStateOf("") }; var msg by remember { mutableStateOf("") }; var bad by remember { mutableStateOf(false) }; var busy by remember { mutableStateOf(false) }
     var newCode by remember { mutableStateOf<String?>(null) }; var nets by remember { mutableStateOf<List<String>>(emptyList()) }
-    fun scan() { scanning = Ble.startScan(ctx); if (!scanning) { msg = "Włącz Bluetooth w telefonie."; bad = true } else { msg = ""; nets = phoneSsids(ctx) } }
-    val perms = if (Build.VERSION.SDK_INT >= 31) arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.ACCESS_FINE_LOCATION) else arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r -> if (Build.VERSION.SDK_INT >= 31 && (r[Manifest.permission.BLUETOOTH_SCAN] != true || r[Manifest.permission.BLUETOOTH_CONNECT] != true)) { msg = "Bez uprawnienia Bluetooth nie wykryję modułu."; bad = true } else scan() }
+    var needSettings by remember { mutableStateOf(false) }
+    fun granted(p: String) = ctx.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
+    // uprawnienia: do samego Bluetooth - "Urzadzenia w poblizu" (Android 12+) albo lokalizacja (starsze); osobno do listy sieci Wi-Fi telefonu (opcjonalne)
+    val blePerms = if (Build.VERSION.SDK_INT >= 31) arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT) else arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
+    val wifiPerms = if (Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.NEARBY_WIFI_DEVICES) else arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+    val allPerms = (blePerms + wifiPerms).distinct()
+    fun scan() {
+        scanning = Ble.startScan(ctx)
+        if (!scanning) { msg = Ble.lastError.ifEmpty { "Nie udało się uruchomić skanowania." } + (if (Build.VERSION.SDK_INT < 31) " Na tym Androidzie skanowanie wymaga też włączonej lokalizacji w telefonie." else ""); bad = true }
+        else { msg = ""; needSettings = false; nets = phoneSsids(ctx) }
+    }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { _ ->
+        if (blePerms.all { granted(it) }) scan()
+        else { msg = "Bez uprawnienia „Urządzenia w pobliżu” (Bluetooth) nie wykryję modułu. Włącz je w ustawieniach aplikacji."; bad = true; needSettings = true }
+    }
+    fun requestAndScan() {
+        val miss = allPerms.filter { !granted(it) }
+        if (miss.isEmpty()) { scan(); return }
+        try { launcher.launch(miss.toTypedArray()) }
+        catch (e: Throwable) { msg = "Nie można wyświetlić prośby o uprawnienia (" + e.javaClass.simpleName + (e.message?.let { ": " + it.take(80) } ?: "") + "). Włącz je w ustawieniach aplikacji."; bad = true; needSettings = true }
+    }
     DisposableEffect(Unit) { onDispose { Ble.stopScan() } }
     Card("Nowy moduł (Bluetooth)") {
         val setup = info?.optBoolean("setup_needed") == true
@@ -195,7 +213,8 @@ fun BleSetupCard(ui: Ui) {
         }
         if (sel == null) {
             Text("Gdy moduł jest nowy albo nie ma Wi-Fi, udostępnia Bluetooth tylko na czas konfiguracji (po połączeniu z siecią Bluetooth się wyłącza).", color = Mut, fontSize = 13.sp)
-            Button({ try { launcher.launch(perms) } catch (e: Exception) { scan() } }, Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(if (scanning) "Szukam… (odśwież)" else "Szukaj modułów") }
+            Button({ requestAndScan() }, Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(if (scanning) "Szukam… (odśwież)" else "Szukaj modułów") }
+            if (needSettings) TextButton({ try { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", ctx.packageName, null)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { } }) { Text("Otwórz ustawienia aplikacji") }
             for (d in devs.values.sortedByDescending { it.rssi }) Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable {
                 Ble.stopScan(); scanning = false; sel = d; info = null; msg = "Łączę z ${d.name}…"; bad = false
                 scope.launch { val s = Ble.Session(ctx, d.address); val e = try { s.connect() } catch (x: Exception) { "Błąd Bluetooth" }; val i = if (e == null) s.info() else null; s.close(); if (i != null) { info = i; msg = "" } else { msg = e ?: "Nie udało się odczytać modułu."; bad = true; sel = null } }
