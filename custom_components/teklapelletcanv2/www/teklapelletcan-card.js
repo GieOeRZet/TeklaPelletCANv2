@@ -3,6 +3,9 @@
    Home: skladany warstwowo z bitmap panelu (stan palnika z tabeli, zadana z AUTO/MAN, dolny pasek zalezny od konfiguracji 0x2105/0x2106, paski stanu). Menu i listy nastaw: zakres wg poziomu PIN (900/999/... z access_levels.json); edycja nastaw przez okna (przelacznik, wybor, liczba z suwakiem i przyciskami +/-) i zapis przez integracje (dostepny dla kazdego uzytkownika, o ile konfiguracja integracji ma wlaczony zapis; modul robi odczyt zwrotny).
    Ekrany podrzedne (Kociol, Palnik, CO, CWU...) sa na razie obrazami z firmware z kilkoma zywymi polami - przebudowa warstwowa w toku. Szczegoly: ha/README.md. */
 const BASE = "/teklapelletcanv2/";
+const FONT = "'RCond','Roboto Condensed','Arial Narrow',sans-serif";
+if (document.fonts && !window.__tpcFont) { window.__tpcFont = 1;   // czcionka panelu (Roboto Condensed) dolaczona do karty; @font-face musi byc w dokumencie, nie w shadow DOM
+  [["rc-latin.woff2", "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"], ["rc-latin-ext.woff2", "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"]].forEach(([f, r]) => { try { const ff = new FontFace("RCond", "url(" + BASE + "fonts/" + f + ")", { unicodeRange: r }); ff.load().then(x => document.fonts.add(x)).catch(() => {}); } catch (e) {} }); }
 const FONT_PX = [12, 20, 26, 36, 64, 92];
 const SCREEN_BY_ROW = {0:"KOCIOL",1:"PALNIK",2:"OGRZEWANIE1",3:"OGRZEWANIE2",4:"OGRZEWANIE3",5:"OGRZEWANIE4",6:"CWU",7:"SOLARY",8:"BUFOR",9:"KASKADA",10:"MAGAZYN",11:"ALARMY",12:"INFO",17:"TEST_WYJSC",18:"STATYSTYKI",19:"SIEC",20:"INTERNET"};
 const OPS = {">=":(a,b)=>a>=b,"!=":(a,b)=>a!=b,"==":(a,b)=>a==b,"<=":(a,b)=>a<=b,">":(a,b)=>a>b,"<":(a,b)=>a<b};
@@ -13,7 +16,7 @@ const CSS = `:host{display:block}ha-card{overflow:hidden;background:#0f1218}
 .list{max-width:480px;margin:0 auto;color:#e8ecf4;font:15px system-ui,sans-serif;min-height:272px;background:#1a1f2a}
 .hd{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #2a3040;font-weight:600}.hd button{background:none;border:0;color:#e8703a;font-size:20px;cursor:pointer}
 .row{display:flex;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid #232938;cursor:pointer}.row:hover{background:#222a38}.row .v{color:#e8703a;white-space:nowrap}.mut{color:#8b93a7;padding:14px}
-.t{position:absolute;color:#fff;white-space:nowrap}.badge{position:absolute;background:linear-gradient(#4a4a4a,#262626);border:1px solid #5a5a5a;border-radius:5px;color:#fff;cursor:pointer}.cell{position:absolute;top:197px;height:75px;background-size:100% 100%;cursor:pointer}.cell img{pointer-events:none}.home img{pointer-events:none}.dlgx{position:absolute;inset:0;z-index:8;background:#000b;display:flex;align-items:center;justify-content:center}.dlgx .box{background:#1a1f2a;border:1px solid #2a3040;border-radius:10px;padding:16px;color:#e8ecf4;font:15px system-ui,sans-serif;min-width:240px;max-width:92%}.dlgx .tt{font-weight:600;margin-bottom:10px}.dlgx .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}.dlgx button{background:#2a3040;color:#e8ecf4;border:0;border-radius:8px;padding:8px 14px;font:14px system-ui,sans-serif;cursor:pointer}.dlgx button.ok,.dlgx button.sel{background:#e8703a;color:#fff}.dlgx .big{font-size:38px;font-weight:300;text-align:center;margin:4px 0}.dlgx .num input{width:100%}.dlgx .rowb{display:flex;gap:6px;margin-top:8px}.dlgx .rowb button{flex:1}.dlgx .radios{display:flex;flex-direction:column;gap:6px}.dlgx .er{color:#ff7a6a;font-size:13px;margin-top:6px}.dlgx .mut2{color:#8b93a7;font-size:12px;margin-top:8px;text-align:center}.key{position:absolute;left:44%;bottom:6px;z-index:6;min-width:30px;height:26px;border-radius:13px;border:1px solid #fff4;background:#000a;color:#ffb066;font:12px system-ui,sans-serif;cursor:pointer;padding:0 8px}.pin{position:absolute;inset:0;z-index:7;background:#000c;display:flex;align-items:center;justify-content:center}.pin div{background:#1a1f2a;border:1px solid #2a3040;border-radius:10px;padding:14px;color:#e8ecf4;font:14px system-ui,sans-serif;display:flex;flex-direction:column;gap:8px;min-width:200px}.pin input{font-size:18px;padding:6px;border-radius:6px;border:1px solid #2a3040;background:#0f1218;color:#e8ecf4}.pin button{padding:6px 10px;border-radius:6px;border:0;background:#e8703a;color:#fff;cursor:pointer}.pin .e{color:#ff8a80;min-height:1em}.st{position:absolute;right:6px;top:4px;font:11px system-ui,sans-serif;color:#ffb066;background:#000a;border-radius:6px;padding:2px 6px;pointer-events:none;z-index:5}`;
+.t{position:absolute;color:#fff;white-space:pre}.plist{scrollbar-width:none}.plist::-webkit-scrollbar{display:none}.scr{font-family:'RCond','Roboto Condensed','Arial Narrow',sans-serif}.dlgx{position:absolute;inset:0;z-index:8;background:rgba(0,0,0,.55)}.dlgx .box{position:absolute;left:20px;top:26px;width:438px;height:238px;box-sizing:border-box;background:linear-gradient(#707070,#4b4b4b);border:1px solid #8a8a8a;border-radius:6px;box-shadow:0 4px 16px #000;color:#fff;padding:0}.dlgx .tt{position:absolute;left:0;right:0;top:6px;text-align:center;font:26px/32px 'RCond','Roboto Condensed','Arial Narrow',sans-serif}.dlgx .btns{position:absolute;right:16px;bottom:14px;display:flex;gap:8px}.pb2{background:linear-gradient(#6a6a6a,#444);border:1px solid #2a2a2a;border-radius:4px;color:#eee;font:22px/36px 'RCond','Roboto Condensed','Arial Narrow',sans-serif;padding:0 16px;min-width:52px;height:36px;text-align:center;cursor:pointer}.pb2.sel{background:linear-gradient(#d9803a,#b4601f)}.pbtn{position:absolute;width:52px;height:36px;background:linear-gradient(#7a7a7a,#4d4d4d);border:1px solid #2a2a2a;border-radius:4px;color:#e6e6e6;text-shadow:0 0 1px #fff;font:bold 40px/32px 'RCond','Roboto Condensed','Arial Narrow',sans-serif;text-align:center;cursor:pointer}.pin4,.fuel,.pwr{position:absolute;left:0;top:0;right:0;bottom:0}.dlgx .radios{margin:50px 16px 60px;display:flex;flex-direction:column;gap:6px}.dlgx .num{margin:48px 24px 56px}.dlgx .er{color:#ff9a8a;font:15px/18px 'RCond','Roboto Condensed','Arial Narrow',sans-serif}.dlgx .big{font:54px/60px 'RCond','Roboto Condensed','Arial Narrow',sans-serif;text-align:center;color:#fff}.dlgx .rowb{display:flex;gap:6px;margin-top:6px}.dlgx .rowb button{flex:1;background:linear-gradient(#6a6a6a,#444);border:1px solid #2a2a2a;border-radius:4px;color:#eee;font:20px/30px 'RCond','Roboto Condensed','Arial Narrow',sans-serif;cursor:pointer}.badge{position:absolute;background:linear-gradient(#4a4a4a,#262626);border:1px solid #5a5a5a;border-radius:5px;color:#fff;cursor:pointer}.cell{position:absolute;top:197px;height:75px;background-size:100% 100%;cursor:pointer}.cell img{pointer-events:none}.home img{pointer-events:none}.st{position:absolute;right:6px;top:4px;font:11px system-ui,sans-serif;color:#ffb066;background:#000a;border-radius:6px;padding:2px 6px;pointer-events:none;z-index:5}`;
 let LOAD = null;
 function loadAll() {   // rdzen (menu, poziomy PIN, model aplikacji); ekrany obrazkowe i pelny model list ladowane na zadanie
   if (LOAD) return LOAD;
@@ -22,7 +25,7 @@ function loadAll() {   // rdzen (menu, poziomy PIN, model aplikacji); ekrany obr
   return LOAD;
 }
 class TeklaPelletCANCard extends HTMLElement {
-  setConfig(c) { this._cfg = Object.assign({}, c || {}); this._stack = ["SCR:HOME:Ekran glowny:HOME:-1"]; this._live = {}; this._read = {}; this._conn = null; this._lvl = 0; this._lvlAt = 0; if (this._root) this._render(); }
+  setConfig(c) { this._cfg = Object.assign({}, c || {}); if (this._wrap) this._wrap.style.maxWidth = this._cfg.max_width ? this._cfg.max_width + "px" : ""; this._stack = ["SCR:HOME:Ekran glowny:HOME:-1"]; this._live = {}; this._read = {}; this._conn = null; this._lvl = 0; this._lvlAt = 0; if (this._root) this._render(); }
   connectedCallback() {
     if (!this._root) { this._root = this.attachShadow({ mode: "open" }); this._root.innerHTML = "<style>" + CSS + "</style><ha-card><div class='wrap'><div class='stage'></div></div></ha-card>"; this._stage = this._root.querySelector(".stage"); this._wrap = this._root.querySelector(".wrap");
       new ResizeObserver(() => this._fit()).observe(this._wrap); if (window.IntersectionObserver) new IntersectionObserver(es => { this._vis = es[0].isIntersecting; if (this._vis) this._tick(); }).observe(this); }
@@ -42,14 +45,6 @@ class TeklaPelletCANCard extends HTMLElement {
   get level() { if (this._cfg && this._cfg.level !== undefined) return +this._cfg.level; if (this._lvl > 0 && Date.now() - this._lvlAt > 300000) this._lvl = 0; return this._lvl || 0; }
   _unlock(pin) { const t = (pin || "").replace(/^0+/, ""); const l = this._d.L.levels.find(x => String(+x.pin) === t); if (l) { this._lvl = l.level; this._lvlAt = Date.now(); return true; } return false; }
   _keyBtn() { const b = this._root.querySelector(".key"); if (b) b.textContent = "\u{1F511} " + (this.level || ""); }
-  _pinDialog() {
-    if (this._wrap.querySelector(".pin")) return; const d = document.createElement("div"); d.className = "pin";
-    d.innerHTML = "<div><span>PIN panelu</span><input type='password' inputmode='numeric' autocomplete='off'><span class='e'></span><button>OK</button><button style='background:#444'>Anuluj</button></div>";
-    const inp = d.querySelector("input"), err = d.querySelector(".e"), [ok, no] = d.querySelectorAll("button");
-    const go = () => { if (this._unlock(inp.value)) { d.remove(); this._render(); } else { err.textContent = "Błędny PIN"; inp.value = ""; } };
-    ok.onclick = go; no.onclick = () => d.remove(); inp.onkeydown = e => { if (e.key === "Enter") go(); };
-    this._wrap.append(d); inp.focus();
-  }
   _cfgVal(pid) { const v = this._live[pid]; return v === undefined ? CFG_DEFAULT[pid] : v; }
   _visible(r) { if ((r.level_min || 0) > this.level) return false; return (r.config_cond || []).every(x => (OPS[x.op] || (() => true))(this._cfgVal(x.pid) ?? 0, x.val)); }
   _fit() { const sc = this._stage.querySelector(".scr"); if (!sc) return; const k = this._wrap.clientWidth / 480; sc.style.transform = "scale(" + k + ")"; this._stage.style.height = Math.round(272 * k) + "px"; }
@@ -71,7 +66,7 @@ class TeklaPelletCANCard extends HTMLElement {
   _go(stack) { this._stack = stack; this._render(); }
   _render() {
     if (!this._d || !this._stage) return; const { M } = this._d, cur = this._stack[this._stack.length - 1], s = this._stage; s.innerHTML = ""; s.style.height = "";
-    if (cur === "MENU") { const w = document.createElement("div"); w.className = "list"; w.append(this._head("MENU")); M.menu_rows.filter(r => this._visible(r)).forEach(r => this._row(w, r.title_pl, r.target === "DLG_PIN" ? "poziom " + (this.level || 0) : "", () => this._open(r))); s.append(w); return; }
+    if (cur === "MENU") { this._menuView(s); return; }
     if (cur.startsWith("SCR:HOME")) { this._home(s); return; }
     if (this._layered(cur) && this._d.A.screens[this._layered(cur)]) { this._scr2(s, this._layered(cur), cur); return; }
     if (cur.startsWith("CFG")) { this._cfgView(s); return; }
@@ -95,7 +90,7 @@ class TeklaPelletCANCard extends HTMLElement {
     const A = this._d.A, co = Math.max(0, Math.min(4, Math.round(this._cfgVal("0x2105") ?? 1))), cwu = (this._cfgVal("0x2106") ?? 0) !== 0, sig = JSON.stringify(["home", co, cwu, this.level]);
     if (this._mk(s, "home", sig)) return;
     const box = this._el("div", "scr home", { background: "#000", cursor: "default" }); box._sig = sig; box._u = [];
-    const U = (el, k, fn) => this._upd(box, el, k, fn), F = "'Roboto Condensed','Arial Narrow',sans-serif", pv = p => this._live[p];
+    const U = (el, k, fn) => this._upd(box, el, k, fn), F = FONT, pv = p => this._live[p];
     const setv = () => { const r4 = pv("0x2004"), r3 = pv("0x2003"); return r4 !== undefined && r4 >= 60 ? r4 : r3; }, prog = () => Math.round(pv("0x2002") ?? 2), st = () => Math.round(pv("0x2007") ?? 0);
     const clock = this._el("div", "t", { left: "6px", top: "5px", font: "20px/25px " + F }), day = this._el("div", "t", { left: "130px", width: "220px", top: "4px", textAlign: "center", font: "22px/26px " + F });
     U(clock, "t", () => { const d = new Date(); return d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); }); U(day, "t", () => ["Niedziela", "Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota"][new Date().getDay()]); box.append(clock, day);
@@ -129,11 +124,6 @@ class TeklaPelletCANCard extends HTMLElement {
     else if (c.k === "co") this._open({ row: 1 + c.n, title_pl: "Ogrzewanie " + c.n, target: "OGRZEWANIE" });
     else if (c.k === "cwu") this._open({ row: 6, title_pl: "Ciepla woda", target: "CWU" });
   }
-  _dlg(title, body, buttons) {
-    this._wrap.querySelectorAll(".dlgx").forEach(e => e.remove());
-    const o = this._el("div", "dlgx"), b = this._el("div", "box"); b.append(this._el("div", "tt", null, title), body); const bb = this._el("div", "btns");
-    buttons.forEach(([t, cb, cls]) => { const x = this._el("button", cls || "", null, t); x.onclick = () => { if (cb() !== false) o.remove(); }; bb.append(x); }); b.append(bb); o.append(b); this._wrap.append(o); return o;
-  }
   async _write(pid, value) {
     try { const r = await this._hass.callWS(Object.assign({ type: "teklapelletcanv2/write", pid, value }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})); this._read[pid] = r && r.value !== undefined ? r.value : value; this._live[pid] = this._read[pid]; return null; }
     catch (e) { const m = (e && (e.message || e.code)) || String(e); return m.length > 140 ? "Zapis nie powiódł się." : m; }
@@ -143,15 +133,6 @@ class TeklaPelletCANCard extends HTMLElement {
     let v = Math.min(hi, Math.max(lo, init)); const upd = (nv, fire) => { v = Math.min(hi, Math.max(lo, Math.round(nv * 1000) / 1000)); val.textContent = fmt(v); rng.value = v; if (fire) onChange(v); }; upd(v, false);
     steps.forEach(d => { const b = this._el("button", "", null, (d > 0 ? "+" : "−") + Math.abs(d)); b.onclick = () => upd(v + d, true); row.append(b); });
     rng.oninput = () => upd(+rng.value, false); rng.onchange = () => onChange(+rng.value); w.append(val, rng, row); w._get = () => v; return w;
-  }
-  _fuelDialog() {
-    const cap = this._pv("0x3600") || 135, err = this._el("div", "er"); let cur = this._pv("0x3601") ?? 0;
-    const body = this._stepper(cur, 0, cap, [-15, -1, 1, 15], async v => { err.textContent = ""; const e = await this._write("0x3601", v); if (e) err.textContent = e; }, v => Math.round(v) + " kg");
-    const wrap = this._el("div"); wrap.append(body, err, this._el("div", "mut2", null, "pojemność " + Math.round(cap) + " kg (z konfiguracji kotła)")); this._dlg("Paliwo", wrap, [["OK", () => true]]);
-  }
-  _powerDialog() {
-    const on = (this._pv("0x2005") ?? 0) === 1, err = this._el("div", "er"), wrap = this._el("div"); wrap.append(this._el("div", "mut2", null, "Kocioł jest " + (on ? "włączony." : "wyłączony.")), err);
-    this._dlg("Zasilanie kotła", wrap, [[on ? "Wyłącz kocioł" : "Włącz kocioł", () => { this._write("0x2005", on ? 0 : 1).then(e => { if (e) this._dlg("Zasilanie kotła", this._el("div", "er", null, e), [["OK", () => true]]); }); return true; }, "ok"], ["Anuluj", () => true]]);
   }
   _mm() { const d = this._d; return d.MM ? Promise.resolve(d.MM) : (d._mmp = d._mmp || fetch(BASE + "model.min.json").then(r => r.json()).then(j => (d.MM = j))); }
   _norm(r) {   // wiersz listy (model.min) lub konfiguracji (app.json) -> wspolny opis
@@ -174,21 +155,20 @@ class TeklaPelletCANCard extends HTMLElement {
     const body = this._stepper(cur, n.min, n.max, st, () => {}, v => (decimals ? v.toFixed(1) : String(Math.round(v)))), wrap = this._el("div"); wrap.append(body, err);
     this._dlg(n.label, wrap, [["Zapisz", () => { save(body._get()).then(ok => { if (ok) wrap.closest(".dlgx").remove(); }); return false; }, "ok"], ["Anuluj", () => true]]);
   }
-  _rowsView(s, cur, title, rows, readPids) {
-    const w = this._el("div", "list"); w.append(this._head(title));
-    const draw = () => { w.querySelectorAll(".row").forEach(e => e.remove()); rows.forEach(n => { const v = this._read[n.pid] ?? this._live[n.pid]; this._row(w, n.label, this._fmtRow(n, v), () => this._editRow(n, draw)); }); if (!rows.length) { const m = this._el("div", "mut", null, "Brak wierszy dla tego poziomu."); w.append(m); } };
-    draw(); s.append(w);
-    if (this._hass) { const chunks = []; for (let i = 0; i < readPids.length; i += 12) chunks.push(readPids.slice(i, i + 12)); chunks.forEach(c => this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids: c }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(v => { Object.assign(this._read, v); if (this._stack[this._stack.length - 1] === cur) draw(); }).catch(() => {})); }
+  _rowsView(s, cur, title, rows, readPids, left, leftCb) {
+    const draw = () => this._plist(s, { left: left || "< MENU", leftCb: leftCb || (() => this._go(this._stack.slice(0, -1))), title, rows: rows.map(n => { const v = this._read[n.pid] ?? this._live[n.pid], sw = n.kind === "switch" && !(n.opts && n.dialog === "radio"); return { label: n.label, value: sw ? undefined : this._fmtRow(n, v), toggle: sw ? (v === undefined ? 0 : v ? 1 : 0) : undefined, cb: () => this._editRow(n, draw) }; }) });
+    draw();
+    if (this._hass) { const chunks = []; for (let i = 0; i < readPids.length; i += 12) chunks.push(readPids.slice(i, i + 12)); const poll = (n) => { chunks.forEach(c => this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids: c }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(v => { Object.assign(this._read, v); if (this._stack[this._stack.length - 1] === cur && !this._stage.querySelector(".dlgx")) draw(); }).catch(() => {})); if (n < 6) setTimeout(() => { if (this._stack[this._stack.length - 1] === cur) poll(n + 1); }, 1500); }; poll(0); }
   }
   _listView(s, cur, key, title) {
     if (!this._d.MM) { s.innerHTML = "<div class='list'><div class='mut'>Ładowanie…</div></div>"; this._mm().then(() => { if (this._stack[this._stack.length - 1] === cur) this._render(); }); return; }
     const rows = (this._d.MM.lists[key] || []).filter(r => r.pid && (r.level_min || 0) <= this.level).filter(r => r.kind !== "chart_or_special").map(r => this._norm(r));
-    this._rowsView(s, cur, title + " - nastawy", rows, rows.map(r => r.pid));
+    this._rowsView(s, cur, "NASTAWY", rows, rows.map(r => r.pid), "< " + this._pol(title).toUpperCase().replace("CIEPŁA WODA UŻYTKOWA", "WODA"));
   }
   _cfgView(s) {
     if (!this._d.MM) { s.innerHTML = "<div class='list'><div class='mut'>Ładowanie…</div></div>"; this._mm().then(() => { if (this._stack[this._stack.length - 1] === "CFG") this._render(); }); return; }
     const rows = (this._d.A.config || []).filter(r => (r.level_min || 0) <= this.level).map(r => this._norm(r));
-    this._rowsView(s, "CFG", "Konfiguracja kotła", rows, rows.map(r => r.pid));
+    this._rowsView(s, "CFG", "KONFIGURACJA", rows, rows.map(r => r.pid));
   }
   // ===== Ekrany podrzedne skladane warstwowo (Kociol, Palnik, Ogrzewanie, CWU, Bufor, Solary, Magazyn, Kaskada) =====
   _layered(cur) { const n = cur.startsWith("SCR:") ? cur.split(":")[1] : ""; return ({ KOCIOL: "kociol", PALNIK: "palnik", OGRZEWANIE1: "co1", OGRZEWANIE2: "co2", OGRZEWANIE3: "co3", OGRZEWANIE4: "co4", CWU: "cwu", BUFOR: "bufor", SOLARY: "solary", MAGAZYN: "magazyn", KASKADA: "kaskada" })[n] || null; }
@@ -197,13 +177,9 @@ class TeklaPelletCANCard extends HTMLElement {
     const kvOn = (def.kv || []).filter(k => !k[4] || (pv(k[4]) ?? 1) !== 0).map(k => k[1]).join(","), barOn = (def.bar || []).filter(b => !b.c || (pv(b.c) ?? 1) !== 0).map(b => b.p).join(",");
     const sig = JSON.stringify(["l2", id, lvl, kvOn, barOn]); if (this._mk(s, "l2", sig)) return;
     const box = this._el("div", "scr l2", { background: "#2a2a2a", cursor: "default" }); box._sig = sig; box._u = [];
-    const U = (el, k, fn) => this._upd(box, el, k, fn), F = "'Roboto Condensed','Arial Narrow',sans-serif", add = (css, cls) => { const e = this._el("div", cls || "t", css); box.append(e); return e; };
+    const U = (el, k, fn) => this._upd(box, el, k, fn), F = FONT, add = (css, cls) => { const e = this._el("div", cls || "t", css); box.append(e); return e; };
     const modePid = id === "kociol" ? "0x2002" : def.mode, prog = () => modePid ? Math.round(pv(modePid) ?? 0) : null;
-    const hd = this._el("div", "", { position: "absolute", left: 0, top: 0, width: "480px", height: "45px", background: "linear-gradient(#444,#262626)", borderBottom: "1px solid #111" }); box.append(hd);
-    const back = add({ left: "10px", top: "8px", color: "#3bb7e8", font: "22px/28px " + F, cursor: "pointer" }); back.textContent = "< MENU"; back.onclick = () => this._go(this._stack.slice(0, -1));
-    add({ left: "130px", width: "220px", top: "8px", textAlign: "center", font: "22px/28px " + F }).textContent = (id === "cwu" ? "Woda" : def.t).toUpperCase();
-    if (lvl > 0) { const w = this._el("img", "", { position: "absolute", left: "392px", top: "10px", height: "24px" }); w.src = this._ic(90 + Math.min(3, lvl)); hd.append(w); }
-    const home = this._el("div", "", { position: "absolute", left: "438px", top: "6px", width: "34px", height: "34px", cursor: "pointer" }); home.innerHTML = "<svg viewBox='0 0 24 24' width='34' height='34'><path fill='#3bb7e8' d='M12 3 2 12h3v8h5v-5h4v5h5v-8h3z'/></svg>"; home.onclick = () => this._go(["SCR:HOME:Ekran glowny:HOME:-1"]); hd.append(home);
+    this._chrome(box, "< MENU", () => this._go(this._stack.slice(0, -1)), (id === "cwu" ? "Woda" : def.t).toUpperCase());
     const pic = (src, css) => { const e = this._el("img", "", Object.assign({ position: "absolute" }, css)); e.src = src; box.append(e); return e; };
     if (id === "kociol") { const im = pic("", { left: "30px", top: "52px", height: "168px" }); U(im, "img", () => this._ic(A.boiler_images[String(Math.round(pv("0x370A") ?? 2))] || 12)); }
     else if (id === "palnik") pic(BASE + "img/panel_burner.png", { left: "20px", top: "100px", width: "190px" });
@@ -213,12 +189,13 @@ class TeklaPelletCANCard extends HTMLElement {
     else if (id === "solary") pic(BASE + "img/panel_solar.png", { left: "40px", top: "60px", height: "150px" });
     const stName = () => id === "palnik" ? (A.status.burner[Math.round(pv("0x2007") ?? 0)] || "") : def.status ? (A.status.ch[Math.round(pv(def.status) ?? 0)] || "") : def.state === "solar" ? (A.status.solar[Math.round(pv(def.stateP) ?? 0)] || "") : "";
     if (id === "palnik") { const e = add({ left: "20px", top: "50px", width: "240px", font: "36px/42px " + F }); U(e, "t", stName); U(e, "col", () => Math.round(pv("0x2007") ?? 0) === 10 ? "#ff5a4a" : "#fff"); }
-    else if (def.big) { const co = id.startsWith("co"), e = add({ left: co ? "225px" : "150px", top: co ? "62px" : "56px", width: co ? "120px" : "195px", height: "100px", textAlign: "center", font: (co ? "54px/80px " : "80px/100px ") + F });
+    else if (id.startsWith("co")) { const t2 = add({ left: "225px", top: "180px", width: "250px", font: "36px/42px " + FONT }); U(t2, "t", stName); }
+    else if (def.big) { const co = false, e = add({ left: co ? "225px" : "150px", top: co ? "62px" : "56px", width: co ? "120px" : "195px", height: "100px", textAlign: "center", font: (co ? "54px/80px " : "80px/100px ") + F });
       U(e, "t", () => { const v = pv(def.big[0]); return v === undefined ? "--" : (typeof v === "number" ? v.toFixed(1) : v); });
       const t2 = add({ left: co ? "200px" : "140px", top: co ? "140px" : "158px", width: "230px", textAlign: "center", font: "30px/36px " + F }); U(t2, "t", stName); }
     if (modePid || def.pill) {
       const setv = () => { if (id === "kociol") { const r4 = pv("0x2004"); return r4 !== undefined && r4 >= 60 ? r4 : pv("0x2003"); } return def.pill ? pv(def.pill) : undefined; };
-      const bt = this._el("div", "badge", { left: "348px", top: "53px", width: "132px", height: "44px" }), bn = this._el("span", "", { position: "absolute", left: "12px", top: "3px", font: "34px/38px " + F }); U(bn, "t", () => setv() === undefined ? "" : String(Math.round(setv()))); bt.append(bn);
+      const bt = this._el("div", "badge", { left: "348px", top: "53px", width: "132px", height: "44px" }), bn = this._el("span", "", { position: "absolute", left: "12px", top: "3px", font: "34px/38px " + F }); U(bn, "t", () => setv() === undefined || id.startsWith("co") ? "" : String(Math.round(setv()))); bt.append(bn);
       const m = this._el("img", "", { position: "absolute", right: "10px", top: "5px", height: "34px" }); U(m, "img", () => { const p = prog(); const i = id === "kociol" ? (p === 1 || p === 3 ? 128 : 122) : (A.program_modes.find(x => x.v === p) || {}).icon; return i ? this._ic(i) : ""; }); bt.append(m);
       if (modePid) bt.onclick = () => this._modeDialog(id, modePid, prog()); box.append(bt); }
     const sc = A.schedules.circuits.find(c => c.id === def.sched);
@@ -228,21 +205,93 @@ class TeklaPelletCANCard extends HTMLElement {
       box._u.push(() => { const m = this._sched && this._sched[id]; if (m !== undefined) blocks.forEach((sp, h) => { const on = ((m >> h) & 1) ? "" : "none"; if (sp.style.display !== on) sp.style.display = on; }); });
       sb.onclick = () => this._go(this._stack.concat(["SCR:PROGRAM:Program:PROGRAM:-1"])); box.append(sb);
       const hr = new Date().getHours(); if (this._hass && pid && (!this._sched || this._sched[id] === undefined || this._schedAt !== hr)) { this._schedAt = hr; this._sched = this._sched || {}; this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids: [pid] }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(v => { if (v[pid] !== undefined) { this._sched[id] = Math.round(v[pid]); this._rerender(); } }).catch(() => {}); } }
-    const fv = k => { const v = pv(k[1]); return k[0] + ": " + (typeof v === "number" ? v.toFixed(k[3]) : "--") + (k[2] ? " " + k[2] : ""); }, kv = (def.kv || []).filter(k => !k[4] || (pv(k[4]) ?? 1) !== 0);
-    if (id === "palnik") kv.forEach((k, i) => { const e = add({ left: "270px", top: 52 + i * 26 + "px", font: "20px/24px " + F }); U(e, "t", () => fv(k)); });
-    else if (kv.length) { const e = add({ left: "250px", top: "158px", width: "230px", font: "15px/20px " + F, color: "#b8b8b8", whiteSpace: "normal" }); U(e, "t", () => kv.map(fv).join(" · ")); }
+    if (id === "palnik") { const L = [["spalanie[kg/h]", "0x3710", 1, 50], ["moc[kW]", "0x3706", 1, 75], ["moc[%]", "0x4005", 0, 100], ["jasność", "0x2250", 0, 125], ["T. palnika", "0x226C", 0, 175]];   // teksty jak w panelu (kolejnosc i format z firmware)
+      L.forEach(([n, p, d, y]) => { const e = add({ left: "270px", top: y + "px", width: "200px", textAlign: "center", font: "20px/24px " + F }); U(e, "t", () => n + "=" + (pv(p) === undefined ? "--" : (+pv(p)).toFixed(d))); }); }
     const bar = this._el("div", "", { position: "absolute", left: 0, top: "226px", width: "480px", height: "46px", background: "linear-gradient(#3a3a3a,#2a2a2a)" }); box.append(bar);
-    (def.bar || []).filter(b => !b.c || (pv(b.c) ?? 1) !== 0).forEach((b, i) => { const c = this._el("div", "", { position: "absolute", left: i * 40 + "px", top: 0, width: "40px", height: "46px", borderRight: "1px solid #1a1a1a" }); const im = this._el("img", "", { position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", maxHeight: "34px", maxWidth: "34px" });
-      U(im, "img", () => this._ic(b.k === "anim" ? (b.fr || [8])[0] : b.k === "grate" ? 58 : b.k === "mixer" ? 105 : (pv(b.p) ?? 0) !== 0 ? 138 : 60)); U(c, "op", () => (pv(b.p) ?? 0) !== 0 ? "1" : "0.3"); c.append(im); bar.append(c); });
+    (def.bar || []).filter(b => !b.c || (pv(b.c) ?? 1) !== 0).forEach((b, i) => { const c = this._el("div", "", { position: "absolute", left: i * 40 + "px", top: 0, width: "40px", height: "46px" }); const im = this._el("img", "", { position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", maxHeight: "34px", maxWidth: "34px" });
+      U(im, "img", () => this._ic(b.k === "anim" ? (b.fr || [8])[0] : b.k === "grate" ? 58 : b.k === "mixer" ? 105 : (pv(b.p) ?? 0) !== 0 ? 138 : 60)); U(im, "op", () => (pv(b.p) ?? 0) !== 0 ? "1" : "0"); c.append(im); bar.append(c); });
+    for (let i = 0; i < 6; i++) bar.append(this._el("div", "", { position: "absolute", left: i * 40 + 39 + "px", top: 0, width: "1px", height: "46px", background: "#1a1a1a" }));
     const gear = this._el("div", "", { position: "absolute", left: "240px", top: 0, width: "240px", height: "46px", background: "linear-gradient(#444,#2e2e2e)", cursor: "pointer", borderLeft: "1px solid #1a1a1a" }); const gi = this._el("img", "", { position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", height: "34px" }); gi.src = this._ic(159); gear.append(gi);
     gear.onclick = () => this._go(this._stack.concat(["LISTA:" + def.list + ":" + def.t])); bar.append(gear);
     s.append(box); this._fit();
   }
   _rerender() { if (this._d && this._stage && this._layered(this._stack[this._stack.length - 1])) this._scr2(this._stage, this._layered(this._stack[this._stack.length - 1]), this._stack[this._stack.length - 1]); }
+  // ===== Wyglad panelu: naglowek, lista przewijana, okna (wszystko w stalej scenie 480x272, skalowanej jednolicie) =====
+  _chrome(box, left, leftCb, title) {
+    const lvl = this.level, hd = this._el("div", "", { position: "absolute", left: 0, top: 0, width: "480px", height: "45px", background: "linear-gradient(#4a4a4a,#282828)", borderBottom: "1px solid #111" }); box.append(hd);
+    const l = this._el("div", "t", { left: "10px", top: "8px", color: "#3bb7e8", font: "22px/28px " + FONT, cursor: leftCb ? "pointer" : "default" }, left); if (leftCb) l.onclick = leftCb; hd.append(l);
+    hd.append(this._el("div", "t", { left: "110px", width: "260px", top: "8px", textAlign: "center", font: "22px/28px " + FONT }, title));
+    const w = this._el("img", "", { position: "absolute", left: "392px", top: "11px", height: "24px" }); w.src = this._ic(lvl > 0 ? 90 + Math.min(3, lvl) : 94); hd.append(w);
+    const home = this._el("div", "", { position: "absolute", left: "438px", top: "6px", width: "34px", height: "34px", cursor: "pointer" }); home.innerHTML = "<svg viewBox='0 0 24 24' width='34' height='34'><path fill='#3bb7e8' d='M12 3 2 12h3v8h5v-5h4v5h5v-8h3z'/></svg>"; home.onclick = () => this._go(["SCR:HOME:Ekran glowny:HOME:-1"]); hd.append(home);
+    return hd;
+  }
+  _plist(s, o) {   // lista jak w panelu: wiersze 50 px, przewijana; o = {left, leftCb, title, rows:[{icon,label,value,chev,toggle,cb}]}
+    const prev = s.querySelector(".plist"), st = prev ? prev.scrollTop : 0; s.innerHTML = "";
+    const box = this._el("div", "scr l2", { background: "#2a2a2a", cursor: "default" }); box._u = []; box._sig = "plist:" + Math.random();
+    this._chrome(box, o.left, o.leftCb, o.title);
+    const body = this._el("div", "plist", { position: "absolute", left: 0, top: "50px", width: "480px", height: "222px", overflowY: "auto", overflowX: "hidden" }); box.append(body);
+    o.rows.forEach(r => {
+      const row = this._el("div", "prow", { height: "50px", position: "relative", cursor: r.cb ? "pointer" : "default" }); if (r.cb) row.onclick = r.cb;
+      row.append(this._el("div", "", { position: "absolute", left: (r.icon ? 65 : 30) + "px", right: "30px", bottom: 0, height: "1px", background: "rgba(90,190,210,.30)" }));
+      if (r.icon) { const im = this._el("img", "", { position: "absolute", left: "26px", top: "0px", height: "50px", mixBlendMode: "lighten" }); im.src = this._ic(r.icon); row.append(im); }
+      row.append(this._el("div", "t", { left: (r.icon ? 69 : 30) + "px", top: 0, font: "26px/50px " + FONT, maxWidth: (r.value !== undefined ? 400 - String(r.value).length * 13 : 380) + "px", overflow: "hidden", textOverflow: "ellipsis" }, r.label));
+      if (r.toggle !== undefined) { const tg = this._el("img", "", { position: "absolute", right: "30px", top: "15px", height: "20px" }); tg.src = this._ic(r.toggle ? 185 : 184); row.append(tg); }
+      else if (r.chev) row.append(this._el("div", "t", { right: "30px", top: 0, font: "26px/50px " + FONT }, ">"));
+      else if (r.value !== undefined) row.append(this._el("div", "t", { right: "30px", top: 0, font: "26px/50px " + FONT }, r.value));
+      body.append(row);
+    });
+    s.append(box); body.scrollTop = st; this._fit(); return box;
+  }
+  _pol(t) { return ({ "Kociol": "Kocioł", "Ciepla woda": "Ciepła woda użytkowa", "Historia alarmow": "Historia alarmów", "Informacje o programie": "Informacje o programie", "Jezyk (Language)": "Język", "Alarm dzwiekowy (przelacznik)": "Alarm dźwiękowy", "Test wyjsc": "Test wyjść", "Siec": "Sieć", "Ogrzewanie 1": "Ogrzewanie obwód 1", "Ogrzewanie 2": "Ogrzewanie obwód 2", "Ogrzewanie 3": "Ogrzewanie obwód 3", "Ogrzewanie 4": "Ogrzewanie obwód 4", "Dodatkowy magazyn paliwa": "Dodatkowy magazyn paliwa" })[t] || t; }
+  _menuView(s) {
+    const M = this._d.M, A = this._d.A, rows = M.menu_rows.filter(r => this._visible(r)).map(r => {
+      const am = A.menu.find(x => x.row === r.row) || {}, sw = r.row === 16;
+      return { icon: am.icon_sel, label: this._pol(r.title_pl), chev: !(r.target === "DLG_PIN" || r.row === 15 || sw), toggle: sw ? ((this._pv("0x3506") ?? 0) ? 1 : 0) : undefined, cb: sw ? () => { this._write("0x3506", (this._pv("0x3506") ?? 0) ? 0 : 1).then(() => this._render()); } : r.row === 15 ? null : () => this._open(r) };
+    });
+    this._plist(s, { left: "EKRAN GŁ.", leftCb: () => this._go(["SCR:HOME:Ekran glowny:HOME:-1"]), title: "MENU", rows });
+  }
+  _dlg(title, body, buttons) {   // okno w stylu panelu wewnatrz sceny 480x272
+    const scr = this._stage.querySelector(".scr"); if (!scr) return null; scr.querySelectorAll(".dlgx").forEach(e => e.remove());
+    const o = this._el("div", "dlgx"), b = this._el("div", "box"); o.append(b);
+    if (title) b.append(this._el("div", "tt", null, title)); b.append(body);
+    const bb = this._el("div", "btns"); buttons.forEach(([t, cb, cls]) => { const x = this._el("div", "pb2 " + (cls || ""), null, t); x.onclick = () => { if (!cb || cb() !== false) o.remove(); }; bb.append(x); }); b.append(bb);
+    o.onclick = ev => { if (ev.target === o) o.remove(); }; scr.append(o); return o;
+  }
+  _pbtn(sym, cb) { const b = this._el("div", "pbtn", null, sym); b.onclick = cb; return b; }
+  _pinDialog() {
+    const dg = [0, 0, 0, 0], body = this._el("div", "pin4"), err = this._el("div", "er", { position: "absolute", left: "30px", top: "206px" }), nums = [];
+    for (let i = 0; i < 4; i++) { const x = 45 + i * 80, up = this._pbtn("+", () => { dg[i] = (dg[i] + 1) % 10; nums[i].textContent = dg[i]; }), dn = this._pbtn("−", () => { dg[i] = (dg[i] + 9) % 10; nums[i].textContent = dg[i]; }), n = this._el("div", "t", { left: x - 14 + "px", width: "80px", top: "72px", textAlign: "center", font: "100px/112px " + FONT }, "0");
+      Object.assign(up.style, { left: x + "px", top: "57px" }); Object.assign(dn.style, { left: x + "px", top: "188px" }); nums.push(n); body.append(up, n, dn); }
+    body.append(err);
+    this._dlg("Wpisz PIN", body, [["OK", () => { if (this._unlock(dg.join(""))) { this._render(); return true; } err.textContent = "Błędny PIN"; dg.fill(0); nums.forEach(n => { n.textContent = "0"; }); return false; }]]);
+  }
+  _fuelDialog() {
+    const cap = this._pv("0x3600") || 135, res = this._pv("0x3603") ?? 0, err = this._el("div", "er", { position: "absolute", left: "196px", top: "166px" }); let cur = Math.round(this._pv("0x3601") ?? 0);
+    const body = this._el("div", "fuel"), tank = this._el("img", "", { position: "absolute", left: "37px", top: "16px" }); tank.src = this._ic(54);
+    const fill = this._el("div", "", { position: "absolute", left: "80px", width: "27px", bottom: "56px", background: "linear-gradient(90deg,#e8c24a,#d9a528)" }), val = this._el("div", "t", { left: "218px", top: "84px", font: "28px/36px " + FONT });
+    const upd = () => { fill.style.height = Math.round(Math.min(1, cur / cap) * 150) + "px"; val.textContent = cur + "kg"; };
+    const go = async d => { const nv = Math.max(0, Math.min(Math.round(cap), cur + d)); if (nv === cur) return; cur = nv; upd(); err.textContent = ""; const e = await this._write("0x3601", nv); if (e) err.textContent = e; };
+    const p1 = this._pbtn("+", () => go(1)), m1 = this._pbtn("−", () => go(-1)), p15 = this._pbtn("+15", () => go(15)), m15 = this._pbtn("−15", () => go(-15));
+    Object.assign(p1.style, { left: "196px", top: "50px" }); Object.assign(m1.style, { left: "196px", top: "128px" }); Object.assign(m15.style, { left: "196px", top: "188px", width: "56px" }); Object.assign(p15.style, { left: "258px", top: "188px", width: "56px" });
+    body.append(tank, fill, this._el("div", "t", { left: "186px", top: "6px", font: "26px/32px " + FONT }, "Paliwo"), val, p1, m1, m15, p15, err, this._el("div", "t", { left: "280px", top: "54px", font: "15px/18px " + FONT, color: "#d0d0d0" }, "pojemność " + Math.round(cap) + "kg" + (res ? "\nrezerwa " + Math.round(res) + "kg" : ""))); upd();
+    this._dlg(null, body, [["OK"]]);
+  }
+  _powerDialog() {
+    const A = this._d.A, co = Math.max(0, Math.min(4, Math.round(this._cfgVal("0x2105") ?? 1))), cwu = (this._cfgVal("0x2106") ?? 0) !== 0, body = this._el("div", "pwr"), err = this._el("div", "er", { position: "absolute", left: "20px", top: "176px" });
+    const icons = A.program_modes.map(m => m.icon); let y = 0;
+    const rowK = this._el("div", "", { position: "absolute", left: "20px", top: "14px", width: "400px", height: "34px" }); rowK.append(this._el("div", "t", { left: 0, top: "4px", font: "22px/28px " + FONT }, "Kocioł"));
+    const tg = this._el("img", "", { position: "absolute", left: "150px", top: "6px", height: "24px", cursor: "pointer" }); tg.src = this._ic((this._pv("0x2005") ?? 0) === 1 ? 185 : 184);
+    tg.onclick = async () => { const on = (this._pv("0x2005") ?? 0) === 1, e = await this._write("0x2005", on ? 0 : 1); if (e) err.textContent = e; else { tg.src = this._ic(on ? 184 : 185); this._live["0x2005"] = on ? 0 : 1; } }; rowK.append(tg); body.append(rowK); y = 66;
+    const mrow = (label, pid) => { const row = this._el("div", "", { position: "absolute", left: "20px", top: y + "px", width: "400px", height: "50px" }); row.append(this._el("div", "t", { left: 0, top: "12px", font: "22px/28px " + FONT }, label)); const cur = Math.round(this._pv(pid) ?? 0);
+      const trackL = 156, step = 60; icons.forEach((ic, i) => { const im = this._el("img", "", { position: "absolute", left: trackL + i * step + "px", top: "0px", height: "34px", cursor: "pointer", opacity: i === cur ? "1" : ".75" }); im.src = this._ic(ic); im.onclick = async () => { const e = await this._write(pid, i); if (e) err.textContent = e; else { this._live[pid] = i; kn.style.left = trackL + i * step + 4 + "px"; } }; row.append(im); });
+      row.append(this._el("div", "", { position: "absolute", left: trackL + 4 + "px", top: "40px", width: step * 3 + 16 + "px", height: "6px", background: "#2a2a2a", borderRadius: "3px" })); const kn = this._el("img", "", { position: "absolute", left: trackL + cur * step + 4 + "px", top: "34px", height: "18px" }); kn.src = this._ic(70); row.append(kn); body.append(row); y += 54; };
+    for (let i = 1; i <= co; i++) mrow("Ogrzewanie " + i, "0x" + (0x2064 + i - 1).toString(16).toUpperCase()); if (cwu) mrow("Woda użytkowa", "0x2014"); body.append(err);
+    this._dlg(null, body, [["OK"]]);
+  }
   _modeDialog(id, pid, cur) {
     const A = this._d.A, modes = id === "kociol" ? [[0, "Harmonogram auto"], [1, "Harmonogram ręczny"], [2, "Auto"], [3, "Ręczny"]] : A.program_modes.map(m => [m.v, m.label]), wrap = this._el("div", "radios"), err = this._el("div", "er");
-    modes.forEach(([v, l]) => { const b = this._el("button", v === cur ? "sel" : "", null, l); b.onclick = async () => { const e = await this._write(pid, v); if (e) err.textContent = e; else { wrap.closest(".dlgx").remove(); this._rerender(); } }; wrap.append(b); }); wrap.append(err);
-    this._dlg(id === "kociol" ? "Tryb pracy kotła" : "Program", wrap, [["Anuluj", () => true]]);
+    modes.forEach(([v, l]) => { const b = this._el("div", "pb2" + (v === cur ? " sel" : ""), null, l); b.onclick = async () => { const e = await this._write(pid, v); if (e) err.textContent = e; else { this._live[pid] = v; wrap.closest(".dlgx").remove(); this._rerender(); } }; wrap.append(b); }); wrap.append(err);
+    this._dlg(id === "kociol" ? "Tryb pracy kotła" : "Program", wrap, [["Anuluj"]]);
   }
   _head(t) { const e = document.createElement("div"); e.className = "hd"; if (this._stack.length > 1) { const b = document.createElement("button"); b.textContent = "<"; b.onclick = () => { this._go(this._stack.slice(0, -1)); }; e.append(b); } e.append(t); return e; }
   _row(p, n, v, cb) { const e = document.createElement("div"); e.className = "row"; e.innerHTML = '<span class="n"></span><span class="v"></span>'; e.children[0].textContent = n; e.children[1].textContent = v; if (cb) e.onclick = cb; else e.style.cursor = "default"; p.append(e); }
@@ -259,7 +308,7 @@ class TeklaPelletCANCard extends HTMLElement {
   _screen(s, node, title, target, row) {
     const sc = this._d.S[node]; if (!sc) { this._go(["SCR:HOME:Ekran glowny:HOME:-1"]); return; }
     const box = document.createElement("div"); box.className = "scr"; box.style.backgroundImage = "url(" + BASE + "screens/" + node + ".png)";
-    (sc.dynamic || []).forEach(f => { const e = document.createElement("div"); e.className = "dyn"; Object.assign(e.style, { left: f.rect[0] + "px", top: f.rect[1] + "px", width: f.rect[2] + "px", height: f.rect[3] + "px", color: f.color, font: FONT_PX[f.font] + "px/" + f.rect[3] + "px 'Roboto Condensed','Arial Narrow',sans-serif", textAlign: ["left", "center", "right"][f.align] }); e._f = f; e.textContent = this._text(f); box.append(e); });
+    (sc.dynamic || []).forEach(f => { const e = document.createElement("div"); e.className = "dyn"; Object.assign(e.style, { left: f.rect[0] + "px", top: f.rect[1] + "px", width: f.rect[2] + "px", height: f.rect[3] + "px", color: f.color, font: FONT_PX[f.font] + "px/" + f.rect[3] + "px " + FONT, textAlign: ["left", "center", "right"][f.align] }); e._f = f; e.textContent = this._text(f); box.append(e); });
     const dialog = img => { const d = document.createElement("div"); d.className = "dlg"; d.style.backgroundImage = "url(" + BASE + "dialogs/" + img + ".png)"; box.append(d); return d; };
     box.onclick = ev => {
       if (box._swiped) { box._swiped = false; return; }
