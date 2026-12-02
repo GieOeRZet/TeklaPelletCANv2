@@ -16,7 +16,7 @@ def enc(pw):
     if e.startswith("przelacznik"): return "WE_SWITCH", 1.0
     return "WE_OTHER", 1.0
 items = m["pids"]["items"]
-BLOCK = {h["pid"].lower() for h in (m.get("firmware_row_table") or {}).get("rows_not_in_any_panel_list", []) if h.get("pid")}   # 42 parametry poza listami panelu: zapis ZABLOKOWANY (decyzja wlasciciela 2026-11-26)
+BLOCK = {h["pid"].lower() for h in (m.get("firmware_row_table") or {}).get("rows_not_in_any_panel_list", []) if h.get("pid") and h.get("label") != "Program"}   # "Program" (0x2014 CWU, 0x2064 CO1) = tryb pracy z okna trybu na ekranie glownym/podrzednym (zapisywany przez panel, nie wiersz listy): ODBLOKOWANE (0.5.23)   # 42 parametry poza listami panelu: zapis ZABLOKOWANY (decyzja wlasciciela 2026-11-26)
 lines = ["// GENEROWANE przez tools/gen_esp_tables.py z data/device_model.json - nie edytowac recznie",
          "// {pid, typ, tryb, min, max, kodowanie zapisu, skala}",
          "// WE_BLOCKED = zapis zabroniony (parametry poza listami panelu)",

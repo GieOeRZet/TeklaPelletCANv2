@@ -28,7 +28,9 @@ int main() {
   // zapis nie zalezy od poziomu PIN ani trybu; ograniczenia wynikaja z modelu PID
   WriteResult ok = plan_write(Mode::ReadOnly, 0, 4, 0x2003, 66); CHECK(ok.err == WriteErr::Ok && ok.raw == 66 && ok.frame.data[4] == 66);
   CHECK(plan_write(Mode::Full, 3, 4, 0x2003, 90).err == WriteErr::OutOfRange);
-  // 42 parametry poza listami: WE_BLOCKED (kominiarz 0x3750, drewno 0x3000, typ paliwa 0x299F, ruszt 0x2151)
+  // tryb pracy CWU/CO1 (0x2014/0x2064, okno trybu panelu) jest zapisywalny
+  CHECK(plan_write(Mode::Full, 0, 4, 0x2014, 2).err == WriteErr::Ok); CHECK(plan_write(Mode::Full, 0, 4, 0x2064, 1).err == WriteErr::Ok);
+  // 40 parametrow poza listami: WE_BLOCKED (kominiarz 0x3750, drewno 0x3000, typ paliwa 0x299F, ruszt 0x2151)
   CHECK(plan_write(Mode::Full, 3, 4, 0x3750, 1).err == WriteErr::Blocked);
   CHECK(plan_write(Mode::Full, 3, 4, 0x3000, 50).err == WriteErr::Blocked);
   CHECK(plan_write(Mode::Full, 3, 4, 0x299F, 1).err == WriteErr::Blocked);
