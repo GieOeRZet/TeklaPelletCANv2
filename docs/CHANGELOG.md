@@ -1,3 +1,7 @@
+## 0.5.18 — karta HA classic: PIN i paliwo dokładnie jak w panelu
+- Okno PIN: „OK” zawsze zamyka okno; poprawny PIN (900, 999…) ustawia poziom, każdy inny (też 0000) zostawia poziom 0 — **bez komunikatu „Błędny PIN”** (w panelu go nie ma). Cyfry nie nachodzą już na przyciski +/−.
+- Okno Paliwo jak w panelu: tylko +/−, wartość w kg i OK (usunięte dodatkowe „+15/−15” i opis pojemności/rezerwy, których panel nie ma).
+
 ## 0.5.17 — karta HA classic: wygląd i zachowanie jak w oryginalnym panelu
 - Karta classic porównana ze zrzutami oryginalnego panelu (emulator firmware: menu, nastawy, konfiguracja, dialogi PIN/paliwo/zasilanie, ekrany Kocioł/Palnik/Ogrzewanie/Woda) i poprawiona: **czcionka panelu** (Roboto Condensed dołączona do karty; wcześniej brak czcionki dawał szerokie, „krzywe” napisy), **Menu jako ekran panelu** (nagłówek „EKRAN GŁ. / MENU / poziom / dom”, wiersze 50 px z bitmapowymi ikonami, „>”, polskie nazwy z ogonkami, „Poziom menu (PIN)” bez strzałki), **listy nastaw i Konfiguracja** w układzie panelu (przewijane, przełączniki jako suwaki panelu, nagłówek „< KOCIOŁ / NASTAWY”), **okna** w stylu panelu: PIN (4 cyfry z przyciskami +/−), Paliwo (zbiornik, +/−, plus −15/+15), Zasilanie (Kocioł, tryb obwodów CO i wody wg konfiguracji), edycja liczby/wyboru.
 - Wszystko jest rysowane w stałej scenie 480×272 skalowanej jednolicie (proporcje panelu), także listy i okna — nie rozciągają się już na całą kartę. Opcja `max_width` ogranicza szerokość karty (px).
