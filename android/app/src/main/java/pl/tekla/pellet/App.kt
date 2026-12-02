@@ -691,7 +691,8 @@ fun ModeChips(ui: Ui, pid: String) {
 @Composable
 fun ListView(ui: Ui, key: String, readOnly: Boolean = false, top: (@Composable ColumnScope.() -> Unit)? = null) {
     val rows = ui.m.lists[key] ?: emptyList(); var lv by remember { mutableStateOf<Map<String, Double>>(emptyMap()) }
-    LaunchedEffect(key) { lv = ui.src.read(rows.mapNotNull { it.pid }) }
+    // wartosci nastaw: modul podaje je z pamieci podrecznej (odczyt w tle) - brakujace dociagamy co ~1,2 s (do 8 razy), potem odswiezamy co 10 s
+    LaunchedEffect(key) { val pids = rows.mapNotNull { it.pid }; var tries = 0; while (true) { lv = lv + ui.src.read(pids); val missing = pids.any { lv[it] == null }; delay(if (missing && tries < 8) 1200L else 10000L); tries++ } }
     val visible = rows.filter { it.pid != null && it.label.isNotBlank() }
     // Jak w panelu: nastawy poziomu 0 zawsze; po wpisaniu PIN poziomu N dochodzi odciecie "Poziom 1..N" z nastawami danego poziomu
     for (level in 0..3) {
@@ -745,7 +746,7 @@ fun ConfigView(ui: Ui) {
 @Composable
 fun SchedView(ui: Ui, id: String) {
     val c = ui.m.circuits.first { it.id == id }; var day by remember { mutableIntStateOf(0) }; val masks = remember { mutableStateMapOf<String, Int>() }; val scope = rememberCoroutineScope()
-    LaunchedEffect(id) { for ((k, v) in ui.src.read(c.pids)) masks[k] = v.toLong().toInt() }
+    LaunchedEffect(id) { var tries = 0; while (tries < 8) { for ((k, v) in ui.src.read(c.pids)) masks[k] = v.toLong().toInt(); if (c.pids.all { masks.containsKey(it) }) break; delay(1200L); tries++ } }
     val pid = c.pids[day]; val mask = masks[pid] ?: 0
     Card("Harmonogram - " + c.title) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {

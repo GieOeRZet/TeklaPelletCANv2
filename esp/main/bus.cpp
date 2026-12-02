@@ -36,6 +36,24 @@ static void service() {                                      // tozsamosc wezla:
   CanFrame f, o; while (mcp::recv(&f)) if (f.id == 0x600u + cfg::kNodeId && g_ident.handle(f, &o)) mcp::send(o, 20);
   int64_t now = esp_timer_get_time(); if (now - g_hb_us >= (int64_t)cfg::kHeartbeatMs * 1000) { g_hb_us = now; mcp::send(g_booted ? tekla::nmt_heartbeat_frame(cfg::kNodeId) : tekla::nmt_bootup_frame(cfg::kNodeId), 20); g_booted = true; }
 }
+// ---- pamiec podreczna nastaw (PID-y spoza zestawu live): odczyt w tle, aby ekrany/klienci dostawali wartosci od razu
+struct CEnt { uint16_t pid; uint8_t state; uint8_t fails; uint32_t raw; int64_t last_us, want_us; };   // state: 0 nieznany, 1 ok, 2 brak odpowiedzi
+static CEnt g_c[320]; static size_t g_cn;
+static CEnt* c_find(uint16_t pid, bool add) {
+  for (size_t i = 0; i < g_cn; i++) if (g_c[i].pid == pid) return &g_c[i];
+  if (!add || g_cn >= sizeof g_c / sizeof g_c[0]) return nullptr; g_c[g_cn] = {pid, 0, 0, 0, 0, 0}; return &g_c[g_cn++];
+}
+static bool is_live(uint16_t pid) { for (size_t i = 0; i < kLiveCount; i++) if (kLive[i].pid == pid) return true; return false; }
+static bool cache_step(int64_t now) {   // jeden odczyt w tle (gdy poller live nie ma nic do roboty); priorytet: chciane przez klienta > nieznane > odswiezanie
+  xSemaphoreTake(g_mu, portMAX_DELAY); CEnt* best = nullptr; int bp = 9;
+  for (size_t i = 0; i < g_cn; i++) { CEnt& e = g_c[i]; int p = 9; bool wanted = e.want_us > now; int64_t age = now - e.last_us;
+    if (wanted && e.state == 1 && age >= 3000000) p = 0; else if (wanted && e.state == 0) p = 0; else if (wanted && e.state == 2 && age >= 20000000) p = 1;
+    else if (e.state == 0) p = 2; else if (e.state == 1 && age >= 30000000) p = 3; else if (e.state == 2 && age >= 120000000) p = 4;
+    if (p < bp || (p == bp && best && e.last_us < best->last_us)) { bp = p; best = &e; } }
+  uint16_t pid = best && bp < 9 ? best->pid : 0; xSemaphoreGive(g_mu); if (!pid) return false;
+  uint32_t raw = 0; bool ok = transact(sdo_read_frame(cfg::kBoilerNode, pid), pid, &raw);
+  xSemaphoreTake(g_mu, portMAX_DELAY); CEnt* e = c_find(pid, false); if (e) { e->last_us = esp_timer_get_time(); if (ok) { e->raw = raw; e->state = 1; e->fails = 0; } else if (e->state == 1 && ++e->fails < 2) {} else { e->state = 2; } } xSemaphoreGive(g_mu); return true;
+}
 static void task(void*) {
   for (;;) {
     service();
@@ -49,20 +67,26 @@ static void task(void*) {
       uint32_t raw; g_next_us[i] = now + (int64_t)d.period_ms * 1000; did = true;
       if (transact(sdo_read_frame(cfg::kBoilerNode, d.pid), d.pid, &raw)) { double v = d.kind == LK_PLAIN ? plain_value(d.pid, raw) : live_value(d.kind, raw); xSemaphoreTake(g_mu, portMAX_DELAY); if (!g_known[i] || g_val[i] != v) { g_val[i] = v; g_dirty[i] = true; } g_known[i] = true; xSemaphoreGive(g_mu); }
     }
-    if (!did) vTaskDelay(pdMS_TO_TICKS(5));
+    if (!did && !cache_step(now)) vTaskDelay(pdMS_TO_TICKS(5));
   }
 }
 bool start() {
   if (cfg::kExternalAntenna) { gpio_config_t g{}; g.pin_bit_mask = (1ULL << cfg::kPinRfSwitch) | (1ULL << cfg::kPinRfAntenna); g.mode = GPIO_MODE_OUTPUT; gpio_config(&g); gpio_set_level((gpio_num_t)cfg::kPinRfSwitch, 0); gpio_set_level((gpio_num_t)cfg::kPinRfAntenna, 1); }   // jak PelletCAN (external_antenna)
   mcp::Pins p{cfg::kPinSck, cfg::kPinMiso, cfg::kPinMosi, cfg::kPinCs, cfg::kPinInt, cfg::kSpiHz};
   if (!mcp::init(p, cfg::kOsc16MHz ? mcp::Osc::MHz16 : mcp::Osc::MHz8)) { ESP_LOGE(TAG, "MCP2515 init nieudany"); return false; }
-  q = xQueueCreate(16, sizeof(Req)); g_mu = xSemaphoreCreateMutex(); xTaskCreate(task, "bus", 4096, nullptr, 5, nullptr); return true;
+  q = xQueueCreate(16, sizeof(Req)); g_mu = xSemaphoreCreateMutex(); for (size_t l = 0; l < kListCount; l++) for (uint16_t i = 0; i < kLists[l].n; i++) if (!is_live(kLists[l].pids[i])) c_find(kLists[l].pids[i], true); xTaskCreate(task, "bus", 4096, nullptr, 5, nullptr); return true;
 }
 static bool submit(bool wr, uint16_t pid, uint32_t raw, uint32_t* out, uint8_t ws = 0) {
   Req r{wr, pid, raw, out, nullptr, xSemaphoreCreateBinary(), ws}; bool ok = false; r.ok = &ok;
   if (xQueueSend(q, &r, pdMS_TO_TICKS(200)) != pdTRUE) { vSemaphoreDelete(r.done); return false; }
   xSemaphoreTake(r.done, portMAX_DELAY); vSemaphoreDelete(r.done); return ok;     // zadanie magistrali ZAWSZE oddaje semafor (timeout transakcji = ok=false), wskazniki na stos pozostaja wazne
 }
+// Wartosc z pamieci podrecznej: true = jest (raw); false = jeszcze nie ma (PID zarejestrowany i oznaczony jako chciany - zostanie odczytany w tle)
+bool cache_get(uint16_t pid, uint32_t* raw) {
+  xSemaphoreTake(g_mu, portMAX_DELAY); CEnt* e = c_find(pid, true); bool ok = false; if (e) { e->want_us = esp_timer_get_time() + 20000000; if (e->state == 1) { *raw = e->raw; ok = true; } } xSemaphoreGive(g_mu); return ok;
+}
+void cache_put(uint16_t pid, uint32_t raw) { xSemaphoreTake(g_mu, portMAX_DELAY); CEnt* e = c_find(pid, true); if (e) { e->raw = raw; e->state = 1; e->fails = 0; e->last_us = esp_timer_get_time(); } xSemaphoreGive(g_mu); }
+bool is_live_pid(uint16_t pid) { return is_live(pid); }
 bool read(uint16_t pid, uint32_t* raw) { return submit(false, pid, 0, raw); }
 bool write(uint16_t pid, uint32_t raw, uint8_t std_size) { return submit(true, pid, raw, nullptr, std_size); }
 bool sync_time(uint32_t epoch, uint32_t* confirmed) {

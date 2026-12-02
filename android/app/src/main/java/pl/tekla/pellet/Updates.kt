@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit
 object Updates {
     const val REPO = "GieOeRZet/TeklaPelletCANv2"
     const val RELEASES_PAGE = "https://github.com/$REPO/releases/latest"
-    data class Release(val version: String, val apkUrl: String?, val page: String)
+    data class Release(val version: String, val apkUrl: String?, val page: String, val notes: String = "")
     private val http = OkHttpClient.Builder().connectTimeout(8, TimeUnit.SECONDS).readTimeout(10, TimeUnit.SECONDS).build()
     private val dl = OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build()
 
@@ -53,7 +53,9 @@ object Updates {
                         if (j.optBoolean("draft") || j.optBoolean("prerelease") || !Regex("v\\d+\\.\\d+\\.\\d+").matches(tag)) continue
                         val a = j.optJSONArray("assets"); var apk: String? = null
                         if (a != null) for (i in 0 until a.length()) { val o = a.getJSONObject(i); if (o.optString("name").endsWith(".apk")) apk = o.optString("browser_download_url") }
-                        out.add(Release(tag.removePrefix("v"), apk, j.optString("html_url", RELEASES_PAGE)))
+                        // opis wydania = sekcja tej wersji z CHANGELOG (starsze wydania zawieraja caly plik - bierzemy pierwsza sekcje); bez znacznikow markdown
+                        val first = ("\n" + j.optString("body")).split(Regex("\\n## ")).filter { it.isNotBlank() }.firstOrNull()?.lineSequence()?.drop(1)?.joinToString("\n") { it.trim() }?.trim() ?: ""
+                        out.add(Release(tag.removePrefix("v"), apk, j.optString("html_url", RELEASES_PAGE), first.replace("**", "").replace("`", "")))
                     }
                     out.sortedWith { x, y -> if (newer(x.version, y.version)) -1 else if (newer(y.version, x.version)) 1 else 0 }
                 }

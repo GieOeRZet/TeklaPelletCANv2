@@ -79,4 +79,6 @@ jobs:
           cp art/release-firmware/tekla_pellet.bin art/release-firmware/tekla_pellet_flash.bin art/release-apk/TeklaPellet.apk out/
           python3 tools/sign_legacy_ota.py out/tekla_pellet.bin out/tekla_pellet_v1_signed.bin
           printf '{"version":"%s","fw":"tekla_pellet.bin","apk":"TeklaPellet.apk"}' "$V" > out/latest.json
-          gh release create "$TAG" out/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "TeklaPelletCANv2 $V" --notes-file docs/CHANGELOG.md
+          # opis wydania = sekcja tej wersji z docs/CHANGELOG.md (aplikacja i HA pokazuja ja jako „Co nowego”)
+          awk -v v="$V" '/^## /{p = ($2 == v)} p' docs/CHANGELOG.md > notes.md; [ -s notes.md ] || echo "Zobacz docs/CHANGELOG.md" > notes.md
+          gh release create "$TAG" out/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "TeklaPelletCANv2 $V" --notes-file notes.md
