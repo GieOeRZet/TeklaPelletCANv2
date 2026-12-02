@@ -52,6 +52,15 @@
 "write":false
 },
 {
+"pid":"0x2006",
+"name":"Burner external permission",
+"unit":null,
+"level_min":0,
+"live":true,
+"list":null,
+"write":false
+},
+{
 "pid":"0x2007",
 "name":"Stan palnika",
 "unit":null,
@@ -1628,7 +1637,7 @@
 "name":"Czujnik temperatury zewnętrznej",
 "unit":null,
 "level_min":1,
-"live":false,
+"live":true,
 "list":"KONFIGURACJA",
 "kind":"enum",
 "scale":1.0,
