@@ -259,11 +259,10 @@ class TeklaPelletCANCard extends HTMLElement {
   }
   _pbtn(sym, cb) { const b = this._el("div", "pbtn", null, sym); b.onclick = cb; return b; }
   _pinDialog() {
-    const dg = [0, 0, 0, 0], body = this._el("div", "pin4"), err = this._el("div", "er", { position: "absolute", left: "30px", top: "206px" }), nums = [];
-    for (let i = 0; i < 4; i++) { const x = 45 + i * 80, up = this._pbtn("+", () => { dg[i] = (dg[i] + 1) % 10; nums[i].textContent = dg[i]; }), dn = this._pbtn("−", () => { dg[i] = (dg[i] + 9) % 10; nums[i].textContent = dg[i]; }), n = this._el("div", "t", { left: x - 14 + "px", width: "80px", top: "72px", textAlign: "center", font: "100px/112px " + FONT }, "0");
+    const dg = [0, 0, 0, 0], body = this._el("div", "pin4"), nums = [];
+    for (let i = 0; i < 4; i++) { const x = 45 + i * 80, up = this._pbtn("+", () => { dg[i] = (dg[i] + 1) % 10; nums[i].textContent = dg[i]; }), dn = this._pbtn("−", () => { dg[i] = (dg[i] + 9) % 10; nums[i].textContent = dg[i]; }), n = this._el("div", "t", { left: x - 14 + "px", width: "80px", top: "84px", textAlign: "center", font: "92px/104px " + FONT }, "0");
       Object.assign(up.style, { left: x + "px", top: "57px" }); Object.assign(dn.style, { left: x + "px", top: "188px" }); nums.push(n); body.append(up, n, dn); }
-    body.append(err);
-    this._dlg("Wpisz PIN", body, [["OK", () => { if (this._unlock(dg.join(""))) { this._render(); return true; } err.textContent = "Błędny PIN"; dg.fill(0); nums.forEach(n => { n.textContent = "0"; }); return false; }]]);
+    this._dlg("Wpisz PIN", body, [["OK", () => { if (!this._unlock(dg.join(""))) { this._lvl = 0; this._lvlAt = 0; } this._render(); return true; }]]);
   }
   _fuelDialog() {
     const cap = this._pv("0x3600") || 135, res = this._pv("0x3603") ?? 0, err = this._el("div", "er", { position: "absolute", left: "196px", top: "166px" }); let cur = Math.round(this._pv("0x3601") ?? 0);
@@ -271,9 +270,9 @@ class TeklaPelletCANCard extends HTMLElement {
     const fill = this._el("div", "", { position: "absolute", left: "80px", width: "27px", bottom: "56px", background: "linear-gradient(90deg,#e8c24a,#d9a528)" }), val = this._el("div", "t", { left: "218px", top: "84px", font: "28px/36px " + FONT });
     const upd = () => { fill.style.height = Math.round(Math.min(1, cur / cap) * 150) + "px"; val.textContent = cur + "kg"; };
     const go = async d => { const nv = Math.max(0, Math.min(Math.round(cap), cur + d)); if (nv === cur) return; cur = nv; upd(); err.textContent = ""; const e = await this._write("0x3601", nv); if (e) err.textContent = e; };
-    const p1 = this._pbtn("+", () => go(1)), m1 = this._pbtn("−", () => go(-1)), p15 = this._pbtn("+15", () => go(15)), m15 = this._pbtn("−15", () => go(-15));
-    Object.assign(p1.style, { left: "196px", top: "50px" }); Object.assign(m1.style, { left: "196px", top: "128px" }); Object.assign(m15.style, { left: "196px", top: "188px", width: "56px" }); Object.assign(p15.style, { left: "258px", top: "188px", width: "56px" });
-    body.append(tank, fill, this._el("div", "t", { left: "186px", top: "6px", font: "26px/32px " + FONT }, "Paliwo"), val, p1, m1, m15, p15, err, this._el("div", "t", { left: "280px", top: "54px", font: "15px/18px " + FONT, color: "#d0d0d0" }, "pojemność " + Math.round(cap) + "kg" + (res ? "\nrezerwa " + Math.round(res) + "kg" : ""))); upd();
+    const p1 = this._pbtn("+", () => go(1)), m1 = this._pbtn("−", () => go(-1));
+    Object.assign(p1.style, { left: "196px", top: "50px" }); Object.assign(m1.style, { left: "196px", top: "128px" });
+    body.append(tank, fill, this._el("div", "t", { left: "186px", top: "6px", font: "26px/32px " + FONT }, "Paliwo"), val, p1, m1, err); upd();
     this._dlg(null, body, [["OK"]]);
   }
   _powerDialog() {
