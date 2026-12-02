@@ -16,7 +16,7 @@ const CSS = `:host{display:block}ha-card{overflow:hidden;background:#0f1218}
 .list{max-width:480px;margin:0 auto;color:#e8ecf4;font:15px system-ui,sans-serif;min-height:272px;background:#1a1f2a}
 .hd{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #2a3040;font-weight:600}.hd button{background:none;border:0;color:#e8703a;font-size:20px;cursor:pointer}
 .row{display:flex;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid #232938;cursor:pointer}.row:hover{background:#222a38}.row .v{color:#e8703a;white-space:nowrap}.mut{color:#8b93a7;padding:14px}
-.t{position:absolute;color:#fff;white-space:pre}.plist{scrollbar-width:none}.plist::-webkit-scrollbar{display:none}.scr{font-family:'RCond','Roboto Condensed','Arial Narrow',sans-serif}.dlgx{position:absolute;inset:0;z-index:8;background:rgba(0,0,0,.55)}.dlgx .box{position:absolute;left:20px;top:26px;width:438px;height:238px;box-sizing:border-box;background:linear-gradient(#707070,#4b4b4b);border:1px solid #8a8a8a;border-radius:6px;box-shadow:0 4px 16px #000;color:#fff;padding:0}.dlgx .tt{position:absolute;left:0;right:0;top:6px;text-align:center;font:26px/32px 'RCond','Roboto Condensed','Arial Narrow',sans-serif}.dlgx .btns{position:absolute;right:16px;bottom:14px;display:flex;gap:8px}.pb2{background:linear-gradient(#6a6a6a,#444);border:1px solid #2a2a2a;border-radius:4px;color:#eee;font:22px/36px 'RCond','Roboto Condensed','Arial Narrow',sans-serif;padding:0 16px;min-width:52px;height:36px;text-align:center;cursor:pointer}.pb2.sel{background:linear-gradient(#d9803a,#b4601f)}.pbtn{position:absolute;width:52px;height:36px;background:linear-gradient(#7a7a7a,#4d4d4d);border:1px solid #2a2a2a;border-radius:4px;color:#e6e6e6;text-shadow:0 0 1px #fff;font:bold 40px/32px 'RCond','Roboto Condensed','Arial Narrow',sans-serif;text-align:center;cursor:pointer}.pin4,.fuel,.pwr{position:absolute;left:0;top:0;right:0;bottom:0}.dlgx .radios{margin:50px 16px 60px;display:flex;flex-direction:column;gap:6px}.dlgx .num{margin:48px 24px 56px}.dlgx .er{color:#ff9a8a;font:15px/18px 'RCond','Roboto Condensed','Arial Narrow',sans-serif}.dlgx .big{font:54px/60px 'RCond','Roboto Condensed','Arial Narrow',sans-serif;text-align:center;color:#fff}.dlgx .rowb{display:flex;gap:6px;margin-top:6px}.dlgx .rowb button{flex:1;background:linear-gradient(#6a6a6a,#444);border:1px solid #2a2a2a;border-radius:4px;color:#eee;font:20px/30px 'RCond','Roboto Condensed','Arial Narrow',sans-serif;cursor:pointer}.badge{position:absolute;background:linear-gradient(#4a4a4a,#262626);border:1px solid #5a5a5a;border-radius:5px;color:#fff;cursor:pointer}.cell{position:absolute;top:197px;height:75px;background-size:100% 100%;cursor:pointer}.cell img{pointer-events:none}.home img{pointer-events:none}.st{position:absolute;right:6px;top:4px;font:11px system-ui,sans-serif;color:#ffb066;background:#000a;border-radius:6px;padding:2px 6px;pointer-events:none;z-index:5}`;
+.t{position:absolute;color:#fff;white-space:pre}.plist{scrollbar-width:none}.plist::-webkit-scrollbar{display:none}.scr{font-family:'RCond','Roboto Condensed','Arial Narrow',sans-serif}.dlgx{position:absolute;inset:0;z-index:8;background:rgba(0,0,0,.55)}.dlgx .box{position:absolute;left:20px;top:25px;width:440px;height:242px;box-sizing:border-box;background:url(${BASE}ic/112.png) 0 0 no-repeat,url(${BASE}ic/113.png) 100% 0 no-repeat,url(${BASE}ic/114.png) 0 0 repeat-x;color:#fff;padding:0}.dlgx .tt{position:absolute;left:0;right:0;top:6px;text-align:center;font:26px/32px 'RCond','Roboto Condensed','Arial Narrow',sans-serif}.dlgx .btns{position:absolute;right:18px;bottom:19px;display:flex;gap:8px}.pb2{background:linear-gradient(#6a6a6a,#444);border:1px solid #2a2a2a;border-radius:4px;color:#eee;font:22px/36px 'RCond','Roboto Condensed','Arial Narrow',sans-serif;padding:0 6px;min-width:52px;box-sizing:border-box;height:36px;text-align:center;cursor:pointer}.pb2.sel{background:linear-gradient(#d9803a,#b4601f)}.pbtn{position:absolute;width:52px;height:36px;background:linear-gradient(#7a7a7a,#4d4d4d);border:1px solid #2a2a2a;border-radius:4px;color:#e6e6e6;text-shadow:0 0 1px #fff;font:bold 40px/32px 'RCond','Roboto Condensed','Arial Narrow',sans-serif;text-align:center;cursor:pointer}.pin4,.fuel,.pwr{position:absolute;left:0;top:0;right:0;bottom:0}.dlgx .radios{margin:50px 16px 60px;display:flex;flex-direction:column;gap:6px}.dlgx .num{margin:48px 24px 56px}.dlgx .er{color:#ff9a8a;font:15px/18px 'RCond','Roboto Condensed','Arial Narrow',sans-serif}.dlgx .big{font:54px/60px 'RCond','Roboto Condensed','Arial Narrow',sans-serif;text-align:center;color:#fff}.dlgx .rowb{display:flex;gap:6px;margin-top:6px}.dlgx .rowb button{flex:1;background:linear-gradient(#6a6a6a,#444);border:1px solid #2a2a2a;border-radius:4px;color:#eee;font:20px/30px 'RCond','Roboto Condensed','Arial Narrow',sans-serif;cursor:pointer}.badge{position:absolute;background:linear-gradient(#4a4a4a,#262626);border:1px solid #5a5a5a;border-radius:5px;color:#fff;cursor:pointer}.cell{position:absolute;top:197px;height:75px;background-size:100% 100%;cursor:pointer}.cell img{pointer-events:none}.home img{pointer-events:none}.st{position:absolute;right:6px;top:4px;font:11px system-ui,sans-serif;color:#ffb066;background:#000a;border-radius:6px;padding:2px 6px;pointer-events:none;z-index:5}`;
 let LOAD = null;
 function loadAll() {   // rdzen (menu, poziomy PIN, model aplikacji); ekrany obrazkowe i pelny model list ladowane na zadanie
   if (LOAD) return LOAD;
@@ -86,32 +86,38 @@ class TeklaPelletCANCard extends HTMLElement {
     const box = s.querySelector(".scr." + cls); if (box && box._sig === sig) { box._u.forEach(f => f()); return box; }
     s.innerHTML = ""; return null;
   }
+  _rt(box, rect, font, align, text) {   // tekst w prostokacie jak w firmware panelu (rect z screens/*.json; fonty 0..5 = 12/20/26/36/64/92 px)
+    const px = FONT_PX[font], e = this._el("div", "t", { left: rect[0] + "px", top: rect[1] + Math.round(px * 0.165) + "px", width: rect[2] + "px", height: rect[3] + "px", textAlign: ["left", "center", "right"][align], font: px + "px/" + px + "px " + FONT });
+    if (text !== undefined) e.textContent = text; box.append(e); return e;
+  }
+  _pic(box, src, x, y, css) { const e = this._el("img", "", Object.assign({ position: "absolute", left: x + "px", top: y + "px" }, css)); if (src) e.src = src; box.append(e); return e; }
   _home(s) {
     const A = this._d.A, co = Math.max(0, Math.min(4, Math.round(this._cfgVal("0x2105") ?? 1))), cwu = (this._cfgVal("0x2106") ?? 0) !== 0, sig = JSON.stringify(["home", co, cwu, this.level]);
     if (this._mk(s, "home", sig)) return;
     const box = this._el("div", "scr home", { background: "#000", cursor: "default" }); box._sig = sig; box._u = [];
-    const U = (el, k, fn) => this._upd(box, el, k, fn), F = FONT, pv = p => this._live[p];
+    const U = (el, k, fn) => this._upd(box, el, k, fn), pv = p => this._live[p];
     const setv = () => { const r4 = pv("0x2004"), r3 = pv("0x2003"); return r4 !== undefined && r4 >= 60 ? r4 : r3; }, prog = () => Math.round(pv("0x2002") ?? 2), st = () => Math.round(pv("0x2007") ?? 0);
-    const clock = this._el("div", "t", { left: "6px", top: "5px", font: "20px/25px " + F }), day = this._el("div", "t", { left: "130px", width: "220px", top: "4px", textAlign: "center", font: "22px/26px " + F });
-    U(clock, "t", () => { const d = new Date(); return d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); }); U(day, "t", () => ["Niedziela", "Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota"][new Date().getDay()]); box.append(clock, day);
-    const img = this._el("img", "", { position: "absolute", left: "36px", top: "34px", height: "150px" }); U(img, "img", () => this._ic(A.boiler_images[String(Math.round(pv("0x370A") ?? 2))] || 12)); box.append(img);
-    const temp = this._el("div", "t", { left: "150px", top: "28px", width: "210px", height: "104px", textAlign: "center", font: "92px/104px " + F }); U(temp, "t", () => pv("0x2001") === undefined ? "--" : pv("0x2001").toFixed(1)); box.append(temp);
-    const stx = this._el("div", "t", { left: "130px", top: "136px", width: "250px", textAlign: "center", font: "36px/42px " + F }); U(stx, "t", () => A.status.burner[st()] || ""); U(stx, "col", () => st() === 10 ? "#ff5a4a" : "#fff"); box.append(stx);
-    const b = this._el("div", "badge", { left: "350px", top: "52px", width: "130px", height: "46px" }), bn = this._el("span", "", { position: "absolute", left: "14px", top: "2px", font: "36px/42px " + F }), bm = this._el("img", "", { position: "absolute", left: "70px", top: "5px", height: "34px" });
-    U(b, "disp", () => setv() !== undefined); U(bn, "t", () => setv() === undefined ? "" : String(Math.round(setv()))); U(bm, "img", () => this._ic(prog() === 1 || prog() === 3 ? 128 : 122)); b.append(bn, bm); b.onclick = () => this._open({ row: 0, title_pl: "Kociol", target: "KOCIOL" }); box.append(b);
-    const cells = [{ k: "menu" }, { k: "fuel" }, { k: "burner" }]; for (let i = 1; i <= co; i++) cells.push({ k: "co", n: i }); if (cwu) cells.push({ k: "cwu" }); cells.push({ k: "power" });
-    const W = 480 / cells.length;
-    cells.forEach((c, i) => {
-      const hasBar = c.k === "burner" || c.k === "co" || c.k === "cwu" || c.k === "power", cell = this._el("div", "cell", { left: i * W + "px", width: W + "px", backgroundImage: "url(" + this._ic(hasBar ? 74 : 73) + ")" });
-      if (hasBar) { const l = this._el("img", "", { position: "absolute", left: (W - 68) / 2 + "px", top: "-2px", width: "68px", display: "none" });
+    const clock = this._rt(box, [0, 5, 55, 25], 1, 2); U(clock, "t", () => { const d = new Date(); return d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); });
+    const day = this._rt(box, [130, 4, 220, 26], 1, 1); U(day, "t", () => ["Niedziela", "Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota"][new Date().getDay()]);
+    const img = this._pic(box, "", 35, 38); U(img, "img", () => this._ic(A.boiler_images[String(Math.round(pv("0x370A") ?? 2))] || 12));
+    const temp = this._rt(box, [180, 35, 157, 104], 5, 1); U(temp, "t", () => pv("0x2001") === undefined ? "--" : pv("0x2001").toFixed(1));
+    const stx = this._el("div", "t", { left: "134px", top: "132px", width: "250px", textAlign: "center", font: "36px/42px " + FONT }); U(stx, "t", () => A.status.burner[st()] || ""); U(stx, "col", () => st() === 10 ? "#ff5a4a" : "#fff"); box.append(stx);
+    const b = this._el("div", "badge", { left: "348px", top: "58px", width: "132px", height: "36px" }), bm = this._el("img", "", { position: "absolute", left: "50px", top: "-5px" });
+    const bn = this._rt(b, [10, -5, 36, 44], 3, 1); bn.style.left = "10px"; bn.style.top = "-3px"; U(bn, "t", () => setv() === undefined ? "0" : String(Math.round(setv()))); U(bm, "img", () => this._ic(prog() === 1 || prog() === 3 ? 128 : 122)); b.append(bm); b.onclick = () => this._open({ row: 0, title_pl: "Kociol", target: "KOCIOL" }); box.append(b);
+    // dolny pasek: 7 stalych slotow (jak w panelu): menu, paliwo, palnik, CO1, CO2, CWU, zasilanie; nieskonfigurowane = puste pole
+    const W = 480 / 7, slots = [{ k: "menu" }, { k: "fuel" }, { k: "burner" }, { k: "co", n: 1, on: co >= 1 }, { k: "co", n: 2, on: co >= 2 }, { k: "cwu", on: cwu }, { k: "power" }];
+    slots.forEach((c, i) => {
+      const on = c.on !== false, hasBar = on && (c.k === "burner" || c.k === "co" || c.k === "cwu" || c.k === "power"), x0 = i * W, cell = this._el("div", "cell", { left: x0 + "px", width: W + "px", backgroundImage: "url(" + this._ic(hasBar ? 74 : (i === 0 ? 76 : 73)) + ")" });
+      if (!on) { box.append(cell); return; }
+      if (hasBar) { const l = this._el("img", "", { position: "absolute", left: "0px", top: "0px", width: W + "px", display: "none" });
         U(l, "img", () => c.k === "burner" ? (st() >= 1 && st() <= 8 ? this._ic(31) : "") : c.k === "power" ? ((pv("0x2005") ?? 0) === 1 ? this._ic(28) : "") : c.k === "cwu" ? ((pv("0x2014") ?? 0) > 0 ? this._ic(32) : "") : ((pv("0x" + (0x2064 + c.n - 1).toString(16).toUpperCase()) ?? 0) > 0 ? this._ic(32) : "")); cell.append(l); }
-      const ic = (id, css) => { const e = this._el("img", "", Object.assign({ position: "absolute", left: "50%", transform: "translateX(-50%)" }, css)); e.src = this._ic(id); cell.append(e); return e; };
-      if (c.k === "menu") ic(77, { top: "24px" });
-      else if (c.k === "fuel") { ic(52, { top: "28px" }); const kg = this._el("div", "t", { left: 0, width: "100%", top: "0px", textAlign: "center", font: "20px/26px " + F }); U(kg, "t", () => pv("0x3601") === undefined ? "--" : Math.round(pv("0x3601")) + "kg"); cell.append(kg); }
-      else if (c.k === "burner") { ic(85, { top: "14px", mixBlendMode: "lighten" }); if (this.level < 1) ic(72, { top: "18px", marginLeft: "14px" }); }
-      else if (c.k === "co") ic(c.n === 1 ? 144 : c.n === 2 ? 146 : 86, { top: "20px" });
-      else if (c.k === "cwu") ic(88, { top: "12px", mixBlendMode: "lighten" });
-      else if (c.k === "power") ic(115, { top: "20px" });
+      const ic = (id, iw, top, css) => { const e = this._el("img", "", Object.assign({ position: "absolute", left: Math.round((W - iw) / 2) + "px", top: top + "px" }, css)); e.src = this._ic(id); cell.append(e); return e; };
+      if (c.k === "menu") ic(77, 30, 29);
+      else if (c.k === "fuel") { ic(52, 34, 32); const kg = this._rt(cell, [13, 5, 41, 15], 0, 1); kg.style.left = "13px"; kg.style.top = "5px"; U(kg, "t", () => pv("0x3601") === undefined ? "--" : Math.round(pv("0x3601")) + "kg"); }
+      else if (c.k === "burner") { ic(85, 39, 17, { mixBlendMode: "lighten" }); if (this.level < 1) ic(72, 10, 23, { marginLeft: "34px" }); }
+      else if (c.k === "co") ic(c.n === 1 ? 144 : c.n === 2 ? 146 : 86, 41, 24);
+      else if (c.k === "cwu") ic(88, 39, 12, { mixBlendMode: "lighten" });
+      else if (c.k === "power") ic(115, 41, 22);
       cell.onclick = () => this._homeTap(c); box.append(cell);
     });
     s.append(box); this._fit();
@@ -163,7 +169,7 @@ class TeklaPelletCANCard extends HTMLElement {
   _listView(s, cur, key, title) {
     if (!this._d.MM) { s.innerHTML = "<div class='list'><div class='mut'>Ładowanie…</div></div>"; this._mm().then(() => { if (this._stack[this._stack.length - 1] === cur) this._render(); }); return; }
     const rows = (this._d.MM.lists[key] || []).filter(r => r.pid && (r.level_min || 0) <= this.level).filter(r => r.kind !== "chart_or_special").map(r => this._norm(r));
-    this._rowsView(s, cur, "NASTAWY", rows, rows.map(r => r.pid), "< " + this._pol(title).toUpperCase().replace("CIEPŁA WODA UŻYTKOWA", "WODA"));
+    this._rowsView(s, cur, "NASTAWY", rows, rows.map(r => r.pid), "< " + (({ "Kociol": "KOCIOŁ", "Ciepla woda": "WODA", "Cwu": "WODA" })[title] || title.toUpperCase()));
   }
   _cfgView(s) {
     if (!this._d.MM) { s.innerHTML = "<div class='list'><div class='mut'>Ładowanie…</div></div>"; this._mm().then(() => { if (this._stack[this._stack.length - 1] === "CFG") this._render(); }); return; }
@@ -174,42 +180,39 @@ class TeklaPelletCANCard extends HTMLElement {
   _layered(cur) { const n = cur.startsWith("SCR:") ? cur.split(":")[1] : ""; return ({ KOCIOL: "kociol", PALNIK: "palnik", OGRZEWANIE1: "co1", OGRZEWANIE2: "co2", OGRZEWANIE3: "co3", OGRZEWANIE4: "co4", CWU: "cwu", BUFOR: "bufor", SOLARY: "solary", MAGAZYN: "magazyn", KASKADA: "kaskada" })[n] || null; }
   _scr2(s, id, cur) {
     const A = this._d.A, def = A.screens[id], lvl = this.level, pv = p => (p ? this._live[p] : undefined);
-    const kvOn = (def.kv || []).filter(k => !k[4] || (pv(k[4]) ?? 1) !== 0).map(k => k[1]).join(","), barOn = (def.bar || []).filter(b => !b.c || (pv(b.c) ?? 1) !== 0).map(b => b.p).join(",");
-    const sig = JSON.stringify(["l2", id, lvl, kvOn, barOn]); if (this._mk(s, "l2", sig)) return;
+    const barOn = (def.bar || []).filter(b => !b.c || (pv(b.c) ?? 1) !== 0).map(b => b.p).join(","), sig = JSON.stringify(["l2", id, lvl, barOn]); if (this._mk(s, "l2", sig)) return;
     const box = this._el("div", "scr l2", { background: "#2a2a2a", cursor: "default" }); box._sig = sig; box._u = [];
-    const U = (el, k, fn) => this._upd(box, el, k, fn), F = FONT, add = (css, cls) => { const e = this._el("div", cls || "t", css); box.append(e); return e; };
+    const U = (el, k, fn) => this._upd(box, el, k, fn), F = FONT, rt = (r, f, a, t) => this._rt(box, r, f, a, t), pic = (src, x, y, css) => this._pic(box, src, x, y, css);
     const modePid = id === "kociol" ? "0x2002" : def.mode, prog = () => modePid ? Math.round(pv(modePid) ?? 0) : null;
     this._chrome(box, "< MENU", () => this._go(this._stack.slice(0, -1)), (id === "cwu" ? "Woda" : def.t).toUpperCase());
-    const pic = (src, css) => { const e = this._el("img", "", Object.assign({ position: "absolute" }, css)); e.src = src; box.append(e); return e; };
-    if (id === "kociol") { const im = pic("", { left: "30px", top: "52px", height: "168px" }); U(im, "img", () => this._ic(A.boiler_images[String(Math.round(pv("0x370A") ?? 2))] || 12)); }
-    else if (id === "palnik") pic(BASE + "img/panel_burner.png", { left: "20px", top: "100px", width: "190px" });
-    else if (id.startsWith("co")) pic(BASE + "img/panel_radiator.png", { left: "30px", top: "100px", width: "190px" });
-    else if (id === "cwu") pic(BASE + "img/panel_tank_cwu.png", { left: "60px", top: "52px", height: "168px" });
-    else if (id === "bufor") pic(BASE + "img/panel_tank_buffer.png", { left: "60px", top: "52px", height: "168px" });
-    else if (id === "solary") pic(BASE + "img/panel_solar.png", { left: "40px", top: "60px", height: "150px" });
-    const stName = () => id === "palnik" ? (A.status.burner[Math.round(pv("0x2007") ?? 0)] || "") : def.status ? (A.status.ch[Math.round(pv(def.status) ?? 0)] || "") : def.state === "solar" ? (A.status.solar[Math.round(pv(def.stateP) ?? 0)] || "") : "";
-    if (id === "palnik") { const e = add({ left: "20px", top: "50px", width: "240px", font: "36px/42px " + F }); U(e, "t", stName); U(e, "col", () => Math.round(pv("0x2007") ?? 0) === 10 ? "#ff5a4a" : "#fff"); }
-    else if (id.startsWith("co")) { const t2 = add({ left: "225px", top: "180px", width: "250px", font: "36px/42px " + FONT }); U(t2, "t", stName); }
-    else if (def.big) { const co = false, e = add({ left: co ? "225px" : "150px", top: co ? "62px" : "56px", width: co ? "120px" : "195px", height: "100px", textAlign: "center", font: (co ? "54px/80px " : "80px/100px ") + F });
-      U(e, "t", () => { const v = pv(def.big[0]); return v === undefined ? "--" : (typeof v === "number" ? v.toFixed(1) : v); });
-      const t2 = add({ left: co ? "200px" : "140px", top: co ? "140px" : "158px", width: "230px", textAlign: "center", font: "30px/36px " + F }); U(t2, "t", stName); }
+    const num = (p, d) => pv(p) === undefined ? "--" : (+pv(p)).toFixed(d), stName = () => id === "palnik" ? (A.status.burner[Math.round(pv("0x2007") ?? 0)] || "") : def.status ? (A.status.ch[Math.round(pv(def.status) ?? 0)] || "") : def.state === "solar" ? (A.status.solar[Math.round(pv(def.stateP) ?? 0)] || "") : "";
+    const stText = (x, y, w) => { const e = this._el("div", "t", { left: x + "px", top: y + "px", width: w + "px", textAlign: "center", font: "36px/42px " + F }); box.append(e); U(e, "t", stName); return e; };
+    // obrazy w naturalnych rozmiarach i polozeniach jak w panelu (dopasowane do zrzutow oryginalu)
+    if (id === "kociol") { const im = pic("", 40, 70); U(im, "img", () => this._ic(A.boiler_images[String(Math.round(pv("0x370A") ?? 2))] || 12)); rt([180, 65, 157, 104], 5, 1); const t = box.lastChild; U(t, "t", () => num("0x2001", 1)); }
+    else if (id === "palnik") { pic(BASE + "img/panel_burner.png", 40, 90); rt([103, 127, 12, 15], 0, 2, "F1"); const e = stText(55, 48, 200); e.style.textAlign = "left"; U(e, "col", () => Math.round(pv("0x2007") ?? 0) === 10 ? "#ff5a4a" : "#fff");
+      [["spalanie[kg/h]", "0x3710", 1, [270, 50]], ["moc[kW]", "0x3706", 1, [270, 75]], ["moc[%]", "0x4005", 0, [270, 100]], ["jasność", "0x2250", 0, [270, 125]], ["T. palnika", "0x226C", 0, [270, 175]]].forEach(([n, p, d, xy]) => { const t = rt([xy[0], xy[1], 200, 25], 1, 1); U(t, "t", () => n + "=" + num(p, d)); }); }
+    else if (id.startsWith("co")) { pic(BASE + "img/panel_radiator.png", 80, 113); stText(225, 185, 250); const t70 = rt([71, 80, 26, 32], 2, 1); U(t70, "t", () => pv("0x22D5") === undefined ? "" : String(Math.round(pv("0x22D5")))); }
+    else if (id === "cwu") { pic(BASE + "img/panel_tank_cwu.png", 100, 60); const t = rt([180, 50, 157, 104], 5, 1); U(t, "t", () => num("0x2110", 1)); }
+    else if (id === "bufor") { pic(BASE + "img/panel_tank_buffer.png", 77, 65); let t = rt([0, 50, 300, 73], 4, 2); U(t, "t", () => num("0x2112", 1)); rt([320, 58, 67, 44], 3, 0, "0°C"); t = rt([0, 135, 300, 73], 4, 2); U(t, "t", () => num("0x2113", 1)); t = rt([320, 143, 67, 44], 3, 0); U(t, "t", () => Math.round(pv("0x2115") ?? 65) + "°C"); }
+    else if (id === "solary") { pic(BASE + "img/panel_solar.png", 80, 57); let t = rt([0, 52, 90, 44], 3, 2); U(t, "t", () => num("0x2109", 1)); t = rt([0, 168, 150, 44], 3, 2); U(t, "t", () => num("0x2103", 1)); t = rt([256, 57, 200, 73], 4, 0); U(t, "t", () => num("0x2102", 1)); t = rt([258, 154, 200, 44], 3, 0); U(t, "t", () => "P=" + Math.round(pv("0x2101") ?? 0) + "W"); const e = stText(256, 116, 200); e.style.textAlign = "left"; e.style.left = "368px"; e.style.top = "112px"; e.style.width = "110px"; }
+    else if (id === "kaskada") { [["MASTER", 58, "0x2001", "0x3511", "1"], ["SLAVE 1", 158, null, "0x3512", "2"]].forEach(([n, x, tp, np, nn]) => { pic(this._ic(14), x, 70); rt([x - 8, 180, 70, 20], 0, 1, n); const t = rt([x - 8, 100, 70, 50], 1, 1); U(t, "t", () => tp ? num(tp, 1) + "°" : "---"); rt([x + 17, 90, 45, 50], 0, 1, "7°"); const nt = rt([x + 22, 150, 45, 50], 0, 1, nn); }); rt([205, 195, 200, 70], 1, 1, "Stopień mocy 0"); }
+    else if (id === "magazyn") { pic(BASE + "img/panel_warehouse.png", 100, 80); }
     if (modePid || def.pill) {
-      const setv = () => { if (id === "kociol") { const r4 = pv("0x2004"); return r4 !== undefined && r4 >= 60 ? r4 : pv("0x2003"); } return def.pill ? pv(def.pill) : undefined; };
-      const bt = this._el("div", "badge", { left: "348px", top: "53px", width: "132px", height: "44px" }), bn = this._el("span", "", { position: "absolute", left: "12px", top: "3px", font: "34px/38px " + F }); U(bn, "t", () => setv() === undefined || id.startsWith("co") ? "" : String(Math.round(setv()))); bt.append(bn);
-      const m = this._el("img", "", { position: "absolute", right: "10px", top: "5px", height: "34px" }); U(m, "img", () => { const p = prog(); const i = id === "kociol" ? (p === 1 || p === 3 ? 128 : 122) : (A.program_modes.find(x => x.v === p) || {}).icon; return i ? this._ic(i) : ""; }); bt.append(m);
+      const setv = () => { if (id === "kociol") { const r4 = pv("0x2004"); return r4 !== undefined && r4 >= 60 ? r4 : pv("0x2003"); } return def.pill ? pv(def.pill) : undefined; }, wide = id === "cwu";
+      const bt = this._el("div", "badge", { left: "348px", top: "58px", width: "132px", height: "36px" }); if (id === "cwu") bt.style.top = "70px"; else if (id.startsWith("co")) bt.style.top = "65px";
+      if (id === "kociol" || id === "cwu") { const bn = this._rt(bt, [10, -5, 36, 44], 3, 1); bn.style.left = "10px"; bn.style.top = "-3px"; U(bn, "t", () => setv() === undefined ? "0" : String(Math.round(setv()))); }
+      const m = this._el("img", "", id === "kociol" ? { position: "absolute", left: "50px", top: "-5px" } : { position: "absolute", right: "10px", top: "0px" }); U(m, "img", () => { const p = prog(); const i = id === "kociol" ? (p === 1 || p === 3 ? 128 : 122) : (A.program_modes.find(x => x.v === p) || {}).icon; return i ? this._ic(i) : ""; }); bt.append(m);
       if (modePid) bt.onclick = () => this._modeDialog(id, modePid, prog()); box.append(bt); }
     const sc = A.schedules.circuits.find(c => c.id === def.sched);
     if (sc) { const key = ["Nd", "Pn", "Wt", "Sr", "Cz", "Pt", "Sb"][new Date().getDay()], pid = sc.pids[key];
-      const sb = this._el("div", "badge", { left: "348px", top: "105px", width: "132px", height: "44px" }); const ruler = this._el("img", "", { position: "absolute", left: "9px", top: "24px", width: "114px", height: "14px" }); ruler.src = this._ic(158); sb.append(ruler);
-      const blocks = []; for (let h = 0; h < 24; h++) { const sp = this._el("span", "", { position: "absolute", left: 9 + h * 4.75 + "px", top: "6px", width: "4.75px", height: "14px", background: "#e51d1d", display: "none" }); sb.append(sp); blocks.push(sp); }
+      const sb = this._el("div", "badge", { left: "347px", top: "112px", width: "133px", height: "36px" }); const ruler = this._el("img", "", { position: "absolute", left: "9px", top: "16px" }); ruler.src = this._ic(158); sb.append(ruler);
+      const blocks = []; for (let h = 0; h < 24; h++) { const sp = this._el("span", "", { position: "absolute", left: 11 + h * 4.1 + "px", top: "8px", width: "4.1px", height: "9px", background: "#e51d1d", display: "none" }); sb.append(sp); blocks.push(sp); }
       box._u.push(() => { const m = this._sched && this._sched[id]; if (m !== undefined) blocks.forEach((sp, h) => { const on = ((m >> h) & 1) ? "" : "none"; if (sp.style.display !== on) sp.style.display = on; }); });
       sb.onclick = () => this._go(this._stack.concat(["SCR:PROGRAM:Program:PROGRAM:-1"])); box.append(sb);
       const hr = new Date().getHours(); if (this._hass && pid && (!this._sched || this._sched[id] === undefined || this._schedAt !== hr)) { this._schedAt = hr; this._sched = this._sched || {}; this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids: [pid] }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(v => { if (v[pid] !== undefined) { this._sched[id] = Math.round(v[pid]); this._rerender(); } }).catch(() => {}); } }
-    if (id === "palnik") { const L = [["spalanie[kg/h]", "0x3710", 1, 50], ["moc[kW]", "0x3706", 1, 75], ["moc[%]", "0x4005", 0, 100], ["jasność", "0x2250", 0, 125], ["T. palnika", "0x226C", 0, 175]];   // teksty jak w panelu (kolejnosc i format z firmware)
-      L.forEach(([n, p, d, y]) => { const e = add({ left: "270px", top: y + "px", width: "200px", textAlign: "center", font: "20px/24px " + F }); U(e, "t", () => n + "=" + (pv(p) === undefined ? "--" : (+pv(p)).toFixed(d))); }); }
     const bar = this._el("div", "", { position: "absolute", left: 0, top: "226px", width: "480px", height: "46px", background: "linear-gradient(#3a3a3a,#2a2a2a)" }); box.append(bar);
-    (def.bar || []).filter(b => !b.c || (pv(b.c) ?? 1) !== 0).forEach((b, i) => { const c = this._el("div", "", { position: "absolute", left: i * 40 + "px", top: 0, width: "40px", height: "46px" }); const im = this._el("img", "", { position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", maxHeight: "34px", maxWidth: "34px" });
-      U(im, "img", () => this._ic(b.k === "anim" ? (b.fr || [8])[0] : b.k === "grate" ? 58 : b.k === "mixer" ? 105 : (pv(b.p) ?? 0) !== 0 ? 138 : 60)); U(im, "op", () => (pv(b.p) ?? 0) !== 0 ? "1" : "0"); c.append(im); bar.append(c); });
+    (def.bar || []).filter(b => !b.c || (pv(b.c) ?? 1) !== 0).forEach((b, i) => { const im = this._el("img", "", { position: "absolute", left: i * 40 + 20 + "px", top: "23px", transform: "translate(-50%,-50%)", maxHeight: "34px", maxWidth: "34px" });
+      U(im, "img", () => this._ic(b.k === "anim" ? (b.fr || [8])[0] : b.k === "grate" ? 58 : b.k === "mixer" ? 105 : (pv(b.p) ?? 0) !== 0 ? 138 : 60)); U(im, "op", () => (pv(b.p) ?? 0) !== 0 ? "1" : "0"); bar.append(im); });
     for (let i = 0; i < 6; i++) bar.append(this._el("div", "", { position: "absolute", left: i * 40 + 39 + "px", top: 0, width: "1px", height: "46px", background: "#1a1a1a" }));
     const gear = this._el("div", "", { position: "absolute", left: "240px", top: 0, width: "240px", height: "46px", background: "linear-gradient(#444,#2e2e2e)", cursor: "pointer", borderLeft: "1px solid #1a1a1a" }); const gi = this._el("img", "", { position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", height: "34px" }); gi.src = this._ic(159); gear.append(gi);
     gear.onclick = () => this._go(this._stack.concat(["LISTA:" + def.list + ":" + def.t])); bar.append(gear);
@@ -219,8 +222,8 @@ class TeklaPelletCANCard extends HTMLElement {
   // ===== Wyglad panelu: naglowek, lista przewijana, okna (wszystko w stalej scenie 480x272, skalowanej jednolicie) =====
   _chrome(box, left, leftCb, title) {
     const lvl = this.level, hd = this._el("div", "", { position: "absolute", left: 0, top: 0, width: "480px", height: "45px", background: "linear-gradient(#4a4a4a,#282828)", borderBottom: "1px solid #111" }); box.append(hd);
-    const l = this._el("div", "t", { left: "10px", top: "8px", color: "#3bb7e8", font: "22px/28px " + FONT, cursor: leftCb ? "pointer" : "default" }, left); if (leftCb) l.onclick = leftCb; hd.append(l);
-    hd.append(this._el("div", "t", { left: "110px", width: "260px", top: "8px", textAlign: "center", font: "22px/28px " + FONT }, title));
+    const l = this._el("div", "t", { left: "10px", top: "8px", color: "#3bb7e8", font: "20px/28px " + FONT, cursor: leftCb ? "pointer" : "default" }, left); if (leftCb) l.onclick = leftCb; hd.append(l);
+    hd.append(this._el("div", "t", { left: "110px", width: "260px", top: "8px", textAlign: "center", font: "20px/28px " + FONT }, title));
     const w = this._el("img", "", { position: "absolute", left: "392px", top: "11px", height: "24px" }); w.src = this._ic(lvl > 0 ? 90 + Math.min(3, lvl) : 94); hd.append(w);
     const home = this._el("div", "", { position: "absolute", left: "438px", top: "6px", width: "34px", height: "34px", cursor: "pointer" }); home.innerHTML = "<svg viewBox='0 0 24 24' width='34' height='34'><path fill='#3bb7e8' d='M12 3 2 12h3v8h5v-5h4v5h5v-8h3z'/></svg>"; home.onclick = () => this._go(["SCR:HOME:Ekran glowny:HOME:-1"]); hd.append(home);
     return hd;
@@ -234,7 +237,7 @@ class TeklaPelletCANCard extends HTMLElement {
       const row = this._el("div", "prow", { height: "50px", position: "relative", cursor: r.cb ? "pointer" : "default" }); if (r.cb) row.onclick = r.cb;
       row.append(this._el("div", "", { position: "absolute", left: (r.icon ? 65 : 30) + "px", right: "30px", bottom: 0, height: "1px", background: "rgba(90,190,210,.30)" }));
       if (r.icon) { const im = this._el("img", "", { position: "absolute", left: "26px", top: "0px", height: "50px", mixBlendMode: "lighten" }); im.src = this._ic(r.icon); row.append(im); }
-      row.append(this._el("div", "t", { left: (r.icon ? 69 : 30) + "px", top: 0, font: "26px/50px " + FONT, maxWidth: (r.value !== undefined ? 400 - String(r.value).length * 13 : 380) + "px", overflow: "hidden", textOverflow: "ellipsis" }, r.label));
+      row.append(this._el("div", "t", { left: (r.icon ? 69 : 30) + "px", top: 0, font: "26px/50px " + FONT, maxWidth: (r.value !== undefined ? 415 - String(r.value).length * 10 : 380) + "px", overflow: "hidden", textOverflow: "ellipsis" }, r.label));
       if (r.toggle !== undefined) { const tg = this._el("img", "", { position: "absolute", right: "30px", top: "15px", height: "20px" }); tg.src = this._ic(r.toggle ? 185 : 184); row.append(tg); }
       else if (r.chev) row.append(this._el("div", "t", { right: "30px", top: 0, font: "26px/50px " + FONT }, ">"));
       else if (r.value !== undefined) row.append(this._el("div", "t", { right: "30px", top: 0, font: "26px/50px " + FONT }, r.value));
@@ -280,10 +283,10 @@ class TeklaPelletCANCard extends HTMLElement {
     const icons = A.program_modes.map(m => m.icon); let y = 0;
     const rowK = this._el("div", "", { position: "absolute", left: "20px", top: "14px", width: "400px", height: "34px" }); rowK.append(this._el("div", "t", { left: 0, top: "4px", font: "22px/28px " + FONT }, "Kocioł"));
     const tg = this._el("img", "", { position: "absolute", left: "150px", top: "6px", height: "24px", cursor: "pointer" }); tg.src = this._ic((this._pv("0x2005") ?? 0) === 1 ? 185 : 184);
-    tg.onclick = async () => { const on = (this._pv("0x2005") ?? 0) === 1, e = await this._write("0x2005", on ? 0 : 1); if (e) err.textContent = e; else { tg.src = this._ic(on ? 184 : 185); this._live["0x2005"] = on ? 0 : 1; } }; rowK.append(tg); body.append(rowK); y = 66;
+    tg.onclick = async () => { const on = (this._pv("0x2005") ?? 0) === 1, e = await this._write("0x2005", on ? 0 : 1); if (e) err.textContent = e; else { tg.src = this._ic(on ? 184 : 185); this._live["0x2005"] = on ? 0 : 1; } }; rowK.append(tg); body.append(rowK); y = 75;
     const mrow = (label, pid) => { const row = this._el("div", "", { position: "absolute", left: "20px", top: y + "px", width: "400px", height: "50px" }); row.append(this._el("div", "t", { left: 0, top: "12px", font: "22px/28px " + FONT }, label)); const cur = Math.round(this._pv(pid) ?? 0);
       const trackL = 156, step = 60; icons.forEach((ic, i) => { const im = this._el("img", "", { position: "absolute", left: trackL + i * step + "px", top: "0px", height: "34px", cursor: "pointer", opacity: i === cur ? "1" : ".75" }); im.src = this._ic(ic); im.onclick = async () => { const e = await this._write(pid, i); if (e) err.textContent = e; else { this._live[pid] = i; kn.style.left = trackL + i * step + 4 + "px"; } }; row.append(im); });
-      row.append(this._el("div", "", { position: "absolute", left: trackL + 4 + "px", top: "40px", width: step * 3 + 16 + "px", height: "6px", background: "#2a2a2a", borderRadius: "3px" })); const kn = this._el("img", "", { position: "absolute", left: trackL + cur * step + 4 + "px", top: "34px", height: "18px" }); kn.src = this._ic(70); row.append(kn); body.append(row); y += 54; };
+      row.append(this._el("div", "", { position: "absolute", left: trackL + 4 + "px", top: "40px", width: step * 3 + 16 + "px", height: "6px", background: "#2a2a2a", borderRadius: "3px" })); const kn = this._el("img", "", { position: "absolute", left: trackL + cur * step + 4 + "px", top: "34px", height: "18px" }); kn.src = this._ic(70); row.append(kn); body.append(row); y += 50; };
     for (let i = 1; i <= co; i++) mrow("Ogrzewanie " + i, "0x" + (0x2064 + i - 1).toString(16).toUpperCase()); if (cwu) mrow("Woda użytkowa", "0x2014"); body.append(err);
     this._dlg(null, body, [["OK"]]);
   }

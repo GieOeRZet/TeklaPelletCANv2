@@ -1,3 +1,8 @@
+## 0.5.19 — karta HA classic: geometria 1:1 z panelem (porównanie piksel po pikselu)
+- Dodane narzędzie `tools/card_dev` (lokalny serwer karty z atrapą modułu + porównanie ze zrzutami oryginału z emulatora panelu: karta | oryginał | różnica). Wyniki: `docs/zrzuty_karta_dev/`.
+- Obrazy ekranów w naturalnych rozmiarach i dokładnych położeniach z panelu (Kocioł, Palnik, Ogrzewanie, Woda, Solary, Bufor, Kaskada, Magazyn — Magazyn pokrywa się z oryginałem co do piksela), teksty w prostokątach z firmware (rozmiary czcionek 12/20/26/36/64/92 px), nagłówek 20 px, kafelek zadanej i harmonogramu w miejscach panelu, dolny pasek Home z 7 stałymi polami (nieskonfigurowane = puste, jak w panelu), okna na bitmapach powłoki panelu (OK 52 px na swoim miejscu).
+- Nagłówki list: „< KOCIOŁ / < OGRZEWANIE 1 / < WODA”, wartości nastaw z modelu.
+
 ## 0.5.18 — karta HA classic: PIN i paliwo dokładnie jak w panelu
 - Okno PIN: „OK” zawsze zamyka okno; poprawny PIN (900, 999…) ustawia poziom, każdy inny (też 0000) zostawia poziom 0 — **bez komunikatu „Błędny PIN”** (w panelu go nie ma). Cyfry nie nachodzą już na przyciski +/−.
 - Okno Paliwo jak w panelu: tylko +/−, wartość w kg i OK (usunięte dodatkowe „+15/−15” i opis pojemności/rezerwy, których panel nie ma).
