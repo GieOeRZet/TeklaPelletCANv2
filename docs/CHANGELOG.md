@@ -1,3 +1,9 @@
+## 0.5.16 — nastawy ładują się od razu + „Co nowego”
+- Moduł: nastawy (PID-y spoza zestawu live) są czytane **w tle** do pamięci podręcznej (cała lista ekranów po starcie, potem odświeżanie co 30 s; PID-y „chciane” przez klienta co 3 s; brak odpowiedzi sprawdzany rzadko), a `GET /api/params` zwraca je od razu, bez czekania na CAN. Dotąd każde wejście w ekran czytało nastawy po kolei (timeout 300 ms na każdy PID, którego kocioł nie obsługuje), przez co część wartości brakowała i pojawiała się dopiero po ponownym wejściu. Pierwsze zapytanie o nieznany PID czyta maks. 2 PID-y na żywo; zapis aktualizuje pamięć od razu. PID-y live nadal czytane na bieżąco. **Wymaga OTA modułu.**
+- Android: ekran z nastawami dociąga brakujące wartości co ~1,2 s (do 8 razy), potem odświeża co 10 s; tak samo harmonogram.
+- Android: w Ustawieniach → Aktualizacje blok „Co nowego” z opisem wydań nowszych niż zainstalowane (z opisu wydania na GitHubie), z rozwinięciem pełnej listy zmian.
+- Wydania: opis wydania na GitHubie to teraz sekcja danej wersji z `docs/CHANGELOG.md` (wcześniej cały plik); to samo widzi HACS w oknie aktualizacji integracji („co nowego”).
+
 ## 0.5.15 — karta HA classic: szybkość
 - Karta classic aktualizuje tylko zmienione elementy (zamiast budować ekran od nowa przy każdej zmianie wartości): 200 aktualizacji ≈ 3 ms w testowej przeglądarce, 2 zapisy do DOM na zmianę temperatury; brak migotania ikon.
 - Szybszy start: ładowane tylko menu, poziomy PIN i model aplikacji (3 pliki zamiast ~25); pełny model list i obrazy ekranów podrzędnych dopiero przy wejściu w nastawy / ekran obrazkowy; ikony Home wczytywane w tle.

@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -94,6 +95,9 @@ fun UpdatesCard(ui: Ui) {
                 }
             }, Modifier.fillMaxWidth().padding(top = 6.dp)) { Text("Niech moduł pobierze sam (ma internet) → ${self.second}") }
         }
+        val oldest = listOfNotNull(BuildConfig.VERSION_NAME, if (!ui.src.isDemo) fwNow else null).minWithOrNull { a, b -> if (Updates.newer(a, b)) 1 else if (Updates.newer(b, a)) -1 else 0 }
+        val fresh = if (oldest == null) emptyList() else rels.filter { Updates.newer(it.version, oldest) }.take(6)
+        if (fresh.isNotEmpty()) ChangelogBlock(fresh)
         OutlinedButton({ check(true) }, Modifier.fillMaxWidth().padding(top = 10.dp), enabled = !checking && !busy) { Text(if (checking) "Sprawdzam…" else "Sprawdź aktualizacje") }
         prog?.let { LinearProgressIndicator(progress = { it }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) }
         if (status.isNotEmpty()) Text(status, color = Mut, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
@@ -106,4 +110,18 @@ fun UpdatesCard(ui: Ui) {
             }
         }
     }, confirmButton = { TextButton({ pick = false }) { Text("Anuluj") } })
+}
+
+/** „Co nowego”: opisy wydań nowszych niż zainstalowane (z docs/CHANGELOG.md w opisie wydania GitHub). */
+@Composable
+fun ChangelogBlock(rels: List<Updates.Release>) {
+    var open by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().padding(top = 10.dp)) {
+        Text("Co nowego", color = Txt, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        for (r in rels.take(if (open) 6 else 1)) {
+            Text(r.version, color = Acc, fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 6.dp))
+            Text(r.notes.ifBlank { "(brak opisu)" }, color = Mut, fontSize = 12.sp, maxLines = if (open) Int.MAX_VALUE else 6, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        }
+        if (rels.size > 1 || rels.any { it.notes.lines().size > 6 }) TextButton({ open = !open }) { Text(if (open) "Zwiń" else "Pokaż pełną listę zmian") }
+    }
 }
