@@ -5,7 +5,7 @@
 <script>
 // Atrapa hass: wartosci z /scen/<s>.json (s=zero|owner|full), odczyt/zapis w pamieci
 (async () => {
-  const s = new URLSearchParams(location.search).get('s') || 'full', V = await (await fetch('/scen/' + s + '.json')).json(), el = document.getElementById('c'), MM = await (await fetch('/teklapelletcanv2/model.min.json')).json(), DEF = {}; Object.values(MM.lists).forEach(rows => rows.forEach(r => { if (r.pid) DEF[r.pid] = r.default; }));
+  const s = new URLSearchParams(location.search).get('s') || 'full', V = await (await fetch('/scen/' + s + '.json')).json(), el = document.getElementById('c'), MM = await (await fetch('/teklapelletcanv2/model.min.json')).json(), DEF = {}; Object.values(MM.lists).forEach(rows => rows.forEach(r => { if (r.pid) DEF[r.pid] = r.default * (((MM.pids || {})[r.pid] || [])[5] || 1); }));
   window.V = V; window.CALLS = [];
   el.setConfig({}); el.hass = { connection: { subscribeMessage: (cb) => { setTimeout(() => cb({ values: V, connected: true }), 30); return Promise.resolve(() => {}); } },
     callWS: async m => { CALLS.push(m); if (m.type.endsWith('/read')) { const o = {}; m.pids.forEach(p => { if (V[p] !== undefined) o[p] = V[p]; else if (DEF[p] !== undefined) o[p] = +DEF[p]; }); return o; } if (m.type.endsWith('/write')) { V[m.pid] = m.value; return { value: m.value }; } return {}; } };
