@@ -1,3 +1,6 @@
+## 0.5.25 — moduł: wszystkie parametry odblokowane do zapisu
+- Decyzja właściciela (2026-12-02): zniesiona blokada zapisu 37 parametrów spoza list panelu (wymiennik, kominiarz, drewno, ruszt, spaliny, palnik itd.; w tym tryby CWU/CO1 odblokowane w 0.5.23). Zapis nadal wymaga tokenu z uprawnieniem zapisu, zakresu z modelu, kodowania panelu i odczytu zwrotnego. **Wymaga OTA modułu.** Uwaga: to parametry serwisowe palnika — błędna wartość może rozregulować spalanie.
+
 ## 0.5.24 — karta HA classic: okna trybu i zasilania z elementów panelu
 - **Okno Zasilanie** jak w panelu: Kocioł (przełącznik z gałką) + wiersz na każdy skonfigurowany obwód (Ogrzewanie 1..n, Woda użytkowa) z czterema ikonami (wył. / eko / harmonogram / komfort) nad suwakiem: tor 186, wypełnienie z gradientem 187 przycięte do środka gałki 70 (33×33), zatrzask na 4 pozycjach; zmiana = zapis trybu obwodu (0x2064.., 0x2014). Pozycje z inwentarza widgetów firmware.
 - **Okno trybu z kafla**: kocioł — ikony harmonogram auto / ręczny / AUTO / MAN z tekstem „W tym trybie temperatura zadawana jest automatycznie.” (przy AUTO); CO i CWU — ten sam suwak z ikonami trybów obwodu. Układ okna CO/CWU (tekst/tytuł) to INFERENCE — w inwentarzu nie ma osobnego zrzutu.
