@@ -70,6 +70,7 @@ class TeklaPelletCANCard extends HTMLElement {
     if (cur.startsWith("SCR:HOME")) { this._home(s); return; }
     if (this._layered(cur) && this._d.A.screens[this._layered(cur)]) { const lid = this._layered(cur); if (["kociol", "palnik", "co1", "co2", "co3", "co4", "cwu"].includes(lid)) this._scr3(s, lid, cur); else this._scr2(s, lid, cur); return; }
     if (cur.startsWith("CFG")) { this._cfgView(s); return; }
+    if (cur.startsWith("SCR:PROGRAM")) { this._programView(s); return; }
     if (cur.startsWith("SCR:")) { const [, node, title, target, row] = cur.split(":"); if (!this._d.S[node]) { s.innerHTML = "<div class='list'><div class='mut'>Ładowanie…</div></div>"; fetch(BASE + "screens/" + node + ".json").then(r => r.ok ? r.json() : null).then(j => { if (j) this._d.S[node] = j; if (this._stack[this._stack.length - 1] === cur) this._render(); }).catch(() => {}); return; } this._screen(s, node, title, target, row); return; }
     if (cur.startsWith("LISTA:")) { const [, key, title] = cur.split(":"); this._listView(s, cur, key, title); return; }
     const m = document.createElement("div"); m.className = "list"; m.append(this._head((M.nodes[cur] || {}).title || cur)); s.append(m);
@@ -313,6 +314,35 @@ class TeklaPelletCANCard extends HTMLElement {
     const end = () => { if (y0 === null) return; y0 = null; if (moved) { let vel = v; const step = () => { vel *= 0.93; if (Math.abs(vel) < 0.3) return; el.scrollTop = clamp(el.scrollTop + vel); raf = requestAnimationFrame(step); }; step(); } };
     el.onpointerup = end; el.onpointercancel = end; el.addEventListener("click", e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
     el.onwheel = e => { e.preventDefault(); el.scrollTop = clamp(el.scrollTop + e.deltaY); };
+  }
+  _programView(s) {   // ekran PROGRAM z danych: 7 dni (Pn..Nd) = maska 24 bity z PID-ow harmonogramu obwodu (bit h = godzina h, 1 = komfort = czerwony pasek), przewijany; dotkniecie dnia = okno edycji
+    const A = this._d.A, prev = this._stack[this._stack.length - 2] || "", id = this._layered(prev) || "kociol", sc = A.schedules.circuits.find(c => c.id === id) || A.schedules.circuits[0], days = A.schedules.days, names = A.schedules.day_names, ab = { Pn: "Pn", Wt: "Wt", Sr: "Śr", Cz: "Cz", Pt: "Pt", Sb: "Sb", Nd: "Nd" };
+    this._pm = this._pm || {}; const M = this._pm[sc.id] = this._pm[sc.id] || {}, prevBody = s.querySelector(".plist"), st0 = prevBody ? prevBody.scrollTop : 0;
+    const box = this._el("div", "scr l2", { background: "#292829", cursor: "default" }); box._u = []; box._sig = "prog:" + sc.id;
+    this._chrome(box, "< " + sc.title.toUpperCase(), () => this._go(this._stack.slice(0, -1)), "PROGRAM");
+    const body = this._el("div", "plist", { position: "absolute", left: 0, top: "45px", width: "480px", height: "227px" }); box.append(body);
+    const X0 = 64, PH = 15.04, draw = () => { const keep = body.scrollTop; body.innerHTML = "";
+      days.forEach((d, i) => { const row = this._el("div", "", { position: "relative", height: "55px", cursor: "pointer" }), m = M[d];
+        row.append(this._el("div", "t", { left: "20px", top: "11px", font: "22px/32px " + FONT }, ab[d]));
+        for (let h = 0; h < 24; h++) if (m !== undefined && ((m >> h) & 1)) row.append(this._el("div", "", { position: "absolute", left: X0 + h * PH + "px", top: "14px", width: Math.ceil(PH) + "px", height: "12px", background: "#ff0000" }));
+        row.append(this._el("div", "", { position: "absolute", left: X0 + "px", top: "27px", width: Math.round(24 * PH) + "px", height: "1px", background: "#e8e8e8" }));
+        for (let h = 0; h <= 24; h++) row.append(this._el("div", "", { position: "absolute", left: Math.round(X0 + h * PH) + "px", top: h % 6 ? "27px" : "27px", width: "1px", height: h % 6 ? "3px" : "6px", background: "#e8e8e8" }));
+        [0, 6, 12, 18, 24].forEach(h => row.append(this._el("div", "t", { left: Math.round(X0 + h * PH) - 20 + "px", width: "40px", textAlign: "center", top: "31px", font: "14px/18px " + FONT }, String(h))));
+        row.append(this._el("div", "", { position: "absolute", left: 0, top: 0, right: 0, bottom: 0 })); row.onclick = () => this._dayDialog(sc, d, names[i], M, draw); body.append(row); }); body.scrollTop = keep; };
+    s.innerHTML = ""; s.append(box); this._scrollable(body); draw(); body.scrollTop = st0; this._fit();
+    if (this._hass) { const pids = days.map(d => sc.pids[d]), q = n => this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(v => { let got = 0; days.forEach(d => { const x = v[sc.pids[d]]; if (x !== undefined) { M[d] = Math.round(x); got++; } }); if (this._stack[this._stack.length - 1].startsWith("SCR:PROGRAM") && !this._stage.querySelector(".dlgx")) draw(); if (got < 7 && n < 6) setTimeout(() => this._stack[this._stack.length - 1].startsWith("SCR:PROGRAM") && q(n + 1), 1500); }).catch(() => {}); q(0); }
+  }
+  _dayDialog(sc, d, name, M, redraw) {   // edycja dnia: galka wybiera godzine 0..23, przyciski eko / komfort ustawiaja bit tej godziny (INFERENCE: sekwencja z panelu nie pokazuje skutku przyciskow), zapis maski do PID dnia
+    let hr = new Date().getHours(); const A = this._d.A, ic = lbl => (A.program_modes.find(m => m.label === lbl) || {}).icon, wrap = this._el("div", "", { position: "absolute", inset: 0 }), err = this._el("div", "er", { position: "absolute", left: "20px", top: "205px" });
+    const RX = 40, RW = 360, ph = RW / 24, bar = this._el("div", "", { position: "absolute", left: 0, top: "40px", width: "440px", height: "60px" }), knob = this._el("div", "", { position: "absolute", top: "6px", width: "10px", height: "22px", border: "2px solid #fff", borderRadius: "4px", background: "rgba(255,255,255,.15)", pointerEvents: "none" }), lab = this._el("div", "t", { top: "-14px", width: "30px", textAlign: "center", font: "18px/20px " + FONT });
+    const paint = () => { bar.innerHTML = ""; const m = M[d] || 0; for (let h = 0; h < 24; h++) if ((m >> h) & 1) bar.append(this._el("div", "", { position: "absolute", left: RX + h * ph + "px", top: "14px", width: Math.ceil(ph) + "px", height: "12px", background: "#ff0000" }));
+      bar.append(this._el("div", "", { position: "absolute", left: RX + "px", top: "27px", width: RW + "px", height: "1px", background: "#e8e8e8" })); [0, 6, 12, 18, 24].forEach(h => { bar.append(this._el("div", "", { position: "absolute", left: RX + h * ph + "px", top: "27px", width: "1px", height: "6px", background: "#e8e8e8" })); bar.append(this._el("div", "t", { left: RX + h * ph - 15 + "px", width: "30px", textAlign: "center", top: "34px", font: "14px/18px " + FONT }, String(h))); });
+      knob.style.left = RX + hr * ph + (ph - 10) / 2 + "px"; lab.style.left = RX + hr * ph + ph / 2 - 15 + "px"; lab.textContent = String(hr); bar.append(knob, lab); };
+    const pick = e => { const r = bar.getBoundingClientRect(), k = r.width / 440; hr = Math.max(0, Math.min(23, Math.floor(((e.clientX - r.left) / k - RX) / ph))); paint(); };
+    let drag = false; bar.style.touchAction = "none"; bar.onpointerdown = e => { drag = true; bar.setPointerCapture(e.pointerId); pick(e); }; bar.onpointermove = e => { if (drag) pick(e); }; bar.onpointerup = () => { drag = false; };
+    const setH = async c => { const old = M[d] || 0, nv = c ? (old | (1 << hr)) : (old & ~(1 << hr)); if (nv === old) return; err.textContent = ""; const e = await this._write(sc.pids[d], nv); if (e) { err.textContent = e; return; } M[d] = nv; paint(); redraw(); };
+    const mkb = (x, icn, c) => { const b = this._el("div", "pb2", { position: "absolute", left: x + "px", top: "124px", width: "52px", height: "36px", display: "flex", alignItems: "center", justifyContent: "center", padding: 0, cursor: "pointer" }); if (icn) { const im = this._el("img", "", { height: "30px", pointerEvents: "none" }); im.src = this._ic(icn); b.append(im); } b.onclick = () => setH(c); return b; };
+    wrap.append(bar, mkb(165, ic("Eko"), 0), mkb(225, ic("Komfort"), 1), err); paint(); this._dlg(name, wrap, [["OK"]]);
   }
   _plist(s, o) {   // lista jak w panelu: wiersze 50 px, separator poziomu (klucz 1/2/3 na srodku), przewijanie przeciaganiem
     const prev = s.querySelector(".plist"), st = prev ? prev.scrollTop : 0; s.innerHTML = "";

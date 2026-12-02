@@ -1,3 +1,7 @@
+## 0.5.23 — zmiana trybu CWU/CO1 (moduł) i ekran PROGRAM z prawdziwych danych (karta HA)
+- **Moduł ESP (wymaga aktualizacji OTA):** zapis trybu pracy CWU (0x2014) i CO1 (0x2064) był blokowany jako „parametr poza listami panelu” — to wartości okna trybu, które panel zapisuje, więc zostały odblokowane (blokada zostaje dla pozostałych 40 parametrów). Objaw w aplikacji: „Parametr zablokowany (poza listami panelu)” przy zmianie trybu CWU. Test rdzenia rozszerzony.
+- **Karta HA classic — PROGRAM:** ekran harmonogramu był stałym obrazkiem z emulatora (nie pokazywał prawdziwego ustawienia). Teraz 7 dni (Pn–Nd) rysowanych z masek 24-bitowych PID-ów harmonogramu danego obwodu (Kocioł/CO1–4/CWU, bit h = godzina h, czerwony = komfort), przewijany, z oknem dnia: wybór godziny gałką i przyciski eko/komfort zapisujące maskę dnia (zapis wymaga uprawnienia zapisu; sposób działania przycisków to INFERENCE — sekwencja z panelu nie pokazuje ich skutku).
+
 ## 0.5.22 — karta HA classic: widgety z elementów panelu (przełącznik, suwak, przewijanie)
 - **Nagłówek**: usunięta dorysowana druga ikona domku (bitmapa nagłówka 79 ma ją w sobie); zostaje przezroczysta strefa kliknięcia.
 - **Przełącznik**: tor (bitmapa 184/185) + gałka (bitmapa 70) po lewej/prawej, jak w panelu — w listach nastaw i w oknie Zasilanie.

@@ -20,7 +20,7 @@
   {0x200F, TT_U16, PM_LIVE, 0LL, 255LL, WE_NONE, 1.0f}, /* Remote boiler 3 requested temp[C] */
   {0x2010, TT_U16, PM_SETTING, 20LL, 70LL, WE_PLAIN, 1.0f}, /* Hot water 1 comfort temperature */
   {0x2012, TT_U16, PM_SETTING, 20LL, 70LL, WE_PLAIN, 1.0f}, /* Hot water 1 economical temperature */
-  {0x2014, TT_U8, PM_SETTING, 0LL, 3LL, WE_BLOCKED, 1.0f}, /* Hot water 1 program */
+  {0x2014, TT_U8, PM_SETTING, 0LL, 3LL, WE_OPTION_INDEX, 1.0f}, /* Hot water 1 program */
   {0x2016, TT_S16, PM_LIVE, -100LL, 1500LL, WE_NONE, 1.0f}, /* Room measured temp */
   {0x2017, TT_S16, PM_LIVE, -100LL, 1500LL, WE_NONE, 1.0f}, /* Room measured temp */
   {0x2018, TT_S16, PM_LIVE, -100LL, 1500LL, WE_NONE, 1.0f}, /* Room measured temp */
@@ -35,7 +35,7 @@
   {0x2049, TT_U16, PM_SETTING, 100LL, 300LL, WE_SCALED, 0.1f}, /* CH eco temp set [dC] */
   {0x204A, TT_U16, PM_SETTING, 100LL, 300LL, WE_NONE, 1.0f}, /* CH eco temp set [dC] */
   {0x204B, TT_U16, PM_SETTING, 100LL, 300LL, WE_NONE, 1.0f}, /* CH eco temp set [dC] */
-  {0x2064, TT_U8, PM_SETTING, 0LL, 3LL, WE_BLOCKED, 1.0f}, /* CH program */
+  {0x2064, TT_U8, PM_SETTING, 0LL, 3LL, WE_OPTION_INDEX, 1.0f}, /* CH program */
   {0x2065, TT_U8, PM_SETTING, 0LL, 3LL, WE_OPTION_INDEX, 1.0f}, /* CH program */
   {0x2066, TT_U8, PM_SETTING, 0LL, 3LL, WE_OPTION_INDEX, 1.0f}, /* CH program */
   {0x2067, TT_U8, PM_SETTING, 0LL, 3LL, WE_OPTION_INDEX, 1.0f}, /* CH program */
