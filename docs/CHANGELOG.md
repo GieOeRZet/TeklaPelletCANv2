@@ -1,3 +1,10 @@
+## 0.5.22 — karta HA classic: widgety z elementów panelu (przełącznik, suwak, przewijanie)
+- **Nagłówek**: usunięta dorysowana druga ikona domku (bitmapa nagłówka 79 ma ją w sobie); zostaje przezroczysta strefa kliknięcia.
+- **Przełącznik**: tor (bitmapa 184/185) + gałka (bitmapa 70) po lewej/prawej, jak w panelu — w listach nastaw i w oknie Zasilanie.
+- **Suwak**: tor 163, wypełnienie z gradientem 165 przycięte maską do środka gałki, gałka 69 (46×46) — w edycji liczby; przeciąganie palcem/myszą.
+- **Listy**: przewijanie przeciąganiem z bezwładnością i kółkiem (bez zaznaczania tekstu); separatory poziomów dostępu (klucz 1/2/3) między grupami po wpisaniu PIN-u.
+- Sprawdzone w DEV (`tools/card_dev`): przewijanie, edycja liczby, przełącznik. Do zrobienia: okna trybu i zasilania z suwakiem trybu (bitmapy 186/187), reszta menu z danych RE.
+
 ## 0.5.21 — karta HA classic: naprawa klikania (regresja z 0.5.20)
 - Home: kafelki dolnego paska, kapsuła zadanej i okna Paliwo/Zasilanie znów reagują na kliknięcie (obrazy bitmap miały wyłączone zdarzenia wskaźnika). Ekrany podrzędne: teksty z prostokątów panelu nie przechwytują już kliknięć (blokowały przycisk nastaw, dom i „< MENU”).
 - Sprawdzone w DEV (`tools/card_dev/clicks.js`): menu, paliwo, palnik, CO1/CO2, woda, zasilanie, kapsuła/tryb, harmonogram, nastawy (koło zębate), „< MENU”, dom.
