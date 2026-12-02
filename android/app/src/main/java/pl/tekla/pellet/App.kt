@@ -785,12 +785,46 @@ fun InfoView(ui: Ui) {
     }
 }
 
+// Test wyjsc wg oryginalu (outputs_test.json, MEASURED): 22 wyjscia, przy kazdym trzy pola A (auto) / OFF / ON = zapis PID testowego 0/1/2;
+// ruszt i mieszacze: A / CLOSE / OPEN; dmuchawa i wentylator wyciagowy maja dodatkowo suwak mocy 0..100 (PID 0x2288 / 0x2298).
+// Zapis tylko po stuknieciu przez uzytkownika (token z zapisem); aplikacja niczego nie wysyla sama.
+private data class OutRow(val label: String, val pid: String, val cmd: String = "OFF/ON", val power: String? = null)
+private val OUT_ROWS = listOf(
+    OutRow("Pompa CWU", "0x2296"), OutRow("Pompa cyrkulacyjna CWU", "0x374A"), OutRow("Pompa kotłowa", "0x2286"), OutRow("Pompa solarna", "0x311F"),
+    OutRow("Podajnik", "0x2259"), OutRow("Ruszt", "0x2279", "CLOSE/OPEN"), OutRow("Wymiennik", "0x2285"), OutRow("Zapalarka", "0x2284"), OutRow("Podajnik palnika", "0x2295"),
+    OutRow("Magazyn paliwa transport(1)", "0x351E"), OutRow("Magazyn paliwa podajnik(2)", "0x351F"),
+    OutRow("Dm. (dmuchawa)", "0x2283", power = "0x2288"), OutRow("WentWyc (wentylator wyciągowy)", "0x2293", power = "0x2298"),
+    OutRow("Pompa CO1", "0x229D"), OutRow("Pompa CO2", "0x229E"), OutRow("Pompa CO3", "0x229F"), OutRow("Pompa CO4", "0x22A0"),
+    OutRow("Mieszacz CO1", "0x214A", "CLOSE/OPEN"), OutRow("Mieszacz CO2", "0x214B", "CLOSE/OPEN"), OutRow("Mieszacz CO3", "0x214C", "CLOSE/OPEN"), OutRow("Mieszacz CO4", "0x214D", "CLOSE/OPEN"),
+    OutRow("Mieszacz powrotu", "0x216D", "CLOSE/OPEN"))
+
 @Composable
 fun OutTestView(ui: Ui) {
-    val rows = listOf("Pompa kotłowa" to "0x2277", "Pompa CWU" to "0x2278", "Pompa CO1" to "0x2299", "Podajnik zasobnika" to "0x2251", "Podajnik palnika" to "0x2252", "Zapalarka" to "0x2253", "Dmuchawa" to "0x2254", "Ruszt" to "0x2276", "Mieszacz CO1" to "0x22B9", "Mieszacz kotła" to "0x216F")
-    Card("Test wyjść - podgląd stanów") {
-        for ((l, p) in rows) RowItem(l, listOf("wyłączone", "włączone", "włączone (2)").getOrElse(ui.n(p)?.toInt() ?: 0) { "?" })
-        Text("Zapis testów wyjść jest wyłączony (wymaga osobnej zgody właściciela).", color = Mut, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+    val scope = rememberCoroutineScope(); val sel = remember { mutableStateMapOf<String, Int>() }; val pw = remember { mutableStateMapOf<String, Float>() }
+    fun send(pid: String, v: Double, onFail: () -> Unit = {}) { scope.launch { val e = ui.src.write(pid, v); if (e != null) { onFail(); ui.toast(e) } } }
+    Card("Test wyjść") {
+        for (r in OUT_ROWS) {
+            val cur = sel[r.pid] ?: 0; val names = listOf("A") + r.cmd.split("/")
+            Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(r.label, color = Txt, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                    for ((i, n) in names.withIndex()) {
+                        val on = cur == i
+                        Box(Modifier.padding(start = 6.dp).size(width = if (n.length > 3) 60.dp else 46.dp, height = 36.dp).clip(RoundedCornerShape(8.dp))
+                            .background(if (on) Acc.copy(alpha = .28f) else Color.Transparent).border(1.dp, if (on) Acc else Mut.copy(alpha = .5f), RoundedCornerShape(8.dp))
+                            .clickable { val old = cur; sel[r.pid] = i; send(r.pid, i.toDouble()) { sel[r.pid] = old } }, contentAlignment = Alignment.Center) {
+                            Text(n, color = if (on) Acc else Txt, fontSize = 13.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal) }
+                    }
+                }
+                if (r.power != null) { val p = r.power; val v = pw[p] ?: (if (p == "0x2288") 100f else 50f)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Moc", color = Mut, fontSize = 12.sp, modifier = Modifier.width(36.dp))
+                        Slider(v, { pw[p] = it }, valueRange = 0f..100f, onValueChangeFinished = { send(p, Math.round(pw[p] ?: v).toDouble()) }, modifier = Modifier.weight(1f))
+                        Text("${Math.round(v)}%", color = Txt, fontSize = 13.sp, modifier = Modifier.width(44.dp), textAlign = TextAlign.End) } }
+            }
+            HorizontalDivider(color = Mut.copy(alpha = .2f))
+        }
+        Text("A = sterowanie przez logikę kotła, OFF/ON (ruszt i mieszacze: CLOSE/OPEN) = wymuszenie. Zapis wymaga uprawnienia zapisu; wybór nie jest odczytywany z kotła, ekran pokazuje ostatnie stuknięcie.", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
     }
 }
 
