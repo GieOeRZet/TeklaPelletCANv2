@@ -1,0 +1,22 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 480, height: 272 } }); p.on('pageerror', e => console.log('ERR', e.message));
+  await p.goto('http://localhost:8130/dev.html?s=full'); await p.waitForTimeout(1500);
+  const st = () => p.evaluate(() => document.getElementById('c')._stack.slice(-1)[0] + ' dlg=' + !!document.getElementById('c')._stage.querySelector('.dlgx'));
+  const home = () => p.evaluate(() => document.getElementById('c')._go(["SCR:HOME:Ekran glowny:HOME:-1"])).then(() => p.waitForTimeout(500));
+  const tap = async (x, y, n) => { await p.mouse.click(x, y); await p.waitForTimeout(500); console.log(n, '->', await st()); };
+  await tap(34, 240, 'menu'); await home();
+  await tap(103, 240, 'paliwo'); await home();
+  await tap(171, 240, 'palnik'); await home();
+  await tap(240, 240, 'CO1'); await home();
+  await tap(309, 240, 'CO2'); await home();
+  await tap(378, 240, 'CWU'); await home();
+  await tap(448, 240, 'zasilanie'); await home();
+  await tap(420, 75, 'kapsula'); 
+  // ekran kociol: elementy
+  await p.evaluate(() => document.getElementById('c')._go(["SCR:HOME:Ekran glowny:HOME:-1", "SCR:KOCIOL:K:X:0"])); await p.waitForTimeout(700);
+  await tap(420, 75, 'kociol: tryb'); await p.keyboard.press('Escape'); await p.evaluate(() => document.getElementById('c')._stage.querySelectorAll('.dlgx').forEach(e => e.remove()));
+  await tap(420, 130, 'kociol: harmonogram'); await p.evaluate(() => document.getElementById('c')._go(["SCR:HOME:Ekran glowny:HOME:-1", "SCR:KOCIOL:K:X:0"])); await p.waitForTimeout(500);
+  await tap(360, 250, 'kociol: ustawienia (zebatka)'); await p.evaluate(() => document.getElementById('c')._go(["SCR:HOME:Ekran glowny:HOME:-1", "SCR:KOCIOL:K:X:0"])); await p.waitForTimeout(500);
+  await tap(40, 20, 'kociol: < MENU');  await p.evaluate(() => document.getElementById('c')._go(["SCR:HOME:Ekran glowny:HOME:-1", "SCR:KOCIOL:K:X:0"])); await p.waitForTimeout(500);
+  await tap(455, 22, 'kociol: dom');
+  await b.close(); })();
