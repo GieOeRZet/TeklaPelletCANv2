@@ -1,3 +1,9 @@
+## Niewydane (Android: ujednolicenie ekranow)
+- Glowny kafel ekranow podrzednych: jednolity uklad (stale sloty status/wartosc/nastawa, wskazniki w stalym rzedzie na dole, ta sama wysokosc), CO ma wiersz "Tryb pracy" jak Kociol i CWU (zamiast "Program").
+- Wskazniki: aktywny = kolor akcentu z delikatna poswiata (jak dioda LED), nieaktywny = ciemny, przygaszony; na Pulpicie mniejsze i wyzej, kafel Kociol nizszy.
+- Przycisk Power na dolnej nawigacji otwiera okno Zasilanie (Kociol wl./wyl. z potwierdzeniem wylaczenia + tryby CO 1..n i CWU) zamiast przelaczac kociol jednym stukniecem.
+- Niesprawdzone na telefonie; kompilacje i zrzuty sprawdzi CI.
+
 ## 0.5.40 — Android: alarmy z potwierdzaniem, ikona aplikacji; ESP: zapis nazwy obwodu CO
 **Moduł: OTA zalecane** (kodowanie zapisu 0x2321; potwierdzanie alarmu wymaga >= 0.5.38). Karta i integracja HA bez zmian względem 0.5.39.
 

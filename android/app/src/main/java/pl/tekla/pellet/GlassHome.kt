@@ -237,7 +237,7 @@ fun GlassHome(ui: Ui, connected: Boolean) {
         ) {
             GlassBoilerCard(
                 ui = ui,
-                modifier = Modifier.fillMaxWidth().weight(0.34f)
+                modifier = Modifier.fillMaxWidth().weight(0.30f)
             )
 
             Spacer(Modifier.height(8.dp))
@@ -377,7 +377,7 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
             val cells = (ui.m.screens["palnik"]?.bar ?: emptyList()).filter { IndicatorMemory.visible(ui, it) }   // pod kaflem Kociol: stany PALNIKA (dmuchawa, podajniki, zapalarka, ruszt), nie pompa/mieszacz kotla
             if (cells.isNotEmpty()) {
                 Row(
-                    Modifier.fillMaxWidth().height(46.dp).padding(horizontal = 8.dp),
+                    Modifier.fillMaxWidth().height(38.dp).padding(horizontal = 8.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -392,7 +392,7 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                             verticalArrangement = Arrangement.Center
                         ) {
                             // Oryginalne bitmapy panelu Estyma: aktywny = animacja klatek panelu, nieaktywny = statyczny blady slad (bez animacji)
-                            IndicatorImage(ind, on, ind.dp + 6)
+                            IndicatorImage(ind, on, ind.dp - 6)
                         }
                     }
                 }
@@ -605,12 +605,7 @@ fun GlassBottomBar(ui: Ui, screen: String, modifier: Modifier = Modifier) {
                 Column(
                     Modifier.weight(1f).fillMaxHeight().clickable {
                         if (id == "power") {
-                            val p = ui.n("0x2005") ?: 0.0
-                            if (!ui.full) ui.toast("Sterowanie wymaga autoryzacji.")
-                            else {
-                                ui.toast("Wysyłam zmianę z odczytem zwrotnym…")
-                                scope.launch { ui.src.write("0x2005", if (p > 0) 0.0 else 1.0) }
-                            }
+                            ui.open(Dlg.Power)   // okno Zasilanie (kociol wl./wyl. z potwierdzeniem + tryby obwodow) zamiast przelaczania kotla jednym stuknieciem
                         } else ui.go(id)
                     },
                     horizontalAlignment = Alignment.CenterHorizontally,
