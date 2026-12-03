@@ -1,3 +1,19 @@
+## Niewydane (karta)
+- **Karta classic: Statystyki, Sieć, Internet, Info, Alarmy, Język i Alarm dźwiękowy z danych** (zamiast statycznych obrazków `screens/*.png`, usuniętych razem z mylącym `TEST_WYJSC.png` = Statystyki).
+  - **Statystyki**: lista tylko do odczytu (13 PID-ów listy `0x11|STATYSTYKI|inst1`), jak `_plist`.
+  - **Sieć**: lista przewijana 20 wierszy co 28 px (separator bitmapa 71, kolumny x=15/150/260/340), wiersz = nazwa klasy modułu | `Node ID=n`. Nowe polecenie WS `teklapelletcanv2/network` (GET `/api/network`).
+  - **Internet**: SSID (0x3730..35), PASSWORD (0x3736..3B), SERIAL 0x373F, PIN 0x3740 odczytywane z kotła; przełączniki WiFi 0x373E i Zmiany zdalne 0x3741 zapisują PID jak w panelu (MEASURED); ikona zasięgu przy 0x373D=2 (STRONG).
+  - **Info**: `igneoTouch v<0x3664> TE` (reguła formatu MEASURED) + stała linia Estyma.
+  - **Alarmy**: okno wpisu NR/KOD/tekst/Powstanie/status, strzałki (od poziomu 1; NR+1 = starszy), tekst z `alarm_codes.json`. `teklapelletcanv2/alarms` przyjmuje opcjonalne `n` (1-8) i zwraca `text`.
+  - **Menu**: wiersz Język pokazuje PL/EN/LT/SK/CZ/ES/RO/EST (PID 0x0003) i dotknięcie zapisuje następny; Alarm dźwiękowy odczytuje 0x3506 z kotła (nie tylko z danych live).
+  - Zrzuty: `docs/zrzuty_karta_dev/menu_dane/`.
+- **LUKI / OPEN (nie dorysowane, bo brak w danych RE lub w module):**
+  - Alarmy: **POTWIERDŹ jest tylko podglądem** (okno informacyjne) - moduł nie ma endpointu zapisu rejestrów 0x4010+i / 0x4038+i. Brak wiersza „Potwierdz.:” (czasu potwierdzenia API nie zwraca). API zwraca max 8 z 20 wpisów. Pole `acked` w `/api/alarms` to bit 17 = NIEPOTWIERDZONY wg RE (`alarms.json`), a `API_ESP.md` i Android opisują je odwrotnie - do rozstrzygnięcia. Czas wpisu traktowany jak RTC panelu (UTC) - INFERENCE.
+  - Sieć: `/api/network` zna tylko kocioł i sam moduł (wiersz „Kocioł” pomijany jak na panelu), więc brak prawdziwej listy modułów CAN, kolumn `SW v..` i `T=..`.
+  - Internet: **edytor tekstu (klawiatura rolkowa) nie zrobiony** (SSID/PASSWORD tylko odczyt; kasowanie/kursor OPEN w danych RE); element 0x3746 i kolory 0x3744/0x3745 nieznane. PASSWORD pokazywany jawnie jak w oryginale.
+  - Info: nazwa kotła (linia 2) i „videRoom PIN” (linia 3) oraz mała liczba - źródło OPEN, nie rysowane.
+  - Język: kolejność wartości 0..7 = kolumny tekstów panelu (INFERENCE), zawinięcie 7->0 niepotwierdzone; karta nie tłumaczy własnych tekstów.
+
 ## 0.5.30 — karta HA classic: wypełnienia suwaków
 - Zwykłe suwaki (okno Zasilanie, okno trybu, suwaki mocy w Teście wyjść, liczby bez temperatury) dostają **niebieskie** wypełnienie (bitmapa 165, dopasowane do toru); **gradient** (niebieski→żółty→czerwony, bitmapa 167) tylko tam, gdzie edytowana wartość jest temperaturą ([°C]/[C]).
 
