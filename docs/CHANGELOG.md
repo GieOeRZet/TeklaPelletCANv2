@@ -1,3 +1,6 @@
+## 0.5.34 — karta HA classic: „Podaj paliwo” tylko sygnalizuje start
+- Przycisk w oknie Paliwo wysyła wyłącznie sygnał startu (0x2259 = 2); **podawaniem i jego końcem steruje kocioł** (jak w panelu), karta tylko pokazuje odliczanie 0x2267. Usunięty powrót do Automatu wykonywany przez kartę (0.5.33).
+
 ## 0.5.33 — karta HA classic: przycisk „Podaj paliwo” i klikanie w oknach z Home
 - **Naprawa:** obrazki w oknach otwieranych z ekranu głównego (Paliwo +/−, ikony trybów w Zasilaniu, przyciski PIN) nie reagowały na kliknięcie (`.home img{pointer-events:none}`); dodana reguła `.home .dlgx img{pointer-events:auto}`.
 - **Okno Paliwo — przycisk z ikoną podajnika i licznikiem „Ns”** (wg RE: widget 0x2001adf8, MEASURED w emulatorze — dotknięcie ustawia 0x2259 = 2 „Burner storage feeder test ON” i 0x2266 = 1; licznik 0x2267 = czas podawania, który pozostał): kliknięcie włącza podajnik zasobnika (0x2259 = 2), licznik odlicza z 0x2267, po zakończeniu odliczania (albo po czasie zabezpieczającym max(licznik, 30 s) + 10 s) karta wraca do Automatu (0x2259 = 0), jak w starym esphome. Wymaga modułu ≥ 0.5.28. **Uwaga:** powrót do Automatu wykonuje karta, więc przy zamknięciu karty w trakcie podawania zadziała tylko własny czasomierz kotła (nie zweryfikowany).
