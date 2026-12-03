@@ -1,5 +1,6 @@
 {
  "schema_version": "1.0",
+ "evidence": "MEASURED (emulator firmware panelu, przebiegi z kontrola 1234 i powtorzeniem; adresy statyczne FACT-STATIC; reakcja kotla OPEN)",
  "generated": "2026-12-03",
  "firmware": "FW2213TK_kopia.bin sha256 1d679d68...c5071",
  "address_convention": "RUNTIME = PROJECT + 0x10000 (adresy w emulatorze); w dokumencie podano oba",
@@ -341,7 +342,7 @@
    "ptr": "0x20006c1c",
    "entry_bytes": 20,
    "entries": 22,
-   "note": "identyczna dla wszystkich 23 modeli; stosowana tylko gdy numer zestawu jest w katalogu; limity = min/max rekordow PID (0x08021748)"
+   "note": "identyczna dla wszystkich 23 modeli; stosowana tylko gdy numer zestawu jest w katalogu; limity = min/max rekordow parametrow (adres 0x08021748)"
   }
  },
  "apply_presets": {
