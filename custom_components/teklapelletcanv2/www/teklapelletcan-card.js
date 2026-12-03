@@ -321,12 +321,12 @@ class TeklaPelletCANCard extends HTMLElement {
     this._ot = this._ot || {}; const sel = this._ot, st0 = (s.querySelector(".plist") || {}).scrollTop || 0;
     const box = this._el("div", "scr l2", { background: "#292829", cursor: "default" }); box._u = []; box._sig = "outtest";
     this._chrome(box, "< MENU", () => this._go(this._stack.slice(0, -1)), "TEST WYJŚĆ");
-    const body = this._el("div", "plist", { position: "absolute", left: 0, top: "45px", width: "480px", height: "227px" }); box.append(body);
-    R.forEach(([label, pid, cl, pw, pd]) => { const row = this._el("div", "", { position: "relative", height: "50px" }), cur = sel[pid] || 0, caps = ["A"].concat(cl ? ["CLOSE", "OPEN"] : ["OFF", "ON"]);
-      row.append(this._el("div", "t", { left: "30px", top: "9px", font: (pw ? "22" : "20") + "px/32px " + FONT }, label)); row.append(this._el("div", "", { position: "absolute", left: "30px", right: "30px", bottom: 0, height: "1px", background: "rgba(90,190,210,.30)" }));
-      caps.forEach((c, i) => { const x = 320 + i * 40; row.append(this._el("div", "t", { left: x - 15 + "px", width: "60px", textAlign: "center", top: "0px", font: "11px/14px " + FONT }, c)); const f = this._pic(row, this._bm(cur === i ? 152 : 151), x, 14, { cursor: "pointer" });
+    const body = this._el("div", "plist", { position: "absolute", left: 0, top: "50px", width: "480px", height: "222px" }); box.append(body);
+    R.forEach(([label, pid, cl, pw, pd]) => { const row = this._el("div", "", { position: "relative", height: "50px" }), cur = sel[pid] || 0, caps = ["A"].concat(cl ? ["CLOSE", "OPEN"] : ["OFF", "ON"]);   // wiersz 50 px: kreska u gory, podpis pola (12 px) wyzej, pole wyboru 30x31 (bitmapa 19 puste / 20 z haczykiem) nizej, jak na zrzucie panelu
+      row.append(this._el("div", "", { position: "absolute", left: "30px", right: "30px", top: 0, height: "1px", background: "rgba(90,190,210,.30)" })); row.append(this._el("div", "t", { left: "30px", top: "0px", font: "26px/52px " + FONT, maxWidth: (pw ? 105 : 285) + "px", overflow: "hidden" }, label));
+      caps.forEach((c, i) => { const x = 320 + i * 40; row.append(this._el("div", "t", { left: x - 15 + "px", width: "60px", textAlign: "center", top: "3px", font: "12px/12px " + FONT }, c)); const f = this._pic(row, this._bm(cur === i ? 20 : 19), x, 17, { cursor: "pointer" });
         f.onclick = async () => { const old = cur; sel[pid] = i; this._outTest(s); const e = await this._write(pid, i); if (e) { sel[pid] = old; this._outTest(s); this._dlg("Test wyjść", this._el("div", "er", { margin: "60px 24px" }, e), [["OK"]]); } }; });
-      if (pw) { const sl = this._slider(row, { x: 137, y: 8, track: 186, fill: 187, knob: 70, tw: 181, th: 11, kw: 33, kh: 33, pad: 9, frac: (sel[pw] ?? pd) / 100, onChange: f => { sel[pw] = Math.round(f * 100); }, onDone: async f => { const e = await this._write(pw, Math.round(f * 100)); if (e) this._dlg("Test wyjść", this._el("div", "er", { margin: "60px 24px" }, e), [["OK"]]); } }); sl.style.zIndex = 1; }
+      if (pw) { const sl = this._slider(row, { x: 137, y: 17, track: 186, fill: 187, knob: 70, tw: 168, th: 11, kw: 33, kh: 33, pad: 9, frac: (sel[pw] ?? pd) / 100, onChange: f => { sel[pw] = Math.round(f * 100); }, onDone: async f => { const e = await this._write(pw, Math.round(f * 100)); if (e) this._dlg("Test wyjść", this._el("div", "er", { margin: "60px 24px" }, e), [["OK"]]); } }); sl.style.zIndex = 1; }
       body.append(row); });
     s.innerHTML = ""; s.append(box); this._scrollable(body); body.scrollTop = st0; this._fit();
   }
