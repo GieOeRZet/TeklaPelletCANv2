@@ -57,7 +57,7 @@ class TeklaPelletCANCard extends HTMLElement {
     const m = /(\d+\.(\d+))/.exec(f.sample || ""), dec = m ? m[2].length : 0; return (f.sample || "").replace(/-?\d+(\.\d+)?/, this._liveVal(b).toFixed(dec));
   }
   _tick() {
-    if (!this._stage) return;
+    if (!this._stage || !this._stack) return;
     if (this._d && this._stack[this._stack.length - 1].startsWith("SCR:HOME")) this._home(this._stage); else if (this._d) this._rerender();
     this._stage.querySelectorAll(".dyn").forEach(e => { e.textContent = this._text(e._f); });
     let st = this._wrap.querySelector(".st"); const txt = this._conn === false ? "offline - ostatnie wartości" : this._conn === null ? "brak danych z modułu" : "";
