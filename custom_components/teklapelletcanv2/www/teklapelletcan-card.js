@@ -29,10 +29,11 @@ class TeklaPelletCANCard extends HTMLElement {
   connectedCallback() {
     if (!this._root) { this._root = this.attachShadow({ mode: "open" }); this._root.innerHTML = "<style>" + CSS + "</style><ha-card><div class='wrap'><div class='stage'></div></div></ha-card>"; this._stage = this._root.querySelector(".stage"); this._wrap = this._root.querySelector(".wrap");
       new ResizeObserver(() => this._fit()).observe(this._wrap); if (window.IntersectionObserver) new IntersectionObserver(es => { this._vis = es[0].isIntersecting; if (this._vis) this._tick(); }).observe(this); }
-    loadAll().then(d => { this._d = d; this._render(); this._timer = setInterval(() => { if (!document.hidden && this._vis !== false) this._tick(); }, 1000); }).catch(e => { this._stage.textContent = "Błąd ładowania panelu: " + e; });
+    loadAll().then(d => { this._d = d; clearInterval(this._timer); clearInterval(this._animT); this._timer = setInterval(() => { if (!document.hidden && this._vis !== false) this._tick(); }, 1000); this._animT = setInterval(() => this._animTick(), 25); this._render(); }).catch(e => { this._stage.textContent = "Błąd ładowania panelu: " + e; });
     this._subscribe();
   }
-  disconnectedCallback() { clearInterval(this._timer); if (this._unsub) { this._unsub.then(f => f()).catch(() => {}); this._unsub = null; } }
+  _animTick() { if (document.hidden || this._vis === false || !this._stage) return; this._stage.querySelectorAll("img").forEach(e => { if (!e._af) return; const v = e._af(); if (v && e.getAttribute("src") !== v) e.setAttribute("src", v); }); }
+  disconnectedCallback() { clearInterval(this._timer); clearInterval(this._animT); if (this._unsub) { this._unsub.then(f => f()).catch(() => {}); this._unsub = null; } }
   set hass(h) { this._hass = h; if (this.isConnected && !this._unsub) this._subscribe(); }
   _subscribe() {
     if (!this._hass || this._unsub || !this._hass.connection) return;
@@ -283,35 +284,35 @@ class TeklaPelletCANCard extends HTMLElement {
       sb.style.cursor = "pointer"; sb.onclick = () => this._go(this._stack.concat(["SCR:PROGRAM:Program:PROGRAM:-1"]));
       const hr = new Date().getHours(); if (this._hass && pid && (!this._sched || this._sched[id] === undefined || this._schedAt !== hr)) { this._schedAt = hr; this._sched = this._sched || {}; this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids: [pid] }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(v => { if (v[pid] !== undefined) { this._sched[id] = Math.round(v[pid]); this._rerender(); } }).catch(() => {}); }
     };
-    const frames = (ids, p) => () => on(p) ? bm(ids[Math.floor(Date.now() / 300) % ids.length]) : "";
+    const frames = (ids, p, per) => () => on(p) ? bm(ids[Math.floor(Date.now() / per) % ids.length]) : "", anim = (el, fn) => { el._af = fn; U(el, "img", fn); };   // klatki ikon: okres wg firmware (tick 25 ms); src przestawia osobny timer 25 ms (_animTick), wiec nie czekamy na _tick co 1 s
     if (id === "kociol") {
       const im = this._pic(box, "", 40, 70); U(im, "img", () => bm(A.boiler_images[String(Math.round(pv("0x370A") ?? 2))] || 12)); im.onload = () => { if (Math.round(pv("0x370A") ?? 2) !== 3) { im.style.left = Math.round(81 - im.naturalWidth / 2) + "px"; im.style.top = Math.round(142 - im.naturalHeight / 2) + "px"; } };
       const t = this._rt(box, [180, 65, 157, 104], 5, 1); U(t, "t", () => num("0x2001", 1)); modeBadge(58, 398, 53, [358, 53, 36, 44]); schedule();
-      const pump = this._pic(box, bm(138), 9, 239); U(pump, "img", () => on("0x2277") ? bm([138, 139, 140, 141, 142, 143][Math.floor(Date.now() / 300) % 6]) : bm(138));
+      const pump = this._pic(box, bm(138), 9, 239); anim(pump, () => on("0x2277") ? bm([138, 139, 140, 141, 142, 143][Math.floor(Date.now() / 75) % 6]) : bm(138));
       const k1 = this._rt(box, [230, 180, 200, 70], 1, 1); U(k1, "t", () => on("0x350A") && pv("0x4000") !== undefined ? "T. powrotu=" + num("0x4000", 1) : ""); const k2 = this._rt(box, [80, 180, 200, 70], 1, 1); U(k2, "t", () => on("0x350D") && pv("0x3333") !== undefined ? "Ciśnienie=" + num("0x3333", 0) : ""); const k3 = this._rt(box, [7, 43, 250, 70], 1, 0); U(k3, "t", () => pv("0x3628") ? "Energia łącznie [kWh]=" + num("0x3628", 0) : "");
       const mx = this._pic(box, bm(105), 81, 237), ma = this._pic(box, bm(107), 100, 234); U(mx, "disp", () => on("0x216F")); U(ma, "disp", () => on("0x216F"));
       const o35 = this._pic(box, bm(35), 40, 235); U(o35, "img", frames([34, 35], "0x216A"));
     } else if (id === "palnik") {
       const stt = this._el("div", "t", { left: "55px", top: "48px", width: "200px", font: "36px/42px " + FONT }); box.append(stt); U(stt, "t", () => A.status.burner[Math.round(pv("0x2007") ?? 0)] || ""); U(stt, "col", () => Math.round(pv("0x2007") ?? 0) === 10 ? "#ff5a4a" : "#fff");
       [[345, "spalanie[kg/h]=", "0x3710", 1, 50], [343, "moc[kW]=", "0x3706", 1, 75], [344, "moc[%]=", "0x4005", 0, 100], [336, "jasność=", "0x2250", 0, 125], [338, "T. palnika=", "0x226C", 0, 175]].forEach(([tid, lbl, p, d, y]) => { const e = this._rt(box, [270, y, 200, 70], 1, 1); U(e, "t", () => lbl + num(p, d)); });
-      const fan = this._pic(box, bm(8), 1, 235); U(fan, "img", frames([8, 9, 10], "0x2254")); const f1 = this._pic(box, bm(38), 40, 235); U(f1, "img", frames([36, 37, 38], "0x2251")); const f2 = this._pic(box, bm(42), 81, 235); U(f2, "img", frames([40, 41, 42], "0x2252")); const ig = this._pic(box, bm(67), 122, 235); U(ig, "img", frames([65, 66, 67], "0x2253"));
+      const fan = this._pic(box, bm(8), 1, 235); anim(fan, frames([8, 9, 10], "0x2254", 150)); const f1 = this._pic(box, bm(38), 40, 235); anim(f1, frames([36, 37, 38], "0x2251", 350)); const f2 = this._pic(box, bm(42), 81, 235); anim(f2, frames([40, 41, 42], "0x2252", 350)); const ig = this._pic(box, bm(67), 122, 235); anim(ig, frames([65, 66, 67], "0x2253", 450));
       const fl = this._rt(box, [103, 127, 12, 15], 0, 2); U(fl, "t", () => "F" + (pv("0x3007") === undefined ? 1 : Math.max(1, Math.floor(pv("0x3007") / 10))));   // tekst "F.." przy palniku: widget 0x20016ed8 (tid 457) powiazany z PID 0x3007 (bind_raw/PAL_2.json: wartosc 23 -> "F2"; przelicznik = INFERENCE)
-      const gr = this._pic(box, bm(59), 161, 235), ga = this._pic(box, bm(108), 167, 230); U(gr, "disp", () => on("0x2276")); U(ga, "img", () => on("0x2276") ? bm(pv("0x2276") === 2 ? 109 : 108) : "");
+      const gr = this._pic(box, bm(59), 161, 235), ga = this._pic(box, bm(108), 167, 230); anim(gr, frames([58, 59], "0x2276", 625)); U(ga, "img", () => on("0x2276") ? bm(pv("0x2276") === 2 ? 109 : 108) : "");
       const rpm = this._rt(box, [5, 200, 35, 70], 1, 1); U(rpm, "t", () => on("0x2254") && pv("0x299C") !== undefined ? String(Math.round(pv("0x299C"))) : ""); const ft = this._rt(box, [38, 200, 50, 70], 1, 1); U(ft, "t", () => on("0x2251") && pv("0x226D") !== undefined ? num("0x226D", 1) : "");
     } else if (co) {
       const mp = def.mode; modeBadge(65, 423, 62, null); schedule();
       const v70 = this._rt(box, [71, 80, 26, 32], 2, 1); U(v70, "t", () => pv("0x22D5") === undefined ? "" : String(Math.round(pv("0x22D5"))));
       const stt = this._rt(box, [230, 170, 160, 32], 3, 0); U(stt, "t", () => (A.status.ch[Math.round(pv(def.status) ?? 0)] || ""));
-      const pump = this._pic(box, bm(138), 9, 239); U(pump, "img", () => on(def.bar[0].p) ? bm([138, 139, 140, 141, 142, 143][Math.floor(Date.now() / 300) % 6]) : bm(138));
+      const pump = this._pic(box, bm(138), 9, 239); anim(pump, () => on(def.bar[0].p) ? bm([138, 139, 140, 141, 142, 143][Math.floor(Date.now() / 75) % 6]) : bm(138));
       const mx = this._pic(box, bm(105), 40, 237), ma = this._pic(box, bm(107), 59, 234); U(mx, "disp", () => on("0x22B9")); U(ma, "disp", () => on("0x22B9"));
     } else if (id === "cwu") {
       const t = this._rt(box, [180, 50, 157, 104], 5, 1); U(t, "t", () => num("0x2110", 1)); modeBadge(70, 423, 67, [352, 65, 63, 44]); schedule();
     } else if (id === "solary") {   // pola tekstowe wg inwentarza SOLARY (tid 461/462/463/17); PID-y z app.json (card_bindings/SOLARY.json jest pusty)
       let t = this._rt(box, [0, 52, 90, 44], 3, 2); U(t, "t", () => num("0x2109", 1)); t = this._rt(box, [0, 168, 150, 44], 3, 2); U(t, "t", () => num("0x2103", 1)); t = this._rt(box, [256, 57, 200, 73], 4, 0); U(t, "t", () => num("0x2102", 1)); t = this._rt(box, [258, 154, 200, 44], 3, 0); U(t, "t", () => "P=" + Math.round(pv("0x2101") ?? 0) + "W");
-      t = this._rt(box, [280, 110, 240, 44], 3, 1); U(t, "t", () => A.status.solar[Math.round(pv("0x3120") ?? 0)] || ""); const pump = this._pic(box, bm(138), 9, 239); U(pump, "img", () => on("0x311C") ? bm([138, 139, 140, 141, 142, 143][Math.floor(Date.now() / 300) % 6]) : "");
+      t = this._rt(box, [280, 110, 240, 44], 3, 1); U(t, "t", () => A.status.solar[Math.round(pv("0x3120") ?? 0)] || ""); const pump = this._pic(box, bm(138), 9, 239); anim(pump, () => on("0x311C") ? bm([138, 139, 140, 141, 142, 143][Math.floor(Date.now() / 75) % 6]) : "");
     } else if (id === "bufor") {   // tid 465 (duze wartosci), 464 (\x02°C): gora "0°C" jak na zrzucie, dol z 0x2115 (card_bindings/BUFOR.json); ikona 139 (9,239) widoczna w inwentarzu
       let t = this._rt(box, [0, 50, 300, 73], 4, 2); U(t, "t", () => num("0x2112", 1)); this._rt(box, [320, 58, 67, 44], 3, 0, "0°C"); t = this._rt(box, [0, 135, 300, 73], 4, 2); U(t, "t", () => num("0x2113", 1)); t = this._rt(box, [320, 143, 67, 44], 3, 0); U(t, "t", () => Math.round(pv("0x2115") ?? 65) + "°C");
-      const pump = this._pic(box, bm(139), 9, 239); U(pump, "img", () => on("0x2277") ? bm([138, 139, 140, 141, 142, 143][Math.floor(Date.now() / 300) % 6]) : bm(139));
+      const pump = this._pic(box, bm(139), 9, 239); anim(pump, () => on("0x2277") ? bm([138, 139, 140, 141, 142, 143][Math.floor(Date.now() / 75) % 6]) : bm(139));
     } else if (id === "kaskada") {   // jednostki MASTER / SLAVE 1 wg zrzutu LC_9_screen (INFERENCE: brak inwentarza); bitmapa 14 (ic)
       [["MASTER", 58, "0x2001", "1"], ["SLAVE 1", 158, null, "2"]].forEach(([n, x, tp, nn]) => { this._pic(box, this._ic(14), x, 70).style.pointerEvents = "none"; this._rt(box, [x - 8, 180, 70, 20], 0, 1, n); const t = this._rt(box, [x - 8, 100, 70, 50], 1, 1); U(t, "t", () => tp ? num(tp, 1) + "°" : "---"); this._rt(box, [x + 17, 90, 45, 50], 0, 1, "7°"); this._rt(box, [x + 22, 150, 45, 50], 0, 1, nn); }); this._rt(box, [205, 195, 200, 70], 1, 1, "Stopień mocy 0");
     } else if (id === "magazyn") {   // ilustracja magazynu paliwa (obraz z zrzutu LC_10_screen; brak inwentarza widgetow)
