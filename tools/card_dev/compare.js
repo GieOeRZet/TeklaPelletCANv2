@@ -8,7 +8,7 @@ const cases = [
   { n: 'kociol', go: S('KOCIOL', 'Kociol', 0) }, { n: 'palnik', go: S('PALNIK', 'Palnik', 1) }, { n: 'co1', go: S('OGRZEWANIE1', 'Ogrzewanie 1', 2) }, { n: 'co2', scen: 'zerofull', go: S('OGRZEWANIE2', 'Ogrzewanie 2', 3) }, { n: 'cwu', scen: 'zerofull', go: S('CWU', 'Ciepla woda', 6) },
   { n: 'solary', scen: 'zerofull', go: S('SOLARY', 'Solary', 7) }, { n: 'bufor', scen: 'zerofull', go: S('BUFOR', 'Bufor', 8) }, { n: 'kaskada', scen: 'zerofull', go: S('KASKADA', 'Kaskada', 9) }, { n: 'magazyn', scen: 'zerofull', go: S('MAGAZYN', 'Magazyn', 10) },
   { n: 'kociol_set', go: L('0x00|KOCIOL|inst1', 'Kociol') }, { n: 'co1_set', go: L('0x01|OGRZEWANIE|inst1', 'Ogrzewanie 1') }, { n: 'cwu_set', go: L('0x05|CWU|inst1', 'Ciepla woda') }, { n: 'palnik_set', go: L('0x0A|PALNIK|inst1', 'Palnik') },
-  { n: 'cfg', go: [H, "MENU", "CFG"] }, { n: 'pin', go: [H, "MENU"], dlg: '_pinDialog' }, { n: 'fuel', go: [H], dlg: '_fuelDialog' }, { n: 'power', scen: 'zerofull', go: [H], dlg: '_powerDialog' },
+  { n: 'cfg', go: [H, "MENU", "CFG"] }, { n: 'pin', go: [H, "MENU"], dlg: '_pinDialog' }, { n: 'fuel', scen: 'fuel', go: [H], dlg: '_fuelDialog' }, { n: 'power', scen: 'zerofull', go: [H], dlg: '_powerDialog' },
 ];
 (async () => {
   const b = await chromium.launch(), scen = process.env.SCEN || 'zero';
