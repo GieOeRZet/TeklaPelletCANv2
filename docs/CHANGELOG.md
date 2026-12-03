@@ -1,4 +1,5 @@
-## Niewydane (karta)
+## 0.5.31 — karta HA classic: ekrany z danych, okna liczby i wyboru wg panelu
+- **Okno edycji liczby** wg zrzutów panelu: min/max nad końcami suwaka, wartość 64 px, suwak z gałką 69, szeroki pasek −/+, jeden OK (zapis przy każdej zmianie). **Okno wyboru (radio)**: kółka bitmap 151/152 + OK. Małe suwaki trybów dostają niebieskie wypełnienie (nowa bitmapa 165s, przeskalowana z 165); gradient tylko przy temperaturach.
 - **Karta classic: Statystyki, Sieć, Internet, Info, Alarmy, Język i Alarm dźwiękowy z danych** (zamiast statycznych obrazków `screens/*.png`, usuniętych razem z mylącym `TEST_WYJSC.png` = Statystyki).
   - **Statystyki**: lista tylko do odczytu (13 PID-ów listy `0x11|STATYSTYKI|inst1`), jak `_plist`.
   - **Sieć**: lista przewijana 20 wierszy co 28 px (separator bitmapa 71, kolumny x=15/150/260/340), wiersz = nazwa klasy modułu | `Node ID=n`. Nowe polecenie WS `teklapelletcanv2/network` (GET `/api/network`).

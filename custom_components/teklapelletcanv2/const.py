@@ -1,6 +1,6 @@
 """Stale integracji TeklaPelletCANv2."""
 DOMAIN = "teklapelletcanv2"
-VERSION = "0.5.30"
+VERSION = "0.5.31"
 URL_BASE = "/teklapelletcanv2"
 CONF_TOKEN = "token"
 CONF_ID = "device_id"
