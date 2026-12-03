@@ -22,26 +22,37 @@ with open(os.path.join(D, 'typedtext_database.csv'), encoding='utf-8') as f:
         texts[int(r['typedtext_id_relative'])] = {'font': int(r['font_index']), 'align': int(r['align(0=left,1=center,2=right)']), 'pl': r['pl_text']}
 
 def screen(ws, hidden=False):
+    """Podzial na 'ekran' i 'dialog' wg RODZICOW (nie wg kolejnosci): dialog = potomek kontenera-hosta okien (widget 480x272 / 470x280 / 1000x1000 podpiety do korzenia lub '0x0', poza tlem 0x20016080).
+    Widgety ekranu ze znacznikiem 'g' (id rodzica-kontenera) maja widocznosc zalezna od kontenera (reguly: www/rules.json)."""
     items, used, dlg = [], set(), []
-    cut = False
+    by = {w['this']: w for w in ws}; root = ws[0]['this']
+    hosts = {w['this'] for w in ws if w['this'] != root and w['this'] != '0x20016080' and w['role'] == 'other' and w['w'] >= 400 and w['h'] >= 250 and w['parent'] in (root, '0x0') and w['ax'] > -100}
+    def in_host(w):
+        p, n = w, 0
+        while p is not None and n < 40:
+            if p['this'] in hosts: return True
+            p = by.get(p['parent']); n += 1
+        return False
     for w, x, y, vis in absolute(ws):
-        if w.get('bitmap_id') == 112 and (x, y) == (20, 25): cut = True      # od powloki okna (bitmapy 112/114/113) zaczynaja sie widgety okien, nie ekranu
         if w.get('bitmap_id') is None and w.get('text_id') is None: continue
         if not (-1 < x < 480 and -1 < y < 272): continue
         it = {'id': w['this'], 'x': x, 'y': y, 'w': w['w'], 'h': w['h'], 'vis': 1 if vis else 0}
+        par = by.get(w['parent'])
+        if par is not None and par['this'] not in (root, '0x20016080') and par['this'] not in hosts: it['g'] = par['this']
         if w.get('bitmap_id') is not None: it['k'] = 'img'; it['bm'] = w['bitmap_id']; used.add(w['bitmap_id'])
         else: it['k'] = 'txt'; it['tid'] = w['text_id']
-        (dlg if cut else items).append(it)
+        (dlg if in_host(w) else items).append(it)
     return (items, dlg), used
 
 L = json.load(open(os.path.join(D, 'widgets_inv_pass61_L0.json'))); H = json.load(open(os.path.join(D, 'widgets_inv_pass65_home_L0.json')))[0]['widgets']
-names = {'0_screen': 'KOCIOL', '1_screen': 'PALNIK', '2_screen': 'OGRZEWANIE1', '3_screen': 'OGRZEWANIE2', '4_screen': 'OGRZEWANIE3', '5_screen': 'OGRZEWANIE4', '6_screen': 'CWU', '7_screen': 'SOLARY', '8_screen': 'BUFOR', '9_screen': 'KASKADA', '10_screen': 'MAGAZYN', '11_screen': 'ALARMY'}
+CF = json.load(open(os.path.join(D, 'widgets_inv_pass65_cascade_fuelstore_L0.json')))   # prawdziwe ekrany Kaskada (9_screen) i Magazyn paliwa (10_screen); w pass61 wezly 9/10/11 to Historia alarmow / Info / Konfiguracja
+names = {'0_screen': 'KOCIOL', '1_screen': 'PALNIK', '2_screen': 'OGRZEWANIE1', '3_screen': 'OGRZEWANIE2', '4_screen': 'OGRZEWANIE3', '5_screen': 'OGRZEWANIE4', '6_screen': 'CWU', '7_screen': 'SOLARY', '8_screen': 'BUFOR', '9_screen': 'ALARMY', '10_screen': 'INFO', '11_screen': 'KONFIGURACJA'}
 layout = {'texts': texts, 'font_px': [12, 20, 26, 36, 64, 92], 'screens': {}, 'dialogs': {}}; allbm = set()
-for n in L:
-    if n['node'] in names:
-        (it, dl), u = screen(n['widgets']); layout['screens'][names[n['node']]] = it; layout['dialogs'][names[n['node']]] = dl; allbm |= u
+for src, nm in ((L, names), (CF, {'9_screen': 'KASKADA', '10_screen': 'MAGAZYN'})):
+    for n in src:
+        if n['node'] in nm:
+            (it, dl), u = screen(n['widgets']); layout['screens'][nm[n['node']]] = it; layout['dialogs'][nm[n['node']]] = dl; allbm |= u
 (it, dl), u = screen(H); layout['screens']['HOME'] = it; layout['dialogs']['HOME'] = dl; allbm |= u
-for t in texts.values(): pass
 os.makedirs(os.path.join(WWW, 'bm'), exist_ok=True)
 src = os.path.join(D, 'bitmaps', 'png')
 for fn in sorted(os.listdir(src)):   # komplet 188 bitmap panelu (id = numer pliku)
