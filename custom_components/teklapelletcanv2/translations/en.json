@@ -57,7 +57,11 @@
         "description": "Data refresh interval and the boiler parameters to expose as entities.",
         "data": {
           "scan_interval": "Data refresh",
-          "pids": "Parameters as entities"
+          "pids": "Parameters as entities",
+          "ota_password": "Device password (for firmware updates from HA)"
+        },
+        "data_description": {
+          "ota_password": "Optional. When set, HA downloads the new firmware from GitHub and pushes it to the module over the LAN (the module needs no internet). Stored in the HA config."
         }
       }
     }

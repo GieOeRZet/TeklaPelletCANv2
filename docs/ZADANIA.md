@@ -8,8 +8,8 @@ Kolejność = rekomendowana. Każde zadanie: cel, gdzie, kryterium „zrobione�
 3. Odczyt „ukrytych” rejestrów: `teklapelletcanv2.probe` z `pids` (zrobione dla 9; reszta z `PARAMETRY_UKRYTE_DOMKNIECIE_2026_12_03.md` do uzupełnienia).
 
 ## B. Integracja HA
-4. **Aktualizacja firmware modułu z HA (nie działa: `/api/update` → `http_-1`).** Diagnoza i naprawa w toku (patrz `CHANGELOG`). Kryterium: encja `update.teklapellet_firmware_modulu` pokazuje nowszą wersję i instalacja przechodzi bez Debiana.
-5. **Zeroconf w config flow** (`_teklapellet._tcp`, klucz = `id` z `/api/identity`; nie zmieniaj istniejących `entity_id`/`unique_id`).
+4. **Aktualizacja firmware modułu z HA** — zaimplementowana w 0.5.35 (HA pobiera z GitHub i wgrywa po LAN; wymaga hasła urządzenia w opcjach integracji). **Do sprawdzenia na żywym HA i module:** encja `update.teklapellet_firmware_modulu` pokazuje nowszą wersję, instalacja przechodzi bez Debiana.
+5. ~~Zeroconf w config flow~~ — jest (`async_step_zeroconf` + wpis w `manifest.json`, klucz = `id`); **do sprawdzenia na żywym HA** (czy moduł jest wykrywany po mDNS w sieci IoT).
 6. **Przegląd pokrycia encjami** względem tego, co kocioł ma w Estymie (listy NASTAW, statystyki, wyjścia, tryby): tabela PID → encja w `docs/` + uzupełnienia bez duplikatów.
 7. Karta „modern”: zapis (jak classic), zgodność z kartą classic, test w żywym HA.
 

@@ -83,7 +83,7 @@ Zasada: **ekran/okno ma wynikać z danych RE i zrzutu oryginału, nie z inwencji
 4. Poczekaj na CI (`host-tests`, `android-build`, `idf-build`) — `gh api repos/GieOeRZet/teklapelletcanv2/commits/<sha>/check-runs`. Commit zmieniający tylko `analiza/` **nie uruchamia CI** (filtr ścieżek) — wtedy przed wydaniem przejdź lokalnie kroki `host-tests` z `ci.yml` (cmp modelu, `validate_ui_model.py`, generatory + `git diff --exit-code`, `compileall`, `node --check`, test rdzenia).
 5. Push na `main` (`git push origin HEAD:main`) → workflow „Wydanie” tworzy wydanie `vX.Y.Z` z plikami: `TeklaPellet.apk`, `tekla_pellet.bin` (OTA), `tekla_pellet_flash.bin` (pełny obraz), `tekla_pellet_v1_signed.bin`, `latest.json`.
 6. HA: narzędzia `ha_manage_hacs`: `update_information`, potem `download` z wersją. **Wywołanie kończy się timeoutem 60 s, ale instalacja zwykle przechodzi — nie powtarzaj, tylko sprawdź plik `custom_components/teklapelletcanv2/const.py` (`ha_read_file`).** Integracja ładuje się po **restarcie HA (robi właściciel)**; kartę trzeba odświeżyć Ctrl+F5.
-7. Moduł ESP: OTA przez Debiana: `python3 tools/ota_upload.py --host <IP> --latest` (pyta o hasło urządzenia). Moduł po wgraniu sam wraca do poprzedniego firmware, jeśli nie wstanie zdrowo w ~30 s. Aktualizacja z HA jest zepsuta: `/api/update` zwraca `http_-1` (zadanie w `ZADANIA.md`).
+7. Moduł ESP: OTA przez Debiana: `python3 tools/ota_upload.py --host <IP> --latest` (pyta o hasło urządzenia). Moduł po wgraniu sam wraca do poprzedniego firmware, jeśli nie wstanie zdrowo w ~30 s. Aktualizacja z HA (od 0.5.35): encja `update` + hasło urządzenia w opcjach integracji; moduł nie potrzebuje internetu (stary `/api/update` zwraca `http_-1` w sieci bez internetu).
 8. Powiadom właściciela, co zmienić po jego stronie (restart HA, OTA modułu, nowy APK) i **czego nie sprawdziłeś** (zapisy na kotle).
 
 GitHub w tych sesjach: **tylko REST** (`gh api`), GraphQL (`gh pr …`, `gh release …`) jest zablokowany; wątki PR przez `…/pulls/{n}/ccr/…`.
@@ -115,5 +115,5 @@ Kocioł jest prawdziwy. Zapis tylko tokenem z uprawnieniem zapisu, po odczycie z
 | Zmiany karty niewidoczne | cache przeglądarki / HA nie zrestartowany | restart HA + Ctrl+F5 |
 | Host-tests czerwone po dodaniu pliku RE | brak `evidence` / „PID 0x…” z adresem | popraw JSON wg sekcji 2 |
 | `ha_manage_hacs download` timeout | zawsze tak bywa | nie powtarzaj, sprawdź `const.py` |
-| Moduł 0.5.11 nie widzi nowszej wersji | `/api/update` → `http_-1` | ręczne OTA (`ota_upload.py`) |
+| Encja aktualizacji modułu nie widzi nowszej wersji / `http_-1` | moduł bez internetu (sieć IoT) | od 0.5.35 HA sprawdza GitHub sam; ustaw hasło urządzenia w opcjach integracji; ewentualnie `ota_upload.py` |
 | PIN poziomu 3 = 6154 w starych opisach | błąd w `docs/interfejs_kompletny.json` i starszych raportach | poprawne: **7153** (`data/access_levels.json`) |

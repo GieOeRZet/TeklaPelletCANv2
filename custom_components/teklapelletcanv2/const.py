@@ -1,6 +1,6 @@
 """Stale integracji TeklaPelletCANv2."""
 DOMAIN = "teklapelletcanv2"
-VERSION = "0.5.34"
+VERSION = "0.5.35"
 URL_BASE = "/teklapelletcanv2"
 CONF_TOKEN = "token"
 CONF_ID = "device_id"
@@ -11,3 +11,5 @@ DEFAULT_SCAN = 5
 API_VERSION = 2
 EXTRA_EVERY = 6        # PID-y spoza zestawu "na zywo" odpytywane co N cykli
 CONF_WRITE = "write"
+CONF_OTA_PW = "ota_password"   # opcjonalne haslo urzadzenia do aktualizacji firmware z HA (przechowywane w opcjach wpisu)
+GITHUB_REPO = "GieOeRZet/TeklaPelletCANv2"

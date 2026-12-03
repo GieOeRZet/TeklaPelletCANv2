@@ -1,3 +1,8 @@
+## 0.5.35 — HA: aktualizacja firmware modułu bez internetu w module
+- **Przyczyna błędu `http_-1`:** moduł sam pytał GitHub przez HTTPS, a w sieci IoT nie ma internetu. Teraz encja `update` pobiera informację o wydaniu **z GitHub po stronie HA** (zapasowo — przez moduł) i pokazuje najnowszą wersję (`release_summary` z opisu wydania).
+- **Instalacja z HA:** po wpisaniu **hasła urządzenia w opcjach integracji** (nowe pole „Hasło urządzenia (do aktualizacji firmware z HA)”, zapisane w konfiguracji HA) HA pobiera `tekla_pellet.bin`, sprawdza nagłówek i rozmiar, loguje się do modułu, odblokowuje operacje serwisowe i wgrywa obraz przez `/api/ota/fw` (jak `tools/ota_upload.py`), a następnie czeka na nową wersję w `/api/info`. Bez hasła zostaje stara ścieżka (moduł sam pobiera) z czytelnym komunikatem.
+- Sprawdzone: kompilacja, test `ota_push` na fałszywym module (login → odblokowanie → wgranie, błędne hasło, brak połączenia). **Niesprawdzone na prawdziwym module i HA.**
+
 ## 0.5.34 — karta HA classic: „Podaj paliwo” tylko sygnalizuje start
 - Przycisk w oknie Paliwo wysyła wyłącznie sygnał startu (0x2259 = 2); **podawaniem i jego końcem steruje kocioł** (jak w panelu), karta tylko pokazuje odliczanie 0x2267. Usunięty powrót do Automatu wykonywany przez kartę (0.5.33).
 
