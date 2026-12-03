@@ -1,3 +1,7 @@
+## 0.5.28 — moduł: zapis każdego parametru bez kodowania panelu (testy wyjść, tryb i zasilanie kotła)
+- **Przyczyna „zablokowanych” zapisów:** moduł odrzucał zapis każdego PID-a bez kodowania panelu (`NoEncoding`). Dotyczyło 171 zapisywalnych PID-ów, m.in. **wszystkich testów wyjść** (0x2296, 0x2279, 0x214A…, suwaki mocy 0x2288/0x2298), **trybu kotła 0x2002**, **włącznika kotła 0x2005**, nastaw CO (0x2034/35, 0x204A/B, 0x2144/45, 0x2148/49), licznika paliwa 0x2294/0x3507, języka 0x0003, alarmu dźwiękowego 0x3506. Teraz dostają kodowanie „plain” (wartość API = surowa, zakres z modelu; INFERENCE).
+- Poza zapisem zostają tylko 0x0004 (numer zestawu parametrów) i 0x0005 (żądanie ustawień domyślnych = reset fabryczny) — wymaga osobnej decyzji. **Wymaga OTA modułu.**
+
 ## 0.5.27 — karta HA classic: Test wyjść zgodny ze zrzutem panelu
 - Poprawka układu 0.5.26 wg prawdziwego zrzutu panelu (`screens/pass58_menu_rows_pin_jezyk_test_stat_siec_internet.png`): pola to **kwadratowe pola wyboru** (bitmapy 19 puste / 20 z zielonym haczykiem), nie okrągłe radia; etykiety w foncie 26 px, kreska nad wierszem, podpisy A / OFF / ON (12 px) nad polami. Układ wierszy z suwakiem mocy (Dm., WentWyc) pozostaje wg pomiaru z inwentarza — brak zrzutu oryginału tych dwóch wierszy.
 
