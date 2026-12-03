@@ -13,7 +13,7 @@ import kotlin.math.sin
 
 class ClientRow(val i: Int, val name: String, val write: Boolean)
 class IpInfo(val dhcp: Boolean, val ip: String, val mask: String, val gw: String, val dns1: String, val dns2: String)
-class AlarmRow(val n: Int, val code: Int, val text: String, val state: String)
+class AlarmRow(val n: Int, val code: Int, val text: String, val state: String, val active: Boolean = false, val unconfirmed: Boolean = false)   // marker na Pulpicie i przycisk POTWIERDZ: aktywny albo niepotwierdzony (regula panelu)
 class NodeRow(val node: Int, val name: String, val state: String)
 
 /** Zrodlo danych: tryb demo (wbudowane dane) albo urzadzenie ESP (REST). UI jest identyczne dla obu. */
@@ -26,6 +26,7 @@ interface DataSource {
     suspend fun read(pids: List<String>): Map<String, Double>
     suspend fun write(pid: String, v: Double): String?            // null = OK, inaczej komunikat bledu
     suspend fun alarms(): List<AlarmRow>
+    suspend fun alarmAck(n: Int): String?                          // potwierdzenie alarmu (POST /api/alarms/ack, token z zapisem); null = OK
     suspend fun network(): List<NodeRow>
     suspend fun wifiStatus(): String
     suspend fun wifiScan(): List<Pair<String, Int>>
@@ -96,6 +97,7 @@ class DemoSource(private val model: AppModel, private val scope: CoroutineScope)
     override suspend fun read(pids: List<String>): Map<String, Double> = pids.mapNotNull { p -> store[fmtPid(p)]?.let { fmtPid(p) to it } }.toMap()
     override suspend fun write(pid: String, v: Double): String? { store[fmtPid(pid)] = v; publish(); return null }
     override suspend fun alarms() = listOf(AlarmRow(1, 12, "Przykładowy alarm (dane demo)", "potwierdzony"))
+    override suspend fun alarmAck(n: Int): String? = null
     override suspend fun network() = listOf(NodeRow(4, "Kocioł", "pracuje"), NodeRow(95, "TeklaPellet (ten moduł)", "pracuje"))
     override suspend fun wifiStatus() = "DomowaSiec (demo) ●"
     override suspend fun wifiScan() = listOf("DomowaSiec" to -52, "Goscinna" to -70)
@@ -252,9 +254,11 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
         _values.value = HashMap(_values.value).also { it[fmtPid(pid)] = j.optDouble("v", v) }; return null
     }
 
-    override suspend fun alarms(): List<AlarmRow> = (call("GET", "/api/alarms").optJSONArray("alarms")?.objs() ?: emptyList()).map {
-        AlarmRow(it.optInt("n"), it.optInt("code"), it.optString("text"), if (it.optBoolean("active")) "AKTYWNY" else if (it.optBoolean("acked")) "potwierdzony" else "nowy")
+    override suspend fun alarms(): List<AlarmRow> = (call("GET", "/api/alarms?n=8").optJSONArray("alarms")?.objs() ?: emptyList()).map {
+        val act = it.optBoolean("active"); val unc = if (it.has("unconfirmed")) it.optBoolean("unconfirmed") else !it.optBoolean("acked")
+        AlarmRow(it.optInt("n"), it.optInt("code"), it.optString("text"), if (act) "AKTYWNY" else if (unc) "niepotwierdzony" else "potwierdzony", act, unc)
     }
+    override suspend fun alarmAck(n: Int): String? { offline()?.let { return it }; val j = call("POST", "/api/alarms/ack", JSONObject().put("n", n)); return if (j.optBoolean("ok")) null else err(j) }
     override suspend fun network(): List<NodeRow> = (call("GET", "/api/network").optJSONArray("nodes")?.objs() ?: emptyList()).map { NodeRow(it.optInt("node"), it.optString("name"), it.optString("state")) }
     override fun close() { job?.cancel(); job = null }
     // ---- operacje serwisowe: najpierw odblokowanie haslem (5 min); haslo trzymane tylko w pamieci procesu i odnawiane automatycznie
