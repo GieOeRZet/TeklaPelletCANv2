@@ -1,3 +1,7 @@
+## 0.5.37 — HA: encje nastaw dla Ogrzewania 1–4 (przegląd pokrycia encjami)
+- Katalog encji: PID-y instancji obwodów CO (baza + n − 1) zamiast wspólnych PID-ów CO1; CO1 dostaje encje zapisu (wcześniej błędnie wyłączone jako „niejednoznaczne”), CO2–CO4 własne encje („Ogrzewanie n: …”). Katalog: 272 wpisów, 213 zapisywalnych. Przegląd i liczby: `docs/ENCJE_HA_POKRYCIE.md`.
+- Uwaga: wybrane wcześniej czujniki PID-ów CO1 zmieniają się na encje number/select/switch przy tokenie z zapisem; `entity_id` bez zmian.
+
 ## 0.5.36 — naprawa: nastawy Ogrzewania 2–4 trafiały w CO1 (karta HA i Android)
 - **Błąd:** `model.min.json` ma te same PID-y list nastaw dla wszystkich obwodów CO (0x2032, 0x2048, 0x22BD…), więc edycja i odczyt w **Ogrzewaniu 2–4 dotyczyły rejestrów CO1** (zapis w CO2 zmieniał CO1!). Harmonogramy i tryby CO używały własnych, poprawnych PID-ów.
 - **Naprawa:** rejestry instancji są kolejne (baza + n − 1); sprawdzone na danych modelu: wszystkie 23 wiersze listy CO mają w czterech kolejnych PID-ach te same nazwy i skale. Karta (`_listView`) i Android (`Model.kt`) przesuwają PID wg numeru obwodu. W DEV: CO2 zapisuje 0x2033, CO4 0x2035.

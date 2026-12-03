@@ -16,6 +16,7 @@ Aktualna wersja: plik `VERSION` w korzeniu repo (jedno źródło dla firmware ES
 | `TEST_SPRZETOWY_2026-11-26.md` | lista kontrolna pierwszego testu na sprzęcie |
 | `PROMPT_DLA_AGENTA.md` | polecenie startowe dla agenta |
 | `ESP_API_V2.md` | **historyczny** szkic projektowy (nieaktualny w szczegółach; obowiązuje `API_ESP.md`) |
+| `ENCJE_HA_POKRYCIE.md` | pokrycie encjami HA względem panelu (liczby, luki, decyzje) |
 | `WWW_LITE.md` | prototyp lekkiego interfejsu WWW (gdy gotowy) |
 | `zrzuty_karta_dev/` | porównania karty HA z oryginałem (DEV), tabela przed/po |
 | `archiwum/` | stare przekazania i dzienniki prac (tylko do odczytu) |

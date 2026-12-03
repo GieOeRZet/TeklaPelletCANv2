@@ -10,7 +10,7 @@ Kolejność = rekomendowana. Każde zadanie: cel, gdzie, kryterium „zrobione�
 ## B. Integracja HA
 4. **Aktualizacja firmware modułu z HA** — zaimplementowana w 0.5.35 (HA pobiera z GitHub i wgrywa po LAN; wymaga hasła urządzenia w opcjach integracji). **Do sprawdzenia na żywym HA i module:** encja `update.teklapellet_firmware_modulu` pokazuje nowszą wersję, instalacja przechodzi bez Debiana.
 5. ~~Zeroconf w config flow~~ — jest (`async_step_zeroconf` + wpis w `manifest.json`, klucz = `id`); **do sprawdzenia na żywym HA** (czy moduł jest wykrywany po mDNS w sieci IoT).
-6. **Przegląd pokrycia encjami** względem tego, co kocioł ma w Estymie (listy NASTAW, statystyki, wyjścia, tryby): tabela PID → encja w `docs/` + uzupełnienia bez duplikatów.
+6. ~~Przegląd pokrycia encjami~~ — zrobiony: `docs/ENCJE_HA_POKRYCIE.md` (144/144 PID-ów list NASTAW w katalogu; od 0.5.37 także CO2–4). Otwarte: decyzja, czy Test wyjść/„Podaj paliwo” mają być encjami (np. `button` z potwierdzeniem); sprawdzenie na żywym HA.
 7. Karta „modern”: zapis (jak classic), zgodność z kartą classic, test w żywym HA.
 
 ## C. Moduł ESP
