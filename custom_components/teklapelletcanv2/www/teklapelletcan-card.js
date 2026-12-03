@@ -20,8 +20,8 @@ const CSS = `:host{display:block}ha-card{overflow:hidden;background:#0f1218}
 let LOAD = null;
 function loadAll() {   // rdzen (menu, poziomy PIN, model aplikacji); ekrany obrazkowe i pelny model list ladowane na zadanie
   if (LOAD) return LOAD;
-  LOAD = Promise.all([fetch(BASE + "model.json").then(r => r.json()), fetch(BASE + "access_levels.json").then(r => r.json()), fetch(BASE + "app.json").then(r => r.json()), fetch(BASE + "layout.json").then(r => r.json())]).then(([M, L, A, LAY]) => {
-    const d = { S: {}, M, L, A, LAY, MM: null }; (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => [11, 12, 13, 28, 31, 32, 52, 58, 60, 72, 73, 74, 77, 85, 88, 91, 92, 93, 105, 115, 122, 128, 138, 144, 146, 158, 159].forEach(i => { new Image().src = BASE + "ic/" + i + ".png"; })); return d; });
+  LOAD = Promise.all([fetch(BASE + "model.json").then(r => r.json()), fetch(BASE + "access_levels.json").then(r => r.json()), fetch(BASE + "app.json").then(r => r.json()), fetch(BASE + "layout.json").then(r => r.json()), fetch(BASE + "rules.json").then(r => r.json()).catch(() => null)]).then(([M, L, A, LAY, RU]) => {
+    const d = { S: {}, M, L, A, LAY, RU, MM: null }; (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => [11, 12, 13, 28, 31, 32, 52, 58, 60, 72, 73, 74, 77, 85, 88, 91, 92, 93, 105, 115, 122, 128, 138, 144, 146, 158, 159].forEach(i => { new Image().src = BASE + "ic/" + i + ".png"; })); return d; });
   return LOAD;
 }
 class TeklaPelletCANCard extends HTMLElement {
@@ -254,16 +254,16 @@ class TeklaPelletCANCard extends HTMLElement {
     s.append(box); this._fit();
   }
   _scr3(s, id, cur) {   /* Kaskada i Magazyn: layout.json nie ma ich inwentarza (LAY.screens.KASKADA/MAGAZYN to w rzeczywistosci ekrany Alarmy/Info) - bierzemy tylko wspolna oprawe (naglowek, dolny pasek) z Solarow */   // ekrany Kociol/Palnik/Ogrzewanie/Woda: statyczne widgety z layout.json (inwentarz panelu), dynamika wg RE (card_bindings, home_indicators, screens_config)
-    const A = this._d.A, def = A.screens[id], LAY = this._d.LAY, node = ({ kociol: "KOCIOL", palnik: "PALNIK", co1: "OGRZEWANIE1", co2: "OGRZEWANIE2", co3: "OGRZEWANIE3", co4: "OGRZEWANIE4", cwu: "CWU", solary: "SOLARY", bufor: "BUFOR", kaskada: "SOLARY", magazyn: "SOLARY" })[id], items = id === "kaskada" || id === "magazyn" ? LAY.screens.SOLARY.filter(i => i.y < 45 || i.y >= 225) : LAY.screens[node], lvl = this.level, pv = p => (p ? this._live[p] : undefined);
+    const A = this._d.A, def = A.screens[id], LAY = this._d.LAY, node = ({ kociol: "KOCIOL", palnik: "PALNIK", co1: "OGRZEWANIE1", co2: "OGRZEWANIE2", co3: "OGRZEWANIE3", co4: "OGRZEWANIE4", cwu: "CWU", solary: "SOLARY", bufor: "BUFOR", kaskada: "KASKADA", magazyn: "MAGAZYN" })[id], items = LAY.screens[node], RS = this._d.RU && this._d.RU.screens[node], RW = RS ? RS.w : {}, lvl = this.level, pv = p => (p ? this._live[p] : undefined);
     const sig = JSON.stringify(["l3", id, lvl]); if (this._mk(s, "l3", sig)) return;
     const box = this._el("div", "scr l3", { background: "#292829", cursor: "default" }); box._sig = sig; box._u = []; const U = (el, k, fn) => this._upd(box, el, k, fn), on = p => (pv(p) ?? 0) !== 0, bm = i => this._bm(i);
     const co = id.startsWith("co"), modePid = id === "kociol" ? "0x2002" : def.mode, prog = () => modePid ? Math.round(pv(modePid) ?? 0) : null, num = (p, d) => pv(p) === undefined ? "--" : (+pv(p)).toFixed(d);
-    const SKIP = new Set(["0x2001621c", "0x20016274", "0x20016248", "0x200162f8", "0x200167b0", "0x200167f4"].concat(id === "solary" ? ["0x20016944"] : []).concat(id === "kociol" ? ["0x20016894", "0x20016918", "0x20016944", "0x200169b4", "0x200169ec", "0x20016a24", "0x20016a5c", "0x20016a94", "0x20016af8", "0x20016b24"] : id === "palnik" ? ["0x200168ec", "0x200168c0", "0x20016a34", "0x20016944", "0x20016980", "0x200169bc", "0x200169f8"] : co ? ["0x20017820", "0x20017878", "0x200178a4"] : ["0x200174d0"]));
+    const SKIP = new Set(["0x2001621c", "0x20016274", "0x20016248", "0x200162f8", "0x200167b0", "0x200167f4"].concat(id === "solary" ? ["0x20016944"] : []).concat(id === "kociol" ? ["0x20016894", "0x20016918", "0x20016944", "0x200169b4", "0x200169ec", "0x20016a24", "0x20016a5c", "0x20016a94", "0x20016af8", "0x20016b24"] : id === "palnik" ? ["0x200168ec", "0x200168c0", "0x20016a34", "0x20016944", "0x20016980", "0x200169bc", "0x200169f8"] : co ? ["0x20017820", "0x20017878", "0x200178a4", "0x200177ec"] : ["0x200174d0"]));
     // wspolna oprawa: tlo i obramowanie ekranu wg inwentarza (naglowek 79, dzielniki dolnego paska 170/171, przycisk nastaw 159)
     this._chrome(box, "< MENU", () => this._go(this._stack.slice(0, -1)), "");
     const gearBg = this._el("div", "", { position: "absolute", left: "240px", top: "225px", width: "240px", height: "47px", background: "linear-gradient(#000 0 1px,#8c8e8c 1px 2px,#524d52 2px,#292829)", boxShadow: "inset 1px 0 0 #636163,inset -1px 0 0 #393839", cursor: "pointer" }); gearBg.onclick = () => this._go(this._stack.concat(["LISTA:" + def.list + ":" + def.t])); box.append(gearBg);
     items.forEach(it => {
-      if (!it.vis || SKIP.has(it.id) || it.y < 45 && it.k === "txt" && it.tid !== 40 && it.tid !== 41 && it.tid !== 42 && it.tid !== 46) return;
+      if (!it.vis || RW[it.id] || SKIP.has(it.id) || it.y < 45 && it.k === "txt" && it.tid !== 40 && it.tid !== 41 && it.tid !== 42 && it.tid !== 46) return;
       if (it.k === "img" && it.y < 45 && it.bm === 79) return; if (it.k === "img") { if (it.bm === 158 || it.bm === 63) return; if (it.y >= 225 && it.bm === 159) { const g = this._pic(box, bm(159), it.x, it.y); g.style.pointerEvents = "none"; return; } this._pic(box, bm(it.bm), it.x, it.y).style.pointerEvents = "none"; return; }
       const T = LAY.texts[it.tid]; if (!T || !T.pl || T.pl === "<" || T.pl === "%" || /[\x00-\x08]/.test(T.pl)) return; if (it.tid >= 40 && it.tid <= 49) return; this._rt(box, [it.x, it.y, it.w, it.h], T.font, T.align, T.pl);
     });
@@ -290,7 +290,6 @@ class TeklaPelletCANCard extends HTMLElement {
       const t = this._rt(box, [180, 65, 157, 104], 5, 1); U(t, "t", () => num("0x2001", 1)); modeBadge(58, 398, 53, [358, 53, 36, 44]); schedule();
       const pump = this._pic(box, bm(138), 9, 239); anim(pump, () => on("0x2277") ? bm([138, 139, 140, 141, 142, 143][Math.floor(Date.now() / 75) % 6]) : bm(138));
       const k1 = this._rt(box, [230, 180, 200, 70], 1, 1); U(k1, "t", () => on("0x350A") && pv("0x4000") !== undefined ? "T. powrotu=" + num("0x4000", 1) : ""); const k2 = this._rt(box, [80, 180, 200, 70], 1, 1); U(k2, "t", () => on("0x350D") && pv("0x3333") !== undefined ? "Ciśnienie=" + num("0x3333", 0) : ""); const k3 = this._rt(box, [7, 43, 250, 70], 1, 0); U(k3, "t", () => pv("0x3628") ? "Energia łącznie [kWh]=" + num("0x3628", 0) : "");
-      const mx = this._pic(box, bm(105), 81, 237), ma = this._pic(box, bm(107), 100, 234); U(mx, "disp", () => on("0x216F")); U(ma, "disp", () => on("0x216F"));
       const o35 = this._pic(box, bm(35), 40, 235); U(o35, "img", frames([34, 35], "0x216A"));
     } else if (id === "palnik") {
       const stt = this._el("div", "t", { left: "55px", top: "48px", width: "200px", font: "36px/42px " + FONT }); box.append(stt); U(stt, "t", () => A.status.burner[Math.round(pv("0x2007") ?? 0)] || ""); U(stt, "col", () => Math.round(pv("0x2007") ?? 0) === 10 ? "#ff5a4a" : "#fff");
@@ -301,24 +300,68 @@ class TeklaPelletCANCard extends HTMLElement {
       const rpm = this._rt(box, [5, 200, 35, 70], 1, 1); U(rpm, "t", () => on("0x2254") && pv("0x299C") !== undefined ? String(Math.round(pv("0x299C"))) : ""); const ft = this._rt(box, [38, 200, 50, 70], 1, 1); U(ft, "t", () => on("0x2251") && pv("0x226D") !== undefined ? num("0x226D", 1) : "");
     } else if (co) {
       const mp = def.mode; modeBadge(65, 423, 62, null); schedule();
-      const v70 = this._rt(box, [71, 80, 26, 32], 2, 1); U(v70, "t", () => pv("0x22D5") === undefined ? "" : String(Math.round(pv("0x22D5"))));
-      const stt = this._rt(box, [230, 170, 160, 32], 3, 0); U(stt, "t", () => (A.status.ch[Math.round(pv(def.status) ?? 0)] || ""));
-      const pump = this._pic(box, bm(138), 9, 239); anim(pump, () => on(def.bar[0].p) ? bm([138, 139, 140, 141, 142, 143][Math.floor(Date.now() / 75) % 6]) : bm(138));
-      const mx = this._pic(box, bm(105), 40, 237), ma = this._pic(box, bm(107), 59, 234); U(mx, "disp", () => on("0x22B9")); U(ma, "disp", () => on("0x22B9"));
+      const stt = this._rt(box, [230, 170, 160, 32], 2, 0);   // inwentarz: tid 30, font 2 (26 px)
+       U(stt, "t", () => (A.status.ch[Math.round(pv(def.status) ?? 0)] || ""));
+      const pump = this._pic(box, bm(138), 9, 239), tp = "0x" + (0x22A1 + (+id.slice(2) - 1)).toString(16).toUpperCase(); anim(pump, () => (this._live[tp] ?? this._read[tp]) === 5 ? "" : on(def.bar[0].p) ? bm([138, 139, 140, 141, 142, 143][Math.floor(Date.now() / 75) % 6]) : bm(138));
     } else if (id === "cwu") {
       const t = this._rt(box, [180, 50, 157, 104], 5, 1); U(t, "t", () => num("0x2110", 1)); modeBadge(70, 423, 67, [352, 65, 63, 44]); schedule();
+      const cp = this._pic(box, bm(138), 48, 240); anim(cp, () => on("0x2278") ? bm([138, 139, 140, 141, 142, 143][Math.floor(Date.now() / 75) % 6]) : "");   // pompa CWU (widget 0x20016894, vis=0 w inwentarzu): INFERENCE 0x2278 Hot water pump state
     } else if (id === "solary") {   // pola tekstowe wg inwentarza SOLARY (tid 461/462/463/17); PID-y z app.json (card_bindings/SOLARY.json jest pusty)
       let t = this._rt(box, [0, 52, 90, 44], 3, 2); U(t, "t", () => num("0x2109", 1)); t = this._rt(box, [0, 168, 150, 44], 3, 2); U(t, "t", () => num("0x2103", 1)); t = this._rt(box, [256, 57, 200, 73], 4, 0); U(t, "t", () => num("0x2102", 1)); t = this._rt(box, [258, 154, 200, 44], 3, 0); U(t, "t", () => "P=" + Math.round(pv("0x2101") ?? 0) + "W");
       t = this._rt(box, [280, 110, 240, 44], 3, 1); U(t, "t", () => A.status.solar[Math.round(pv("0x3120") ?? 0)] || ""); const pump = this._pic(box, bm(138), 9, 239); anim(pump, () => on("0x311C") ? bm([138, 139, 140, 141, 142, 143][Math.floor(Date.now() / 75) % 6]) : "");
     } else if (id === "bufor") {   // tid 465 (duze wartosci), 464 (\x02°C): gora "0°C" jak na zrzucie, dol z 0x2115 (card_bindings/BUFOR.json); ikona 139 (9,239) widoczna w inwentarzu
       let t = this._rt(box, [0, 50, 300, 73], 4, 2); U(t, "t", () => num("0x2112", 1)); this._rt(box, [320, 58, 67, 44], 3, 0, "0°C"); t = this._rt(box, [0, 135, 300, 73], 4, 2); U(t, "t", () => num("0x2113", 1)); t = this._rt(box, [320, 143, 67, 44], 3, 0); U(t, "t", () => Math.round(pv("0x2115") ?? 65) + "°C");
       const pump = this._pic(box, bm(139), 9, 239); anim(pump, () => on("0x2277") ? bm([138, 139, 140, 141, 142, 143][Math.floor(Date.now() / 75) % 6]) : bm(139));
-    } else if (id === "kaskada") {   // jednostki MASTER / SLAVE 1 wg zrzutu LC_9_screen (INFERENCE: brak inwentarza); bitmapa 14 (ic)
-      [["MASTER", 58, "0x2001", "1"], ["SLAVE 1", 158, null, "2"]].forEach(([n, x, tp, nn]) => { this._pic(box, this._ic(14), x, 70).style.pointerEvents = "none"; this._rt(box, [x - 8, 180, 70, 20], 0, 1, n); const t = this._rt(box, [x - 8, 100, 70, 50], 1, 1); U(t, "t", () => tp ? num(tp, 1) + "°" : "---"); this._rt(box, [x + 17, 90, 45, 50], 0, 1, "7°"); this._rt(box, [x + 22, 150, 45, 50], 0, 1, nn); }); this._rt(box, [205, 195, 200, 70], 1, 1, "Stopień mocy 0");
-    } else if (id === "magazyn") {   // ilustracja magazynu paliwa (obraz z zrzutu LC_10_screen; brak inwentarza widgetow)
-      this._pic(box, BASE + "img/panel_warehouse.png", 100, 80).style.pointerEvents = "none";
     }
+    this._ruleLayer(box, node, items, id, RS, pv);
     s.append(box); this._fit();
+  }
+  _rulePoll(pids) {   // PID-y regul spoza zestawu live: odczyt ws 'teklapelletcanv2/read' (porcje po 12), cache w this._read, odswiezanie co 5 s
+    if (!this._hass || !pids || !pids.length) return; const miss = pids.filter(p => this._live[p] === undefined); if (!miss.length || (this._rpAt && Date.now() - this._rpAt < 5000)) return; this._rpAt = Date.now();
+    for (let i = 0; i < miss.length; i += 12) this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids: miss.slice(i, i + 12) }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(v => { Object.assign(this._read, v); this._rerender(); }).catch(() => {});
+  }
+  _ruleLayer(box, node, items, id, RS, pv) {   // widgety warunkowe ekranu wg www/rules.json (generator tools/gen_card_rules.py; reguly z pid_diff emulatora): widocznosc, bitmapa, tekst, polozenie, animacja klatek
+    if (!RS) return; const LAY = this._d.LAY, W = RS.w, rv = p => { const v = this._live[p]; return v !== undefined ? v : this._read[p]; }, extra = id === "cwu" ? ["0x2278"] : [];
+    const OPS2 = { "==": (a, b) => a === b, "!=": (a, b) => a !== b }, R = v => Math.round(v);
+    const hms = t => { t = Math.max(0, R(t)); const z = n => String(n).padStart(2, "0"); return z(Math.floor(t / 3600)) + ":" + z(Math.floor(t / 60) % 60) + ":" + z(t % 60); };
+    const fmt = s => {
+      if (s.lit !== undefined) return s.lit;
+      if (s.p) { const v = rv(s.p); return v === undefined ? undefined : (+v).toFixed(s.d) + (s.u || ""); }
+      if (s.sel) { const v = rv(s.sel); if (v === undefined) return undefined; const k = String(R(v)); if (s.c[k]) return fmt(s.c[k]); if (s.auto && k === "2") { const m = this._sched && this._sched[id]; return m === undefined ? undefined : fmt(s.auto[(m >> new Date().getHours()) & 1 ? 0 : 1]); } return undefined; }
+      if (s.nm) { const v = rv(s.nm); return v === undefined ? undefined : [24, 16, 8, 0].map(sh => (v >>> sh) & 255).filter(b => b > 0).map(b => String.fromCharCode(b)).join(""); }
+      if (s.hms) { const [pa, mul, pb, pc, pd] = s.hms, x = rv(pb), y = rv(pd); if (x) return rv(pa) === undefined ? undefined : hms(rv(pa) * mul - x); if (y) return rv(pc) === undefined ? undefined : hms(rv(pc) - y); return undefined; }
+      return undefined;
+    };
+    const tw = t => { let w = 0; for (const c of t) w += c === "." ? 9 : c === "-" ? 11 : 18; return w; };   // szerokosc tekstu czcionki 3 (36 px) wg pomiaru rect w pid_diff: '0.0' = 45, '70.0' = 63, '-10.0' = 74, '150.0' = 81
+    const clauses = (wid, f) => W[wid].c.filter(f);
+    const vis = wid => {
+      const e = W[wid]; let res = []; for (const c of e.c) {
+        if (c.t === "v") { const v = rv(c.p); if (v === undefined) continue; const k = String(R(v)); if (k in c.m) res.push(!!c.m[k]); else if (c.g !== undefined && R(v) !== 0) res.push(!!c.g); }
+        else if (c.t === "v2") { const rs = c.a.map(([p, op, val]) => { const v = rv(p); return v === undefined ? undefined : OPS2[op](R(v), val); }); if (c.any) { if (rs.some(r => r === true)) res.push(true); else if (!rs.includes(undefined)) res.push(false); } else if (!rs.includes(undefined)) res.push(rs.every(Boolean)); }
+      }
+      let r = res.length ? res.every(Boolean) : e.d === 1; if (e.g && W[e.g]) r = r && vis(e.g); return r;
+    };
+    const text = wid => { const c = W[wid].c.find(c => c.t === "x"); return c ? fmt(c.s) : undefined; };
+    items.slice().sort((a, b) => (a.k === "img" ? 0 : 1) - (b.k === "img" ? 0 : 1)).forEach(it => {   // bitmapy pod tekstami (kolejnosc adresow w inwentarzu nie jest kolejnoscia rysowania panelu)
+      const e = W[it.id]; if (!e) return; const isImg = it.k === "img", T = isImg ? null : LAY.texts[it.tid];
+      const el = isImg ? this._pic(box, "", it.x, it.y) : this._rt(box, [it.x, it.y, it.w, it.h], T.font, T.align); if (isImg) el.style.pointerEvents = "none";
+      const px = T ? Math.round(FONT_PX[T.font] * 0.165) : 0;
+      const f = () => {
+        const vv = vis(it.id); let show = vv, x = it.x, y = it.y, src = null, txt = null;
+        for (const c of e.c) {
+          if (c.t === "b") { const v = rv(c.p); src = v !== undefined && String(R(v)) in c.m ? c.m[String(R(v))] : it.bm; }
+          else if (c.t === "p") { const v = rv(c.p); if (v !== undefined && String(R(v)) in c.m) { x = c.m[String(R(v))][0]; y = c.m[String(R(v))][1]; } }
+          else if (c.t === "a") { const t0 = text(c.w); x = c.dx + tw(t0 === undefined ? "0.0" : t0); }
+          else if (c.t === "f") { const v = rv(c.p); if (v !== undefined && R(v) !== 0) src = c.i[Math.floor(Date.now() / c.per) % c.i.length]; else show = false; }
+        }
+        if (!isImg) { const t = text(it.id); if (t === undefined) show = false; else txt = (T.pl || "\x02").replace("\x02", t); }
+        if (el._s !== show) { el._s = show; el.style.display = show ? "" : "none"; }
+        if (isImg) { const b = src === null ? it.bm : src; if (show && el._b !== b) { el._b = b; el.src = this._bm(b); } el.style.left = x + "px"; el.style.top = y + "px"; }
+        else { if (txt !== null && el.textContent !== txt) el.textContent = txt; el.style.left = x + "px"; el.style.top = it.y + px + "px"; }
+      };
+      f(); box._u.push(f); if (e.c.some(c => c.t === "f")) { el._af = () => (f(), null); }
+    });
+    box._u.push(() => this._rulePoll(RS.pids.concat(extra))); this._rulePoll(RS.pids.concat(extra));
   }
   _rerender() { const cur = this._stack[this._stack.length - 1], lid = this._d && this._stage && this._layered(cur); if (lid) this._scr3(this._stage, lid, cur); }
   // ===== Wyglad panelu: naglowek, lista przewijana, okna (wszystko w stalej scenie 480x272, skalowanej jednolicie) =====
