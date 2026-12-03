@@ -4,6 +4,7 @@ Aktualna wersja: plik `VERSION` w korzeniu repo (jedno źródło dla firmware ES
 
 | Dokument | Po co |
 |---|---|
+| `PRZEWODNIK_PRACY.md` | **zacznij tu:** jak ruszyć, jak szukać (mapa repo i RE), jak sprawdzać (DEV, testy, probe), procedura wydania, pułapki |
 | `STATUS.md` | co działa, co jest tylko skompilowane, czego nie sprawdzono na sprzęcie; decyzje właściciela |
 | `ZADANIA.md` | kolejka prac |
 | `API_ESP.md` | **kontrakt API** modułu (REST/WS/BLE); zmiana = aktualizacja tego pliku i `tools/mock/` |
@@ -15,5 +16,7 @@ Aktualna wersja: plik `VERSION` w korzeniu repo (jedno źródło dla firmware ES
 | `TEST_SPRZETOWY_2026-11-26.md` | lista kontrolna pierwszego testu na sprzęcie |
 | `PROMPT_DLA_AGENTA.md` | polecenie startowe dla agenta |
 | `ESP_API_V2.md` | **historyczny** szkic projektowy (nieaktualny w szczegółach; obowiązuje `API_ESP.md`) |
+| `WWW_LITE.md` | prototyp lekkiego interfejsu WWW (gdy gotowy) |
+| `zrzuty_karta_dev/` | porównania karty HA z oryginałem (DEV), tabela przed/po |
 | `archiwum/` | stare przekazania i dzienniki prac (tylko do odczytu) |
 | `zrzuty_android/`, `baseline/` | zrzuty ekranu z emulatora (CI) i punkt odniesienia wyglądu |

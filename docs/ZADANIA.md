@@ -1,16 +1,38 @@
-# Zadania dla agenta (priorytety)
+# Zadania (priorytety) — aktualizacja 2026-12-03
 
-Kolejność = rekomendowana. Każde zadanie: cel, gdzie, kryterium „zrobione”. Wszystko, co dotyka zapisu do kotła, wymaga świadomej zgody właściciela i próby na kotle z nim.
+Kolejność = rekomendowana. Każde zadanie: cel, gdzie, kryterium „zrobione”. Wszystko, co dotyka zapisu do kotła, wymaga świadomej zgody właściciela i próby na kotle z nim. **Jak pracować: `PRZEWODNIK_PRACY.md`. Stan: `STATUS.md`.**
 
-1. **Android: parowanie tokenem, wiele urządzeń, mDNS.** `android/app/src/main/java/pl/tekla/pellet/` (`Source.kt`, `App.kt`, `MainActivity.kt`). Zrób: lista urządzeń (klucz = `id` z `/api/identity`), wykrywanie przez NSD (`_teklapellet._tcp`, TXT: id, name, fw, api, node), ręczne dodanie po adresie, pierwsze połączenie `POST /api/pair` hasłem → zapis tokenu (np. `EncryptedSharedPreferences`/Keystore, **nie** hasła), potem samo `Authorization: Bearer`, sprawdzenie `api == 2`, wybór aktywnego urządzenia, odwołany token (401) → ponowne parowanie. Tryb demo zostaje jako osobne „urządzenie”. *Gotowe, gdy:* APK buduje się w CI, demo działa, a przeciw `tools/mock/server.js` da się sparować, przełączać urządzenia i zobaczyć dane.
-2. **Android: ekran modułu pod nowe API.** Operacje serwisowe wymagają najpierw `POST /api/service/unlock` (hasło, 5 min); Wi‑Fi, IP/DNS (z `POST /api/net/confirm` po zmianie adresu), nazwa, klienci (lista/usuń), hasło, restart/reset (`confirm:"RESET"`). Dziś ekran używa starego wzorca (hasło w każdym żądaniu).
-3. **Klient Windows** (decyzja właściciela: „aplikacja na Windows”). Baza: `ui/` + `ui/gen/app.json`; wybierz technologię (np. WebView2/Tauri/Electron albo natywnie). Ten sam kontrakt co Android: `docs/API_ESP.md`. Parowanie tokenem i wiele urządzeń jak w pkt 1.
-4. **Integracja Home Assistant** (`ha/`). Config flow z zeroconf (`_teklapellet._tcp`), unikalny klucz = `id` urządzenia, encje z `docs/interfejs_kompletny.json`/modelu, PIN/tryb zapisu jak w API. Nie zmieniaj istniejących `entity_id` po wydaniu.
-5. ~~CI: publikacja kanału BETA~~ (zrobione: job `publish-beta` na gałęzi `beta`; OTA bez klucza).
-6. **ESP: historia alarmów.** Odczyt rejestrów `0x4011‑0x404B` (`analiza/.../ui_model/alarms.json`, `alarm_codes_verified.json`), endpoint `/api/alarms` ma zwracać wpisy (`n, code, text, active, acked`).
-7. **ESP: wykrywanie konfliktu węzła CAN** (domyślnie 95) przy starcie: nasłuch heartbeatów, ostrzeżenie w `/api/identity`/logu.
-8. **Weryfikacja na sprzęcie (z właścicielem)**, lista kontrolna: start i CAN (odczyt PID 0x2001), mDNS i parowanie, zmiana Wi‑Fi (w tym nieudana → powrót), zmiana IP (bez potwierdzenia → powrót), awaryjny AP, OTA z pliku i rollback, kanał BETA po HTTPS, dopiero potem zapis jednego bezpiecznego parametru z odczytem zwrotnym, harmonogram, test wyjść. Wyniki dopisz do `docs/STATUS.md`.
-9. **Zgodność wyglądu z panelem** (opcjonalnie): porównanie ekranów z atlasem `analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/atlas/`. Wygląd klientów to decyzja budującego; panel jest źródłem **zawartości i zachowania**.
+## A. Weryfikacja na sprzęcie (blokuje ocenę reszty — z właścicielem)
+1. **Po OTA modułu ≥0.5.28 przetestuj zapisy po kolei, przy kotle:** Test wyjść (jedno wyjście A→ON→A, np. pompa), tryb CWU (Eko→Komfort), włącznik kotła 0x2005, „Podaj paliwo” (0x2259 = 2 — sprawdź, czy kocioł sam kończy podawanie), suwak paliwa 0x3601. Wynik wpisz do `STATUS.md` (✅/🟡) i `TEST_SPRZETOWY_*.md`. Komunikaty błędów (`verify_failed` z `sent`/`back`) zapisz — to dane do RE.
+2. Lista kontrolna sprzętowa z `TEST_SPRZETOWY_2026-11-26.md`: zmiana Wi‑Fi z cofnięciem, zmiana IP z potwierdzeniem, awaryjny AP, OTA z BETA.
+3. Odczyt „ukrytych” rejestrów: `teklapelletcanv2.probe` z `pids` (zrobione dla 9; reszta z `PARAMETRY_UKRYTE_DOMKNIECIE_2026_12_03.md` do uzupełnienia).
+
+## B. Integracja HA
+4. **Aktualizacja firmware modułu z HA (nie działa: `/api/update` → `http_-1`).** Diagnoza i naprawa w toku (patrz `CHANGELOG`). Kryterium: encja `update.teklapellet_firmware_modulu` pokazuje nowszą wersję i instalacja przechodzi bez Debiana.
+5. **Zeroconf w config flow** (`_teklapellet._tcp`, klucz = `id` z `/api/identity`; nie zmieniaj istniejących `entity_id`/`unique_id`).
+6. **Przegląd pokrycia encjami** względem tego, co kocioł ma w Estymie (listy NASTAW, statystyki, wyjścia, tryby): tabela PID → encja w `docs/` + uzupełnienia bez duplikatów.
+7. Karta „modern”: zapis (jak classic), zgodność z kartą classic, test w żywym HA.
+
+## C. Moduł ESP
+8. Wykrywanie konfliktu węzła CAN (domyślnie 95) przy starcie (nasłuch heartbeatów, ostrzeżenie w `/api/identity`/logu).
+9. Rozstrzygnięcie pola `acked` w `/api/alarms` (RE: bit 17 = niepotwierdzony; `API_ESP.md` i Android odwrotnie) + ewentualny endpoint potwierdzenia alarmu (rejestry 0x4010+i / 0x4038+i — tylko za zgodą właściciela).
+10. Interfejs WWW w ESP (po akceptacji prototypu `ui/lite/`): osadzenie gz w firmware, serwowanie z `Content-Encoding`, logowanie hasłem urządzenia, aktualizacja `CLAUDE.md` pkt 8 i `API_ESP.md`. Bez wykresów/historii (decyzja).
+11. Zegar kotła: zapis tylko ręcznie (opcja automatyczna domyślnie wyłączona).
+
+## D. Android
+12. Parowanie tokenem, lista wielu urządzeń, mDNS (`Source.kt`, `App.kt`, `MainActivity.kt`; klucz urządzenia = `id`).
+13. Ekran modułu pod nowe API (operacje serwisowe po `POST /api/service/unlock`, Wi‑Fi, IP z `POST /api/net/confirm`, klienci, hasło).
+14. Okna trybu CO/CWU/kotła i Zasilanie wg wzorca karty (suwak z ikonami trybów, zrzuty `home_dlg_*`); suwak + przyciski ±.
+15. Wysyłanie logów/zgłoszeń z aplikacji — **zawieszone** (pomysł: wariant z pośrednikiem bez konta GitHub; patrz rozmowa 2026-12-03).
+
+## E. Karta classic (luki z RE)
+16. Kaskada i Magazyn: brak własnego inwentarza w danych RE — uzupełnić RE (emulator, konfiguracja z kaskadą/magazynem), potem przepisać na dane.
+17. Edytor tekstu w Internecie (klawiatura rolkowa), okno „Nazwa”, T1–T3 w Buforze, Info (linie 2–3), POTWIERDŹ alarmu — wymagają dopełnienia RE (pozycje OPEN w `PARAMETRY_UKRYTE…`, `RAPORT_POSTEPU.md`).
+18. Reguła wypełnień suwaków („gradient tylko przy temperaturze” zgłoszona przez właściciela vs zrzuty oryginału z niebieskimi suwakami temperatur) — potwierdzić z właścicielem.
+
+## F. Inne
+19. Klient Windows (`ui/`, ten sam kontrakt co Android) — nie rozpoczęty.
+20. Analiza RE: reakcja kotła na 0x0004/0x0005, elementy Home za bramką `level != 0`, 0x3719 (OPEN).
 
 ## Stałe zasady przy każdym zadaniu
-Minimalne zmiany; testy po zmianie (`sh esp/components/tekla_core/test/run.sh`, `node tools/mock/e2e.js`, kompilacja w CI); po zmianie `data/` lub `tools/app_spec.py` regeneracja (`tools/gen_esp_tables.py`, `tools/gen_app_model.py`) i kopia do `android/.../assets/`; nie zmieniaj kontraktu API bez aktualizacji `docs/API_ESP.md` i serwera‑atrapy; raport: WYKONANE / ZMODYFIKOWANE PLIKI / ZACHOWANE / WERYFIKACJA / SKUTKI UBOCZNE / DO SPRAWDZENIA PRZEZ UŻYTKOWNIKA.
+Minimalne zmiany; testy po zmianie (`sh esp/components/tekla_core/test/run.sh`, `node tools/mock/e2e.js`, DEV karty, kompilacja w CI); po zmianie `data/` lub `tools/app_spec.py` regeneracja (`tools/gen_esp_tables.py`, `tools/gen_app_model.py`, `tools/gen_ha_catalog.py`); zmiana kontraktu API = aktualizacja `docs/API_ESP.md` i `tools/mock/`; wpis w `docs/CHANGELOG.md`; commit + push na gałąź roboczą; raport: WYKONANE / ZMODYFIKOWANE PLIKI / ZACHOWANE / WERYFIKACJA / SKUTKI UBOCZNE / DO SPRAWDZENIA PRZEZ UŻYTKOWNIKA. Nie twórz PR bez polecenia.

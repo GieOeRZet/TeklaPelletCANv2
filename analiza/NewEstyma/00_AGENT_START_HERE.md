@@ -2,6 +2,8 @@
 
 READ THIS FILE FIRST.
 
+> Stan 2026-12-03: aktualny stan, kolejka i sposób pracy (DEV, wydania, pułapki) są w `docs/STATUS.md`, `docs/ZADANIA.md` i `docs/PRZEWODNIK_PRACY.md`. Wyniki najnowszej analizy: `KODY_SPECJALNE_I_TABELA23_2026-12-03.md`, `POZIOM3_PIN6154_2026-12-03.md` (PIN poziomu 3 = 7153), `PARAMETRY_UKRYTE_DOMKNIECIE_2026_12_03.md`.
+
 ## Mission
 Reconstruct the Estyma controller firmware as completely and faithfully as possible (target: 1:1), then use the recovered model as the basis for a universal ESP32-C6 + CAN implementation and integrations.
 
