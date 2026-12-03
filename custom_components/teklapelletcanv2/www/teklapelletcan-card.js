@@ -344,13 +344,19 @@ class TeklaPelletCANCard extends HTMLElement {
     g.onpointerdown = e => { drag = true; g.setPointerCapture(e.pointerId); pos(e); }; g.onpointermove = e => { if (drag) pos(e); }; g.onpointerup = () => { if (drag && o.onDone) o.onDone(o.frac); drag = false; };
     g.set = set; parent.append(g); return g;
   }
-  _scrollable(el) {   // przewijanie jak w panelu: przeciaganie (mysz/dotyk) z bezwladnoscia + kolko; bez paska; klikniecie po przeciagnieciu jest wyciszane
-    el.style.overflow = "hidden"; el.style.touchAction = "none"; let y0 = null, s0 = 0, v = 0, last = 0, moved = false, raf = 0;
-    const clamp = t => Math.max(0, Math.min(el.scrollHeight - el.clientHeight, t));
-    el.onpointerdown = e => { cancelAnimationFrame(raf); y0 = e.clientY; s0 = el.scrollTop; moved = false; v = 0; last = e.clientY; };
-    el.onpointermove = e => { if (y0 === null) return; const k = el.getBoundingClientRect().height / el.offsetHeight || 1, dy = (e.clientY - y0) / k; if (Math.abs(dy) > 4) { if (!moved) { moved = true; try { el.setPointerCapture(e.pointerId); } catch (x) {} } el.scrollTop = clamp(s0 - dy); v = (last - e.clientY) / k; last = e.clientY; } };
+  _scrollable(el) {   // przewijanie jak w panelu: przeciaganie (mysz) i dotyk z bezwladnoscia + kolko; bez paska; klikniecie po przeciagnieciu jest wyciszane. Dotyk obslugiwany zdarzeniami touch (passive:false + preventDefault), bo w HA/telefonie gest bywa przejmowany przez strone, zanim zadziala pointer events
+    el.style.overflow = "hidden"; el.style.touchAction = "none"; el.style.overscrollBehavior = "contain"; let y0 = null, s0 = 0, v = 0, last = 0, moved = false, raf = 0;
+    const clamp = t => Math.max(0, Math.min(el.scrollHeight - el.clientHeight, t)), kf = () => el.getBoundingClientRect().height / el.offsetHeight || 1;
+    const down = y => { cancelAnimationFrame(raf); y0 = y; s0 = el.scrollTop; moved = false; v = 0; last = y; };
+    const move = (y, cap) => { if (y0 === null) return false; const k = kf(), dy = (y - y0) / k; if (Math.abs(dy) > 4) { if (!moved) { moved = true; if (cap) cap(); } el.scrollTop = clamp(s0 - dy); v = (last - y) / k; last = y; } return moved; };
     const end = () => { if (y0 === null) return; y0 = null; if (moved) { let vel = v; const step = () => { vel *= 0.93; if (Math.abs(vel) < 0.3) return; el.scrollTop = clamp(el.scrollTop + vel); raf = requestAnimationFrame(step); }; step(); } };
-    el.onpointerup = end; el.onpointercancel = end; el.addEventListener("click", e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+    el.onpointerdown = e => { if (e.pointerType === "touch") return; down(e.clientY); };
+    el.onpointermove = e => { if (e.pointerType === "touch") return; move(e.clientY, () => { try { el.setPointerCapture(e.pointerId); } catch (x) {} }); };
+    el.onpointerup = e => { if (e.pointerType !== "touch") end(); }; el.onpointercancel = e => { if (e.pointerType !== "touch") end(); };
+    el.addEventListener("touchstart", e => { if (e.touches.length === 1) down(e.touches[0].clientY); }, { passive: true });
+    el.addEventListener("touchmove", e => { if (e.touches.length === 1 && move(e.touches[0].clientY)) e.preventDefault(); }, { passive: false });
+    el.addEventListener("touchend", end, { passive: true }); el.addEventListener("touchcancel", end, { passive: true });
+    el.addEventListener("click", e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
     el.onwheel = e => { e.preventDefault(); el.scrollTop = clamp(el.scrollTop + e.deltaY); };
   }
   _outTest(s) {   // TEST WYJSC wg panelu (outputs_test.json, MEASURED): 22 wyjscia, trzy pola A / OFF / ON (ruszt i mieszacze A / CLOSE / OPEN) = zapis PID testowego 0/1/2; Dm. i WentWyc maja suwak mocy 0..100
