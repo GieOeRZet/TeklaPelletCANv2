@@ -194,6 +194,8 @@ class TeklaPelletCANCard extends HTMLElement {
   _listView(s, cur, key, title) {
     if (!this._d.MM) { s.innerHTML = "<div class='list'><div class='mut'>Ładowanie…</div></div>"; this._mm().then(() => { if (this._stack[this._stack.length - 1] === cur) this._render(); }); return; }
     const rows = (this._d.MM.lists[key] || []).filter(r => r.pid && (r.level_min || 0) <= this.level).filter(r => r.kind !== "chart_or_special").map(r => this._norm(r));
+    const inst = key.split("|")[1] === "OGRZEWANIE" ? parseInt(key.split("|")[0], 16) - 1 : 0;   // obwody CO2..CO4: rejestry instancji sa kolejne (baza + n - 1; model.min.json ma te same PID-y list dla wszystkich obwodow) - bez tego zapis w CO2 trafialby w CO1
+    if (inst > 0) rows.forEach(r => { r.pid = "0x" + (parseInt(r.pid, 16) + inst).toString(16).toUpperCase().padStart(4, "0"); });
     this._rowsView(s, cur, "NASTAWY", rows, rows.map(r => r.pid), "< " + (({ "Kociol": "KOCIOŁ", "Ciepla woda": "WODA", "Cwu": "WODA" })[title] || title.toUpperCase()));
   }
   _cfgView(s) {

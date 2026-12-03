@@ -1,3 +1,9 @@
+## 0.5.36 — naprawa: nastawy Ogrzewania 2–4 trafiały w CO1 (karta HA i Android)
+- **Błąd:** `model.min.json` ma te same PID-y list nastaw dla wszystkich obwodów CO (0x2032, 0x2048, 0x22BD…), więc edycja i odczyt w **Ogrzewaniu 2–4 dotyczyły rejestrów CO1** (zapis w CO2 zmieniał CO1!). Harmonogramy i tryby CO używały własnych, poprawnych PID-ów.
+- **Naprawa:** rejestry instancji są kolejne (baza + n − 1); sprawdzone na danych modelu: wszystkie 23 wiersze listy CO mają w czterech kolejnych PID-ach te same nazwy i skale. Karta (`_listView`) i Android (`Model.kt`) przesuwają PID wg numeru obwodu. W DEV: CO2 zapisuje 0x2033, CO4 0x2035.
+- **Uwaga:** jeśli w CO1 zmieniałeś nastawy, myśląc, że to CO2, sprawdź wartości w obu obwodach. Zapis w CO2–4 nie był wcześniej weryfikowany na kotle; weryfikacja wymaga konfiguracji z więcej niż jednym obwodem (0x2105 ≥ 2).
+- Interfejs WWW (lite) — prototyp na atrapie dołączony do repo (`ui/lite/`, `docs/WWW_LITE.md`).
+
 ## Niewydane (www lite)
 - Eksperymentalny lekki interfejs WWW (jedna strona, zwijane sekcje, czysty JS, ~16 KB gzip): `ui/lite/`, `tools/build_lite.py` (buduje jeden `ui/lite/dist/index.html`), `docs/WWW_LITE.md`, zrzuty `docs/zrzuty_www_lite/`, workflow `pages.yml` (tylko ręcznie). Atrapa API w przeglądarce (`?mock=1`); z prawdziwym modułem nieprzetestowany. Nie zmienia karty, firmware ani Androida.
 

@@ -30,6 +30,8 @@ Kolejność = rekomendowana. Każde zadanie: cel, gdzie, kryterium „zrobione�
 17. Edytor tekstu w Internecie (klawiatura rolkowa), okno „Nazwa”, T1–T3 w Buforze, Info (linie 2–3), POTWIERDŹ alarmu — wymagają dopełnienia RE (pozycje OPEN w `PARAMETRY_UKRYTE…`, `RAPORT_POSTEPU.md`).
 18. Reguła wypełnień suwaków („gradient tylko przy temperaturze” zgłoszona przez właściciela vs zrzuty oryginału z niebieskimi suwakami temperatur) — potwierdzić z właścicielem.
 
+- **Zrobione 0.5.36:** przesunięcie PID dla CO2–4 w karcie i Androidzie (bug: zapis w CO2 trafiał w CO1). Do sprawdzenia na kotle z ≥2 obwodami.
+
 ## F. Inne
 19. Klient Windows (`ui/`, ten sam kontrakt co Android) — nie rozpoczęty.
 20. Analiza RE: reakcja kotła na 0x0004/0x0005, elementy Home za bramką `level != 0`, 0x3719 (OPEN).
