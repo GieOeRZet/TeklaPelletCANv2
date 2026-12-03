@@ -141,9 +141,9 @@ class TeklaPelletCANCard extends HTMLElement {
     try { const r = await this._hass.callWS(Object.assign({ type: "teklapelletcanv2/write", pid, value }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})); this._read[pid] = r && r.value !== undefined ? r.value : value; this._live[pid] = this._read[pid]; return null; }
     catch (e) { const m = (e && (e.message || e.code)) || String(e); return m.length > 140 ? "Zapis nie powiódł się." : m; }
   }
-  _stepper(init, lo, hi, steps, onChange, fmt) {   // edycja liczby jak w panelu: wartosc 64 px, suwak (tor 163 / wypelnienie 165 / galka 69), pasek - / +
+  _stepper(init, lo, hi, steps, onChange, fmt, temp) {   // edycja liczby jak w panelu: wartosc 64 px, suwak (tor 163 / wypelnienie 165 / galka 69), pasek - / +
     const w = this._el("div", "num", { position: "relative", height: "170px", margin: "0" }), val = this._el("div", "t", { left: 0, width: "440px", top: "28px", textAlign: "center", font: "64px/72px " + FONT }), row = this._el("div", "", { position: "absolute", left: "24px", top: "152px", width: "290px", height: "34px", display: "flex", gap: "4px" });
-    let v = Math.min(hi, Math.max(lo, init)); const frac = x => hi > lo ? (x - lo) / (hi - lo) : 0, q = Math.min(...steps.map(Math.abs).filter(x => x > 0)) || 1, sl = this._slider(w, { x: 39, y: 110, track: 163, fill: 165, knob: 69, tw: 301, th: 16, kw: 46, kh: 46, pad: 9, frac: frac(v), onChange: f => upd(lo + f * (hi - lo), true, true) });
+    let v = Math.min(hi, Math.max(lo, init)); const frac = x => hi > lo ? (x - lo) / (hi - lo) : 0, q = Math.min(...steps.map(Math.abs).filter(x => x > 0)) || 1, sl = this._slider(w, { x: 39, y: 110, track: 163, fill: temp ? 167 : 165, knob: 69, tw: 301, th: 16, kw: 46, kh: 46, pad: 9, frac: frac(v), onChange: f => upd(lo + f * (hi - lo), true, true) });
     const upd = (nv, fire, fromSlider) => { v = Math.min(hi, Math.max(lo, Math.round(nv / q) * q)); v = Math.round(v * 1000) / 1000; val.textContent = fmt(v); if (!fromSlider) sl.set(frac(v), false); if (fire) onChange(v); }; upd(v, false);
     steps.forEach(d => { const b = this._el("button", "", { flex: 1, background: "linear-gradient(#6a6a6a,#444)", border: "1px solid #2a2a2a", borderRadius: "4px", color: "#eee", font: "20px/30px " + FONT, cursor: "pointer" }, (d > 0 ? "+" : "−") + Math.abs(d)); b.onclick = () => upd(v + d, true); row.append(b); });
     w.append(val, row); w._get = () => v; return w;
@@ -166,7 +166,7 @@ class TeklaPelletCANCard extends HTMLElement {
     if (n.kind === "switch" && !(n.opts && n.dialog === "radio")) { const cur = this._read[n.pid] ?? this._live[n.pid] ?? 0; this._write(n.pid, cur ? 0 : 1).then(e => { if (e) this._dlg(n.label, this._el("div", "er", null, e), [["OK", () => true]]); else after && after(); }); return; }
     if (n.opts) { const wrap = this._el("div", "radios"), cur = Math.round(this._read[n.pid] ?? this._live[n.pid] ?? -1); Object.keys(n.opts).forEach(k => { const b = this._el("button", +k === cur ? "sel" : "", null, n.opts[k]); b.onclick = async () => { if (await save(+k)) wrap.closest(".dlgx").remove(); }; wrap.append(b); }); wrap.append(err); this._dlg(n.label, wrap, [["Anuluj", () => true]]); return; }
     const cur = this._read[n.pid] ?? this._live[n.pid] ?? n.min, decimals = n.step < 1, st = [-n.step * (n.step >= 1 && n.max - n.min > 40 ? 5 : 1) , -n.step, n.step, n.step * (n.step >= 1 && n.max - n.min > 40 ? 5 : 1)].filter((x, i, a) => a.indexOf(x) === i);
-    const body = this._stepper(cur, n.min, n.max, st, () => {}, v => (decimals ? v.toFixed(1) : String(Math.round(v)))), wrap = this._el("div"); wrap.append(body, err);
+    const body = this._stepper(cur, n.min, n.max, st, () => {}, v => (decimals ? v.toFixed(1) : String(Math.round(v))), /°C|\[C\]|\[dC\]/.test(n.label)), wrap = this._el("div"); wrap.append(body, err);
     this._dlg(n.label, wrap, [["Zapisz", () => { save(body._get()).then(ok => { if (ok) wrap.closest(".dlgx").remove(); }); return false; }, "ok"], ["Anuluj", () => true]]);
   }
   _rowsView(s, cur, title, rows, readPids, left, leftCb) {
@@ -301,7 +301,7 @@ class TeklaPelletCANCard extends HTMLElement {
   _slider(parent, o) {   // suwak panelu: tor (163 / 186) + wypelnienie z gradientem (165 / 187) przyciete maska do srodka galki + galka (69 / 70); o = {x,y,track,fill,knob,tw,th,kw,kh,pad,frac,onChange,onDone}
     const pd = o.pad || 0, g = this._el("div", "", { position: "absolute", left: o.x - pd + "px", top: o.y + "px", width: o.tw + 2 * pd + "px", height: o.kh + "px", touchAction: "none", cursor: "pointer" });
     const ty = Math.round((o.kh - o.th) / 2), tr = this._pic(g, this._bm(o.track), pd, ty), fl = this._pic(g, this._bm(o.fill), pd, ty), kn = this._pic(g, this._bm(o.knob), 0, 0), span = o.tw + 2 * pd - o.kw;
-    [tr, fl, kn].forEach(e => { e.style.pointerEvents = "none"; });
+    [tr, fl, kn].forEach(e => { e.style.pointerEvents = "none"; }); if (o.stretch) { fl.style.width = o.tw + "px"; fl.style.height = o.th + "px"; }   // wypelnienie z innej bitmapy rozciagane do toru
     const set = (f, fire) => { f = Math.max(0, Math.min(1, f)); if (o.snap) f = Math.round(f * (o.snap - 1)) / (o.snap - 1); const kx = f * span; kn.style.left = kx + "px"; fl.style.clipPath = "inset(0 " + Math.max(0, o.tw + pd - (kx + o.kw / 2)) + "px 0 0)"; o.frac = f; if (fire && o.onChange) o.onChange(f); };
     set(o.frac, false); let drag = false; const pos = e => { const r = g.getBoundingClientRect(), k = r.width / (o.tw + 2 * pd); set(((e.clientX - r.left) / k - o.kw / 2) / span, true); };
     g.onpointerdown = e => { drag = true; g.setPointerCapture(e.pointerId); pos(e); }; g.onpointermove = e => { if (drag) pos(e); }; g.onpointerup = () => { if (drag && o.onDone) o.onDone(o.frac); drag = false; };
@@ -326,7 +326,7 @@ class TeklaPelletCANCard extends HTMLElement {
       row.append(this._el("div", "", { position: "absolute", left: "30px", right: "30px", top: 0, height: "1px", background: "rgba(90,190,210,.30)" })); row.append(this._el("div", "t", { left: "30px", top: "0px", font: "26px/52px " + FONT, maxWidth: (pw ? 105 : 285) + "px", overflow: "hidden" }, label));
       caps.forEach((c, i) => { const x = 320 + i * 40; row.append(this._el("div", "t", { left: x - 15 + "px", width: "60px", textAlign: "center", top: "3px", font: "12px/12px " + FONT }, c)); const f = this._pic(row, this._bm(cur === i ? 20 : 19), x, 17, { cursor: "pointer" });
         f.onclick = async () => { const old = cur; sel[pid] = i; this._outTest(s); const e = await this._write(pid, i); if (e) { sel[pid] = old; this._outTest(s); this._dlg("Test wyjść", this._el("div", "er", { margin: "60px 24px" }, e), [["OK"]]); } }; });
-      if (pw) { const sl = this._slider(row, { x: 137, y: 17, track: 186, fill: 187, knob: 70, tw: 168, th: 11, kw: 33, kh: 33, pad: 9, frac: (sel[pw] ?? pd) / 100, onChange: f => { sel[pw] = Math.round(f * 100); }, onDone: async f => { const e = await this._write(pw, Math.round(f * 100)); if (e) this._dlg("Test wyjść", this._el("div", "er", { margin: "60px 24px" }, e), [["OK"]]); } }); sl.style.zIndex = 1; }
+      if (pw) { const sl = this._slider(row, { x: 137, y: 17, track: 186, fill: 165, stretch: true, knob: 70, tw: 168, th: 11, kw: 33, kh: 33, pad: 9, frac: (sel[pw] ?? pd) / 100, onChange: f => { sel[pw] = Math.round(f * 100); }, onDone: async f => { const e = await this._write(pw, Math.round(f * 100)); if (e) this._dlg("Test wyjść", this._el("div", "er", { margin: "60px 24px" }, e), [["OK"]]); } }); sl.style.zIndex = 1; }
       body.append(row); });
     s.innerHTML = ""; s.append(box); this._scrollable(body); body.scrollTop = st0; this._fit();
   }
@@ -411,7 +411,7 @@ class TeklaPelletCANCard extends HTMLElement {
     this._dlg(null, body, [["OK"]]);
   }
   _stops(wrap, o) {   // wybor trybu jak w panelu: 4 ikony nad torem 186 + wypelnienie 187 + galka 70 (33x33) zatrzaskujaca sie na 4 pozycjach; wspolrzedne sceny 480x272 (wrap przesuniety o srodek ramki)
-    const sl = this._slider(wrap, { x: o.tx, y: o.ty - 11, track: 186, fill: 187, knob: 70, tw: 181, th: 11, kw: 33, kh: 33, pad: 9, snap: 4, frac: o.cur / 3, onDone: f => o.pick(Math.round(f * 3)) });
+    const sl = this._slider(wrap, { x: o.tx, y: o.ty - 11, track: 186, fill: 165, stretch: true, knob: 70, tw: 181, th: 11, kw: 33, kh: 33, pad: 9, snap: 4, frac: o.cur / 3, onDone: f => o.pick(Math.round(f * 3)) });
     o.icons.forEach((ic, i) => { const im = this._pic(wrap, this._bm(ic), o.ix[i], o.iy, { cursor: "pointer" }); im.onclick = () => { sl.set(i / 3, false); o.pick(i); }; });
     return sl;
   }
