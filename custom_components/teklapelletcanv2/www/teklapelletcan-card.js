@@ -98,7 +98,7 @@ class TeklaPelletCANCard extends HTMLElement {
     if (text !== undefined) e.textContent = text; box.append(e); return e;
   }
   _rtc(box, rect, font, align, text) {   // jak _rt, ale tekst wysrodkowany pionowo w prostokacie (tak rysuje panel pola tekstowe o wysokosci > fontu: MEASURED na oknach Paliwo/Zasilanie)
-    const px = FONT_PX[font], e = this._el("div", "t", { left: rect[0] + "px", top: rect[1] + "px", width: rect[2] + "px", height: rect[3] + "px", textAlign: ["left", "center", "right"][align], font: px + "px/" + rect[3] + "px " + FONT });
+    const px = FONT_PX[font], e = this._el("div", "t", { left: rect[0] + "px", top: rect[1] + "px", width: rect[2] + "px", height: rect[3] + "px", display: "flex", alignItems: "center", justifyContent: ["flex-start", "center", "flex-end"][align], textAlign: ["left", "center", "right"][align], font: px + "px/1.2 " + FONT });
     if (text !== undefined) e.textContent = text; box.append(e); return e;
   }
   _pic(box, src, x, y, css) { const e = this._el("img", "", Object.assign({ position: "absolute", left: x + "px", top: y + "px" }, css)); if (src) e.src = src; box.append(e); return e; }
@@ -120,7 +120,8 @@ class TeklaPelletCANCard extends HTMLElement {
     const stx = this._rt(box, [159, 130, 200, 44], 3, 1); U(stx, "t", () => A.status.burner[st()] || ""); U(stx, "col", () => st() === 10 ? "#ff5a4a" : "#fff");
     const bt = pic(6, 348, 58), bnum = this._rt(box, [358, 53, 36, 44], 3, 1), bm = pic(122, 398, 53);
     U(bnum, "t", () => setv() === undefined ? "0" : String(Math.round(setv()))); U(bm, "img", () => this._bm(({ 0: 133, 1: 135, 2: 122, 3: 128 })[prog()] || 122));
-    [bt, bnum, bm].forEach(e => { e.style.cursor = "pointer"; e.style.pointerEvents = "auto"; e.onclick = () => this._open({ row: 0, title_pl: "Kociol", target: "KOCIOL" }); });
+    [bt, bnum, bm].forEach(e => { e.style.cursor = "pointer"; e.style.pointerEvents = "auto"; e.onclick = () => this._modeDialog("kociol", "0x2002", prog()); });   // Home: dotkniecie kafla trybu = okno Auto (home_dlg_auto), jak w panelu
+
     // dolny pasek: 7 slotow co 69 px (x = 0, 69, ... 414), 68x75: tlo 73 (puste) / 74 (ze szczelina LED); ikony i paski wg RE
     const X = i => i * 69, slots = [{ k: "menu", bg: 73 }, { k: "fuel", bg: 73 }, { k: "burner", bg: 74 }, { k: "co", n: 1, on: co >= 1 }, { k: "co", n: 2, on: co >= 2 }, { k: "cwu", on: cwu }, { k: "power", bg: 74 }];
     slots.forEach((c, i) => {
@@ -496,24 +497,24 @@ class TeklaPelletCANCard extends HTMLElement {
     upd(); this._dlg(null, w, [["OK"]]);
   }
   _stops(wrap, o) {   // wybor trybu jak w panelu: 4 ikony nad torem 186 + wypelnienie 187 + galka 70 (33x33) zatrzaskujaca sie na 4 pozycjach; wspolrzedne sceny 480x272 (wrap przesuniety o srodek ramki)
-    const sl = this._slider(wrap, { x: o.tx, y: o.ty - 11, track: 186, fill: 165, stretch: true, knob: 70, tw: 181, th: 11, kw: 33, kh: 33, pad: 9, snap: 4, frac: o.cur / 3, onDone: f => o.pick(Math.round(f * 3)) });
+    const sl = this._slider(wrap, { x: o.tx, y: o.ty - 11, track: 186, fill: 187, knob: 70, tw: 181, th: 11, kw: 33, kh: 33, pad: 9, snap: 4, frac: o.cur / 3, onDone: f => o.pick(Math.round(f * 3)) });
     o.icons.forEach((ic, i) => { const im = this._pic(wrap, this._bm(ic), o.ix[i], o.iy, { cursor: "pointer" }); im.onclick = () => { sl.set(i / 3, false); o.pick(i); }; });
     return sl;
   }
-  _modeBox() { return this._el("div", "", { position: "absolute", left: "-20px", top: "-25px", width: "480px", height: "272px" }); }
+  _modeBox(dx, dy) { return this._el("div", "", { position: "absolute", left: (dx ?? -20) + "px", top: (dy ?? -25) + "px", width: "480px", height: "272px" }); }   // domyslnie wspolrzedne sceny; okna Home/tryb: wspolrzedne inwentarza + (5,12) = scena (MEASURED), stad _modeBox(-15, -13)
   _powerDialog() {   // okno Zasilanie jak w panelu: Kociol (przelacznik) + po wierszu na obwod (Ogrzewanie 1..n, Woda uzytkowa) z suwakiem trybu 0..3 (wyl., eko, harmonogram, komfort)
-    const co = Math.max(0, Math.min(4, Math.round(this._cfgVal("0x2105") ?? 1))), cwu = (this._cfgVal("0x2106") ?? 0) !== 0, w = this._modeBox(), err = this._el("div", "er", { position: "absolute", left: "40px", top: "236px" }), T = n => (this._d.LAY.texts[n] || {}).pl;
-    this._rt(w, [30, 35, 130, 30], 1, 0, T(5) || "Kocioł");
-    const mkTg = () => { const old = w.querySelector(".tgl"); if (old) old.remove(); const t = this._toggle(w, 165, 46, (this._pv("0x2005") ?? 0) === 1, async () => { const on = (this._pv("0x2005") ?? 0) === 1, e = await this._write("0x2005", on ? 0 : 1); if (e) err.textContent = e; else { this._live["0x2005"] = on ? 0 : 1; mkTg(); } }); t.classList.add("tgl"); }; mkTg();
+    const co = Math.max(0, Math.min(4, Math.round(this._cfgVal("0x2105") ?? 1))), cwu = (this._cfgVal("0x2106") ?? 0) !== 0, w = this._modeBox(-15, -13), err = this._el("div", "er", { position: "absolute", left: "40px", top: "236px" }), T = n => (this._d.LAY.texts[n] || {}).pl;
+    this._rt(w, [30, 35, 130, 50], 1, 0, T(5) || "Kocioł");
+    const mkTg = () => { const old = w.querySelector(".tgl"); if (old) old.remove(); const t = this._toggle(w, 160, 34, (this._pv("0x2005") ?? 0) === 1, async () => { const on = (this._pv("0x2005") ?? 0) === 1, e = await this._write("0x2005", on ? 0 : 1); if (e) err.textContent = e; else { this._live["0x2005"] = on ? 0 : 1; mkTg(); } }); t.classList.add("tgl"); }; mkTg();
     const rows = []; for (let i = 1; i <= co; i++) rows.push(["Ogrzewanie " + i, "0x" + (0x2064 + i - 1).toString(16).toUpperCase(), [131, 126, 132, 124]]); if (cwu) rows.push([T(2) || "Woda użytkowa", "0x2014", [130, 127, 132, 124]]);
     const step = rows.length > 3 ? Math.floor(150 / (rows.length - 1)) : 50;
-    rows.forEach(([label, pid, icons], i) => { const dy = i * step; this._rt(w, [30, 100 + dy, 135, 30], 1, 0, label);
+    rows.forEach(([label, pid, icons], i) => { const dy = i * step; this._rt(w, [30, 100 + dy, 135, 50], 1, 0, label);
       this._stops(w, { tx: 169, ty: 120 + dy, iy: 83 + dy, ix: [164, 217, 269, 330], icons, cur: Math.max(0, Math.min(3, Math.round(this._pv(pid) ?? 0))), pick: async v => { err.textContent = ""; const e = await this._write(pid, v); if (e) err.textContent = e; else this._live[pid] = v; } }); });
     w.append(err); this._dlg(null, w, [["OK"]]);
   }
   _modeDialog(id, pid, cur) {   // okno trybu z kafla (kociol: harmonogram auto / reczny / AUTO / MAN; CO i CWU: wyl. / eko / harmonogram / komfort) - ten sam suwak z 4 pozycjami co w oknie Zasilanie
-    const w = this._modeBox(), err = this._el("div", "er", { position: "absolute", left: "40px", top: "236px" }), kot = id === "kociol", icons = kot ? [133, 135, 123, 128] : [131, 126, 132, 124], c0 = Math.max(0, Math.min(3, Math.round(cur ?? 0)));
-    const txt = this._rt(w, [0, 55, 480, 157], 2, 1, (this._d.LAY.texts[36] || {}).pl.replace(/\\n|\n/g, "\n")); txt.style.display = kot && c0 === 2 ? "" : "none";
+    const w = this._modeBox(-15, -13), err = this._el("div", "er", { position: "absolute", left: "40px", top: "236px" }), kot = id === "kociol", icons = kot ? [133, 135, 123, 128] : [131, 126, 132, 124], c0 = Math.max(0, Math.min(3, Math.round(cur ?? 0)));
+    const txt = this._rt(w, [0, 55, 480, 157], 2, 1, (this._d.LAY.texts[36] || {}).pl.replace(/\\n|\n/g, "\n")); txt.style.lineHeight = "32px"; txt.style.top = parseFloat(txt.style.top) - 4 + "px"; txt.style.display = kot && c0 === 2 ? "" : "none";   // dwie linie co 32 px (zrzut home_dlg_auto)
     this._stops(w, { tx: 139, ty: 215, iy: 178, ix: [130, 181, 237, 291], icons, cur: c0, pick: async v => { err.textContent = ""; const e = await this._write(pid, v); if (e) { err.textContent = e; return; } this._live[pid] = v; txt.style.display = kot && v === 2 ? "" : "none"; this._rerender(); } });
     w.append(err); this._dlg(null, w, [["OK"]]);
   }
