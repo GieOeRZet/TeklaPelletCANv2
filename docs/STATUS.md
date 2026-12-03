@@ -19,7 +19,7 @@ Moduł wgrany przez właściciela, pracuje z prawdziwym kotłem (Estyma igneoTou
 | Zestaw PID-ów „na żywo” (w tym 0x2006, 0x3505) + cache 320 wpisów dla pozostałych | ✅ |
 | REST + WebSocket wg `API_ESP.md`, parowanie tokenem (zapis = osobne uprawnienie) | ✅ |
 | OTA z pliku/`--latest`, rollback po nieudanym starcie | ✅ (wykonane do 0.5.29), BETA po HTTPS 🟡 |
-| `/api/update` (informacja o nowszej wersji dla HA) | ⬜ błąd `http_-1` — HA nie proponuje aktualizacji modułu |
+| `/api/update` (moduł sam pyta GitHub) | ⬜ `http_-1` (brak internetu w sieci IoT) — obejście od 0.5.35: HA sprawdza GitHub i wgrywa obraz po LAN |
 | Historia alarmów `/api/alarms` | ✅ (wpisy z kodami; pole `acked` — niespójność z RE, patrz niżej) |
 | Wykrywanie konfliktu węzła CAN 95, zegar z kotła, TLS | ⬜ |
 | Interfejs WWW osadzony w ESP | ⬜ (prototyp `ui/lite/` w toku; wymaga zmiany pkt 8 w `CLAUDE.md`) |
@@ -30,7 +30,7 @@ Pamięć: firmware 1,43 MB w slocie 1,9 MB (zapas ok. 460 KB), partycja `storage
 ## Integracja Home Assistant (`custom_components/teklapelletcanv2/`) — ok. 85%
 - ✅ encje (połączenie, alarm, ostatni alarm, temperatury, stan palnika), usługa `probe` (z polem `pids`), encje `update` (integracja przez HACS; moduł ⬜ patrz wyżej), tryb odczyt/zapis w konfiguracji (uprawnienie zapisu z konfiguracji integracji, bez wymagania administratora HA), PIN/poziomy **tylko w kartach**;
 - WebSocket dla kart: `teklapelletcanv2/{subscribe,read,write,alarms,devices,network}`; `alarms` przyjmuje `n` (1–8) i zwraca `text`;
-- ⬜ zeroconf w config flow; pełne pokrycie encjami; potwierdzanie alarmów (brak endpointu w module).
+- ✅ zeroconf w config flow (kod; 🟡 niesprawdzony w sieci IoT); 🟡 aktualizacja modułu z HA (0.5.35: pobranie z GitHub po stronie HA + wgranie po LAN; pole „Hasło urządzenia” w opcjach integracji); ⬜ pełne pokrycie encjami (przegląd); potwierdzanie alarmów (brak endpointu w module).
 
 ## Karta HA „classic” (`www/teklapelletcan-card.js`) — ok. 80%
 Dopasowanie do oryginału mierzone metryką `% pikseli o różnicy >40` (przed → po przeglądzie 2026-12-03): Paliwo 8,0 → 1,2 · PIN 7,0 → 1,5 · Zasilanie 8,8 → 2,4 · PROGRAM 13,3 → 2,9 · menu 4,3 → 3,0 · listy nastaw 5–7 → 5–6 · Home 2,3. Reszta różnic to głównie czcionka bitmapowa oryginału (Roboto Condensed zamiast niej, wysokość glifów ±1 px).

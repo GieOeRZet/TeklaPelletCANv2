@@ -57,7 +57,11 @@
         "description": "Częstotliwość odświeżania danych i wybór parametrów kotła jako encji.",
         "data": {
           "scan_interval": "Odświeżanie danych",
-          "pids": "Parametry jako encje"
+          "pids": "Parametry jako encje",
+          "ota_password": "Hasło urządzenia (do aktualizacji firmware z HA)"
+        },
+        "data_description": {
+          "ota_password": "Opcjonalne. Gdy podane, HA pobiera nową wersję z GitHub i wgrywa ją do modułu po sieci lokalnej (moduł nie potrzebuje internetu). Hasło jest przechowywane w konfiguracji HA."
         }
       }
     }

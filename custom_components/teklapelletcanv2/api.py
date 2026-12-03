@@ -86,3 +86,27 @@ class TeklaApi:
 
     async def update_status(self) -> dict[str, Any]:
         return await self.call("GET", "/api/update/status")
+
+    async def ota_push(self, password: str, image: bytes, timeout: float = 240) -> None:
+        """Wgranie obrazu firmware z HA (jak tools/ota_upload.py): login haslem urzadzenia -> odblokowanie serwisowe (5 min) -> POST /api/ota/fw."""
+        async def _json(method: str, path: str, body: dict, token: str | None = None) -> dict:
+            h = {"Authorization": f"Bearer {token}"} if token else {}
+            try:
+                async with asyncio.timeout(15):
+                    async with self._s.request(method, self.base + path, json=body, headers=h) as r:
+                        j = await r.json(content_type=None)
+            except (aiohttp.ClientError, TimeoutError) as e:
+                raise TeklaError("network", str(e)) from e
+            if not isinstance(j, dict) or not j.get("ok"):
+                raise TeklaError((j or {}).get("code", "error") if isinstance(j, dict) else "error")
+            return j
+        tok = (await _json("POST", "/api/login", {"password": password}))["token"]
+        await _json("POST", "/api/service/unlock", {"password": password}, tok)
+        try:
+            async with asyncio.timeout(timeout):
+                async with self._s.post(self.base + "/api/ota/fw", data=image, headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/octet-stream"}) as r:
+                    txt = await r.text()
+                    if r.status != 200:
+                        raise TeklaError(f"ota_http_{r.status}", txt[:200])
+        except (aiohttp.ClientError, TimeoutError) as e:
+            raise TeklaError("network", str(e)) from e
