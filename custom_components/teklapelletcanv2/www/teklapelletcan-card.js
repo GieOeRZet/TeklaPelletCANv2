@@ -302,10 +302,10 @@ class TeklaPelletCANCard extends HTMLElement {
   _rerender() { const cur = this._stack[this._stack.length - 1], lid = this._d && this._stage && this._layered(cur); if (lid) { if (["kociol", "palnik", "co1", "co2", "co3", "co4", "cwu"].includes(lid)) this._scr3(this._stage, lid, cur); else this._scr2(this._stage, lid, cur); } }
   // ===== Wyglad panelu: naglowek, lista przewijana, okna (wszystko w stalej scenie 480x272, skalowanej jednolicie) =====
   _bm(id) { return BASE + "bm/" + id + ".png"; }
-  _chrome(box, left, leftCb, title) {   // naglowek panelu: bitmapa 79 (480x45), "<" i tytul wg rect z firmware, ikona poziomu (94 / klucz 91-93), dom
+  _chrome(box, left, leftCb, title, lx) {   // naglowek panelu: bitmapa 79 (480x45), "<" i tytul wg rect z firmware, ikona poziomu (94 / klucz 91-93), dom
     const lvl = this.level, hd = this._el("div", "", { position: "absolute", left: 0, top: 0, width: "480px", height: "45px" }); box.append(hd);
     this._pic(hd, this._bm(79), 0, 0);
-    const l = this._el("div", "t", { left: "12px", top: "6px", color: "#3bb7e8", font: "20px/25px " + FONT, cursor: leftCb ? "pointer" : "default", pointerEvents: leftCb ? "auto" : "none" }, left); if (leftCb) l.onclick = leftCb; hd.append(l);
+    const l = this._el("div", "t", { left: (lx ?? 12) + "px", top: "8px", color: "#3bb7e8", font: "20px/25px " + FONT, cursor: leftCb ? "pointer" : "default", pointerEvents: leftCb ? "auto" : "none" }, left); if (leftCb) l.onclick = leftCb; hd.append(l);
     hd.append(this._el("div", "t", { left: "110px", width: "260px", top: "10px", textAlign: "center", font: "20px/25px " + FONT }, title));
     this._pic(hd, this._bm(lvl > 0 ? 90 + Math.min(3, lvl) : 94), 390, 9);
     const home = this._el("div", "", { position: "absolute", left: "430px", top: "0px", width: "50px", height: "45px", cursor: "pointer" }); home.onclick = () => this._go(["SCR:HOME:Ekran glowny:HOME:-1"]); hd.append(home);
@@ -379,17 +379,17 @@ class TeklaPelletCANCard extends HTMLElement {
   _plist(s, o) {   // lista jak w panelu: wiersze 50 px, separator poziomu (klucz 1/2/3 na srodku), przewijanie przeciaganiem
     const prev = s.querySelector(".plist"), st = prev ? prev.scrollTop : 0; s.innerHTML = "";
     const box = this._el("div", "scr l2", { background: "#292829", cursor: "default" }); box._u = []; box._sig = "plist:" + Math.random();
-    this._chrome(box, o.left, o.leftCb, o.title);
+    this._chrome(box, o.left, o.leftCb, o.title, o.lx);
     const body = this._el("div", "plist", { position: "absolute", left: 0, top: "50px", width: "480px", height: "222px" }); box.append(body);
     o.rows.forEach(r => {
       if (r.sep) { const row = this._el("div", "prow", { height: "40px", position: "relative" }); this._pic(row, this._bm(90 + r.sep), 221, 8).style.pointerEvents = "none"; row.append(this._el("div", "", { position: "absolute", left: "30px", right: "30px", bottom: 0, height: "1px", background: "rgba(90,190,210,.30)" })); body.append(row); return; }
       const row = this._el("div", "prow", { height: "50px", position: "relative", cursor: r.cb ? "pointer" : "default" }); if (r.cb) row.onclick = r.cb;
-      row.append(this._el("div", "", { position: "absolute", left: (r.icon ? 65 : 30) + "px", right: "30px", bottom: 0, height: "1px", background: "rgba(90,190,210,.30)" }));
-      if (r.icon) { const im = this._el("img", "", { position: "absolute", left: "26px", top: "0px", height: "50px", mixBlendMode: "lighten", pointerEvents: "none" }); im.src = this._ic(r.icon); row.append(im); }
-      row.append(this._el("div", "t", { left: (r.icon ? 69 : 30) + "px", top: 0, font: "26px/50px " + FONT, maxWidth: (r.toggle !== undefined ? 360 : r.value !== undefined ? 415 - String(r.value).length * 10 : 380) + "px", overflow: "hidden", textOverflow: "ellipsis" }, r.label));
+      row.append(this._el("div", "", { position: "absolute", left: (r.icon ? 65 : 30) + "px", right: "30px", top: 0, height: "1px", background: "linear-gradient(90deg,rgba(41,190,200,0),rgba(41,190,200,.15) 7%,rgba(41,190,200,.75) 29%,rgba(41,190,200,1) 50%,rgba(41,190,200,.75) 71%,rgba(41,190,200,.25) 88%,rgba(41,190,200,0))", opacity: ".25" }));   // kreska u gory wiersza (y=50+50k), gradient poziomy (MEASURED na zrzutach list)
+      if (r.icon) { const im = this._el("img", "", { position: "absolute", left: "25px", top: "0px", height: "50px", mixBlendMode: "lighten", pointerEvents: "none" }); im.src = this._ic(r.icon); row.append(im); }
+      row.append(this._el("div", "t", { left: (r.icon ? 69 : 30) + "px", top: "1px", font: "26px/50px " + FONT, maxWidth: (r.toggle !== undefined ? 360 : r.value !== undefined ? 415 - String(r.value).length * 10 : 380) + "px", overflow: "hidden", textOverflow: "ellipsis" }, r.label));
       if (r.toggle !== undefined) this._toggle(row, 398, 8, !!r.toggle, null);
-      else if (r.chev) row.append(this._el("div", "t", { right: "30px", top: 0, font: "26px/50px " + FONT }, ">"));
-      else if (r.value !== undefined) row.append(this._el("div", "t", { right: "30px", top: 0, font: "26px/50px " + FONT }, r.value));
+      else if (r.chev) row.append(this._el("div", "t", { right: "30px", top: "-2px", font: "26px/50px " + FONT }, ">"));
+      else if (r.value !== undefined) row.append(this._el("div", "t", { right: "31px", top: "1px", font: "26px/50px " + FONT }, r.value));
       body.append(row);
     });
     s.append(box); this._scrollable(body); body.scrollTop = st; this._fit(); return box;
@@ -402,7 +402,7 @@ class TeklaPelletCANCard extends HTMLElement {
       const am = A.menu.find(x => x.row === r.row) || {}, sw = r.row === 16, lg = r.row === 15, lv = rv("0x0003");
       return { icon: am.icon_sel, label: this._pol(r.title_pl), chev: !(r.target === "DLG_PIN" || lg || sw), toggle: sw ? (rv("0x3506") ? 1 : 0) : undefined, value: lg ? (lv === undefined ? "" : LANGS[Math.round(lv)] || String(Math.round(lv))) : undefined, cb: sw ? () => setv("0x3506", rv("0x3506") ? 0 : 1) : lg ? (() => { if (lv !== undefined) setv("0x0003", (Math.round(lv) + 1) % LANGS.length); }) : () => this._open(r) };
     });
-    this._plist(s, { left: "EKRAN GŁ.", leftCb: () => this._go(["SCR:HOME:Ekran glowny:HOME:-1"]), title: "MENU", rows });
+    this._plist(s, { left: "EKRAN GŁ.", lx: 16, leftCb: () => this._go(["SCR:HOME:Ekran glowny:HOME:-1"]), title: "MENU", rows });
     if (!noPoll) this._poll("MENU", ["0x0003", "0x3506"], () => this._menuView(this._stage, true), 2);
   }
   _poll(cur, pids, redraw, times) {   // odczyt PID-ow z kotla przez modul (kilka razy co 1,5 s; porcje po 12), po odczycie ponowne rysowanie ekranu
