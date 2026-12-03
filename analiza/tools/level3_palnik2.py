@@ -19,7 +19,7 @@ def rec(tag):
 def reset():
     hits.clear(); t.log.clear(); [v.clear() for v in s.trace.values()]
 reset(); assert nav.tap_row_from_top(1); rec("p1"); st = os.path.join(outd, "L%d_palnik_p1.state" % level); s.checkpoint(st)
-ATT = [("tap_right_h60", lambda: s.tap(450, 136, hold=60, settle=800)), ("tap_right_h400", lambda: s.tap(450, 136, hold=400, settle=800)), ("tap_right_h900", lambda: s.tap(450, 136, hold=900, settle=800)),
+ATT = [("L_then_R", lambda: (s.tap(30, 136, hold=150, settle=60), s.tap(450, 136, hold=150, settle=800))), ("R_then_L_then_R", lambda: (s.tap(450, 136, hold=150, settle=60), s.tap(30, 136, hold=150, settle=60), s.tap(450, 136, hold=150, settle=800))), ("tap_right_h60", lambda: s.tap(450, 136, hold=60, settle=800)), ("tap_right_h400", lambda: s.tap(450, 136, hold=400, settle=800)), ("tap_right_h900", lambda: s.tap(450, 136, hold=900, settle=800)),
        ("swipe_left", lambda: s.swipe(440, 136, 40, 136, ticks=300, steps=15, pause_end=0)), ("swipe_right", lambda: s.swipe(40, 136, 440, 136, ticks=300, steps=15, pause_end=0)),
        ("tap_left_h150", lambda: s.tap(30, 136, hold=150, settle=800)), ("swipe_left_slow", lambda: s.swipe(470, 136, 250, 136, ticks=800, steps=20, pause_end=100))]
 for nm, act in ATT:
