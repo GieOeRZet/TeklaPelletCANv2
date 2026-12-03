@@ -274,8 +274,8 @@ private fun ThemeCard() {
         Text("Motyw aplikacji", color = Txt)
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for ((v, n) in listOf(0 to "Systemowy", 1 to "Jasny", 2 to "Ciemny")) {
-                if (mode == v) Button({ }, Modifier.weight(1f)) { Text(n, fontSize = 13.sp) }
-                else GlassButton({ mode = v; Ctl.themeMode = v }, Modifier.weight(1f)) { Text(n, color = Txt, fontSize = 13.sp) }
+                if (mode == v) Button({ }, Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 4.dp)) { Text(n, fontSize = 13.sp, maxLines = 1, softWrap = false) }
+                else GlassButton({ mode = v; Ctl.themeMode = v }, Modifier.weight(1f)) { Text(n, color = Txt, fontSize = 13.sp, maxLines = 1, softWrap = false) }
             }
         }
     }
