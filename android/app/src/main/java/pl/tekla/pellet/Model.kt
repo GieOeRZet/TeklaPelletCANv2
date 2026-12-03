@@ -74,11 +74,13 @@ class AppModel(ctx: Context) {
     fun scale(pid: String): Double = pidScale[normPid(pid)] ?: 1.0
     val lists: Map<String, List<SetRow>> = mm.getJSONObject("lists").let { l ->
         l.keys().asSequence().associateWith { key ->
+            // obwody CO2..CO4: rejestry instancji sa kolejne (baza + n - 1); model ma te same PID-y list dla wszystkich obwodow
+            val inst = if (key.substringAfter("|").substringBefore("|") == "OGRZEWANIE") key.substringBefore("|").removePrefix("0x").toInt(16) - 1 else 0
             l.getJSONArray(key).objs().map { r ->
                 val od = r.optJSONObject("options")
                 val opts: List<Opt>? = if (od != null) od.keys().asSequence().map { it.toInt() }.sorted().map { k -> Opt(k, if (od.isNull(k.toString())) (if (k == 0) "Wyłączone" else "Włączone") else od.getString(k.toString())) }.toList()
                 else r.optJSONArray("options_dialog")?.strs()?.drop(1)?.mapIndexed { i, s -> Opt(i, s) }
-                SetRow(r.str("pid")?.let { normPid(it) }, r.str("label_pl") ?: "", r.optInt("level_min", 0), r.dbl("min", 0.0), r.dbl("max", 0.0), r.dbl("step", 1.0), r.dbl("default", 0.0), opts, r.str("kind") ?: "", r.str("dialog") ?: "")
+                SetRow(r.str("pid")?.let { normPid(it) }?.let { if (inst > 0) "0x%04X".format(it.removePrefix("0x").toInt(16) + inst) else it }, r.str("label_pl") ?: "", r.optInt("level_min", 0), r.dbl("min", 0.0), r.dbl("max", 0.0), r.dbl("step", 1.0), r.dbl("default", 0.0), opts, r.str("kind") ?: "", r.str("dialog") ?: "")
             }
         }
     }
