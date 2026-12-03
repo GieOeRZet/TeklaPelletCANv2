@@ -1,3 +1,6 @@
+## Niewydane (ikona aplikacji)
+- Android: ikona launchera (adaptacyjna: tlo #061A2E + kociol z plomieniem, wersja monochromatyczna do ikon tematycznych Androida 13+) wg grafiki PelletCAN wlasciciela; pelna grafika zrodlowa w `docs/ikona/pelletcan_master_1254.png`. Niesprawdzone na telefonie; kompilacje sprawdzi CI.
+
 ## 0.5.39 — karta classic: widgety warunkowe, tempo animacji, domkniecie luk RE (tylko karta HA + lista encji)
 Nic w module ESP ani w aplikacji Android (OTA niepotrzebne). Po aktualizacji w HA: restart + Ctrl+F5 (nowe `layout.json`, `rules.json`). Lista encji w konfiguracji integracji nie pokazuje juz numerow rejestrow.
 
