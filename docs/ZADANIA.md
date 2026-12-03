@@ -22,7 +22,7 @@ Kolejność = rekomendowana. Każde zadanie: cel, gdzie, kryterium „zrobione�
 ## D. Android
 12. Parowanie tokenem, lista wielu urządzeń, mDNS (`Source.kt`, `App.kt`, `MainActivity.kt`; klucz urządzenia = `id`).
 13. Ekran modułu pod nowe API (operacje serwisowe po `POST /api/service/unlock`, Wi‑Fi, IP z `POST /api/net/confirm`, klienci, hasło).
-14a. Android: znacznik alarmu na Pulpicie wg reguły panelu (aktywny lub niepotwierdzony; bitmapa 2) i przycisk potwierdzenia alarmu (`POST /api/alarms/ack`).
+14a. ~~Android: znacznik alarmu na Pulpicie wg reguły panelu (aktywny lub niepotwierdzony; bitmapa 2) i przycisk potwierdzenia alarmu (`POST /api/alarms/ack`).~~ — zrobione (niewydane; do sprawdzenia na kotle po OTA).
 14. Okna trybu CO/CWU/kotła i Zasilanie wg wzorca karty (suwak z ikonami trybów, zrzuty `home_dlg_*`); suwak + przyciski ±.
 15. Wysyłanie logów/zgłoszeń z aplikacji — **zawieszone** (pomysł: wariant z pośrednikiem bez konta GitHub; patrz rozmowa 2026-12-03).
 

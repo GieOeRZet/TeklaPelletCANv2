@@ -136,7 +136,7 @@ fun TeklaApp() {
                 if (!src.isDemo) { val f = src.fwUpdateInfo(); if (f != null && f.third) Ctl.notify("Dostępna nowa wersja firmware modułu ${f.second} (Ustawienia › Dostęp › Aktualizacje)") }
             }
             var alarmActive by remember { mutableStateOf(false) }
-            LaunchedEffect(src) { while (true) { alarmActive = src.alarms().any { it.state == "AKTYWNY" }; delay(5000) } }
+            LaunchedEffect(src) { while (true) { alarmActive = src.alarms().any { it.active || it.unconfirmed }; delay(5000) } }
             fun go(s: String) {
                 if (s == "home") { stack.clear(); stack.add("home") }
                 else if (stack.last() != s) stack.add(s)
@@ -767,8 +767,26 @@ fun SchedView(ui: Ui, id: String) {
 
 @Composable
 fun AlarmsView(ui: Ui) {
-    var a by remember { mutableStateOf<List<AlarmRow>?>(null) }; LaunchedEffect(Unit) { a = ui.src.alarms() }
-    Card("Historia alarmów") { if (a == null) Text("…", color = Mut) else if (a!!.isEmpty()) Text("Brak alarmów", color = Mut); for (r in a ?: emptyList()) RowItem("${r.n}. [${r.code}] ${r.text}", r.state) }
+    var a by remember { mutableStateOf<List<AlarmRow>?>(null) }; var rev by remember { mutableStateOf(0) }
+    LaunchedEffect(rev) { a = ui.src.alarms() }
+    val scope = rememberCoroutineScope(); val th = LocalTeklaGlassTheme.current
+    Card("Historia alarmów") {
+        if (a == null) Text("…", color = Mut) else if (a!!.isEmpty()) Text("Brak alarmów", color = Mut)
+        for (r in a ?: emptyList()) {
+            val hot = r.active || r.unconfirmed
+            Row(Modifier.fillMaxWidth().padding(vertical = 10.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("${r.n}. [${r.code}] ${r.text}", color = if (hot) th.alarm else Txt, fontSize = 15.sp)
+                    Text(r.state, color = if (hot) th.alarm else Mut, fontSize = 12.sp)
+                }
+                if (r.unconfirmed) GlassButton({
+                    if (!ui.full) ui.toast("Potwierdzanie wymaga tokenu z uprawnieniem zapisu")
+                    else scope.launch { val e = ui.src.alarmAck(r.n); ui.toast(e ?: "Alarm potwierdzony"); rev++ }
+                }) { Text("POTWIERDŹ", color = Txt, fontSize = 12.sp) }
+            }
+            HorizontalDivider(color = Line)
+        }
+    }
 }
 
 @Composable
