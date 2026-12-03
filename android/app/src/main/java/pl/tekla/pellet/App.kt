@@ -626,10 +626,10 @@ fun ScreenView(ui: Ui, s: ScreenDef) { ScreenTile(ui, s); ScreenSettings(ui, s) 
 /** Glowny kafel ekranu podrzednego: przypiety na gorze, nie przewija sie razem z nastawami. */
 @Composable
 fun ScreenTile(ui: Ui, s: ScreenDef) {
-    // Jednolity uklad glownego kafla wszystkich ekranow podrzednych (ta sama wysokosc 196 dp, te same pozycje): grafika po lewej, po prawej kolejno
+    // Jednolity uklad glownego kafla wszystkich ekranow podrzednych (ta sama wysokosc 214 dp, te same pozycje): grafika po lewej, po prawej kolejno
     // stale "sloty" (status 26 dp, duza wartosc, nastawa 36 dp), a wskazniki wyjsc w stalym rzedzie na dole kafla (56 dp) - zawsze na tej samej wysokosci
     val kvMode = s.big == null || s.state != null   // palnik/solary/magazyn/kaskada: lista wartosci zamiast slotow
-    Column(Modifier.fillMaxWidth().glassFace(RoundedCornerShape(18.dp), radius = 18.dp, depth = true, hazeState = LocalHazeOpt.current).height(196.dp).padding(horizontal = 14.dp, vertical = 14.dp)) {
+    Column(Modifier.fillMaxWidth().glassFace(RoundedCornerShape(18.dp), radius = 18.dp, depth = true, hazeState = LocalHazeOpt.current).height(214.dp).padding(horizontal = 14.dp, vertical = 14.dp)) {
         Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.weight(.38f).fillMaxHeight(), contentAlignment = Alignment.Center) { PanelArt(ui, s, 104) }
             Column(Modifier.weight(.62f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
