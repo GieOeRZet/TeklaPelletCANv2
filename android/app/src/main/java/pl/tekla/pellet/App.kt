@@ -175,7 +175,7 @@ fun TeklaApp() {
                                     }
                                 } else if (ui.m.screens.containsKey(screen)) {
                                     // ekrany podrzedne (kociol, palnik, CO, CWU...): kafel na gorze zablokowany, pod nim przewijane nastawy
-                                    Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Column(Modifier.fillMaxSize().padding(start = 10.dp, end = 10.dp, top = 7.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {   // jak Pulpit: 10 dp z boku, 7 dp od naglowka
                                         key(screen) { ScreenTile(ui, ui.m.screens[screen]!!) }
                                         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                             key(screen) { ScreenSettings(ui, ui.m.screens[screen]!!) }
@@ -216,26 +216,26 @@ fun TopBar(ui: Ui, screen: String, conn: Boolean, demo: Boolean) {
     val t = LocalTeklaGlassTheme.current
     Row(
         Modifier.fillMaxWidth()
-            .statusBarsPadding()
-            .padding(horizontal = 14.dp, vertical = 9.dp),
+            .statusBarsPadding().height(44.dp)   // ta sama wysokosc co naglowek Pulpitu => glowny kafel zaczyna sie na tej samej wysokosci na wszystkich ekranach
+            .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, color = Txt, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(title, color = Txt, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Text(java.text.SimpleDateFormat("EEE, d MMM · HH:mm", java.util.Locale("pl")).format(now), color = Mut, fontSize = 11.sp)
         }
         // poziom dostepu: klucz z cyfra (bitmapy panelu 91-93) tylko gdy odblokowany; na poziomie 0 nic nie widac (dotyk w to miejsce otwiera okno PIN)
         if (ui.level in 1..3) Box(Modifier.glassFace(RoundedCornerShape(20.dp), radius = 16.dp).clickable { ui.open(Dlg.Pin) }.padding(horizontal = 12.dp, vertical = 5.dp)) { Ic(90 + ui.level, 24.dp, tint = if (!Pal.dark) Color(0xFF3F4E5A) else null) }
         else Box(Modifier.size(44.dp, 34.dp).clickable { ui.open(Dlg.Pin) })
         Spacer(Modifier.width(6.dp))
-        Chip("", if (demo) Warn else if (conn) Okc else Bad) { ui.go("appset") }   // stan polaczenia: zolty = tryb demo (brak sparowanego modulu), zielony = polaczono, czerwony = brak polaczenia
+        Chip(if (demo) "Demo" else if (conn) "Połączono" else "Brak połączenia", if (demo) Warn else if (conn) Okc else Bad) { ui.go("appset") }   // stan polaczenia: zolty = tryb demo (brak sparowanego modulu), zielony = polaczono, czerwony = brak polaczenia
 
     }
 }
 @Composable
 fun Chip(t: String, dot: Color, click: () -> Unit) {
     Row(Modifier.glassFace(RoundedCornerShape(20.dp)).clickable(onClick = click).padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(7.dp).background(dot, RoundedCornerShape(4.dp))); if (t.isNotEmpty()) { Spacer(Modifier.width(6.dp)); Text(t, color = Mut, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
+        Box(Modifier.size(7.dp).background(dot, RoundedCornerShape(4.dp))); if (t.isNotEmpty()) { Spacer(Modifier.width(6.dp)); Text(t, color = Mut, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false) }
     }
 }
 
@@ -744,12 +744,26 @@ fun SwitchRow(ui: Ui, label: String, pid: String, cur: Double?, onSet: (Double) 
 
 @Composable
 fun ConfigView(ui: Ui) {
-    Card("Konfiguracja kotła") {
-        for (r in ui.m.config.filter { it.levelMin <= ui.level }) {
-            val cur = ui.n(r.pid); RowItem(r.label, if (cur == null) "…" else r.options?.firstOrNull { it.v == Math.round(cur).toInt() }?.label ?: f1(cur, 0), false) { ui.open(Dlg.EditCfg(r)) }
+    // wartosci jak w listach nastaw: z pamieci podrecznej modulu, brakujace dociagane (do 8 razy co 1,2 s), potem odswiezanie co 10 s
+    var lv by remember { mutableStateOf<Map<String, Double>>(emptyMap()) }
+    LaunchedEffect(Unit) { val pids = ui.m.config.map { it.pid }; var tries = 0; while (true) { val got = ui.src.read(pids); lv = lv + got; CfgCache.m.putAll(got); val missing = pids.any { lv[it] == null }; delay(if (missing && tries < 8) 1200L else 10000L); tries++ } }
+    // jak w panelu: poziom 0 zawsze, po PIN-ie dochodza odciecia "poziom 1..N"
+    for (level in 0..3) {
+        if (level > ui.level) break
+        val grp = ui.m.config.filter { it.levelMin == level }
+        if (grp.isEmpty()) continue
+        Card(if (level == 0) "Konfiguracja kotła" else "Konfiguracja kotła - poziom $level") {
+            for (r in grp) {
+                val cur = lv[r.pid] ?: ui.n(r.pid)
+                if (r.min == 0.0 && r.max == 1.0 && r.options != null) SwitchRow(ui, r.label, r.pid, cur) { nv -> lv = lv + (r.pid to nv); CfgCache.m[r.pid] = nv }
+                else RowItem(r.label, if (cur == null) "…" else r.options?.firstOrNull { it.v == Math.round(cur).toInt() }?.label ?: f1(cur, 0), false) { ui.open(Dlg.EditCfg(r)) }
+            }
         }
     }
 }
+
+/** Ostatnio odczytane wartosci parametrow konfiguracji (dla okna edycji, gdy PID nie jest w zestawie "na zywo"). */
+object CfgCache { val m = HashMap<String, Double>() }
 
 @Composable
 fun SchedView(ui: Ui, id: String) {
@@ -824,34 +838,55 @@ private val OUT_ROWS = listOf(
     OutRow("Mieszacz CO1", "0x214A", "CLOSE/OPEN"), OutRow("Mieszacz CO2", "0x214B", "CLOSE/OPEN"), OutRow("Mieszacz CO3", "0x214C", "CLOSE/OPEN"), OutRow("Mieszacz CO4", "0x214D", "CLOSE/OPEN"),
     OutRow("Mieszacz powrotu", "0x216D", "CLOSE/OPEN"))
 
+/** Przelacznik 3-polowy o stalej szerokosci (te same wymiary w kazdym wierszu): A (auto) / OFF / ON albo A / CLOSE / OPEN. */
+@Composable
+private fun OutSegments(names: List<String>, cur: Int, onPick: (Int) -> Unit) {
+    Row(Modifier.width(168.dp).height(34.dp).clip(RoundedCornerShape(10.dp)).border(1.dp, Mut.copy(alpha = .45f), RoundedCornerShape(10.dp))) {
+        for ((i, n) in names.withIndex()) {
+            val on = cur == i
+            Box(Modifier.weight(1f).fillMaxHeight().background(if (on) Acc.copy(alpha = .30f) else Color.Transparent).clickable { onPick(i) }, contentAlignment = Alignment.Center) {
+                Text(n, color = if (on) Acc else Txt, fontSize = 12.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, maxLines = 1, softWrap = false)
+            }
+            if (i < names.size - 1) Box(Modifier.width(1.dp).fillMaxHeight().background(Mut.copy(alpha = .3f)))
+        }
+    }
+}
+
 @Composable
 fun OutTestView(ui: Ui) {
     val scope = rememberCoroutineScope(); val sel = remember { mutableStateMapOf<String, Int>() }; val pw = remember { mutableStateMapOf<String, Float>() }
     fun send(pid: String, v: Double, onFail: () -> Unit = {}) { scope.launch { val e = ui.src.write(pid, v); if (e != null) { onFail(); ui.toast(e) } } }
-    Card("Test wyjść") {
-        for (r in OUT_ROWS) {
-            val cur = sel[r.pid] ?: 0; val names = listOf("A") + r.cmd.split("/")
-            Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(r.label, color = Txt, fontSize = 15.sp, modifier = Modifier.weight(1f))
-                    for ((i, n) in names.withIndex()) {
-                        val on = cur == i
-                        Box(Modifier.padding(start = 6.dp).size(width = if (n.length > 3) 60.dp else 46.dp, height = 36.dp).clip(RoundedCornerShape(8.dp))
-                            .background(if (on) Acc.copy(alpha = .28f) else Color.Transparent).border(1.dp, if (on) Acc else Mut.copy(alpha = .5f), RoundedCornerShape(8.dp))
-                            .clickable { val old = cur; sel[r.pid] = i; send(r.pid, i.toDouble()) { sel[r.pid] = old } }, contentAlignment = Alignment.Center) {
-                            Text(n, color = if (on) Acc else Txt, fontSize = 13.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal) }
-                    }
-                }
-                if (r.power != null) { val p = r.power; val v = pw[p] ?: (if (p == "0x2288") 100f else 50f)
+    val coN = ((ui.n("0x2105") ?: 4.0).toInt()).coerceIn(0, 4); val cwuOn = (ui.n("0x2106") ?: 1.0) != 0.0
+    // grupy wg ekranow panelu; obwody CO ponad liczbe z konfiguracji i CWU bez zbiornika sa ukryte
+    fun visible(r: OutRow): Boolean { val m = Regex("CO([1-4])$").find(r.label); if (m != null) return m.groupValues[1].toInt() <= coN; return cwuOn || !r.label.contains("CWU") }
+    val groups = listOf(
+        "Pompy" to listOf("0x2296", "0x374A", "0x2286", "0x311F", "0x229D", "0x229E", "0x229F", "0x22A0"),
+        "Palnik" to listOf("0x2259", "0x2279", "0x2285", "0x2284", "0x2295", "0x2283", "0x2293"),
+        "Magazyn paliwa" to listOf("0x351E", "0x351F"),
+        "Mieszacze" to listOf("0x214A", "0x214B", "0x214C", "0x214D", "0x216D"))
+    for ((title, pids) in groups) {
+        val rows = pids.mapNotNull { p -> OUT_ROWS.firstOrNull { it.pid == p } }.filter { visible(it) }
+        if (rows.isEmpty()) continue
+        Card(title) {
+            for ((ri, r) in rows.withIndex()) {
+                val cur = sel[r.pid] ?: 0; val names = listOf("A") + r.cmd.split("/")
+                val main = r.label.substringBefore(" ("); val sub = if (r.label.contains(" (")) r.label.substringAfter(" (").removeSuffix(")") else null
+                Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Moc", color = Mut, fontSize = 12.sp, modifier = Modifier.width(36.dp))
-                        Slider(v, { pw[p] = it }, valueRange = 0f..100f, onValueChangeFinished = { send(p, Math.round(pw[p] ?: v).toDouble()) }, modifier = Modifier.weight(1f))
-                        Text("${Math.round(v)}%", color = Txt, fontSize = 13.sp, modifier = Modifier.width(44.dp), textAlign = TextAlign.End) } }
+                        Column(Modifier.weight(1f).padding(end = 8.dp)) { Text(main, color = Txt, fontSize = 15.sp, maxLines = 2); if (sub != null) Text(sub, color = Mut, fontSize = 11.sp, maxLines = 1) }
+                        OutSegments(names, cur) { i -> val old = cur; sel[r.pid] = i; send(r.pid, i.toDouble()) { sel[r.pid] = old } }
+                    }
+                    if (r.power != null) { val p = r.power; val v = pw[p] ?: (if (p == "0x2288") 100f else 50f)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Moc", color = Mut, fontSize = 12.sp, modifier = Modifier.width(40.dp))
+                            Slider(v, { pw[p] = it }, valueRange = 0f..100f, onValueChangeFinished = { send(p, Math.round(pw[p] ?: v).toDouble()) }, modifier = Modifier.weight(1f))
+                            Text("${Math.round(v)}%", color = Txt, fontSize = 13.sp, modifier = Modifier.width(44.dp), textAlign = TextAlign.End) } }
+                }
+                if (ri < rows.size - 1) HorizontalDivider(color = Mut.copy(alpha = .2f))
             }
-            HorizontalDivider(color = Mut.copy(alpha = .2f))
         }
-        Text("A = sterowanie przez logikę kotła, OFF/ON (ruszt i mieszacze: CLOSE/OPEN) = wymuszenie. Zapis wymaga uprawnienia zapisu; wybór nie jest odczytywany z kotła, ekran pokazuje ostatnie stuknięcie.", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
     }
+    Text("A = sterowanie przez logikę kotła, OFF/ON (ruszt i mieszacze: CLOSE/OPEN) = wymuszenie. Zapis wymaga uprawnienia zapisu; wybór nie jest odczytywany z kotła, ekran pokazuje ostatnie stuknięcie.", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 6.dp))
 }
 
 @Composable
@@ -912,11 +947,24 @@ fun Dialogs(ui: Ui, d: Dlg, close: () -> Unit) {
             fun setPower(want: Boolean) { if (!ui.full) { ui.toast("Sterowanie wymaga tokenu z uprawnieniem zapisu"); return }; ui.toast("Wysyłam zmianę z odczytem zwrotnym…"); scope.launch { val e = ui.src.write("0x2005", if (want) 1.0 else 0.0); if (e != null) ui.toast(e) } }
             if (confirmOff) AlertDialog(onDismissRequest = { confirmOff = false }, title = { Text("Wyłączyć kocioł?") }, text = { Text("Kocioł zostanie wyłączony (zasilanie 0x2005 = 0).") },
                 confirmButton = { TextButton({ confirmOff = false; setPower(false) }) { Text("Wyłącz") } }, dismissButton = { TextButton({ confirmOff = false }) { Text("Anuluj") } })
-            AlertDialog(onDismissRequest = close, title = { Text("Zasilanie") }, text = {
+            @Composable fun modeRow(label: String, pid: String) {
+                val cur = ui.n(pid)?.toInt()
+                Text(label, color = Txt, fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 12.dp, bottom = 6.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (m in ui.m.programModes) {
+                        val sel = cur == m.v
+                        Column(Modifier.weight(1f).height(62.dp).clip(RoundedCornerShape(12.dp)).then(if (sel) Modifier.background(Acc.copy(alpha = .30f)).border(1.dp, Acc, RoundedCornerShape(12.dp)) else Modifier.border(1.dp, Mut.copy(alpha = .4f), RoundedCornerShape(12.dp)))
+                            .clickable { scope.launch { val e = ui.src.write(pid, m.v.toDouble()); ui.toast(e ?: "Zapisano") } }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                            Ic(m.icon, 22.dp); Spacer(Modifier.height(4.dp)); Text(m.label, color = if (sel) Acc else Mut, fontSize = 10.sp, maxLines = 1, softWrap = false, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal)
+                        }
+                    }
+                }
+            }
+            AlertDialog(onDismissRequest = close, modifier = Modifier.fillMaxWidth(.95f), properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false), title = { Text("Zasilanie") }, text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) { Text("Kocioł", color = Txt, fontSize = 16.sp, modifier = Modifier.weight(1f)); Switch(checked = on, onCheckedChange = { want -> if (want) setPower(true) else confirmOff = true }) }
-                    for (i in 1..coN) { HorizontalDivider(color = Line); Text("Ogrzewanie $i", color = Txt, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp)); Box(Modifier.horizontalScroll(rememberScrollState())) { ModeChips(ui, "0x" + (0x2064 + i - 1).toString(16).uppercase()) } }
-                    if (cwuOn) { HorizontalDivider(color = Line); Text("Woda użytkowa", color = Txt, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp)); Box(Modifier.horizontalScroll(rememberScrollState())) { ModeChips(ui, "0x2014") } }
+                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) { Text("Kocioł", color = Txt, fontSize = 16.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f)); Switch(checked = on, onCheckedChange = { want -> if (want) setPower(true) else confirmOff = true }) }
+                    for (i in 1..coN) { HorizontalDivider(color = Line, modifier = Modifier.padding(top = 6.dp)); modeRow(if (coN > 1) "Ogrzewanie $i" else "Ogrzewanie", "0x" + (0x2064 + i - 1).toString(16).uppercase()) }
+                    if (cwuOn) { HorizontalDivider(color = Line, modifier = Modifier.padding(top = 6.dp)); modeRow("Woda użytkowa", "0x2014") }
                 }
             }, confirmButton = { TextButton(close) { Text("OK") } }) }
         is Dlg.Mode -> { AlertDialog(onDismissRequest = close, title = { Text("Dostęp ESP") }, text = { Text("ESP pracuje w trybie Full. Uprawnienia zapisu są kontrolowane lokalnie przez poziom dostępu aplikacji oraz walidację modelu urządzenia.") }, confirmButton = { TextButton(close) { Text("OK") } }) }
@@ -925,7 +973,7 @@ fun Dialogs(ui: Ui, d: Dlg, close: () -> Unit) {
             val sc = ui.m.scale(pid)
             if (r.options != null) ChooseDialog(r.label, r.options, d.cur?.let { Math.round(it).toInt() }, err, close) { v -> scope.launch { val e = ui.src.write(pid, v.toDouble()); if (e == null) { d.done(v.toDouble()); ui.toast("Zapisano"); close() } else err = e } }
             else NumberDialog(r.label, r.min * sc, r.max * sc, (r.step * sc).let { if (it <= 0.0) 1.0 else it }, d.cur ?: (r.def * sc), err, close) { v -> scope.launch { val e = ui.src.write(pid, v); if (e == null) { d.done(v); ui.toast("Zapisano"); close() } else err = e } } }
-        is Dlg.EditCfg -> { val r = d.row; val cur = ui.n(r.pid)
+        is Dlg.EditCfg -> { val r = d.row; val cur = ui.n(r.pid) ?: CfgCache.m[r.pid]
             if (r.options != null) ChooseDialog(r.label, r.options, cur?.let { Math.round(it).toInt() }, err, close) { v -> scope.launch { val e = ui.src.write(r.pid, v.toDouble()); if (e == null) { ui.toast("Zapisano"); close() } else err = e } }
             else NumberDialog(r.label, r.min, r.max, 1.0, cur ?: r.def, err, close) { v -> scope.launch { val e = ui.src.write(r.pid, v); if (e == null) { ui.toast("Zapisano"); close() } else err = e } } }
     }

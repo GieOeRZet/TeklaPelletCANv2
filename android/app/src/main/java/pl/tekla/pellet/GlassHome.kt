@@ -196,22 +196,20 @@ private fun ErgieLogo(modifier: Modifier = Modifier) {
 @Composable
 fun GlassHomeHeader(ui: Ui, connected: Boolean) {
     val t = LocalTeklaGlassTheme.current
-    // Jeden rzad, wyrownany w pionie: logo z lewej, "kontrolka + Polaczono" na srodku, ikona powiadomien z prawej
+    // Jeden rzad (44 dp, jak naglowek ekranow podrzednych): logo z lewej, z prawej stan polaczenia (kropka + napis) i ikona powiadomien
     Row(
         Modifier.fillMaxWidth().statusBarsPadding().height(44.dp).padding(start = 14.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) { ErgieLogo(Modifier.height(28.dp).aspectRatio(600f / 118f)) }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Box(Modifier.size(9.dp).clip(CircleShape).background(if (connected) t.activeGreen else t.alarm))
-            Text(if (connected) "Połączono" else "Brak połączenia", color = t.textSecondary, fontSize = 12.sp, maxLines = 1)
+            Text(if (connected) "Połączono" else "Brak połączenia", color = t.textSecondary, fontSize = 12.sp, maxLines = 1, softWrap = false)
         }
-        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-            Box(Modifier.size(42.dp).clickable { ui.go("alarms") }, contentAlignment = Alignment.Center) {
-                SimpleHomeGlyph("alarm", 28.dp, t.textSecondary)
-                if (ui.alarmActive) {
-                    Box(Modifier.align(Alignment.TopEnd).size(12.dp).clip(CircleShape).background(t.alarm).border(1.dp, t.background, CircleShape))
-                }
+        Box(Modifier.size(42.dp).clickable { ui.go("alarms") }, contentAlignment = Alignment.Center) {
+            SimpleHomeGlyph("alarm", 28.dp, t.textSecondary)
+            if (ui.alarmActive) {
+                Box(Modifier.align(Alignment.TopEnd).size(12.dp).clip(CircleShape).background(t.alarm).border(1.dp, t.background, CircleShape))
             }
         }
     }
@@ -430,7 +428,7 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
             m.valuePid?.let { pid ->
                 val value = Ctl.source?.values?.value?.get(pid)
                 val unit = if (m.id == "fuel") " kg" else " °C"
-                Text("${f1(value)}$unit", color = t.text, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                Text(androidx.compose.ui.text.buildAnnotatedString { append(f1(value)); withStyle(androidx.compose.ui.text.SpanStyle(fontSize = 13.sp, fontWeight = FontWeight.Normal)) { append(unit) } }, color = t.text, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)   // jednostka mniejsza => "13.0 kg" miesci sie w jednej linii
             }
             m.secondPid?.let { pid ->
                 val value = Ctl.source?.values?.value?.get(pid)
