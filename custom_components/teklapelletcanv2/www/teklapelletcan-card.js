@@ -72,6 +72,11 @@ class TeklaPelletCANCard extends HTMLElement {
     if (cur.startsWith("CFG")) { this._cfgView(s); return; }
     if (cur.startsWith("SCR:PROGRAM")) { this._programView(s); return; }
     if (cur.startsWith("SCR:TEST_WYJSC")) { this._outTest(s); return; }
+    if (cur.startsWith("SCR:STATYSTYKI")) { this._statView(s, cur); return; }
+    if (cur.startsWith("SCR:SIEC")) { this._siecView(s, cur); return; }
+    if (cur.startsWith("SCR:INTERNET")) { this._inetView(s, cur); return; }
+    if (cur.startsWith("SCR:INFO")) { this._infoView(s, cur); return; }
+    if (cur.startsWith("SCR:ALARMY")) { this._alarmView(s, cur); return; }
     if (cur.startsWith("SCR:")) { const [, node, title, target, row] = cur.split(":"); if (!this._d.S[node]) { s.innerHTML = "<div class='list'><div class='mut'>Ładowanie…</div></div>"; fetch(BASE + "screens/" + node + ".json").then(r => r.ok ? r.json() : null).then(j => { if (j) this._d.S[node] = j; if (this._stack[this._stack.length - 1] === cur) this._render(); }).catch(() => {}); return; } this._screen(s, node, title, target, row); return; }
     if (cur.startsWith("LISTA:")) { const [, key, title] = cur.split(":"); this._listView(s, cur, key, title); return; }
     const m = document.createElement("div"); m.className = "list"; m.append(this._head((M.nodes[cur] || {}).title || cur)); s.append(m);
@@ -141,12 +146,14 @@ class TeklaPelletCANCard extends HTMLElement {
     try { const r = await this._hass.callWS(Object.assign({ type: "teklapelletcanv2/write", pid, value }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})); this._read[pid] = r && r.value !== undefined ? r.value : value; this._live[pid] = this._read[pid]; return null; }
     catch (e) { const m = (e && (e.message || e.code)) || String(e); return m.length > 140 ? "Zapis nie powiódł się." : m; }
   }
-  _stepper(init, lo, hi, steps, onChange, fmt, temp) {   // edycja liczby jak w panelu: wartosc 64 px, suwak (tor 163 / wypelnienie 165 / galka 69), pasek - / +
-    const w = this._el("div", "num", { position: "relative", height: "170px", margin: "0" }), val = this._el("div", "t", { left: 0, width: "440px", top: "28px", textAlign: "center", font: "64px/72px " + FONT }), row = this._el("div", "", { position: "absolute", left: "24px", top: "152px", width: "290px", height: "34px", display: "flex", gap: "4px" });
-    let v = Math.min(hi, Math.max(lo, init)); const frac = x => hi > lo ? (x - lo) / (hi - lo) : 0, q = Math.min(...steps.map(Math.abs).filter(x => x > 0)) || 1, sl = this._slider(w, { x: 39, y: 110, track: 163, fill: temp ? 167 : 165, knob: 69, tw: 301, th: 16, kw: 46, kh: 46, pad: 9, frac: frac(v), onChange: f => upd(lo + f * (hi - lo), true, true) });
-    const upd = (nv, fire, fromSlider) => { v = Math.min(hi, Math.max(lo, Math.round(nv / q) * q)); v = Math.round(v * 1000) / 1000; val.textContent = fmt(v); if (!fromSlider) sl.set(frac(v), false); if (fire) onChange(v); }; upd(v, false);
-    steps.forEach(d => { const b = this._el("button", "", { flex: 1, background: "linear-gradient(#6a6a6a,#444)", border: "1px solid #2a2a2a", borderRadius: "4px", color: "#eee", font: "20px/30px " + FONT, cursor: "pointer" }, (d > 0 ? "+" : "−") + Math.abs(d)); b.onclick = () => upd(v + d, true); row.append(b); });
-    w.append(val, row); w._get = () => v; return w;
+  _stepper(init, lo, hi, steps, onChange, fmt, temp) {   // edycja liczby jak w panelu (zrzuty list_number_dialogs_sheet / edit_number_enum_sheet): min i max nad koncami suwaka, wartosc 64 px posrodku, suwak (tor 163 + wypelnienie + galka 69), szeroki pasek - / +; wspolrzedne sceny 480x272
+    const w = this._modeBox(), T = this._d.LAY ? 0 : 0; let v = Math.min(hi, Math.max(lo, init)), tm = 0; const frac = x => hi > lo ? (x - lo) / (hi - lo) : 0, q = Math.min(...steps.map(Math.abs).filter(x => x > 0)) || 1, dec = q < 1;
+    const val = this._rt(w, [140, 70, 200, 76], 4, 1, fmt(v)); this._rt(w, [40, 112, 52, 34], 2, 1, fmt(lo)); this._rt(w, [340, 112, 52, 34], 2, 1, fmt(hi));
+    const upd = (nv, fire, fromSlider) => { v = Math.min(hi, Math.max(lo, Math.round(nv / q) * q)); v = Math.round(v * 1000) / 1000; val.textContent = fmt(v); if (!fromSlider) sl.set(frac(v), false); if (fire) { clearTimeout(tm); tm = setTimeout(() => onChange(v), 250); } };
+    const sl = this._slider(w, { x: 66, y: 132, track: 163, fill: temp ? 167 : 165, knob: 69, tw: 301, th: 16, kw: 46, kh: 46, pad: 9, frac: frac(v), onChange: f => upd(lo + f * (hi - lo), true, true) });
+    const bar = this._el("div", "", { position: "absolute", left: "65px", top: "185px", width: "310px", height: "37px", display: "flex", gap: "1px" });
+    [-1, 1].forEach(d => { const b = this._el("div", "", { flex: 1, background: "linear-gradient(#6a6a6a,#444)", border: "1px solid #2a2a2a", borderRadius: d < 0 ? "4px 0 0 4px" : "0 4px 4px 0", color: "#eee", font: "34px/34px " + FONT, textAlign: "center", cursor: "pointer", userSelect: "none" }, d < 0 ? "−" : "+"); b.onclick = () => upd(v + d * q, true); bar.append(b); });
+    w.append(bar); w._get = () => v; return w;
   }
   _mm() { const d = this._d; return d.MM ? Promise.resolve(d.MM) : (d._mmp = d._mmp || fetch(BASE + "model.min.json").then(r => r.json()).then(j => (d.MM = j))); }
   _norm(r) {   // wiersz listy (model.min) lub konfiguracji (app.json) -> wspolny opis
@@ -164,13 +171,17 @@ class TeklaPelletCANCard extends HTMLElement {
     if (this.level < n.level) { this._pinDialog(); return; }
     const err = this._el("div", "er"), save = async v => { err.textContent = ""; const e = await this._write(n.pid, v); if (e) { err.textContent = e; return false; } after && after(); return true; };
     if (n.kind === "switch" && !(n.opts && n.dialog === "radio")) { const cur = this._read[n.pid] ?? this._live[n.pid] ?? 0; this._write(n.pid, cur ? 0 : 1).then(e => { if (e) this._dlg(n.label, this._el("div", "er", null, e), [["OK", () => true]]); else after && after(); }); return; }
-    if (n.opts) { const wrap = this._el("div", "radios"), cur = Math.round(this._read[n.pid] ?? this._live[n.pid] ?? -1); Object.keys(n.opts).forEach(k => { const b = this._el("button", +k === cur ? "sel" : "", null, n.opts[k]); b.onclick = async () => { if (await save(+k)) wrap.closest(".dlgx").remove(); }; wrap.append(b); }); wrap.append(err); this._dlg(n.label, wrap, [["Anuluj", () => true]]); return; }
-    const cur = this._read[n.pid] ?? this._live[n.pid] ?? n.min, decimals = n.step < 1, st = [-n.step * (n.step >= 1 && n.max - n.min > 40 ? 5 : 1) , -n.step, n.step, n.step * (n.step >= 1 && n.max - n.min > 40 ? 5 : 1)].filter((x, i, a) => a.indexOf(x) === i);
-    const body = this._stepper(cur, n.min, n.max, st, () => {}, v => (decimals ? v.toFixed(1) : String(Math.round(v))), /°C|\[C\]|\[dC\]/.test(n.label)), wrap = this._el("div"); wrap.append(body, err);
-    this._dlg(n.label, wrap, [["Zapisz", () => { save(body._get()).then(ok => { if (ok) wrap.closest(".dlgx").remove(); }); return false; }, "ok"], ["Anuluj", () => true]]);
+    if (n.opts) { const w = this._modeBox(), keys = Object.keys(n.opts); let cur = Math.round(this._read[n.pid] ?? this._live[n.pid] ?? -1); const err2 = this._el("div", "er", { position: "absolute", left: "40px", top: "236px" }), rad = [];   // wybor jak w panelu: kolka (bitmapa 151 puste / 152 zaznaczone) i etykiety 26 px, OK zamyka
+      const paint = () => rad.forEach(([k, im]) => { im.src = this._bm(+k === cur ? 152 : 151); });
+      keys.forEach((k, i) => { const y = 70 + i * 38; const im = this._pic(w, this._bm(+k === cur ? 152 : 151), 118, y, { cursor: "pointer" }); rad.push([k, im]); this._rt(w, [150, y, 280, 31], 2, 0, n.opts[k]);
+        const hit = this._el("div", "", { position: "absolute", left: "110px", top: y - 3 + "px", width: "320px", height: "37px", cursor: "pointer" }); hit.onclick = async () => { err2.textContent = ""; const e = await this._write(n.pid, +k); if (e) { err2.textContent = e; return; } cur = +k; this._live[n.pid] = +k; this._read[n.pid] = +k; paint(); after && after(); }; w.append(hit); });
+      w.append(err2); this._dlg(n.label, w, [["OK", () => true]]); return; }
+    const cur = this._read[n.pid] ?? this._live[n.pid] ?? n.min, decimals = n.step < 1, st = [-n.step, n.step];
+    const body = this._stepper(cur, n.min, n.max, st, v => { save(v); }, v => (decimals ? v.toFixed(1) : String(Math.round(v))), /°C|\[C\]|\[dC\]/.test(n.label)); body.append(err); err.style.cssText = "position:absolute;left:40px;top:228px";
+    this._dlg(n.label, body, [["OK", () => true]]);
   }
-  _rowsView(s, cur, title, rows, readPids, left, leftCb) {
-    const draw = () => this._plist(s, { left: left || "< MENU", leftCb: leftCb || (() => this._go(this._stack.slice(0, -1))), title, rows: [].concat(...[0, 1, 2, 3].map(lv => { const g = rows.filter(n => (n.level || 0) === lv).map(n => { const v = this._read[n.pid] ?? this._live[n.pid], sw = n.kind === "switch" && !(n.opts && n.dialog === "radio"); return { label: n.label, value: sw ? undefined : this._fmtRow(n, v), toggle: sw ? (v === undefined ? 0 : v ? 1 : 0) : undefined, cb: () => this._editRow(n, draw) }; }); return g.length && lv > 0 ? [{ sep: lv }].concat(g) : g; })) });
+  _rowsView(s, cur, title, rows, readPids, left, leftCb, ro) {
+    const draw = () => this._plist(s, { left: left || "< MENU", leftCb: leftCb || (() => this._go(this._stack.slice(0, -1))), title, rows: [].concat(...[0, 1, 2, 3].map(lv => { const g = rows.filter(n => (n.level || 0) === lv).map(n => { const v = this._read[n.pid] ?? this._live[n.pid], sw = n.kind === "switch" && !(n.opts && n.dialog === "radio"); return { label: n.label, value: sw ? undefined : this._fmtRow(n, v), toggle: sw ? (v === undefined ? 0 : v ? 1 : 0) : undefined, cb: ro ? null : () => this._editRow(n, draw) }; }); return g.length && lv > 0 ? [{ sep: lv }].concat(g) : g; })) });
     draw();
     if (this._hass) { const chunks = []; for (let i = 0; i < readPids.length; i += 12) chunks.push(readPids.slice(i, i + 12)); const poll = (n) => { chunks.forEach(c => this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids: c }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(v => { Object.assign(this._read, v); if (this._stack[this._stack.length - 1] === cur && !this._stage.querySelector(".dlgx")) draw(); }).catch(() => {})); if (n < 6) setTimeout(() => { if (this._stack[this._stack.length - 1] === cur) poll(n + 1); }, 1500); }; poll(0); }
   }
@@ -326,7 +337,7 @@ class TeklaPelletCANCard extends HTMLElement {
       row.append(this._el("div", "", { position: "absolute", left: "30px", right: "30px", top: 0, height: "1px", background: "rgba(90,190,210,.30)" })); row.append(this._el("div", "t", { left: "30px", top: "0px", font: "26px/52px " + FONT, maxWidth: (pw ? 105 : 285) + "px", overflow: "hidden" }, label));
       caps.forEach((c, i) => { const x = 320 + i * 40; row.append(this._el("div", "t", { left: x - 15 + "px", width: "60px", textAlign: "center", top: "3px", font: "12px/12px " + FONT }, c)); const f = this._pic(row, this._bm(cur === i ? 20 : 19), x, 17, { cursor: "pointer" });
         f.onclick = async () => { const old = cur; sel[pid] = i; this._outTest(s); const e = await this._write(pid, i); if (e) { sel[pid] = old; this._outTest(s); this._dlg("Test wyjść", this._el("div", "er", { margin: "60px 24px" }, e), [["OK"]]); } }; });
-      if (pw) { const sl = this._slider(row, { x: 137, y: 17, track: 186, fill: 165, stretch: true, knob: 70, tw: 168, th: 11, kw: 33, kh: 33, pad: 9, frac: (sel[pw] ?? pd) / 100, onChange: f => { sel[pw] = Math.round(f * 100); }, onDone: async f => { const e = await this._write(pw, Math.round(f * 100)); if (e) this._dlg("Test wyjść", this._el("div", "er", { margin: "60px 24px" }, e), [["OK"]]); } }); sl.style.zIndex = 1; }
+      if (pw) { const sl = this._slider(row, { x: 137, y: 17, track: 186, fill: "165s", stretch: true, knob: 70, tw: 168, th: 11, kw: 33, kh: 33, pad: 9, frac: (sel[pw] ?? pd) / 100, onChange: f => { sel[pw] = Math.round(f * 100); }, onDone: async f => { const e = await this._write(pw, Math.round(f * 100)); if (e) this._dlg("Test wyjść", this._el("div", "er", { margin: "60px 24px" }, e), [["OK"]]); } }); sl.style.zIndex = 1; }
       body.append(row); });
     s.innerHTML = ""; s.append(box); this._scrollable(body); body.scrollTop = st0; this._fit();
   }
@@ -378,12 +389,77 @@ class TeklaPelletCANCard extends HTMLElement {
     s.append(box); this._scrollable(body); body.scrollTop = st; this._fit(); return box;
   }
   _pol(t) { return ({ "Kociol": "Kocioł", "Ciepla woda": "Ciepła woda użytkowa", "Historia alarmow": "Historia alarmów", "Informacje o programie": "Informacje o programie", "Jezyk (Language)": "Język", "Alarm dzwiekowy (przelacznik)": "Alarm dźwiękowy", "Test wyjsc": "Test wyjść", "Siec": "Sieć", "Ogrzewanie 1": "Ogrzewanie obwód 1", "Ogrzewanie 2": "Ogrzewanie obwód 2", "Ogrzewanie 3": "Ogrzewanie obwód 3", "Ogrzewanie 4": "Ogrzewanie obwód 4", "Dodatkowy magazyn paliwa": "Dodatkowy magazyn paliwa" })[t] || t; }
-  _menuView(s) {
-    const M = this._d.M, A = this._d.A, rows = M.menu_rows.filter(r => this._visible(r)).map(r => {
-      const am = A.menu.find(x => x.row === r.row) || {}, sw = r.row === 16;
-      return { icon: am.icon_sel, label: this._pol(r.title_pl), chev: !(r.target === "DLG_PIN" || r.row === 15 || sw), toggle: sw ? ((this._pv("0x3506") ?? 0) ? 1 : 0) : undefined, cb: sw ? () => { this._write("0x3506", (this._pv("0x3506") ?? 0) ? 0 : 1).then(() => this._render()); } : r.row === 15 ? null : () => this._open(r) };
+  _menuView(s, noPoll) {
+    const M = this._d.M, A = this._d.A, rv = p => this._read[p] ?? this._pv(p), LANGS = ["PL", "EN", "LT", "SK", "CZ", "ES", "RO", "EST"];   // wiersz Jezyk: wartosc PID 0x0003 (0..7 = kolejnosc kolumn tekstow panelu), dotkniecie = nastepny jezyk; Alarm dzwiekowy: przelacznik PID 0x3506
+    const setv = async (pid, v) => { const e = await this._write(pid, v); if (e) this._dlg(null, this._el("div", "er", null, e), [["OK", () => true]]); else this._menuView(this._stage, true); };
+    const rows = M.menu_rows.filter(r => this._visible(r)).map(r => {
+      const am = A.menu.find(x => x.row === r.row) || {}, sw = r.row === 16, lg = r.row === 15, lv = rv("0x0003");
+      return { icon: am.icon_sel, label: this._pol(r.title_pl), chev: !(r.target === "DLG_PIN" || lg || sw), toggle: sw ? (rv("0x3506") ? 1 : 0) : undefined, value: lg ? (lv === undefined ? "" : LANGS[Math.round(lv)] || String(Math.round(lv))) : undefined, cb: sw ? () => setv("0x3506", rv("0x3506") ? 0 : 1) : lg ? (() => { if (lv !== undefined) setv("0x0003", (Math.round(lv) + 1) % LANGS.length); }) : () => this._open(r) };
     });
     this._plist(s, { left: "EKRAN GŁ.", leftCb: () => this._go(["SCR:HOME:Ekran glowny:HOME:-1"]), title: "MENU", rows });
+    if (!noPoll) this._poll("MENU", ["0x0003", "0x3506"], () => this._menuView(this._stage, true), 2);
+  }
+  _poll(cur, pids, redraw, times) {   // odczyt PID-ow z kotla przez modul (kilka razy co 1,5 s; porcje po 12), po odczycie ponowne rysowanie ekranu
+    if (!this._hass || !pids.length) return; const chunks = []; for (let i = 0; i < pids.length; i += 12) chunks.push(pids.slice(i, i + 12));
+    const go = n => { chunks.forEach(c => this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids: c }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(v => { Object.assign(this._read, v); if (this._stack[this._stack.length - 1] === cur && !this._stage.querySelector(".dlgx")) redraw(); }).catch(() => {})); if (n < times) setTimeout(() => { if (this._stack[this._stack.length - 1] === cur) go(n + 1); }, 1500); };
+    go(0);
+  }
+  _plain(s, title, mkBody) {   // ekran z naglowkiem panelu i cialem wg inwentarza widgetow: mkBody(box) dokleja elementy; zwraca box
+    const box = this._el("div", "scr l2", { background: "#292829", cursor: "default" }); box._u = []; box._sig = "plain:" + Math.random();
+    this._chrome(box, "< MENU", () => this._go(this._stack.slice(0, -1)), title); mkBody(box); s.innerHTML = ""; s.append(box); this._fit(); return box;
+  }
+  _statView(s, cur) {   // STATYSTYKI (poziom 1): lista tylko do odczytu - wiersze jak w panelu (dialog "nie_otwarto"), wartosci z PID-ow listy 0x11|STATYSTYKI|inst1
+    if (!this._d.MM) { s.innerHTML = "<div class='list'><div class='mut'>Ładowanie…</div></div>"; this._mm().then(() => { if (this._stack[this._stack.length - 1] === cur) this._render(); }); return; }
+    const rows = (this._d.MM.lists["0x11|STATYSTYKI|inst1"] || []).filter(r => r.pid).map(r => this._norm(r));
+    this._rowsView(s, cur, "STATYSTYKI", rows, rows.map(r => r.pid), "< MENU", null, true);
+  }
+  _infoView(s, cur) {   // INFO wg info_screen.json: wersja sterownika z PID 0x3664 ("v2.213", regula formatu MEASURED), stala linia Estyma; nazwa kotla i "videRoom PIN" - zrodlo OPEN, nie rysowane
+    const draw = () => {
+      const v = this._read["0x3664"] ?? this._live["0x3664"], ver = v === undefined ? "" : v >= 2100 ? Math.floor(v / 1000) + "." + String(Math.round(v) % 1000).padStart(3, "0") : Math.floor(v / 100) + "." + String(Math.round(v) % 100).padStart(2, "0");
+      this._plain(s, "INFO", box => { if (ver) this._rt(box, [40, 50, 175, 25], 1, 0, "igneoTouch v" + ver + " TE"); this._rt(box, [40, 147, 388, 32], 2, 0, "Controller by Estyma (www.estyma.pl)"); });
+    };
+    draw(); this._poll(cur, ["0x3664"], draw, 2);
+  }
+  _siecView(s, cur) {   // SIEC wg inwentarza: lista przewijana 20 wierszy po 28 px od y=50, w kazdym separator (bitmapa 71) i kolumny x=15/150/260/340; wiersz = nazwa klasy | "Node ID=n" (| "SW v.." | "T=.." - modul tego nie zna)
+    const nm = n => n >= 5 && n <= 7 ? "SLAVE " + (n - 4) : n === 8 ? "RADIO GATEWAY" : n >= 0x40 && n <= 0x47 ? "CAN IO " + (n - 0x40) : n === 0x50 ? "MODUL LAMBDA" : n === 0x51 ? "IO BOARD PRO" : n === 0x54 || n === 0x55 ? "FLOWMETER " + (n - 0x53) : n === 0x56 || n === 0x57 ? "CAN IO BIG" : n === 0x5A ? "VIDE GSM" : n === 0x5B ? "VIDE NET WIFI" : n === 0x5C ? "VIDE NET" : n >= 0x64 && n <= 0x67 ? "VIDE ROOM " + (n - 0x63) : n >= 0x6E && n <= 0x75 ? "CAN GATEWAY " + (n - 0x6E) : n >= 0x78 && n <= 0x7F ? "CAN IO MINI " + (n - 0x78) : "UNKNOWN";
+    const draw = () => {
+      const st0 = (s.querySelector(".plist") || {}).scrollTop || 0, list = (this._net || []).filter(x => x.name !== "Kocioł").map(x => +x.node).filter(n => n > 0).sort((a, b) => a - b).slice(0, 20);
+      const box = this._plain(s, "SIEĆ", box => { const body = this._el("div", "plist", { position: "absolute", left: 0, top: "50px", width: "480px", height: "222px" }); box.append(body);
+        for (let k = 0; k < 20; k++) { const row = this._el("div", "", { position: "relative", height: "28px" }); this._pic(row, this._bm(71), 10, 0).style.pointerEvents = "none"; if (list[k] !== undefined) { this._rt(row, [15, 2, 135, 25], 1, 0, nm(list[k])); this._rt(row, [150, 2, 110, 25], 1, 0, "Node ID=" + list[k]); } body.append(row); } });
+      const body = box.querySelector(".plist"); this._scrollable(body); body.scrollTop = st0;
+    };
+    const load = n => { if (!this._hass) return; this._hass.callWS(Object.assign({ type: "teklapelletcanv2/network" }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(r => { this._net = (r && r.nodes) || []; if (this._stack[this._stack.length - 1] === cur) draw(); }).catch(() => {}); if (n < 12) setTimeout(() => { if (this._stack[this._stack.length - 1] === cur) load(n + 1); }, 5000); };
+    draw(); load(0);
+  }
+  _inetView(s, cur) {   // INTERNET wg internet_screen.json / inwentarza: SSID (0x3730..35) i PASSWORD (0x3736..3B) = tekst w u32 big-endian (4 znaki na PID), SERIAL 0x373F, PIN 0x3740 (6 znakow), przelaczniki WiFi 0x373E i Zmiany zdalne 0x3741 (dotkniecie zapisuje PID), ikona zasiegu przy 0x373D=2. Edytor tekstu (klawiatura rolkowa) - NIE zrobiony (OPEN w danych RE)
+    const V = p => this._read[p] ?? this._live[p], hx = (a, n) => Array.from({ length: n }, (_, i) => "0x" + (a + i).toString(16).toUpperCase());
+    const txt = ps => { let o = ""; for (const p of ps) { const v = V(p); if (!v) break; for (let sh = 24; sh >= 0; sh -= 8) { const c = (v >>> sh) & 255; if (c) o += String.fromCharCode(c); } } return o; };
+    const tg = async pid => { const e = await this._write(pid, V(pid) ? 0 : 1); if (e) this._dlg(null, this._el("div", "er", null, e), [["OK", () => true]]); else draw(); };
+    const draw = () => this._plain(s, "INTERNET", box => {
+      this._rt(box, [35, 50, 45, 25], 1, 0, "SSID:"); this._rt(box, [85, 50, 265, 25], 1, 0, txt(hx(0x3730, 6)));
+      this._rt(box, [35, 80, 100, 25], 1, 0, "PASSWORD:"); this._rt(box, [137, 80, 265, 25], 1, 0, txt(hx(0x3736, 6)));
+      this._rt(box, [35, 110, 190, 25], 1, 0, V("0x373F") ? "SERIAL: " + Math.round(V("0x373F")) : "SERIAL:"); this._rt(box, [35, 140, 120, 25], 1, 0, V("0x3740") ? "PIN: " + String(Math.round(V("0x3740"))).slice(0, 6) : "PIN:");
+      this._rt(box, [35, 170, 105, 25], 1, 0, "WiFi"); this._toggle(box, 155, 168, !!V("0x373E"), () => tg("0x373E"));
+      this._rt(box, [35, 200, 120, 25], 1, 0, "Zmiany zdalne"); this._toggle(box, 155, 198, !!V("0x3741"), () => tg("0x3741"));
+      if (V("0x373D") === 2) { const q = V("0x373C") ?? 100; this._pic(box, this._bm(q < 33 ? 155 : q < 66 ? 154 : 153), 435, 50).style.pointerEvents = "none"; }
+    });
+    draw(); this._poll(cur, hx(0x3730, 6).concat(hx(0x3736, 6), ["0x373E", "0x373F", "0x3740", "0x3741", "0x373D", "0x373C"]), draw, 3);
+  }
+  _alarmView(s, cur) {   // HISTORIA ALARMOW wg alarms.json, inwentarza (okno wpisu przy (50,64), separatory bitmapa 71 y=63/249, strzalki (420,100)/(420,170) = bitmapa 168 + znaczek 5/3, przycisk bitmapa 6) i zrzutow alarmy_*.png. NR 1 = najnowszy; strzalki tylko od poziomu 1: gorna NR-1 (nowszy), dolna NR+1 (starszy)
+    const al = this._al = { list: (this._al || {}).list || null, idx: 0 }, pad = n => String(n).padStart(2, "0");
+    const draw = () => this._plain(s, "HISTORIA ALARMÓW", box => {
+      this._pic(box, this._bm(71), 50, 63).style.pointerEvents = "none"; this._pic(box, this._bm(71), 50, 249).style.pointerEvents = "none";
+      const a = al.list && al.list[al.idx]; if (!a) return;
+      const d = a.ts ? new Date(a.ts * 1000) : null;   // czas pierscienia = czas RTC panelu (jak UTC): 975542400 = 30.11.2000 0:00
+      this._rt(box, [50, 84, 52, 25], 1, 0, "NR: " + (al.idx + 1)); this._rt(box, [150, 84, 300, 25], 1, 0, "KOD: " + a.code); this._rt(box, [50, 114, 500, 25], 1, 0, a.text || "");
+      this._rt(box, [50, 144, 150, 25], 1, 0, "Powstanie:"); if (d) { this._rt(box, [200, 144, 120, 25], 1, 2, pad(d.getUTCDate()) + "." + pad(d.getUTCMonth() + 1) + "." + d.getUTCFullYear()); this._rt(box, [320, 144, 80, 25], 1, 2, d.getUTCHours() + ":" + pad(d.getUTCMinutes())); }
+      if (a.acked) { const b = this._pic(box, this._bm(6), 166, 168); b.style.cursor = "pointer"; this._rt(box, [166, 174, 134, 25], 1, 1, "POTWIERDŹ").style.pointerEvents = "none"; b.onclick = () => this._dlg("POTWIERDŹ", this._el("div", "er", null, "Moduł nie ma jeszcze zapisu potwierdzenia alarmu (tylko podgląd)."), [["OK", () => true]]); }   // acked = bit 17 rejestru = NIEPOTWIERDZONY (alarms.json, MEASURED)
+      const st = this._rt(box, [123, 209, 220, 25], 1, 1, a.active ? "AKTYWNY" : "NIEAKTYWNY"); st.style.color = a.active ? "#f00" : "#0f0";
+      if (this.level >= 1) [[100, 5, -1], [170, 3, 1]].forEach(([y, ch, dir]) => { const g = this._el("div", "", { position: "absolute", left: "420px", top: y + "px", width: "52px", height: "36px", cursor: "pointer" }); const bg = this._pic(g, this._bm(168), 0, 0); this._pic(g, this._bm(ch), 17, 12).style.pointerEvents = "none"; bg.style.pointerEvents = "none";
+        g.onpointerdown = () => { bg.src = this._bm(169); }; g.onpointerup = g.onpointerleave = () => { bg.src = this._bm(168); }; g.onclick = () => { const k = al.idx + dir; if (k >= 0 && k < al.list.length) { al.idx = k; draw(); } }; box.append(g); });
+    });
+    const load = n => { if (!this._hass) return; this._hass.callWS(Object.assign({ type: "teklapelletcanv2/alarms", n: 8 }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(r => { al.list = (r && r.alarms) || []; al.idx = Math.min(al.idx, Math.max(0, al.list.length - 1)); if (this._stack[this._stack.length - 1] === cur && !this._stage.querySelector(".dlgx")) draw(); }).catch(() => {}); if (n < 12) setTimeout(() => { if (this._stack[this._stack.length - 1] === cur) load(n + 1); }, 10000); };
+    draw(); load(0);
   }
   _dlg(title, body, buttons) {   // okno w stylu panelu wewnatrz sceny 480x272
     const scr = this._stage.querySelector(".scr"); if (!scr) return null; scr.querySelectorAll(".dlgx").forEach(e => e.remove());

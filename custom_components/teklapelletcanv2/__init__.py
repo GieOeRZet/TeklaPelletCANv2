@@ -4,6 +4,7 @@ Domyslnie tworzy tylko to, co niezbedne (czujnik polaczenia). Pozostale encje wy
 (panel 1:1) dziala na danych koordynatora i nie wymaga tworzenia encji."""
 from __future__ import annotations
 
+import json
 import logging
 import asyncio
 import re
@@ -42,6 +43,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     websocket_api.async_register_command(hass, ws_write)
     websocket_api.async_register_command(hass, ws_alarms)
     websocket_api.async_register_command(hass, ws_devices)
+    websocket_api.async_register_command(hass, ws_network)
     hass.services.async_register(DOMAIN, "probe", _probe, supports_response=SupportsResponse.ONLY)
     return True
 
@@ -179,17 +181,39 @@ async def ws_write(hass, connection, msg):
     connection.send_result(msg["id"], {"value": v})
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/alarms", vol.Optional("entry_id"): str})
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/alarms", vol.Optional("entry_id"): str, vol.Optional("n"): vol.All(int, vol.Range(min=1, max=8))})
 @websocket_api.async_response
 async def ws_alarms(hass, connection, msg):
-    """Lista alarmow z modułu (GET /api/alarms) dla karty."""
+    """Lista alarmow z modułu (GET /api/alarms?n=N, domyślnie 1 = najnowszy) dla karty; do wpisów dodaje tekst alarmu (alarm_codes.json)."""
     c = _coord(hass, msg.get("entry_id"))
     if c is None:
         connection.send_error(msg["id"], "not_found", "Brak skonfigurowanego modułu")
         return
     try:
-        j = await c.api.call("GET", "/api/alarms")
+        j = await c.api.alarms(msg.get("n", 1))
     except TeklaError as e:
         connection.send_error(msg["id"], e.code or "error", str(e))
         return
-    connection.send_result(msg["id"], {"alarms": j.get("alarms") or j.get("list") or []})
+    texts = await hass.async_add_executor_job(_alarm_texts)
+    connection.send_result(msg["id"], {"alarms": [{**a, "text": texts.get(str(a.get("code")), "")} for a in (j.get("alarms") or j.get("list") or [])]})
+
+
+def _alarm_texts() -> dict[str, str]:
+    """Kod alarmu -> tekst panelu (PL) z alarm_codes.json."""
+    return json.loads((Path(__file__).parent / "alarm_codes.json").read_text(encoding="utf-8"))
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/network", vol.Optional("entry_id"): str})
+@websocket_api.async_response
+async def ws_network(hass, connection, msg):
+    """Węzły CAN znane modułowi (GET /api/network: kocioł i ten moduł) dla ekranu SIEĆ karty."""
+    c = _coord(hass, msg.get("entry_id"))
+    if c is None:
+        connection.send_error(msg["id"], "not_found", "Brak skonfigurowanego modułu")
+        return
+    try:
+        j = await c.api.call("GET", "/api/network")
+    except TeklaError as e:
+        connection.send_error(msg["id"], e.code or "error", str(e))
+        return
+    connection.send_result(msg["id"], {"nodes": j.get("nodes") or []})
