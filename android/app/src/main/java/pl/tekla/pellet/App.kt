@@ -317,7 +317,6 @@ fun BarView(ui: Ui, cells0: List<Cell>, compact: Boolean = false, start: Boolean
                 }
             }
             Column(Modifier.width(if (mini) 26.dp else 44.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                if (!mini) Box(Modifier.height(14.dp), contentAlignment = Alignment.Center) { Text(label, color = Acc2, fontSize = 10.sp, maxLines = 1, softWrap = false) }
                 Box(Modifier.size(if (mini) 26.dp else 32.dp), contentAlignment = Alignment.Center) { val ind = indicatorIcon(ui.m, c, s, frame); IndicatorImage(ind, on, if (mini) minOf(ind.dp, 20) else ind.dp) }
             }
         }
@@ -627,7 +626,7 @@ fun ScreenView(ui: Ui, s: ScreenDef) { ScreenTile(ui, s); ScreenSettings(ui, s) 
 @Composable
 fun ScreenTile(ui: Ui, s: ScreenDef) {
     // Jednolity uklad glownego kafla wszystkich ekranow podrzednych (ta sama wysokosc 214 dp, te same pozycje): grafika po lewej, po prawej kolejno
-    // stale "sloty" (status 26 dp, duza wartosc, nastawa 36 dp), a wskazniki wyjsc w stalym rzedzie na dole kafla (56 dp) - zawsze na tej samej wysokosci
+    // stale "sloty" (status 26 dp, duza wartosc, nastawa 36 dp), a wskazniki wyjsc w stalym rzedzie na dole kafla (44 dp, bez liczb nad ikonami) - zawsze na tej samej wysokosci
     val kvMode = s.big == null || s.state != null   // palnik/solary/magazyn/kaskada: lista wartosci zamiast slotow
     Column(Modifier.fillMaxWidth().glassFace(RoundedCornerShape(18.dp), radius = 18.dp, depth = true, hazeState = LocalHazeOpt.current).height(214.dp).padding(horizontal = 14.dp, vertical = 14.dp)) {
         Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -660,7 +659,7 @@ fun ScreenTile(ui: Ui, s: ScreenDef) {
                 if (kvMode) for (k in s.kv.filter { it.cond == null || (ui.n(it.cond) ?: 0.0) != 0.0 }.take(5)) Text("${k.label}: ${f1(ui.n(k.pid), k.dec)} ${k.unit}".trim(), color = Txt, fontSize = 12.sp)
             }
         }
-        Box(Modifier.fillMaxWidth().height(56.dp)) { if (s.bar.isNotEmpty()) BarView(ui, s.bar, compact = true, start = true) }
+        Box(Modifier.fillMaxWidth().height(44.dp)) { if (s.bar.isNotEmpty()) BarView(ui, s.bar, compact = true, start = true) }
     }
 }
 
