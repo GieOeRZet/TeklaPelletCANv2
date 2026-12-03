@@ -1,0 +1,66 @@
+[
+ {
+  "pin": "6154",
+  "start_level": 2,
+  "dialog_opened": true,
+  "access_before": 2,
+  "access_after": 2,
+  "flag0005_poller_gate_before": [
+   0,
+   0
+  ],
+  "flag0005_poller_gate_after": [
+   0,
+   1
+  ],
+  "view": "0x808f66c"
+ },
+ {
+  "pin": "7153",
+  "start_level": 2,
+  "dialog_opened": true,
+  "access_before": 2,
+  "access_after": 3,
+  "flag0005_poller_gate_before": [
+   0,
+   0
+  ],
+  "flag0005_poller_gate_after": [
+   0,
+   1
+  ],
+  "view": "0x808f66c"
+ },
+ {
+  "pin": "0900",
+  "start_level": 2,
+  "dialog_opened": true,
+  "access_before": 2,
+  "access_after": 1,
+  "flag0005_poller_gate_before": [
+   0,
+   0
+  ],
+  "flag0005_poller_gate_after": [
+   0,
+   1
+  ],
+  "view": "0x808f66c"
+ },
+ {
+  "pin": "0999",
+  "start_level": 2,
+  "dialog_opened": true,
+  "access_before": 2,
+  "access_after": 2,
+  "flag0005_poller_gate_before": [
+   0,
+   0
+  ],
+  "flag0005_poller_gate_after": [
+   0,
+   1
+  ],
+  "view": "0x808f66c"
+ }
+]

@@ -1,0 +1,20 @@
+{
+ "L_wait500_R": "0x808ee4c",
+ "L_wait1500_R": "0x808ee4c",
+ "L_wait2500_R": "0x808ee4c",
+ "L_wait3500_R": "0x808ee4c",
+ "L_wait5000_R": "0x808ee4c",
+ "R_only_after_L_reset_no": "0x808ede4",
+ "L_only": "0x808ede4",
+ "R_wait300_R": "0x808ede4",
+ "L_wait12000_R": "0x808ede4",
+ "counter_samples_after_L": [
+  162,
+  322,
+  482
+ ],
+ "L_wait6500_R": "0x808ee4c",
+ "counter_at_R_wait6500": 262,
+ "L_wait8500_R": "0x808ede4",
+ "counter_at_R_wait8500": 342
+}

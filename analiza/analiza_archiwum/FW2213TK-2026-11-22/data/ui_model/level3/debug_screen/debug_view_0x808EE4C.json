@@ -1,0 +1,260 @@
+{
+ "view": "0x808ee4c",
+ "ctx12A": 5,
+ "ctx12B": 10,
+ "wrapper_hits": [
+  "0x805f400"
+ ],
+ "pids": [
+  "0x371d",
+  "0x371e",
+  "0x371f",
+  "0x372e"
+ ],
+ "bitmaps": [
+  9,
+  10,
+  17,
+  36,
+  40,
+  59,
+  79,
+  91,
+  93,
+  108,
+  162,
+  171
+ ],
+ "text_ids": [
+  95,
+  98,
+  393,
+  400,
+  401,
+  402,
+  493
+ ],
+ "widgets_visible": [
+  {
+   "view_off": "0x4",
+   "role": "other",
+   "rect": [
+    0,
+    0,
+    480,
+    272
+   ],
+   "text_id": null,
+   "text": null,
+   "bitmap": null
+  },
+  {
+   "view_off": "0x48",
+   "role": "other",
+   "rect": [
+    0,
+    0,
+    480,
+    272
+   ],
+   "text_id": null,
+   "text": null,
+   "bitmap": null
+  },
+  {
+   "view_off": "0x78",
+   "role": "image",
+   "rect": [
+    0,
+    0,
+    480,
+    45
+   ],
+   "text_id": null,
+   "text": null,
+   "bitmap": 79
+  },
+  {
+   "view_off": "0xa4",
+   "role": "text",
+   "rect": [
+    210,
+    10,
+    480,
+    25
+   ],
+   "text_id": 41,
+   "text": "PALNIK",
+   "bitmap": null
+  },
+  {
+   "view_off": "0xd8",
+   "role": "other",
+   "rect": [
+    26,
+    10,
+    130,
+    20
+   ],
+   "text_id": null,
+   "text": "PALNIK",
+   "bitmap": null
+  },
+  {
+   "view_off": "0x11c",
+   "role": "text",
+   "rect": [
+    12,
+    6,
+    9,
+    25
+   ],
+   "text_id": 436,
+   "text": "<",
+   "bitmap": null
+  },
+  {
+   "view_off": "0x17c",
+   "role": "other",
+   "rect": [
+    0,
+    0,
+    130,
+    45
+   ],
+   "text_id": null,
+   "text": null,
+   "bitmap": null
+  },
+  {
+   "view_off": "0x1b0",
+   "role": "other",
+   "rect": [
+    420,
+    0,
+    150,
+    50
+   ],
+   "text_id": null,
+   "text": null,
+   "bitmap": null
+  },
+  {
+   "view_off": "0x1e4",
+   "role": "image",
+   "rect": [
+    390,
+    9,
+    39,
+    23
+   ],
+   "text_id": null,
+   "text": null,
+   "bitmap": 93
+  },
+  {
+   "view_off": "0x23c",
+   "role": "text",
+   "rect": [
+    439,
+    0,
+    40,
+    30
+   ],
+   "text_id": 454,
+   "text": "98%",
+   "bitmap": null
+  },
+  {
+   "view_off": "0x2c0",
+   "role": "other",
+   "rect": [
+    50,
+    50,
+    480,
+    272
+   ],
+   "text_id": null,
+   "text": null,
+   "bitmap": null
+  },
+  {
+   "view_off": "0x380",
+   "role": "other",
+   "rect": [
+    50,
+    50,
+    450,
+    150
+   ],
+   "text_id": null,
+   "text": null,
+   "bitmap": null
+  },
+  {
+   "view_off": "0x3b4",
+   "role": "text",
+   "rect": [
+    50,
+    100,
+    400,
+    25
+   ],
+   "text_id": 476,
+   "text": null,
+   "bitmap": null
+  },
+  {
+   "view_off": "0x3f0",
+   "role": "text",
+   "rect": [
+    50,
+    125,
+    400,
+    25
+   ],
+   "text_id": 476,
+   "text": null,
+   "bitmap": null
+  },
+  {
+   "view_off": "0x42c",
+   "role": "text",
+   "rect": [
+    50,
+    150,
+    400,
+    25
+   ],
+   "text_id": 476,
+   "text": null,
+   "bitmap": null
+  },
+  {
+   "view_off": "0x468",
+   "role": "text",
+   "rect": [
+    50,
+    175,
+    400,
+    25
+   ],
+   "text_id": 476,
+   "text": null,
+   "bitmap": null
+  },
+  {
+   "view_off": "0x1cb4",
+   "role": "text",
+   "rect": [
+    50,
+    50,
+    450,
+    50
+   ],
+   "text_id": 475,
+   "text": "Pole Debug\n    ",
+   "bitmap": null
+  }
+ ]
+}

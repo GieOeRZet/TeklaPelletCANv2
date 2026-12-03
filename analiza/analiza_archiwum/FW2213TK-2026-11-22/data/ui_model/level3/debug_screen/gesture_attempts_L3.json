@@ -1,0 +1,80 @@
+{
+ "L_then_R": {
+  "view": "0x808ee4c",
+  "ctx12A": 5,
+  "ctx12B": 10,
+  "wrapper_hits": [
+   "0x805f400"
+  ]
+ },
+ "R_then_L_then_R": {
+  "view": "0x808ee4c",
+  "ctx12A": 5,
+  "ctx12B": 10,
+  "wrapper_hits": [
+   "0x805f400"
+  ]
+ },
+ "left_from_p1": {
+  "view": "0x808ede4",
+  "ctx12A": 2,
+  "ctx12B": 10,
+  "wrapper_hits": []
+ },
+ "p1": {
+  "view": "0x808ede4",
+  "ctx12A": 2,
+  "ctx12B": 10,
+  "wrapper_hits": [
+   "0x806019c"
+  ]
+ },
+ "right_from_p1": {
+  "view": "0x808ede4",
+  "ctx12A": 2,
+  "ctx12B": 10,
+  "wrapper_hits": []
+ },
+ "swipe_left": {
+  "view": "0x808ede4",
+  "ctx12A": 2,
+  "ctx12B": 10,
+  "wrapper_hits": []
+ },
+ "swipe_left_slow": {
+  "view": "0x808ede4",
+  "ctx12A": 2,
+  "ctx12B": 10,
+  "wrapper_hits": []
+ },
+ "swipe_right": {
+  "view": "0x808ede4",
+  "ctx12A": 2,
+  "ctx12B": 10,
+  "wrapper_hits": []
+ },
+ "tap_left_h150": {
+  "view": "0x808ede4",
+  "ctx12A": 2,
+  "ctx12B": 10,
+  "wrapper_hits": []
+ },
+ "tap_right_h400": {
+  "view": "0x808ede4",
+  "ctx12A": 2,
+  "ctx12B": 10,
+  "wrapper_hits": []
+ },
+ "tap_right_h60": {
+  "view": "0x808ede4",
+  "ctx12A": 2,
+  "ctx12B": 10,
+  "wrapper_hits": []
+ },
+ "tap_right_h900": {
+  "view": "0x808ede4",
+  "ctx12A": 2,
+  "ctx12B": 10,
+  "wrapper_hits": []
+ }
+}

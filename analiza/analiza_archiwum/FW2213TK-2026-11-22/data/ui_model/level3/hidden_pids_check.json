@@ -1,0 +1,24 @@
+{
+ "tabela_ukrytych": 39,
+ "pidy_ladowane_przez_GUITask_L2": 516,
+ "pidy_ladowane_przez_GUITask_L3": 516,
+ "tylko_L3": [],
+ "tylko_L2": [],
+ "ukryte_trafione_L3": {
+  "0x2014": "Hot water 1 program",
+  "0x2064": "CH program",
+  "0x362b": "Airflow meter"
+ },
+ "ukryte_trafione_L2": {
+  "0x2014": "Hot water 1 program",
+  "0x2064": "CH program",
+  "0x362b": "Airflow meter"
+ },
+ "ekran_pole_debug_pidy": {
+  "0x371d": "Oxygen target [0.1%]",
+  "0x371e": "Airflowmeter 2 flow",
+  "0x371f": "Lambda oxygen averaged [%]",
+  "0x372e": "[m%]"
+ },
+ "ukryte_na_ekranie_pole_debug": []
+}
