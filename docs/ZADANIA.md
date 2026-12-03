@@ -15,7 +15,7 @@ Kolejność = rekomendowana. Każde zadanie: cel, gdzie, kryterium „zrobione�
 
 ## C. Moduł ESP
 8. Wykrywanie konfliktu węzła CAN (domyślnie 95) przy starcie (nasłuch heartbeatów, ostrzeżenie w `/api/identity`/logu).
-9. Rozstrzygnięcie pola `acked` w `/api/alarms` (RE: bit 17 = niepotwierdzony; `API_ESP.md` i Android odwrotnie) + ewentualny endpoint potwierdzenia alarmu (rejestry 0x4010+i / 0x4038+i — tylko za zgodą właściciela).
+9. ~~Pole `acked` i potwierdzanie alarmu~~ — zrobione w 0.5.38 (`POST /api/alarms/ack`, usługa HA `confirm_alarm`, karta). Do sprawdzenia na kotle; Android: dodać przycisk potwierdzenia; OPEN: czy kocioł sam ustawia znacznik 0x4038+n po potwierdzeniu.
 10. Interfejs WWW w ESP (po akceptacji prototypu `ui/lite/`): osadzenie gz w firmware, serwowanie z `Content-Encoding`, logowanie hasłem urządzenia, aktualizacja `CLAUDE.md` pkt 8 i `API_ESP.md`. Bez wykresów/historii (decyzja).
 11. Zegar kotła: zapis tylko ręcznie (opcja automatyczna domyślnie wyłączona).
 

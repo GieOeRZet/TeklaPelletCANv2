@@ -110,3 +110,7 @@ class TeklaApi:
                         raise TeklaError(f"ota_http_{r.status}", txt[:200])
         except (aiohttp.ClientError, TimeoutError) as e:
             raise TeklaError("network", str(e)) from e
+
+    async def alarm_ack(self, n: int) -> dict[str, Any]:
+        """Potwierdzenie alarmu jak w panelu (POST /api/alarms/ack {n}); token z zapisem; modul zeruje bit 17 rejestru 0x4010+n i sprawdza odczytem."""
+        return await self.call("POST", "/api/alarms/ack", {"n": int(n)}, timeout=12)

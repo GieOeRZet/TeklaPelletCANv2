@@ -20,7 +20,7 @@ Moduł wgrany przez właściciela, pracuje z prawdziwym kotłem (Estyma igneoTou
 | REST + WebSocket wg `API_ESP.md`, parowanie tokenem (zapis = osobne uprawnienie) | ✅ |
 | OTA z pliku/`--latest`, rollback po nieudanym starcie | ✅ (wykonane do 0.5.29), BETA po HTTPS 🟡 |
 | `/api/update` (moduł sam pyta GitHub) | ⬜ `http_-1` (brak internetu w sieci IoT) — obejście od 0.5.35: HA sprawdza GitHub i wgrywa obraz po LAN |
-| Historia alarmów `/api/alarms` | ✅ (wpisy z kodami; pole `acked` — niespójność z RE, patrz niżej) |
+| Historia alarmów `/api/alarms` + potwierdzanie `POST /api/alarms/ack` (0.5.38) | ✅ odczyt; 🟡 potwierdzanie (kod + test rdzenia; wymaga OTA i próby na kotle); pole `acked` naprawione (= potwierdzony) |
 | Wykrywanie konfliktu węzła CAN 95, zegar z kotła, TLS | ⬜ |
 | Interfejs WWW osadzony w ESP | ⬜ (prototyp `ui/lite/` w toku; wymaga zmiany pkt 8 w `CLAUDE.md`) |
 | Zapis zegara kotła (`/api/time`) | 🟡 tylko ręcznie, nietestowane |
