@@ -1,7 +1,10 @@
-## Niewydane (Android: alarmy)
+## 0.5.40 — Android: alarmy z potwierdzaniem, ikona aplikacji; ESP: zapis nazwy obwodu CO
+**Moduł: OTA zalecane** (kodowanie zapisu 0x2321; potwierdzanie alarmu wymaga >= 0.5.38). Karta i integracja HA bez zmian względem 0.5.39.
+
+### Android: alarmy
 - Android: ekran Alarmy pokazuje 8 ostatnich wpisow (kod, tekst, stan: AKTYWNY / niepotwierdzony / potwierdzony), przy niepotwierdzonych przycisk **POTWIERDŹ** (`POST /api/alarms/ack`, token z zapisem; w trybie tylko-odczyt komunikat). Znacznik alarmu na Pulpicie wg reguly panelu: alarm aktywny **lub niepotwierdzony**. Wymaga modulu >= 0.5.38 (OTA). Niesprawdzone na kotle; kompilacje sprawdzi CI.
 
-## Niewydane (ikona aplikacji)
+### Android: ikona aplikacji
 - Android: ikona launchera (adaptacyjna: tlo #061A2E + kociol z plomieniem, wersja monochromatyczna do ikon tematycznych Androida 13+) wg grafiki PelletCAN wlasciciela; pelna grafika zrodlowa w `docs/ikona/pelletcan_master_1254.png`. Niesprawdzone na telefonie; kompilacje sprawdzi CI.
 
 ## 0.5.39 — karta classic: widgety warunkowe, tempo animacji, domkniecie luk RE (tylko karta HA + lista encji)
