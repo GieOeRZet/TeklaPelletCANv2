@@ -328,7 +328,7 @@
   {0x231E, TT_U8, PM_LIVE, 0LL, 255LL, WE_NONE, 1.0f}, /* Room temp. radio sensor soft. ver. after dot */
   {0x231F, TT_U8, PM_LIVE, 0LL, 255LL, WE_NONE, 1.0f}, /* Room temp. radio sensor soft. ver. after dot */
   {0x2320, TT_U8, PM_LIVE, 0LL, 255LL, WE_NONE, 1.0f}, /* Room temp. radio sensor soft. ver. after dot */
-  {0x2321, TT_U32, PM_SETTING, 0LL, 4294967295LL, WE_OPTION_INDEX, 1.0f}, /* CH circuit name part1 */
+  {0x2321, TT_U32, PM_SETTING, 0LL, 4294967295LL, WE_PLAIN, 1.0f}, /* CH circuit name part1 */
   {0x2322, TT_U32, PM_SETTING, 0LL, 4294967295LL, WE_PLAIN, 1.0f}, /* CH circuit name part1 */
   {0x2323, TT_U32, PM_SETTING, 0LL, 4294967295LL, WE_PLAIN, 1.0f}, /* CH circuit name part1 */
   {0x2324, TT_U32, PM_SETTING, 0LL, 4294967295LL, WE_PLAIN, 1.0f}, /* CH circuit name part1 */

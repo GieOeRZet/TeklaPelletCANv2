@@ -33,6 +33,7 @@ int main() {
   CHECK(plan_write(Mode::Full, 0, 4, 0x2014, 2).err == WriteErr::Ok); CHECK(plan_write(Mode::Full, 0, 4, 0x2064, 1).err == WriteErr::Ok);
   // testy wyjsc, tryb i zasilanie kotla musza byc zapisywalne; reset fabryczny 0x0005 nie
   for (uint16_t pid : {0x2296, 0x2279, 0x214A, 0x2002, 0x2005}) CHECK(plan_write(Mode::Full, 0, 4, pid, (double)find_pid(pid)->min).err == WriteErr::Ok);
+  { auto p = plan_write(Mode::Full, 0, 4, 0x2321, 1111638594.0); CHECK(p.err == WriteErr::Ok); }   // nazwa obwodu CO: tekst w u32 (0x42444444 itp.) zapisywany wprost, nie jako indeks opcji
   CHECK(plan_write(Mode::Full, 0, 4, 0x2288, 50).err == WriteErr::Ok); CHECK(plan_write(Mode::Full, 0, 4, 0x0005, 1).err == WriteErr::NoEncoding);
   // potwierdzenie alarmu: zapis rejestru 0x4012 z wyzerowanym bitem 17 (MEASURED panel: 0x4012 = 0x00010069)
   { WriteResult a = plan_write(Mode::Full, 0, 4, 0x4012, (double)0x00010069u); CHECK(a.err == WriteErr::Ok && a.raw == 0x00010069u); }
