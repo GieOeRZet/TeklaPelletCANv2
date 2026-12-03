@@ -16,6 +16,7 @@ def enc(pw):
     if e.startswith("przelacznik"): return "WE_SWITCH", 1.0
     return "WE_OTHER", 1.0
 items = m["pids"]["items"]
+NO_WRITE = {"0x0004", "0x0005"}   # numer zestawu parametrow i zadanie ustawien domyslnych (reset fabryczny) - nie wystawiamy przez API bez osobnej decyzji wlasciciela
 OPENED = {h["pid"].lower() for h in (m.get("firmware_row_table") or {}).get("rows_not_in_any_panel_list", []) if h.get("pid")}
 BLOCK = set()   # decyzja wlasciciela 2026-12-02: wszystkie parametry odblokowane do zapisu (dotad 37 parametrow spoza list panelu mialo WE_BLOCKED); zapis nadal tylko tokenem z uprawnieniem zapisu, w zakresie z modelu i z odczytem zwrotnym
 lines = ["// GENEROWANE przez tools/gen_esp_tables.py z data/device_model.json - nie edytowac recznie",
@@ -26,7 +27,7 @@ rows = []
 for p in sorted(items, key=lambda x: int(x, 16)):
     v = items[p]; e, sc = enc(v.get("panel_write"))
     if p.lower() in BLOCK: e = "WE_BLOCKED"
-    elif e == "WE_NONE" and p.lower() in OPENED and v["mode"] in ("setting", "command"): e = "WE_PLAIN"   # odblokowane 2026-12-02: brak kodowania panelu (parametr spoza list) -> wartosc surowa = wartosc API, walidacja zakresu min/max z modelu (INFERENCE: kodowanie plain)
+    elif e == "WE_NONE" and v["mode"] in ("setting", "command") and p.lower() not in NO_WRITE: e = "WE_PLAIN"   # 2026-12-03: kazdy zapisywalny PID bez kodowania panelu (testy wyjsc, tryb/zasilanie kotla 0x2002/0x2005, parametry spoza list...) -> wartosc surowa = wartosc API, zakres min/max z modelu (INFERENCE: kodowanie plain); wczesniej NoEncoding = zapis odrzucany
     rows.append("  {0x%04X, %s, %s, %dLL, %dLL, %s, %sf}, /* %s */" % (int(p, 16), TY.get(v["type"], "TT_U32"), MO.get(v["mode"], "PM_LIVE"), int(v["min"]), int(v["max"]), e, repr(sc), v["name_en"].replace("*/", "* /")))
 GEN = os.path.join(ROOT, "esp", "components", "tekla_core", "gen")
 os.makedirs(GEN, exist_ok=True)

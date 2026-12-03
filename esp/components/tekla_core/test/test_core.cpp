@@ -31,6 +31,9 @@ int main() {
   // decyzja wlasciciela 2026-12-02: brak blokady parametrow spoza list panelu (kominiarz 0x3750, drewno 0x3000, typ paliwa 0x299F, ruszt 0x2151, tryb CWU 0x2014, CO1 0x2064)
   for (uint16_t pid : {0x3750, 0x3000, 0x299F, 0x2151, 0x2014, 0x2064}) CHECK(plan_write(Mode::Full, 3, 4, pid, (double)find_pid(pid)->min).err == WriteErr::Ok);
   CHECK(plan_write(Mode::Full, 0, 4, 0x2014, 2).err == WriteErr::Ok); CHECK(plan_write(Mode::Full, 0, 4, 0x2064, 1).err == WriteErr::Ok);
+  // testy wyjsc, tryb i zasilanie kotla musza byc zapisywalne; reset fabryczny 0x0005 nie
+  for (uint16_t pid : {0x2296, 0x2279, 0x214A, 0x2002, 0x2005}) CHECK(plan_write(Mode::Full, 0, 4, pid, (double)find_pid(pid)->min).err == WriteErr::Ok);
+  CHECK(plan_write(Mode::Full, 0, 4, 0x2288, 50).err == WriteErr::Ok); CHECK(plan_write(Mode::Full, 0, 4, 0x0005, 1).err == WriteErr::NoEncoding);
   // PID tylko do odczytu (live) i nieznany
   CHECK(plan_write(Mode::Full, 3, 4, 0x2001, 20).err == WriteErr::NotWritable);
   CHECK(plan_write(Mode::Full, 3, 4, 0x1234, 1).err == WriteErr::UnknownPid);
