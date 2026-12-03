@@ -27,6 +27,7 @@ rows = []
 for p in sorted(items, key=lambda x: int(x, 16)):
     v = items[p]; e, sc = enc(v.get("panel_write"))
     if p.lower() in BLOCK: e = "WE_BLOCKED"
+    elif p.lower() == "0x2321": e = "WE_PLAIN"   # nazwa obwodu CO (tekst 4 znaki w u32 big-endian): kodowanie "indeks opcji" z modelu jest bledne dla tekstu (pomiar w emulatorze 2026-12-03), pozostale czesci nazwy 0x2325/0x2329 sa plain
     elif e == "WE_NONE" and v["mode"] in ("setting", "command") and p.lower() not in NO_WRITE: e = "WE_PLAIN"   # 2026-12-03: kazdy zapisywalny PID bez kodowania panelu (testy wyjsc, tryb/zasilanie kotla 0x2002/0x2005, parametry spoza list...) -> wartosc surowa = wartosc API, zakres min/max z modelu (INFERENCE: kodowanie plain); wczesniej NoEncoding = zapis odrzucany
     rows.append("  {0x%04X, %s, %s, %dLL, %dLL, %s, %sf}, /* %s */" % (int(p, 16), TY.get(v["type"], "TT_U32"), MO.get(v["mode"], "PM_LIVE"), int(v["min"]), int(v["max"]), e, repr(sc), v["name_en"].replace("*/", "* /")))
 GEN = os.path.join(ROOT, "esp", "components", "tekla_core", "gen")
