@@ -18,7 +18,12 @@ PW = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 
 def _entity_field(cur: list[str]) -> dict:
     """Lista wszystkich parametrow panelu jako encje (bez ograniczen poziomem - poziomy PIN obsluguje karta, zapis wymaga tokenu z zapisem)."""
-    opts = [{"value": e["pid"], "label": f"{e['name']} ({e['pid']})" + (f" [{e['unit']}]" if e.get("unit") else "")} for e in CATALOG]
+    seen: dict[str, int] = {}
+    opts = []
+    for e in CATALOG:      # etykieta bez numeru rejestru; powtarzajace sie nazwy dostaja kolejny numer
+        lab = e["name"] + (f" [{e['unit']}]" if e.get("unit") else "")
+        seen[lab] = seen.get(lab, 0) + 1
+        opts.append({"value": e["pid"], "label": lab if seen[lab] == 1 else f"{lab} #{seen[lab]}"})
     valid = {o["value"] for o in opts}
     return {vol.Optional(CONF_PIDS, default=[p for p in cur if p in valid]): SelectSelector(SelectSelectorConfig(options=opts, multiple=True, mode=SelectSelectorMode.DROPDOWN))}
 
