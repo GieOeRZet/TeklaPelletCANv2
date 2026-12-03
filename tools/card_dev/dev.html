@@ -5,9 +5,12 @@
 <script>
 // Atrapa hass: wartosci z /scen/<s>.json (s=zero|owner|full), odczyt/zapis w pamieci
 (async () => {
-  const s = new URLSearchParams(location.search).get('s') || 'full', V = await (await fetch('/scen/' + s + '.json')).json(), el = document.getElementById('c'), MM = await (await fetch('/teklapelletcanv2/model.min.json')).json(), DEF = {}; Object.values(MM.lists).forEach(rows => rows.forEach(r => { if (r.pid) DEF[r.pid] = r.default * (((MM.pids || {})[r.pid] || [])[5] || 1); }));
+  const s = new URLSearchParams(location.search).get('s') || 'full', V = await (await fetch('/scen/' + s + '.json')).json(), el = document.getElementById('c'), MM = await (await fetch('/teklapelletcanv2/model.min.json')).json(), DEF = {}; Object.assign(DEF, { '0x0003': 0, '0x3506': 1, '0x3664': 2213 }); Object.values(MM.lists).forEach(rows => rows.forEach(r => { if (r.pid) DEF[r.pid] = r.default * (((MM.pids || {})[r.pid] || [])[5] || 1); }));
   window.V = V; window.CALLS = [];
   el.setConfig({}); el.hass = { connection: { subscribeMessage: (cb) => { setTimeout(() => cb({ values: V, connected: true }), 30); return Promise.resolve(() => {}); } },
-    callWS: async m => { CALLS.push(m); if (m.type.endsWith('/read')) { const o = {}; m.pids.forEach(p => { if (V[p] !== undefined) o[p] = V[p]; else if (DEF[p] !== undefined) o[p] = +DEF[p]; }); return o; } if (m.type.endsWith('/write')) { V[m.pid] = m.value; return { value: m.value }; } return {}; } };
+    callWS: async m => { CALLS.push(m); if (m.type.endsWith('/read')) { const o = {}; m.pids.forEach(p => { if (V[p] !== undefined) o[p] = V[p]; else if (DEF[p] !== undefined) o[p] = +DEF[p]; }); return o; } if (m.type.endsWith('/write')) { V[m.pid] = m.value; return { value: m.value }; }
+      if (m.type.endsWith('/network')) return { nodes: [{ node: 4, name: 'Kocioł', state: 'pracuje', age_s: 1 }, { node: 86, name: 'CAN IO BIG', state: 'pracuje', age_s: 0 }, { node: 95, name: 'TeklaPellet (ten moduł)', state: 'pracuje' }] };
+      if (m.type.endsWith('/alarms')) return { alarms: [{ n: 4, code: 110, active: true, acked: true, ts: 975542400, text: 'Komunikacja z modułem BIG' }, { n: 3, code: 105, active: true, acked: true, ts: 975542400, text: 'Komunikacja z modułem 5' }, { n: 2, code: 140, active: false, acked: false, ts: 1795450440, text: 'Brak ognia/opału' }].slice(0, m.n || 1) };
+      return {}; } };
 })();
 </script>
