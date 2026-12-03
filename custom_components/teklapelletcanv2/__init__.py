@@ -18,6 +18,7 @@ from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
@@ -42,9 +43,11 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     websocket_api.async_register_command(hass, ws_read)
     websocket_api.async_register_command(hass, ws_write)
     websocket_api.async_register_command(hass, ws_alarms)
+    websocket_api.async_register_command(hass, ws_alarm_ack)
     websocket_api.async_register_command(hass, ws_devices)
     websocket_api.async_register_command(hass, ws_network)
     hass.services.async_register(DOMAIN, "probe", _probe, supports_response=SupportsResponse.ONLY)
+    hass.services.async_register(DOMAIN, "confirm_alarm", _confirm_alarm, supports_response=SupportsResponse.OPTIONAL)
     return True
 
 
@@ -217,3 +220,44 @@ async def ws_network(hass, connection, msg):
         connection.send_error(msg["id"], e.code or "error", str(e))
         return
     connection.send_result(msg["id"], {"nodes": j.get("nodes") or []})
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/alarm_ack", vol.Optional("entry_id"): str, vol.Required("n"): vol.All(int, vol.Range(min=0, max=19))})
+@websocket_api.async_response
+async def ws_alarm_ack(hass, connection, msg):
+    """Potwierdzenie alarmu z karty (jak przycisk POTWIERDZ w panelu); wymaga wlaczonego zapisu w konfiguracji integracji."""
+    c = _coord(hass, msg.get("entry_id"))
+    if c is None:
+        connection.send_error(msg["id"], "not_found", "Brak skonfigurowanego modułu")
+        return
+    if not c.entry.data.get("write"):
+        connection.send_error(msg["id"], "read_only", "Zapis jest wyłączony w konfiguracji integracji (Ustawienia → Urządzenia → TeklaPellet → Rekonfiguruj → uprawnienie).")
+        return
+    try:
+        j = await c.api.alarm_ack(msg["n"])
+    except TeklaError as e:
+        connection.send_error(msg["id"], e.code or "error", str(e))
+        return
+    await c.async_request_refresh()
+    connection.send_result(msg["id"], {k: v for k, v in j.items() if k != "ok"})
+
+
+async def _confirm_alarm(call: ServiceCall) -> dict:
+    """Usluga `teklapelletcanv2.confirm_alarm`: potwierdza alarm zdalnie (bez pola `n` - najnowszy niepotwierdzony). Wymaga zapisu w konfiguracji integracji i modulu >= 0.5.38."""
+    out: dict = {}
+    for eid, c in call.hass.data.get(DOMAIN, {}).items():
+        if not c.entry.data.get("write"):
+            raise HomeAssistantError("Zapis jest wyłączony w konfiguracji integracji")
+        n = call.data.get("n")
+        if n is None:
+            lst = (await c.api.alarms(8)).get("alarms") or []
+            un = next((a for a in lst if a.get("unconfirmed", not a.get("acked", True))), None)
+            if un is None:
+                out[eid] = {"ok": True, "info": "brak niepotwierdzonych alarmów"}
+                continue
+            n = un["n"]
+        try:
+            out[eid] = await c.api.alarm_ack(int(n))
+        except TeklaError as e:
+            raise HomeAssistantError(f"Moduł nie potwierdził alarmu: {e.code}") from e
+        await c.async_request_refresh()
+    return out

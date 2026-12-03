@@ -1,3 +1,10 @@
+## 0.5.38 — potwierdzanie alarmu zdalnie (moduł, HA, karta)
+- **Moduł (wymaga OTA):** nowy punkt `POST /api/alarms/ack {n}` — potwierdza alarm jak przycisk POTWIERDŹ w panelu: zeruje bit 17 rejestru alarmu `0x4010+n` (MEASURED w emulatorze: ramka `0x4012 = 0x00010069`) z odczytem zwrotnym; tylko token z zapisem. Test rdzenia dla ramki z pomiaru.
+- **Naprawa odwróconego pola:** `GET /api/alarms` zwracał w `acked` surowy bit 17, a według RE bit 17 = **niepotwierdzony**. Teraz `acked` = potwierdzony, a nowe pole `unconfirmed` = surowy bit 17. Aplikacja Android i encje HA (`potwierdzony`) pokazują od teraz właściwy stan.
+- **HA:** usługa `teklapelletcanv2.confirm_alarm` (opcjonalnie `n`; bez niego potwierdza najnowszy niepotwierdzony — do użycia z automatyzacji/powiadomień) i polecenie WebSocket `teklapelletcanv2/alarm_ack`.
+- **Karta classic:** przycisk POTWIERDŹ w ekranie Historia alarmów działa (po potwierdzeniu znika, jak w panelu).
+- Niesprawdzone na prawdziwym kotle (wymaga OTA modułu ≥0.5.38 i zapisu w integracji). Android: brak przycisku potwierdzenia (do zrobienia w `ZADANIA.md`).
+
 ## 0.5.37 — HA: encje nastaw dla Ogrzewania 1–4 (przegląd pokrycia encjami)
 - Katalog encji: PID-y instancji obwodów CO (baza + n − 1) zamiast wspólnych PID-ów CO1; CO1 dostaje encje zapisu (wcześniej błędnie wyłączone jako „niejednoznaczne”), CO2–CO4 własne encje („Ogrzewanie n: …”). Katalog: 272 wpisów, 213 zapisywalnych. Przegląd i liczby: `docs/ENCJE_HA_POKRYCIE.md`.
 - Uwaga: wybrane wcześniej czujniki PID-ów CO1 zmieniają się na encje number/select/switch przy tokenie z zapisem; `entity_id` bez zmian.

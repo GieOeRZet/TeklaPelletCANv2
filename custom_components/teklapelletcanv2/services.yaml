@@ -8,3 +8,16 @@ probe:
       example: "[\"0x3709\", \"0x215A\"]"
       selector:
         object:
+confirm_alarm:
+  name: Potwierdź alarm
+  description: Potwierdza alarm w kotle jak przycisk POTWIERDŹ w panelu (zeruje flagę „niepotwierdzony” w rejestrze alarmu). Bez numeru potwierdza najnowszy niepotwierdzony. Wymaga zapisu w konfiguracji integracji i modułu w wersji 0.5.38 lub nowszej.
+  fields:
+    n:
+      name: Numer wpisu
+      description: Opcjonalnie numer wpisu w historii alarmów (0–19, pole „n” z odczytu alarmów).
+      example: 2
+      selector:
+        number:
+          min: 0
+          max: 19
+

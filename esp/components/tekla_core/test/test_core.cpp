@@ -34,6 +34,8 @@ int main() {
   // testy wyjsc, tryb i zasilanie kotla musza byc zapisywalne; reset fabryczny 0x0005 nie
   for (uint16_t pid : {0x2296, 0x2279, 0x214A, 0x2002, 0x2005}) CHECK(plan_write(Mode::Full, 0, 4, pid, (double)find_pid(pid)->min).err == WriteErr::Ok);
   CHECK(plan_write(Mode::Full, 0, 4, 0x2288, 50).err == WriteErr::Ok); CHECK(plan_write(Mode::Full, 0, 4, 0x0005, 1).err == WriteErr::NoEncoding);
+  // potwierdzenie alarmu: zapis rejestru 0x4012 z wyzerowanym bitem 17 (MEASURED panel: 0x4012 = 0x00010069)
+  { WriteResult a = plan_write(Mode::Full, 0, 4, 0x4012, (double)0x00010069u); CHECK(a.err == WriteErr::Ok && a.raw == 0x00010069u); }
   // PID tylko do odczytu (live) i nieznany
   CHECK(plan_write(Mode::Full, 3, 4, 0x2001, 20).err == WriteErr::NotWritable);
   CHECK(plan_write(Mode::Full, 3, 4, 0x1234, 1).err == WriteErr::UnknownPid);

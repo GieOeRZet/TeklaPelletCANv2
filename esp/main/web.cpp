@@ -98,10 +98,21 @@ static esp_err_t h_param_put(httpd_req_t* r) { NEED_SESSION; if (!S->write) retu
 static esp_err_t h_alarms(httpd_req_t* r) { NEED_SESSION; (void)S;   // pierscien historii: 0x404C = nastepna pozycja (INFERENCE: najnowszy = poprzednia), 0x404D = liczba zapisanych, 0x4010+i = rejestr (bity 0-15 kod, 16 aktywny, 17 potwierdzony), 0x4024+i = czas
   char q[16] = {}, v[8] = {}; int want = 1; if (httpd_req_get_url_query_str(r, q, sizeof q) == ESP_OK && httpd_query_key_value(q, "n", v, sizeof v) == ESP_OK) want = atoi(v); if (want < 1) want = 1; if (want > 8) want = 8;
   uint32_t pos = 0, cnt = 0; if (!bus::read(0x404C, &pos) || !bus::read(0x404D, &cnt)) return jerr(r, "502 Bad Gateway", "no_can"); pos &= 0xFF; cnt &= 0xFF; int have = cnt > 20 ? 20 : (int)cnt; if (want > have) want = have;
-  static char out[900]; size_t k = snprintf(out, sizeof out, "{\"ok\":true,\"pos\":%u,\"count\":%u,\"alarms\":[", (unsigned)pos, (unsigned)cnt);
+  static char out[1200]; size_t k = snprintf(out, sizeof out, "{\"ok\":true,\"pos\":%u,\"count\":%u,\"alarms\":[", (unsigned)pos, (unsigned)cnt);
   for (int j = 0; j < want; j++) { int i = ((int)(pos % 20) + 19 - j) % 20; uint32_t reg = 0, ts = 0; if (!bus::read((uint16_t)(0x4010 + i), &reg)) break; bus::read((uint16_t)(0x4024 + i), &ts);
-    k += snprintf(out + k, sizeof out - k, "%s{\"n\":%d,\"code\":%u,\"active\":%s,\"acked\":%s,\"ts\":%u}", j ? "," : "", i, (unsigned)(reg & 0xFFFF), (reg >> 16 & 1) ? "true" : "false", (reg >> 17 & 1) ? "true" : "false", (unsigned)ts); }
+    k += snprintf(out + k, sizeof out - k, "%s{\"n\":%d,\"code\":%u,\"active\":%s,\"acked\":%s,\"unconfirmed\":%s,\"ts\":%u}", j ? "," : "", i, (unsigned)(reg & 0xFFFF), (reg >> 16 & 1) ? "true" : "false", (reg >> 17 & 1) ? "false" : "true", (reg >> 17 & 1) ? "true" : "false", (unsigned)ts);   // RE (MEASURED w emulatorze): bit 17 = NIEPOTWIERDZONY, wiec acked = !bit17 }
   snprintf(out + k, sizeof out - k, "]}"); return jsend(r, "200 OK", out); }
+static esp_err_t h_alarm_ack(httpd_req_t* r) {   // POTWIERDZ alarm jak panel: zeruje bit 17 rejestru alarmu 0x4010+n (MEASURED: ramka 0x4012 = 0x00010069), z odczytem zwrotnym; tylko token z zapisem
+  NEED_SESSION; if (!S->write) return jerr(r, "403 Forbidden", "read_only_client");
+  cJSON* j = body_json(r); const cJSON* nn = j ? cJSON_GetObjectItem(j, "n") : nullptr; if (!nn || !cJSON_IsNumber(nn)) { cJSON_Delete(j); return jerr(r, "400 Bad Request", "bad_request"); }
+  int n = (int)nn->valuedouble; cJSON_Delete(j); if (n < 0 || n > 19) return jerr(r, "422 Unprocessable Entity", "range");
+  const uint16_t pid = (uint16_t)(0x4010 + n); uint32_t reg = 0; if (!bus::read(pid, &reg)) return jerr(r, "502 Bad Gateway", "no_can");
+  char b[96]; if (!(reg >> 17 & 1)) { snprintf(b, sizeof b, "{\"ok\":true,\"n\":%d,\"already\":true}", n); return jsend(r, "200 OK", b); }
+  const uint32_t nv = reg & ~(1u << 17); WriteResult w = plan_write(Mode::Full, 0, cfg::kBoilerNode, pid, (double)nv); if (w.err != WriteErr::Ok) { const char* st; const char* c = werr(w.err, &st); return jerr(r, st, c); }
+  if (!bus::write(pid, w.raw)) return jerr(r, "502 Bad Gateway", "can_timeout");
+  uint32_t back = reg; bool ok = false; for (int t = 0; t < 4 && !ok; t++) { if (t) vTaskDelay(pdMS_TO_TICKS(150)); if (bus::read(pid, &back) && !(back >> 17 & 1)) ok = true; }
+  if (!ok) return jerr(r, "502 Bad Gateway", "verify_failed");
+  bus::cache_put(pid, back); snprintf(b, sizeof b, "{\"ok\":true,\"n\":%d,\"reg\":%u}", n, (unsigned)back); return jsend(r, "200 OK", b); }
 static void logx(const char* m);
 static esp_err_t h_time(httpd_req_t* r) {
   NEED_SESSION;
@@ -193,7 +204,7 @@ bool web::start() {
   if (httpd_start(&g_srv, &c) != ESP_OK) return false;
   auto reg = [&](const char* u, httpd_method_t m, esp_err_t (*h)(httpd_req_t*), bool ws = false) { httpd_uri_t x{}; x.uri = u; x.method = m; x.handler = h; x.is_websocket = ws; httpd_register_uri_handler(g_srv, &x); };
   reg("/ws", HTTP_GET, h_ws, true); reg("/api/login", HTTP_POST, h_login); reg("/api/setup", HTTP_POST, h_setup);
-  reg("/api/info", HTTP_GET, h_info); reg("/api/time", HTTP_GET, h_time); reg("/api/time", HTTP_POST, h_time); reg("/api/state", HTTP_GET, h_state); reg("/api/params", HTTP_GET, h_params); reg("/api/param/*", HTTP_PUT, h_param_put); reg("/api/alarms", HTTP_GET, h_alarms);
+  reg("/api/info", HTTP_GET, h_info); reg("/api/time", HTTP_GET, h_time); reg("/api/time", HTTP_POST, h_time); reg("/api/state", HTTP_GET, h_state); reg("/api/params", HTTP_GET, h_params); reg("/api/param/*", HTTP_PUT, h_param_put); reg("/api/alarms", HTTP_GET, h_alarms); reg("/api/alarms/ack", HTTP_POST, h_alarm_ack);
   reg("/api/log/export", HTTP_GET, h_log_export); reg("/api/wifi", HTTP_GET, h_wifi); reg("/api/wifi", HTTP_POST, h_wifi); reg("/api/wifi/scan", HTTP_GET, h_wifi_scan); reg("/api/password", HTTP_POST, h_password); reg("/api/recover", HTTP_POST, h_recover); reg("/api/recovery", HTTP_POST, h_recovery_set); reg("/api/restart", HTTP_POST, h_restart); reg("/api/factory_reset", HTTP_POST, h_factory); reg("/api/log", HTTP_GET, h_log); reg("/api/network", HTTP_GET, h_network);
   reg("/api/ota/fw", HTTP_POST, h_ota_fw); reg("/api/identity", HTTP_GET, h_identity); reg("/api/pair", HTTP_POST, h_pair); reg("/api/service/unlock", HTTP_POST, h_unlock);
   reg("/api/clients", HTTP_GET, h_clients); reg("/api/clients", HTTP_DELETE, h_clients); reg("/api/clients/*", HTTP_DELETE, h_client_del); reg("/api/clients/*", HTTP_POST, h_client_set); reg("/api/device", HTTP_POST, h_device);
