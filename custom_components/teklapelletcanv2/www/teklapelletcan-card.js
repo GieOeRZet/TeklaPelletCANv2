@@ -297,11 +297,10 @@ class TeklaPelletCANCard extends HTMLElement {
       const fan = this._pic(box, bm(8), 1, 235); anim(fan, frames([8, 9, 10], "0x2254", 150)); const f1 = this._pic(box, bm(38), 40, 235); anim(f1, frames([36, 37, 38], "0x2251", 350)); const f2 = this._pic(box, bm(42), 81, 235); anim(f2, frames([40, 41, 42], "0x2252", 350)); const ig = this._pic(box, bm(67), 122, 235); anim(ig, frames([65, 66, 67], "0x2253", 450));
       const fl = this._rt(box, [103, 127, 12, 15], 0, 2); U(fl, "t", () => "F" + (pv("0x3007") === undefined ? 1 : Math.max(1, Math.floor(pv("0x3007") / 10))));   // tekst "F.." przy palniku: widget 0x20016ed8 (tid 457) powiazany z PID 0x3007 (bind_raw/PAL_2.json: wartosc 23 -> "F2"; przelicznik = INFERENCE)
       const gr = this._pic(box, bm(59), 161, 235), ga = this._pic(box, bm(108), 167, 230); anim(gr, frames([58, 59], "0x2276", 625)); U(ga, "img", () => on("0x2276") ? bm(pv("0x2276") === 2 ? 109 : 108) : "");
-      const rpm = this._rt(box, [5, 200, 35, 70], 1, 1); U(rpm, "t", () => on("0x2254") && pv("0x299C") !== undefined ? String(Math.round(pv("0x299C"))) : ""); const ft = this._rt(box, [38, 200, 50, 70], 1, 1); U(ft, "t", () => on("0x2251") && pv("0x226D") !== undefined ? num("0x226D", 1) : "");
+      const rpm = this._rt(box, [5, 200, 35, 70], 1, 1); U(rpm, "t", () => on("0x2254") ? String(Math.round(pv("0x2254"))) : ""); const ft = this._rt(box, [38, 200, 50, 70], 1, 1); U(ft, "t", () => on("0x226D") ? num("0x226D", 1) : "");   // MEASURED (emu_probe 2026-12-03): liczba pod wentylatorem = 0x2254 (nie 0x299C), pod podajnikiem 0x226D (g. 1 miejsce); widoczne gdy wartosc != 0
     } else if (co) {
       const mp = def.mode; modeBadge(65, 423, 62, null); schedule();
-      const stt = this._rt(box, [230, 170, 160, 32], 2, 0);   // inwentarz: tid 30, font 2 (26 px)
-       U(stt, "t", () => (A.status.ch[Math.round(pv(def.status) ?? 0)] || ""));
+      // napis statusu CO (widget 0x200177ec 'Ochrona kotla', 230,170) jest w oryginale osierocony (parent 0, nie rysowany) - MEASURED w emu_probe 2026-12-03; status CO pokazuje tylko kafel Pulpitu
       const pump = this._pic(box, bm(138), 9, 239), tp = "0x" + (0x22A1 + (+id.slice(2) - 1)).toString(16).toUpperCase(); anim(pump, () => (this._live[tp] ?? this._read[tp]) === 5 ? "" : on(def.bar[0].p) ? bm([138, 139, 140, 141, 142, 143][Math.floor(Date.now() / 75) % 6]) : bm(138));
     } else if (id === "cwu") {
       const t = this._rt(box, [180, 50, 157, 104], 5, 1); U(t, "t", () => num("0x2110", 1)); modeBadge(70, 423, 67, [352, 65, 63, 44]); schedule();
@@ -309,8 +308,8 @@ class TeklaPelletCANCard extends HTMLElement {
     } else if (id === "solary") {   // pola tekstowe wg inwentarza SOLARY (tid 461/462/463/17); PID-y z app.json (card_bindings/SOLARY.json jest pusty)
       let t = this._rt(box, [0, 52, 90, 44], 3, 2); U(t, "t", () => num("0x2109", 1)); t = this._rt(box, [0, 168, 150, 44], 3, 2); U(t, "t", () => num("0x2103", 1)); t = this._rt(box, [256, 57, 200, 73], 4, 0); U(t, "t", () => num("0x2102", 1)); t = this._rt(box, [258, 154, 200, 44], 3, 0); U(t, "t", () => "P=" + Math.round(pv("0x2101") ?? 0) + "W");
       t = this._rt(box, [280, 110, 240, 44], 3, 1); U(t, "t", () => A.status.solar[Math.round(pv("0x3120") ?? 0)] || ""); const pump = this._pic(box, bm(138), 9, 239); anim(pump, () => on("0x311C") ? bm([138, 139, 140, 141, 142, 143][Math.floor(Date.now() / 75) % 6]) : "");
-    } else if (id === "bufor") {   // tid 465 (duze wartosci), 464 (\x02°C): gora "0°C" jak na zrzucie, dol z 0x2115 (card_bindings/BUFOR.json); ikona 139 (9,239) widoczna w inwentarzu
-      let t = this._rt(box, [0, 50, 300, 73], 4, 2); U(t, "t", () => num("0x2112", 1)); this._rt(box, [320, 58, 67, 44], 3, 0, "0°C"); t = this._rt(box, [0, 135, 300, 73], 4, 2); U(t, "t", () => num("0x2113", 1)); t = this._rt(box, [320, 143, 67, 44], 3, 0); U(t, "t", () => Math.round(pv("0x2115") ?? 65) + "°C");
+    } else if (id === "bufor") {   // tid 465 (duze wartosci), 464 (\x02°C): tekst obok gornej temp. = 0x2280, obok dolnej = 0x2115 (silnik regul); ikona 139 (9,239) widoczna w inwentarzu
+      let t = this._rt(box, [0, 50, 300, 73], 4, 2); U(t, "t", () => num("0x2112", 1)); t = this._rt(box, [0, 135, 300, 73], 4, 2); U(t, "t", () => num("0x2113", 1));   // (320,58) = 0x2280 i (320,143) = 0x2115 rysuje silnik regul (MEASURED emu_probe 2026-12-03)
       const pump = this._pic(box, bm(139), 9, 239); anim(pump, () => on("0x2277") ? bm([138, 139, 140, 141, 142, 143][Math.floor(Date.now() / 75) % 6]) : bm(139));
     }
     this._ruleLayer(box, node, items, id, RS, pv);
@@ -323,12 +322,14 @@ class TeklaPelletCANCard extends HTMLElement {
   _ruleLayer(box, node, items, id, RS, pv) {   // widgety warunkowe ekranu wg www/rules.json (generator tools/gen_card_rules.py; reguly z pid_diff emulatora): widocznosc, bitmapa, tekst, polozenie, animacja klatek
     if (!RS) return; const LAY = this._d.LAY, W = RS.w, rv = p => { const v = this._live[p]; return v !== undefined ? v : this._read[p]; }, extra = id === "cwu" ? ["0x2278"] : [];
     const OPS2 = { "==": (a, b) => a === b, "!=": (a, b) => a !== b }, R = v => Math.round(v);
-    const hms = t => { t = Math.max(0, R(t)); const z = n => String(n).padStart(2, "0"); return z(Math.floor(t / 3600)) + ":" + z(Math.floor(t / 60) % 60) + ":" + z(t % 60); };
+    const hms = t => { t = ((R(t) % 65536) + 65536) % 65536;   // licznik 16-bitowy z zawinieciem (MEASURED w pid_diff: 1800 - 65535 -> 00:30:01, 1800 - 5678 -> 17:07:38)
+       const z = n => String(n).padStart(2, "0"); return z(Math.floor(t / 3600)) + ":" + z(Math.floor(t / 60) % 60) + ":" + z(t % 60); };
     const fmt = s => {
       if (s.lit !== undefined) return s.lit;
-      if (s.p) { const v = rv(s.p); return v === undefined ? undefined : (+v).toFixed(s.d) + (s.u || ""); }
+      if (s.p) { let v = rv(s.p); if (v === undefined) return undefined; if (s.k && this._live[s.p] === undefined) v *= s.k; if (s.dc && v >= 100) v /= 10; return (+v).toFixed(s.d) + (s.u || ""); }   // k: odczyt 'read' daje surowa liczbe modulu (np. dC), wartosci z feedu live sa juz przeliczone; dc: nastawy CO3/CO4 modul oddaje w dC, CO1/CO2 w C
       if (s.sel) { const v = rv(s.sel); if (v === undefined) return undefined; const k = String(R(v)); if (s.c[k]) return fmt(s.c[k]); if (s.auto && k === "2") { const m = this._sched && this._sched[id]; return m === undefined ? undefined : fmt(s.auto[(m >> new Date().getHours()) & 1 ? 0 : 1]); } return undefined; }
-      if (s.nm) { const v = rv(s.nm); return v === undefined ? undefined : [24, 16, 8, 0].map(sh => (v >>> sh) & 255).filter(b => b > 0).map(b => String.fromCharCode(b)).join(""); }
+      if (s.nm) { const vs = s.nm.map(rv); if (vs[0] === undefined) return undefined; let r = ""; for (const v of vs) { if (v === undefined) break; let end = false; for (const sh of [24, 16, 8, 0]) { const b = (v >>> sh) & 255; if (!b) { end = true; break; } r += String.fromCharCode(b); } if (end) break; } return r; }   // 3 czesci po 4 znaki (u32 big-endian), ciag urywa sie na pierwszym NUL (MEASURED emu_probe 2026-12-03)
+      if (s.hm) { const v = rv(s.hm); return v === undefined ? undefined : Math.floor(R(v) / 60) + ":" + String(R(v) % 60).padStart(2, "0"); }
       if (s.hms) { const [pa, mul, pb, pc, pd] = s.hms, x = rv(pb), y = rv(pd); if (x) return rv(pa) === undefined ? undefined : hms(rv(pa) * mul - x); if (y) return rv(pc) === undefined ? undefined : hms(rv(pc) - y); return undefined; }
       return undefined;
     };
