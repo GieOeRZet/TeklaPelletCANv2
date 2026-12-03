@@ -1,0 +1,183 @@
+{
+ "r6666_timeout": {
+  "code": 6666,
+  "before": {
+   "flag7": 0,
+   "setnum": 10,
+   "setnum_bak": 0,
+   "o24": 0,
+   "o28": 0,
+   "o2c": 0,
+   "e6": 0,
+   "level": 1
+  },
+  "after": {
+   "flag7": 1,
+   "setnum": 10,
+   "setnum_bak": 10,
+   "o24": 0,
+   "o28": 0,
+   "o2c": 0,
+   "e6": 2,
+   "level": 1
+  },
+  "calls": [
+   [
+    "handler",
+    537010080,
+    6666
+   ],
+   [
+    "lookup",
+    6666
+   ]
+  ],
+  "tick_calls_during": 2,
+  "t+30000": {
+   "flag7": 1,
+   "setnum": 10,
+   "setnum_bak": 10,
+   "o24": 0,
+   "o28": 0,
+   "o2c": 0,
+   "e6": 32,
+   "level": 1,
+   "ticks": 32
+  },
+  "t+65000": {
+   "flag7": 0,
+   "setnum": 10,
+   "setnum_bak": 10,
+   "o24": 0,
+   "o28": 0,
+   "o2c": 0,
+   "e6": 0,
+   "level": 1,
+   "ticks": 67
+  }
+ },
+ "r120_timeout": {
+  "code": 120,
+  "before": {
+   "flag7": 0,
+   "setnum": 10,
+   "setnum_bak": 0,
+   "o24": 0,
+   "o28": 0,
+   "o2c": 0,
+   "e6": 0,
+   "level": 1
+  },
+  "after": {
+   "flag7": 1,
+   "setnum": 120,
+   "setnum_bak": 10,
+   "o24": 0,
+   "o28": 0,
+   "o2c": 0,
+   "e6": 1,
+   "level": 1
+  },
+  "calls": [
+   [
+    "handler",
+    537010080,
+    120
+   ],
+   [
+    "lookup",
+    120
+   ]
+  ],
+  "tick_calls_during": 1,
+  "t+30000": {
+   "flag7": 1,
+   "setnum": 120,
+   "setnum_bak": 10,
+   "o24": 0,
+   "o28": 0,
+   "o2c": 0,
+   "e6": 31,
+   "level": 1,
+   "ticks": 31
+  },
+  "t+65000": {
+   "flag7": 0,
+   "setnum": 10,
+   "setnum_bak": 10,
+   "o24": 0,
+   "o28": 0,
+   "o2c": 0,
+   "e6": 0,
+   "level": 1,
+   "ticks": 66
+  }
+ },
+ "r230_then_0000": {
+  "code": 230,
+  "before": {
+   "flag7": 0,
+   "setnum": 10,
+   "setnum_bak": 0,
+   "o24": 0,
+   "o28": 0,
+   "o2c": 0,
+   "e6": 0,
+   "level": 1
+  },
+  "after": {
+   "flag7": 1,
+   "setnum": 230,
+   "setnum_bak": 10,
+   "o24": 0,
+   "o28": 0,
+   "o2c": 0,
+   "e6": 1,
+   "level": 1
+  },
+  "calls": [
+   [
+    "handler",
+    537010080,
+    230
+   ],
+   [
+    "lookup",
+    230
+   ]
+  ],
+  "tick_calls_during": 1,
+  "t+5000": {
+   "flag7": 1,
+   "setnum": 230,
+   "setnum_bak": 10,
+   "o24": 0,
+   "o28": 0,
+   "o2c": 0,
+   "e6": 6,
+   "level": 1,
+   "ticks": 6
+  },
+  "then_zero": {
+   "flag7": 0,
+   "setnum": 10,
+   "setnum_bak": 10,
+   "o24": 0,
+   "o28": 0,
+   "o2c": 0,
+   "e6": 0,
+   "level": 0
+  },
+  "then_zero_calls": [
+   [
+    "handler",
+    537010080,
+    0
+   ],
+   [
+    "lookup",
+    0
+   ]
+  ]
+ }
+}

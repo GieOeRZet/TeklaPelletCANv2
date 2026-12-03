@@ -1,0 +1,1013 @@
+set_number,model,pid,name,preset_value,static_default_no_preset,differs_from_static,in_hidden37
+10,Bio Compact 10kW,0x2261,blower char. 1,30,20,1,0
+10,Bio Compact 10kW,0x2262,blower char. 2,35,30,1,0
+10,Bio Compact 10kW,0x2263,blower char. 3,40,40,0,0
+10,Bio Compact 10kW,0x2264,blower char. 4,47,50,1,0
+10,Bio Compact 10kW,0x2265,blower char. 5,55,60,1,0
+10,Bio Compact 10kW,0x3600,Tank capacity [kg],135,180,1,0
+10,Bio Compact 10kW,0x2292,Fuel calorific [kWh/kg],50,48,1,0
+10,Bio Compact 10kW,0x2272,Feeder rate [dkg/h],130,100,1,0
+10,Bio Compact 10kW,0x2256,Pellet predose [s],15,30,1,0
+10,Bio Compact 10kW,0x2003,Boiler set manual temp[C],65,65,0,0
+10,Bio Compact 10kW,0x3708,Boiler pump overrun [min],0,20,1,0
+10,Bio Compact 10kW,0x2257,Max Feeding [s],30,80,1,0
+10,Bio Compact 10kW,0x3709,Nominal power [kW],10,16,1,1
+10,Bio Compact 10kW,0x2289,Blower power during fire up,30,40,1,0
+10,Bio Compact 10kW,0x3704,Blower power in incandescing [%],40,50,1,0
+10,Bio Compact 10kW,0x2290,Incandescing time [min],1,2,1,0
+10,Bio Compact 10kW,0x350b,Profile number,2,1,1,0
+10,Bio Compact 10kW,0x226b,Burning off time [min],3,5,1,0
+10,Bio Compact 10kW,0x370a,Boiler image selector,3,1,1,0
+10,Bio Compact 10kW,0x226a,Brightness threshold,20,10,1,0
+10,Bio Compact 10kW,0x2002,Boiler program,2,3,1,0
+10,Bio Compact 10kW,0x3121,Exchanger cleaning duration [s],0,15,1,1
+10,Bio Compact 10kW,0x3003,Grate move in modulation [0.1s],0,0,0,0
+10,Bio Compact 10kW,0x2258,Grate cleaning number,1,1,0,0
+10,Bio Compact 10kW,0x22b1,CH delta source [C],10,5,1,0
+10,Bio Compact 10kW,0x22b2,CH delta source [C],10,5,1,0
+10,Bio Compact 10kW,0x22b3,CH delta source [C],10,5,1,0
+10,Bio Compact 10kW,0x22b4,CH delta source [C],10,5,1,0
+10,Bio Compact 10kW,0x2208,Boiler on histeresis,10,2,1,0
+10,Bio Compact 10kW,0x2291,Boiler off histeresis,0,8,1,0
+10,Bio Compact 10kW,0x2146,Tch set manual [C],50,60,1,0
+10,Bio Compact 10kW,0x2147,Tch set manual [C],50,60,1,0
+10,Bio Compact 10kW,0x2148,Tch set manual [C],50,60,1,0
+10,Bio Compact 10kW,0x2149,Tch set manual [C],50,60,1,0
+10,Bio Compact 10kW,0x2270,Min power,50,30,1,0
+10,Bio Compact 10kW,0x370d,Igniter preheat time [s],30,0,1,1
+10,Bio Compact 10kW,0x218a,Is grate cleaning on,1,0,1,1
+10,Bio Compact 10kW,0x22e5,CH temp lowering [C],5,15,1,0
+10,Bio Compact 10kW,0x22e6,CH temp lowering [C],5,15,1,0
+10,Bio Compact 10kW,0x22e7,CH temp lowering [C],5,15,1,0
+10,Bio Compact 10kW,0x22e8,CH temp lowering [C],5,15,1,0
+10,Bio Compact 10kW,0x3129,Boiler min hydraulic pressure [0.1bar],1,5,1,0
+10,Bio Compact 10kW,0x312a,Boiler max hydraulic pressure [0.1bar],20,15,1,0
+10,Bio Compact 10kW,0x370b,Burner feeder % of stor. feeder,400,150,1,0
+18,Bio Compact 18kW,0x2261,blower char. 1,50,20,1,0
+18,Bio Compact 18kW,0x2262,blower char. 2,55,30,1,0
+18,Bio Compact 18kW,0x2263,blower char. 3,60,40,1,0
+18,Bio Compact 18kW,0x2264,blower char. 4,67,50,1,0
+18,Bio Compact 18kW,0x2265,blower char. 5,75,60,1,0
+18,Bio Compact 18kW,0x3600,Tank capacity [kg],135,180,1,0
+18,Bio Compact 18kW,0x2292,Fuel calorific [kWh/kg],50,48,1,0
+18,Bio Compact 18kW,0x2272,Feeder rate [dkg/h],130,100,1,0
+18,Bio Compact 18kW,0x2256,Pellet predose [s],15,30,1,0
+18,Bio Compact 18kW,0x2003,Boiler set manual temp[C],65,65,0,0
+18,Bio Compact 18kW,0x3708,Boiler pump overrun [min],0,20,1,0
+18,Bio Compact 18kW,0x2257,Max Feeding [s],45,80,1,0
+18,Bio Compact 18kW,0x3709,Nominal power [kW],18,16,1,1
+18,Bio Compact 18kW,0x3704,Blower power in incandescing [%],40,50,1,0
+18,Bio Compact 18kW,0x2290,Incandescing time [min],1,2,1,0
+18,Bio Compact 18kW,0x350b,Profile number,2,1,1,0
+18,Bio Compact 18kW,0x226b,Burning off time [min],3,5,1,0
+18,Bio Compact 18kW,0x370a,Boiler image selector,3,1,1,0
+18,Bio Compact 18kW,0x226a,Brightness threshold,20,10,1,0
+18,Bio Compact 18kW,0x2002,Boiler program,2,3,1,0
+18,Bio Compact 18kW,0x3121,Exchanger cleaning duration [s],0,15,1,1
+18,Bio Compact 18kW,0x3003,Grate move in modulation [0.1s],0,0,0,0
+18,Bio Compact 18kW,0x2258,Grate cleaning number,1,1,0,0
+18,Bio Compact 18kW,0x22b1,CH delta source [C],10,5,1,0
+18,Bio Compact 18kW,0x22b2,CH delta source [C],10,5,1,0
+18,Bio Compact 18kW,0x22b3,CH delta source [C],10,5,1,0
+18,Bio Compact 18kW,0x22b4,CH delta source [C],10,5,1,0
+18,Bio Compact 18kW,0x2208,Boiler on histeresis,10,2,1,0
+18,Bio Compact 18kW,0x2291,Boiler off histeresis,0,8,1,0
+18,Bio Compact 18kW,0x2146,Tch set manual [C],50,60,1,0
+18,Bio Compact 18kW,0x2147,Tch set manual [C],50,60,1,0
+18,Bio Compact 18kW,0x2148,Tch set manual [C],50,60,1,0
+18,Bio Compact 18kW,0x2149,Tch set manual [C],50,60,1,0
+18,Bio Compact 18kW,0x2270,Min power,50,30,1,0
+18,Bio Compact 18kW,0x370d,Igniter preheat time [s],30,0,1,1
+18,Bio Compact 18kW,0x218a,Is grate cleaning on,1,0,1,1
+18,Bio Compact 18kW,0x22e5,CH temp lowering [C],5,15,1,0
+18,Bio Compact 18kW,0x22e6,CH temp lowering [C],5,15,1,0
+18,Bio Compact 18kW,0x22e7,CH temp lowering [C],5,15,1,0
+18,Bio Compact 18kW,0x22e8,CH temp lowering [C],5,15,1,0
+18,Bio Compact 18kW,0x3129,Boiler min hydraulic pressure [0.1bar],1,5,1,0
+18,Bio Compact 18kW,0x312a,Boiler max hydraulic pressure [0.1bar],20,15,1,0
+18,Bio Compact 18kW,0x370b,Burner feeder % of stor. feeder,400,150,1,0
+120,Draco Bio Compact FBII 12kW,0x2261,blower char. 1,15,20,1,0
+120,Draco Bio Compact FBII 12kW,0x2262,blower char. 2,25,30,1,0
+120,Draco Bio Compact FBII 12kW,0x2263,blower char. 3,37,40,1,0
+120,Draco Bio Compact FBII 12kW,0x2264,blower char. 4,50,50,0,0
+120,Draco Bio Compact FBII 12kW,0x2265,blower char. 5,65,60,1,0
+120,Draco Bio Compact FBII 12kW,0x3600,Tank capacity [kg],135,180,1,0
+120,Draco Bio Compact FBII 12kW,0x2292,Fuel calorific [kWh/kg],50,48,1,0
+120,Draco Bio Compact FBII 12kW,0x2272,Feeder rate [dkg/h],130,100,1,0
+120,Draco Bio Compact FBII 12kW,0x2256,Pellet predose [s],25,30,1,0
+120,Draco Bio Compact FBII 12kW,0x2003,Boiler set manual temp[C],65,65,0,0
+120,Draco Bio Compact FBII 12kW,0x3708,Boiler pump overrun [min],0,20,1,0
+120,Draco Bio Compact FBII 12kW,0x2257,Max Feeding [s],30,80,1,0
+120,Draco Bio Compact FBII 12kW,0x3709,Nominal power [kW],12,16,1,1
+120,Draco Bio Compact FBII 12kW,0x2289,Blower power during fire up,30,40,1,0
+120,Draco Bio Compact FBII 12kW,0x3704,Blower power in incandescing [%],50,50,0,0
+120,Draco Bio Compact FBII 12kW,0x300c,Blower power in burning off [%],60,50,1,0
+120,Draco Bio Compact FBII 12kW,0x2290,Incandescing time [min],1,2,1,0
+120,Draco Bio Compact FBII 12kW,0x350b,Profile number,2,1,1,0
+120,Draco Bio Compact FBII 12kW,0x226b,Burning off time [min],3,5,1,0
+120,Draco Bio Compact FBII 12kW,0x370a,Boiler image selector,3,1,1,0
+120,Draco Bio Compact FBII 12kW,0x226a,Brightness threshold,20,10,1,0
+120,Draco Bio Compact FBII 12kW,0x2002,Boiler program,2,3,1,0
+120,Draco Bio Compact FBII 12kW,0x3121,Exchanger cleaning duration [s],0,15,1,1
+120,Draco Bio Compact FBII 12kW,0x3003,Grate move in modulation [0.1s],50,0,1,0
+120,Draco Bio Compact FBII 12kW,0x2258,Grate cleaning number,1,1,0,0
+120,Draco Bio Compact FBII 12kW,0x22b1,CH delta source [C],10,5,1,0
+120,Draco Bio Compact FBII 12kW,0x22b2,CH delta source [C],10,5,1,0
+120,Draco Bio Compact FBII 12kW,0x22b3,CH delta source [C],10,5,1,0
+120,Draco Bio Compact FBII 12kW,0x22b4,CH delta source [C],10,5,1,0
+120,Draco Bio Compact FBII 12kW,0x2208,Boiler on histeresis,10,2,1,0
+120,Draco Bio Compact FBII 12kW,0x2291,Boiler off histeresis,0,8,1,0
+120,Draco Bio Compact FBII 12kW,0x2146,Tch set manual [C],50,60,1,0
+120,Draco Bio Compact FBII 12kW,0x2147,Tch set manual [C],50,60,1,0
+120,Draco Bio Compact FBII 12kW,0x2148,Tch set manual [C],50,60,1,0
+120,Draco Bio Compact FBII 12kW,0x2149,Tch set manual [C],50,60,1,0
+120,Draco Bio Compact FBII 12kW,0x2270,Min power,50,30,1,0
+120,Draco Bio Compact FBII 12kW,0x370d,Igniter preheat time [s],30,0,1,1
+120,Draco Bio Compact FBII 12kW,0x218a,Is grate cleaning on,1,0,1,1
+120,Draco Bio Compact FBII 12kW,0x22e5,CH temp lowering [C],5,15,1,0
+120,Draco Bio Compact FBII 12kW,0x22e6,CH temp lowering [C],5,15,1,0
+120,Draco Bio Compact FBII 12kW,0x22e7,CH temp lowering [C],5,15,1,0
+120,Draco Bio Compact FBII 12kW,0x22e8,CH temp lowering [C],5,15,1,0
+120,Draco Bio Compact FBII 12kW,0x3129,Boiler min hydraulic pressure [0.1bar],1,5,1,0
+120,Draco Bio Compact FBII 12kW,0x312a,Boiler max hydraulic pressure [0.1bar],20,15,1,0
+120,Draco Bio Compact FBII 12kW,0x370b,Burner feeder % of stor. feeder,400,150,1,0
+180,Draco Bio Compact FBII 18kW,0x2261,blower char. 1,50,20,1,0
+180,Draco Bio Compact FBII 18kW,0x2262,blower char. 2,55,30,1,0
+180,Draco Bio Compact FBII 18kW,0x2263,blower char. 3,60,40,1,0
+180,Draco Bio Compact FBII 18kW,0x2264,blower char. 4,67,50,1,0
+180,Draco Bio Compact FBII 18kW,0x2265,blower char. 5,75,60,1,0
+180,Draco Bio Compact FBII 18kW,0x3600,Tank capacity [kg],135,180,1,0
+180,Draco Bio Compact FBII 18kW,0x2292,Fuel calorific [kWh/kg],50,48,1,0
+180,Draco Bio Compact FBII 18kW,0x2272,Feeder rate [dkg/h],130,100,1,0
+180,Draco Bio Compact FBII 18kW,0x2256,Pellet predose [s],15,30,1,0
+180,Draco Bio Compact FBII 18kW,0x2003,Boiler set manual temp[C],65,65,0,0
+180,Draco Bio Compact FBII 18kW,0x3708,Boiler pump overrun [min],0,20,1,0
+180,Draco Bio Compact FBII 18kW,0x2257,Max Feeding [s],45,80,1,0
+180,Draco Bio Compact FBII 18kW,0x3709,Nominal power [kW],18,16,1,1
+180,Draco Bio Compact FBII 18kW,0x3704,Blower power in incandescing [%],40,50,1,0
+180,Draco Bio Compact FBII 18kW,0x2290,Incandescing time [min],1,2,1,0
+180,Draco Bio Compact FBII 18kW,0x350b,Profile number,2,1,1,0
+180,Draco Bio Compact FBII 18kW,0x226b,Burning off time [min],3,5,1,0
+180,Draco Bio Compact FBII 18kW,0x370a,Boiler image selector,3,1,1,0
+180,Draco Bio Compact FBII 18kW,0x226a,Brightness threshold,20,10,1,0
+180,Draco Bio Compact FBII 18kW,0x2002,Boiler program,2,3,1,0
+180,Draco Bio Compact FBII 18kW,0x3121,Exchanger cleaning duration [s],0,15,1,1
+180,Draco Bio Compact FBII 18kW,0x3003,Grate move in modulation [0.1s],50,0,1,0
+180,Draco Bio Compact FBII 18kW,0x2258,Grate cleaning number,1,1,0,0
+180,Draco Bio Compact FBII 18kW,0x22b1,CH delta source [C],10,5,1,0
+180,Draco Bio Compact FBII 18kW,0x22b2,CH delta source [C],10,5,1,0
+180,Draco Bio Compact FBII 18kW,0x22b3,CH delta source [C],10,5,1,0
+180,Draco Bio Compact FBII 18kW,0x22b4,CH delta source [C],10,5,1,0
+180,Draco Bio Compact FBII 18kW,0x2208,Boiler on histeresis,10,2,1,0
+180,Draco Bio Compact FBII 18kW,0x2291,Boiler off histeresis,0,8,1,0
+180,Draco Bio Compact FBII 18kW,0x2146,Tch set manual [C],50,60,1,0
+180,Draco Bio Compact FBII 18kW,0x2147,Tch set manual [C],50,60,1,0
+180,Draco Bio Compact FBII 18kW,0x2148,Tch set manual [C],50,60,1,0
+180,Draco Bio Compact FBII 18kW,0x2149,Tch set manual [C],50,60,1,0
+180,Draco Bio Compact FBII 18kW,0x2270,Min power,50,30,1,0
+180,Draco Bio Compact FBII 18kW,0x370d,Igniter preheat time [s],30,0,1,1
+180,Draco Bio Compact FBII 18kW,0x218a,Is grate cleaning on,1,0,1,1
+180,Draco Bio Compact FBII 18kW,0x22e5,CH temp lowering [C],5,15,1,0
+180,Draco Bio Compact FBII 18kW,0x22e6,CH temp lowering [C],5,15,1,0
+180,Draco Bio Compact FBII 18kW,0x22e7,CH temp lowering [C],5,15,1,0
+180,Draco Bio Compact FBII 18kW,0x22e8,CH temp lowering [C],5,15,1,0
+180,Draco Bio Compact FBII 18kW,0x3129,Boiler min hydraulic pressure [0.1bar],1,5,1,0
+180,Draco Bio Compact FBII 18kW,0x312a,Boiler max hydraulic pressure [0.1bar],20,15,1,0
+180,Draco Bio Compact FBII 18kW,0x370b,Burner feeder % of stor. feeder,400,150,1,0
+230,Draco Bio Compact FII 23kW,0x2261,blower char. 1,30,20,1,0
+230,Draco Bio Compact FII 23kW,0x2262,blower char. 2,42,30,1,0
+230,Draco Bio Compact FII 23kW,0x2263,blower char. 3,56,40,1,0
+230,Draco Bio Compact FII 23kW,0x2264,blower char. 4,73,50,1,0
+230,Draco Bio Compact FII 23kW,0x2265,blower char. 5,90,60,1,0
+230,Draco Bio Compact FII 23kW,0x3600,Tank capacity [kg],135,180,1,0
+230,Draco Bio Compact FII 23kW,0x2292,Fuel calorific [kWh/kg],50,48,1,0
+230,Draco Bio Compact FII 23kW,0x2272,Feeder rate [dkg/h],130,100,1,0
+230,Draco Bio Compact FII 23kW,0x2256,Pellet predose [s],20,30,1,0
+230,Draco Bio Compact FII 23kW,0x2003,Boiler set manual temp[C],65,65,0,0
+230,Draco Bio Compact FII 23kW,0x3708,Boiler pump overrun [min],0,20,1,0
+230,Draco Bio Compact FII 23kW,0x2257,Max Feeding [s],17,80,1,0
+230,Draco Bio Compact FII 23kW,0x3709,Nominal power [kW],23,16,1,1
+230,Draco Bio Compact FII 23kW,0x2289,Blower power during fire up,40,40,0,0
+230,Draco Bio Compact FII 23kW,0x3704,Blower power in incandescing [%],55,50,1,0
+230,Draco Bio Compact FII 23kW,0x300c,Blower power in burning off [%],55,50,1,0
+230,Draco Bio Compact FII 23kW,0x2290,Incandescing time [min],1,2,1,0
+230,Draco Bio Compact FII 23kW,0x350b,Profile number,2,1,1,0
+230,Draco Bio Compact FII 23kW,0x226b,Burning off time [min],3,5,1,0
+230,Draco Bio Compact FII 23kW,0x370a,Boiler image selector,3,1,1,0
+230,Draco Bio Compact FII 23kW,0x226a,Brightness threshold,30,10,1,0
+230,Draco Bio Compact FII 23kW,0x2002,Boiler program,2,3,1,0
+230,Draco Bio Compact FII 23kW,0x3121,Exchanger cleaning duration [s],0,15,1,1
+230,Draco Bio Compact FII 23kW,0x3003,Grate move in modulation [0.1s],50,0,1,0
+230,Draco Bio Compact FII 23kW,0x2258,Grate cleaning number,1,1,0,0
+230,Draco Bio Compact FII 23kW,0x22b1,CH delta source [C],10,5,1,0
+230,Draco Bio Compact FII 23kW,0x22b2,CH delta source [C],10,5,1,0
+230,Draco Bio Compact FII 23kW,0x22b3,CH delta source [C],10,5,1,0
+230,Draco Bio Compact FII 23kW,0x22b4,CH delta source [C],10,5,1,0
+230,Draco Bio Compact FII 23kW,0x2208,Boiler on histeresis,10,2,1,0
+230,Draco Bio Compact FII 23kW,0x2291,Boiler off histeresis,0,8,1,0
+230,Draco Bio Compact FII 23kW,0x2146,Tch set manual [C],50,60,1,0
+230,Draco Bio Compact FII 23kW,0x2147,Tch set manual [C],50,60,1,0
+230,Draco Bio Compact FII 23kW,0x2148,Tch set manual [C],50,60,1,0
+230,Draco Bio Compact FII 23kW,0x2149,Tch set manual [C],50,60,1,0
+230,Draco Bio Compact FII 23kW,0x2270,Min power,50,30,1,0
+230,Draco Bio Compact FII 23kW,0x370d,Igniter preheat time [s],30,0,1,1
+230,Draco Bio Compact FII 23kW,0x218a,Is grate cleaning on,1,0,1,1
+230,Draco Bio Compact FII 23kW,0x22e5,CH temp lowering [C],5,15,1,0
+230,Draco Bio Compact FII 23kW,0x22e6,CH temp lowering [C],5,15,1,0
+230,Draco Bio Compact FII 23kW,0x22e7,CH temp lowering [C],5,15,1,0
+230,Draco Bio Compact FII 23kW,0x22e8,CH temp lowering [C],5,15,1,0
+230,Draco Bio Compact FII 23kW,0x3129,Boiler min hydraulic pressure [0.1bar],1,5,1,0
+230,Draco Bio Compact FII 23kW,0x312a,Boiler max hydraulic pressure [0.1bar],20,15,1,0
+230,Draco Bio Compact FII 23kW,0x370b,Burner feeder % of stor. feeder,400,150,1,0
+12,Draco Bio 12kW,0x2261,blower char. 1,30,20,1,0
+12,Draco Bio 12kW,0x2262,blower char. 2,35,30,1,0
+12,Draco Bio 12kW,0x2263,blower char. 3,40,40,0,0
+12,Draco Bio 12kW,0x2264,blower char. 4,47,50,1,0
+12,Draco Bio 12kW,0x2265,blower char. 5,55,60,1,0
+12,Draco Bio 12kW,0x3600,Tank capacity [kg],150,180,1,0
+12,Draco Bio 12kW,0x2292,Fuel calorific [kWh/kg],50,48,1,0
+12,Draco Bio 12kW,0x2272,Feeder rate [dkg/h],160,100,1,0
+12,Draco Bio 12kW,0x2256,Pellet predose [s],15,30,1,0
+12,Draco Bio 12kW,0x2003,Boiler set manual temp[C],65,65,0,0
+12,Draco Bio 12kW,0x3708,Boiler pump overrun [min],0,20,1,0
+12,Draco Bio 12kW,0x2257,Max Feeding [s],30,80,1,0
+12,Draco Bio 12kW,0x3709,Nominal power [kW],12,16,1,1
+12,Draco Bio 12kW,0x3704,Blower power in incandescing [%],40,50,1,0
+12,Draco Bio 12kW,0x2290,Incandescing time [min],1,2,1,0
+12,Draco Bio 12kW,0x350b,Profile number,2,1,1,0
+12,Draco Bio 12kW,0x226b,Burning off time [min],3,5,1,0
+12,Draco Bio 12kW,0x370a,Boiler image selector,1,1,0,0
+12,Draco Bio 12kW,0x226a,Brightness threshold,20,10,1,0
+12,Draco Bio 12kW,0x2002,Boiler program,2,3,1,0
+12,Draco Bio 12kW,0x3121,Exchanger cleaning duration [s],0,15,1,1
+12,Draco Bio 12kW,0x3003,Grate move in modulation [0.1s],0,0,0,0
+12,Draco Bio 12kW,0x2258,Grate cleaning number,1,1,0,0
+12,Draco Bio 12kW,0x22b1,CH delta source [C],10,5,1,0
+12,Draco Bio 12kW,0x22b2,CH delta source [C],10,5,1,0
+12,Draco Bio 12kW,0x22b3,CH delta source [C],10,5,1,0
+12,Draco Bio 12kW,0x22b4,CH delta source [C],10,5,1,0
+12,Draco Bio 12kW,0x2208,Boiler on histeresis,10,2,1,0
+12,Draco Bio 12kW,0x2291,Boiler off histeresis,0,8,1,0
+12,Draco Bio 12kW,0x2146,Tch set manual [C],50,60,1,0
+12,Draco Bio 12kW,0x2147,Tch set manual [C],50,60,1,0
+12,Draco Bio 12kW,0x2148,Tch set manual [C],50,60,1,0
+12,Draco Bio 12kW,0x2149,Tch set manual [C],50,60,1,0
+12,Draco Bio 12kW,0x2270,Min power,50,30,1,0
+12,Draco Bio 12kW,0x370d,Igniter preheat time [s],30,0,1,1
+12,Draco Bio 12kW,0x218a,Is grate cleaning on,1,0,1,1
+12,Draco Bio 12kW,0x22e5,CH temp lowering [C],5,15,1,0
+12,Draco Bio 12kW,0x22e6,CH temp lowering [C],5,15,1,0
+12,Draco Bio 12kW,0x22e7,CH temp lowering [C],5,15,1,0
+12,Draco Bio 12kW,0x22e8,CH temp lowering [C],5,15,1,0
+12,Draco Bio 12kW,0x3129,Boiler min hydraulic pressure [0.1bar],1,5,1,0
+12,Draco Bio 12kW,0x312a,Boiler max hydraulic pressure [0.1bar],20,15,1,0
+12,Draco Bio 12kW,0x370b,Burner feeder % of stor. feeder,400,150,1,0
+15,Draco Bio 15kW,0x2261,blower char. 1,50,20,1,0
+15,Draco Bio 15kW,0x2262,blower char. 2,55,30,1,0
+15,Draco Bio 15kW,0x2263,blower char. 3,60,40,1,0
+15,Draco Bio 15kW,0x2264,blower char. 4,67,50,1,0
+15,Draco Bio 15kW,0x2265,blower char. 5,75,60,1,0
+15,Draco Bio 15kW,0x3600,Tank capacity [kg],150,180,1,0
+15,Draco Bio 15kW,0x2292,Fuel calorific [kWh/kg],50,48,1,0
+15,Draco Bio 15kW,0x2272,Feeder rate [dkg/h],160,100,1,0
+15,Draco Bio 15kW,0x2256,Pellet predose [s],15,30,1,0
+15,Draco Bio 15kW,0x2003,Boiler set manual temp[C],65,65,0,0
+15,Draco Bio 15kW,0x3708,Boiler pump overrun [min],0,20,1,0
+15,Draco Bio 15kW,0x2257,Max Feeding [s],42,80,1,0
+15,Draco Bio 15kW,0x3709,Nominal power [kW],15,16,1,1
+15,Draco Bio 15kW,0x3704,Blower power in incandescing [%],40,50,1,0
+15,Draco Bio 15kW,0x2290,Incandescing time [min],1,2,1,0
+15,Draco Bio 15kW,0x350b,Profile number,2,1,1,0
+15,Draco Bio 15kW,0x226b,Burning off time [min],3,5,1,0
+15,Draco Bio 15kW,0x370a,Boiler image selector,1,1,0,0
+15,Draco Bio 15kW,0x226a,Brightness threshold,20,10,1,0
+15,Draco Bio 15kW,0x2002,Boiler program,2,3,1,0
+15,Draco Bio 15kW,0x3121,Exchanger cleaning duration [s],0,15,1,1
+15,Draco Bio 15kW,0x3003,Grate move in modulation [0.1s],0,0,0,0
+15,Draco Bio 15kW,0x2258,Grate cleaning number,1,1,0,0
+15,Draco Bio 15kW,0x22b1,CH delta source [C],10,5,1,0
+15,Draco Bio 15kW,0x22b2,CH delta source [C],10,5,1,0
+15,Draco Bio 15kW,0x22b3,CH delta source [C],10,5,1,0
+15,Draco Bio 15kW,0x22b4,CH delta source [C],10,5,1,0
+15,Draco Bio 15kW,0x2208,Boiler on histeresis,10,2,1,0
+15,Draco Bio 15kW,0x2291,Boiler off histeresis,0,8,1,0
+15,Draco Bio 15kW,0x2146,Tch set manual [C],50,60,1,0
+15,Draco Bio 15kW,0x2147,Tch set manual [C],50,60,1,0
+15,Draco Bio 15kW,0x2148,Tch set manual [C],50,60,1,0
+15,Draco Bio 15kW,0x2149,Tch set manual [C],50,60,1,0
+15,Draco Bio 15kW,0x2270,Min power,50,30,1,0
+15,Draco Bio 15kW,0x370d,Igniter preheat time [s],30,0,1,1
+15,Draco Bio 15kW,0x218a,Is grate cleaning on,1,0,1,1
+15,Draco Bio 15kW,0x22e5,CH temp lowering [C],5,15,1,0
+15,Draco Bio 15kW,0x22e6,CH temp lowering [C],5,15,1,0
+15,Draco Bio 15kW,0x22e7,CH temp lowering [C],5,15,1,0
+15,Draco Bio 15kW,0x22e8,CH temp lowering [C],5,15,1,0
+15,Draco Bio 15kW,0x3129,Boiler min hydraulic pressure [0.1bar],1,5,1,0
+15,Draco Bio 15kW,0x312a,Boiler max hydraulic pressure [0.1bar],20,15,1,0
+15,Draco Bio 15kW,0x370b,Burner feeder % of stor. feeder,400,150,1,0
+25,Draco Bio 25kW,0x2261,blower char. 1,55,20,1,0
+25,Draco Bio 25kW,0x2262,blower char. 2,60,30,1,0
+25,Draco Bio 25kW,0x2263,blower char. 3,65,40,1,0
+25,Draco Bio 25kW,0x2264,blower char. 4,72,50,1,0
+25,Draco Bio 25kW,0x2265,blower char. 5,80,60,1,0
+25,Draco Bio 25kW,0x3600,Tank capacity [kg],150,180,1,0
+25,Draco Bio 25kW,0x2292,Fuel calorific [kWh/kg],50,48,1,0
+25,Draco Bio 25kW,0x2272,Feeder rate [dkg/h],160,100,1,0
+25,Draco Bio 25kW,0x2256,Pellet predose [s],15,30,1,0
+25,Draco Bio 25kW,0x2003,Boiler set manual temp[C],65,65,0,0
+25,Draco Bio 25kW,0x3708,Boiler pump overrun [min],0,20,1,0
+25,Draco Bio 25kW,0x2257,Max Feeding [s],47,80,1,0
+25,Draco Bio 25kW,0x3709,Nominal power [kW],25,16,1,1
+25,Draco Bio 25kW,0x3704,Blower power in incandescing [%],40,50,1,0
+25,Draco Bio 25kW,0x2290,Incandescing time [min],1,2,1,0
+25,Draco Bio 25kW,0x350b,Profile number,2,1,1,0
+25,Draco Bio 25kW,0x226b,Burning off time [min],3,5,1,0
+25,Draco Bio 25kW,0x370a,Boiler image selector,1,1,0,0
+25,Draco Bio 25kW,0x226a,Brightness threshold,20,10,1,0
+25,Draco Bio 25kW,0x2002,Boiler program,2,3,1,0
+25,Draco Bio 25kW,0x3121,Exchanger cleaning duration [s],0,15,1,1
+25,Draco Bio 25kW,0x3003,Grate move in modulation [0.1s],0,0,0,0
+25,Draco Bio 25kW,0x2258,Grate cleaning number,1,1,0,0
+25,Draco Bio 25kW,0x22b1,CH delta source [C],10,5,1,0
+25,Draco Bio 25kW,0x22b2,CH delta source [C],10,5,1,0
+25,Draco Bio 25kW,0x22b3,CH delta source [C],10,5,1,0
+25,Draco Bio 25kW,0x22b4,CH delta source [C],10,5,1,0
+25,Draco Bio 25kW,0x2208,Boiler on histeresis,10,2,1,0
+25,Draco Bio 25kW,0x2291,Boiler off histeresis,0,8,1,0
+25,Draco Bio 25kW,0x2146,Tch set manual [C],50,60,1,0
+25,Draco Bio 25kW,0x2147,Tch set manual [C],50,60,1,0
+25,Draco Bio 25kW,0x2148,Tch set manual [C],50,60,1,0
+25,Draco Bio 25kW,0x2149,Tch set manual [C],50,60,1,0
+25,Draco Bio 25kW,0x2270,Min power,50,30,1,0
+25,Draco Bio 25kW,0x370d,Igniter preheat time [s],30,0,1,1
+25,Draco Bio 25kW,0x218a,Is grate cleaning on,1,0,1,1
+25,Draco Bio 25kW,0x22e5,CH temp lowering [C],5,15,1,0
+25,Draco Bio 25kW,0x22e6,CH temp lowering [C],5,15,1,0
+25,Draco Bio 25kW,0x22e7,CH temp lowering [C],5,15,1,0
+25,Draco Bio 25kW,0x22e8,CH temp lowering [C],5,15,1,0
+25,Draco Bio 25kW,0x3129,Boiler min hydraulic pressure [0.1bar],1,5,1,0
+25,Draco Bio 25kW,0x312a,Boiler max hydraulic pressure [0.1bar],20,15,1,0
+25,Draco Bio 25kW,0x370b,Burner feeder % of stor. feeder,400,150,1,0
+35,Draco Bio 35kW,0x2261,blower char. 1,35,20,1,0
+35,Draco Bio 35kW,0x2262,blower char. 2,40,30,1,0
+35,Draco Bio 35kW,0x2263,blower char. 3,45,40,1,0
+35,Draco Bio 35kW,0x2264,blower char. 4,50,50,0,0
+35,Draco Bio 35kW,0x2265,blower char. 5,55,60,1,0
+35,Draco Bio 35kW,0x3600,Tank capacity [kg],180,180,0,0
+35,Draco Bio 35kW,0x2292,Fuel calorific [kWh/kg],50,48,1,0
+35,Draco Bio 35kW,0x2272,Feeder rate [dkg/h],160,100,1,0
+35,Draco Bio 35kW,0x2256,Pellet predose [s],15,30,1,0
+35,Draco Bio 35kW,0x2003,Boiler set manual temp[C],65,65,0,0
+35,Draco Bio 35kW,0x3708,Boiler pump overrun [min],0,20,1,0
+35,Draco Bio 35kW,0x2257,Max Feeding [s],60,80,1,0
+35,Draco Bio 35kW,0x3709,Nominal power [kW],35,16,1,1
+35,Draco Bio 35kW,0x3704,Blower power in incandescing [%],40,50,1,0
+35,Draco Bio 35kW,0x2290,Incandescing time [min],1,2,1,0
+35,Draco Bio 35kW,0x350b,Profile number,2,1,1,0
+35,Draco Bio 35kW,0x226b,Burning off time [min],3,5,1,0
+35,Draco Bio 35kW,0x370a,Boiler image selector,1,1,0,0
+35,Draco Bio 35kW,0x226a,Brightness threshold,20,10,1,0
+35,Draco Bio 35kW,0x2002,Boiler program,2,3,1,0
+35,Draco Bio 35kW,0x3121,Exchanger cleaning duration [s],0,15,1,1
+35,Draco Bio 35kW,0x3003,Grate move in modulation [0.1s],0,0,0,0
+35,Draco Bio 35kW,0x2258,Grate cleaning number,1,1,0,0
+35,Draco Bio 35kW,0x22b1,CH delta source [C],10,5,1,0
+35,Draco Bio 35kW,0x22b2,CH delta source [C],10,5,1,0
+35,Draco Bio 35kW,0x22b3,CH delta source [C],10,5,1,0
+35,Draco Bio 35kW,0x22b4,CH delta source [C],10,5,1,0
+35,Draco Bio 35kW,0x2208,Boiler on histeresis,10,2,1,0
+35,Draco Bio 35kW,0x2291,Boiler off histeresis,0,8,1,0
+35,Draco Bio 35kW,0x2146,Tch set manual [C],50,60,1,0
+35,Draco Bio 35kW,0x2147,Tch set manual [C],50,60,1,0
+35,Draco Bio 35kW,0x2148,Tch set manual [C],50,60,1,0
+35,Draco Bio 35kW,0x2149,Tch set manual [C],50,60,1,0
+35,Draco Bio 35kW,0x2270,Min power,50,30,1,0
+35,Draco Bio 35kW,0x370d,Igniter preheat time [s],30,0,1,1
+35,Draco Bio 35kW,0x218a,Is grate cleaning on,1,0,1,1
+35,Draco Bio 35kW,0x22e5,CH temp lowering [C],5,15,1,0
+35,Draco Bio 35kW,0x22e6,CH temp lowering [C],5,15,1,0
+35,Draco Bio 35kW,0x22e7,CH temp lowering [C],5,15,1,0
+35,Draco Bio 35kW,0x22e8,CH temp lowering [C],5,15,1,0
+35,Draco Bio 35kW,0x3129,Boiler min hydraulic pressure [0.1bar],1,5,1,0
+35,Draco Bio 35kW,0x312a,Boiler max hydraulic pressure [0.1bar],20,15,1,0
+35,Draco Bio 35kW,0x370b,Burner feeder % of stor. feeder,400,150,1,0
+50,Draco Bio 50kW,0x2261,blower char. 1,40,20,1,0
+50,Draco Bio 50kW,0x2262,blower char. 2,45,30,1,0
+50,Draco Bio 50kW,0x2263,blower char. 3,50,40,1,0
+50,Draco Bio 50kW,0x2264,blower char. 4,57,50,1,0
+50,Draco Bio 50kW,0x2265,blower char. 5,65,60,1,0
+50,Draco Bio 50kW,0x3600,Tank capacity [kg],250,180,1,0
+50,Draco Bio 50kW,0x2292,Fuel calorific [kWh/kg],50,48,1,0
+50,Draco Bio 50kW,0x2272,Feeder rate [dkg/h],160,100,1,0
+50,Draco Bio 50kW,0x2256,Pellet predose [s],15,30,1,0
+50,Draco Bio 50kW,0x2003,Boiler set manual temp[C],65,65,0,0
+50,Draco Bio 50kW,0x3708,Boiler pump overrun [min],0,20,1,0
+50,Draco Bio 50kW,0x2257,Max Feeding [s],70,80,1,0
+50,Draco Bio 50kW,0x3709,Nominal power [kW],50,16,1,1
+50,Draco Bio 50kW,0x3704,Blower power in incandescing [%],40,50,1,0
+50,Draco Bio 50kW,0x2290,Incandescing time [min],1,2,1,0
+50,Draco Bio 50kW,0x350b,Profile number,2,1,1,0
+50,Draco Bio 50kW,0x226b,Burning off time [min],3,5,1,0
+50,Draco Bio 50kW,0x370a,Boiler image selector,1,1,0,0
+50,Draco Bio 50kW,0x226a,Brightness threshold,20,10,1,0
+50,Draco Bio 50kW,0x2002,Boiler program,2,3,1,0
+50,Draco Bio 50kW,0x3121,Exchanger cleaning duration [s],0,15,1,1
+50,Draco Bio 50kW,0x3003,Grate move in modulation [0.1s],0,0,0,0
+50,Draco Bio 50kW,0x2258,Grate cleaning number,1,1,0,0
+50,Draco Bio 50kW,0x22b1,CH delta source [C],10,5,1,0
+50,Draco Bio 50kW,0x22b2,CH delta source [C],10,5,1,0
+50,Draco Bio 50kW,0x22b3,CH delta source [C],10,5,1,0
+50,Draco Bio 50kW,0x22b4,CH delta source [C],10,5,1,0
+50,Draco Bio 50kW,0x2208,Boiler on histeresis,10,2,1,0
+50,Draco Bio 50kW,0x2291,Boiler off histeresis,0,8,1,0
+50,Draco Bio 50kW,0x2146,Tch set manual [C],50,60,1,0
+50,Draco Bio 50kW,0x2147,Tch set manual [C],50,60,1,0
+50,Draco Bio 50kW,0x2148,Tch set manual [C],50,60,1,0
+50,Draco Bio 50kW,0x2149,Tch set manual [C],50,60,1,0
+50,Draco Bio 50kW,0x2270,Min power,50,30,1,0
+50,Draco Bio 50kW,0x370d,Igniter preheat time [s],30,0,1,1
+50,Draco Bio 50kW,0x218a,Is grate cleaning on,1,0,1,1
+50,Draco Bio 50kW,0x22e5,CH temp lowering [C],5,15,1,0
+50,Draco Bio 50kW,0x22e6,CH temp lowering [C],5,15,1,0
+50,Draco Bio 50kW,0x22e7,CH temp lowering [C],5,15,1,0
+50,Draco Bio 50kW,0x22e8,CH temp lowering [C],5,15,1,0
+50,Draco Bio 50kW,0x3129,Boiler min hydraulic pressure [0.1bar],1,5,1,0
+50,Draco Bio 50kW,0x312a,Boiler max hydraulic pressure [0.1bar],20,15,1,0
+50,Draco Bio 50kW,0x370b,Burner feeder % of stor. feeder,400,150,1,0
+75,Draco Bio 75kW,0x2261,blower char. 1,55,20,1,0
+75,Draco Bio 75kW,0x2262,blower char. 2,65,30,1,0
+75,Draco Bio 75kW,0x2263,blower char. 3,75,40,1,0
+75,Draco Bio 75kW,0x2264,blower char. 4,85,50,1,0
+75,Draco Bio 75kW,0x2265,blower char. 5,90,60,1,0
+75,Draco Bio 75kW,0x3600,Tank capacity [kg],150,180,1,0
+75,Draco Bio 75kW,0x2292,Fuel calorific [kWh/kg],50,48,1,0
+75,Draco Bio 75kW,0x2272,Feeder rate [dkg/h],160,100,1,0
+75,Draco Bio 75kW,0x2256,Pellet predose [s],15,30,1,0
+75,Draco Bio 75kW,0x2003,Boiler set manual temp[C],65,65,0,0
+75,Draco Bio 75kW,0x3708,Boiler pump overrun [min],0,20,1,0
+75,Draco Bio 75kW,0x2257,Max Feeding [s],90,80,1,0
+75,Draco Bio 75kW,0x3709,Nominal power [kW],75,16,1,1
+75,Draco Bio 75kW,0x3704,Blower power in incandescing [%],40,50,1,0
+75,Draco Bio 75kW,0x2290,Incandescing time [min],1,2,1,0
+75,Draco Bio 75kW,0x350b,Profile number,2,1,1,0
+75,Draco Bio 75kW,0x226b,Burning off time [min],3,5,1,0
+75,Draco Bio 75kW,0x370a,Boiler image selector,1,1,0,0
+75,Draco Bio 75kW,0x226a,Brightness threshold,20,10,1,0
+75,Draco Bio 75kW,0x2002,Boiler program,2,3,1,0
+75,Draco Bio 75kW,0x3121,Exchanger cleaning duration [s],0,15,1,1
+75,Draco Bio 75kW,0x3003,Grate move in modulation [0.1s],0,0,0,0
+75,Draco Bio 75kW,0x2258,Grate cleaning number,1,1,0,0
+75,Draco Bio 75kW,0x22b1,CH delta source [C],10,5,1,0
+75,Draco Bio 75kW,0x22b2,CH delta source [C],10,5,1,0
+75,Draco Bio 75kW,0x22b3,CH delta source [C],10,5,1,0
+75,Draco Bio 75kW,0x22b4,CH delta source [C],10,5,1,0
+75,Draco Bio 75kW,0x2208,Boiler on histeresis,10,2,1,0
+75,Draco Bio 75kW,0x2291,Boiler off histeresis,0,8,1,0
+75,Draco Bio 75kW,0x2146,Tch set manual [C],50,60,1,0
+75,Draco Bio 75kW,0x2147,Tch set manual [C],50,60,1,0
+75,Draco Bio 75kW,0x2148,Tch set manual [C],50,60,1,0
+75,Draco Bio 75kW,0x2149,Tch set manual [C],50,60,1,0
+75,Draco Bio 75kW,0x2270,Min power,50,30,1,0
+75,Draco Bio 75kW,0x370d,Igniter preheat time [s],30,0,1,1
+75,Draco Bio 75kW,0x218a,Is grate cleaning on,1,0,1,1
+75,Draco Bio 75kW,0x22e5,CH temp lowering [C],5,15,1,0
+75,Draco Bio 75kW,0x22e6,CH temp lowering [C],5,15,1,0
+75,Draco Bio 75kW,0x22e7,CH temp lowering [C],5,15,1,0
+75,Draco Bio 75kW,0x22e8,CH temp lowering [C],5,15,1,0
+75,Draco Bio 75kW,0x3129,Boiler min hydraulic pressure [0.1bar],1,5,1,0
+75,Draco Bio 75kW,0x312a,Boiler max hydraulic pressure [0.1bar],20,15,1,0
+75,Draco Bio 75kW,0x370b,Burner feeder % of stor. feeder,400,150,1,0
+2000,Tytan Bio 20kW,0x2261,blower char. 1,50,20,1,0
+2000,Tytan Bio 20kW,0x2262,blower char. 2,55,30,1,0
+2000,Tytan Bio 20kW,0x2263,blower char. 3,60,40,1,0
+2000,Tytan Bio 20kW,0x2264,blower char. 4,67,50,1,0
+2000,Tytan Bio 20kW,0x2265,blower char. 5,75,60,1,0
+2000,Tytan Bio 20kW,0x3600,Tank capacity [kg],150,180,1,0
+2000,Tytan Bio 20kW,0x2292,Fuel calorific [kWh/kg],50,48,1,0
+2000,Tytan Bio 20kW,0x2272,Feeder rate [dkg/h],160,100,1,0
+2000,Tytan Bio 20kW,0x2256,Pellet predose [s],15,30,1,0
+2000,Tytan Bio 20kW,0x2003,Boiler set manual temp[C],60,65,1,0
+2000,Tytan Bio 20kW,0x3708,Boiler pump overrun [min],5,20,1,0
+2000,Tytan Bio 20kW,0x2257,Max Feeding [s],45,80,1,0
+2000,Tytan Bio 20kW,0x3709,Nominal power [kW],20,16,1,1
+2000,Tytan Bio 20kW,0x3704,Blower power in incandescing [%],40,50,1,0
+2000,Tytan Bio 20kW,0x2290,Incandescing time [min],1,2,1,0
+2000,Tytan Bio 20kW,0x350b,Profile number,2,1,1,0
+2000,Tytan Bio 20kW,0x226b,Burning off time [min],3,5,1,0
+2000,Tytan Bio 20kW,0x370a,Boiler image selector,2,1,1,0
+2000,Tytan Bio 20kW,0x226a,Brightness threshold,20,10,1,0
+2000,Tytan Bio 20kW,0x2002,Boiler program,2,3,1,0
+2000,Tytan Bio 20kW,0x3121,Exchanger cleaning duration [s],0,15,1,1
+2000,Tytan Bio 20kW,0x3003,Grate move in modulation [0.1s],0,0,0,0
+2000,Tytan Bio 20kW,0x2258,Grate cleaning number,1,1,0,0
+2000,Tytan Bio 20kW,0x22b1,CH delta source [C],10,5,1,0
+2000,Tytan Bio 20kW,0x22b2,CH delta source [C],10,5,1,0
+2000,Tytan Bio 20kW,0x22b3,CH delta source [C],10,5,1,0
+2000,Tytan Bio 20kW,0x22b4,CH delta source [C],10,5,1,0
+2000,Tytan Bio 20kW,0x2208,Boiler on histeresis,10,2,1,0
+2000,Tytan Bio 20kW,0x2291,Boiler off histeresis,0,8,1,0
+2000,Tytan Bio 20kW,0x2146,Tch set manual [C],50,60,1,0
+2000,Tytan Bio 20kW,0x2147,Tch set manual [C],50,60,1,0
+2000,Tytan Bio 20kW,0x2148,Tch set manual [C],50,60,1,0
+2000,Tytan Bio 20kW,0x2149,Tch set manual [C],50,60,1,0
+2000,Tytan Bio 20kW,0x370d,Igniter preheat time [s],30,0,1,1
+2000,Tytan Bio 20kW,0x218a,Is grate cleaning on,1,0,1,1
+2000,Tytan Bio 20kW,0x22e5,CH temp lowering [C],5,15,1,0
+2000,Tytan Bio 20kW,0x22e6,CH temp lowering [C],5,15,1,0
+2000,Tytan Bio 20kW,0x22e7,CH temp lowering [C],5,15,1,0
+2000,Tytan Bio 20kW,0x22e8,CH temp lowering [C],5,15,1,0
+2000,Tytan Bio 20kW,0x3129,Boiler min hydraulic pressure [0.1bar],1,5,1,0
+2000,Tytan Bio 20kW,0x312a,Boiler max hydraulic pressure [0.1bar],20,15,1,0
+2000,Tytan Bio 20kW,0x370b,Burner feeder % of stor. feeder,400,150,1,0
+2500,Tytan Bio 25kW,0x2261,blower char. 1,50,20,1,0
+2500,Tytan Bio 25kW,0x2262,blower char. 2,55,30,1,0
+2500,Tytan Bio 25kW,0x2263,blower char. 3,60,40,1,0
+2500,Tytan Bio 25kW,0x2264,blower char. 4,67,50,1,0
+2500,Tytan Bio 25kW,0x2265,blower char. 5,75,60,1,0
+2500,Tytan Bio 25kW,0x3600,Tank capacity [kg],150,180,1,0
+2500,Tytan Bio 25kW,0x2292,Fuel calorific [kWh/kg],50,48,1,0
+2500,Tytan Bio 25kW,0x2272,Feeder rate [dkg/h],160,100,1,0
+2500,Tytan Bio 25kW,0x2256,Pellet predose [s],15,30,1,0
+2500,Tytan Bio 25kW,0x2003,Boiler set manual temp[C],60,65,1,0
+2500,Tytan Bio 25kW,0x3708,Boiler pump overrun [min],5,20,1,0
+2500,Tytan Bio 25kW,0x2257,Max Feeding [s],45,80,1,0
+2500,Tytan Bio 25kW,0x3709,Nominal power [kW],25,16,1,1
+2500,Tytan Bio 25kW,0x3704,Blower power in incandescing [%],40,50,1,0
+2500,Tytan Bio 25kW,0x2290,Incandescing time [min],1,2,1,0
+2500,Tytan Bio 25kW,0x350b,Profile number,2,1,1,0
+2500,Tytan Bio 25kW,0x226b,Burning off time [min],3,5,1,0
+2500,Tytan Bio 25kW,0x370a,Boiler image selector,2,1,1,0
+2500,Tytan Bio 25kW,0x226a,Brightness threshold,20,10,1,0
+2500,Tytan Bio 25kW,0x2002,Boiler program,2,3,1,0
+2500,Tytan Bio 25kW,0x3121,Exchanger cleaning duration [s],0,15,1,1
+2500,Tytan Bio 25kW,0x3003,Grate move in modulation [0.1s],0,0,0,0
+2500,Tytan Bio 25kW,0x2258,Grate cleaning number,1,1,0,0
+2500,Tytan Bio 25kW,0x22b1,CH delta source [C],10,5,1,0
+2500,Tytan Bio 25kW,0x22b2,CH delta source [C],10,5,1,0
+2500,Tytan Bio 25kW,0x22b3,CH delta source [C],10,5,1,0
+2500,Tytan Bio 25kW,0x22b4,CH delta source [C],10,5,1,0
+2500,Tytan Bio 25kW,0x2208,Boiler on histeresis,10,2,1,0
+2500,Tytan Bio 25kW,0x2291,Boiler off histeresis,0,8,1,0
+2500,Tytan Bio 25kW,0x2146,Tch set manual [C],50,60,1,0
+2500,Tytan Bio 25kW,0x2147,Tch set manual [C],50,60,1,0
+2500,Tytan Bio 25kW,0x2148,Tch set manual [C],50,60,1,0
+2500,Tytan Bio 25kW,0x2149,Tch set manual [C],50,60,1,0
+2500,Tytan Bio 25kW,0x370d,Igniter preheat time [s],30,0,1,1
+2500,Tytan Bio 25kW,0x218a,Is grate cleaning on,1,0,1,1
+2500,Tytan Bio 25kW,0x22e5,CH temp lowering [C],5,15,1,0
+2500,Tytan Bio 25kW,0x22e6,CH temp lowering [C],5,15,1,0
+2500,Tytan Bio 25kW,0x22e7,CH temp lowering [C],5,15,1,0
+2500,Tytan Bio 25kW,0x22e8,CH temp lowering [C],5,15,1,0
+2500,Tytan Bio 25kW,0x3129,Boiler min hydraulic pressure [0.1bar],1,5,1,0
+2500,Tytan Bio 25kW,0x312a,Boiler max hydraulic pressure [0.1bar],20,15,1,0
+2500,Tytan Bio 25kW,0x370b,Burner feeder % of stor. feeder,400,150,1,0
+3000,Tytan Bio 30kW,0x2261,blower char. 1,30,20,1,0
+3000,Tytan Bio 30kW,0x2262,blower char. 2,35,30,1,0
+3000,Tytan Bio 30kW,0x2263,blower char. 3,40,40,0,0
+3000,Tytan Bio 30kW,0x2264,blower char. 4,45,50,1,0
+3000,Tytan Bio 30kW,0x2265,blower char. 5,50,60,1,0
+3000,Tytan Bio 30kW,0x3600,Tank capacity [kg],150,180,1,0
+3000,Tytan Bio 30kW,0x2292,Fuel calorific [kWh/kg],50,48,1,0
+3000,Tytan Bio 30kW,0x2272,Feeder rate [dkg/h],160,100,1,0
+3000,Tytan Bio 30kW,0x2256,Pellet predose [s],15,30,1,0
+3000,Tytan Bio 30kW,0x2003,Boiler set manual temp[C],60,65,1,0
+3000,Tytan Bio 30kW,0x3708,Boiler pump overrun [min],5,20,1,0
+3000,Tytan Bio 30kW,0x2257,Max Feeding [s],55,80,1,0
+3000,Tytan Bio 30kW,0x3709,Nominal power [kW],30,16,1,1
+3000,Tytan Bio 30kW,0x3704,Blower power in incandescing [%],40,50,1,0
+3000,Tytan Bio 30kW,0x2290,Incandescing time [min],1,2,1,0
+3000,Tytan Bio 30kW,0x350b,Profile number,2,1,1,0
+3000,Tytan Bio 30kW,0x226b,Burning off time [min],3,5,1,0
+3000,Tytan Bio 30kW,0x370a,Boiler image selector,2,1,1,0
+3000,Tytan Bio 30kW,0x226a,Brightness threshold,20,10,1,0
+3000,Tytan Bio 30kW,0x2002,Boiler program,2,3,1,0
+3000,Tytan Bio 30kW,0x3121,Exchanger cleaning duration [s],0,15,1,1
+3000,Tytan Bio 30kW,0x3003,Grate move in modulation [0.1s],0,0,0,0
+3000,Tytan Bio 30kW,0x2258,Grate cleaning number,1,1,0,0
+3000,Tytan Bio 30kW,0x22b1,CH delta source [C],10,5,1,0
+3000,Tytan Bio 30kW,0x22b2,CH delta source [C],10,5,1,0
+3000,Tytan Bio 30kW,0x22b3,CH delta source [C],10,5,1,0
+3000,Tytan Bio 30kW,0x22b4,CH delta source [C],10,5,1,0
+3000,Tytan Bio 30kW,0x2208,Boiler on histeresis,10,2,1,0
+3000,Tytan Bio 30kW,0x2291,Boiler off histeresis,0,8,1,0
+3000,Tytan Bio 30kW,0x2146,Tch set manual [C],50,60,1,0
+3000,Tytan Bio 30kW,0x2147,Tch set manual [C],50,60,1,0
+3000,Tytan Bio 30kW,0x2148,Tch set manual [C],50,60,1,0
+3000,Tytan Bio 30kW,0x2149,Tch set manual [C],50,60,1,0
+3000,Tytan Bio 30kW,0x370d,Igniter preheat time [s],30,0,1,1
+3000,Tytan Bio 30kW,0x218a,Is grate cleaning on,1,0,1,1
+3000,Tytan Bio 30kW,0x22e5,CH temp lowering [C],5,15,1,0
+3000,Tytan Bio 30kW,0x22e6,CH temp lowering [C],5,15,1,0
+3000,Tytan Bio 30kW,0x22e7,CH temp lowering [C],5,15,1,0
+3000,Tytan Bio 30kW,0x22e8,CH temp lowering [C],5,15,1,0
+3000,Tytan Bio 30kW,0x3129,Boiler min hydraulic pressure [0.1bar],1,5,1,0
+3000,Tytan Bio 30kW,0x312a,Boiler max hydraulic pressure [0.1bar],20,15,1,0
+3000,Tytan Bio 30kW,0x370b,Burner feeder % of stor. feeder,400,150,1,0
+16,Draco Duo Eco 16kW,0x2261,blower char. 1,45,20,1,0
+16,Draco Duo Eco 16kW,0x2262,blower char. 2,49,30,1,0
+16,Draco Duo Eco 16kW,0x2263,blower char. 3,53,40,1,0
+16,Draco Duo Eco 16kW,0x2264,blower char. 4,56,50,1,0
+16,Draco Duo Eco 16kW,0x2265,blower char. 5,60,60,0,0
+16,Draco Duo Eco 16kW,0x3600,Tank capacity [kg],150,180,1,0
+16,Draco Duo Eco 16kW,0x2292,Fuel calorific [kWh/kg],50,48,1,0
+16,Draco Duo Eco 16kW,0x2272,Feeder rate [dkg/h],160,100,1,0
+16,Draco Duo Eco 16kW,0x2256,Pellet predose [s],40,30,1,0
+16,Draco Duo Eco 16kW,0x2003,Boiler set manual temp[C],65,65,0,0
+16,Draco Duo Eco 16kW,0x3708,Boiler pump overrun [min],0,20,1,0
+16,Draco Duo Eco 16kW,0x2257,Max Feeding [s],42,80,1,0
+16,Draco Duo Eco 16kW,0x3709,Nominal power [kW],16,16,0,1
+16,Draco Duo Eco 16kW,0x3704,Blower power in incandescing [%],40,50,1,0
+16,Draco Duo Eco 16kW,0x2290,Incandescing time [min],1,2,1,0
+16,Draco Duo Eco 16kW,0x350b,Profile number,2,1,1,0
+16,Draco Duo Eco 16kW,0x226b,Burning off time [min],3,5,1,0
+16,Draco Duo Eco 16kW,0x370a,Boiler image selector,1,1,0,0
+16,Draco Duo Eco 16kW,0x226a,Brightness threshold,20,10,1,0
+16,Draco Duo Eco 16kW,0x2002,Boiler program,2,3,1,0
+16,Draco Duo Eco 16kW,0x3121,Exchanger cleaning duration [s],0,15,1,1
+16,Draco Duo Eco 16kW,0x3003,Grate move in modulation [0.1s],0,0,0,0
+16,Draco Duo Eco 16kW,0x2258,Grate cleaning number,1,1,0,0
+16,Draco Duo Eco 16kW,0x22b1,CH delta source [C],10,5,1,0
+16,Draco Duo Eco 16kW,0x22b2,CH delta source [C],10,5,1,0
+16,Draco Duo Eco 16kW,0x22b3,CH delta source [C],10,5,1,0
+16,Draco Duo Eco 16kW,0x22b4,CH delta source [C],10,5,1,0
+16,Draco Duo Eco 16kW,0x2208,Boiler on histeresis,10,2,1,0
+16,Draco Duo Eco 16kW,0x2291,Boiler off histeresis,0,8,1,0
+16,Draco Duo Eco 16kW,0x2146,Tch set manual [C],50,60,1,0
+16,Draco Duo Eco 16kW,0x2147,Tch set manual [C],50,60,1,0
+16,Draco Duo Eco 16kW,0x2148,Tch set manual [C],50,60,1,0
+16,Draco Duo Eco 16kW,0x2149,Tch set manual [C],50,60,1,0
+16,Draco Duo Eco 16kW,0x2270,Min power,50,30,1,0
+16,Draco Duo Eco 16kW,0x370d,Igniter preheat time [s],30,0,1,1
+16,Draco Duo Eco 16kW,0x218a,Is grate cleaning on,1,0,1,1
+16,Draco Duo Eco 16kW,0x22e5,CH temp lowering [C],5,15,1,0
+16,Draco Duo Eco 16kW,0x22e6,CH temp lowering [C],5,15,1,0
+16,Draco Duo Eco 16kW,0x22e7,CH temp lowering [C],5,15,1,0
+16,Draco Duo Eco 16kW,0x22e8,CH temp lowering [C],5,15,1,0
+16,Draco Duo Eco 16kW,0x3129,Boiler min hydraulic pressure [0.1bar],1,5,1,0
+16,Draco Duo Eco 16kW,0x312a,Boiler max hydraulic pressure [0.1bar],20,15,1,0
+16,Draco Duo Eco 16kW,0x370b,Burner feeder % of stor. feeder,400,150,1,0
+30,Draco Duo Eco 30kW,0x2261,blower char. 1,35,20,1,0
+30,Draco Duo Eco 30kW,0x2262,blower char. 2,39,30,1,0
+30,Draco Duo Eco 30kW,0x2263,blower char. 3,43,40,1,0
+30,Draco Duo Eco 30kW,0x2264,blower char. 4,47,50,1,0
+30,Draco Duo Eco 30kW,0x2265,blower char. 5,50,60,1,0
+30,Draco Duo Eco 30kW,0x3600,Tank capacity [kg],180,180,0,0
+30,Draco Duo Eco 30kW,0x2292,Fuel calorific [kWh/kg],50,48,1,0
+30,Draco Duo Eco 30kW,0x2272,Feeder rate [dkg/h],160,100,1,0
+30,Draco Duo Eco 30kW,0x2256,Pellet predose [s],40,30,1,0
+30,Draco Duo Eco 30kW,0x2003,Boiler set manual temp[C],65,65,0,0
+30,Draco Duo Eco 30kW,0x3708,Boiler pump overrun [min],0,20,1,0
+30,Draco Duo Eco 30kW,0x2257,Max Feeding [s],55,80,1,0
+30,Draco Duo Eco 30kW,0x3709,Nominal power [kW],30,16,1,1
+30,Draco Duo Eco 30kW,0x3704,Blower power in incandescing [%],40,50,1,0
+30,Draco Duo Eco 30kW,0x2290,Incandescing time [min],1,2,1,0
+30,Draco Duo Eco 30kW,0x350b,Profile number,2,1,1,0
+30,Draco Duo Eco 30kW,0x226b,Burning off time [min],3,5,1,0
+30,Draco Duo Eco 30kW,0x370a,Boiler image selector,1,1,0,0
+30,Draco Duo Eco 30kW,0x226a,Brightness threshold,20,10,1,0
+30,Draco Duo Eco 30kW,0x2002,Boiler program,2,3,1,0
+30,Draco Duo Eco 30kW,0x3121,Exchanger cleaning duration [s],0,15,1,1
+30,Draco Duo Eco 30kW,0x3003,Grate move in modulation [0.1s],0,0,0,0
+30,Draco Duo Eco 30kW,0x2258,Grate cleaning number,1,1,0,0
+30,Draco Duo Eco 30kW,0x22b1,CH delta source [C],10,5,1,0
+30,Draco Duo Eco 30kW,0x22b2,CH delta source [C],10,5,1,0
+30,Draco Duo Eco 30kW,0x22b3,CH delta source [C],10,5,1,0
+30,Draco Duo Eco 30kW,0x22b4,CH delta source [C],10,5,1,0
+30,Draco Duo Eco 30kW,0x2208,Boiler on histeresis,10,2,1,0
+30,Draco Duo Eco 30kW,0x2291,Boiler off histeresis,0,8,1,0
+30,Draco Duo Eco 30kW,0x2146,Tch set manual [C],50,60,1,0
+30,Draco Duo Eco 30kW,0x2147,Tch set manual [C],50,60,1,0
+30,Draco Duo Eco 30kW,0x2148,Tch set manual [C],50,60,1,0
+30,Draco Duo Eco 30kW,0x2149,Tch set manual [C],50,60,1,0
+30,Draco Duo Eco 30kW,0x2270,Min power,50,30,1,0
+30,Draco Duo Eco 30kW,0x370d,Igniter preheat time [s],30,0,1,1
+30,Draco Duo Eco 30kW,0x218a,Is grate cleaning on,1,0,1,1
+30,Draco Duo Eco 30kW,0x22e5,CH temp lowering [C],5,15,1,0
+30,Draco Duo Eco 30kW,0x22e6,CH temp lowering [C],5,15,1,0
+30,Draco Duo Eco 30kW,0x22e7,CH temp lowering [C],5,15,1,0
+30,Draco Duo Eco 30kW,0x22e8,CH temp lowering [C],5,15,1,0
+30,Draco Duo Eco 30kW,0x3129,Boiler min hydraulic pressure [0.1bar],1,5,1,0
+30,Draco Duo Eco 30kW,0x312a,Boiler max hydraulic pressure [0.1bar],20,15,1,0
+30,Draco Duo Eco 30kW,0x370b,Burner feeder % of stor. feeder,400,150,1,0
+150,Draco Bio D 15kW,0x2261,blower char. 1,15,20,1,0
+150,Draco Bio D 15kW,0x2262,blower char. 2,25,30,1,0
+150,Draco Bio D 15kW,0x2263,blower char. 3,35,40,1,0
+150,Draco Bio D 15kW,0x2264,blower char. 4,47,50,1,0
+150,Draco Bio D 15kW,0x2265,blower char. 5,60,60,0,0
+150,Draco Bio D 15kW,0x3600,Tank capacity [kg],150,180,1,0
+150,Draco Bio D 15kW,0x2292,Fuel calorific [kWh/kg],50,48,1,0
+150,Draco Bio D 15kW,0x2272,Feeder rate [dkg/h],160,100,1,0
+150,Draco Bio D 15kW,0x2256,Pellet predose [s],25,30,1,0
+150,Draco Bio D 15kW,0x2003,Boiler set manual temp[C],65,65,0,0
+150,Draco Bio D 15kW,0x3708,Boiler pump overrun [min],0,20,1,0
+150,Draco Bio D 15kW,0x2257,Max Feeding [s],38,80,1,0
+150,Draco Bio D 15kW,0x3709,Nominal power [kW],15,16,1,1
+150,Draco Bio D 15kW,0x2289,Blower power during fire up,40,40,0,0
+150,Draco Bio D 15kW,0x3704,Blower power in incandescing [%],55,50,1,0
+150,Draco Bio D 15kW,0x300c,Blower power in burning off [%],60,50,1,0
+150,Draco Bio D 15kW,0x2290,Incandescing time [min],1,2,1,0
+150,Draco Bio D 15kW,0x350b,Profile number,2,1,1,0
+150,Draco Bio D 15kW,0x226b,Burning off time [min],3,5,1,0
+150,Draco Bio D 15kW,0x370a,Boiler image selector,1,1,0,0
+150,Draco Bio D 15kW,0x226a,Brightness threshold,20,10,1,0
+150,Draco Bio D 15kW,0x2002,Boiler program,2,3,1,0
+150,Draco Bio D 15kW,0x3121,Exchanger cleaning duration [s],0,15,1,1
+150,Draco Bio D 15kW,0x3003,Grate move in modulation [0.1s],50,0,1,0
+150,Draco Bio D 15kW,0x2258,Grate cleaning number,1,1,0,0
+150,Draco Bio D 15kW,0x2999,Burner max continuous work time [h],4,3,1,0
+150,Draco Bio D 15kW,0x22b1,CH delta source [C],10,5,1,0
+150,Draco Bio D 15kW,0x22b2,CH delta source [C],10,5,1,0
+150,Draco Bio D 15kW,0x22b3,CH delta source [C],10,5,1,0
+150,Draco Bio D 15kW,0x22b4,CH delta source [C],10,5,1,0
+150,Draco Bio D 15kW,0x2208,Boiler on histeresis,10,2,1,0
+150,Draco Bio D 15kW,0x2291,Boiler off histeresis,0,8,1,0
+150,Draco Bio D 15kW,0x2146,Tch set manual [C],50,60,1,0
+150,Draco Bio D 15kW,0x2147,Tch set manual [C],50,60,1,0
+150,Draco Bio D 15kW,0x2148,Tch set manual [C],50,60,1,0
+150,Draco Bio D 15kW,0x2149,Tch set manual [C],50,60,1,0
+150,Draco Bio D 15kW,0x2270,Min power,50,30,1,0
+150,Draco Bio D 15kW,0x370d,Igniter preheat time [s],30,0,1,1
+150,Draco Bio D 15kW,0x218a,Is grate cleaning on,1,0,1,1
+150,Draco Bio D 15kW,0x22e5,CH temp lowering [C],5,15,1,0
+150,Draco Bio D 15kW,0x22e6,CH temp lowering [C],5,15,1,0
+150,Draco Bio D 15kW,0x22e7,CH temp lowering [C],5,15,1,0
+150,Draco Bio D 15kW,0x22e8,CH temp lowering [C],5,15,1,0
+150,Draco Bio D 15kW,0x3129,Boiler min hydraulic pressure [0.1bar],1,5,1,0
+150,Draco Bio D 15kW,0x312a,Boiler max hydraulic pressure [0.1bar],20,15,1,0
+150,Draco Bio D 15kW,0x370b,Burner feeder % of stor. feeder,400,150,1,0
+220,Draco Bio D 22kW,0x2261,blower char. 1,20,20,0,0
+220,Draco Bio D 22kW,0x2262,blower char. 2,30,30,0,0
+220,Draco Bio D 22kW,0x2263,blower char. 3,45,40,1,0
+220,Draco Bio D 22kW,0x2264,blower char. 4,60,50,1,0
+220,Draco Bio D 22kW,0x2265,blower char. 5,75,60,1,0
+220,Draco Bio D 22kW,0x3600,Tank capacity [kg],150,180,1,0
+220,Draco Bio D 22kW,0x2292,Fuel calorific [kWh/kg],50,48,1,0
+220,Draco Bio D 22kW,0x2272,Feeder rate [dkg/h],160,100,1,0
+220,Draco Bio D 22kW,0x2256,Pellet predose [s],25,30,1,0
+220,Draco Bio D 22kW,0x2003,Boiler set manual temp[C],65,65,0,0
+220,Draco Bio D 22kW,0x3708,Boiler pump overrun [min],0,20,1,0
+220,Draco Bio D 22kW,0x2257,Max Feeding [s],48,80,1,0
+220,Draco Bio D 22kW,0x3709,Nominal power [kW],22,16,1,1
+220,Draco Bio D 22kW,0x2289,Blower power during fire up,50,40,1,0
+220,Draco Bio D 22kW,0x3704,Blower power in incandescing [%],65,50,1,0
+220,Draco Bio D 22kW,0x300c,Blower power in burning off [%],65,50,1,0
+220,Draco Bio D 22kW,0x2290,Incandescing time [min],1,2,1,0
+220,Draco Bio D 22kW,0x350b,Profile number,2,1,1,0
+220,Draco Bio D 22kW,0x226b,Burning off time [min],3,5,1,0
+220,Draco Bio D 22kW,0x370a,Boiler image selector,1,1,0,0
+220,Draco Bio D 22kW,0x226a,Brightness threshold,30,10,1,0
+220,Draco Bio D 22kW,0x2002,Boiler program,2,3,1,0
+220,Draco Bio D 22kW,0x3121,Exchanger cleaning duration [s],0,15,1,1
+220,Draco Bio D 22kW,0x3003,Grate move in modulation [0.1s],50,0,1,0
+220,Draco Bio D 22kW,0x2258,Grate cleaning number,1,1,0,0
+220,Draco Bio D 22kW,0x2999,Burner max continuous work time [h],4,3,1,0
+220,Draco Bio D 22kW,0x22b1,CH delta source [C],10,5,1,0
+220,Draco Bio D 22kW,0x22b2,CH delta source [C],10,5,1,0
+220,Draco Bio D 22kW,0x22b3,CH delta source [C],10,5,1,0
+220,Draco Bio D 22kW,0x22b4,CH delta source [C],10,5,1,0
+220,Draco Bio D 22kW,0x2208,Boiler on histeresis,10,2,1,0
+220,Draco Bio D 22kW,0x2291,Boiler off histeresis,0,8,1,0
+220,Draco Bio D 22kW,0x2146,Tch set manual [C],50,60,1,0
+220,Draco Bio D 22kW,0x2147,Tch set manual [C],50,60,1,0
+220,Draco Bio D 22kW,0x2148,Tch set manual [C],50,60,1,0
+220,Draco Bio D 22kW,0x2149,Tch set manual [C],50,60,1,0
+220,Draco Bio D 22kW,0x2270,Min power,50,30,1,0
+220,Draco Bio D 22kW,0x370d,Igniter preheat time [s],30,0,1,1
+220,Draco Bio D 22kW,0x218a,Is grate cleaning on,1,0,1,1
+220,Draco Bio D 22kW,0x22e5,CH temp lowering [C],5,15,1,0
+220,Draco Bio D 22kW,0x22e6,CH temp lowering [C],5,15,1,0
+220,Draco Bio D 22kW,0x22e7,CH temp lowering [C],5,15,1,0
+220,Draco Bio D 22kW,0x22e8,CH temp lowering [C],5,15,1,0
+220,Draco Bio D 22kW,0x3129,Boiler min hydraulic pressure [0.1bar],1,5,1,0
+220,Draco Bio D 22kW,0x312a,Boiler max hydraulic pressure [0.1bar],20,15,1,0
+220,Draco Bio D 22kW,0x370b,Burner feeder % of stor. feeder,400,150,1,0
+300,Draco Bio D 30kW,0x2261,blower char. 1,25,20,1,0
+300,Draco Bio D 30kW,0x2262,blower char. 2,40,30,1,0
+300,Draco Bio D 30kW,0x2263,blower char. 3,55,40,1,0
+300,Draco Bio D 30kW,0x2264,blower char. 4,70,50,1,0
+300,Draco Bio D 30kW,0x2265,blower char. 5,90,60,1,0
+300,Draco Bio D 30kW,0x3600,Tank capacity [kg],150,180,1,0
+300,Draco Bio D 30kW,0x2292,Fuel calorific [kWh/kg],50,48,1,0
+300,Draco Bio D 30kW,0x2272,Feeder rate [dkg/h],160,100,1,0
+300,Draco Bio D 30kW,0x2256,Pellet predose [s],25,30,1,0
+300,Draco Bio D 30kW,0x2003,Boiler set manual temp[C],65,65,0,0
+300,Draco Bio D 30kW,0x3708,Boiler pump overrun [min],0,20,1,0
+300,Draco Bio D 30kW,0x2257,Max Feeding [s],67,80,1,0
+300,Draco Bio D 30kW,0x3709,Nominal power [kW],30,16,1,1
+300,Draco Bio D 30kW,0x2289,Blower power during fire up,40,40,0,0
+300,Draco Bio D 30kW,0x3704,Blower power in incandescing [%],65,50,1,0
+300,Draco Bio D 30kW,0x300c,Blower power in burning off [%],65,50,1,0
+300,Draco Bio D 30kW,0x2290,Incandescing time [min],1,2,1,0
+300,Draco Bio D 30kW,0x350b,Profile number,2,1,1,0
+300,Draco Bio D 30kW,0x226b,Burning off time [min],3,5,1,0
+300,Draco Bio D 30kW,0x370a,Boiler image selector,1,1,0,0
+300,Draco Bio D 30kW,0x226a,Brightness threshold,30,10,1,0
+300,Draco Bio D 30kW,0x2002,Boiler program,2,3,1,0
+300,Draco Bio D 30kW,0x3121,Exchanger cleaning duration [s],0,15,1,1
+300,Draco Bio D 30kW,0x3003,Grate move in modulation [0.1s],50,0,1,0
+300,Draco Bio D 30kW,0x2258,Grate cleaning number,1,1,0,0
+300,Draco Bio D 30kW,0x2999,Burner max continuous work time [h],4,3,1,0
+300,Draco Bio D 30kW,0x22b1,CH delta source [C],10,5,1,0
+300,Draco Bio D 30kW,0x22b2,CH delta source [C],10,5,1,0
+300,Draco Bio D 30kW,0x22b3,CH delta source [C],10,5,1,0
+300,Draco Bio D 30kW,0x22b4,CH delta source [C],10,5,1,0
+300,Draco Bio D 30kW,0x2208,Boiler on histeresis,10,2,1,0
+300,Draco Bio D 30kW,0x2291,Boiler off histeresis,0,8,1,0
+300,Draco Bio D 30kW,0x2146,Tch set manual [C],50,60,1,0
+300,Draco Bio D 30kW,0x2147,Tch set manual [C],50,60,1,0
+300,Draco Bio D 30kW,0x2148,Tch set manual [C],50,60,1,0
+300,Draco Bio D 30kW,0x2149,Tch set manual [C],50,60,1,0
+300,Draco Bio D 30kW,0x2270,Min power,50,30,1,0
+300,Draco Bio D 30kW,0x370d,Igniter preheat time [s],30,0,1,1
+300,Draco Bio D 30kW,0x218a,Is grate cleaning on,1,0,1,1
+300,Draco Bio D 30kW,0x22e5,CH temp lowering [C],5,15,1,0
+300,Draco Bio D 30kW,0x22e6,CH temp lowering [C],5,15,1,0
+300,Draco Bio D 30kW,0x22e7,CH temp lowering [C],5,15,1,0
+300,Draco Bio D 30kW,0x22e8,CH temp lowering [C],5,15,1,0
+300,Draco Bio D 30kW,0x3129,Boiler min hydraulic pressure [0.1bar],1,5,1,0
+300,Draco Bio D 30kW,0x312a,Boiler max hydraulic pressure [0.1bar],20,15,1,0
+300,Draco Bio D 30kW,0x370b,Burner feeder % of stor. feeder,400,150,1,0
+500,Draco Bio D 50kW,0x2261,blower char. 1,35,20,1,0
+500,Draco Bio D 50kW,0x2262,blower char. 2,45,30,1,0
+500,Draco Bio D 50kW,0x2263,blower char. 3,55,40,1,0
+500,Draco Bio D 50kW,0x2264,blower char. 4,65,50,1,0
+500,Draco Bio D 50kW,0x2265,blower char. 5,75,60,1,0
+500,Draco Bio D 50kW,0x3600,Tank capacity [kg],150,180,1,0
+500,Draco Bio D 50kW,0x2292,Fuel calorific [kWh/kg],50,48,1,0
+500,Draco Bio D 50kW,0x2272,Feeder rate [dkg/h],160,100,1,0
+500,Draco Bio D 50kW,0x2256,Pellet predose [s],35,30,1,0
+500,Draco Bio D 50kW,0x2003,Boiler set manual temp[C],65,65,0,0
+500,Draco Bio D 50kW,0x3708,Boiler pump overrun [min],0,20,1,0
+500,Draco Bio D 50kW,0x2257,Max Feeding [s],80,80,0,0
+500,Draco Bio D 50kW,0x3709,Nominal power [kW],50,16,1,1
+500,Draco Bio D 50kW,0x2289,Blower power during fire up,40,40,0,0
+500,Draco Bio D 50kW,0x3704,Blower power in incandescing [%],60,50,1,0
+500,Draco Bio D 50kW,0x300c,Blower power in burning off [%],65,50,1,0
+500,Draco Bio D 50kW,0x2290,Incandescing time [min],1,2,1,0
+500,Draco Bio D 50kW,0x350b,Profile number,2,1,1,0
+500,Draco Bio D 50kW,0x226b,Burning off time [min],3,5,1,0
+500,Draco Bio D 50kW,0x370a,Boiler image selector,1,1,0,0
+500,Draco Bio D 50kW,0x226a,Brightness threshold,30,10,1,0
+500,Draco Bio D 50kW,0x2002,Boiler program,2,3,1,0
+500,Draco Bio D 50kW,0x3121,Exchanger cleaning duration [s],0,15,1,1
+500,Draco Bio D 50kW,0x3003,Grate move in modulation [0.1s],50,0,1,0
+500,Draco Bio D 50kW,0x2258,Grate cleaning number,1,1,0,0
+500,Draco Bio D 50kW,0x2999,Burner max continuous work time [h],4,3,1,0
+500,Draco Bio D 50kW,0x22b1,CH delta source [C],10,5,1,0
+500,Draco Bio D 50kW,0x22b2,CH delta source [C],10,5,1,0
+500,Draco Bio D 50kW,0x22b3,CH delta source [C],10,5,1,0
+500,Draco Bio D 50kW,0x22b4,CH delta source [C],10,5,1,0
+500,Draco Bio D 50kW,0x2208,Boiler on histeresis,10,2,1,0
+500,Draco Bio D 50kW,0x2291,Boiler off histeresis,0,8,1,0
+500,Draco Bio D 50kW,0x2146,Tch set manual [C],50,60,1,0
+500,Draco Bio D 50kW,0x2147,Tch set manual [C],50,60,1,0
+500,Draco Bio D 50kW,0x2148,Tch set manual [C],50,60,1,0
+500,Draco Bio D 50kW,0x2149,Tch set manual [C],50,60,1,0
+500,Draco Bio D 50kW,0x2270,Min power,50,30,1,0
+500,Draco Bio D 50kW,0x370d,Igniter preheat time [s],30,0,1,1
+500,Draco Bio D 50kW,0x218a,Is grate cleaning on,1,0,1,1
+500,Draco Bio D 50kW,0x22e5,CH temp lowering [C],5,15,1,0
+500,Draco Bio D 50kW,0x22e6,CH temp lowering [C],5,15,1,0
+500,Draco Bio D 50kW,0x22e7,CH temp lowering [C],5,15,1,0
+500,Draco Bio D 50kW,0x22e8,CH temp lowering [C],5,15,1,0
+500,Draco Bio D 50kW,0x3129,Boiler min hydraulic pressure [0.1bar],1,5,1,0
+500,Draco Bio D 50kW,0x312a,Boiler max hydraulic pressure [0.1bar],20,15,1,0
+500,Draco Bio D 50kW,0x370b,Burner feeder % of stor. feeder,400,150,1,0
+1550,Draco Bio Lux 15kW,0x2261,blower char. 1,15,20,1,0
+1550,Draco Bio Lux 15kW,0x2262,blower char. 2,25,30,1,0
+1550,Draco Bio Lux 15kW,0x2263,blower char. 3,35,40,1,0
+1550,Draco Bio Lux 15kW,0x2264,blower char. 4,47,50,1,0
+1550,Draco Bio Lux 15kW,0x2265,blower char. 5,60,60,0,0
+1550,Draco Bio Lux 15kW,0x3600,Tank capacity [kg],150,180,1,0
+1550,Draco Bio Lux 15kW,0x2292,Fuel calorific [kWh/kg],50,48,1,0
+1550,Draco Bio Lux 15kW,0x2272,Feeder rate [dkg/h],160,100,1,0
+1550,Draco Bio Lux 15kW,0x2256,Pellet predose [s],25,30,1,0
+1550,Draco Bio Lux 15kW,0x2003,Boiler set manual temp[C],65,65,0,0
+1550,Draco Bio Lux 15kW,0x3708,Boiler pump overrun [min],0,20,1,0
+1550,Draco Bio Lux 15kW,0x2257,Max Feeding [s],38,80,1,0
+1550,Draco Bio Lux 15kW,0x3709,Nominal power [kW],15,16,1,1
+1550,Draco Bio Lux 15kW,0x2289,Blower power during fire up,40,40,0,0
+1550,Draco Bio Lux 15kW,0x3704,Blower power in incandescing [%],55,50,1,0
+1550,Draco Bio Lux 15kW,0x300c,Blower power in burning off [%],60,50,1,0
+1550,Draco Bio Lux 15kW,0x2290,Incandescing time [min],1,2,1,0
+1550,Draco Bio Lux 15kW,0x350b,Profile number,2,1,1,0
+1550,Draco Bio Lux 15kW,0x226b,Burning off time [min],3,5,1,0
+1550,Draco Bio Lux 15kW,0x370a,Boiler image selector,1,1,0,0
+1550,Draco Bio Lux 15kW,0x226a,Brightness threshold,20,10,1,0
+1550,Draco Bio Lux 15kW,0x2002,Boiler program,2,3,1,0
+1550,Draco Bio Lux 15kW,0x3121,Exchanger cleaning duration [s],0,15,1,1
+1550,Draco Bio Lux 15kW,0x3003,Grate move in modulation [0.1s],50,0,1,0
+1550,Draco Bio Lux 15kW,0x2258,Grate cleaning number,1,1,0,0
+1550,Draco Bio Lux 15kW,0x2999,Burner max continuous work time [h],4,3,1,0
+1550,Draco Bio Lux 15kW,0x22b1,CH delta source [C],10,5,1,0
+1550,Draco Bio Lux 15kW,0x22b2,CH delta source [C],10,5,1,0
+1550,Draco Bio Lux 15kW,0x22b3,CH delta source [C],10,5,1,0
+1550,Draco Bio Lux 15kW,0x22b4,CH delta source [C],10,5,1,0
+1550,Draco Bio Lux 15kW,0x2208,Boiler on histeresis,10,2,1,0
+1550,Draco Bio Lux 15kW,0x2291,Boiler off histeresis,0,8,1,0
+1550,Draco Bio Lux 15kW,0x2146,Tch set manual [C],50,60,1,0
+1550,Draco Bio Lux 15kW,0x2147,Tch set manual [C],50,60,1,0
+1550,Draco Bio Lux 15kW,0x2148,Tch set manual [C],50,60,1,0
+1550,Draco Bio Lux 15kW,0x2149,Tch set manual [C],50,60,1,0
+1550,Draco Bio Lux 15kW,0x2270,Min power,50,30,1,0
+1550,Draco Bio Lux 15kW,0x370d,Igniter preheat time [s],30,0,1,1
+1550,Draco Bio Lux 15kW,0x218a,Is grate cleaning on,1,0,1,1
+1550,Draco Bio Lux 15kW,0x22e5,CH temp lowering [C],5,15,1,0
+1550,Draco Bio Lux 15kW,0x22e6,CH temp lowering [C],5,15,1,0
+1550,Draco Bio Lux 15kW,0x22e7,CH temp lowering [C],5,15,1,0
+1550,Draco Bio Lux 15kW,0x22e8,CH temp lowering [C],5,15,1,0
+1550,Draco Bio Lux 15kW,0x3129,Boiler min hydraulic pressure [0.1bar],1,5,1,0
+1550,Draco Bio Lux 15kW,0x312a,Boiler max hydraulic pressure [0.1bar],20,15,1,0
+1550,Draco Bio Lux 15kW,0x370b,Burner feeder % of stor. feeder,400,150,1,0
+1220,Draco Bio Lux 22kW,0x2261,blower char. 1,20,20,0,0
+1220,Draco Bio Lux 22kW,0x2262,blower char. 2,30,30,0,0
+1220,Draco Bio Lux 22kW,0x2263,blower char. 3,45,40,1,0
+1220,Draco Bio Lux 22kW,0x2264,blower char. 4,60,50,1,0
+1220,Draco Bio Lux 22kW,0x2265,blower char. 5,75,60,1,0
+1220,Draco Bio Lux 22kW,0x3600,Tank capacity [kg],150,180,1,0
+1220,Draco Bio Lux 22kW,0x2292,Fuel calorific [kWh/kg],50,48,1,0
+1220,Draco Bio Lux 22kW,0x2272,Feeder rate [dkg/h],160,100,1,0
+1220,Draco Bio Lux 22kW,0x2256,Pellet predose [s],25,30,1,0
+1220,Draco Bio Lux 22kW,0x2003,Boiler set manual temp[C],65,65,0,0
+1220,Draco Bio Lux 22kW,0x3708,Boiler pump overrun [min],0,20,1,0
+1220,Draco Bio Lux 22kW,0x2257,Max Feeding [s],48,80,1,0
+1220,Draco Bio Lux 22kW,0x3709,Nominal power [kW],22,16,1,1
+1220,Draco Bio Lux 22kW,0x2289,Blower power during fire up,50,40,1,0
+1220,Draco Bio Lux 22kW,0x3704,Blower power in incandescing [%],65,50,1,0
+1220,Draco Bio Lux 22kW,0x300c,Blower power in burning off [%],65,50,1,0
+1220,Draco Bio Lux 22kW,0x2290,Incandescing time [min],1,2,1,0
+1220,Draco Bio Lux 22kW,0x350b,Profile number,2,1,1,0
+1220,Draco Bio Lux 22kW,0x226b,Burning off time [min],3,5,1,0
+1220,Draco Bio Lux 22kW,0x370a,Boiler image selector,1,1,0,0
+1220,Draco Bio Lux 22kW,0x226a,Brightness threshold,30,10,1,0
+1220,Draco Bio Lux 22kW,0x2002,Boiler program,2,3,1,0
+1220,Draco Bio Lux 22kW,0x3121,Exchanger cleaning duration [s],0,15,1,1
+1220,Draco Bio Lux 22kW,0x3003,Grate move in modulation [0.1s],50,0,1,0
+1220,Draco Bio Lux 22kW,0x2258,Grate cleaning number,1,1,0,0
+1220,Draco Bio Lux 22kW,0x2999,Burner max continuous work time [h],4,3,1,0
+1220,Draco Bio Lux 22kW,0x22b1,CH delta source [C],10,5,1,0
+1220,Draco Bio Lux 22kW,0x22b2,CH delta source [C],10,5,1,0
+1220,Draco Bio Lux 22kW,0x22b3,CH delta source [C],10,5,1,0
+1220,Draco Bio Lux 22kW,0x22b4,CH delta source [C],10,5,1,0
+1220,Draco Bio Lux 22kW,0x2208,Boiler on histeresis,10,2,1,0
+1220,Draco Bio Lux 22kW,0x2291,Boiler off histeresis,0,8,1,0
+1220,Draco Bio Lux 22kW,0x2146,Tch set manual [C],50,60,1,0
+1220,Draco Bio Lux 22kW,0x2147,Tch set manual [C],50,60,1,0
+1220,Draco Bio Lux 22kW,0x2148,Tch set manual [C],50,60,1,0
+1220,Draco Bio Lux 22kW,0x2149,Tch set manual [C],50,60,1,0
+1220,Draco Bio Lux 22kW,0x2270,Min power,50,30,1,0
+1220,Draco Bio Lux 22kW,0x370d,Igniter preheat time [s],30,0,1,1
+1220,Draco Bio Lux 22kW,0x218a,Is grate cleaning on,1,0,1,1
+1220,Draco Bio Lux 22kW,0x22e5,CH temp lowering [C],5,15,1,0
+1220,Draco Bio Lux 22kW,0x22e6,CH temp lowering [C],5,15,1,0
+1220,Draco Bio Lux 22kW,0x22e7,CH temp lowering [C],5,15,1,0
+1220,Draco Bio Lux 22kW,0x22e8,CH temp lowering [C],5,15,1,0
+1220,Draco Bio Lux 22kW,0x3129,Boiler min hydraulic pressure [0.1bar],1,5,1,0
+1220,Draco Bio Lux 22kW,0x312a,Boiler max hydraulic pressure [0.1bar],20,15,1,0
+1220,Draco Bio Lux 22kW,0x370b,Burner feeder % of stor. feeder,400,150,1,0
+1300,Draco Bio Lux 30kW,0x2261,blower char. 1,25,20,1,0
+1300,Draco Bio Lux 30kW,0x2262,blower char. 2,40,30,1,0
+1300,Draco Bio Lux 30kW,0x2263,blower char. 3,55,40,1,0
+1300,Draco Bio Lux 30kW,0x2264,blower char. 4,70,50,1,0
+1300,Draco Bio Lux 30kW,0x2265,blower char. 5,90,60,1,0
+1300,Draco Bio Lux 30kW,0x3600,Tank capacity [kg],150,180,1,0
+1300,Draco Bio Lux 30kW,0x2292,Fuel calorific [kWh/kg],50,48,1,0
+1300,Draco Bio Lux 30kW,0x2272,Feeder rate [dkg/h],160,100,1,0
+1300,Draco Bio Lux 30kW,0x2256,Pellet predose [s],25,30,1,0
+1300,Draco Bio Lux 30kW,0x2003,Boiler set manual temp[C],65,65,0,0
+1300,Draco Bio Lux 30kW,0x3708,Boiler pump overrun [min],0,20,1,0
+1300,Draco Bio Lux 30kW,0x2257,Max Feeding [s],67,80,1,0
+1300,Draco Bio Lux 30kW,0x3709,Nominal power [kW],30,16,1,1
+1300,Draco Bio Lux 30kW,0x2289,Blower power during fire up,40,40,0,0
+1300,Draco Bio Lux 30kW,0x3704,Blower power in incandescing [%],65,50,1,0
+1300,Draco Bio Lux 30kW,0x300c,Blower power in burning off [%],65,50,1,0
+1300,Draco Bio Lux 30kW,0x2290,Incandescing time [min],1,2,1,0
+1300,Draco Bio Lux 30kW,0x350b,Profile number,2,1,1,0
+1300,Draco Bio Lux 30kW,0x226b,Burning off time [min],3,5,1,0
+1300,Draco Bio Lux 30kW,0x370a,Boiler image selector,1,1,0,0
+1300,Draco Bio Lux 30kW,0x226a,Brightness threshold,30,10,1,0
+1300,Draco Bio Lux 30kW,0x2002,Boiler program,2,3,1,0
+1300,Draco Bio Lux 30kW,0x3121,Exchanger cleaning duration [s],0,15,1,1
+1300,Draco Bio Lux 30kW,0x3003,Grate move in modulation [0.1s],50,0,1,0
+1300,Draco Bio Lux 30kW,0x2258,Grate cleaning number,1,1,0,0
+1300,Draco Bio Lux 30kW,0x2999,Burner max continuous work time [h],4,3,1,0
+1300,Draco Bio Lux 30kW,0x22b1,CH delta source [C],10,5,1,0
+1300,Draco Bio Lux 30kW,0x22b2,CH delta source [C],10,5,1,0
+1300,Draco Bio Lux 30kW,0x22b3,CH delta source [C],10,5,1,0
+1300,Draco Bio Lux 30kW,0x22b4,CH delta source [C],10,5,1,0
+1300,Draco Bio Lux 30kW,0x2208,Boiler on histeresis,10,2,1,0
+1300,Draco Bio Lux 30kW,0x2291,Boiler off histeresis,0,8,1,0
+1300,Draco Bio Lux 30kW,0x2146,Tch set manual [C],50,60,1,0
+1300,Draco Bio Lux 30kW,0x2147,Tch set manual [C],50,60,1,0
+1300,Draco Bio Lux 30kW,0x2148,Tch set manual [C],50,60,1,0
+1300,Draco Bio Lux 30kW,0x2149,Tch set manual [C],50,60,1,0
+1300,Draco Bio Lux 30kW,0x2270,Min power,50,30,1,0
+1300,Draco Bio Lux 30kW,0x370d,Igniter preheat time [s],30,0,1,1
+1300,Draco Bio Lux 30kW,0x218a,Is grate cleaning on,1,0,1,1
+1300,Draco Bio Lux 30kW,0x22e5,CH temp lowering [C],5,15,1,0
+1300,Draco Bio Lux 30kW,0x22e6,CH temp lowering [C],5,15,1,0
+1300,Draco Bio Lux 30kW,0x22e7,CH temp lowering [C],5,15,1,0
+1300,Draco Bio Lux 30kW,0x22e8,CH temp lowering [C],5,15,1,0
+1300,Draco Bio Lux 30kW,0x3129,Boiler min hydraulic pressure [0.1bar],1,5,1,0
+1300,Draco Bio Lux 30kW,0x312a,Boiler max hydraulic pressure [0.1bar],20,15,1,0
+1300,Draco Bio Lux 30kW,0x370b,Burner feeder % of stor. feeder,400,150,1,0
