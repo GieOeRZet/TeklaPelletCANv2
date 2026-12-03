@@ -286,3 +286,6 @@ Zrobilem: render 5 dialogow z danych (`tools/dialog_render_eval.py`, wyniki w `u
 
 ### E1 (2026-11-24) DONE
 Zrobilem: HANDOFF (pelny kontekst), `tools/rebuild_env.sh`, plan etapow E2-E7, ten raport. Wszystko scalone do `ccr-be8a1bcb-5t76j0`, walidator ui_model PASS. Pozostalo: E2-E7 wg `PLAN_PRACY_AGENT_UI.md`.
+
+### KODY SPECJALNE 1992/6666 i TABELA 23 (2026-12-03) DONE
+Zrobilem: w emulatorze (okno "Wpisz PIN", przebieg kontrolny 1234) ustalilem: obiekt `0x20021FA0` = blok ustawien (+7 = PID 0x0005 Default settings request, +0x1A = PID 0x0004 Parameters set Number, +0x24 = PID 0x3718 Next service date). **6666** -> 0x0005:=1 (CAN `42 05 00 01 01..`, ikona zebatki, auto-reset po 61 s); **1992** -> 0x3718 := czas+31 536 000 s (365 dni), alarm 52 "coroczny przeglad"; **tabela 23** = katalog modeli kotlow (numer zestawu -> nazwa -> preset 46 PID-ow); **23. wartosc = 1300 Draco Bio Lux 30kW**; wpisanie numeru zestawu wysyla 0x0004:=N i 0x0005:=1 (po 61 s powrot). Kody nie dotykaja 37 ukrytych parametrow (4 z nich wystepuja w presetach jako wartosci domyslne panelu). NIE implementowac w klientach. Dokument: `KODY_SPECJALNE_I_TABELA23_2026-12-03.md`, dane `data/ui_model/kody_specjalne_tabela23.json`, `tabela23_*.csv`. OPEN: reakcja kotla, `0x08024494`, PID 0x3719.

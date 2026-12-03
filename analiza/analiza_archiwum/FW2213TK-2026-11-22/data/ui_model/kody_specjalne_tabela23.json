@@ -1,0 +1,381 @@
+{
+ "schema_version": "1.0",
+ "generated": "2026-12-03",
+ "firmware": "FW2213TK_kopia.bin sha256 1d679d68...c5071",
+ "address_convention": "RUNTIME = PROJECT + 0x10000 (adresy w emulatorze); w dokumencie podano oba",
+ "codes": {
+  "1992": {
+   "effect": "PID 0x3718 Next service date timestamp := czas_panelu + 31 536 000 s (365 dni); publikacja CAN 0x584 `42 18 37 01 <u32 LE>`; alarm 52 (Zalecany coroczny przeglad kotla) nie jest podnoszony do uplywu terminu",
+   "pids_written": [
+    "0x3718"
+   ],
+   "value": "now+0x01E13380",
+   "not_400_days": true,
+   "evidence": "FACT-DYNAMIC + FACT-STATIC",
+   "static": {
+    "handler_runtime": "0x08028634",
+    "handler_project": "0x08018634",
+    "branch_cmp": "0x08028638 cmp r5,#0x7c8",
+    "literal_runtime": "0x08028760"
+   },
+   "measured": {
+    "obj_0x24_before": 0,
+    "obj_0x24_after": 1007078400,
+    "panel_clock_unix": 975542400,
+    "delta": 31536000,
+    "can": "0x584: 42 18 37 01 00 cc 06 3c",
+    "flag_0x0005_changed": false,
+    "level_changed": false
+   }
+  },
+  "6666": {
+   "effect": "PID 0x0005 Default settings request := 1 (ramka CAN 0x584 `42 05 00 01 01 00 00 00`), czerwona ikona koła zębatego w naglowku, po ~61 s automatyczny powrot do 0 (ramka `42 05 00 01 00 ...`); NIE zmienia PID 0x0004 ani poziomu dostepu",
+   "pids_written": [
+    "0x0005"
+   ],
+   "value": 1,
+   "evidence": "FACT-DYNAMIC + FACT-STATIC",
+   "static": {
+    "branch_runtime": "0x08028668 movw r0,#0x1a0a",
+    "store_runtime": "0x08028672 strb [obj,#7]"
+   },
+   "open": [
+    "reakcja sterownika kotla na 0x0005=1 (reset ustawien fabrycznych? - brak dowodu, OPEN)"
+   ]
+  },
+  "0000": {
+   "effect": "zeruje flage (+7 = PID 0x0005 := 0) i przywraca numer zestawu z kopii (+0x1C); mapper poziomow ustawia rowniez poziom dostepu 0",
+   "evidence": "FACT-DYNAMIC (stan lokalny) ; ramki CAN dla 0000 = INFERENCE",
+   "pids_written": [
+    "0x0005",
+    "0x0004"
+   ]
+  },
+  "numer_zestawu (23 wartosci)": {
+   "effect": "PID 0x0004 Parameters set Number := kod; PID 0x0005 := 1; obie zmiany publikowane CAN (0x584 `42 04 00 01 <u16 LE> 00 00` i `42 05 00 01 01 00 00 00`); po ~61 s przywrocenie 0x0004 z kopii i 0x0005:=0 (ramki 0x584 `42 04 00 01 0a..` i `42 05 00 01 00..`); lokalnie panel NIE przeladowuje presetow (zmiana ekranu INFO: nazwa modelu)",
+   "pids_written": [
+    "0x0004",
+    "0x0005"
+   ],
+   "values": [
+    10,
+    18,
+    120,
+    180,
+    230,
+    12,
+    15,
+    25,
+    35,
+    50,
+    75,
+    2000,
+    2500,
+    3000,
+    16,
+    30,
+    150,
+    220,
+    300,
+    500,
+    1550,
+    1220,
+    1300
+   ],
+   "evidence": "FACT-DYNAMIC (23 wartosci i nazwy z SRAM; kody 230, 120, 10 wpisane w oknie PIN)",
+   "note": "kod rowny biezacemu numerowi (np. 0010 przy 10) wysyla tylko 0x0005:=1 (0x0004 bez zmiany)"
+  },
+  "inne_kody": {
+   "effect": "0900/0999/7153 zmieniaja poziom (mapper 0x08047E74); kazdy inny kod: brak efektu poza zapisem kopii numeru zestawu (+0x1C) przy pierwszym uzyciu okna; zero ramek CAN (zmierzone 1234, 0900)",
+   "evidence": "FACT-DYNAMIC"
+  }
+ },
+ "pin_dialog_chain": {
+  "dispatcher_runtime": "0x0804C21C",
+  "steps": [
+   "FUN 0x08028634(obj=0x20021FA0, kod)",
+   "FUN 0x08047E74(model, kod) poziom",
+   "0x08047F5C"
+  ]
+ },
+ "object_0x20021FA0": {
+  "meaning": "blok ustawien panelu (storage PID 0x0004..0x3719)",
+  "fields": {
+   "+0x07": "PID 0x0005 Default settings request (u8) - flaga",
+   "+0x1A": "PID 0x0004 Parameters set Number (u16)",
+   "+0x1C": "kopia numeru zestawu (u16, ustawiana przy pierwszym uzyciu okna PIN gdy 0)",
+   "+0x24": "PID 0x3718 Next service date timestamp (u32)",
+   "+0x28": "czas odniesienia terminu (u32)",
+   "+0x2C": "flaga alarmu terminu (u8)",
+   "+0xE6": "licznik sekund flagi (u16); 61 -> reset"
+  }
+ },
+ "timer": {
+  "function_runtime": "0x08028684",
+  "period_s": 1,
+  "threshold": 61,
+  "measured_s": 60.7,
+  "evidence": "FACT-DYNAMIC"
+ },
+ "flag_0x0005_readers": {
+  "n_sites": 37,
+  "note": "ldrb [0x20021FA0+7]: konstruktory/odswiezanie ekranow i naglowka ustawiaja +0x235 = (flaga==1) -> ikona w naglowku; 0x0806F64A zmienia kolor tekstu nazwy modelu (ekran INFO)",
+  "sites_runtime": [
+   "8041c4e",
+   "805a294",
+   "805a934",
+   "805b11c",
+   "805c04c",
+   "805c72a",
+   "805dbf6",
+   "805e924",
+   "805f348",
+   "805f4aa",
+   "805f68c",
+   "805fde4",
+   "80600e4",
+   "80603a0",
+   "806065c",
+   "8060918",
+   "8060c2c",
+   "8060ee8",
+   "80611a4",
+   "8061460",
+   "806f64a",
+   "806f9fc",
+   "80734a8",
+   "807e9e6",
+   "807ea5a",
+   "807eace",
+   "807eb42",
+   "807ebb6",
+   "807ec2a",
+   "807ec9e",
+   "807ed12",
+   "807ed86",
+   "807edfa",
+   "807ee6e",
+   "807eee2",
+   "807ef56",
+   "807efca"
+  ]
+ },
+ "table23": {
+  "catalog_ptr": "0x20008C50",
+  "n_records": 23,
+  "record_layout": {
+   "+0x00": "wskaznik na wspolna tabele limitow (ta sama dla 23)",
+   "+0x04": "wskaznik na tabele presetow modelu (PID u16, wartosc u32, typ u32=5; terminator PID=0)",
+   "+0x08": "Parameters set Number (u16)",
+   "+0x0C": "wskaznik na nazwe modelu (ASCIIZ we flash)"
+  },
+  "record_23_index22": {
+   "set_number": 1300,
+   "model": "Draco Bio Lux 30kW"
+  },
+  "fallback_name": "(pusty lancuch) gdy numer spoza katalogu",
+  "models": [
+   {
+    "index": 0,
+    "set_number": 10,
+    "model": "Bio Compact 10kW",
+    "n_preset_pids": 44,
+    "nominal_power_kW_preset": 10
+   },
+   {
+    "index": 1,
+    "set_number": 18,
+    "model": "Bio Compact 18kW",
+    "n_preset_pids": 43,
+    "nominal_power_kW_preset": 18
+   },
+   {
+    "index": 2,
+    "set_number": 120,
+    "model": "Draco Bio Compact FBII 12kW",
+    "n_preset_pids": 45,
+    "nominal_power_kW_preset": 12
+   },
+   {
+    "index": 3,
+    "set_number": 180,
+    "model": "Draco Bio Compact FBII 18kW",
+    "n_preset_pids": 43,
+    "nominal_power_kW_preset": 18
+   },
+   {
+    "index": 4,
+    "set_number": 230,
+    "model": "Draco Bio Compact FII 23kW",
+    "n_preset_pids": 45,
+    "nominal_power_kW_preset": 23
+   },
+   {
+    "index": 5,
+    "set_number": 12,
+    "model": "Draco Bio 12kW",
+    "n_preset_pids": 43,
+    "nominal_power_kW_preset": 12
+   },
+   {
+    "index": 6,
+    "set_number": 15,
+    "model": "Draco Bio 15kW",
+    "n_preset_pids": 43,
+    "nominal_power_kW_preset": 15
+   },
+   {
+    "index": 7,
+    "set_number": 25,
+    "model": "Draco Bio 25kW",
+    "n_preset_pids": 43,
+    "nominal_power_kW_preset": 25
+   },
+   {
+    "index": 8,
+    "set_number": 35,
+    "model": "Draco Bio 35kW",
+    "n_preset_pids": 43,
+    "nominal_power_kW_preset": 35
+   },
+   {
+    "index": 9,
+    "set_number": 50,
+    "model": "Draco Bio 50kW",
+    "n_preset_pids": 43,
+    "nominal_power_kW_preset": 50
+   },
+   {
+    "index": 10,
+    "set_number": 75,
+    "model": "Draco Bio 75kW",
+    "n_preset_pids": 43,
+    "nominal_power_kW_preset": 75
+   },
+   {
+    "index": 11,
+    "set_number": 2000,
+    "model": "Tytan Bio 20kW",
+    "n_preset_pids": 42,
+    "nominal_power_kW_preset": 20
+   },
+   {
+    "index": 12,
+    "set_number": 2500,
+    "model": "Tytan Bio 25kW",
+    "n_preset_pids": 42,
+    "nominal_power_kW_preset": 25
+   },
+   {
+    "index": 13,
+    "set_number": 3000,
+    "model": "Tytan Bio 30kW",
+    "n_preset_pids": 42,
+    "nominal_power_kW_preset": 30
+   },
+   {
+    "index": 14,
+    "set_number": 16,
+    "model": "Draco Duo Eco 16kW",
+    "n_preset_pids": 43,
+    "nominal_power_kW_preset": 16
+   },
+   {
+    "index": 15,
+    "set_number": 30,
+    "model": "Draco Duo Eco 30kW",
+    "n_preset_pids": 43,
+    "nominal_power_kW_preset": 30
+   },
+   {
+    "index": 16,
+    "set_number": 150,
+    "model": "Draco Bio D 15kW",
+    "n_preset_pids": 46,
+    "nominal_power_kW_preset": 15
+   },
+   {
+    "index": 17,
+    "set_number": 220,
+    "model": "Draco Bio D 22kW",
+    "n_preset_pids": 46,
+    "nominal_power_kW_preset": 22
+   },
+   {
+    "index": 18,
+    "set_number": 300,
+    "model": "Draco Bio D 30kW",
+    "n_preset_pids": 46,
+    "nominal_power_kW_preset": 30
+   },
+   {
+    "index": 19,
+    "set_number": 500,
+    "model": "Draco Bio D 50kW",
+    "n_preset_pids": 46,
+    "nominal_power_kW_preset": 50
+   },
+   {
+    "index": 20,
+    "set_number": 1550,
+    "model": "Draco Bio Lux 15kW",
+    "n_preset_pids": 46,
+    "nominal_power_kW_preset": 15
+   },
+   {
+    "index": 21,
+    "set_number": 1220,
+    "model": "Draco Bio Lux 22kW",
+    "n_preset_pids": 46,
+    "nominal_power_kW_preset": 22
+   },
+   {
+    "index": 22,
+    "set_number": 1300,
+    "model": "Draco Bio Lux 30kW",
+    "n_preset_pids": 46,
+    "nominal_power_kW_preset": 30
+   }
+  ],
+  "common_limits_table": {
+   "ptr": "0x20006c1c",
+   "entry_bytes": 20,
+   "entries": 22,
+   "note": "identyczna dla wszystkich 23 modeli; stosowana tylko gdy numer zestawu jest w katalogu; limity = min/max rekordow PID (0x08021748)"
+  }
+ },
+ "apply_presets": {
+  "function_runtime": "0x0802446C",
+  "caller_runtime": "0x0801D6F4",
+  "callers_total": 1,
+  "second": "0x08024494 (caller 0x0801D714, warunek [..+0x1B]==1; semantyka OPEN)",
+  "effect": "w inicjalizacji menedzera parametrow: dla rekordu o numerze == [0x20021FBA] ustawia min/max (0x08021748) i wartosc domyslna (0x080217B4) 46 PID-ow; zmierzone w 23 rozruchach z wymuszonym numerem: 0 niezgodnosci",
+  "evidence": "FACT-DYNAMIC"
+ },
+ "hidden37_relation": {
+  "summary": "kody NIE dotykaja 37 ukrytych parametrow (zadne zapisy ich PID-ow, flaga +7 to tylko ikona). Presety modeli ustawiaja wartosci domyslne w tabeli runtime panelu dla 46 PID-ow, z czego 4 naleza do listy ukrytych: 0x218A, 0x3121, 0x3709 (moc nominalna = kW modelu), 0x370D; wspolna tabela limitow obejmuje 22 PID-y (z listy ukrytych: 0x218A, 0x3007, 0x3121)",
+  "preset_pids_in_hidden": [
+   "0x218a",
+   "0x3121",
+   "0x3709",
+   "0x370d"
+  ],
+  "common_pids_in_hidden": [
+   "0x218a",
+   "0x3007",
+   "0x3121"
+  ]
+ },
+ "files": {
+  "models_csv": "tabela23_modele.csv",
+  "presets_csv": "tabela23_presety_pid.csv",
+  "runs": "kody_specjalne/pin_probe_runs.json",
+  "alarm52": "kody_specjalne/alarm52_test.json"
+ },
+ "open_items": [
+  "reakcja kotla na 0x0005=1 i na 0x0004=N (nie mamy firmware kotla)",
+  "semantyka drugiej funkcji aplikacji presetow 0x08024494 i warunku [..+0x1B]==1",
+  "semantyka rekordu PID 0x3719 Confirm. service date timestamp",
+  "czy ekran INFO jest jedynym konsumentem nazwy modelu (0x080244E4 ma 1 znany caller 0x0806F612)"
+ ]
+}
