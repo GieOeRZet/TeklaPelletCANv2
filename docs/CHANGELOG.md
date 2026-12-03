@@ -1,4 +1,4 @@
-## Niewydane (karta, przegląd 1:1)
+## 0.5.32 — karta HA classic: przegląd 1:1 z oryginałem (Paliwo z suwakiem, PIN, okna, menu i listy)
 Przegląd wszystkich ekranów i okien karty classic względem zrzutów oryginału (tabela przed/po i arkusze: `docs/zrzuty_karta_dev/przeglad_1do1/`; metryka = % pikseli o różnicy > 40).
 - **Okno Paliwo** (21% -> 1,2% względem zrzutu `home_dlg_paliwo`): z inwentarza `layout.json` `dialogs.HOME` (bitmapy 54 zbiornik, 48 tor, 49 wypełnienie przycinane od góry wg 0x3601/0x3600, 50 uchwyt suwaka, 168+119/104 przyciski, 168+39 i „0s" podajnik, „E" i znacznik rezerwy 0x3603). **Działający pionowy suwak** (przeciąganie uchwytu = 0..pojemność 0x3600, krok 1 kg, zapis 0x3601 po puszczeniu, błąd zapisu pod przyciskiem), przyciski +/- i tekst „NNNkg" jak dotąd. Współrzędne okien Home = inwentarz + (5,12) (MEASURED dopasowaniem bitmap do zrzutu). Przycisk „0s"/podajnik bez działania (brak danych o funkcji).
 - **Okno PIN** (7,0% -> 1,5%): bitmapy panelu 168 + glify 119/104 w x=65+80i, y=82/212, cyfry 92 px; **przycisk OK = bitmapa 110** we wszystkich oknach; zaciemnienie tła okien jak w panelu (zostaje ~18% jasności).
