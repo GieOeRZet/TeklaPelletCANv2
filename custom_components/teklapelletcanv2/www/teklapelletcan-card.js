@@ -56,8 +56,13 @@ class TeklaPelletCANCard extends HTMLElement {
     const b = (f.bind || []).find(x => this._liveVal(x) !== undefined); if (!b) return (f.template || "").replace("{}", "");
     const m = /(\d+\.(\d+))/.exec(f.sample || ""), dec = m ? m[2].length : 0; return (f.sample || "").replace(/-?\d+(\.\d+)?/, this._liveVal(b).toFixed(dec));
   }
+  _alarmMark() {   // co ~10 s: czy w historii kotla jest alarm aktywny lub niepotwierdzony (ws alarms n=8); moduly >= 0.5.38 zwracaja unconfirmed, starsze acked = surowy bit 17
+    if (!this._hass || (this._almAt && Date.now() - this._almAt < 10000)) return; this._almAt = Date.now();
+    this._hass.callWS(Object.assign({ type: "teklapelletcanv2/alarms", n: 8 }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(r => { const was = this._almAny; this._almAny = ((r && r.alarms) || []).some(a => a.active || (a.unconfirmed !== undefined ? a.unconfirmed : a.acked)); if (was !== this._almAny && this._stack[this._stack.length - 1].startsWith("SCR:HOME")) this._tick(); }).catch(() => {});
+  }
   _tick() {
     if (!this._stage || !this._stack) return;
+    this._alarmMark();
     if (this._d && this._stack[this._stack.length - 1].startsWith("SCR:HOME")) this._home(this._stage); else if (this._d) this._rerender();
     this._stage.querySelectorAll(".dyn").forEach(e => { e.textContent = this._text(e._f); });
     let st = this._wrap.querySelector(".st"); const txt = this._conn === false ? "offline - ostatnie wartości" : this._conn === null ? "brak danych z modułu" : "";
@@ -115,6 +120,8 @@ class TeklaPelletCANCard extends HTMLElement {
     // pogoda (prawy gorny rog): widoczna gdy 0x3505 != 0; ikona pory roku 180 (lato, 0x3729==1) / 181; linie: 0x215F i srednia 0x3721
     const wv = () => (pv("0x3505") ?? 1) !== 0 && pv("0x215F") !== undefined, wi = pic(181, 360, 7); U(wi, "img", () => wv() ? this._bm(pv("0x3729") === 1 ? 180 : 181) : "");
     const w1 = this._rt(box, [403, 6, 100, 25], 1, 0), w2 = this._rt(box, [403, 28, 100, 25], 1, 0); U(w1, "t", () => wv() ? pv("0x215F").toFixed(1) : ""); U(w2, "t", () => wv() && pv("0x3721") !== undefined ? pv("0x3721").toFixed(1) : "");
+    // znacznik alarmu (widget 0x2001b29c, przycisk bm 2 = pomaranczowe kolo z "!", 27x27 w (433,143), domyslnie ukryty): widoczny, gdy w historii jest alarm AKTYWNY (bit 16) lub NIEPOTWIERDZONY (bit 17) - funkcja panelu 0x080472B0 (RE PASS 53); dotkniecie otwiera historie alarmow (INFERENCE: przycisk dotykowy, akcja nie zmierzona)
+    const am = pic(2, 433, 143); am.style.cursor = "pointer"; am.style.pointerEvents = "auto"; U(am, "disp", () => !!this._almAny); am.onclick = () => this._go(this._stack.concat(["SCR:ALARMY:Historia alarmow:ALARMY:11"]));
     const img = this._pic(box, "", 35, 38); U(img, "img", () => { const t = Math.round(pv("0x370A") ?? 2); return this._bm(A.boiler_images[String(t)] || 12); });
     img.onload = () => { const t = Math.round(pv("0x370A") ?? 2); if (t !== 3) { img.style.left = Math.round(76 - img.naturalWidth / 2) + "px"; img.style.top = Math.round(110 - img.naturalHeight / 2) + "px"; } else { img.style.left = "35px"; img.style.top = "38px"; } };   // typ 3 (bm 13) = MEASURED (35,38); typy 1/2 = INFERENCE (wysrodkowane)
     const temp = this._rt(box, [180, 35, 157, 104], 5, 1); U(temp, "t", () => pv("0x2001") === undefined ? "--" : pv("0x2001").toFixed(1));
