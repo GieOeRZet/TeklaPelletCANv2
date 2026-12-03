@@ -1,3 +1,7 @@
+## 0.5.26 — karta HA classic: Test wyjść działa jak w panelu
+- Menu → Test wyjść (poziom 1) było nieaktywnym obrazkiem. Teraz 22 wyjścia z trzema polami (bitmapy 151/152: A / OFF / ON, ruszt i mieszacze A / CLOSE / OPEN) zapisującymi PID testowy 0/1/2 oraz suwaki mocy dmuchawy i wentylatora wyciągowego (0..100). Dane: `outputs_test.json` (MEASURED). Zaznaczenie = ostatnie stuknięcie (PID testowy nie jest odczytywany). Zapis wymaga uprawnienia zapisu.
+- Audyt luk względem panelu (do zrobienia): Alarmy (potwierdzanie), Info, Sieć, Internet (edytor), Statystyki, wiersze Język i Alarm dźwiękowy, okna Czas/Data na Home, „Kopiuj” w PROGRAM, okno trybu aplikacji Android.
+
 ## 0.5.25 — moduł: wszystkie parametry odblokowane do zapisu
 - Decyzja właściciela (2026-12-02): zniesiona blokada zapisu 37 parametrów spoza list panelu (wymiennik, kominiarz, drewno, ruszt, spaliny, palnik itd.; w tym tryby CWU/CO1 odblokowane w 0.5.23). Parametry te nie mają kodowania panelu, więc wartość API = wartość surowa rejestru (u8/u16, zakres min/max z modelu; INFERENCE) — bez przeliczania jednostek (np. m/s, kW pokazują liczbę surową). Zapis nadal wymaga tokenu z uprawnieniem zapisu, zakresu z modelu, kodowania panelu i odczytu zwrotnego. **Wymaga OTA modułu.** Uwaga: to parametry serwisowe palnika — błędna wartość może rozregulować spalanie.
 

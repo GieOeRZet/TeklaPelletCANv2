@@ -71,6 +71,7 @@ class TeklaPelletCANCard extends HTMLElement {
     if (this._layered(cur) && this._d.A.screens[this._layered(cur)]) { const lid = this._layered(cur); if (["kociol", "palnik", "co1", "co2", "co3", "co4", "cwu"].includes(lid)) this._scr3(s, lid, cur); else this._scr2(s, lid, cur); return; }
     if (cur.startsWith("CFG")) { this._cfgView(s); return; }
     if (cur.startsWith("SCR:PROGRAM")) { this._programView(s); return; }
+    if (cur.startsWith("SCR:TEST_WYJSC")) { this._outTest(s); return; }
     if (cur.startsWith("SCR:")) { const [, node, title, target, row] = cur.split(":"); if (!this._d.S[node]) { s.innerHTML = "<div class='list'><div class='mut'>Ładowanie…</div></div>"; fetch(BASE + "screens/" + node + ".json").then(r => r.ok ? r.json() : null).then(j => { if (j) this._d.S[node] = j; if (this._stack[this._stack.length - 1] === cur) this._render(); }).catch(() => {}); return; } this._screen(s, node, title, target, row); return; }
     if (cur.startsWith("LISTA:")) { const [, key, title] = cur.split(":"); this._listView(s, cur, key, title); return; }
     const m = document.createElement("div"); m.className = "list"; m.append(this._head((M.nodes[cur] || {}).title || cur)); s.append(m);
@@ -314,6 +315,20 @@ class TeklaPelletCANCard extends HTMLElement {
     const end = () => { if (y0 === null) return; y0 = null; if (moved) { let vel = v; const step = () => { vel *= 0.93; if (Math.abs(vel) < 0.3) return; el.scrollTop = clamp(el.scrollTop + vel); raf = requestAnimationFrame(step); }; step(); } };
     el.onpointerup = end; el.onpointercancel = end; el.addEventListener("click", e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
     el.onwheel = e => { e.preventDefault(); el.scrollTop = clamp(el.scrollTop + e.deltaY); };
+  }
+  _outTest(s) {   // TEST WYJSC wg panelu (outputs_test.json, MEASURED): 22 wyjscia, trzy pola A / OFF / ON (ruszt i mieszacze A / CLOSE / OPEN) = zapis PID testowego 0/1/2; Dm. i WentWyc maja suwak mocy 0..100
+    const R = [["Pompa CWU", "0x2296"], ["Pompa cyrkulacyjna CWU", "0x374A"], ["Pompa kotłowa", "0x2286"], ["Pompa solarna", "0x311F"], ["Podajnik", "0x2259"], ["Ruszt", "0x2279", 1], ["Wymiennik", "0x2285"], ["Zapalarka", "0x2284"], ["Podajnik palnika", "0x2295"], ["Magazyn paliwa transport(1)", "0x351E"], ["Magazyn paliwa podajnik(2)", "0x351F"], ["Dm.", "0x2283", 0, "0x2288", 100], ["WentWyc", "0x2293", 0, "0x2298", 50], ["Pompa CO1", "0x229D"], ["Pompa CO2", "0x229E"], ["Pompa CO3", "0x229F"], ["Pompa CO4", "0x22A0"], ["Mieszacz CO1", "0x214A", 1], ["Mieszacz CO2", "0x214B", 1], ["Mieszacz CO3", "0x214C", 1], ["Mieszacz CO4", "0x214D", 1], ["Mieszacz powrotu", "0x216D", 1]];
+    this._ot = this._ot || {}; const sel = this._ot, st0 = (s.querySelector(".plist") || {}).scrollTop || 0;
+    const box = this._el("div", "scr l2", { background: "#292829", cursor: "default" }); box._u = []; box._sig = "outtest";
+    this._chrome(box, "< MENU", () => this._go(this._stack.slice(0, -1)), "TEST WYJŚĆ");
+    const body = this._el("div", "plist", { position: "absolute", left: 0, top: "45px", width: "480px", height: "227px" }); box.append(body);
+    R.forEach(([label, pid, cl, pw, pd]) => { const row = this._el("div", "", { position: "relative", height: "50px" }), cur = sel[pid] || 0, caps = ["A"].concat(cl ? ["CLOSE", "OPEN"] : ["OFF", "ON"]);
+      row.append(this._el("div", "t", { left: "30px", top: "9px", font: (pw ? "22" : "20") + "px/32px " + FONT }, label)); row.append(this._el("div", "", { position: "absolute", left: "30px", right: "30px", bottom: 0, height: "1px", background: "rgba(90,190,210,.30)" }));
+      caps.forEach((c, i) => { const x = 320 + i * 40; row.append(this._el("div", "t", { left: x - 15 + "px", width: "60px", textAlign: "center", top: "0px", font: "11px/14px " + FONT }, c)); const f = this._pic(row, this._bm(cur === i ? 152 : 151), x, 14, { cursor: "pointer" });
+        f.onclick = async () => { const old = cur; sel[pid] = i; this._outTest(s); const e = await this._write(pid, i); if (e) { sel[pid] = old; this._outTest(s); this._dlg("Test wyjść", this._el("div", "er", { margin: "60px 24px" }, e), [["OK"]]); } }; });
+      if (pw) { const sl = this._slider(row, { x: 137, y: 8, track: 186, fill: 187, knob: 70, tw: 181, th: 11, kw: 33, kh: 33, pad: 9, frac: (sel[pw] ?? pd) / 100, onChange: f => { sel[pw] = Math.round(f * 100); }, onDone: async f => { const e = await this._write(pw, Math.round(f * 100)); if (e) this._dlg("Test wyjść", this._el("div", "er", { margin: "60px 24px" }, e), [["OK"]]); } }); sl.style.zIndex = 1; }
+      body.append(row); });
+    s.innerHTML = ""; s.append(box); this._scrollable(body); body.scrollTop = st0; this._fit();
   }
   _programView(s) {   // ekran PROGRAM z danych: 7 dni (Pn..Nd) = maska 24 bity z PID-ow harmonogramu obwodu (bit h = godzina h, 1 = komfort = czerwony pasek), przewijany; dotkniecie dnia = okno edycji
     const A = this._d.A, prev = this._stack[this._stack.length - 2] || "", id = this._layered(prev) || "kociol", sc = A.schedules.circuits.find(c => c.id === id) || A.schedules.circuits[0], days = A.schedules.days, names = A.schedules.day_names, ab = { Pn: "Pn", Wt: "Wt", Sr: "Śr", Cz: "Cz", Pt: "Pt", Sb: "Sb", Nd: "Nd" };
