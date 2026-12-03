@@ -13,6 +13,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -53,6 +54,7 @@ sealed class Dlg {
     object Pin : Dlg()
     object Mode : Dlg()
     object Fuel : Dlg()
+    object Power : Dlg()
     class EditRow(val row: SetRow, val cur: Double?, val done: (Double) -> Unit) : Dlg()
     class EditCfg(val row: CfgRow) : Dlg()
 }
@@ -590,7 +592,7 @@ fun Led(t: String, on: Boolean, c: Color) {
 /** Grafika ekranu jak w panelu Estyma (kociol wg 0x370A, palnik, grzejnik CO, zasobnik CWU/bufor, solary, magazyn). */
 @Composable
 fun PanelArt(ui: Ui, s: ScreenDef, artH: Int = 130) {
-    if (s.image) { val id = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12; Ic(id, 140.dp); return }
+    if (s.image) { val id = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12; Ic(id, artH.dp); return }
     val res = when {
         s.id == "palnik" -> R.drawable.panel_burner
         s.id.startsWith("co") -> R.drawable.panel_radiator
@@ -624,12 +626,13 @@ fun ScreenView(ui: Ui, s: ScreenDef) { ScreenTile(ui, s); ScreenSettings(ui, s) 
 /** Glowny kafel ekranu podrzednego: przypiety na gorze, nie przewija sie razem z nastawami. */
 @Composable
 fun ScreenTile(ui: Ui, s: ScreenDef) {
-    // Glowny kafel w ukladzie kafla Kociol z Pulpitu: grafika po lewej; po prawej status, duza wartosc, "-> nastawa" i (przy kilku wyjsciach) wskazniki; bez pustki na dole
-    val wide = s.bar.count { IndicatorMemory.visible(ui, it) } > 3   // palnik: 5 wskaznikow - osobny rzad na dole kafla
+    // Jednolity uklad glownego kafla wszystkich ekranow podrzednych (ta sama wysokosc 196 dp, te same pozycje): grafika po lewej, po prawej kolejno
+    // stale "sloty" (status 26 dp, duza wartosc, nastawa 36 dp), a wskazniki wyjsc w stalym rzedzie na dole kafla (56 dp) - zawsze na tej samej wysokosci
+    val kvMode = s.big == null || s.state != null   // palnik/solary/magazyn/kaskada: lista wartosci zamiast slotow
     Column(Modifier.fillMaxWidth().glassFace(RoundedCornerShape(18.dp), radius = 18.dp, depth = true, hazeState = LocalHazeOpt.current).height(196.dp).padding(horizontal = 14.dp, vertical = 14.dp)) {
         Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Column(Modifier.weight(.38f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) { PanelArt(ui, s, if (wide) 92 else 130); if (wide) BarView(ui, s.bar, compact = true, mini = true) }   // palnik (5 wskaznikow): pod grafika
-            Column(Modifier.weight(.62f), verticalArrangement = Arrangement.Center) {
+            Box(Modifier.weight(.38f).fillMaxHeight(), contentAlignment = Alignment.Center) { PanelArt(ui, s, 104) }
+            Column(Modifier.weight(.62f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
                 val statusText = when {
                     s.state != null -> null
                     s.status != null -> ui.m.statusTables["ch"]?.getOrNull(ui.n(s.status)?.toInt() ?: 0)
@@ -637,9 +640,12 @@ fun ScreenTile(ui: Ui, s: ScreenDef) {
                     else -> null
                 }
                 val burnerIdle = s.image && (ui.n("0x2007") ?: 0.0).toInt() !in 1..8   // kociol: dioda szara poza stanami 1-8
-                if (!statusText.isNullOrBlank()) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.size(10.dp).clip(CircleShape).background(if (burnerIdle) Mut.copy(alpha = .5f) else Okc)); Text(statusText, color = if (burnerIdle) Mut else Okc, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                val statusRow: @Composable () -> Unit = {
+                    if (!statusText.isNullOrBlank()) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Box(Modifier.size(10.dp).clip(CircleShape).background(if (burnerIdle) Mut.copy(alpha = .5f) else Okc)); Text(statusText, color = if (burnerIdle) Mut else Okc, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                    }
                 }
+                if (kvMode) statusRow() else Box(Modifier.fillMaxWidth().height(26.dp), contentAlignment = Alignment.CenterStart) { statusRow() }
                 if (s.big != null) {
                     if (s.state != null) Text(ui.m.statusTables[s.state]?.getOrNull(ui.n(s.stateP ?: s.big)?.toInt() ?: 0) ?: "?", color = Txt, fontSize = 24.sp, fontWeight = FontWeight.Light)
                     else Row(verticalAlignment = Alignment.Bottom) {
@@ -647,11 +653,14 @@ fun ScreenTile(ui: Ui, s: ScreenDef) {
                         Text(s.bigUnit, color = Mut, fontSize = 17.sp, modifier = Modifier.padding(bottom = 7.dp, start = 2.dp))
                     }
                 }
-                if (s.pill != null && boilerSet(ui.v, s.pill) != null) { if (s.pill == "0x2004") SetBadge(boilerSet(ui.v, s.pill)!!, ui.n("0x2002")?.toInt()) else Text("→ ${f1(boilerSet(ui.v, s.pill), 1)} °C", color = Acc, fontSize = 18.sp, fontWeight = FontWeight.Medium) }
-                if (s.big == null || s.state != null) for (k in s.kv.filter { it.cond == null || (ui.n(it.cond) ?: 0.0) != 0.0 }.take(5)) Text("${k.label}: ${f1(ui.n(k.pid), k.dec)} ${k.unit}".trim(), color = Txt, fontSize = 12.sp)
-                if (!wide && s.bar.isNotEmpty()) Box(Modifier.padding(top = 2.dp)) { BarView(ui, s.bar, compact = true, start = true) }
+                val pillRow: @Composable () -> Unit = {
+                    if (s.pill != null && boilerSet(ui.v, s.pill) != null) { if (s.pill == "0x2004") SetBadge(boilerSet(ui.v, s.pill)!!, ui.n("0x2002")?.toInt()) else Text("→ ${f1(boilerSet(ui.v, s.pill), 1)} °C", color = Acc, fontSize = 18.sp, fontWeight = FontWeight.Medium) }
+                }
+                if (kvMode) pillRow() else Box(Modifier.fillMaxWidth().height(36.dp), contentAlignment = Alignment.CenterStart) { pillRow() }
+                if (kvMode) for (k in s.kv.filter { it.cond == null || (ui.n(it.cond) ?: 0.0) != 0.0 }.take(5)) Text("${k.label}: ${f1(ui.n(k.pid), k.dec)} ${k.unit}".trim(), color = Txt, fontSize = 12.sp)
             }
         }
+        Box(Modifier.fillMaxWidth().height(56.dp)) { if (s.bar.isNotEmpty()) BarView(ui, s.bar, compact = true, start = true) }
     }
 }
 
@@ -666,7 +675,7 @@ fun ScreenSettings(ui: Ui, s: ScreenDef) {
     val modes = if (s.id == "kociol") BoilerModes else ui.m.programModes
     val curMode = ui.n(modePid)?.toInt()
     val showSched = s.sched != null && (if (s.id == "kociol") curMode == 0 || curMode == 1 else curMode == 2)
-    val modeLabel = if (s.id.startsWith("co")) "Program" else "Tryb pracy"   // na liscie CO oryginal ma wlasny wiersz "Tryb pracy" (reczny/pogodowy)
+    val modeLabel = "Tryb pracy"   // jednolicie na Kotle, CO i CWU (wlasciciel 2026-12-03); lista CO ma dodatkowo wlasny wiersz "Tryb pracy" (reczny/pogodowy) z modelu
     val modeRow = modePid?.let { SetRow(it, modeLabel, 0, 0.0, 3.0, 1.0, 0.0, modes.map { m -> Opt(m.v, m.label) }) }
     ListView(ui, s.list, top = {
         if (modeRow != null) { val cur = ui.n(modePid); RowItem(modeLabel, modes.firstOrNull { it.v == cur?.toInt() }?.label ?: "…") { ui.open(Dlg.EditRow(modeRow, cur) { }) } }
@@ -896,6 +905,19 @@ fun Dialogs(ui: Ui, d: Dlg, close: () -> Unit) {
                         for ((lbl, dv) in listOf("−15" to -15.0, "−1" to -1.0, "+1" to 1.0, "+15" to 15.0)) OutlinedButton({ commit(fuel + dv) }, Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 2.dp)) { Text(lbl, fontSize = 16.sp, maxLines = 1, softWrap = false) }
                     }
                     Text("rezerwa " + f1(res, 0) + " kg (z konfiguracji kotła)", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
+                }
+            }, confirmButton = { TextButton(close) { Text("OK") } }) }
+        is Dlg.Power -> { // okno Zasilanie jak w panelu: Kociol (przelacznik wl./wyl., wylaczenie z potwierdzeniem) + po wierszu trybow na kazdy obwod (CO 1..n: 0x2064.., CWU: 0x2014)
+            var confirmOff by remember { mutableStateOf(false) }
+            val on = (ui.n("0x2005") ?: 0.0) > 0.0; val coN = ((ui.n("0x2105") ?: 1.0).toInt()).coerceIn(0, 4); val cwuOn = (ui.n("0x2106") ?: 0.0) != 0.0
+            fun setPower(want: Boolean) { if (!ui.full) { ui.toast("Sterowanie wymaga tokenu z uprawnieniem zapisu"); return }; ui.toast("Wysyłam zmianę z odczytem zwrotnym…"); scope.launch { val e = ui.src.write("0x2005", if (want) 1.0 else 0.0); if (e != null) ui.toast(e) } }
+            if (confirmOff) AlertDialog(onDismissRequest = { confirmOff = false }, title = { Text("Wyłączyć kocioł?") }, text = { Text("Kocioł zostanie wyłączony (zasilanie 0x2005 = 0).") },
+                confirmButton = { TextButton({ confirmOff = false; setPower(false) }) { Text("Wyłącz") } }, dismissButton = { TextButton({ confirmOff = false }) { Text("Anuluj") } })
+            AlertDialog(onDismissRequest = close, title = { Text("Zasilanie") }, text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) { Text("Kocioł", color = Txt, fontSize = 16.sp, modifier = Modifier.weight(1f)); Switch(checked = on, onCheckedChange = { want -> if (want) setPower(true) else confirmOff = true }) }
+                    for (i in 1..coN) { HorizontalDivider(color = Line); Text("Ogrzewanie $i", color = Txt, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp)); Box(Modifier.horizontalScroll(rememberScrollState())) { ModeChips(ui, "0x" + (0x2064 + i - 1).toString(16).uppercase()) } }
+                    if (cwuOn) { HorizontalDivider(color = Line); Text("Woda użytkowa", color = Txt, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp)); Box(Modifier.horizontalScroll(rememberScrollState())) { ModeChips(ui, "0x2014") } }
                 }
             }, confirmButton = { TextButton(close) { Text("OK") } }) }
         is Dlg.Mode -> { AlertDialog(onDismissRequest = close, title = { Text("Dostęp ESP") }, text = { Text("ESP pracuje w trybie Full. Uprawnienia zapisu są kontrolowane lokalnie przez poziom dostępu aplikacji oraz walidację modelu urządzenia.") }, confirmButton = { TextButton(close) { Text("OK") } }) }
