@@ -15,7 +15,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.layout.ContentScale
@@ -84,11 +83,10 @@ fun monoFilter(c: Color): androidx.compose.ui.graphics.ColorFilter = androidx.co
 /** Wskaznik wyjscia z bitmap panelu: aktywny = pelna jasnosc (+ strzalka kierunku dla mieszacza), nieaktywny = blady statyczny slad. */
 @Composable
 fun IndicatorImage(ind: IndicatorIcon, on: Boolean, sizeDp: Int = ind.dp) {
-    // Jak dioda LED: aktywny = kolor akcentu motywu + delikatna poswiata; nieaktywny = ciemny, przygaszony ("wypalony") slad ikony
+    // Jak dioda LED: aktywny = kolor akcentu motywu (bez poswiaty); nieaktywny = ciemny, przygaszony ("wypalony") slad ikony
     val ink = if (on) Acc else if (Pal.dark) Color(0xFF6B7885) else Color(0xFF7D8A96)
     androidx.compose.foundation.layout.Box(
-        Modifier.size(sizeDp.dp + 4.dp).alpha(if (on) 1f else .28f)
-            .then(if (on) Modifier.drawBehind { drawCircle(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Acc.copy(alpha = .30f), Color.Transparent), radius = size.minDimension * .62f)) } else Modifier),
+        Modifier.size(sizeDp.dp + 4.dp).alpha(if (on) 1f else .28f),
         contentAlignment = androidx.compose.ui.Alignment.Center
     ) {
         Ic(ind.icon, sizeDp.dp, tint = if (ind.mono) ink else null)
