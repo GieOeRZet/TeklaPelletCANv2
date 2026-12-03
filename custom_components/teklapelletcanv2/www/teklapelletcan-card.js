@@ -68,7 +68,7 @@ class TeklaPelletCANCard extends HTMLElement {
     if (!this._d || !this._stage) return; const { M } = this._d, cur = this._stack[this._stack.length - 1], s = this._stage; s.innerHTML = ""; s.style.height = "";
     if (cur === "MENU") { this._menuView(s); return; }
     if (cur.startsWith("SCR:HOME")) { this._home(s); return; }
-    if (this._layered(cur) && this._d.A.screens[this._layered(cur)]) { const lid = this._layered(cur); if (["kociol", "palnik", "co1", "co2", "co3", "co4", "cwu"].includes(lid)) this._scr3(s, lid, cur); else this._scr2(s, lid, cur); return; }
+    if (this._layered(cur) && this._d.A.screens[this._layered(cur)]) { const lid = this._layered(cur); this._scr3(s, lid, cur); return; }
     if (cur.startsWith("CFG")) { this._cfgView(s); return; }
     if (cur.startsWith("SCR:PROGRAM")) { this._programView(s); return; }
     if (cur.startsWith("SCR:TEST_WYJSC")) { this._outTest(s); return; }
@@ -243,22 +243,22 @@ class TeklaPelletCANCard extends HTMLElement {
     gear.onclick = () => this._go(this._stack.concat(["LISTA:" + def.list + ":" + def.t])); bar.append(gear);
     s.append(box); this._fit();
   }
-  _scr3(s, id, cur) {   // ekrany Kociol/Palnik/Ogrzewanie/Woda: statyczne widgety z layout.json (inwentarz panelu), dynamika wg RE (card_bindings, home_indicators, screens_config)
-    const A = this._d.A, def = A.screens[id], LAY = this._d.LAY, node = ({ kociol: "KOCIOL", palnik: "PALNIK", co1: "OGRZEWANIE1", co2: "OGRZEWANIE2", co3: "OGRZEWANIE3", co4: "OGRZEWANIE4", cwu: "CWU" })[id], items = LAY.screens[node], lvl = this.level, pv = p => (p ? this._live[p] : undefined);
+  _scr3(s, id, cur) {   /* Kaskada i Magazyn: layout.json nie ma ich inwentarza (LAY.screens.KASKADA/MAGAZYN to w rzeczywistosci ekrany Alarmy/Info) - bierzemy tylko wspolna oprawe (naglowek, dolny pasek) z Solarow */   // ekrany Kociol/Palnik/Ogrzewanie/Woda: statyczne widgety z layout.json (inwentarz panelu), dynamika wg RE (card_bindings, home_indicators, screens_config)
+    const A = this._d.A, def = A.screens[id], LAY = this._d.LAY, node = ({ kociol: "KOCIOL", palnik: "PALNIK", co1: "OGRZEWANIE1", co2: "OGRZEWANIE2", co3: "OGRZEWANIE3", co4: "OGRZEWANIE4", cwu: "CWU", solary: "SOLARY", bufor: "BUFOR", kaskada: "SOLARY", magazyn: "SOLARY" })[id], items = id === "kaskada" || id === "magazyn" ? LAY.screens.SOLARY.filter(i => i.y < 45 || i.y >= 225) : LAY.screens[node], lvl = this.level, pv = p => (p ? this._live[p] : undefined);
     const sig = JSON.stringify(["l3", id, lvl]); if (this._mk(s, "l3", sig)) return;
     const box = this._el("div", "scr l3", { background: "#292829", cursor: "default" }); box._sig = sig; box._u = []; const U = (el, k, fn) => this._upd(box, el, k, fn), on = p => (pv(p) ?? 0) !== 0, bm = i => this._bm(i);
     const co = id.startsWith("co"), modePid = id === "kociol" ? "0x2002" : def.mode, prog = () => modePid ? Math.round(pv(modePid) ?? 0) : null, num = (p, d) => pv(p) === undefined ? "--" : (+pv(p)).toFixed(d);
-    const SKIP = new Set(["0x2001621c", "0x20016274", "0x20016248", "0x200162f8", "0x200167b0", "0x200167f4"].concat(id === "kociol" ? ["0x20016894", "0x20016918", "0x20016944", "0x200169b4", "0x200169ec", "0x20016a24", "0x20016a5c", "0x20016a94", "0x20016af8", "0x20016b24"] : id === "palnik" ? ["0x200168ec", "0x200168c0", "0x20016a34", "0x20016944", "0x20016980", "0x200169bc", "0x200169f8"] : co ? ["0x20017820", "0x20017878", "0x200178a4"] : ["0x200174d0"]));
+    const SKIP = new Set(["0x2001621c", "0x20016274", "0x20016248", "0x200162f8", "0x200167b0", "0x200167f4"].concat(id === "solary" ? ["0x20016944"] : []).concat(id === "kociol" ? ["0x20016894", "0x20016918", "0x20016944", "0x200169b4", "0x200169ec", "0x20016a24", "0x20016a5c", "0x20016a94", "0x20016af8", "0x20016b24"] : id === "palnik" ? ["0x200168ec", "0x200168c0", "0x20016a34", "0x20016944", "0x20016980", "0x200169bc", "0x200169f8"] : co ? ["0x20017820", "0x20017878", "0x200178a4"] : ["0x200174d0"]));
     // wspolna oprawa: tlo i obramowanie ekranu wg inwentarza (naglowek 79, dzielniki dolnego paska 170/171, przycisk nastaw 159)
     this._chrome(box, "< MENU", () => this._go(this._stack.slice(0, -1)), "");
-    const gearBg = this._el("div", "", { position: "absolute", left: "239px", top: "225px", width: "241px", height: "47px", background: "linear-gradient(#524d52,#312c31)", cursor: "pointer" }); gearBg.onclick = () => this._go(this._stack.concat(["LISTA:" + def.list + ":" + def.t])); box.append(gearBg);
+    const gearBg = this._el("div", "", { position: "absolute", left: "240px", top: "225px", width: "240px", height: "47px", background: "linear-gradient(#000 0 1px,#8c8e8c 1px 2px,#524d52 2px,#292829)", boxShadow: "inset 1px 0 0 #636163,inset -1px 0 0 #393839", cursor: "pointer" }); gearBg.onclick = () => this._go(this._stack.concat(["LISTA:" + def.list + ":" + def.t])); box.append(gearBg);
     items.forEach(it => {
       if (!it.vis || SKIP.has(it.id) || it.y < 45 && it.k === "txt" && it.tid !== 40 && it.tid !== 41 && it.tid !== 42 && it.tid !== 46) return;
       if (it.k === "img" && it.y < 45 && it.bm === 79) return; if (it.k === "img") { if (it.bm === 158 || it.bm === 63) return; if (it.y >= 225 && it.bm === 159) { const g = this._pic(box, bm(159), it.x, it.y); g.style.pointerEvents = "none"; return; } this._pic(box, bm(it.bm), it.x, it.y).style.pointerEvents = "none"; return; }
-      const T = LAY.texts[it.tid]; if (!T || !T.pl || T.pl === "<" || T.pl === "%" || /[\x00-\x08]/.test(T.pl)) return; if (it.tid >= 40 && it.tid <= 46) return; this._rt(box, [it.x, it.y, it.w, it.h], T.font, T.align, T.pl);
+      const T = LAY.texts[it.tid]; if (!T || !T.pl || T.pl === "<" || T.pl === "%" || /[\x00-\x08]/.test(T.pl)) return; if (it.tid >= 40 && it.tid <= 49) return; this._rt(box, [it.x, it.y, it.w, it.h], T.font, T.align, T.pl);
     });
     // tytul ekranu (tid 40..46: lewe wyrownanie, x z inwentarza)
-    const tt = items.find(i => i.k === "txt" && LAY.texts[i.tid] && i.tid >= 40 && i.tid <= 46); if (tt) { const t = this._rt(box, [tt.x, tt.y, 260, 25], 1, 0, LAY.texts[tt.tid].pl); t.style.left = tt.x + "px"; }
+    const tt = items.find(i => i.k === "txt" && LAY.texts[i.tid] && i.tid >= 40 && i.tid <= 49); if (id === "kaskada" || id === "magazyn") this._rt(box, [0, 10, 480, 25], 1, 1, LAY.texts[id === "kaskada" ? 58 : 48].pl); else if (tt) { const t = this._rt(box, [tt.x, tt.y, 260, 25], 1, 0, LAY.texts[tt.tid].pl); t.style.left = tt.x + "px"; }
     const modeBadge = (top, iconX, iconY, numRect) => {
       const b = this._pic(box, bm(6), 348, top); const m = this._pic(box, "", iconX, iconY);
       U(m, "img", () => { const p = prog(); const i = id === "kociol" ? ({ 0: 133, 1: 135, 2: 122, 3: 128 })[p] : (A.program_modes.find(x => x.v === p) || {}).icon; return i ? bm(i) : ""; });
@@ -286,6 +286,7 @@ class TeklaPelletCANCard extends HTMLElement {
       const stt = this._el("div", "t", { left: "55px", top: "48px", width: "200px", font: "36px/42px " + FONT }); box.append(stt); U(stt, "t", () => A.status.burner[Math.round(pv("0x2007") ?? 0)] || ""); U(stt, "col", () => Math.round(pv("0x2007") ?? 0) === 10 ? "#ff5a4a" : "#fff");
       [[345, "spalanie[kg/h]=", "0x3710", 1, 50], [343, "moc[kW]=", "0x3706", 1, 75], [344, "moc[%]=", "0x4005", 0, 100], [336, "jasność=", "0x2250", 0, 125], [338, "T. palnika=", "0x226C", 0, 175]].forEach(([tid, lbl, p, d, y]) => { const e = this._rt(box, [270, y, 200, 70], 1, 1); U(e, "t", () => lbl + num(p, d)); });
       const fan = this._pic(box, bm(8), 1, 235); U(fan, "img", frames([8, 9, 10], "0x2254")); const f1 = this._pic(box, bm(38), 40, 235); U(f1, "img", frames([36, 37, 38], "0x2251")); const f2 = this._pic(box, bm(42), 81, 235); U(f2, "img", frames([40, 41, 42], "0x2252")); const ig = this._pic(box, bm(67), 122, 235); U(ig, "img", frames([65, 66, 67], "0x2253"));
+      const fl = this._rt(box, [103, 127, 12, 15], 0, 2); U(fl, "t", () => "F" + (pv("0x3007") === undefined ? 1 : Math.max(1, Math.floor(pv("0x3007") / 10))));   // tekst "F.." przy palniku: widget 0x20016ed8 (tid 457) powiazany z PID 0x3007 (bind_raw/PAL_2.json: wartosc 23 -> "F2"; przelicznik = INFERENCE)
       const gr = this._pic(box, bm(59), 161, 235), ga = this._pic(box, bm(108), 167, 230); U(gr, "disp", () => on("0x2276")); U(ga, "img", () => on("0x2276") ? bm(pv("0x2276") === 2 ? 109 : 108) : "");
       const rpm = this._rt(box, [5, 200, 35, 70], 1, 1); U(rpm, "t", () => on("0x2254") && pv("0x299C") !== undefined ? String(Math.round(pv("0x299C"))) : ""); const ft = this._rt(box, [38, 200, 50, 70], 1, 1); U(ft, "t", () => on("0x2251") && pv("0x226D") !== undefined ? num("0x226D", 1) : "");
     } else if (co) {
@@ -296,10 +297,20 @@ class TeklaPelletCANCard extends HTMLElement {
       const mx = this._pic(box, bm(105), 40, 237), ma = this._pic(box, bm(107), 59, 234); U(mx, "disp", () => on("0x22B9")); U(ma, "disp", () => on("0x22B9"));
     } else if (id === "cwu") {
       const t = this._rt(box, [180, 50, 157, 104], 5, 1); U(t, "t", () => num("0x2110", 1)); modeBadge(70, 423, 67, [352, 65, 63, 44]); schedule();
+    } else if (id === "solary") {   // pola tekstowe wg inwentarza SOLARY (tid 461/462/463/17); PID-y z app.json (card_bindings/SOLARY.json jest pusty)
+      let t = this._rt(box, [0, 52, 90, 44], 3, 2); U(t, "t", () => num("0x2109", 1)); t = this._rt(box, [0, 168, 150, 44], 3, 2); U(t, "t", () => num("0x2103", 1)); t = this._rt(box, [256, 57, 200, 73], 4, 0); U(t, "t", () => num("0x2102", 1)); t = this._rt(box, [258, 154, 200, 44], 3, 0); U(t, "t", () => "P=" + Math.round(pv("0x2101") ?? 0) + "W");
+      t = this._rt(box, [280, 110, 240, 44], 3, 1); U(t, "t", () => A.status.solar[Math.round(pv("0x3120") ?? 0)] || ""); const pump = this._pic(box, bm(138), 9, 239); U(pump, "img", () => on("0x311C") ? bm([138, 139, 140, 141, 142, 143][Math.floor(Date.now() / 300) % 6]) : "");
+    } else if (id === "bufor") {   // tid 465 (duze wartosci), 464 (\x02°C): gora "0°C" jak na zrzucie, dol z 0x2115 (card_bindings/BUFOR.json); ikona 139 (9,239) widoczna w inwentarzu
+      let t = this._rt(box, [0, 50, 300, 73], 4, 2); U(t, "t", () => num("0x2112", 1)); this._rt(box, [320, 58, 67, 44], 3, 0, "0°C"); t = this._rt(box, [0, 135, 300, 73], 4, 2); U(t, "t", () => num("0x2113", 1)); t = this._rt(box, [320, 143, 67, 44], 3, 0); U(t, "t", () => Math.round(pv("0x2115") ?? 65) + "°C");
+      const pump = this._pic(box, bm(139), 9, 239); U(pump, "img", () => on("0x2277") ? bm([138, 139, 140, 141, 142, 143][Math.floor(Date.now() / 300) % 6]) : bm(139));
+    } else if (id === "kaskada") {   // jednostki MASTER / SLAVE 1 wg zrzutu LC_9_screen (INFERENCE: brak inwentarza); bitmapa 14 (ic)
+      [["MASTER", 58, "0x2001", "1"], ["SLAVE 1", 158, null, "2"]].forEach(([n, x, tp, nn]) => { this._pic(box, this._ic(14), x, 70).style.pointerEvents = "none"; this._rt(box, [x - 8, 180, 70, 20], 0, 1, n); const t = this._rt(box, [x - 8, 100, 70, 50], 1, 1); U(t, "t", () => tp ? num(tp, 1) + "°" : "---"); this._rt(box, [x + 17, 90, 45, 50], 0, 1, "7°"); this._rt(box, [x + 22, 150, 45, 50], 0, 1, nn); }); this._rt(box, [205, 195, 200, 70], 1, 1, "Stopień mocy 0");
+    } else if (id === "magazyn") {   // ilustracja magazynu paliwa (obraz z zrzutu LC_10_screen; brak inwentarza widgetow)
+      this._pic(box, BASE + "img/panel_warehouse.png", 100, 80).style.pointerEvents = "none";
     }
     s.append(box); this._fit();
   }
-  _rerender() { const cur = this._stack[this._stack.length - 1], lid = this._d && this._stage && this._layered(cur); if (lid) { if (["kociol", "palnik", "co1", "co2", "co3", "co4", "cwu"].includes(lid)) this._scr3(this._stage, lid, cur); else this._scr2(this._stage, lid, cur); } }
+  _rerender() { const cur = this._stack[this._stack.length - 1], lid = this._d && this._stage && this._layered(cur); if (lid) this._scr3(this._stage, lid, cur); }
   // ===== Wyglad panelu: naglowek, lista przewijana, okna (wszystko w stalej scenie 480x272, skalowanej jednolicie) =====
   _bm(id) { return BASE + "bm/" + id + ".png"; }
   _chrome(box, left, leftCb, title, lx) {   // naglowek panelu: bitmapa 79 (480x45), "<" i tytul wg rect z firmware, ikona poziomu (94 / klucz 91-93), dom
