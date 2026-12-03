@@ -100,7 +100,7 @@ static esp_err_t h_alarms(httpd_req_t* r) { NEED_SESSION; (void)S;   // pierscie
   uint32_t pos = 0, cnt = 0; if (!bus::read(0x404C, &pos) || !bus::read(0x404D, &cnt)) return jerr(r, "502 Bad Gateway", "no_can"); pos &= 0xFF; cnt &= 0xFF; int have = cnt > 20 ? 20 : (int)cnt; if (want > have) want = have;
   static char out[1200]; size_t k = snprintf(out, sizeof out, "{\"ok\":true,\"pos\":%u,\"count\":%u,\"alarms\":[", (unsigned)pos, (unsigned)cnt);
   for (int j = 0; j < want; j++) { int i = ((int)(pos % 20) + 19 - j) % 20; uint32_t reg = 0, ts = 0; if (!bus::read((uint16_t)(0x4010 + i), &reg)) break; bus::read((uint16_t)(0x4024 + i), &ts);
-    k += snprintf(out + k, sizeof out - k, "%s{\"n\":%d,\"code\":%u,\"active\":%s,\"acked\":%s,\"unconfirmed\":%s,\"ts\":%u}", j ? "," : "", i, (unsigned)(reg & 0xFFFF), (reg >> 16 & 1) ? "true" : "false", (reg >> 17 & 1) ? "false" : "true", (reg >> 17 & 1) ? "true" : "false", (unsigned)ts);   // RE (MEASURED w emulatorze): bit 17 = NIEPOTWIERDZONY, wiec acked = !bit17 }
+    k += snprintf(out + k, sizeof out - k, "%s{\"n\":%d,\"code\":%u,\"active\":%s,\"acked\":%s,\"unconfirmed\":%s,\"ts\":%u}", j ? "," : "", i, (unsigned)(reg & 0xFFFF), (reg >> 16 & 1) ? "true" : "false", (reg >> 17 & 1) ? "false" : "true", (reg >> 17 & 1) ? "true" : "false", (unsigned)ts); }   // RE (MEASURED w emulatorze): bit 17 = NIEPOTWIERDZONY, wiec acked = !bit17
   snprintf(out + k, sizeof out - k, "]}"); return jsend(r, "200 OK", out); }
 static esp_err_t h_alarm_ack(httpd_req_t* r) {   // POTWIERDZ alarm jak panel: zeruje bit 17 rejestru alarmu 0x4010+n (MEASURED: ramka 0x4012 = 0x00010069), z odczytem zwrotnym; tylko token z zapisem
   NEED_SESSION; if (!S->write) return jerr(r, "403 Forbidden", "read_only_client");
