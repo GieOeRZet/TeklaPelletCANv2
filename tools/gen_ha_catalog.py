@@ -11,12 +11,14 @@ def unit_of(label):
     m = re.search(r'\[([^\]]+)\]\s*$', label.strip()); return m.group(1) if m else None
 def clean(label): return re.sub(r'\s*\[[^\]]+\]\s*$', '', label).strip()
 for key, rows in mm['lists'].items():
+    cls = key.split('|')[1] if '|' in key else key
+    inst = int(key.split('|')[0], 16) if cls == 'OGRZEWANIE' else 0   # obwody CO1..CO4: rejestry instancji sa kolejne (baza + n - 1); model ma te same PID-y list dla wszystkich obwodow
     for r in rows:
         pid = r.get('pid')
         if not pid: continue
-        pid = '0x%04X' % int(pid, 16); lab = r.get('label_pl') or ''
+        pid = '0x%04X' % (int(pid, 16) + (inst - 1 if inst > 1 else 0)); lab = r.get('label_pl') or ''
         if pid not in out or r.get('level_min', 0) < out[pid]['level_min']:
-            out[pid] = {'pid': pid, 'name': clean(lab) or pid, 'unit': unit_of(lab), 'level_min': r.get('level_min', 0), 'live': False, 'list': key.split('|')[1] if '|' in key else key}
+            out[pid] = {'pid': pid, 'name': (('Ogrzewanie %d: ' % inst) if inst else '') + (clean(lab) or pid), 'unit': unit_of(lab), 'level_min': r.get('level_min', 0), 'live': False, 'list': key.split('|')[1] if '|' in key else key}
         lists_of.setdefault(pid, set()).add(key)
         scale = float((mm['pids'].get(pid) or [0] * 6)[5] or 1); k = r.get('kind')
         if k in ('number', 'enum', 'switch') and r.get('min') is not None and r.get('max') is not None:
