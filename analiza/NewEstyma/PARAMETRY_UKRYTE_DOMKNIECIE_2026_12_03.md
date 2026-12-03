@@ -57,3 +57,13 @@ Stan: decyzja właściciela 2026-12-02 „wszystko odblokowane”; moduł ≥0.5
 - Czy któryś z 37 parametrów jest używany w ekranie niewidzianym w emulatorze (poziom 3 / kody specjalne / ekran serwisowy palnika).
 - Skala jednostek (np. [m/s] ×0,1) — moduł odblokowanych PID-ów traktuje jako wartość surową (plain), nie przelicza.
 - 0x0004 i 0x0005 (reset fabryczny) celowo bez zapisu.
+
+## Pomiar na żywym kotle (2026-12-03, HA `teklapelletcanv2.probe` z polem `pids`, moduł 0.5.29, tylko odczyt)
+
+| PID | Wynik |
+|---|---|
+| 0x3702 Nominalna temp. spalin | **odpowiada: 120** (= wartość domyślna z modelu) — stare repo mówiło „NIE”, **MEASURED: kocioł odpowiada** |
+| 0x3713 Interwał przedmuchu modulacja | **odpowiada: 60** (= domyślna) — jw. |
+| 0x215A, 0x215B, 0x3748, 0x218A, 0x3750, 0x362B, 0x362C | **brak odpowiedzi** (dwa kolejne zapytania po ~4 s) — zgodne ze starym repo; zapis zakończy się błędem/timeoutem |
+
+Przy okazji: moduł 0.5.29 czyta już 0x2006 (=1, brak zakazu rozpalania → brak kłódki) i 0x3505 (=1, czujnik zewn. włączony).
