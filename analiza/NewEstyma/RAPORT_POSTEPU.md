@@ -1,5 +1,11 @@
 # RAPORT POSTEPU agenta UI (najnowszy na gorze). Format: etap - zrobilem X z Y - pozostalo Z
 
+### 2026-12-03 - Poziom 3 (PIN) wobec poziomu 2: pelne porownanie ekranow w emulatorze
+- Zrobilem: 42 wezly (menu, ekrany, NASTAW, PROGRAM) + HOME + dialog PIN, L3 vs L2 z kontrola (powtorzenie L3/L3, L2/L2): **poziom 3 rozni sie od 2 tylko naglowkiem** (klucz z cyfra 3 = bitmapa 93 zamiast 92 + pole "NN%" = obciazenie CPU), cialo 0 px, listy NASTAW identyczne (builder 512 kombinacji, takze poziomy 4/255), 39 "ukrytych" PID-ow nie pojawia sie nigdzie (tylko znane 0x2014/0x2064/0x362B na L2 i L3 tak samo). **PIN poziomu 3 = 7153; 6154 nie zmienia poziomu** (MEASURED w prawdziwym oknie PIN). "Klodka znika po PIN" = REJECTED (znika sama po starcie pollera, PID 0x2006 0->1, jednakowo na L0/L2/L3).
+- Cztery wrappery PASS 106 zidentyfikowane (MEASURED): TEST WYJSC (0x805A9EC), PROGRAM (0x805B1D4), ukryta strona 2 PALNIK (0x805F400), MENU (0x805FE9C) - to ten sam naglowek w czterech widokach, nie osobne funkcje poziomu 3.
+- Nowe: ukryty ekran "Pole Debug" (widok 0x808EE4C): na PALNIK stuknij lewa strefe krawedzi, potem prawa w oknie 300 zliczen; pola Oxygen target/Current oxygen averaged/Fuel correction/Flowmeter 2 = PID 0x371D/0x371F/0x372E/0x371E (wiazanie wstrzykiwaniem, kontrola, powtorzenie); dostepny tez na poziomie 0.
+- Pozostalo (OPEN): rola elementow HOME za bramka `level != 0`, strefa +0xF74 na PALNIK, przeliczenie 0x371E, "NN%" na sprzecie. Raport: `NewEstyma/POZIOM3_PIN6154_2026-12-03.md`, dane: `analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/level3/`, narzedzia `tools/level3_*.py`.
+
 ### 2026-11-25 - Ikony animowane / napisy nad ikonami: luka i wynik pierwszych sond
 - Luka (przyznana): analiza objela strukture, dane i wskazniki przez wstrzykiwanie parametrow; animowane ikony dolnych belek, liczby nad nimi (PALNIK: 52, 2.1, 3:00) i kolor diody palnika w niektorych stanach nie sa sterowane parametrami - zrodlo stanu nieodtworzone.
 - Sonda PDO (0x184-0x484 od wezla 4): brak wlaczen diod/ikon (`tools/pdo_sweep.py`, `UI/bind_raw/pdo_*.json`). Emulator animuje ikony bez bodzca; 0x216D=2 zwieksza animacje mieszacza.

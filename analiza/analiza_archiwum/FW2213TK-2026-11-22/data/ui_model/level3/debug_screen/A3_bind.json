@@ -1,0 +1,138 @@
+{
+ "0x371d": [
+  {
+   "value": 77,
+   "stored": 77,
+   "control": {
+    "Oxygen target": 0,
+    "Current oxygen averaged": 0,
+    "Fuel correction": 0,
+    "Flowmeter 2": 0
+   },
+   "action": {
+    "Oxygen target": 140,
+    "Current oxygen averaged": 0,
+    "Fuel correction": 0,
+    "Flowmeter 2": 0
+   }
+  },
+  {
+   "value": 33,
+   "stored": 33,
+   "control": {
+    "Oxygen target": 0,
+    "Current oxygen averaged": 0,
+    "Fuel correction": 0,
+    "Flowmeter 2": 0
+   },
+   "action": {
+    "Oxygen target": 116,
+    "Current oxygen averaged": 0,
+    "Fuel correction": 0,
+    "Flowmeter 2": 0
+   }
+  }
+ ],
+ "0x371f": [
+  {
+   "value": 55,
+   "stored": 55,
+   "control": {
+    "Oxygen target": 0,
+    "Current oxygen averaged": 0,
+    "Fuel correction": 0,
+    "Flowmeter 2": 0
+   },
+   "action": {
+    "Oxygen target": 0,
+    "Current oxygen averaged": 125,
+    "Fuel correction": 0,
+    "Flowmeter 2": 0
+   }
+  },
+  {
+   "value": 21,
+   "stored": 21,
+   "control": {
+    "Oxygen target": 0,
+    "Current oxygen averaged": 0,
+    "Fuel correction": 0,
+    "Flowmeter 2": 0
+   },
+   "action": {
+    "Oxygen target": 0,
+    "Current oxygen averaged": 108,
+    "Fuel correction": 0,
+    "Flowmeter 2": 0
+   }
+  }
+ ],
+ "0x372e": [
+  {
+   "value": 90000,
+   "stored": 90000,
+   "control": {
+    "Oxygen target": 0,
+    "Current oxygen averaged": 0,
+    "Fuel correction": 0,
+    "Flowmeter 2": 0
+   },
+   "action": {
+    "Oxygen target": 0,
+    "Current oxygen averaged": 0,
+    "Fuel correction": 155,
+    "Flowmeter 2": 0
+   }
+  },
+  {
+   "value": 110000,
+   "stored": 110000,
+   "control": {
+    "Oxygen target": 0,
+    "Current oxygen averaged": 0,
+    "Fuel correction": 0,
+    "Flowmeter 2": 0
+   },
+   "action": {
+    "Oxygen target": 0,
+    "Current oxygen averaged": 0,
+    "Fuel correction": 85,
+    "Flowmeter 2": 0
+   }
+  }
+ ],
+ "0x371e": [
+  {
+   "value": 1234,
+   "stored": 65420,
+   "control": {
+    "Oxygen target": 0,
+    "Current oxygen averaged": 0,
+    "Fuel correction": 0,
+    "Flowmeter 2": 0
+   },
+   "action": {
+    "Oxygen target": 0,
+    "Current oxygen averaged": 0,
+    "Fuel correction": 0,
+    "Flowmeter 2": 338
+   }
+  },
+  {
+   "value": 777,
+   "stored": 65463,
+   "control": {
+    "Oxygen target": 0,
+    "Current oxygen averaged": 0,
+    "Fuel correction": 0,
+    "Flowmeter 2": 0
+   },
+   "action": {
+    "Oxygen target": 0,
+    "Current oxygen averaged": 0,
+    "Fuel correction": 0,
+    "Flowmeter 2": 269
+   }
+  }
+ ]
+}
