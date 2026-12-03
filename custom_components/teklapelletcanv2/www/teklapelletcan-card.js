@@ -110,7 +110,8 @@ class TeklaPelletCANCard extends HTMLElement {
     const U = (el, k, fn) => this._upd(box, el, k, fn), pv = p => this._live[p], pic = (id, x, y, par) => this._pic(par || box, this._bm(id), x, y);
     const setv = () => { const r4 = pv("0x2004"), r3 = pv("0x2003"); return r4 !== undefined && r4 >= 60 ? r4 : r3; }, prog = () => Math.round(pv("0x2002") ?? 2), st = () => Math.round(pv("0x2007") ?? 0), on = p => (pv(p) ?? 0) !== 0;
     const clock = this._rt(box, [0, 5, 55, 25], 1, 2); U(clock, "t", () => { const d = new Date(); return d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); });
-    const day = this._rt(box, [55, 5, 370, 25], 1, 1); U(day, "t", () => ["Niedziela", "Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota"][new Date().getDay()]);
+    const day = this._rt(box, [55, 5, 370, 25], 1, 1); [[clock, "czas", 0, 90], [day, "data", 160, 160]].forEach(([e, k, x, wd]) => { const h = this._el("div", "", { position: "absolute", left: x + "px", top: "0px", width: wd + "px", height: "45px", cursor: "pointer" }); h.onclick = () => this._timeDialog(k); box.append(h); });   // klik: czas (x<90) / data (160..320) jak w panelu (okna Ustaw czas / Ustaw date)
+     U(day, "t", () => ["Niedziela", "Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota"][new Date().getDay()]);
     // pogoda (prawy gorny rog): widoczna gdy 0x3505 != 0; ikona pory roku 180 (lato, 0x3729==1) / 181; linie: 0x215F i srednia 0x3721
     const wv = () => (pv("0x3505") ?? 1) !== 0 && pv("0x215F") !== undefined, wi = pic(181, 360, 7); U(wi, "img", () => wv() ? this._bm(pv("0x3729") === 1 ? 180 : 181) : "");
     const w1 = this._rt(box, [403, 6, 100, 25], 1, 0), w2 = this._rt(box, [403, 28, 100, 25], 1, 0); U(w1, "t", () => wv() ? pv("0x215F").toFixed(1) : ""); U(w2, "t", () => wv() && pv("0x3721") !== undefined ? pv("0x3721").toFixed(1) : "");
@@ -480,6 +481,19 @@ class TeklaPelletCANCard extends HTMLElement {
     for (let i = 0; i < 4; i++) { const x = 65 + i * 80, n = this._rtc(w, [x - 14, 114, 80, 104], 5, 1, "0"); nums.push(n);
       [[82, 119, 1], [212, 104, 9]].forEach(([y, g, d]) => { const b = this._pic(w, this._bm(168), x, y, { cursor: "pointer" }); this._pic(w, this._bm(g), x, y, { pointerEvents: "none" }); b.onclick = () => { dg[i] = (dg[i] + d) % 10; nums[i].textContent = dg[i]; }; }); }
     this._dlg("Wpisz PIN", w, [["OK", () => { if (!this._unlock(dg.join(""))) { this._lvl = 0; this._lvlAt = 0; } this._render(); return true; }]]);
+  }
+  _timeDialog(kind) {   // okna "Ustaw czas" / "Ustaw date" z Home (dialogs.HOME: tytuly tid 333/334, kolumny walca tid 433/434 oraz 430/335/429, bitmapy 24/21/22/23; wspolrzedne w scenie (inwentarz + (5,12)); biale pole czasu i pasek wyboru wg zrzutow home_dlg_czas/data - MEASURED). Tylko podglad biezacego czasu HA: zapis zegara kotla (0x2165, tor 0x372F) jest wylaczony - tylko reczna synchronizacja z aplikacji
+    const L = this._d.LAY, T = n => L.texts[n] || { font: 1, align: 0, pl: "" }, w = this._modeBox(), now = new Date(), B = "#008aff", N = "#4a454a", row = (rect, t, d, col) => { const e = this._rt(w, [rect[0], rect[1] + d * 50, rect[2], 25], 1, T(rect[3]).align, t); e.style.color = col; return e; };
+    this._rt(w, [197, 32, 87, 25], 1, 1, T(kind === "czas" ? 333 : 334).pl);
+    if (kind === "czas") {
+      w.append(this._el("div", "", { position: "absolute", left: "140px", top: "69px", width: "173px", height: "144px", background: "#fff" })); [[146, 84], [232, 75]].forEach(([x, wd]) => w.append(this._el("div", "", { position: "absolute", left: x + "px", top: "133px", width: wd + "px", height: "32px", background: "#f7f7f7" })));
+      [[170, now.getHours(), 23, 433], [257, now.getMinutes(), 59, 434]].forEach(([x, v, mx, tid]) => [-1, 0, 1].forEach(d => { const k = v + d; if (k < 0 || k > mx) return; row([x, 140, 20, tid], String(k).padStart(2, "0"), d, d ? N : B); }));
+    } else {
+      w.append(this._el("div", "", { position: "absolute", left: "99px", top: "68px", width: "279px", height: "158px", background: "#fff" })); this._pic(w, this._bm(24), 99, 68); this._pic(w, this._bm(21), 99, 165); this._pic(w, this._bm(22), 97, 132); [[99, 3], [151, 8], [288, 8], [375, 3]].forEach(([x, wd]) => this._pic(w, this._bm(23), x, 68, { width: wd + "px", height: "158px", objectFit: "none", objectPosition: "0 0" }));   // widgety 3/8 px: bitmapa 23 (8x158) przycieta do szerokosci widgetu
+      const M = T(335).pl.split(/(?:\\n|\n)+/), yr = now.getFullYear();
+      [[113, now.getDate(), 1, 31, 430, v => String(v)], [170, now.getMonth() + 1, 1, 12, 335, v => M[v - 1]], [307, yr, 2015, 2099, 429, v => String(v)]].forEach(([x, v, lo, hi, tid, f]) => [-1, 0, 1].forEach(d => { const k = v + d; if (k < lo || k > hi) return; row([x, 140, 40, tid], f(k), d, d ? N : B); }));
+    }
+    this._dlg(null, w, [["OK"]]);
   }
   _fuelDialog() {   // okno Paliwo wg inwentarza layout.json dialogs.HOME (wspolrzedne + (5,12) = polozenie na scenie, MEASURED dopasowaniem bitmap do zrzutu): zbiornik 54, tor 48 + wypelnienie 49 (przyciete od gory wg poziomu), uchwyt suwaka 50 (kropka + strzalki), przyciski 168 + glify 119/104, przycisk 168 + 39 i "0s" (podajnik - bez dzialania), znacznik rezerwy "E"
     const cap = this._pv("0x3600") || 135, res = this._pv("0x3603") ?? 0, w = this._modeBox(); let cur = Math.round(Math.min(cap, this._pv("0x3601") ?? 0)), tm = 0;

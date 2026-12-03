@@ -8,13 +8,13 @@ const cases = [
   { n: 'kociol', go: S('KOCIOL', 'Kociol', 0) }, { n: 'palnik', go: S('PALNIK', 'Palnik', 1) }, { n: 'co1', go: S('OGRZEWANIE1', 'Ogrzewanie 1', 2) }, { n: 'co2', scen: 'zerofull', go: S('OGRZEWANIE2', 'Ogrzewanie 2', 3) }, { n: 'cwu', scen: 'zerofull', go: S('CWU', 'Ciepla woda', 6) },
   { n: 'solary', scen: 'zerofull', go: S('SOLARY', 'Solary', 7) }, { n: 'bufor', scen: 'zerofull', go: S('BUFOR', 'Bufor', 8) }, { n: 'kaskada', scen: 'zerofull', go: S('KASKADA', 'Kaskada', 9) }, { n: 'magazyn', scen: 'zerofull', go: S('MAGAZYN', 'Magazyn', 10) },
   { n: 'kociol_set', go: L('0x00|KOCIOL|inst1', 'Kociol') }, { n: 'co1_set', go: L('0x01|OGRZEWANIE|inst1', 'Ogrzewanie 1') }, { n: 'cwu_set', go: L('0x05|CWU|inst1', 'Ciepla woda') }, { n: 'palnik_set', go: L('0x0A|PALNIK|inst1', 'Palnik') },
-  { n: 'cfg', go: [H, "MENU", "CFG"] }, { n: 'pin', go: [H, "MENU"], dlg: '_pinDialog' }, { n: 'fuel', scen: 'fuel', go: [H], dlg: '_fuelDialog' }, { n: 'auto', scen: 'zero', go: [H], dlg: ['_modeDialog', 'kociol', '0x2002', 2] }, { n: 'power', scen: 'power', go: [H], dlg: '_powerDialog' },
+  { n: 'cfg', go: [H, "MENU", "CFG"] }, { n: 'pin', go: [H, "MENU"], dlg: '_pinDialog' }, { n: 'fuel', scen: 'fuel', go: [H], dlg: '_fuelDialog' }, { n: 'auto', scen: 'zero', go: [H], dlg: ['_modeDialog', 'kociol', '0x2002', 2] }, { n: 'czas', scen: 'zero', time: '2015-01-01T00:00:00', go: [H], dlg: ['_timeDialog', 'czas'] }, { n: 'data', scen: 'zero', time: '2015-01-01T00:00:00', go: [H], dlg: ['_timeDialog', 'data'] }, { n: 'power', scen: 'power', go: [H], dlg: '_powerDialog' },
 ];
 (async () => {
   const b = await chromium.launch(), scen = process.env.SCEN || 'zero';
   for (const c of cases) { if (filt && !c.n.includes(filt)) continue;
     const p = await b.newPage({ viewport: { width: 480, height: 272 } }); p.on('pageerror', e => console.log(c.n, 'err', e.message));
-    await p.goto('http://localhost:8130/dev.html?s=' + (c.scen || scen)); await p.waitForTimeout(1500);
+    if (c.time) await p.clock.install({ time: new Date(c.time) }); await p.goto('http://localhost:8130/dev.html?s=' + (c.scen || scen)); await p.waitForTimeout(1500);
     await p.evaluate(([go, lvl, dlg]) => { const el = document.getElementById('c'); if (lvl) el._unlock(String(lvl)); el._go(go); if (dlg) { const a = [].concat(dlg); el[a[0]](...a.slice(1)); } }, [c.go, c.lvl || 0, c.dlg || null]); await p.waitForTimeout(900);
     await p.screenshot({ path: path.join(out, 'ours_' + c.n + '.png') }); await p.close(); }
   await b.close();
