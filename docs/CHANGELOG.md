@@ -1,3 +1,6 @@
+## 0.5.30 — karta HA classic: wypełnienia suwaków
+- Zwykłe suwaki (okno Zasilanie, okno trybu, suwaki mocy w Teście wyjść, liczby bez temperatury) dostają **niebieskie** wypełnienie (bitmapa 165, dopasowane do toru); **gradient** (niebieski→żółty→czerwony, bitmapa 167) tylko tam, gdzie edytowana wartość jest temperaturą ([°C]/[C]).
+
 ## 0.5.29 — HA: usługa probe czyta dowolne rejestry
 - `teklapelletcanv2.probe` przyjmuje opcjonalne pole `pids` (np. `["0x3709","0x215A"]`, do 40 sztuk) i zwraca ich wartości z modułu po ~4 s (moduł czyta je w tle). Tylko odczyt — służy do sprawdzania w HA, czy kocioł odpowiada na rejestry spoza list panelu.
 
