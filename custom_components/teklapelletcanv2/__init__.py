@@ -5,6 +5,8 @@ Domyslnie tworzy tylko to, co niezbedne (czujnik polaczenia). Pozostale encje wy
 from __future__ import annotations
 
 import logging
+import asyncio
+import re
 import time
 from pathlib import Path
 
@@ -94,7 +96,11 @@ async def _probe(call: ServiceCall) -> dict:
         state = await _timed("state", a.state())
         info = await _timed("info", a.info())
         diag = await _timed("diag", a.diag())
-        params = await _timed("params", a.params(_PROBE_PIDS))
+        extra = [str(p) for p in (call.data.get("pids") or []) if re.fullmatch(r"0x[0-9A-Fa-f]{1,4}", str(p))][:40]   # opcjonalnie: dowolne PID-y do odczytu (tylko odczyt, modul czyta je w tle i odpowiada przy kolejnym zapytaniu)
+        params = await _timed("params", a.params(extra or _PROBE_PIDS))
+        if extra:
+            await asyncio.sleep(4)
+            params = await _timed("params", a.params(extra))
         log = await _timed("log", a.log())
         upd = await _timed("update", a.update_info())
         alm = await _timed("alarms", a.alarms(3))

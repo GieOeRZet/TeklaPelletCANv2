@@ -1,3 +1,6 @@
+## 0.5.29 — HA: usługa probe czyta dowolne rejestry
+- `teklapelletcanv2.probe` przyjmuje opcjonalne pole `pids` (np. `["0x3709","0x215A"]`, do 40 sztuk) i zwraca ich wartości z modułu po ~4 s (moduł czyta je w tle). Tylko odczyt — służy do sprawdzania w HA, czy kocioł odpowiada na rejestry spoza list panelu.
+
 ## 0.5.28 — moduł: zapis każdego parametru bez kodowania panelu (testy wyjść, tryb i zasilanie kotła)
 - **Przyczyna „zablokowanych” zapisów:** moduł odrzucał zapis każdego PID-a bez kodowania panelu (`NoEncoding`). Dotyczyło 171 zapisywalnych PID-ów, m.in. **wszystkich testów wyjść** (0x2296, 0x2279, 0x214A…, suwaki mocy 0x2288/0x2298), **trybu kotła 0x2002**, **włącznika kotła 0x2005**, nastaw CO (0x2034/35, 0x204A/B, 0x2144/45, 0x2148/49), licznika paliwa 0x2294/0x3507, języka 0x0003, alarmu dźwiękowego 0x3506. Teraz dostają kodowanie „plain” (wartość API = surowa, zakres z modelu; INFERENCE).
 - Poza zapisem zostają tylko 0x0004 (numer zestawu parametrów) i 0x0005 (żądanie ustawień domyślnych = reset fabryczny) — wymaga osobnej decyzji. **Wymaga OTA modułu.**
