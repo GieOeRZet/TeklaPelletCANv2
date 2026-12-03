@@ -14,9 +14,14 @@ for pin in pins:
     nav = U.ListNav(s); nav.tall = Image.open(os.path.join(d, "menu_tall.png")); nav.rows = rows
     flag = lambda: (rd(0x20021FA7, 1), rd(0x2002466C + 0x10, 1))
     a0, f0 = s.access(), flag()
-    ok = nav.tap_row_from_top(14); s.wait(300); s.shot("pin_%s_dialog" % pin).save(os.path.join(outd, "pin_%s_dialog.png" % pin))
+    ok = nav.tap_row_from_top(14); s.wait(1500)
+    def dlg_open(): px = s.shot().convert("L").load(); return px[30, 60] > 80 and px[450, 150] > 70      # szare tlo okna modalnego (lista ciemna ~40)
+    for _ in range(3):
+        if dlg_open(): break
+        s.tap(240, 77, hold=200, settle=1500)         # wiersz 'Poziom menu (PIN)' jest po przewinieciu na gorze listy (y~77)
+    ok = dlg_open(); s.shot().save(os.path.join(outd, "pin_%s_dialog.png" % pin))
     for col, dg in enumerate(pin):
-        for _ in range(int(dg)): s.tap(90 + 80 * col, 100, hold=150, settle=100)
+        for _ in range(int(dg)): s.tap(90 + 80 * col, 100, hold=150, settle=300)
     s.wait(100); s.shot().save(os.path.join(outd, "pin_%s_entered.png" % pin))
     s.tap(415, 230, hold=150, settle=1500); s.wait(2000)
     im = s.shot(); im.save(os.path.join(outd, "pin_%s_after_ok.png" % pin)); a1, f1 = s.access(), flag()
