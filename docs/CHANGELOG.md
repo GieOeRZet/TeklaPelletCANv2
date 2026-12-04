@@ -1,4 +1,16 @@
-## Niewydane (karta: opcja `screen`)
+## 0.5.42 — Android: wyrownane naglowki i kafle, Test wyjsc, Konfiguracja, Zasilanie; karta: opcja `screen`
+Modul ESP bez zmian wzgledem 0.5.41 (OTA niepotrzebne). Karta HA: restart HA + Ctrl+F5 po aktualizacji.
+
+### Android: uklad i wyglad
+- Naglowek Pulpitu i ekranow podrzednych maja ta sama wysokosc (44 dp), glowny kafel zaczyna sie na tej samej wysokosci na kazdym ekranie; dolny pasek nawigacji i boczne marginesy jak na Pulpicie.
+- Naglowek Pulpitu: logo z lewej, z prawej stan polaczenia i dzwonek; ekrany podrzedne pokazuja ten sam napis stanu polaczenia.
+- Wskazniki bez poswiaty i bez liczb nad ikonami; kafel ekranow podrzednych 214 dp (lista wartosci Palnika sie miesci).
+- Tekst: "13.0 kg" w kaflu Paliwo w jednej linii, przyciski motywu ("Systemowy / Jasny / Ciemny") nie zawijaja sie.
+- Test wyjsc przepisany: grupy (Pompy, Palnik, Magazyn paliwa, Mieszacze), przelacznik 3-polowy tej samej szerokosci w kazdym wierszu, obwody CO i CWU wg konfiguracji kotla.
+- Konfiguracja: wartosci odczytywane z modulu (nie "..."), parametry 0/1 jako przelaczniki, po PIN-ie grupy "poziom 1-3".
+- Okno Zasilanie: prawie pelna szerokosc, tryby w czterech rownych kolumnach (ikona + podpis).
+
+### Karta: opcja `screen`
 - Karta classic: opcja konfiguracji `screen` otwiera od razu wskazany ekran: `home` (domyslnie), `menu`, `config`, `program`, `kociol`, `palnik`, `co1`..`co4`, `cwu`, `bufor`, `solary`, `kaskada`, `magazyn`, `alarmy`, `info`, `test_wyjsc`, `statystyki`, `siec`, `internet`; dopisek `:nastawy` (np. `cwu:nastawy`) otwiera liste nastaw ekranu. Razem z istniejaca opcja `level: 0..3` (poziom PIN) pozwala zrobic dashboard audytowy z jednym widokiem na ekran i poziom. Bez opcji karta dziala jak dotad. DEV: `dev.html?screen=cwu:nastawy&level=1`.
 
 ## 0.5.41 — Android: ujednolicone ekrany, wskazniki LED, okno Zasilanie
