@@ -25,11 +25,11 @@ function loadAll() {   // rdzen (menu, poziomy PIN, model aplikacji); ekrany obr
   return LOAD;
 }
 class TeklaPelletCANCard extends HTMLElement {
-  setConfig(c) { this._cfg = Object.assign({}, c || {}); if (this._wrap) this._wrap.style.maxWidth = this._cfg.max_width ? this._cfg.max_width + "px" : ""; this._stack = ["SCR:HOME:Ekran glowny:HOME:-1"]; this._live = {}; this._read = {}; this._conn = null; this._lvl = 0; this._lvlAt = 0; if (this._root) this._render(); }
+  setConfig(c) { this._cfg = Object.assign({}, c || {}); if (this._wrap) this._wrap.style.maxWidth = this._cfg.max_width ? this._cfg.max_width + "px" : ""; this._stack = this._cfg.screen && this._d ? this._startStack(this._cfg.screen) : ["SCR:HOME:Ekran glowny:HOME:-1"]; this._live = {}; this._read = {}; this._conn = null; this._lvl = 0; this._lvlAt = 0; if (this._root) this._render(); }
   connectedCallback() {
     if (!this._root) { this._root = this.attachShadow({ mode: "open" }); this._root.innerHTML = "<style>" + CSS + "</style><ha-card><div class='wrap'><div class='stage'></div></div></ha-card>"; this._stage = this._root.querySelector(".stage"); this._wrap = this._root.querySelector(".wrap");
       new ResizeObserver(() => this._fit()).observe(this._wrap); if (window.IntersectionObserver) new IntersectionObserver(es => { this._vis = es[0].isIntersecting; if (this._vis) this._tick(); }).observe(this); }
-    loadAll().then(d => { this._d = d; clearInterval(this._timer); clearInterval(this._animT); this._timer = setInterval(() => { if (!document.hidden && this._vis !== false) this._tick(); }, 1000); this._animT = setInterval(() => this._animTick(), 25); this._render(); }).catch(e => { this._stage.textContent = "Błąd ładowania panelu: " + e; });
+    loadAll().then(d => { this._d = d; if (this._cfg && this._cfg.screen) this._stack = this._startStack(this._cfg.screen); clearInterval(this._timer); clearInterval(this._animT); this._timer = setInterval(() => { if (!document.hidden && this._vis !== false) this._tick(); }, 1000); this._animT = setInterval(() => this._animTick(), 25); this._render(); }).catch(e => { this._stage.textContent = "Błąd ładowania panelu: " + e; });
     this._subscribe();
   }
   _animTick() { if (document.hidden || this._vis === false || !this._stage) return; this._stage.querySelectorAll("img").forEach(e => { if (!e._af) return; const v = e._af(); if (v && e.getAttribute("src") !== v) e.setAttribute("src", v); }); }
@@ -70,6 +70,14 @@ class TeklaPelletCANCard extends HTMLElement {
     if (txt) { if (!st) { st = document.createElement("div"); st.className = "st"; this._wrap.append(st); } st.textContent = txt; } else if (st) st.remove();
   }
   _go(stack) { this._stack = stack; this._render(); }
+  _startStack(n) {   // opcja konfiguracji `screen` (audyt/zrzuty): home | menu | config | program | kociol | palnik | co1..co4 | cwu | bufor | solary | kaskada | magazyn | alarmy | info | test_wyjsc | statystyki | siec | internet; po dwukropku ":nastawy" = lista nastaw ekranu (np. cwu:nastawy)
+    const H = "SCR:HOME:Ekran glowny:HOME:-1", [k0, sub] = String(n || "").toLowerCase().split(":"), k = k0.replace(/^co(\d)$/, "ogrzewanie$1");
+    if (!k || k === "home") return [H]; if (k === "menu") return [H, "MENU"]; if (k === "config" || k === "konfiguracja") return [H, "MENU", "CFG"]; if (k === "program") return [H, "SCR:PROGRAM:Program:PROGRAM:-1"];
+    const row = this._d.M.menu_rows.find(r => (SCREEN_BY_ROW[r.row] || "").toLowerCase() === k); if (!row) return [H];
+    const st = [H, "MENU", "SCR:" + SCREEN_BY_ROW[row.row] + ":" + row.title_pl + ":" + row.target + ":" + row.row], id = this._layered(st[2]), def = id && this._d.A.screens[id];
+    if (sub === "nastawy" && def && def.list) st.push("LISTA:" + def.list + ":" + def.t);
+    return st;
+  }
   _render() {
     if (!this._d || !this._stage) return; const { M } = this._d, cur = this._stack[this._stack.length - 1], s = this._stage; s.innerHTML = ""; s.style.height = "";
     if (cur === "MENU") { this._menuView(s); return; }
