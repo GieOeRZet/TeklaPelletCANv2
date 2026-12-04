@@ -37,6 +37,7 @@ int main() {
   CHECK(plan_write(Mode::Full, 0, 4, 0x2288, 50).err == WriteErr::Ok); CHECK(plan_write(Mode::Full, 0, 4, 0x0005, 1).err == WriteErr::NoEncoding);
   // potwierdzenie alarmu: zapis rejestru 0x4012 z wyzerowanym bitem 17 (MEASURED panel: 0x4012 = 0x00010069)
   { WriteResult a = plan_write(Mode::Full, 0, 4, 0x4012, (double)0x00010069u); CHECK(a.err == WriteErr::Ok && a.raw == 0x00010069u); }
+  { WriteResult a = plan_write(Mode::Full, 0, 4, 0x2034, 21.0); CHECK(a.err == WriteErr::Ok && a.raw == 210); WriteResult b = plan_write(Mode::Full, 0, 4, 0x2032, 21.0); CHECK(b.err == WriteErr::Ok && b.raw == 210); }   // CO3 (0x2034) skaluje jak CO1 (0x2032): 21.0 C -> raw 210
   // PID tylko do odczytu (live) i nieznany
   CHECK(plan_write(Mode::Full, 3, 4, 0x2001, 20).err == WriteErr::NotWritable);
   CHECK(plan_write(Mode::Full, 3, 4, 0x1234, 1).err == WriteErr::UnknownPid);

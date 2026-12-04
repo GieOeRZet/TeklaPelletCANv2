@@ -29,12 +29,12 @@
   {0x201C, TT_U8, PM_SETTING, 40LL, 80LL, WE_PLAIN, 1.0f}, /* Hot water 1 temperature max */
   {0x2032, TT_U16, PM_SETTING, 150LL, 300LL, WE_SCALED, 0.1f}, /* CH comf temp set [dC] */
   {0x2033, TT_U16, PM_SETTING, 150LL, 300LL, WE_SCALED, 0.1f}, /* CH comf temp set [dC] */
-  {0x2034, TT_U16, PM_SETTING, 150LL, 300LL, WE_PLAIN, 1.0f}, /* CH comf temp set [dC] */
-  {0x2035, TT_U16, PM_SETTING, 150LL, 300LL, WE_PLAIN, 1.0f}, /* CH comf temp set [dC] */
+  {0x2034, TT_U16, PM_SETTING, 150LL, 300LL, WE_SCALED, 0.1f}, /* CH comf temp set [dC] */
+  {0x2035, TT_U16, PM_SETTING, 150LL, 300LL, WE_SCALED, 0.1f}, /* CH comf temp set [dC] */
   {0x2048, TT_U16, PM_SETTING, 100LL, 300LL, WE_SCALED, 0.1f}, /* CH eco temp set [dC] */
   {0x2049, TT_U16, PM_SETTING, 100LL, 300LL, WE_SCALED, 0.1f}, /* CH eco temp set [dC] */
-  {0x204A, TT_U16, PM_SETTING, 100LL, 300LL, WE_PLAIN, 1.0f}, /* CH eco temp set [dC] */
-  {0x204B, TT_U16, PM_SETTING, 100LL, 300LL, WE_PLAIN, 1.0f}, /* CH eco temp set [dC] */
+  {0x204A, TT_U16, PM_SETTING, 100LL, 300LL, WE_SCALED, 0.1f}, /* CH eco temp set [dC] */
+  {0x204B, TT_U16, PM_SETTING, 100LL, 300LL, WE_SCALED, 0.1f}, /* CH eco temp set [dC] */
   {0x2064, TT_U8, PM_SETTING, 0LL, 3LL, WE_OPTION_INDEX, 1.0f}, /* CH program */
   {0x2065, TT_U8, PM_SETTING, 0LL, 3LL, WE_OPTION_INDEX, 1.0f}, /* CH program */
   {0x2066, TT_U8, PM_SETTING, 0LL, 3LL, WE_OPTION_INDEX, 1.0f}, /* CH program */
@@ -242,12 +242,12 @@
   {0x22BC, TT_U8, PM_LIVE, 0LL, 2LL, WE_NONE, 1.0f}, /* CH mixer state */
   {0x22BD, TT_U8, PM_SETTING, 0LL, 50LL, WE_SCALED, 0.1f}, /* Room temp hysteresis [C] */
   {0x22BE, TT_U8, PM_SETTING, 0LL, 50LL, WE_SCALED, 0.1f}, /* Room temp hysteresis [C] */
-  {0x22BF, TT_U8, PM_SETTING, 0LL, 50LL, WE_PLAIN, 1.0f}, /* Room temp hysteresis [C] */
-  {0x22C0, TT_U8, PM_SETTING, 0LL, 50LL, WE_PLAIN, 1.0f}, /* Room temp hysteresis [C] */
+  {0x22BF, TT_U8, PM_SETTING, 0LL, 50LL, WE_SCALED, 0.1f}, /* Room temp hysteresis [C] */
+  {0x22C0, TT_U8, PM_SETTING, 0LL, 50LL, WE_SCALED, 0.1f}, /* Room temp hysteresis [C] */
   {0x22C1, TT_S16, PM_SETTING, -30LL, 30LL, WE_SCALED, 0.1f}, /* Room sensor cal [C] */
   {0x22C2, TT_S16, PM_SETTING, -30LL, 30LL, WE_SCALED, 0.1f}, /* Room sensor cal [C] */
-  {0x22C3, TT_S16, PM_SETTING, -30LL, 30LL, WE_PLAIN, 1.0f}, /* Room sensor cal [C] */
-  {0x22C4, TT_S16, PM_SETTING, -30LL, 30LL, WE_PLAIN, 1.0f}, /* Room sensor cal [C] */
+  {0x22C3, TT_S16, PM_SETTING, -30LL, 30LL, WE_SCALED, 0.1f}, /* Room sensor cal [C] */
+  {0x22C4, TT_S16, PM_SETTING, -30LL, 30LL, WE_SCALED, 0.1f}, /* Room sensor cal [C] */
   {0x22C5, TT_U8, PM_SETTING, 20LL, 80LL, WE_PLAIN, 1.0f}, /* CH temp for -20C [C] */
   {0x22C6, TT_U8, PM_SETTING, 20LL, 80LL, WE_PLAIN, 1.0f}, /* CH temp for -20C [C] */
   {0x22C7, TT_U8, PM_SETTING, 20LL, 80LL, WE_PLAIN, 1.0f}, /* CH temp for -20C [C] */
