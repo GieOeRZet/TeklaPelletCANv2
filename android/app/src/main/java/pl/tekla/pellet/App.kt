@@ -57,6 +57,7 @@ sealed class Dlg {
     object Power : Dlg()
     class EditRow(val row: SetRow, val cur: Double?, val done: (Double) -> Unit) : Dlg()
     class EditCfg(val row: CfgRow) : Dlg()
+    class EditName(val row: SetRow, val cur: String, val done: (List<Pair<String, Double>>) -> Unit) : Dlg()
 }
 
 class Ui(val src: DataSource, val v: Map<String, Double>, val level: Int, val full: Boolean, val go: (String) -> Unit, val open: (Dlg) -> Unit, val toast: (String) -> Unit, val alarmActive: Boolean = false, val hist: List<Float> = emptyList()) {
@@ -656,7 +657,7 @@ fun ScreenTile(ui: Ui, s: ScreenDef) {
                     if (s.pill != null && boilerSet(ui.v, s.pill) != null) { if (s.pill == "0x2004") SetBadge(boilerSet(ui.v, s.pill)!!, ui.n("0x2002")?.toInt()) else Text("→ ${f1(boilerSet(ui.v, s.pill), 1)} °C", color = Acc, fontSize = 18.sp, fontWeight = FontWeight.Medium) }
                 }
                 if (kvMode) pillRow() else Box(Modifier.fillMaxWidth().height(36.dp), contentAlignment = Alignment.CenterStart) { pillRow() }
-                if (kvMode) for (k in s.kv.filter { it.cond == null || (ui.n(it.cond) ?: 0.0) != 0.0 }.take(5)) Text("${k.label}: ${f1(ui.n(k.pid), k.dec)} ${k.unit}".trim(), color = Txt, fontSize = 12.sp)
+                if (kvMode) for (k in s.kv.filter { kvVisible(ui, s, it) }.take(5)) Text("${k.label}: ${kvText(ui, k)}".trim(), color = Txt, fontSize = 12.sp)
             }
         }
         Box(Modifier.fillMaxWidth().height(44.dp)) { if (s.bar.isNotEmpty()) BarView(ui, s.bar, compact = true, start = true) }
@@ -677,6 +678,9 @@ fun ScreenSettings(ui: Ui, s: ScreenDef) {
     val modeLabel = "Tryb pracy"   // jednolicie na Kotle, CO i CWU (wlasciciel 2026-12-03); lista CO ma dodatkowo wlasny wiersz "Tryb pracy" (reczny/pogodowy) z modelu
     val modeRow = modePid?.let { SetRow(it, modeLabel, 0, 0.0, 3.0, 1.0, 0.0, modes.map { m -> Opt(m.v, m.label) }) }
     ListView(ui, s.list, top = {
+        // Wskazniki wg RE, ktorych kafel nie pokazuje (Kociol/CO/CWU/Bufor: wszystkie; Palnik i inne: od 6. oraz warunkowe Tlen/Spaliny/Tmax/Termostat); brak odczytu = "…"
+        val ro = screenReadouts(ui, s, s.big == null || s.state != null)
+        if (ro.isNotEmpty()) { for (r in ro) RowItem(r.label, r.value); LevelSep("NASTAWY") }
         if (modeRow != null) { val cur = ui.n(modePid); RowItem(modeLabel, modes.firstOrNull { it.v == cur?.toInt() }?.label ?: "…") { ui.open(Dlg.EditRow(modeRow, cur) { }) } }
         if (showSched) RowItem("Harmonogram", "›") { ui.go("sched:" + s.sched) }
     })
@@ -700,7 +704,7 @@ fun ModeChips(ui: Ui, pid: String) {
 fun ListView(ui: Ui, key: String, readOnly: Boolean = false, top: (@Composable ColumnScope.() -> Unit)? = null) {
     val rows = ui.m.lists[key] ?: emptyList(); var lv by remember { mutableStateOf<Map<String, Double>>(emptyMap()) }
     // wartosci nastaw: modul podaje je z pamieci podrecznej (odczyt w tle) - brakujace dociagamy co ~1,2 s (do 8 razy), potem odswiezamy co 10 s
-    LaunchedEffect(key) { val pids = rows.mapNotNull { it.pid }; var tries = 0; while (true) { lv = lv + ui.src.read(pids); val missing = pids.any { lv[it] == null }; delay(if (missing && tries < 8) 1200L else 10000L); tries++ } }
+    LaunchedEffect(key) { val pids = rows.flatMap { r -> if (r.text && r.pid != null) CoName.partPids(r.pid) else listOfNotNull(r.pid) }; var tries = 0; while (true) { lv = lv + ui.src.read(pids); val missing = pids.any { lv[it] == null }; delay(if (missing && tries < 8) 1200L else 10000L); tries++ } }
     val visible = rows.filter { it.pid != null && it.label.isNotBlank() }
     // Jak w panelu: nastawy poziomu 0 zawsze; po wpisaniu PIN poziomu N dochodzi odciecie "Poziom 1..N" z nastawami danego poziomu
     for (level in 0..3) {
@@ -712,8 +716,11 @@ fun ListView(ui: Ui, key: String, readOnly: Boolean = false, top: (@Composable C
             for (r in grp) {
                 val pid = r.pid ?: continue
                 val cur = lv[pid]
-                val shown = if (cur == null) "…" else r.options?.firstOrNull { it.v == Math.round(cur).toInt() }?.label ?: f1(cur, if (ui.m.scale(pid) < 1.0) 1 else 0)
-                if (!readOnly && r.kind == "switch" && r.dialog != "radio") SwitchRow(ui, r.label, pid, cur) { nv -> lv = lv + (pid to nv) }   // jak w oryginale: przelacznik w wierszu, bez okna z suwakiem 0-1
+                val fac = ui.m.dispFactor(pid)
+                val shown = if (cur == null) "…" else r.options?.firstOrNull { it.v == Math.round(cur).toInt() }?.label ?: f1(cur * fac, if (ui.m.scale(pid) * fac < 1.0) 1 else 0)
+                if (r.text) { val parts = CoName.partPids(pid); val nm = CoName.decode(parts.map { lv[it] })
+                    RowItem(r.label, nm ?: "…", false, if (readOnly || nm == null) null else { { ui.open(Dlg.EditName(r, nm) { ws -> lv = lv + ws }) } }) }   // wartosc jako TEKST (3 x u32 BE); dotkniecie = okno edycji tekstu
+                else if (!readOnly && r.kind == "switch" && r.dialog != "radio") SwitchRow(ui, r.label, pid, cur) { nv -> lv = lv + (pid to nv) }   // jak w oryginale: przelacznik w wierszu, bez okna z suwakiem 0-1
                 else RowItem(r.label, shown, false, if (readOnly) null else { { ui.open(Dlg.EditRow(r, cur) { nv -> lv = lv + (pid to nv) }) } })
             }
         }
@@ -754,9 +761,10 @@ fun ConfigView(ui: Ui) {
         if (grp.isEmpty()) continue
         Card(if (level == 0) "Konfiguracja kotła" else "Konfiguracja kotła - poziom $level") {
             for (r in grp) {
-                val cur = lv[r.pid] ?: ui.n(r.pid)
-                if (r.min == 0.0 && r.max == 1.0 && r.options != null) SwitchRow(ui, r.label, r.pid, cur) { nv -> lv = lv + (r.pid to nv); CfgCache.m[r.pid] = nv }
-                else RowItem(r.label, if (cur == null) "…" else r.options?.firstOrNull { it.v == Math.round(cur).toInt() }?.label ?: f1(cur, 0), false) { ui.open(Dlg.EditCfg(r)) }
+                val cur = lv[r.pid] ?: ui.n(r.pid); val csc = ui.m.scale(r.pid)
+                val onOff = r.min == 0.0 && r.max == 1.0 && r.options != null && r.options.firstOrNull()?.label == "Wyłączone"   // BIG/STD i STD/MINI to w panelu listy radio, nie przelaczniki
+                if (onOff) SwitchRow(ui, r.label, r.pid, cur) { nv -> lv = lv + (r.pid to nv); CfgCache.m[r.pid] = nv }
+                else RowItem(r.label, if (cur == null) "…" else r.options?.firstOrNull { it.v == Math.round(cur).toInt() }?.label ?: f1(cur, if (csc < 1.0) 1 else 0), false) { ui.open(Dlg.EditCfg(r)) }
             }
         }
     }
@@ -901,10 +909,22 @@ fun MoreView(ui: Ui) {
             GlowCard(Modifier.fillMaxWidth(), Warn, null) { Row(verticalAlignment=Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text("BRAK MODUŁU",color=Warn,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=.8.sp); Text("Dodaj moduł TeklaPellet",color=Txt,fontSize=16.sp,fontWeight=FontWeight.Medium); Text("Wykrywanie mDNS, adres ręczny lub Bluetooth.",color=Mut,fontSize=11.sp) }; Button({ui.go("appset")}){Text("Dodaj")} } }
         } else { Card("URZĄDZENIE") { RowItem("Aktywny moduł",Ctl.activeName()){ui.go("appset")}; RowItem("Moduły",Ctl.devices.size.toString()){ui.go("appset")} } }
         Card("MENU KOTŁA") {
-            for (lv in 0..3) { val g=items.filter{it.second.levelMin==lv}; if(g.isEmpty()) continue; if(lv>=1) LevelSep(names.getValue(lv)); for((r,m) in g) Row(Modifier.fillMaxWidth().heightIn(min=52.dp).clickable{ui.go(r)}.padding(horizontal=4.dp),verticalAlignment=Alignment.CenterVertically){Ic(m.icon,24.dp);Spacer(Modifier.width(12.dp));Text(m.title,color=Txt,fontSize=15.sp,modifier=Modifier.weight(1f));if(m.levelMin>0)Text("PIN "+m.levelMin,color=Mut,fontSize=10.sp);Text("›",color=Mut,fontSize=22.sp)} }
-            Row(Modifier.fillMaxWidth().heightIn(min=52.dp).clickable{ui.open(Dlg.Pin)}.padding(horizontal=4.dp),verticalAlignment=Alignment.CenterVertically){Text("Poziom menu (PIN)",color=Txt,fontSize=15.sp,modifier=Modifier.weight(1f));Text("poziom "+ui.level,color=Mut,fontSize=11.sp)}   // jak w oryginale (wiersz 14 menu)
+            // kolejnosc i poziomy jak w panelu (menu_rows: wiersze 0-20): ekrany, Poziom menu (PIN), Jezyk, Alarm dzwiekowy, Test wyjsc, Statystyki, Siec, Internet; widocznosc wg PIN i konfiguracji
+            var lastLv = 0
+            for (m in ui.m.menu) {
+                if (!ui.m.menuVisible(m, ui.v, ui.level)) continue
+                val route = ui.m.routeOf(m)
+                val kind = when { route != null -> 0; m.target == "DLG_PIN" -> 1; m.title.startsWith("Jezyk") -> 2; m.title.startsWith("Alarm dzwiekowy") -> 3; else -> -1 }
+                if (kind < 0) continue
+                if (m.levelMin != lastLv) { lastLv = m.levelMin; if (m.levelMin >= 1) LevelSep(names.getValue(m.levelMin)) }
+                when (kind) {
+                    0 -> Row(Modifier.fillMaxWidth().heightIn(min=52.dp).clickable{ui.go(route!!)}.padding(horizontal=4.dp),verticalAlignment=Alignment.CenterVertically){Ic(m.icon,24.dp);Spacer(Modifier.width(12.dp));Text(m.title,color=Txt,fontSize=15.sp,modifier=Modifier.weight(1f));if(m.levelMin>0)Text("PIN "+m.levelMin,color=Mut,fontSize=10.sp);Text("›",color=Mut,fontSize=22.sp)}
+                    1 -> Row(Modifier.fillMaxWidth().heightIn(min=52.dp).clickable{ui.open(Dlg.Pin)}.padding(horizontal=4.dp),verticalAlignment=Alignment.CenterVertically){Text("Poziom menu (PIN)",color=Txt,fontSize=15.sp,modifier=Modifier.weight(1f));Text("poziom "+ui.level,color=Mut,fontSize=11.sp)}
+                    2 -> LanguageRow(ui)
+                    else -> BeepRow(ui)
+                }
+            }
         }
-        if(ui.level>=1){Card("SERWIS"){BeepRow(ui)}}
         Card("USTAWIENIA APLIKACJI I MODUŁU") {
             Row(Modifier.fillMaxWidth().heightIn(min=52.dp).clickable{ui.go("appset")}.padding(horizontal=4.dp),verticalAlignment=Alignment.CenterVertically){Text("Dodaj / przełącz moduł",color=Txt,fontSize=15.sp,modifier=Modifier.weight(1f));Text("›",color=Mut,fontSize=22.sp)}
             Row(Modifier.fillMaxWidth().heightIn(min=52.dp).clickable{ui.go("module")}.padding(horizontal=4.dp),verticalAlignment=Alignment.CenterVertically){Text("Konfiguracja modułu ESP",color=Txt,fontSize=15.sp,modifier=Modifier.weight(1f));Text("Wi‑Fi · CAN · OTA ›",color=Mut,fontSize=11.sp)}
@@ -923,7 +943,7 @@ fun Dialogs(ui: Ui, d: Dlg, close: () -> Unit) {
             val cap = (ui.n("0x3600") ?: 0.0).let { if (it > 0.0) it else 135.0 }; val res = ui.n("0x3603") ?: 0.0
             val fuel = shown ?: fuelLive; val level = (fuel / cap).toFloat().coerceIn(0f, 1f); val empty = res > 0.0 && fuel <= res
             // okno paliwa (wzor: panel Estyma): zbiornik z poziomem, suwak 0..pojemnosc (0x3600 z konfiguracji kotla), przyciski -15/-1/+1/+15 kg; kazda zmiana = zapis licznika 0x3601 przez modul (token z zapisem) z odczytem zwrotnym
-            fun commit(nv0: Double) { val nv = nv0.coerceIn(0.0, cap); shown = nv; scope.launch { val e = ui.src.write("0x3601", nv); if (e != null) { shown = null; ui.toast(e) } } }
+            fun commit(nv0: Double) { shown = nv0.coerceIn(0.0, cap) }   // jak w panelu: zmiana lokalna, zapis 0x3601 dopiero po OK
             AlertDialog(onDismissRequest = close, text = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                     Text("Paliwo", color = Txt, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
@@ -940,21 +960,26 @@ fun Dialogs(ui: Ui, d: Dlg, close: () -> Unit) {
                     }
                     Text("rezerwa " + f1(res, 0) + " kg (z konfiguracji kotła)", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
                 }
-            }, confirmButton = { TextButton(close) { Text("OK") } }) }
+            }, confirmButton = { TextButton({ val nv = shown; if (nv == null) close() else scope.launch { val e = ui.src.write("0x3601", nv); if (e == null) { ui.toast("Zapisano"); close() } else ui.toast(e) } }) { Text("OK") } }, dismissButton = { TextButton(close) { Text("Anuluj") } }) }
         is Dlg.Power -> { // okno Zasilanie jak w panelu: Kociol (przelacznik wl./wyl., wylaczenie z potwierdzeniem) + po wierszu trybow na kazdy obwod (CO 1..n: 0x2064.., CWU: 0x2014)
             var confirmOff by remember { mutableStateOf(false) }
-            val on = (ui.n("0x2005") ?: 0.0) > 0.0; val coN = ((ui.n("0x2105") ?: 1.0).toInt()).coerceIn(0, 4); val cwuOn = (ui.n("0x2106") ?: 0.0) != 0.0
-            fun setPower(want: Boolean) { if (!ui.full) { ui.toast("Sterowanie wymaga tokenu z uprawnieniem zapisu"); return }; ui.toast("Wysyłam zmianę z odczytem zwrotnym…"); scope.launch { val e = ui.src.write("0x2005", if (want) 1.0 else 0.0); if (e != null) ui.toast(e) } }
+            val pendModes = remember { mutableStateMapOf<String, Int>() }; var pendPower by remember { mutableStateOf<Boolean?>(null) }   // jak w panelu: zmiany zbierane lokalnie, zapis dopiero po OK (zamkniecie okna = anulowanie)
+            val on = pendPower ?: ((ui.n("0x2005") ?: 0.0) > 0.0); val coN = ((ui.n("0x2105") ?: 1.0).toInt()).coerceIn(0, 4); val cwuOn = (ui.n("0x2106") ?: 0.0) != 0.0
+            fun setPower(want: Boolean) { pendPower = want }
+            fun applyAll() { if (!ui.full) { ui.toast("Sterowanie wymaga tokenu z uprawnieniem zapisu"); close(); return }
+                scope.launch { var fail: String? = null; pendPower?.let { w -> if (w != ((ui.n("0x2005") ?: 0.0) > 0.0)) fail = ui.src.write("0x2005", if (w) 1.0 else 0.0) }
+                    for ((pid, v) in pendModes) if (fail == null) fail = ui.src.write(pid, v.toDouble())
+                    ui.toast(fail ?: if (pendPower != null || pendModes.isNotEmpty()) "Zapisano" else ""); close() } }
             if (confirmOff) AlertDialog(onDismissRequest = { confirmOff = false }, title = { Text("Wyłączyć kocioł?") }, text = { Text("Kocioł zostanie wyłączony (zasilanie 0x2005 = 0).") },
                 confirmButton = { TextButton({ confirmOff = false; setPower(false) }) { Text("Wyłącz") } }, dismissButton = { TextButton({ confirmOff = false }) { Text("Anuluj") } })
             @Composable fun modeRow(label: String, pid: String) {
-                val cur = ui.n(pid)?.toInt()
+                val cur = pendModes[pid] ?: ui.n(pid)?.toInt()
                 Text(label, color = Txt, fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 12.dp, bottom = 6.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (m in ui.m.programModes) {
                         val sel = cur == m.v
                         Column(Modifier.weight(1f).height(62.dp).clip(RoundedCornerShape(12.dp)).then(if (sel) Modifier.background(Acc.copy(alpha = .30f)).border(1.dp, Acc, RoundedCornerShape(12.dp)) else Modifier.border(1.dp, Mut.copy(alpha = .4f), RoundedCornerShape(12.dp)))
-                            .clickable { scope.launch { val e = ui.src.write(pid, m.v.toDouble()); ui.toast(e ?: "Zapisano") } }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                            .clickable { pendModes[pid] = m.v }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                             Ic(m.icon, 22.dp); Spacer(Modifier.height(4.dp)); Text(m.label, color = if (sel) Acc else Mut, fontSize = 10.sp, maxLines = 1, softWrap = false, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal)
                         }
                     }
@@ -966,23 +991,35 @@ fun Dialogs(ui: Ui, d: Dlg, close: () -> Unit) {
                     for (i in 1..coN) { HorizontalDivider(color = Line, modifier = Modifier.padding(top = 6.dp)); modeRow(if (coN > 1) "Ogrzewanie $i" else "Ogrzewanie", "0x" + (0x2064 + i - 1).toString(16).uppercase()) }
                     if (cwuOn) { HorizontalDivider(color = Line, modifier = Modifier.padding(top = 6.dp)); modeRow("Woda użytkowa", "0x2014") }
                 }
-            }, confirmButton = { TextButton(close) { Text("OK") } }) }
+            }, confirmButton = { TextButton({ applyAll() }) { Text("OK") } }, dismissButton = { TextButton(close) { Text("Anuluj") } }) }
         is Dlg.Mode -> { AlertDialog(onDismissRequest = close, title = { Text("Dostęp ESP") }, text = { Text("ESP pracuje w trybie Full. Uprawnienia zapisu są kontrolowane lokalnie przez poziom dostępu aplikacji oraz walidację modelu urządzenia.") }, confirmButton = { TextButton(close) { Text("OK") } }) }
         is Dlg.EditRow -> { val r = d.row; val pid = r.pid!!
             if (ui.level < r.levelMin) { LaunchedEffect(Unit) { ui.toast("Wymagany PIN poziomu ${r.levelMin}"); close(); ui.open(Dlg.Pin) }; return }
             val sc = ui.m.scale(pid)
-            if (r.options != null) ChooseDialog(r.label, r.options, d.cur?.let { Math.round(it).toInt() }, err, close) { v -> scope.launch { val e = ui.src.write(pid, v.toDouble()); if (e == null) { d.done(v.toDouble()); ui.toast("Zapisano"); close() } else err = e } }
+            val enumSlider = r.dialog == "slider" && r.options != null && r.options.isNotEmpty() && r.options.all { it.label == it.v.toString() }   // w panelu suwak z liczbami (np. Kaskada, Palnik), nie lista radio
+            if (r.options != null && !enumSlider) ChooseDialog(r.label, r.options, d.cur?.let { Math.round(it).toInt() }, err, close) { v -> scope.launch { val e = ui.src.write(pid, v.toDouble()); if (e == null) { d.done(v.toDouble()); ui.toast("Zapisano"); close() } else err = e } }
+            else if (enumSlider) NumberDialog(r.label, r.options!!.first().v.toDouble(), r.options.last().v.toDouble(), 1.0, d.cur ?: r.options.first().v.toDouble(), err, close) { v -> scope.launch { val e = ui.src.write(pid, v); if (e == null) { d.done(v); ui.toast("Zapisano"); close() } else err = e } }
             else NumberDialog(r.label, r.min * sc, r.max * sc, (r.step * sc).let { if (it <= 0.0) 1.0 else it }, d.cur ?: (r.def * sc), err, close) { v -> scope.launch { val e = ui.src.write(pid, v); if (e == null) { d.done(v); ui.toast("Zapisano"); close() } else err = e } } }
         is Dlg.EditCfg -> { val r = d.row; val cur = ui.n(r.pid) ?: CfgCache.m[r.pid]
             if (r.options != null) ChooseDialog(r.label, r.options, cur?.let { Math.round(it).toInt() }, err, close) { v -> scope.launch { val e = ui.src.write(r.pid, v.toDouble()); if (e == null) { ui.toast("Zapisano"); close() } else err = e } }
-            else NumberDialog(r.label, r.min, r.max, 1.0, cur ?: r.def, err, close) { v -> scope.launch { val e = ui.src.write(r.pid, v); if (e == null) { ui.toast("Zapisano"); close() } else err = e } } }
+            else { val sc = ui.m.scale(r.pid); NumberDialog(r.label, r.min * sc, r.max * sc, if (sc > 0.0) sc else 1.0, cur ?: (r.def * sc), err, close) { v -> scope.launch { val e = ui.src.write(r.pid, v); if (e == null) { ui.toast("Zapisano"); close() } else err = e } } } }
+        is Dlg.EditName -> { val r = d.row; val pids = CoName.partPids(r.pid!!); var txt by remember { mutableStateOf(d.cur) }
+            AlertDialog(onDismissRequest = close, title = { Text(r.label) }, text = { Column {
+                OutlinedTextField(txt, { s -> txt = s.filter { it.code in 0x20..0x7E }.take(CoName.MAX) }, singleLine = true, label = { Text("Nazwa obwodu (do ${CoName.MAX} znaków)") })
+                Text("${txt.length}/${CoName.MAX}", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+                if (err.isNotEmpty()) Text(err, color = Bad, fontSize = 13.sp) } },
+                confirmButton = { TextButton({ val vals = CoName.encode(txt); scope.launch {   // zapis dopiero po OK: trzy u32 big-endian (czesci 1-3), kazdy z odczytem zwrotnym w module
+                    var e: String? = null; for (i in 0 until 3) { if (e == null) e = ui.src.write(pids[i], vals[i]) }
+                    if (e == null) { d.done(pids.indices.map { pids[it] to vals[it] }); ui.toast("Zapisano"); close() } else err = e } }) { Text("Zapisz") } },
+                dismissButton = { TextButton(close) { Text("Anuluj") } }) }
     }
 }
 
 @Composable
 fun ChooseDialog(title: String, opts: List<Opt>, cur: Int?, err: String, close: () -> Unit, pick: (Int) -> Unit) {
-    AlertDialog(onDismissRequest = close, title = { Text(title) }, text = { Column { for (o in opts) Row(Modifier.fillMaxWidth().clickable { pick(o.v) }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) { RadioButton(o.v == cur, { pick(o.v) }); Text(o.label) }; if (err.isNotEmpty()) Text(err, color = Bad, fontSize = 13.sp) } },
-        confirmButton = {}, dismissButton = { TextButton(close) { Text("Anuluj") } })
+    var sel by remember { mutableStateOf(cur) }   // wybor lokalny, zapis dopiero po OK (jak w panelu)
+    AlertDialog(onDismissRequest = close, title = { Text(title) }, text = { Column { for (o in opts) Row(Modifier.fillMaxWidth().clickable { sel = o.v }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) { RadioButton(o.v == sel, { sel = o.v }); Text(o.label) }; if (err.isNotEmpty()) Text(err, color = Bad, fontSize = 13.sp) } },
+        confirmButton = { TextButton({ sel?.let { if (it == cur) close() else pick(it) } ?: close() }) { Text("OK") } }, dismissButton = { TextButton(close) { Text("Anuluj") } })
 }
 
 @Composable
@@ -1000,7 +1037,7 @@ fun NumberDialog(title: String, lo: Double, hi: Double, step: Double, cur: Doubl
         Slider(v, { v = it }, valueRange = lo.toFloat()..max(hi, lo + 0.001).toFloat(), steps = steps)
         Row(Modifier.fillMaxWidth()) { Text(f1(lo, if (step < 1.0) 1 else 0), color = Mut, fontSize = 12.sp, modifier = Modifier.weight(1f)); Text(f1(hi, if (step < 1.0) 1 else 0), color = Mut, fontSize = 12.sp) }
         if (err.isNotEmpty()) Text(err, color = Bad, fontSize = 13.sp) } },
-        confirmButton = { TextButton({ save(lo + Math.round((v - lo) / step) * step) }) { Text("Zapisz") } }, dismissButton = { TextButton(close) { Text("Anuluj") } })
+        confirmButton = { TextButton({ save(Math.round((lo + Math.round((v - lo) / step) * step) * 10000.0) / 10000.0) }) { Text("Zapisz") } }, dismissButton = { TextButton(close) { Text("Anuluj") } })
 }
 
 @Composable
@@ -1131,6 +1168,17 @@ fun ModuleView(ui: Ui) {
                 confirmButton = { TextButton({ scope.launch { val a = ask; val e = when (a) { "wifipw" -> ui.src.wifiSave(ssid, txt); "pw" -> ui.src.changePassword(txt); "restart" -> ui.src.restart(txt); else -> ui.src.factoryReset(txt) }; if (e == null) { ui.toast("Wykonano"); ask = null } else err = e } }) { Text("OK") } }, dismissButton = { TextButton({ ask = null }) { Text("Anuluj") } })
         }
     }
+}
+
+/** Wiersz menu panelu "Jezyk (Language)", poziom 1 (PID 0x0003, 8 jezykow; panel przelacza cyklicznie). Zapis po wyborze i OK; indeks jezyka = INFERENCE (kolejnosc tablic tekstow PL EN LT SK CZ ES RO EST). */
+@Composable
+fun LanguageRow(ui: Ui) {
+    var cur by remember { mutableStateOf<Int?>(null) }; var open by remember { mutableStateOf(false) }; var err by remember { mutableStateOf("") }; val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) { cur = ui.src.read(listOf("0x0003"))["0x0003"]?.let { Math.round(it).toInt() } }
+    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(enabled = cur != null) { open = true }.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("Język (Language)", color = Txt, fontSize = 15.sp, modifier = Modifier.weight(1f)); Text(cur?.let { PANEL_LANGUAGES.getOrNull(it) ?: it.toString() } ?: "…", color = Mut, fontSize = 13.sp)
+    }
+    if (open) ChooseDialog("Język (Language)", PANEL_LANGUAGES.mapIndexed { i, n -> Opt(i, n) }, cur, err, { open = false }) { v -> scope.launch { val e = ui.src.write("0x0003", v.toDouble()); if (e == null) { cur = v; open = false } else err = e } }
 }
 
 /** Wiersz menu panelu "Alarm dźwiękowy" (przełącznik, PID 0x3506, poziom 1). */

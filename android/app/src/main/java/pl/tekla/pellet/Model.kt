@@ -19,7 +19,7 @@ class Opt(val v: Int, val label: String)
 class SetRow(
     val pid: String?, val label: String, val levelMin: Int, val min: Double, val max: Double,
     val step: Double, val def: Double, val options: List<Opt>?,
-    val kind: String = "", val dialog: String = "",   // kind "switch" + dialog != "radio": w panelu przelacznik w wierszu (bez okna)
+    val kind: String = "", val dialog: String = "", val text: Boolean = false,   // text: wiersz "Nazwa" obwodu CO (tekst w 3 x u32), nie liczba/lista.  kind "switch" + dialog != "radio": w panelu przelacznik w wierszu (bez okna)
 )
 
 class Cond(val pid: String, val op: String, val v: Int)
@@ -72,15 +72,18 @@ class AppModel(ctx: Context) {
 
     private val pidScale: Map<String, Double> = mm.getJSONObject("pids").let { p -> p.keys().asSequence().associate { normPid(it) to p.getJSONArray(it).optDouble(5, 1.0) } }
     fun scale(pid: String): Double = pidScale[normPid(pid)] ?: 1.0
+    /** Dodatkowy czynnik wyswietlania (tylko gdy model ma skale 1; patrz DISPLAY_FACTOR w Compat.kt). */
+    fun dispFactor(pid: String): Double = if (scale(pid) < 1.0) 1.0 else (DISPLAY_FACTOR[normPid(pid)] ?: 1.0)
     val lists: Map<String, List<SetRow>> = mm.getJSONObject("lists").let { l ->
         l.keys().asSequence().associateWith { key ->
             // obwody CO2..CO4: rejestry instancji sa kolejne (baza + n - 1); model ma te same PID-y list dla wszystkich obwodow
             val inst = if (key.substringAfter("|").substringBefore("|") == "OGRZEWANIE") key.substringBefore("|").removePrefix("0x").toInt(16) - 1 else 0
             l.getJSONArray(key).objs().map { r ->
                 val od = r.optJSONObject("options")
-                val opts: List<Opt>? = if (od != null) od.keys().asSequence().map { it.toInt() }.sorted().map { k -> Opt(k, if (od.isNull(k.toString())) (if (k == 0) "Wyłączone" else "Włączone") else od.getString(k.toString())) }.toList()
+                val isText = (r.str("label_en") ?: "").startsWith("CH circuit name part1")
+                val opts: List<Opt>? = if (isText) null else if (od != null) od.keys().asSequence().map { it.toInt() }.sorted().map { k -> Opt(k, if (od.isNull(k.toString())) (if (k == 0) "Wyłączone" else "Włączone") else od.getString(k.toString())) }.toList()
                 else r.optJSONArray("options_dialog")?.strs()?.drop(1)?.mapIndexed { i, s -> Opt(i, s) }
-                SetRow(r.str("pid")?.let { normPid(it) }?.let { if (inst > 0) "0x%04X".format(it.removePrefix("0x").toInt(16) + inst) else it }, r.str("label_pl") ?: "", r.optInt("level_min", 0), r.dbl("min", 0.0), r.dbl("max", 0.0), r.dbl("step", 1.0), r.dbl("default", 0.0), opts, r.str("kind") ?: "", r.str("dialog") ?: "")
+                SetRow(r.str("pid")?.let { normPid(it) }?.let { if (inst > 0) "0x%04X".format(it.removePrefix("0x").toInt(16) + inst) else it }, r.str("label_pl") ?: "", r.optInt("level_min", 0), r.dbl("min", 0.0), r.dbl("max", 0.0), r.dbl("step", 1.0), r.dbl("default", 0.0), opts, r.str("kind") ?: "", r.str("dialog") ?: "", isText)
             }
         }
     }
