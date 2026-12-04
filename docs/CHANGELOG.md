@@ -1,3 +1,6 @@
+## Niewydane (ESP: odczyt liczb ujemnych i duzych)
+- **Modul (wymaga OTA):** `GET /api/params` i listy zwracaly liczby ujemne z parametrow odczytywanych spoza zestawu "na zywo" jako wielkie liczby bez znaku (0x3721 = -17 -> 4294970000; przyczyna: lancuch `?:` mieszal `int16_t` z `uint32_t` w `decode_raw`) i obcinaly wartosci do 6 cyfr (`%g`; np. nazwa obwodu 0x2321 jako u32). Teraz kazda galaz jawnie jako `double` i format `%.10g`. Dotyczy m.in. kalibracji czujnika zewnetrznego 0x3747 i nazw obwodow.
+
 ## 0.5.42 — Android: wyrownane naglowki i kafle, Test wyjsc, Konfiguracja, Zasilanie; karta: opcja `screen`
 Modul ESP bez zmian wzgledem 0.5.41 (OTA niepotrzebne). Karta HA: restart HA + Ctrl+F5 po aktualizacji.
 
