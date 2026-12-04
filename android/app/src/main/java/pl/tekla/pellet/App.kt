@@ -163,7 +163,7 @@ fun TeklaApp() {
                             containerColor = Color.Transparent,
                             topBar = { if (screen == "home") GlassHomeHeader(ui, conn) else TopBar(ui, screen, conn, src.isDemo) },
                             bottomBar = {
-                                if (screen != "home") GlassBottomBar(ui, screen, Modifier.padding(horizontal = 12.dp))   // szerokosc jak karty (12 dp marginesu)
+                                if (screen != "home") GlassBottomBar(ui, screen, Modifier.padding(horizontal = 10.dp).offset(y = (-15).dp))   // jak na Pulpicie: 10 dp z boku i ta sama wysokosc paska (zmierzone na zrzutach CI)
                             }
                         ) { pad ->
                             Box(Modifier.padding(pad).fillMaxSize()) {
