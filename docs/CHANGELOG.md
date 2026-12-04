@@ -1,3 +1,6 @@
+## Niewydane (karta: opcja `screen`)
+- Karta classic: opcja konfiguracji `screen` otwiera od razu wskazany ekran: `home` (domyslnie), `menu`, `config`, `program`, `kociol`, `palnik`, `co1`..`co4`, `cwu`, `bufor`, `solary`, `kaskada`, `magazyn`, `alarmy`, `info`, `test_wyjsc`, `statystyki`, `siec`, `internet`; dopisek `:nastawy` (np. `cwu:nastawy`) otwiera liste nastaw ekranu. Razem z istniejaca opcja `level: 0..3` (poziom PIN) pozwala zrobic dashboard audytowy z jednym widokiem na ekran i poziom. Bez opcji karta dziala jak dotad. DEV: `dev.html?screen=cwu:nastawy&level=1`.
+
 ## 0.5.41 — Android: ujednolicone ekrany, wskazniki LED, okno Zasilanie
 Tylko aplikacja Android (modul ESP i HA bez zmian wzgledem 0.5.40).
 
