@@ -1,4 +1,19 @@
-## Niewydane (karta modern)
+## 0.5.43 — karta modern od nowa, zapis dopiero po OK, zgodnosc Androida z menu RE; ESP: odczyt liczb i skale CO3/CO4
+**Modul ESP: OTA zalecane** (poprawki odczytu: znak i precyzja liczb, skale nastaw CO3/CO4). Karta HA: restart HA + Ctrl+F5 po aktualizacji.
+
+### Karta classic i modern
+- Okna edycji zapisuja do kotla dopiero po OK (RE), patrz nizej; opcja konfiguracji `screen` (np. `cwu:nastawy`) i `level`; okno "Ustaw czas" z paskami 79x32 wg RE.
+- Karta **modern** przepisana na bazie classic (Modern Glass): pelna lista ekranow, poziomy PIN, widgety warunkowe i animacje, zapis po OK (`docs/KARTA_MODERN.md`).
+
+### Android: zgodnosc z menu RE (`docs/ANDROID_ZGODNOSC_RE.md`)
+- Wiersz "Nazwa" (CO) jako tekst (3 czesci u32 BE) z oknem edycji; skale w Konfiguracji (0x3747 x0.1), listy radio (0x3500/0x3502), "Sredni tlen" x0.1, kolejnosc menu wg RE (Jezyk, Alarm dzwiekowy), enum z suwakiem; odczyty warunkowe na kaflach ekranow (T. powrotu, Cisnienie, Energia, Temp. maksymalna, Tlen, Spaliny, Obroty wg warunkow z RE).
+- Zapis dopiero po OK: Zasilanie, Paliwo, wybor opcji (ChooseDialog).
+
+### ESP
+- `GET /api/params` i listy: poprawny znak liczb ujemnych (np. 0x3721) i pelna precyzja (`%.10g`).
+- Skale nastaw CO3/CO4 (0x2034/35, 0x204A/4B, 0x22BF/C0, 0x22C3/C4) = x0.1 jak CO1/CO2 (wczesniej odczyt i zapis 10x za duze).
+
+### Karta modern
 - Karta **modern** (`custom:teklapelletcan-modern-card`) przepisana na bazie karty classic: wszystkie ekrany (Pulpit, menu wg drzewa RE i poziomu PIN 0-3, Kociol, Palnik, Ogrzewanie 1-4, CWU, Bufor, Solary, Kaskada, Magazyn, Alarmy z POTWIERDZ, Info, Statystyki, Siec, Internet, Konfiguracja, Test wyjsc, Program z oknem dnia), listy nastaw w grupach poziomow, okna (liczba, wybor, tryb, Zasilanie, Paliwo, PIN) z zapisem do kotla dopiero po OK, widgety warunkowe i animacje wg `rules.json`, w wygladzie aplikacji Android "Modern Glass" (szklo, motyw jasny/ciemny, wskazniki LED w kolorze akcentu).
 - Opcje karty: `entry_id`, `mode: auto|dark|light`, `level` (0..3), `screen` (jak w classic, `:nastawy` = lista nastaw). Opis, pokrycie i luki: `docs/KARTA_MODERN.md`; zrzuty: `docs/zrzuty_karta_modern/`.
 - DEV: `tools/card_dev/dev_modern.html` + `modern_server.js` (port 8131), `modern_shot.js`, `modern_dlgshot.js`, `modern_click.js` (testy prawdziwych klikow). Integracja, API, `__init__.py` i wersja bez zmian; karta classic nietknieta.
