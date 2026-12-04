@@ -196,11 +196,11 @@ class TeklaPelletCANCard extends HTMLElement {
     if (n.opts) { const w = this._modeBox(), keys = Object.keys(n.opts); let cur = Math.round(this._read[n.pid] ?? this._live[n.pid] ?? -1); const err2 = this._el("div", "er", { position: "absolute", left: "40px", top: "236px" }), rad = [];   // wybor jak w panelu: kolka (bitmapa 151 puste / 152 zaznaczone) i etykiety 26 px, OK zamyka
       const paint = () => rad.forEach(([k, im]) => { im.src = this._bm(+k === cur ? 152 : 151); });
       keys.forEach((k, i) => { const y = 70 + i * 38; const im = this._pic(w, this._bm(+k === cur ? 152 : 151), 105, y, { cursor: "pointer" }); rad.push([k, im]); this._rt(w, [145, y, 280, 31], 2, 0, n.opts[k]);
-        const hit = this._el("div", "", { position: "absolute", left: "97px", top: y - 3 + "px", width: "333px", height: "37px", cursor: "pointer" }); hit.onclick = async () => { err2.textContent = ""; const e = await this._write(n.pid, +k); if (e) { err2.textContent = e; return; } cur = +k; this._live[n.pid] = +k; this._read[n.pid] = +k; paint(); after && after(); }; w.append(hit); });
-      w.append(err2); this._dlg(n.label, w, [["OK", () => true]]); return; }
+        const hit = this._el("div", "", { position: "absolute", left: "97px", top: y - 3 + "px", width: "333px", height: "37px", cursor: "pointer" }); hit.onclick = () => { err2.textContent = ""; cur = +k; paint(); }; w.append(hit); });   // wybor tylko zaznacza pole; do kotla idzie dopiero po OK
+      w.append(err2); const orig = cur; let ov = null; ov = this._dlg(n.label, w, [["OK", () => { if (cur === orig || cur < 0) return true; this._write(n.pid, cur).then(e => { if (e) { err2.textContent = e; return; } this._live[n.pid] = cur; this._read[n.pid] = cur; ov && ov.remove(); after && after(); }); return false; }]]); return; }
     const cur = this._read[n.pid] ?? this._live[n.pid] ?? n.min, decimals = n.step < 1, st = [-n.step, n.step];
-    const body = this._stepper(cur, n.min, n.max, st, v => { save(v); }, v => (decimals ? v.toFixed(1) : String(Math.round(v))), /°C|\[C\]|\[dC\]/.test(n.label)); body.append(err); err.style.cssText = "position:absolute;left:40px;top:228px";
-    this._dlg(n.label, body, [["OK", () => true]]);
+    const body = this._stepper(cur, n.min, n.max, st, () => {}, v => (decimals ? v.toFixed(1) : String(Math.round(v))), /°C|\[C\]|\[dC\]/.test(n.label)); body.append(err); err.style.cssText = "position:absolute;left:40px;top:228px";
+    let ov = null; ov = this._dlg(n.label, body, [["OK", () => { const v = body._get(); if (v === cur) return true; save(v).then(ok => { if (ok) ov && ov.remove(); }); return false; }]]);   // suwak i +/- zmieniaja tylko wartosc w oknie; zapis do kotla dopiero po OK (zamkniecie poza oknem = anulowanie)
   }
   _rowsView(s, cur, title, rows, readPids, left, leftCb, ro) {
     const draw = () => this._plist(s, { left: left || "< MENU", leftCb: leftCb || (() => this._go(this._stack.slice(0, -1))), title, rows: [].concat(...[0, 1, 2, 3].map(lv => { const g = rows.filter(n => (n.level || 0) === lv).map(n => { const v = this._read[n.pid] ?? this._live[n.pid], sw = n.kind === "switch" && !(n.opts && n.dialog === "radio"); return { label: n.label, value: sw ? undefined : this._fmtRow(n, v), toggle: sw ? (v === undefined ? 0 : v ? 1 : 0) : undefined, cb: ro ? null : () => this._editRow(n, draw) }; }); return g.length && lv > 0 ? [{ sep: lv }].concat(g) : g; })) });
@@ -586,14 +586,14 @@ class TeklaPelletCANCard extends HTMLElement {
     this._dlg(null, w, [["OK"]]);
   }
   _fuelDialog() {   // okno Paliwo wg inwentarza layout.json dialogs.HOME (wspolrzedne + (5,12) = polozenie na scenie, MEASURED dopasowaniem bitmap do zrzutu): zbiornik 54, tor 48 + wypelnienie 49 (przyciete od gory wg poziomu), uchwyt suwaka 50 (kropka + strzalki), przyciski 168 + glify 119/104, przycisk 168 + 39 i "0s" (podajnik - bez dzialania), znacznik rezerwy "E"
-    const cap = this._pv("0x3600") || 135, res = this._pv("0x3603") ?? 0, w = this._modeBox(); let cur = Math.round(Math.min(cap, this._pv("0x3601") ?? 0)), tm = 0;
+    const cap = this._pv("0x3600") || 135, res = this._pv("0x3603") ?? 0, w = this._modeBox(); let cur = Math.round(Math.min(cap, this._pv("0x3601") ?? 0)); const cur0 = cur;
     const err = this._rtc(w, [216, 189, 240, 18], 0, 0, ""); err.style.color = "#ff9a8a";
     this._pic(w, this._bm(54), 55, 42); this._pic(w, this._bm(48), 99, 85); const fill = this._pic(w, this._bm(49), 99, 85), hdl = this._pic(w, this._bm(50), 109, 65);
     if (res > 0) { const h = Math.round(Math.min(1, res / cap) * 155); w.append(this._el("div", "", { position: "absolute", left: "95px", top: 238 - h + "px", width: "4px", height: h + "px", background: "#f7a600" })); const E = this._rtc(w, [82, 215, 10, 25], 1, 0, "E"); E.style.color = "#f7a600"; }
     this._rtc(w, [206, 32, 68, 32], 2, 0, "Paliwo"); const val = this._rtc(w, [202, 112, 90, 32], 2, 1, ""), btn = (x, y, glyph, gx, gy) => { const b = this._pic(w, this._bm(168), x, y, { cursor: glyph === 39 ? "default" : "pointer" }); const g = this._pic(w, this._bm(glyph), gx, gy, { pointerEvents: "none" }); return b; };
     const upd = () => { const f = cap > 0 ? cur / cap : 0; fill.style.clipPath = "inset(" + ((1 - f) * 100).toFixed(1) + "% 0 0 0)"; hdl.style.top = Math.round(65 + (1 - f) * 152) + "px"; val.textContent = cur + "kg"; };
     const save = async () => { err.textContent = ""; const e = await this._write("0x3601", cur); if (e) err.textContent = e; };
-    const go = d => { const nv = Math.max(0, Math.min(Math.round(cap), cur + d)); if (nv === cur) return; cur = nv; upd(); clearTimeout(tm); tm = setTimeout(save, 250); };
+    const go = d => { const nv = Math.max(0, Math.min(Math.round(cap), cur + d)); if (nv === cur) return; cur = nv; upd(); };   // +/-/suwak zmieniaja tylko wartosc w oknie; zapis 0x3601 dopiero po OK
     btn(215, 72, 119, 215, 72).onclick = () => go(1); btn(215, 152, 104, 215, 152).onclick = () => go(-1); const fb = btn(215, 212, 39, 226, 221), z = this._rtc(w, [274, 212, 50, 32], 2, 2, "0s"); z.style.color = "#949694"; fb.style.cursor = "pointer";
     // przycisk "Podaj paliwo" (widget 0x2001adf8, MEASURED w emulatorze: dotkniecie ustawia 0x2259 = 2 "Burner storage feeder test ON" i 0x2266 = 1; licznik 0x2267 = czas podawania, ktory pozostal [s]); jak w starym esphome: karta tylko sygnalizuje start, resztę robi kociol (bez zapisu powrotu do Automatu)
     const rd = async () => { if (!this._hass) return undefined; try { const v = await this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids: ["0x2267"] }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})); return v["0x2267"]; } catch (e) { return undefined; } };
@@ -604,8 +604,8 @@ class TeklaPelletCANCard extends HTMLElement {
       setTimeout(loop, 1000); };
     const hit = this._el("div", "", { position: "absolute", left: "95px", top: "60px", width: "75px", height: "190px", touchAction: "none", cursor: "pointer" }); let drag = false;   // suwak: uchwyt (kropka y = gora wypelnienia + 1) przesuwany pionowo, zakres 0..pojemnosc (0x3600), krok 1 kg
     const pos = e => { const r = hit.getBoundingClientRect(), k = r.height / 190, y = (e.clientY - r.top) / k + 60; cur = Math.round(Math.max(0, Math.min(1, 1 - (y - 86) / 152)) * cap); upd(); };
-    hit.onpointerdown = e => { drag = true; hit.setPointerCapture(e.pointerId); pos(e); }; hit.onpointermove = e => { if (drag) pos(e); }; hit.onpointerup = () => { if (drag) { drag = false; save(); } }; w.append(hit);
-    upd(); this._dlg(null, w, [["OK"]]);
+    hit.onpointerdown = e => { drag = true; hit.setPointerCapture(e.pointerId); pos(e); }; hit.onpointermove = e => { if (drag) pos(e); }; hit.onpointerup = () => { drag = false; }; w.append(hit);
+    upd(); let ov = null; ov = this._dlg(null, w, [["OK", () => { if (cur === cur0) return true; err.textContent = ""; this._write("0x3601", cur).then(e => { if (e) err.textContent = e; else { this._live["0x3601"] = cur; ov && ov.remove(); this._rerender(); } }); return false; }]]);
   }
   _stops(wrap, o) {   // wybor trybu jak w panelu: 4 ikony nad torem 186 + wypelnienie 187 + galka 70 (33x33) zatrzaskujaca sie na 4 pozycjach; wspolrzedne sceny 480x272 (wrap przesuniety o srodek ramki)
     const sl = this._slider(wrap, { x: o.tx, y: o.ty - 11, track: 186, fill: 187, knob: 70, tw: 181, th: 11, kw: 33, kh: 33, pad: 9, snap: 4, frac: o.cur / 3, onDone: f => o.pick(Math.round(f * 3)) });
@@ -616,18 +616,19 @@ class TeklaPelletCANCard extends HTMLElement {
   _powerDialog() {   // okno Zasilanie jak w panelu: Kociol (przelacznik) + po wierszu na obwod (Ogrzewanie 1..n, Woda uzytkowa) z suwakiem trybu 0..3 (wyl., eko, harmonogram, komfort)
     const co = Math.max(0, Math.min(4, Math.round(this._cfgVal("0x2105") ?? 1))), cwu = (this._cfgVal("0x2106") ?? 0) !== 0, w = this._modeBox(-15, -13), err = this._el("div", "er", { position: "absolute", left: "40px", top: "236px" }), T = n => (this._d.LAY.texts[n] || {}).pl;
     this._rt(w, [30, 35, 130, 50], 1, 0, T(5) || "Kocioł");
-    const mkTg = () => { const old = w.querySelector(".tgl"); if (old) old.remove(); const t = this._toggle(w, 160, 34, (this._pv("0x2005") ?? 0) === 1, async () => { const on = (this._pv("0x2005") ?? 0) === 1, e = await this._write("0x2005", on ? 0 : 1); if (e) err.textContent = e; else { this._live["0x2005"] = on ? 0 : 1; mkTg(); } }); t.classList.add("tgl"); }; mkTg();
+    const pend = {}; let kOn = (this._pv("0x2005") ?? 0) === 1; const kOn0 = kOn;   // zmiany tylko lokalnie; zapis (0x2005, tryby obwodow) dopiero po OK - jak w panelu
+    const mkTg = () => { const old = w.querySelector(".tgl"); if (old) old.remove(); const t = this._toggle(w, 160, 34, kOn, () => { kOn = !kOn; mkTg(); }); t.classList.add("tgl"); }; mkTg();
     const rows = []; for (let i = 1; i <= co; i++) rows.push(["Ogrzewanie " + i, "0x" + (0x2064 + i - 1).toString(16).toUpperCase(), [131, 126, 132, 124]]); if (cwu) rows.push([T(2) || "Woda użytkowa", "0x2014", [130, 127, 132, 124]]);
     const step = rows.length > 3 ? Math.floor(150 / (rows.length - 1)) : 50;
     rows.forEach(([label, pid, icons], i) => { const dy = i * step; this._rt(w, [30, 100 + dy, 135, 50], 1, 0, label);
-      this._stops(w, { tx: 169, ty: 120 + dy, iy: 83 + dy, ix: [164, 217, 269, 330], icons, cur: Math.max(0, Math.min(3, Math.round(this._pv(pid) ?? 0))), pick: async v => { err.textContent = ""; const e = await this._write(pid, v); if (e) err.textContent = e; else this._live[pid] = v; } }); });
-    w.append(err); this._dlg(null, w, [["OK"]]);
+      this._stops(w, { tx: 169, ty: 120 + dy, iy: 83 + dy, ix: [164, 217, 269, 330], icons, cur: Math.max(0, Math.min(3, Math.round(this._pv(pid) ?? 0))), pick: v => { err.textContent = ""; pend[pid] = v; } }); });
+    w.append(err); let ov = null; ov = this._dlg(null, w, [["OK", () => { const jobs = []; if (kOn !== kOn0) jobs.push(["0x2005", kOn ? 1 : 0]); Object.keys(pend).forEach(k => { if (pend[k] !== Math.round(this._pv(k) ?? -1)) jobs.push([k, pend[k]]); }); if (!jobs.length) return true; (async () => { for (const [k, v] of jobs) { const e = await this._write(k, v); if (e) { err.textContent = k + ": " + e; return; } this._live[k] = v; } ov && ov.remove(); this._rerender(); })(); return false; }]]);
   }
   _modeDialog(id, pid, cur) {   // okno trybu z kafla (kociol: harmonogram auto / reczny / AUTO / MAN; CO i CWU: wyl. / eko / harmonogram / komfort) - ten sam suwak z 4 pozycjami co w oknie Zasilanie
-    const w = this._modeBox(-15, -13), err = this._el("div", "er", { position: "absolute", left: "40px", top: "236px" }), kot = id === "kociol", icons = kot ? [133, 135, 123, 128] : [131, 126, 132, 124], c0 = Math.max(0, Math.min(3, Math.round(cur ?? 0)));
+    const w = this._modeBox(-15, -13), err = this._el("div", "er", { position: "absolute", left: "40px", top: "236px" }), kot = id === "kociol", icons = kot ? [133, 135, 123, 128] : [131, 126, 132, 124], c0 = Math.max(0, Math.min(3, Math.round(cur ?? 0))); let sel = c0;
     const txt = this._rt(w, [0, 55, 480, 157], 2, 1, (this._d.LAY.texts[36] || {}).pl.replace(/\\n|\n/g, "\n")); txt.style.lineHeight = "32px"; txt.style.top = parseFloat(txt.style.top) - 4 + "px"; txt.style.display = kot && c0 === 2 ? "" : "none";   // dwie linie co 32 px (zrzut home_dlg_auto)
-    this._stops(w, { tx: 139, ty: 215, iy: 178, ix: [130, 181, 237, 291], icons, cur: c0, pick: async v => { err.textContent = ""; const e = await this._write(pid, v); if (e) { err.textContent = e; return; } this._live[pid] = v; txt.style.display = kot && v === 2 ? "" : "none"; this._rerender(); } });
-    w.append(err); this._dlg(null, w, [["OK"]]);
+    this._stops(w, { tx: 139, ty: 215, iy: 178, ix: [130, 181, 237, 291], icons, cur: c0, pick: v => { err.textContent = ""; sel = v; txt.style.display = kot && v === 2 ? "" : "none"; } });   // wybor tylko zaznacza; zapis dopiero po OK
+    w.append(err); let ov = null; ov = this._dlg(null, w, [["OK", () => { if (sel === c0) return true; this._write(pid, sel).then(e => { if (e) { err.textContent = e; return; } this._live[pid] = sel; ov && ov.remove(); this._rerender(); }); return false; }]]);
   }
   _head(t) { const e = document.createElement("div"); e.className = "hd"; if (this._stack.length > 1) { const b = document.createElement("button"); b.textContent = "<"; b.onclick = () => { this._go(this._stack.slice(0, -1)); }; e.append(b); } e.append(t); return e; }
   _row(p, n, v, cb) { const e = document.createElement("div"); e.className = "row"; e.innerHTML = '<span class="n"></span><span class="v"></span>'; e.children[0].textContent = n; e.children[1].textContent = v; if (cb) e.onclick = cb; else e.style.cursor = "default"; p.append(e); }

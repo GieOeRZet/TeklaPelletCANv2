@@ -1,3 +1,6 @@
+## Niewydane (karta: zapis dopiero po OK)
+- Karta classic: okna edycji zapisuja do kotla **dopiero po OK**, jak w panelu (RE, MEASURED: `home_dialogs.json` "zapis PID dopiero przy OK z wyjatkiem przycisku podajnika w oknie Paliwo"; `dialogs_edit_pin.json` liczba/wyliczenie/PROGRAM: OK zapisuje). Dotyczy okien: edycja liczby (suwak, +/-), wybor opcji (kolka), Paliwo (0x3601), Zasilanie (0x2005 + tryby CO/CWU), tryb z kafla (AUTO/MAN, CO, CWU). Wczesniej kazda zmiana szla do kotla od razu (a po zapisie lista sie odswiezala i okno znikalo). Zamkniecie okna poza OK = anulowanie. Przycisk "Podaj paliwo" nadal dziala od razu (jak w panelu).
+
 ## Niewydane (ESP: odczyt liczb ujemnych i duzych)
 - **Modul (wymaga OTA):** `GET /api/params` i listy zwracaly liczby ujemne z parametrow odczytywanych spoza zestawu "na zywo" jako wielkie liczby bez znaku (0x3721 = -17 -> 4294970000; przyczyna: lancuch `?:` mieszal `int16_t` z `uint32_t` w `decode_raw`) i obcinaly wartosci do 6 cyfr (`%g`; np. nazwa obwodu 0x2321 jako u32). Teraz kazda galaz jawnie jako `double` i format `%.10g`. Dotyczy m.in. kalibracji czujnika zewnetrznego 0x3747 i nazw obwodow.
 
