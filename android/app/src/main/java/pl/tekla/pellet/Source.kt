@@ -73,7 +73,7 @@ class DemoSource(private val model: AppModel, private val scope: CoroutineScope)
     private var job: Job? = null
 
     init {
-        for (rows in model.lists.values) for (r in rows) if (r.pid != null) store[r.pid] = r.def * model.scale(r.pid)
+        for (rows in model.lists.values) for (r in rows) if (r.pid != null) { store[r.pid] = r.def * model.scale(r.pid); if (r.text) CoName.partPids(r.pid).forEach { store.putIfAbsent(it, 0.0) } }
         store.putAll(model.demoValues); store.putAll(model.demoConfig)
         store["0x2002"] = 2.0   // demo: program kotla = Harmonogram
         for (c in model.circuits) for (p in c.pids) store[p] = model.defaultMask.toDouble()
