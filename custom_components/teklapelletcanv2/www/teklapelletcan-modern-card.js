@@ -215,9 +215,9 @@ class TeklaPelletCANModernCard extends HTMLElement {
     const f0 = frames[0]; return `<div class="slot"><i class="led${on ? " on" : ""}" style="--m:url(${ledImg(f0)})" data-fr="${frames.join(",")}" data-per="${per}" ${on ? 'data-an="1"' : ""}></i>${extra || ""}<span class="lb">${esc(label || "")}</span></div>`;
   }
   _hdHtml(title, sub) {
-    const home = title === null, conn = this._conn === true, lv = this.level;
+    const home = title === null, conn = this._conn === true, lv = this.level, w1 = this._v("0x215F"), w2 = this._v("0x3721"), wx = home && (this._v("0x3505") ?? 1) !== 0 && w1 !== undefined ? `<span style="margin-right:12px">${this._v("0x3729") === 1 ? "☀" : "❄"} ${fx(w1)}°C${w2 !== undefined ? " · śr. " + fx(w2) + "°C" : ""}</span>` : "";   // pogoda (jak Home panelu): 0x215F, srednia 0x3721, pora roku 0x3729
     const left = home ? `<img class="logo" src="${BASE}img/ergie_logo.png" alt="">` : `<div class="ib g clk" data-a="back">${svg("back")}</div>`;
-    const mid = home ? `<div class="ttl" style="text-align:right;font-size:11px;font-weight:400;color:var(--tx2)"><span class="dot ${conn ? "ok" : this._conn === false ? "bad" : ""}"></span>${conn ? "Połączono" : this._conn === false ? "Brak połączenia" : "Czekam na moduł"}</div>` : `<div class="ttl">${esc(title)}${sub ? `<span class="sub">${esc(sub)}</span>` : ""}</div>`;
+    const mid = home ? `<div class="ttl" style="text-align:right;font-size:11px;font-weight:400;color:var(--tx2)">${wx}<span class="dot ${conn ? "ok" : this._conn === false ? "bad" : ""}"></span>${conn ? "Połączono" : this._conn === false ? "Brak połączenia" : "Czekam na moduł"}</div>` : `<div class="ttl">${esc(title)}${sub ? `<span class="sub">${esc(sub)}</span>` : ""}</div>`;
     return `<div class="hd">${left}${mid}${lv > 0 ? `<div class="ib g clk" data-a="pin">${svg("key")}${lv}</div>` : ""}<div class="ib g clk" data-a="go" data-s="ALM">${svg("bell")}${this._almAny ? '<i class="rd"></i>' : ""}</div></div>`;
   }
   _navHtml(cur) {

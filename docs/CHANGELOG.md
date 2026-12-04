@@ -1,3 +1,8 @@
+## Niewydane (karta modern)
+- Karta **modern** (`custom:teklapelletcan-modern-card`) przepisana na bazie karty classic: wszystkie ekrany (Pulpit, menu wg drzewa RE i poziomu PIN 0-3, Kociol, Palnik, Ogrzewanie 1-4, CWU, Bufor, Solary, Kaskada, Magazyn, Alarmy z POTWIERDZ, Info, Statystyki, Siec, Internet, Konfiguracja, Test wyjsc, Program z oknem dnia), listy nastaw w grupach poziomow, okna (liczba, wybor, tryb, Zasilanie, Paliwo, PIN) z zapisem do kotla dopiero po OK, widgety warunkowe i animacje wg `rules.json`, w wygladzie aplikacji Android "Modern Glass" (szklo, motyw jasny/ciemny, wskazniki LED w kolorze akcentu).
+- Opcje karty: `entry_id`, `mode: auto|dark|light`, `level` (0..3), `screen` (jak w classic, `:nastawy` = lista nastaw). Opis, pokrycie i luki: `docs/KARTA_MODERN.md`; zrzuty: `docs/zrzuty_karta_modern/`.
+- DEV: `tools/card_dev/dev_modern.html` + `modern_server.js` (port 8131), `modern_shot.js`, `modern_dlgshot.js`, `modern_click.js` (testy prawdziwych klikow). Integracja, API, `__init__.py` i wersja bez zmian; karta classic nietknieta.
+
 ## Niewydane (karta: zapis dopiero po OK)
 - Karta classic: okna edycji zapisuja do kotla **dopiero po OK**, jak w panelu (RE, MEASURED: `home_dialogs.json` "zapis PID dopiero przy OK z wyjatkiem przycisku podajnika w oknie Paliwo"; `dialogs_edit_pin.json` liczba/wyliczenie/PROGRAM: OK zapisuje). Dotyczy okien: edycja liczby (suwak, +/-), wybor opcji (kolka), Paliwo (0x3601), Zasilanie (0x2005 + tryby CO/CWU), tryb z kafla (AUTO/MAN, CO, CWU). Wczesniej kazda zmiana szla do kotla od razu (a po zapisie lista sie odswiezala i okno znikalo). Zamkniecie okna poza OK = anulowanie. Przycisk "Podaj paliwo" nadal dziala od razu (jak w panelu).
 
