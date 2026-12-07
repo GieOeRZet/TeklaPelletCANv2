@@ -14,7 +14,7 @@ Karta nie zmienila wersji (`VERSION`, manifest, `const.py` bez zmian). Nic nie w
 
 ## 2. Wynik w skrocie
 
-- **Naprawione 14 rozbieznosci** (sekcja 4), w tym 2 niebezpieczne dla kotla: zapis indeksu 0..4 do nazwy obwodu CO (okno "wyboru" zamiast edytora tekstu) i natychmiastowy zapis maski w oknie dnia Programu bez OK.
+- **Naprawione 15 rozbieznosci** (sekcja 4), w tym 2 niebezpieczne dla kotla: zapis indeksu 0..4 do nazwy obwodu CO (okno "wyboru" zamiast edytora tekstu) i natychmiastowy zapis maski w oknie dnia Programu bez OK.
 - **Brakujace elementy dodane** (RE: MEASURED): wiersze-wykresy z oknem charakterystyki (Kociol, Palnik), edytor tekstu Nazwa, wiersz Konfiguracji "Dmuchawa z HALL" (poprawiona etykieta "Wyczysc alarmy"), linia "Potwierdz.:" w Alarmach, odczyt stanu pol Testu wyjsc z kotla.
 - **Zostaje OPEN** (sekcja 5): m.in. edytor SSID/hasla (Internet), kolumny SW/T w Sieci, linia 2 w Info, zapis zegara, tryb L3 (pole "NN%"), czesc widgetow warunkowych bez dowodu RE.
 
@@ -61,7 +61,7 @@ Porownanie maszynowe, poziomy PIN 0-3, kazda lista:
 | 0x07 Bufor | 2/7/7/7 | tak samo | OK |
 | 0x08 Kaskada | 9/9/9/9 | tak samo | OK (edytory stopni mocy: POPRAWIONE, suwak) |
 | 0x09 Magazyn | 4/7/7/7 | tak samo | OK |
-| 0x0A Palnik | 5/24/28/28 | tak samo (wiersz 5 = wykres) | POPRAWIONE (edytor liczby dla 0x2254 -> wykres) |
+| 0x0A Palnik | 5/24/28/28 | tak samo (wiersz 5 = ikona wykresu) | POPRAWIONE (edytor liczby dla 0x2254 usuniety: wiersz tylko z ikona, bez okna - MEASURED) |
 | 0x10 Konfiguracja | 5/24/26/26 | 5/24/26/26 | POPRAWIONE (bylo 25: brak 0x299D; lista z `app.json` bez pola `dialog`) |
 | 0x11 Statystyki | 13/13/13/13 | 13/13/13/13 | POPRAWIONE (tlen /10) |
 
@@ -74,10 +74,11 @@ Wyjatki zgodne z pomiarem (nie bledy): etykieta 0x404E = "Wyczysc alarmy" (MEASU
 | Okno | Status | Dowod |
 |---|---|---|
 | Liczba (suwak + - +, min/max, wartosc 64 px, OK) | OK + POPRAWIONE | `dialogs_edit_pin.json`, `list_dialogs.json`; min/max bez miejsc dziesietnych gdy oba calkowite (np. 15 / 30 przy 21.0) |
-| Wybor (kolka 151/152) | OK + POPRAWIONE | wiersze z `dialog: slider` nie sa juz oknem wyboru; Konfiguracja: BIG/STD i STD/MINI jako wybor (nie przelacznik) |
+| Wybor (kolka 151/152) | OK + POPRAWIONE | wiersze z `dialog: slider` nie sa juz oknem wyboru; Konfiguracja: BIG/STD i STD/MINI jako wybor (nie przelacznik); rozstaw opcji zalezy od liczby opcji (2 opcje: y 70/108, 6 opcji: y 62..232 co 34 - MEASURED, Czujnik pokojowy; 3-5 = interpolacja, INFERENCE) - przy 6 opcjach karta wychodzila poza okno |
 | Przelacznik w wierszu (tor 184/185 + galka 70) | OK + POPRAWIONE | wartosc nieznana = "…" (nie rysuje sie stan OFF), stukniecie bez odczytu nic nie zapisuje |
 | Tekst "Nazwa" (obwod CO) | POPRAWIONE (nowe) | MEASURED: zrzut okna, uklad (x 40/91/142/193, y 177/212), ^ v OK < ABC abc 123.0 ?!&, zapis 3 x u32 BE po duzym OK |
-| Wykres/charakterystyka (Kociol, Palnik) | POPRAWIONE (nowe) | MEASURED: 5 punktow, ^/v +-1, zapis po OK; PID-y Kociol 0x2268/0x226E/0x226F/0x2275/0x227A (zrzut: 20..60 = domyslne, zapis trafil w 0x226F), Palnik 0x2261..0x2265 |
+| Wykres/charakterystyka Kociola ("Wentylator wspomagajacy") | POPRAWIONE (nowe) | MEASURED: 5 punktow, ^/v +-1, zapis po OK; PID-y 0x2268/0x226E/0x226F/0x2275/0x227A (zrzut: 20..60 = domyslne, zapis po OK trafil w 0x226F) |
+| Wiersz-wykres Palnika ("Moc dmuchawy modulacja") | OK (ikona) / OPEN (okno) | MEASURED negatywnie (4 proby): dotkniecie nie otwiera okna; kandydat zrodla 0x2261..0x2265 niepotwierdzony |
 | PIN | OK + POPRAWIONE | `dialogs_edit_pin.json`, FUN 0x08037E74: 0000 = poziom 0, 900/999/7153 = 1/2/3, kazdy inny kod = poziom BEZ ZMIANY (karta zerowala) |
 | Paliwo | OK | `home_dialogs.json`; +/- i suwak lokalnie, zapis 0x3601 po OK, "Podaj paliwo" od razu (0x2259 = 2) |
 | Zasilanie | POPRAWIONE | MEASURED: stale gniazda; max 2 CO (1: 0x2105>=1, 2: >=2), Woda w 3. gniezdzie (0x2106 != 0), wiersze sie NIE przesuwaja; karta rysowala 3-4 CO i pakowala wiersze |
@@ -105,7 +106,7 @@ Wyjatki zgodne z pomiarem (nie bledy): etykieta 0x404E = "Wyczysc alarmy" (MEASU
 1. **Wiersze z oknem liczby pokazywane jako okno wyboru** - Kaskada (Liczba kotlow slave, Master/Slave 1-3 stopien mocy), Palnik (Czas wygaszania, Liczba czyszczen rusztu), Konfiguracja (Ilosc obwodow, Numer profilu): model ma `kind: enum` z "opcjami" 1..n, a panel otwiera okno liczby z suwakiem (`list_dialogs.json`: `slider`, MEASURED). `_norm`: `dialog === "slider"` => bez opcji.
 2. **Nazwa obwodu CO: zapis indeksu 0..4 do 0x2321..24** (okno "wyboru" z opcjami "A, ABC, abc, 123.0, ?!&" z modelu) - uszkadzalo nazwe na prawdziwym kotle. Teraz wartosc = tekst z 3 czesci (0x2321/0x2325/0x2329 + n-1), edytor tekstu wg pomiaru panelu.
 3. **Konfiguracja z `app.json` zamiast modelu RE:** brak pola `dialog` => "Glowny modul IO" (BIG/STD) i "Modul rozszerzajacy CO" (STD/MINI) jako przelaczniki zamiast wyboru; brak wiersza 0x299D; blad etykiet 24/25 (MEASURED w emulatorze L2: "Dmuchawa z HALL" i "Wyczysc alarmy", oba przelaczniki). Teraz lista 0x10 z modelu (26 wierszy).
-4. **Wiersze-wykresy** (Kociol idx 3 "Wentylator wspomagajacy [%]", Palnik idx 5 "Moc dmuchawy modulacja [%]"): MEASURED w emulatorze - ikona wykresu bm 55 i okno charakterystyki z 5 punktami; karta pomijala wiersz Kotla, a w Palniku otwierala edytor liczby 0x2254 (PM_LIVE, zapis odrzucany przez modul).
+4. **Wiersze-wykresy** (Kociol idx 3 "Wentylator wspomagajacy [%]", Palnik idx 5 "Moc dmuchawy modulacja [%]"): MEASURED w emulatorze - ikona wykresu bm 55; Kociol otwiera okno charakterystyki z 5 punktami, Palnik nic nie otwiera. Karta pomijala wiersz Kotla, a w Palniku otwierala edytor liczby 0x2254 (PM_LIVE, zapis odrzucany przez modul).
 5. **Okno Zasilanie**: stale gniazda (MEASURED), max 2 obwody CO.
 6. **PIN**: nieznany kod nie zeruje poziomu (RE: handler 0x08037E74 wychodzi bez zapisu; MEASURED level3_pin: 6154 na poziomie 2 = bez zmiany).
 7. **Program, okno dnia**: zapis tylko po OK; Eko/Komfort przesuwaja galke (MEASURED, `program_screen.json`); brak zapisu, gdy odczyt maski nieznany (wczesniej mozna bylo nadpisac harmonogram maska liczona od 0).
@@ -115,7 +116,8 @@ Wyjatki zgodne z pomiarem (nie bledy): etykieta 0x404E = "Wyczysc alarmy" (MEASU
 11. **Test wyjsc**: stan pol i suwakow mocy z odczytu kotla (read-only), z ochrona przed nadpisaniem wyboru uzytkownika.
 12. **Alarmy**: linia "Potwierdz." wg `alarms.json` (czas z 0x4038+n).
 13. **Bledy zapisu**: komunikaty polskie dla kodow modulu (`docs/API_ESP.md`).
-14. **DEV/narzedzia**: `audit_dump.js`, `audit_lists.py`, `audit_home_menu.js`, `emu_seq.py`, `emu_frames.py`, `emu_tall.py` (powtarzalny audyt).
+14. **Okno wyboru z wieloma opcjami** (Czujnik pokojowy: 6 opcji): rozstaw wg pomiaru panelu (karta rysowala 6 x 38 px i opcje wychodzily poza okno).
+15. **DEV/narzedzia**: `audit_dump.js`, `audit_lists.py`, `audit_home_menu.js`, `emu_seq.py`, `emu_frames.py`, `emu_tall.py` (powtarzalny audyt).
 
 ## 5. OPEN (z powodem)
 
@@ -125,10 +127,12 @@ Wyjatki zgodne z pomiarem (nie bledy): etykieta 0x404E = "Wyczysc alarmy" (MEASU
 - **Home: ikona WiFi / "reset wymagany" / czujnik radiowy / 0x3607** - setter znany, polozenie widgetu niezmierzone; nie rysowane (nie zgadujemy).
 - **Alarmy L0** - polozenie naglowka (x=80) i strzalek: dane niespojne.
 - **Zasilanie / Home dla obwodow 3-4** - panel nie ma dla nich kafla ani wiersza (MEASURED); sterowanie CO3/CO4 tylko z ekranow obwodow.
-- **Wykres: kolumna dotyku, zaznaczenie poczatkowe, przeplatanie dwoch edytorow tekstu (Internet)** - INFERENCE (patrz komentarze w kodzie).
+- **Wykres Kociola: kolumna dotyku szersza od punktu, brak zaznaczenia na starcie** - INFERENCE (patrz komentarze w kodzie). **Wiersz-wykres Palnika** - okno nie otwiera sie w emulatorze; czy otwiera sie na kotle/innych warunkach: OPEN.
 - **Edytor Nazwa: pelne zestawy znakow cyfr/symboli, wstepne wypelnienie biezaca nazwa** - panel zmierzono od pustego pola (INFERENCE).
 - **Test wyjsc: odczyt stanu** - czy kotol oddaje stan pola testowego przy odczycie SDO (dolny bajt 0/1/2) - niesprawdzone na kotle (brak odpowiedzi = zostaje "A").
 - **Czas/Data: zapis** - BY DESIGN.
+- **Okna potwierdzen / komunikatow bledow panelu** (np. potwierdzenie wylaczenia kotla) - brak pomiaru w danych RE (`menu_tree.json` open); karta pokazuje bledy zapisu w oknie edycji.
+- **Domyslna konfiguracja przy braku danych z modulu** (`CFG_DEFAULT`: 2 obwody CO, CWU) - wybor karty, nie dane RE.
 - **Auto-wylogowanie po 5 min** - decyzja karty, bez dowodu RE.
 - **Poziom 3: "NN%"** - brak zrodla.
 - **Progi kropek paliwa na Home** - INFERENCE (zdjecia wlasciciela).
@@ -142,7 +146,7 @@ nie pogorszyla sie zadna metryka `compare.js` (stan zerowy i scenariusze); nowe 
 
 1. Lista Konfiguracja (PIN 999): "Glowny modul IO" jako wybor BIG/STD; "Dmuchawa z HALL" i "Wyczysc alarmy" jako przelaczniki (NIE przelaczac bez potrzeby).
 2. CO1 -> Nastawy -> Nazwa: wartosc nazwy w wierszu; edytor (zapis 3 rejestrow po OK).
-3. Kociol -> Nastawy -> "Wentylator wspomagajacy": punkty 20/40/60/80/100 (odczyt 0x2268...); Palnik -> "Moc dmuchawy modulacja" (0x2261..0x2265). Zapis dopiero po OK.
+3. Kociol -> Nastawy -> "Wentylator wspomagajacy": punkty 20/40/60/80/100 (odczyt 0x2268...), zapis dopiero po OK; Palnik -> "Moc dmuchawy modulacja": tylko ikona.
 4. Test wyjsc: czy po wejsciu pola A/OFF/ON odpowiadaja stanowi kotla.
 5. Program -> dzien: Eko/Komfort nic nie zapisuja do OK; po OK jedna zmiana maski.
 6. Alarmy: po POTWIERDZ linia "Potwierdz." (zalezy od tego, czy kotol ustawia 0x4038+n).

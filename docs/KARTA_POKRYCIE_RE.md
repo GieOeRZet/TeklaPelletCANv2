@@ -25,7 +25,7 @@ Pozostale ROZBIEZNY/BRAK to artefakty dopasowania lub scenariusza, nie bledy kar
 ## Listy nastaw, menu, okna (porownanie z modelem i zrzutami)
 | Obszar | Zrodlo RE | Stan karty | Status |
 |---|---|---|---|
-| Listy nastaw (13 list, 214 wierszy: etykiety, PID, min/max/krok, typ edytora, poziom) | `data/device_model.json` -> `www/model.min.json` | 0 rozbieznosci (sprawdzone skryptem), kolejnosc wg poziomu monotoniczna we wszystkich listach; poziomy 0-3 wg PIN | JEST |
+| Listy nastaw (13 list, 214 wierszy: etykiety, PID, min/max/krok, typ edytora, poziom) | `data/device_model.json` -> `www/model.min.json`, `lists.json`, `list_dialogs.json`, `list_scales.json`, `menu_tree.json` | 0 rozbieznosci (`tools/card_dev/audit_dump.js` + `audit_lists.py`: liczba wierszy na poziom 0-3, etykiety, edytor, min/max, skala, opcje, instancje CO1-4), kolejnosc wg poziomu monotoniczna we wszystkich listach; poziomy 0-3 wg PIN | JEST (po poprawkach audytu 2026-12-07) |
 | Wiersz Kociol idx 3 (`chart_or_special`, klucz 0x48, poziom 1) | `lists.json`, `firmware_row_table.json` (typ 5, opcja STATYSTYKI), emulator L2 | wiersz "Wentylator wspomagajacy [%]" z ikona bm 55 + okno charakterystyki 5 punktow (PID 0x2268/0x226E/0x226F/0x2275/0x227A) | JEST (MEASURED, audyt 2026-12-07; `docs/AUDYT_CLASSIC_2026-12-07.md`) |
 | Widocznosc wierszy wg konfiguracji | `screens_config.json` | reguly ustawien Solary/Bufor to przesuniecie wierszy menu (teksty CO), nie wlasciwosc listy | brak reguly wewnatrz list |
 | Okna liczby/wyboru/tekstu | zrzuty `list_*_dialogs_sheet` | metryki num/radio w tabeli DEV (porownanie arkuszowe, nie 1:1 pikselowe) | JEST (kosmetyka OPEN) |
