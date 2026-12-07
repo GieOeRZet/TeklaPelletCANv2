@@ -113,7 +113,7 @@ static esp_err_t h_param_put(httpd_req_t* r) { NEED_SESSION; if (!S->write) retu
 static bool key_chars_ok(const char* s, size_t n) { for (size_t i = 0; i < n; i++) { char c = s[i]; if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '.')) return false; } return n > 0; }
 static bool key_in_group(const KeyEntry* e, const char* g, size_t gl) { return strncmp(e->key, g, gl) == 0 && e->key[gl] == '.'; }
 static esp_err_t h_keys(httpd_req_t* r) { NEED_SESSION; (void)S; char q[96] = {}, g[24] = {}; size_t gl = 0;
-  if (httpd_req_get_url_query_str(r, q, sizeof q) == ESP_OK) { esp_err_t qe = httpd_query_key_value(q, "group", g, sizeof g); if (qe == ESP_ERR_HTTPD_RESULT_TRUNCATED) return jerr(r, "400 Bad Request", "bad_request"); if (qe == ESP_OK) { gl = strlen(g); if (!key_chars_ok(g, gl) || strchr(g, '.')) return jerr(r, "400 Bad Request", "bad_request"); } }
+  if (httpd_req_get_url_query_str(r, q, sizeof q) == ESP_OK) { esp_err_t qe = httpd_query_key_value(q, "group", g, sizeof g); if (qe == ESP_ERR_HTTPD_RESULT_TRUNC) return jerr(r, "400 Bad Request", "bad_request"); if (qe == ESP_OK) { gl = strlen(g); if (!key_chars_ok(g, gl) || strchr(g, '.')) return jerr(r, "400 Bad Request", "bad_request"); } }
   size_t cnt = 0; for (size_t i = 0; i < kKeyCount; i++) if (!gl || key_in_group(&kKeys[i], g, gl)) cnt++;
   httpd_resp_set_type(r, "application/json"); httpd_resp_set_hdr(r, "Cache-Control", "no-store");
   char buf[1100]; size_t k = snprintf(buf, sizeof buf, "{\"ok\":true,\"schema\":1,\"count\":%u,\"keys\":[", (unsigned)cnt); bool first = true;
