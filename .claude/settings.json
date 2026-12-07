@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git push origin HEAD:main)",
+      "Bash(git push origin HEAD:ccr-be8a1bcb-5t76j0)"
+    ]
+  }
+}
