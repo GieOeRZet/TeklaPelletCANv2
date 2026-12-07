@@ -119,7 +119,7 @@ static esp_err_t h_keys(httpd_req_t* r) { NEED_SESSION; (void)S; char q[96] = {}
   char buf[1100]; size_t k = snprintf(buf, sizeof buf, "{\"ok\":true,\"schema\":1,\"count\":%u,\"keys\":[", (unsigned)cnt); bool first = true;
   for (size_t j = 0; j < kKeyCount; j++) { const KeyEntry* e = &kKeys[kKeyOrder[j]]; if (gl && !key_in_group(e, g, gl)) continue; char m[320]; size_t l = key_meta_json(e, m, sizeof m); if (!l) continue;
     if (k + l + 5 > sizeof buf) { if (httpd_resp_send_chunk(r, buf, (ssize_t)k) != ESP_OK) return ESP_FAIL; k = 0; }
-    k += snprintf(buf + k, sizeof buf - k, "%s%s", first ? "" : ",", m); first = false; }
+    if (!first) buf[k++] = ','; memcpy(buf + k, m, l); k += l; buf[k] = 0; first = false; }
   if (k + 3 > sizeof buf) { if (httpd_resp_send_chunk(r, buf, (ssize_t)k) != ESP_OK) return ESP_FAIL; k = 0; }
   k += snprintf(buf + k, sizeof buf - k, "]}"); if (httpd_resp_send_chunk(r, buf, (ssize_t)k) != ESP_OK) return ESP_FAIL; return httpd_resp_send_chunk(r, nullptr, 0); }
 static esp_err_t h_v(httpd_req_t* r) { NEED_SESSION; (void)S; bus::rest_all_sets(20000); static LiveItem it[96]; size_t n = bus::snapshot(it, 96);   // jak /api/state: komplet danych 'na zywo', ale w kluczach
