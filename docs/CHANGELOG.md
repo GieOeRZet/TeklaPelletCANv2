@@ -16,6 +16,7 @@
 ### Karta modern
 - Karta **modern** (`custom:teklapelletcan-modern-card`) przepisana na bazie karty classic: wszystkie ekrany (Pulpit, menu wg drzewa RE i poziomu PIN 0-3, Kociol, Palnik, Ogrzewanie 1-4, CWU, Bufor, Solary, Kaskada, Magazyn, Alarmy z POTWIERDZ, Info, Statystyki, Siec, Internet, Konfiguracja, Test wyjsc, Program z oknem dnia), listy nastaw w grupach poziomow, okna (liczba, wybor, tryb, Zasilanie, Paliwo, PIN) z zapisem do kotla dopiero po OK, widgety warunkowe i animacje wg `rules.json`, w wygladzie aplikacji Android "Modern Glass" (szklo, motyw jasny/ciemny, wskazniki LED w kolorze akcentu).
 - Opcje karty: `entry_id`, `mode: auto|dark|light`, `level` (0..3), `screen` (jak w classic, `:nastawy` = lista nastaw). Opis, pokrycie i luki: `docs/KARTA_MODERN.md`; zrzuty: `docs/zrzuty_karta_modern/`.
+- - Karta modern, korekta tresci (decyzja wlasciciela: wyglad i uklad bez zmian, tresc wg RE/classic): dolna belka = 7 pol oryginalnego Pulpitu (menu, paliwo, palnik, CO1, CO2, CWU, zasilanie) na wszystkich ekranach, etykiety menu jak classic, usuniete elementy spoza oryginalu (status Kociola i CO, druga pompa CWU), ruszt zawsze aktywny, etykiety wierszy z layout.json, okna czasu/daty (podglad). Tabela: `docs/KARTA_MODERN_ZGODNOSC.md`.
 - DEV: `tools/card_dev/dev_modern.html` + `modern_server.js` (port 8131), `modern_shot.js`, `modern_dlgshot.js`, `modern_click.js` (testy prawdziwych klikow). Integracja, API, `__init__.py` i wersja bez zmian; karta classic nietknieta.
 
 ## Niewydane (karta: zapis dopiero po OK)

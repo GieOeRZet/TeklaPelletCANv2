@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'), port = process.env.PORT || 8131; let fail = 0;
 const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fail++; };
 (async () => { const b = await chromium.launch();
-  const open = async (q, w = 1000) => { const p = await b.newPage({ viewport: { width: w, height: Math.round(w * 272 / 480) + 4 } }); p.on('pageerror', e => { console.log('PAGEERROR', e.message); fail++; }); await p.goto(`http://localhost:${port}/dev_modern.html?s=full&w=${w}&mode=dark` + q); await p.waitForTimeout(700); return p; };
+  const open = async (q, w = 1000) => { const p = await b.newPage({ viewport: { width: w, height: Math.round(w * 272 / 480) + 4 } }); p.on('pageerror', e => { console.log('PAGEERROR', e.message); fail++; }); await p.goto(`http://localhost:${port}/dev_modern.html?w=${w}&mode=dark` + (/[?&]s=/.test(q) ? '' : '&s=full') + q); await p.waitForTimeout(700); return p; };
   const writes = p => p.evaluate(() => CALLS.filter(c => c.type.endsWith('/write')).map(c => c.pid + '=' + c.value));
   const T = (p, sel) => p.locator('teklapelletcan-modern-card ' + sel);
   const click = async (p, sel, o) => { await T(p, sel).first().click(o); await p.waitForTimeout(250); };
@@ -19,7 +19,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fail++;
   p = await open(''); await click(p, '.pill'); ok(await T(p, '.dlg .mb').count() === 4, 'okno trybu: 4 kolumny'); await click(p, '.dlg .mb >> nth=3'); ok((await writes(p)).length === 0, 'wybor trybu nie zapisuje przed OK'); await click(p, '.dlg .btn:has-text("OK")'); ok((await writes(p)).includes('0x2002=3'), 'OK zapisuje tryb 0x2002=3 (MAN)');
   await p.close();
   // 3. zasilanie z potwierdzeniem
-  p = await open(''); await click(p, '.tab:has-text("Power")'); ok(await T(p, '.dlg').count() === 1, 'okno Zasilanie'); await click(p, '.dlg [data-sw]'); await click(p, '.dlg .btn:has-text("OK")'); ok(/Wyłączyć|Włączyć/.test(await T(p, '.dlg').innerText()) && (await writes(p)).length === 0, 'potwierdzenie przed zapisem'); await click(p, '.dlg .btn:has-text("Tak")'); ok((await writes(p)).some(x => /^0x2005=/.test(x)), 'zapis 0x2005 po potwierdzeniu: ' + await writes(p));
+  p = await open(''); await click(p, '.bs[data-k="power"]'); ok(await T(p, '.dlg').count() === 1, 'okno Zasilanie'); await click(p, '.dlg [data-sw]'); await click(p, '.dlg .btn:has-text("OK")'); ok(/Wyłączyć|Włączyć/.test(await T(p, '.dlg').innerText()) && (await writes(p)).length === 0, 'potwierdzenie przed zapisem'); await click(p, '.dlg .btn:has-text("Tak")'); ok((await writes(p)).some(x => /^0x2005=/.test(x)), 'zapis 0x2005 po potwierdzeniu: ' + await writes(p));
   await p.close();
   // 4. paliwo
   p = await open(''); await click(p, '.mt:has-text("Paliwo")'); await click(p, '.dlg [data-d="15"]'); ok((await writes(p)).length === 0, 'paliwo +15 nie zapisuje przed OK'); await click(p, '.dlg .btn:has-text("OK")'); ok((await writes(p)).some(x => /^0x3601=/.test(x)), 'OK zapisuje 0x3601'); await click(p, '.mt:has-text("Paliwo")'); await click(p, '.dlg [data-feed]'); ok((await writes(p)).includes('0x2259=2'), 'Podaj paliwo = 0x2259=2 od razu');
@@ -35,4 +35,8 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fail++;
   p = await open('&screen=test_wyjsc&level=1'); await click(p, '.seg span:has-text("ON") >> nth=0'); ok((await writes(p)).includes('0x2296=2'), 'Test wyjsc: ON = 0x2296=2'); await p.close();
   // 9. instancja CO3: PID = baza + 2
   p = await open('&screen=co3:nastawy&level=1&s=full'); const row = T(p, '.it >> nth=0'); ok(await row.count() === 1, 'lista CO3'); await row.click(); await p.waitForTimeout(200); await click(p, '.dlg [data-d="1"]').catch(() => {}); await click(p, '.dlg .btn:has-text("OK")'); const w9 = await writes(p); ok(w9.length === 1 && /^0x2034=/.test(w9[0]), 'CO3: zapis na 0x2034 (0x2032+2): ' + w9); await p.close();
+  // 10. dolna belka oryginalu: menu / paliwo / palnik / CO / zasilanie, pola nieskonfigurowane nieaktywne (scenariusz owner: CO1 + CWU)
+  p = await open('&s=owner'); ok(await T(p, '.nav .bs').count() === 7, 'belka: 7 pol'); ok(await T(p, '.nav .bs.off').count() === 1, 'belka (owner: CO1+CWU): puste tylko CO2'); await click(p, '.bs[data-k="menu"]'); ok(await T(p, '.mi').count() > 5, 'belka: menu otwiera MENU');
+  await click(p, '.bs[data-k="fuel"]'); ok(/Paliwo/.test(await T(p, '.dlg h3').innerText()), 'belka: paliwo otwiera okno Paliwo'); await p.mouse.click(5, 5); await click(p, '.bs[data-k="palnik"]'); ok(/Palnik/.test(await T(p, '.ttl').first().innerText()), 'belka: palnik otwiera Palnik'); await click(p, '.bs[data-k="co1"]'); ok(/Ogrzewanie/.test(await T(p, '.ttl').first().innerText()), 'belka: CO1'); await click(p, '.bs[data-k="cwu"]'); ok(/Ciepła woda/.test(await T(p, '.ttl').first().innerText()), 'belka: CWU'); await click(p, '[data-a="home"]'); ok(await T(p, '.nav .bs').count() === 7 && await T(p, '.logo').count() === 1, 'przycisk Home wraca na Pulpit');
+  await click(p, '[data-k="czas"]'); ok(/Ustaw czas/.test(await T(p, '.dlg h3').innerText()), 'zegar otwiera okno Ustaw czas (podglad)'); ok((await writes(p)).length === 0, 'okno czasu nie zapisuje'); await p.close();
   console.log(fail ? 'BLEDY: ' + fail : 'WSZYSTKO OK'); await b.close(); process.exit(fail ? 1 : 0); })();

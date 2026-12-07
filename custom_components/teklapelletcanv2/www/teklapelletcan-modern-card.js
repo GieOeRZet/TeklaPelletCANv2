@@ -68,7 +68,7 @@ const CSS = `
 .btn.pr{background:var(--acc);color:var(--onacc);border-color:var(--acc);font-weight:600}
 .sc{position:absolute;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;touch-action:pan-y;overscroll-behavior:contain}.sc::-webkit-scrollbar{display:none}
 .mg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:1px 1px 6px}
-.mi{height:42px;display:flex;align-items:center;gap:8px;padding:0 9px;font-size:11.5px;cursor:pointer;position:relative}.mi svg{width:20px;height:20px;flex:none;stroke:var(--acc);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.mi .vv{margin-left:auto;color:var(--acc);font-weight:600;font-size:11px}.mi span{overflow:hidden;text-overflow:ellipsis;line-height:13px}
+.mi{height:42px;display:flex;align-items:center;gap:8px;padding:0 9px;font-size:11.5px;cursor:pointer;position:relative}.mi svg{width:20px;height:20px;flex:none;stroke:var(--acc);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.mi .vv{margin-left:auto;color:var(--acc);font-weight:600;font-size:11px}.mi span{overflow:hidden;line-height:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .lst{padding:2px 12px 8px}.it{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}.it:last-child{border-bottom:0}.it .vl{font-weight:600;white-space:nowrap;color:var(--tx)}.it.ro{cursor:default}
 .sp{display:flex;align-items:center;gap:6px;padding:8px 0 2px;font-size:9px;letter-spacing:.9px;color:var(--mut);text-transform:uppercase}.sp svg{width:13px;height:13px;stroke:var(--mut);fill:none;stroke-width:2}
 .sw{width:34px;height:19px;border-radius:10px;border:1.5px solid rgba(var(--ink),.45);position:relative;flex:none}.sw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--mut);transition:left .12s}.sw.on{background:var(--acc);border-color:var(--acc)}.sw.on::after{left:17px;background:var(--onacc)}
@@ -84,6 +84,11 @@ const CSS = `
 .pd{display:flex;gap:10px;justify-content:center;height:22px;align-items:center;font-size:24px;letter-spacing:6px}
 .pr1{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px}.pr1 .lbl{width:92px}
 .card .dlg,.card.light .dlg{background:var(--dlg)}
+.nav .bs{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border-radius:10px}.nav .bs.off{cursor:default}.nav .bs.act{background:rgba(var(--ink),.10)}
+.bs .bl{position:absolute;left:50%;top:2px;width:24px;height:3px;margin-left:-12px;border-radius:2px;background:var(--idle)}.bs .bl.on{background:var(--acc)}
+.bs .ic2{display:block;width:34px;height:22px;background:var(--tx2);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;margin-top:3px}.bs.act .ic2{background:var(--tx)}.bs.off .ic2{display:none}
+.bs .fw{position:relative;width:34px;height:20px;margin-top:2px}.bs .fw i{position:absolute;left:0;top:0;width:34px;height:20px;margin:0}.bs .kg{font-size:8.5px;line-height:10px;color:var(--tx2);height:10px}
+.slot .ar2{position:absolute;right:0;bottom:12px;width:16px;height:6px;background:var(--acc);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
 .mu{color:var(--mut)}.ac2{color:var(--acc)}
 .st{position:absolute;right:10px;top:46px;font-size:9px;color:var(--warn);z-index:3;pointer-events:none}
 .ph{position:absolute;left:0;right:0;top:60px;text-align:center;font-size:13px;color:var(--mut)}
@@ -216,14 +221,19 @@ class TeklaPelletCANModernCard extends HTMLElement {
   }
   _hdHtml(title, sub) {
     const home = title === null, conn = this._conn === true, lv = this.level, w1 = this._v("0x215F"), w2 = this._v("0x3721"), wx = home && (this._v("0x3505") ?? 1) !== 0 && w1 !== undefined ? `<span style="margin-right:12px">${this._v("0x3729") === 1 ? "☀" : "❄"} ${fx(w1)}°C${w2 !== undefined ? " · śr. " + fx(w2) + "°C" : ""}</span>` : "";   // pogoda (jak Home panelu): 0x215F, srednia 0x3721, pora roku 0x3729
-    const left = home ? `<img class="logo" src="${BASE}img/ergie_logo.png" alt="">` : `<div class="ib g clk" data-a="back">${svg("back")}</div>`;
+    const now = new Date(), clk = home ? `<span class="clk" data-a="clock" data-k="czas" style="margin:0 8px 0 12px;font-size:15px;font-weight:600">${now.getHours()}:${String(now.getMinutes()).padStart(2, "0")}</span><span class="clk mu" data-a="clock" data-k="data" style="font-size:11px">${["Niedziela", "Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota"][now.getDay()]}</span>` : "";   // zegar i dzien tygodnia jak w naglowku Home panelu; klik = okna Ustaw czas / Ustaw date
+    const left = home ? `<img class="logo" src="${BASE}img/ergie_logo.png" alt="">${clk}` : `<div class="ib g clk" data-a="back">${svg("back")}</div>`;
     const mid = home ? `<div class="ttl" style="text-align:right;font-size:11px;font-weight:400;color:var(--tx2)">${wx}<span class="dot ${conn ? "ok" : this._conn === false ? "bad" : ""}"></span>${conn ? "Połączono" : this._conn === false ? "Brak połączenia" : "Czekam na moduł"}</div>` : `<div class="ttl">${esc(title)}${sub ? `<span class="sub">${esc(sub)}</span>` : ""}</div>`;
-    return `<div class="hd">${left}${mid}${lv > 0 ? `<div class="ib g clk" data-a="pin">${svg("key")}${lv}</div>` : ""}<div class="ib g clk" data-a="go" data-s="ALM">${svg("bell")}${this._almAny ? '<i class="rd"></i>' : ""}</div></div>`;
+    return `<div class="hd">${left}${mid}${lv > 0 ? `<div class="ib g clk" data-a="pin">${svg("key")}${lv}</div>` : ""}${home ? "" : `<div class="ib g clk" data-a="home">${svg("home")}</div>`}<div class="ib g clk" data-a="go" data-s="ALM">${svg("bell")}${this._almAny ? '<i class="rd"></i>' : ""}</div></div>`;
   }
-  _navHtml(cur) {
-    const here = cur === "HOME" ? "home" : cur === "MENU" ? "menu" : (cur.startsWith("SCR:") || cur.startsWith("LIST:") || cur.startsWith("PROGRAM:")) ? cur.split(":")[1] : "", on = (this._v("0x2005") ?? 0) !== 0;
-    const tabs = [["home", "Pulpit", "home"], ["kociol", "Kocioł", "boiler"]]; if (this._coCount() >= 1) tabs.push(["co1", "CO", "co"]); if (this._cwuOn()) tabs.push(["cwu", "CWU", "cwu"]); tabs.push(["power", "Power", "power"], ["menu", "Menu", "menu"]);
-    return `<div class="nav g">${tabs.map(([id, t, g]) => `<div class="tab ${id === "power" ? "pw" + (on ? " on" : "") : ""} ${here === id || (id === "co1" && /^co\d$/.test(here)) ? "sel" : ""}" data-a="nav" data-id="${id}">${svg(g)}<span>${t}</span></div>`).join("")}</div>`;
+  _navHtml(cur) {   // dolna belka = belka oryginalu (Home, classic _home): 7 pol menu | paliwo (kg) | palnik | CO1 | CO2 | CWU | zasilanie; LED wg home_indicators.json (RE); pola nieskonfigurowane (CO wg 0x2105, CWU wg 0x2106) puste i nieaktywne
+    const v = p => this._v(p), on = p => (v(p) ?? 0) !== 0, co = this._coCount(), cwu = this._cwuOn(), st = R(v("0x2007") ?? 0), ic = n => `<i class="ic2" style="--m:url(${this._bm(n)})"></i>`;
+    const here = cur === "MENU" ? "menu" : cur.startsWith("SCR:") || cur.startsWith("LIST:") || cur.startsWith("PROGRAM:") ? cur.split(":")[1] : "";
+    const slot = (k, inner, led, off) => `<div class="bs${off ? " off" : ""}${here === k ? " act" : ""}" ${off ? "" : `data-a="bar" data-k="${k}"`}>${led === undefined ? "" : `<i class="bl${led ? " on" : ""}"></i>`}${inner}</div>`;
+    const kg = v("0x3601"), res = v("0x3603") ?? 0, low = res > 0 && kg !== undefined && kg <= res, k = kg ?? 0, lv = k >= 100 ? 1 : k >= 80 ? 0.6 : k >= 60 ? 0.4 : k >= 40 ? 0.25 : k >= 30 ? 0.18 : k >= 10 ? 0.1 : 0;   // liczba kropek zasobnika maleje z paliwem (INFERENCE progow, jak classic)
+    const fuel = `<div class="fw"><i style="--m:url(${this._bm(51)});background:var(--tx2);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat"></i><i style="--m:url(${this._bm(52)});background:var(--acc);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;clip-path:inset(${Math.round((1 - lv) * 100)}% 0 0 0)"></i>${low ? `<i style="--m:url(${this._bm(53)});background:var(--warn);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat"></i>` : ""}</div><span class="kg" style="${low ? "color:var(--warn)" : ""}">${kg === undefined ? "" : R(kg) + "kg"}</span>`;
+    const lock = v("0x2006") === 0 ? `<i class="ic2" style="--m:url(${this._bm(72)});position:absolute;right:12px;top:5px;width:8px;height:12px;margin:0;background:var(--bad)"></i>` : "";
+    return `<div class="nav g">${slot("menu", ic(77))}${slot("fuel", fuel)}${slot("palnik", ic(43) + lock, st !== 0 && st !== 9 && st !== 10)}${slot("co1", ic(144), co >= 1 && on("0x2064"), co < 1)}${slot("co2", ic(146), co >= 2 && on("0x2065"), co < 2)}${slot("cwu", ic(174), cwu && on("0x2014") && on("0x2005"), !cwu)}${slot("power", ic(115), on("0x2005"))}</div>`;
   }
   _viewHtml(cur) {
     const [k, a] = cur.split(":"); let body = "";
@@ -248,7 +258,7 @@ class TeklaPelletCANModernCard extends HTMLElement {
       <div class="a kv" style="left:108px;top:112px">${fx(v("0x3706"))} kW · ${fx(v("0x3710"))} kg/h</div>
       <div class="leds" style="padding:0 8px;bottom:6px">${bar}</div></div>`;
     const tiles = []; const set = (x) => x === undefined ? "…" : fx(x);
-    for (let i = 1; i <= this._coCount(); i++) { const pm = v(hx(0x2064 + i - 1)); tiles.push({ s: "SCR:co" + i, n: this._coCount() <= 1 ? "CO" : "CO " + i, g: "co", val: fx(v(hx(0x4001 + i - 1))), u: "°C", sub: "→ " + set(v(hx(0x22F5 + i - 1))) + " °C", on: (pm ?? 0) !== 0 }); }
+    for (let i = 1; i <= this._coCount(); i++) { const pm = v(hx(0x2064 + i - 1)); tiles.push({ s: "SCR:co" + i, n: this._coCount() <= 1 ? "CO" : "CO " + i, g: "co", val: fx(v(hx(0x4001 + i - 1))), u: "°C", sub: pm === undefined ? "…" : CMODE[R(pm)] || "…", m: 1, on: (pm ?? 0) !== 0 }); }
     if (this._cwuOn()) tiles.push({ s: "SCR:cwu", n: "CWU", g: "cwu", val: fx(v("0x2110")), u: "°C", sub: "→ " + set(v("0x201A")) + " °C", on: on("0x2014") });
     const kg = v("0x3601"), res = v("0x3603") ?? 0, cap = v("0x3600"); tiles.push({ a: "fuel", n: "Paliwo", g: "fuel", val: fx(kg), u: "kg", sub: "≈ " + fx(cap, 1) + " kg", warn: res > 0 && kg !== undefined && kg <= res, m: 1 });
     if ((this._cfgVal("0x2107") ?? 0) !== 0) tiles.push({ s: "SCR:bufor", n: "Bufor", g: "buf", val: fx(v("0x2112")), u: "°C", sub: fx(v("0x2113")) + " °C", m: 1 });
@@ -262,10 +272,15 @@ class TeklaPelletCANModernCard extends HTMLElement {
     const v = p => this._v(p), on = p => (v(p) ?? 0) !== 0, lb = (b.l || "").split(" ")[0];
     if (b.k === "pump") { if (id.startsWith("co") && v(hx(0x22A1 + +id.slice(2) - 1)) === 5) return ""; return this._led([138, 139, 140, 141, 142, 143], on(b.p), 75, lb); }
     if (b.k === "mixer") { const m = R(v(b.p) ?? 0); if (m !== 1 && m !== 2) return ""; return this._led([105], true, 1e9, "Mieszacz", `<span class="ar">${m === 1 ? "◀" : "▶"}</span>`); }   // mieszacz widoczny tylko dla typu 1/2; strzalka wg bm 106/107
-    if (b.k === "grate") return this._led([59, 59], on(b.p), 625, home ? "" : "Ruszt");
+    if (b.k === "grate") return this._led([59, 59], true, 625, home ? "" : "Ruszt", `<i class="ar2" style="--m:url(${this._bm(R(v(b.p) ?? 0) === 2 ? 109 : 108)})"></i>`);   // ruszt i strzalki: w oryginale zawsze widoczne (vis=1 w kazdym stanie); strzalki 109 przy 0x2276==2 (INFERENCE)
+    if (b.k === "sens" || b.k === "sens2") { const r = this._rules("magazyn").filter(x => x.it.k === "img" && x.show && x.it.x === (b.k === "sens" ? 170 : 370)); if (!r.length) return ""; return this._led([30], r[0].bm === 30, 1e9, b.k === "sens" ? "Poziom" : "Rezerwa"); }   // czujniki Magazynu: bm29/30 wg regul (INFERENCE 0x3524: 0->29, 1->30)
     let label = home ? "" : lb; if (b.n && on(b.p)) { if (b.hm) { /* czas do czyszczenia pokazuje regula zapalarki */ label = ""; } else label = fx(v(b.n), b.nd ? 1 : 0); }
     if (b.hm) { const e = this._ruleLine(id, "145,200"); label = e || ""; }
     return this._led(b.fr, on(b.p), b.fr.length === 2 ? 350 : b.fr[0] === 8 ? 150 : b.fr[0] === 65 ? 450 : 350, label);
+  }
+  _kvt(tid, val) { const T = (this._d.LAY.texts[tid] || {}).pl || ""; return `<div class="kv">${esc(T.split("=")[0])}: <b>${esc(val)}</b></div>`; }
+  _bars(id) {   // wskazniki ekranu wg RE/classic (nic ponad oryginal): CWU tylko pompa 0x2278; Magazyn: silniki + czujniki (reguly)
+    const d = (this._d.A.screens[id].bar || []).slice(); if (id === "cwu") return d.filter(b => b.p !== "0x3749"); if (id === "magazyn") return d.concat([{ k: "sens" }, { k: "sens2" }]); return d;
   }
   _screenPids(id) {
     const RS = this._d.RU && this._d.RU.screens[ID2NODE[id]], base = { solary: ["0x2101", "0x2102", "0x2103", "0x2109", "0x3120"], co1: [], palnik: ["0x3007"], bufor: [], cwu: ["0x2278"] }[id] || [];
@@ -300,7 +315,7 @@ class TeklaPelletCANModernCard extends HTMLElement {
   _kvLines(id) {   // wiersze tekstowe (etykieta, wartosc) z regul ekranu
     const out = [], v = p => this._v(p); const L = (l, val) => out.push(`<div class="kv">${esc(l)}: <b>${esc(val)}</b></div>`);
     this._rules(id).slice().sort((a, b) => a.it.y - b.it.y || a.it.x - b.it.x).forEach(r => {
-      if (r.it.k === "txt") { if (!r.show || r.txt === null) return; const lab = POS_LABEL[r.key]; if (r.key === "145,200" || r.key === "23,80" || (id.startsWith("co") && r.key === "138,45")) return; if (id === "kaskada" || id === "magazyn") return; if (r.tpl.includes("=")) out.push(`<div class="kv"><b>${esc(r.txt.replace("=", " = "))}</b></div>`); else if (lab) L(lab, r.txt); }
+      if (r.it.k === "txt") { if (!r.show || r.txt === null) return; const lab = POS_LABEL[r.key]; if (r.key === "145,200" || r.key === "23,80" || (id.startsWith("co") && r.key === "138,45")) return; if (id === "kaskada" || id === "magazyn") return; if (r.tpl.includes("=")) { const q = r.txt.split("="); out.push(`<div class="kv">${esc(q[0])}: <b>${esc(q.slice(1).join("="))}</b></div>`); } else if (lab) L(lab, r.txt); }
       else if (r.show && (r.bm === 177 || r.bm === 178) && id.startsWith("co")) L("Styk", r.bm === 177 ? "zwarty" : "rozwarty");
     });
     return out;
@@ -317,23 +332,23 @@ class TeklaPelletCANModernCard extends HTMLElement {
   _scrHtml(id, cur) {
     const A = this._d.A, def = A.screens[id], v = p => this._v(p), on = p => (v(p) ?? 0) !== 0, co = /^co\d$/.test(id), n = co ? +id.slice(2) : 0;
     const modePid = id === "kociol" ? "0x2002" : def.mode, prog = modePid ? R(v(modePid) ?? -1) : null;
-    let art = "", status = "", statusCls = "", big = "", pillHtml = "", lines = [], bars = (def.bar || []);
+    let art = "", status = "", statusCls = "", big = "", pillHtml = "", lines = [], bars = this._bars(id);
     const stN = R(v("0x2007") ?? 0), burnerTxt = A.status.burner[stN] || "";
     const artImg = (src, mw, mh) => `<img class="a" src="${src}" style="left:8px;top:8px;width:140px;height:128px;object-fit:contain;pointer-events:none" alt="">`;
     let title = this._coTitle(id);
-    if (id === "kociol") { art = artImg(this._bm(A.boiler_images[String(R(v("0x370A") ?? 3))] || 12)); status = burnerTxt; statusCls = stN === 10 ? "bad" : (stN !== 0 && stN !== 9) ? "ok" : ""; big = fx(v("0x2001")); }
+    if (id === "kociol") { art = artImg(this._bm(A.boiler_images[String(R(v("0x370A") ?? 3))] || 12)); big = fx(v("0x2001")); }   // Kociol: w oryginale brak napisu statusu (status palnika tylko na Pulpicie i w Palniku)
     else if (id === "palnik") { art = artImg(BASE + "img/panel_burner.png") + (v("0x3007") !== undefined ? `<div class="a kv" style="left:14px;top:112px;font-weight:600">F${Math.max(1, Math.floor(v("0x3007") / 10))}</div>` : ""); status = burnerTxt; statusCls = stN === 10 ? "bad" : ""; }
-    else if (co) { art = artImg(BASE + "img/panel_radiator.png"); big = fx(v(def.big[0])); const sv = v(def.status); status = sv === undefined ? "" : A.status.ch[R(sv)] || ""; const nm = this._ruleLine(id, "138,45"); if (nm) title = nm; }
+    else if (co) { art = artImg(BASE + "img/panel_radiator.png"); const bg = this._rules(id).find(x => x.key === "23,80"); big = bg && bg.show && bg.txt !== null ? bg.txt : ""; const nm = this._ruleLine(id, "138,45"); if (nm) title = nm; }
     else if (id === "cwu") { art = artImg(BASE + "img/panel_tank_cwu.png"); big = fx(v("0x2110")); }
     else if (id === "bufor") art = artImg(BASE + "img/panel_tank_buffer.png");
     else if (id === "solary") { art = artImg(BASE + "img/panel_solar.png"); big = fx(v("0x2109")); const sv = v("0x3120"); status = sv === undefined ? "" : A.status.solar[R(sv)] || ""; }
     else if (id === "magazyn") art = `<img class="a" src="${BASE}img/panel_warehouse.png" style="left:8px;top:20px;width:150px;object-fit:contain;border-radius:8px;pointer-events:none" alt="">`;
     // pill: nastawa + tryb
     if (id === "kociol") { const r4 = v("0x2004"), r3 = v("0x2003"), sv = r4 !== undefined && r4 >= 60 ? r4 : r3; pillHtml = `<div class="pill" data-a="mode" data-id="kociol">${sv === undefined ? "…" : R(sv)} °C<b>${KMODE[prog] || "…"}</b></div>`; }
-    else if (modePid) { const sv = def.pill ? v(def.pill) : undefined; pillHtml = `<div class="pill" data-a="mode" data-id="${id}">${def.pill ? "→ " + fx(sv) + " °C" : ""}<b>${CMODE[prog] || "…"}</b></div>`; }
+    else if (modePid) { const sv = def.pill ? v(def.pill) : undefined; pillHtml = `<div class="pill" data-a="mode" data-id="${id}">${id === "cwu" ? fx(sv, 0) + " °C" : ""}<b>${CMODE[prog] || "…"}</b></div>`; }   // CO: w oryginale sama ikona trybu (bez liczby); CWU: liczba 0x201A + ikona
     // wiersze
-    if (id === "kociol") { if (on("0x350A") && v("0x4000") !== undefined) lines.push(`<div class="kv">T. powrotu: <b>${fx(v("0x4000"))} °C</b></div>`); if (on("0x350D") && v("0x3333") !== undefined) lines.push(`<div class="kv">Ciśnienie: <b>${fx(v("0x3333"), 0)} mbar</b></div>`); if (v("0x3628")) lines.push(`<div class="kv">Energia łącznie: <b>${fx(v("0x3628"), 0)} kWh</b></div>`); }
-    else if (id === "palnik") { [["Spalanie", "0x3710", 1, "kg/h"], ["Moc", "0x3706", 1, "kW"], ["Moc", "0x4005", 0, "%"], ["Jasność", "0x2250", 0, ""], ["T. palnika", "0x226C", 0, "°C"]].forEach(([l, p, d, u]) => lines.push(`<div class="kv">${l}: <b>${fx(v(p), d)}${u ? " " + u : ""}</b></div>`)); }
+    if (id === "kociol") { if (on("0x350A") && v("0x4000") !== undefined) lines.push(this._kvt(341, fx(v("0x4000")))); if (on("0x350D") && v("0x3333") !== undefined) lines.push(this._kvt(339, fx(v("0x3333"), 0))); if (v("0x3628")) lines.push(this._kvt(340, fx(v("0x3628"), 0))); }   // etykiety i warunki jak classic (tid 341/339/340)
+    else if (id === "palnik") [[345, "0x3710", 1], [343, "0x3706", 1], [344, "0x4005", 0], [336, "0x2250", 0], [338, "0x226C", 0]].forEach(([t, p, d]) => lines.push(this._kvt(t, fx(v(p), d))));
     else if (id === "solary") [["Temp. 2", "0x2102", 1, "°C"], ["Temp. 3", "0x2103", 1, "°C"], ["Moc", "0x2101", 0, "W"]].forEach(([l, p, d, u]) => lines.push(`<div class="kv">${l}: <b>${fx(v(p), d)} ${u}</b></div>`));
     lines = lines.concat(this._kvLines(id));
     if (id === "kaskada") return this._hdHtml(title, null) + this._cascHtml(id) + this._navHtml(cur);
@@ -342,8 +357,8 @@ class TeklaPelletCANModernCard extends HTMLElement {
     const gear = `<div class="a btn g clk" data-a="go" data-s="LIST:${id}" style="right:12px;bottom:10px">${svg("gear")}Nastawy</div>`;
     let right = "";
     if (id === "bufor") right = `<div class="a" style="left:162px;top:10px"><div class="kv">Góra</div><div class="big m">${fx(v("0x2112"))}<small>°C</small></div></div><div class="a" style="left:300px;top:10px"><div class="kv">Dół</div><div class="big m">${fx(v("0x2113"))}<small>°C</small></div></div><div class="a" style="left:162px;top:84px;display:flex;flex-direction:column;gap:1px">${lines.join("")}</div>`;
-    else if (id === "palnik") right = `<div class="a stt${statusCls === "bad" ? " bad" : ""}" style="left:162px;top:8px;font-size:22px;font-weight:300;line-height:26px"><span class="dot${stN !== 0 && stN !== 9 && stN !== 10 ? " ok" : stN === 10 ? " bad" : ""}"></span>${esc(burnerTxt)}</div><div class="a" style="left:162px;top:44px;display:flex;flex-direction:column;gap:2px;font-size:12px">${lines.join("")}</div>`;
-    else if (id === "magazyn") right = `<div class="a" style="left:176px;top:14px;display:flex;flex-direction:column;gap:3px">${(def.kv || []).map(k => `<div class="kv">${k[0]}: <b>${fx(v(k[1]), 0)}</b></div>`).join("")}</div>`;
+    else if (id === "palnik") right = `<div class="a stt${statusCls === "bad" ? " bad" : ""}" style="left:162px;top:8px;font-size:22px;font-weight:300;line-height:26px"><span class="dot${stN !== 0 && stN !== 9 && stN !== 10 ? " ok" : stN === 10 ? " bad" : ""}"></span>${esc(burnerTxt)}</div><div class="a" style="left:162px;top:42px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,auto);column-gap:22px;row-gap:2px;font-size:12px">${lines.join("")}</div>`;
+    else if (id === "magazyn") right = "";
     else right = `${status ? `<div class="a stt ${statusCls}" style="left:162px;top:8px"><span class="dot${statusCls === "ok" ? " ok" : statusCls === "bad" ? " bad" : ""}"></span>${esc(status)}</div>` : ""}${big ? `<div class="a big" style="left:162px;top:${status ? 24 : 14}px">${big}<small>°C</small></div>` : ""}<div class="a" style="left:162px;top:80px;display:flex;align-items:center;gap:8px">${pillHtml}${sch}</div><div class="a" style="left:162px;top:108px;display:grid;grid-template-columns:repeat(2,auto);column-gap:18px;row-gap:1px">${lines.join("")}</div>`;
     if (id === "palnik" || id === "bufor" || id === "magazyn") { /* bez pill */ }
     return this._hdHtml(title, null) + `<div class="tile g a" style="left:8px;top:48px;width:464px;height:178px;cursor:default">${art}${right}<div class="leds" style="right:120px">${barHtml}</div>${gear}</div>` + this._navHtml(cur);
@@ -361,7 +376,7 @@ class TeklaPelletCANModernCard extends HTMLElement {
     return `<div class="a" style="left:8px;top:48px;width:464px;height:122px;display:grid;grid-template-columns:repeat(${Math.max(1, cards.length)},1fr);gap:6px">${cards.join("") || '<div class="ph">Brak modułów kaskady</div>'}</div><div class="tile g a" style="left:8px;top:176px;width:464px;height:50px;cursor:default;display:flex;align-items:center;justify-content:space-between;padding:0 14px"><div style="display:flex;gap:16px">${lines || '<div class="kv">…</div>'}</div><div class="btn g clk" data-a="go" data-s="LIST:kaskada">${svg("gear")}Nastawy</div></div>`;
   }
   /* ---------- Menu ---------- */
-  _pol(t) { return ({ "Kociol": "Kocioł", "Ciepla woda": "Ciepła woda", "Historia alarmow": "Historia alarmów", "Informacje o programie": "Informacje", "Jezyk (Language)": "Język", "Alarm dzwiekowy (przelacznik)": "Alarm dźwiękowy", "Test wyjsc": "Test wyjść", "Siec": "Sieć", "Dodatkowy magazyn paliwa": "Magazyn paliwa" })[t] || t; }
+  _pol(t) { return ({ "Kociol": "Kocioł", "Ciepla woda": "Ciepła woda użytkowa", "Historia alarmow": "Historia alarmów", "Informacje o programie": "Informacje o programie", "Jezyk (Language)": "Język", "Alarm dzwiekowy (przelacznik)": "Alarm dźwiękowy", "Test wyjsc": "Test wyjść", "Siec": "Sieć", "Ogrzewanie 1": "Ogrzewanie obwód 1", "Ogrzewanie 2": "Ogrzewanie obwód 2", "Ogrzewanie 3": "Ogrzewanie obwód 3", "Ogrzewanie 4": "Ogrzewanie obwód 4", "Dodatkowy magazyn paliwa": "Dodatkowy magazyn paliwa" })[t] || t; }   // etykiety jak classic (_pol)
   _menuHtml() {
     const M = this._d.M, rv = p => this._v(p); const rows = this._menuRows = M.menu_rows.filter(r => this._visible(r));
     const items = rows.map((r, i) => { const lg = r.row === 15, sw = r.row === 16, lv = rv("0x0003"); let val = "";
@@ -462,6 +477,13 @@ class TeklaPelletCANModernCard extends HTMLElement {
       const loop = async () => { const n = await rd(); show(n); if (n !== undefined && n > seen) seen = n; const el = (Date.now() - t0) / 1000, done = (seen > 0 && n !== undefined && n <= 0) || el > Math.max(seen, 30) + 10; if (!done && cd.isConnected) { setTimeout(loop, 1000); return; } this._feeding = false; }; setTimeout(loop, 1000); };
     const d = this._modal("Paliwo", body, [["Anuluj"], ["OK", () => { if (cur === cur0) return true; this._write("0x3601", cur).then(e => { if (e) er.textContent = e; else { d._close(); this._build(true); } }); return false; }, 1]]);
   }
+  _timeDlg(kind) {   // okna "Ustaw czas" / "Ustaw date" z Home (classic _timeDialog): kolumny walca z biezacym czasem HA; tylko podglad - zapis zegara kotla (0x2165, tor 0x372F) jest wylaczony (tylko reczna synchronizacja z aplikacji)
+    const L = this._d.LAY, T = n => (L.texts[n] || {}).pl || "", now = new Date(), col = (arr, cur) => `<div style="text-align:center;min-width:56px">${arr.map(([t, c]) => `<div style="font-size:${c ? 24 : 15}px;line-height:${c ? 30 : 24}px;color:${c ? "var(--acc)" : "var(--mut)"};font-weight:${c ? 600 : 400}">${t}</div>`).join("")}</div>`;
+    const wheel = (v, lo, hi, f) => [-1, 0, 1].map(d => (v + d < lo || v + d > hi) ? ["&nbsp;", 0] : [f(v + d), d === 0]);
+    let body; if (kind === "czas") body = `<div style="display:flex;justify-content:center;gap:10px">${col(wheel(now.getHours(), 0, 23, x => String(x).padStart(2, "0")))}<div style="font-size:24px;line-height:30px;margin-top:24px">:</div>${col(wheel(now.getMinutes(), 0, 59, x => String(x).padStart(2, "0")))}</div>`;
+    else { const M = T(335).split(/(?:\\n|\n)+/); body = `<div style="display:flex;justify-content:center;gap:18px">${col(wheel(now.getDate(), 1, 31, String))}${col(wheel(now.getMonth() + 1, 1, 12, x => M[x - 1] || x))}${col(wheel(now.getFullYear(), 2015, 2099, String))}</div>`; }
+    this._modal(T(kind === "czas" ? 333 : 334), body + '<div class="mu" style="font-size:9.5px;text-align:center;margin-top:6px">podgląd bieżącego czasu HA (zapis zegara kotła wyłączony)</div>', [["OK", null, 1]]);
+  }
   _pinDlg() {
     let pin = ""; const body = document.createElement("div"); body.innerHTML = `<div class="pd"></div><div class="er" style="text-align:center"></div><div class="kp">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "⌫", 0, ""].map(k => k === "" ? "<span></span>" : `<div class="btn g clk" data-k="${k}">${k}</div>`).join("")}</div>`;
     const pd = body.querySelector(".pd"), er = body.querySelector(".er"), paint = () => { pd.textContent = pin.length ? "•".repeat(pin.length) : "○ ○ ○ ○"; }; paint();
@@ -515,7 +537,7 @@ class TeklaPelletCANModernCard extends HTMLElement {
     const V = p => this._v(p), a = (b, n) => Array.from({ length: n }, (_, i) => hx(b + i)), txt = ps => { let o = ""; for (const p of ps) { const v = V(p); if (!v) break; for (let sh = 24; sh >= 0; sh -= 8) { const c = (v >>> sh) & 255; if (c) o += String.fromCharCode(c); } } return o; };
     const line = (l, v) => `<div class="it ro"><span>${l}</span><span class="vl">${esc(v)}</span></div>`, tg = (l, p) => `<div class="it" data-a="inettg" data-p="${p}"><span>${l}</span><span class="sw${V(p) ? " on" : ""}"></span></div>`;
     const q = V("0x373C") ?? 100;
-    return `<div class="sc g" style="left:8px;top:48px;width:464px;height:178px"><div class="lst">${line("SSID", txt(a(0x3730, 6)) || "…")}${line("Hasło Wi-Fi", txt(a(0x3736, 6)) ? "••••••••" : "…")}${line("Numer seryjny", V("0x373F") ? String(R(V("0x373F"))) : "…")}${line("PIN", V("0x3740") ? String(R(V("0x3740"))).slice(0, 6) : "…")}${tg("WiFi", "0x373E")}${tg("Zmiany zdalne", "0x3741")}${V("0x373D") === 2 ? line("Zasięg", q < 33 ? "słaby" : q < 66 ? "średni" : "dobry") : ""}</div></div>`;
+    return `<div class="sc g" style="left:8px;top:48px;width:464px;height:178px"><div class="lst">${line("SSID", txt(a(0x3730, 6)) || "…")}${line("PASSWORD", txt(a(0x3736, 6)) || "…")}${line("SERIAL", V("0x373F") ? String(R(V("0x373F"))) : "…")}${line("PIN", V("0x3740") ? String(R(V("0x3740"))).slice(0, 6) : "…")}${tg("WiFi", "0x373E")}${tg("Zmiany zdalne", "0x3741")}${V("0x373D") === 2 ? line("Zasięg", q < 33 ? "słaby" : q < 66 ? "średni" : "dobry") : ""}</div></div>`;
   }
   async _inetTg(p) { const e = await this._write(p, this._v(p) ? 0 : 1); if (e) this._err(e); else this._build(true); }
   _infoHtml() {
@@ -526,7 +548,7 @@ class TeklaPelletCANModernCard extends HTMLElement {
   _almHtml() {   // HISTORIA ALARMOW: NR 1 = najnowszy; POTWIERDZ dla niepotwierdzonych (bit 17 = NIEPOTWIERDZONY, MEASURED); czas pierscienia = czas RTC panelu (jak UTC)
     const l = this._al.list, pad = n => String(n).padStart(2, "0"); if (!l) return `<div class="ph">…</div>`; if (!l.length) return `<div class="ph">Brak alarmów w historii</div>`;
     const cards = l.map((a, i) => { const d = a.ts ? new Date(a.ts * 1000) : null, unc = a.unconfirmed !== undefined ? a.unconfirmed : a.acked;
-      return `<div class="alc g"><div class="r1"><span>NR ${i + 1} · KOD ${a.code}</span><span>${d ? pad(d.getUTCDate()) + "." + pad(d.getUTCMonth() + 1) + "." + d.getUTCFullYear() + " " + d.getUTCHours() + ":" + pad(d.getUTCMinutes()) : ""}</span></div><div class="tx">${esc(a.text || "")}</div><div class="r3"><span style="color:${a.active ? "var(--bad)" : "var(--ok)"};font-weight:600">${a.active ? "AKTYWNY" : "NIEAKTYWNY"}</span>${unc ? `<div class="btn g clk pr" data-a="ack" data-n="${a.n}" style="height:24px">POTWIERDŹ</div>` : '<span class="mu">potwierdzony</span>'}</div></div>`; }).join("");
+      return `<div class="alc g"><div class="r1"><span>NR: ${i + 1} · KOD: ${a.code}</span><span>${d ? "Powstanie: " + "" : ""}${d ? pad(d.getUTCDate()) + "." + pad(d.getUTCMonth() + 1) + "." + d.getUTCFullYear() + " " + d.getUTCHours() + ":" + pad(d.getUTCMinutes()) : ""}</span></div><div class="tx">${esc(a.text || "")}</div><div class="r3"><span style="color:${a.active ? "var(--bad)" : "var(--ok)"};font-weight:600">${a.active ? "AKTYWNY" : "NIEAKTYWNY"}</span>${unc ? `<div class="btn g clk pr" data-a="ack" data-n="${a.n}" style="height:24px">POTWIERDŹ</div>` : '<span class="mu">potwierdzony</span>'}</div></div>`; }).join("");
     return `<div class="sc" style="left:8px;top:48px;width:464px;height:178px">${cards}</div>`;
   }
   async _ack(n) { try { await this._ws({ type: "teklapelletcanv2/alarm_ack", n }); this._almAt = 0; this._almLoad(11); } catch (e) { this._modal("POTWIERDŹ", `<div class="er" style="font-size:12px">${esc((e && e.message) || "Nie udało się potwierdzić alarmu (wymagany moduł ≥ 0.5.38 i zapis włączony w integracji).")}</div>`, [["OK", null, 1]]); } }
@@ -534,6 +556,7 @@ class TeklaPelletCANModernCard extends HTMLElement {
   _click(e) {
     const t = e.target.closest("[data-a]"); if (!t || !this._view.contains(t)) return; const a = t.dataset.a, D = t.dataset;
     if (a === "back") this._back(); else if (a === "go") this._go(D.s);
+    else if (a === "bar") { const k = D.k; if (k === "power") this._powerDlg(); else if (k === "fuel") this._fuelDlg(); else { this._stack = k === "menu" ? ["HOME", "MENU"] : ["HOME", "SCR:" + k]; this._closeDlg(); this._enter(); this._build(true); } } else if (a === "home") this._toHome(); else if (a === "clock") this._timeDlg(D.k);
     else if (a === "nav") { const id = D.id; if (id === "power") this._powerDlg(); else if (id === "home") this._toHome(); else { this._stack = id === "menu" ? ["HOME", "MENU"] : ["HOME", "SCR:" + id]; this._closeDlg(); this._enter(); this._build(true); } }
     else if (a === "pin") this._pinDlg(); else if (a === "mode") this._modeDlg(D.id); else if (a === "fuel") this._fuelDlg();
     else if (a === "menurow") this._menuRow(+D.i); else if (a === "edit") this._editRow((this._rowsCur || [])[+D.i]);
