@@ -13,6 +13,11 @@ import kotlin.math.sin
 
 class ClientRow(val i: Int, val name: String, val write: Boolean)
 class IpInfo(val dhcp: Boolean, val ip: String, val mask: String, val gw: String, val dns1: String, val dns2: String)
+/** Teksty alarmow panelu (kod -> PL) z assets/alarm_codes.json (ta sama lista co w integracji HA; firmware nie wysyla tekstu). */
+object AlarmTexts {
+    private val m: Map<String, String> by lazy { try { val j = JSONObject(Ctl.ctx.assets.open("alarm_codes.json").bufferedReader().use { it.readText() }); j.keys().asSequence().associateWith { k -> j.optString(k) } } catch (e: Throwable) { emptyMap() } }
+    fun text(code: Int): String = m[code.toString()] ?: ""
+}
 class AlarmRow(val n: Int, val code: Int, val text: String, val state: String, val active: Boolean = false, val unconfirmed: Boolean = false)   // marker na Pulpicie i przycisk POTWIERDZ: aktywny albo niepotwierdzony (regula panelu)
 class NodeRow(val node: Int, val name: String, val state: String)
 
@@ -256,7 +261,7 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
 
     override suspend fun alarms(): List<AlarmRow> = (call("GET", "/api/alarms?n=8").optJSONArray("alarms")?.objs() ?: emptyList()).map {
         val act = it.optBoolean("active"); val unc = if (it.has("unconfirmed")) it.optBoolean("unconfirmed") else !it.optBoolean("acked")
-        AlarmRow(it.optInt("n"), it.optInt("code"), it.optString("text"), if (act) "AKTYWNY" else if (unc) "niepotwierdzony" else "potwierdzony", act, unc)
+        AlarmRow(it.optInt("n"), it.optInt("code"), it.optString("text").ifBlank { AlarmTexts.text(it.optInt("code")) }, if (act) "AKTYWNY" else if (unc) "niepotwierdzony" else "potwierdzony", act, unc)
     }
     override suspend fun alarmAck(n: Int): String? { offline()?.let { return it }; val j = call("POST", "/api/alarms/ack", JSONObject().put("n", n)); return if (j.optBoolean("ok")) null else err(j) }
     override suspend fun network(): List<NodeRow> = (call("GET", "/api/network").optJSONArray("nodes")?.objs() ?: emptyList()).map { NodeRow(it.optInt("node"), it.optString("name"), it.optString("state")) }
