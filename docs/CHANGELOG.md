@@ -1,3 +1,9 @@
+## 0.5.44 — karta modern: dolna belka i tresc wg oryginalu (uklad i styl modern)
+Tylko karta HA (modul ESP i Android bez zmian wzgledem 0.5.43). Restart HA + Ctrl+F5 po aktualizacji. Tabela zgodnosci: `docs/KARTA_MODERN_ZGODNOSC.md`.
+- Dolna belka = belka oryginalnego Pulpitu (7 pol: menu, paliwo, palnik, CO1, CO2, CWU, zasilanie) z logika i wskaznikami jak classic, na kazdym ekranie.
+- Menu, galezie i widocznosc wg poziomu PIN i konfiguracji dokladnie wg RE; zestaw widgetow i wartosci na ekranach wg RE i regul classic (bez elementow spoza oryginalu: np. druga pompa CWU, status CO 0x22FD).
+- Okna czasu i daty (podglad) otwierane z naglowka Pulpitu.
+
 ## 0.5.43 — karta modern od nowa, zapis dopiero po OK, zgodnosc Androida z menu RE; ESP: odczyt liczb i skale CO3/CO4
 **Modul ESP: OTA zalecane** (poprawki odczytu: znak i precyzja liczb, skale nastaw CO3/CO4). Karta HA: restart HA + Ctrl+F5 po aktualizacji.
 
@@ -19,10 +25,10 @@
 - - Karta modern, korekta tresci (decyzja wlasciciela: wyglad i uklad bez zmian, tresc wg RE/classic): dolna belka = 7 pol oryginalnego Pulpitu (menu, paliwo, palnik, CO1, CO2, CWU, zasilanie) na wszystkich ekranach, etykiety menu jak classic, usuniete elementy spoza oryginalu (status Kociola i CO, druga pompa CWU), ruszt zawsze aktywny, etykiety wierszy z layout.json, okna czasu/daty (podglad). Tabela: `docs/KARTA_MODERN_ZGODNOSC.md`.
 - DEV: `tools/card_dev/dev_modern.html` + `modern_server.js` (port 8131), `modern_shot.js`, `modern_dlgshot.js`, `modern_click.js` (testy prawdziwych klikow). Integracja, API, `__init__.py` i wersja bez zmian; karta classic nietknieta.
 
-## Niewydane (karta: zapis dopiero po OK)
+### (0.5.43) Karta: zapis dopiero po OK - szczegoly
 - Karta classic: okna edycji zapisuja do kotla **dopiero po OK**, jak w panelu (RE, MEASURED: `home_dialogs.json` "zapis PID dopiero przy OK z wyjatkiem przycisku podajnika w oknie Paliwo"; `dialogs_edit_pin.json` liczba/wyliczenie/PROGRAM: OK zapisuje). Dotyczy okien: edycja liczby (suwak, +/-), wybor opcji (kolka), Paliwo (0x3601), Zasilanie (0x2005 + tryby CO/CWU), tryb z kafla (AUTO/MAN, CO, CWU). Wczesniej kazda zmiana szla do kotla od razu (a po zapisie lista sie odswiezala i okno znikalo). Zamkniecie okna poza OK = anulowanie. Przycisk "Podaj paliwo" nadal dziala od razu (jak w panelu).
 
-## Niewydane (ESP: odczyt liczb ujemnych i duzych)
+### (0.5.43) ESP: odczyt liczb ujemnych i duzych - szczegoly
 - **Modul (wymaga OTA):** `GET /api/params` i listy zwracaly liczby ujemne z parametrow odczytywanych spoza zestawu "na zywo" jako wielkie liczby bez znaku (0x3721 = -17 -> 4294970000; przyczyna: lancuch `?:` mieszal `int16_t` z `uint32_t` w `decode_raw`) i obcinaly wartosci do 6 cyfr (`%g`; np. nazwa obwodu 0x2321 jako u32). Teraz kazda galaz jawnie jako `double` i format `%.10g`. Dotyczy m.in. kalibracji czujnika zewnetrznego 0x3747 i nazw obwodow.
 
 ## 0.5.42 — Android: wyrownane naglowki i kafle, Test wyjsc, Konfiguracja, Zasilanie; karta: opcja `screen`
