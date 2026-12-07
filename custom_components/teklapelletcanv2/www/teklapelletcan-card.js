@@ -33,7 +33,7 @@ function loadAll() {   // rdzen (menu, poziomy PIN, model aplikacji); ekrany obr
   return LOAD;
 }
 class TeklaPelletCANCard extends HTMLElement {
-  setConfig(c) { this._cfg = Object.assign({}, c || {}); if (this._wrap) this._wrap.style.maxWidth = this._cfg.max_width ? this._cfg.max_width + "px" : ""; this._stack = this._cfg.screen && this._d ? this._startStack(this._cfg.screen) : ["SCR:HOME:Ekran glowny:HOME:-1"]; this._live = {}; this._read = {}; this._conn = null; this._lvl = 0; this._lvlAt = 0; if (this._hass) this._hass = this._mirrorHass(this._hass._mirrorOf || this._hass); if (this._root) this._render(); }
+  setConfig(c) { this._cfg = Object.assign({}, c || {}); if (this._wrap) this._wrap.style.maxWidth = this._cfg.max_width ? this._cfg.max_width + "px" : ""; this._stack = this._cfg.screen && this._d ? this._startStack(this._cfg.screen) : ["SCR:HOME:Ekran glowny:HOME:-1"]; this._live = {}; this._read = {}; this._absent = new Set(); this._absSeen = false; this._conn = null; this._lvl = 0; this._lvlAt = 0; if (this._hass) this._hass = this._mirrorHass(this._hass._mirrorOf || this._hass); if (this._root) this._render(); }
   connectedCallback() {
     if (!this._root) { this._root = this.attachShadow({ mode: "open" }); this._root.innerHTML = "<style>" + CSS + "</style><ha-card><div class='wrap'><div class='stage'></div></div></ha-card>"; this._stage = this._root.querySelector(".stage"); this._wrap = this._root.querySelector(".wrap");
       new ResizeObserver(() => this._fit()).observe(this._wrap); if (window.IntersectionObserver) new IntersectionObserver(es => { this._vis = es[0].isIntersecting; if (this._vis) this._tick(); }).observe(this); }
@@ -216,7 +216,7 @@ class TeklaPelletCANCard extends HTMLElement {
     pids.forEach((_, i) => { const h = this._el("div", "", { position: "absolute", left: X(i) - 30 + "px", top: "62px", width: "60px", height: "180px", cursor: "pointer" }); h.onclick = () => { sel = i; paint(); }; w.append(h); });
     const stepBtn = (y, glyph, d) => { const b = this._pic(w, this._bm(168), 390, y, { cursor: "pointer" }); this._pic(w, this._bm(glyph), 399, y + 12, { pointerEvents: "none" }); b.onclick = () => { if (sel < 0 || v[sel] === undefined) return; err.textContent = ""; v[sel] = Math.max(0, Math.min(100, Math.round(v[sel]) + d)); paint(); }; };
     stepBtn(72, 5, 1); stepBtn(121, 3, -1); w.append(err); paint();
-    if (this._hass && v.some(x => x === undefined)) { const rd = k => this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(r => { Object.assign(this._read, r); pids.forEach((p, i) => { if (v0[i] === undefined && v[i] === undefined && r[p] !== undefined) { v0[i] = r[p]; v[i] = r[p]; } }); if (w.isConnected) { paint(); if (v.some(x => x === undefined) && k < 4) setTimeout(() => rd(k + 1), 1500); } }).catch(() => {}); rd(0); }
+    if (this._hass && v.some(x => x === undefined)) { const rd = k => this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(r => { this._merge(r); pids.forEach((p, i) => { if (v0[i] === undefined && v[i] === undefined && r[p] !== undefined) { v0[i] = r[p]; v[i] = r[p]; } }); if (w.isConnected) { paint(); if (v.some(x => x === undefined) && k < 4) setTimeout(() => rd(k + 1), 1500); } }).catch(() => {}); rd(0); }
     ov = this._dlg(n.label, w, [["OK", () => { const jobs = pids.map((p, i) => [p, v[i], v0[i]]).filter(([p, a, b]) => a !== undefined && a !== b); if (!jobs.length) return true;
       (async () => { for (const [p, a] of jobs) { const e = await this._write(p, a); if (e) { err.textContent = p + ": " + e; return; } } ov && ov.remove(); })(); return false; }]]);
   }
@@ -236,6 +236,14 @@ class TeklaPelletCANCard extends HTMLElement {
       (async () => { for (let k = 0; k < 3; k++) { const pid = hx(n.pid, 4 * k); if (vals[k] === (this._read[pid] ?? this._live[pid])) continue; err.textContent = ""; const e = await this._write(pid, vals[k]); if (e) { err.textContent = e; return; } }
         ov && ov.remove(); after && after(); })(); return false; }]]);
   }
+  _pidN(p) { return typeof p === "string" && /^0x[0-9a-f]+$/i.test(p) ? "0x" + p.slice(2).toUpperCase().padStart(4, "0") : p; }
+  _merge(v) {   // scalenie odpowiedzi ws 'read': tylko klucze '0x...' to PID-y; '_absent' = PID-y nieobecne w kotle (modul/integracja; brak pola = starszy modul, zachowanie jak dotad); PID z wartoscia wychodzi z _absent
+    if (!v || typeof v !== "object") return; 
+    for (const k of Object.keys(v)) if (k.startsWith("0x")) { this._read[k] = v[k]; this._absent.delete(this._pidN(k)); }
+    if (Array.isArray(v._absent)) { this._absSeen = true; v._absent.forEach(p => { p = this._pidN(p); if (typeof p === "string" && p.startsWith("0x") && !this._absent.has(p) && v[p] === undefined) { this._absent.add(p); delete this._read[p]; } }); }
+  }
+  _isAbsent(p) { p = this._pidN(p); return !!p && this._absent.has(p) && this._live[p] === undefined; }   // parametr nieobecny w kotle (wg _absent) i bez wartosci z feedu live
+  _rowAbsent(n) { if (n.chart) return !!(n.pids && n.pids.length) && n.pids.every(p => this._isAbsent(p)); return !!n.pid && this._isAbsent(n.pid); }   // wiersz Nazwa (CO, 3 czesci): znika tylko gdy czesc 1 (n.pid) nieobecna
   _nameText(pid) {   // nazwa obwodu CO = 3 czesci po 4 znaki (u32 big-endian) w rejestrach pid, pid+4, pid+8 (0x2321/0x2325/0x2329 + instancja); ciag urywa sie na pierwszym NUL (MEASURED emu_probe 2026-12-03); brak odczytu = "…"
     let o = ""; for (let k = 0; k < 3; k++) { const p = "0x" + (parseInt(pid, 16) + 4 * k).toString(16).toUpperCase().padStart(4, "0"), v = this._read[p] ?? this._live[p]; if (v === undefined) return k === 0 ? "…" : o; if (!v) return o; for (const sh of [24, 16, 8, 0]) { const c = (v >>> sh) & 255; if (!c) return o; o += String.fromCharCode(c); } } return o;
   }
@@ -258,9 +266,9 @@ class TeklaPelletCANCard extends HTMLElement {
   _rowsView(s, cur, title, rows, readPids, left, leftCb, ro) {
     ro = ro || this.mirror;   // LUSTRO: listy tylko do odczytu (dotkniecie wiersza nic nie robi, przelaczniki nieklikalne)
    // przelacznik bez odczytu = "…" (nie rysujemy stanu "wylaczony" z powietrza)
-    const draw = () => this._plist(s, { left: left || "< MENU", leftCb: leftCb || (() => this._go(this._stack.slice(0, -1))), title, rows: [].concat(...[0, 1, 2, 3].map(lv => { const g = rows.filter(n => (n.level || 0) === lv).map(n => { if (n.chart) return { label: n.label, chart: true, cb: ro ? null : () => this._chartRow(n) }; const v = this._read[n.pid] ?? this._live[n.pid], sw = n.kind === "switch" && !(n.opts && n.dialog === "radio"), unk = v === undefined; return { label: n.label, value: n.text ? this._nameText(n.pid) : sw && !unk ? undefined : this._fmtRow(n, v), toggle: sw && !unk ? (v ? 1 : 0) : undefined, cb: ro ? null : () => this._editRow(n, draw) }; }); return g.length && lv > 0 ? [{ sep: lv }].concat(g) : g; })) });
+    const draw = () => this._plist(s, { left: left || "< MENU", leftCb: leftCb || (() => this._go(this._stack.slice(0, -1))), title, rows: [].concat(...[0, 1, 2, 3].map(lv => { const g = rows.filter(n => (n.level || 0) === lv && !this._rowAbsent(n)).map(n => { if (n.chart) return { label: n.label, chart: true, cb: ro ? null : () => this._chartRow(n) }; const v = this._read[n.pid] ?? this._live[n.pid], sw = n.kind === "switch" && !(n.opts && n.dialog === "radio"), unk = v === undefined; return { label: n.label, value: n.text ? this._nameText(n.pid) : sw && !unk ? undefined : this._fmtRow(n, v), toggle: sw && !unk ? (v ? 1 : 0) : undefined, cb: ro ? null : () => this._editRow(n, draw) }; }); return g.length && lv > 0 ? [{ sep: lv }].concat(g) : g; })) });
     draw();
-    if (this._hass) { const chunks = []; for (let i = 0; i < readPids.length; i += 12) chunks.push(readPids.slice(i, i + 12)); const poll = (n) => { chunks.forEach(c => this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids: c }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(v => { Object.assign(this._read, v); if (this._stack[this._stack.length - 1] === cur && !this._stage.querySelector(".dlgx")) draw(); }).catch(() => {})); if (n < 6) setTimeout(() => { if (this._stack[this._stack.length - 1] === cur) poll(n + 1); }, 1500); }; poll(0); }
+    if (this._hass) { const chunks = []; for (let i = 0; i < readPids.length; i += 12) chunks.push(readPids.slice(i, i + 12)); const poll = (n) => { chunks.forEach(c => this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids: c }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(v => { this._merge(v); if (this._stack[this._stack.length - 1] === cur && !this._stage.querySelector(".dlgx")) draw(); }).catch(() => {})); if (n < (this._absSeen ? 10 : 6)) setTimeout(() => { if (this._stack[this._stack.length - 1] === cur) poll(n + 1); }, 1500); }; poll(0); }
   }
   _listView(s, cur, key, title) {
     if (!this._d.MM) { s.innerHTML = "<div class='list'><div class='mut'>Ładowanie…</div></div>"; this._mm().then(() => { if (this._stack[this._stack.length - 1] === cur) this._render(); }); return; }
@@ -381,7 +389,7 @@ class TeklaPelletCANCard extends HTMLElement {
   }
   _rulePoll(pids) {   // PID-y regul spoza zestawu live: odczyt ws 'teklapelletcanv2/read' (porcje po 12), cache w this._read, odswiezanie co 5 s
     if (!this._hass || !pids || !pids.length) return; const miss = pids.filter(p => this._live[p] === undefined); if (!miss.length || (this._rpAt && Date.now() - this._rpAt < 5000)) return; this._rpAt = Date.now();
-    for (let i = 0; i < miss.length; i += 12) this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids: miss.slice(i, i + 12) }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(v => { Object.assign(this._read, v); this._rerender(); }).catch(() => {});
+    for (let i = 0; i < miss.length; i += 12) this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids: miss.slice(i, i + 12) }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(v => { this._merge(v); this._rerender(); }).catch(() => {});
   }
   _ruleLayer(box, node, items, id, RS, pv) {   // widgety warunkowe ekranu wg www/rules.json (generator tools/gen_card_rules.py; reguly z pid_diff emulatora): widocznosc, bitmapa, tekst, polozenie, animacja klatek
     if (!RS) return; const LAY = this._d.LAY, W = RS.w, rv = p => { const v = this._live[p]; return v !== undefined ? v : this._read[p]; }, extra = id === "cwu" ? ["0x2278"] : [];
@@ -565,7 +573,7 @@ class TeklaPelletCANCard extends HTMLElement {
   }
   _poll(cur, pids, redraw, times) {   // odczyt PID-ow z kotla przez modul (kilka razy co 1,5 s; porcje po 12), po odczycie ponowne rysowanie ekranu
     if (!this._hass || !pids.length) return; const chunks = []; for (let i = 0; i < pids.length; i += 12) chunks.push(pids.slice(i, i + 12));
-    const go = n => { chunks.forEach(c => this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids: c }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(v => { Object.assign(this._read, v); if (this._stack[this._stack.length - 1] === cur && !this._stage.querySelector(".dlgx")) redraw(); }).catch(() => {})); if (n < times) setTimeout(() => { if (this._stack[this._stack.length - 1] === cur) go(n + 1); }, 1500); };
+    const go = n => { chunks.forEach(c => this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids: c }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(v => { this._merge(v); if (this._stack[this._stack.length - 1] === cur && !this._stage.querySelector(".dlgx")) redraw(); }).catch(() => {})); if (n < times) setTimeout(() => { if (this._stack[this._stack.length - 1] === cur) go(n + 1); }, 1500); };
     go(0);
   }
   _plain(s, title, mkBody) {   // ekran z naglowkiem panelu i cialem wg inwentarza widgetow: mkBody(box) dokleja elementy; zwraca box

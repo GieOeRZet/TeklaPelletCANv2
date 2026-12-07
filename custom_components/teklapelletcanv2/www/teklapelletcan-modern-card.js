@@ -112,7 +112,7 @@ const ledImg = n => BASE + (KEYED.has(n) ? "ic_t/" : "bm/") + n + ".png";
 const hx = p => "0x" + p.toString(16).toUpperCase().padStart(4, "0");
 class TeklaPelletCANModernCard extends HTMLElement {
   setConfig(c) {
-    this._cfg = Object.assign({ mode: "auto" }, c || {}); this._live = {}; this._read = {}; this._conn = null; this._lvl = 0; this._lvlAt = 0; if (this._hass) this._hass = this._mirrorHass(this._hass._mirrorOf || this._hass); this._sched = {}; this._pm = {}; this._ot = {}; this._reqAt = {}; this._last = null; this._almAny = false; this._almAt = 0; this._al = { list: null, idx: 0 };
+    this._cfg = Object.assign({ mode: "auto" }, c || {}); this._live = {}; this._read = {}; this._absent = new Set(); this._absSeen = false; this._conn = null; this._lvl = 0; this._lvlAt = 0; if (this._hass) this._hass = this._mirrorHass(this._hass._mirrorOf || this._hass); this._sched = {}; this._pm = {}; this._ot = {}; this._reqAt = {}; this._last = null; this._almAny = false; this._almAt = 0; this._al = { list: null, idx: 0 };
     this._stack = this._d ? this._startStack(this._cfg.screen) : ["HOME"]; if (this._ovh) this._ovh.innerHTML = "";
     if (this._root) this._render();
   }
@@ -193,11 +193,19 @@ class TeklaPelletCANModernCard extends HTMLElement {
   }
   _need(pids) {   // PID-y spoza zestawu live: odczyt ws 'read' (porcje po 12), nie czesciej niz co 5 s na PID, wynik w this._read
     if (!this._hass || !pids || !pids.length) return; const now = Date.now(), miss = pids.filter(p => this._live[p] === undefined && (!this._reqAt[p] || now - this._reqAt[p] > 5000)); if (!miss.length) return; miss.forEach(p => { this._reqAt[p] = now; });
-    for (let i = 0; i < miss.length; i += 12) this._ws({ type: "teklapelletcanv2/read", pids: miss.slice(i, i + 12) }).then(v => { Object.assign(this._read, v); this._build(false); }).catch(() => {});
+    for (let i = 0; i < miss.length; i += 12) this._ws({ type: "teklapelletcanv2/read", pids: miss.slice(i, i + 12) }).then(v => { this._merge(v); this._build(false); }).catch(() => {});
   }
+  _pidN(p) { return typeof p === "string" && /^0x[0-9a-f]+$/i.test(p) ? "0x" + p.slice(2).toUpperCase().padStart(4, "0") : p; }
+  _merge(v) {   // scalenie odpowiedzi ws 'read': tylko klucze '0x...' to PID-y; '_absent' = PID-y nieobecne w kotle (modul/integracja; brak pola = starszy modul, zachowanie jak dotad); PID z wartoscia wychodzi z _absent
+    if (!v || typeof v !== "object") return;
+    for (const k of Object.keys(v)) if (k.startsWith("0x")) { this._read[k] = v[k]; this._absent.delete(this._pidN(k)); }
+    if (Array.isArray(v._absent)) { this._absSeen = true; v._absent.forEach(p => { p = this._pidN(p); if (typeof p === "string" && p.startsWith("0x") && !this._absent.has(p) && v[p] === undefined) { this._absent.add(p); delete this._read[p]; } }); }
+  }
+  _isAbsent(p) { p = this._pidN(p); return !!p && this._absent.has(p) && this._live[p] === undefined; }   // parametr nieobecny w kotle (wg _absent) i bez wartosci z feedu live
+  _rowAbsent(n) { return !!n.pid && this._isAbsent(n.pid); }
   _poll(pids, times) {   // kilka odczytow co 1,5 s (wartosci ustawiane w kotle przez inne klienty; modul czyta w tle)
     if (!this._hass || !pids.length) return; const cur = this._cur(), chunks = []; for (let i = 0; i < pids.length; i += 12) chunks.push(pids.slice(i, i + 12));
-    const go = n => { chunks.forEach(c => this._ws({ type: "teklapelletcanv2/read", pids: c }).then(v => { Object.assign(this._read, v); if (this._cur() === cur) this._build(false); }).catch(() => {})); if (n < times) setTimeout(() => { if (this._cur() === cur) go(n + 1); }, 1500); };
+    const go = n => { chunks.forEach(c => this._ws({ type: "teklapelletcanv2/read", pids: c }).then(v => { this._merge(v); if (this._cur() === cur) this._build(false); }).catch(() => {})); if (n < times + (this._absSeen ? 4 : 0)) setTimeout(() => { if (this._cur() === cur) go(n + 1); }, 1500); };
     go(0);
   }
   async _write(pid, value) {
@@ -424,7 +432,7 @@ class TeklaPelletCANModernCard extends HTMLElement {
   _listHtml(cur) {
     const rows = this._listRows(cur), ro = cur === "STAT"; if (!rows) { this._mm().then(() => this._build(true)); return `<div class="ph">Ładowanie…</div>`; }
     this._rowsCur = rows; let html = "";
-    [0, 1, 2, 3].forEach(lv => { const g = rows.map((n, i) => [n, i]).filter(([n]) => (n.level || 0) === lv); if (!g.length) return; if (lv > 0) html += `<div class="sp">${svg("key")}poziom ${lv}</div>`;
+    [0, 1, 2, 3].forEach(lv => { const g = rows.map((n, i) => [n, i]).filter(([n]) => (n.level || 0) === lv && !this._rowAbsent(n)); if (!g.length) return; if (lv > 0) html += `<div class="sp">${svg("key")}poziom ${lv}</div>`;
       g.forEach(([n, i]) => { const v = this._read[n.pid] ?? this._live[n.pid], sw = n.kind === "switch" && !(n.opts && n.dialog === "radio"); html += `<div class="it${ro ? " ro" : ""}" ${ro ? "" : `data-a="edit" data-i="${i}"`}><span>${esc(n.label)}</span>${sw ? `<span class="sw${v ? " on" : ""}"></span>` : `<span class="vl">${esc(this._fmtRow(n, v))}</span>`}</div>`; }); });
     return `<div class="sc g" style="left:8px;top:48px;width:464px;height:178px"><div class="lst">${html || '<div class="ph" style="position:static;padding:30px">Brak pozycji</div>'}</div></div>`;
   }

@@ -14,6 +14,12 @@ Integracja HA i WWW lite (bez zmiany `VERSION`/manifestu; karty HA robi inny age
 - Android: parametr, ktorego kociol realnie nie ma (pole `absent` z `GET /api/params`, np. `0x400C` na starszym firmware), jest ukrywany calkowicie: wiersze list nastaw (w tym Statystyki, Nazwy CO), Konfiguracja, wskazniki/odczyty warunkowe kafli, Test wyjsc, tryby w oknie Zasilanie, wiersze Jezyk i Alarm dzwiekowy. Pusta grupa/poziom znika razem z naglowkiem. PID, ktory pozniej dostal wartosc, wraca; stan tylko w pamieci (nie zapisywany). Starszy modul bez pola `absent` - zachowanie bez zmian.
 - Demo/CI: `--es absent "0x400C,0x372A"`. Opis: `docs/ANDROID_ABSENT.md`.
 
+## Niewydane (karty: ukrywanie nieobecnych parametrow)
+Tylko karty HA (`teklapelletcan-card.js`, `teklapelletcan-modern-card.js`) i DEV; bez zmiany `VERSION`/manifestu. Restart HA + Ctrl+F5 po aktualizacji. Wymaga modulu/integracji zwracajacych `_absent` w `teklapelletcanv2/read` (starsze: karty dzialaja jak dotad). Opis: `docs/KARTA_ABSENT.md`.
+- **Karty classic i modern:** parametry nieobecne w kotle (`_absent` w odpowiedzi `read`, np. 0x400C "Temperatura CO dla -10C") znikaja calkowicie z list nastaw, Konfiguracji i Statystyk (wiersz z etykieta i wartoscia; pusty naglowek grupy poziomu tez); instancje CO wg baza + n - 1; wiersz "Nazwa" znika, gdy brak czesci 1; tryb `mirror` tak samo.
+- `_absent` nie jest traktowane jak PID przy scalaniu odpowiedzi; PID, ktory pozniej dostal wartosc, wraca na liste; po zgloszeniu `_absent` odpytywanie list trwa ok. 15 s zamiast ok. 10 s.
+- DEV: `?absent=0x400C,0x372A` w `dev.html`/`dev_modern.html`; test `tools/card_dev/absent_click.js` (prawdziwa mysz, obie karty). Bez `_absent` zachowanie bez zmian (`compare.js`: 40 zrzutow bajt w bajt, `modern_click.js`, `mirror_click.js` OK).
+
 ## 0.5.46 — opcja `mirror` w kartach, klucze zamiast PID (etap 1, ESP), czujnik "Kociol (CAN)", pelna dokumentacja
 **Modul ESP: OTA zalecane** (nowe punkty API `/api/keys`, `/api/v`, `/api/p`; klienci nadal na PID-ach). Karta HA: restart HA + Ctrl+F5. Dokumentacja: `README.md`, `docs/dokumentacja/`.
 - **Karty classic i modern:** opcja konfiguracji `mirror: true` - tryb lustra (poziom 0 na stale, calkowicie bez zapisu; `docs/KARTA_MIRROR.md`).
