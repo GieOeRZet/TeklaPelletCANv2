@@ -1,30 +1,137 @@
 # TeklaPelletCANv2
 
-Samodzielne monorepo: dodatkowy moduł **ESP32‑C6 (Seeed XIAO) + MCP2515** na magistrali CAN kotła na pellet z panelem Estyma igneoTouch (sterownik FW2213TK) oraz klienci (aplikacja Android, strona WWW, docelowo Windows i Home Assistant). W repo jest też **cała analiza panelu** (emulacja, dekompilacja, narzędzia, dowody), więc nie potrzeba żadnego innego repozytorium.
+**Moduł ESP32-C6 + CAN, integracja Home Assistant (HACS) z kartami oraz aplikacja Android dla kotłów na pellet ze sterownikiem Estyma igneoTouch.**
 
-**Nowy agent/osoba: zacznij od `docs/README.md` (indeks dokumentacji)**, potem `CLAUDE.md`, `docs/STATUS.md`, `docs/ZADANIA.md` i `docs/API_ESP.md`. Aktualna wersja: plik `VERSION`; wydania i aktualizacje: `docs/AKTUALIZACJE.md`. Nie odtwarzaj historii rozmów — stan i decyzje mają być utrzymywane w repo.
+> **English summary.** TeklaPelletCANv2 is an independent, unofficial add-on for pellet boilers with the Estyma igneoTouch controller (panel firmware FW2213TK). A small **ESP32-C6 (Seeed XIAO) + MCP2515** module sits on the boiler's CAN bus as an extra node and exposes a REST/WebSocket API on the local network. Clients: a **Home Assistant integration** (installed via HACS) with two Lovelace cards (*classic* = 1:1 copy of the panel screens, *modern* = same content in a glass-style UI) and a native **Android app**. Writes to the boiler need a token with an explicit write permission (read-only by default), happen only after confirmation in the UI, and are verified by read-back. **Not tested on a real boiler end-to-end yet** - see [Status](#status). Documentation is in Polish: [docs/dokumentacja/](docs/dokumentacja/00_START.md). Use at your own risk; the project is not affiliated with the boiler or controller manufacturers and does not replace the original controller.
 
-## Architektura w jednym akapicie
-ESP to **bramka i sterownik CAN ↔ API (REST + WebSocket)** z małą wbudowaną stroną serwisową (konfiguracja Wi‑Fi/IP, hasło, parowanie klientów, logi/eksport, aktualizacja firmware). **Interfejsu użytkownika ESP nie serwuje**: robią to klienci (Android, Windows, HA), którzy parują się z modułem raz hasłem i dostają stały token. Moduł się ogłasza (mDNS, stały ID z MAC), więc można mieć wiele urządzeń. Autoryzowany klient dostaje pełny odczyt/zapis; ESP egzekwuje model PID, kodowanie, zakres, listę blokad i odczyt zwrotny. PIN-y oryginalnego panelu będą logiką klienta Android, nie autoryzacją ESP.
+## Spis treści
 
-## Struktura
+[Co to jest](#co-to-jest) · [Zrzuty ekranu](#zrzuty-ekranu) · [Szybki start](#szybki-start) · [Dokumentacja](#dokumentacja) · [Wydania i HACS](#wydania-i-hacs) · [Status](#status) · [Bezpieczeństwo](#bezpieczeństwo) · [Licencja i zastrzeżenia](#licencja-i-zastrzeżenia) · [Współpraca](#współpraca) · [Struktura repozytorium](#struktura-repozytorium)
+
+## Co to jest
+
+Dodatkowy moduł, który podłączasz do magistrali CAN kotła obok oryginalnego panelu. Dzięki niemu możesz **z telefonu i z Home Assistanta** oglądać stan kotła (temperatury, palnik, obiegi CO/CWU, bufor, solary, alarmy) oraz - jeśli sam na to pozwolisz - zmieniać nastawy, tak jak na panelu.
+
+```mermaid
+flowchart LR
+    K["Kocioł Estyma igneoTouch"] <-- "CAN 125 kbit/s" --> M["Moduł ESP32-C6 + MCP2515<br/>most CAN - API"]
+    M <-- "Wi-Fi / HTTP" --> HA["Home Assistant<br/>integracja + karty"]
+    M <-- "Wi-Fi / HTTP" --> A["Aplikacja Android"]
+```
+
+- **Moduł ESP** to tylko **bramka**: tłumaczy CAN na REST/WebSocket. Interfejsu użytkownika nie serwuje - robią to klienci.
+- **Domyślnie tylko odczyt.** Zapis do kotła wymaga tokenu z osobnym uprawnieniem, odbywa się po potwierdzeniu w oknie (OK) i jest weryfikowany odczytem zwrotnym. Żadnych automatycznych zapisów.
+- **Dwie karty HA:** *classic* (1:1 z oryginalnym panelem 480x272) i *modern* (te same ekrany i poziomy PIN w wyglądzie „Modern Glass”).
+- **Wszystko lokalnie**, bez chmury; aktualizacje przez GitHub Releases, HACS, OTA.
+- Cała **analiza panelu** (inżynieria wsteczna, emulator, dowody) jest w tym samym repozytorium - projekt jest samodzielny.
+
+## Zrzuty ekranu
+
+Zrzuty pochodzą z trybu demo/DEV (dane przykładowe), nie z prawdziwego kotła.
+
+| Android: Pulpit | Android: Kocioł | Android: Alarmy |
+|---|---|---|
+| ![Android Pulpit](docs/zrzuty_android/home.png) | ![Android Kocioł](docs/zrzuty_android/kociol.png) | ![Android Alarmy](docs/zrzuty_android/alarms.png) |
+
+| Karta modern: Pulpit | Karta modern: Menu | Karta modern: Nastawy kotła |
+|---|---|---|
+| ![Karta modern Pulpit](docs/zrzuty_karta_modern/home_1000_dark.png) | ![Karta modern Menu](docs/zrzuty_karta_modern/menu_1000_dark.png) | ![Karta modern Nastawy](docs/zrzuty_karta_modern/kociol_nastawy_1000_dark.png) |
+
+Karta classic (po lewej karta, po prawej oryginalny panel, dalej różnica):
+
+![Karta classic kontra oryginał](docs/zrzuty_karta_dev/porownanie_0.png)
+
+Więcej: [zrzuty Androida](docs/zrzuty_android/), [karta modern](docs/zrzuty_karta_modern/), [porównania karty classic](docs/zrzuty_karta_dev/przeglad_1do1/README.md).
+
+## Szybki start
+
+1. **Wgraj firmware do modułu** przez przeglądarkę (Chrome/Edge): [web installer](https://gieoerzet.github.io/TeklaPelletCANv2/installer/) ([opis](docs/WEB_INSTALLER.md)).
+2. **Skonfiguruj moduł** (Wi-Fi, hasło urządzenia, kod odzyskiwania - zapisz go!) aplikacją Android przez Bluetooth albo stroną serwisową ([instrukcja](docs/dokumentacja/01_INSTALACJA_MODULU.md)).
+3. **Home Assistant:** HACS → ⋮ → Własne repozytoria → `https://github.com/GieOeRZet/teklapelletcanv2` (Integracja) → pobierz → **restart HA** → *Dodaj integrację → TeklaPelletCANv2* → hasło urządzenia, uprawnienie *Tylko odczyt* (domyślnie) lub *Odczyt i zapis* ([instrukcja](docs/dokumentacja/02_HOME_ASSISTANT.md)).
+4. **Dodaj kartę** na pulpicie ([karty](docs/dokumentacja/03_KARTY_HA.md)):
+
+   ```yaml
+   type: custom:teklapelletcan-card          # albo custom:teklapelletcan-modern-card
+   ```
+
+5. **Android:** pobierz `TeklaPellet.apk` z [wydania](https://github.com/GieOeRZet/TeklaPelletCANv2/releases/latest) i sparuj moduł ([instrukcja](docs/dokumentacja/04_ANDROID.md)).
+6. Pierwszy zapis do kotła wykonaj **świadomie, przy kotle** ([bezpieczeństwo](docs/dokumentacja/05_UZYTKOWANIE.md#zasada-nr-1-bezpieczeństwo-kotła)).
+
+Wymagania: Seeed XIAO ESP32-C6 + MCP2515, Home Assistant 2025.1.0+, Android 8.0+. Szczegóły: [00_START.md](docs/dokumentacja/00_START.md#wymagania-sprzętowe).
+
+## Dokumentacja
+
+Pełna dokumentacja (po polsku) jest w [docs/dokumentacja/](docs/dokumentacja/00_START.md):
+
+| Rozdział | Dla kogo | Treść |
+|---|---|---|
+| [00. Start](docs/dokumentacja/00_START.md) | wszyscy | co to jest, architektura, wymagania, co działa a co nie |
+| [01. Instalacja modułu](docs/dokumentacja/01_INSTALACJA_MODULU.md) | instalator | flash, Wi-Fi/BLE, parowanie, token zapisu, hasła, OTA |
+| [02. Home Assistant](docs/dokumentacja/02_HOME_ASSISTANT.md) | użytkownik, instalator | HACS, konfiguracja, encje, usługi, aktualizacja modułu |
+| [03. Karty HA](docs/dokumentacja/03_KARTY_HA.md) | użytkownik | classic i modern, opcje, YAML, poziomy PIN |
+| [04. Android](docs/dokumentacja/04_ANDROID.md) | użytkownik | instalacja, parowanie, ekrany, aktualizacje |
+| [05. Użytkowanie](docs/dokumentacja/05_UZYTKOWANIE.md) | użytkownik | obsługa i bezpieczeństwo kotła |
+| [06. Bezpieczeństwo](docs/dokumentacja/06_BEZPIECZENSTWO.md) | instalator, deweloper | model zagrożeń, token zapisu, OTA, sieć |
+| [07. Rozwiązywanie problemów](docs/dokumentacja/07_ROZWIAZYWANIE_PROBLEMOW.md) | wszyscy | FAQ, błędy, diagnostyka |
+| [08. Architektura](docs/dokumentacja/08_ARCHITEKTURA.md) | deweloper | monorepo, przepływ danych, generatory, testy, CI |
+| [09. Wydania](docs/dokumentacja/09_WYDANIA.md) | deweloper | procedura wydania, HACS, OTA |
+| [10. RE panelu](docs/dokumentacja/10_RE_PANELU.md) | deweloper | skąd dane, etykiety dowodów |
+| [11. Słownik](docs/dokumentacja/11_SLOWNIK.md) | wszyscy | pojęcia |
+
+Dokumenty techniczne (kontrakt, status, kolejka prac): [docs/README.md](docs/README.md) - m.in. [kontrakt API modułu](docs/API_ESP.md), [status prac](docs/STATUS.md), [zadania](docs/ZADANIA.md), [zmiany](docs/CHANGELOG.md).
+
+## Wydania i HACS
+
+- Najnowsze wydanie (APK, firmware, `latest.json`): [GitHub Releases](https://github.com/GieOeRZet/TeklaPelletCANv2/releases/latest). Aktualna wersja: plik [`VERSION`](VERSION).
+- Integracja HA przez **HACS** (własne repozytorium, [`hacs.json`](hacs.json)); po aktualizacji restart HA i Ctrl+F5.
+- Aktualizacja modułu: z HA, z aplikacji Android lub skryptem `tools/ota_upload.py` ([AKTUALIZACJE](docs/AKTUALIZACJE.md)).
+- Procedura wydania: [09_WYDANIA.md](docs/dokumentacja/09_WYDANIA.md).
+
+## Status
+
+Stan na wersję 0.5.45. Szczegółowy, aktualizowany stan i legenda: [docs/STATUS.md](docs/STATUS.md).
+
+| Element | Stan |
+|---|---|
+| Moduł ESP (most CAN, REST/WS, parowanie, OTA z rollbackiem) | odczyty **sprawdzone na prawdziwym kotle**; zapisy po 0.5.28 (Test wyjść, tryby, włącznik, paliwo, potwierdzanie alarmów) **niepotwierdzone na kotle** |
+| Integracja HA (encje, usługi, zeroconf, aktualizacja modułu) | działa na żywym HA w podstawowym zakresie; zeroconf w sieci IoT i aktualizacja modułu z HA **niesprawdzone** |
+| Karta classic | ok. 80%; na żywym HA widziana przez właściciela częściowo |
+| Karta modern | ok. 50%; sprawdzona tylko na atrapie |
+| Android | ok. 75%; kompilacja i zrzuty w CI, praca z prawdziwym modułem po ostatnich zmianach niepotwierdzona |
+| Analiza panelu (RE) | ok. 90% |
+| Klient Windows, WWW w ESP | nie rozpoczęte / odłożone |
+
+**Nie zakładaj, że „skompilowane” znaczy „sprawdzone na kotle”.** Lista niesprawdzonych elementów jest w [00_START.md](docs/dokumentacja/00_START.md#co-działa-a-co-nie) i [STATUS.md](docs/STATUS.md).
+
+## Bezpieczeństwo
+
+Kocioł jest prawdziwy. Moduł jest bramką: zapis tylko tokenem z uprawnieniem zapisu (domyślnie tylko odczyt), tylko dla parametrów z modelu, po odczycie zwrotnym; brak automatycznych zapisów; PIN-y poziomów obsługują klienci, nie moduł. API działa po HTTP w sieci lokalnej - **nie wystawiaj modułu do internetu**, trzymaj go w sieci IoT. Pełny opis: [06_BEZPIECZENSTWO.md](docs/dokumentacja/06_BEZPIECZENSTWO.md). PIN-y poziomów dostępu panelu (stała polityka klientów) są w pliku [data/access_levels.json](data/access_levels.json). Zgłoszenia o błędach bezpieczeństwa przekaż właścicielowi repozytorium (bez publikowania szczegółów w otwartym zgłoszeniu).
+
+## Licencja i zastrzeżenia
+
+- Kod i dokumentacja własna autora: **TeklaPelletCAN Non-Commercial License** (użytek osobisty, domowy, edukacyjny i hobbystyczny; **zakaz użycia komercyjnego** bez pisemnej zgody autora; zmiany na tej samej licencji) - pełny tekst: [analiza/LICENSE](analiza/LICENSE).
+- Projekt jest **niezależny i nieoficjalny**. Nie jest związany z producentem kotłów ani producentem sterowników, nie jest przez nich zatwierdzony ani wspierany i **nie zastępuje** oryginalnego sterownika - to dodatkowe urządzenie na magistrali CAN.
+- **Grafiki panelu (bitmapy producenta) i plik firmware sterownika** (`analiza/FW2213TK_kopia.bin`) są własnością ich właścicieli i znajdują się w repozytorium **na odpowiedzialność właściciela projektu**; wchodzą do firmware/aplikacji w czasie kompilacji. Licencja powyżej ich nie obejmuje.
+- **Podłączenie do magistrali CAN kotła i zapis parametrów odbywa się na własne ryzyko** - może naruszyć gwarancję producenta i prowadzić do nieprawidłowej pracy kotła. Oprogramowanie dostarczane „tak jak jest”, bez gwarancji.
+
+## Współpraca
+
+- Błędy i pomysły: [Issues](https://github.com/GieOeRZet/teklapelletcanv2/issues) (bez haseł, tokenów, kodu odzyskiwania, nazwy i hasła Wi-Fi; diagnostykę przejrzyj przed wklejeniem).
+- Zmiany w kodzie: zasady w [CLAUDE.md](CLAUDE.md) (minimalne zmiany, weryfikacja po każdej zmianie, brak sekretów w repo, dowody oznaczone MEASURED/STRONG/INFERENCE/OPEN/REJECTED) i [08_ARCHITEKTURA.md](docs/dokumentacja/08_ARCHITEKTURA.md). Praca na gałęziach roboczych, wydania z `main` robi właściciel.
+- Najbardziej potrzebne: **testy na prawdziwych kotłach** (zapisy, kaskada, magazyn, różne wersje firmware sterownika) - dokładnie opisz wynik i niepowodzenia.
+- Nowy deweloper/agent: zacznij od [docs/README.md](docs/README.md) i [docs/PRZEWODNIK_PRACY.md](docs/PRZEWODNIK_PRACY.md).
+
+## Struktura repozytorium
+
 | Katalog | Zawartość |
 |---|---|
-| `docs/` | `PROMPT_DLA_AGENTA.md`, `STATUS.md`, `ZADANIA.md`, `API_ESP.md` (kontrakt API), `INSTRUKCJA_BUDOWY_NIEZALEZNEJ.md` (mapa zasobów, protokół, komendy), `interfejs_kompletny.json` (komplet danych do zbudowania interfejsu), `UI_ZASADY.md`, `zrzuty_android/` |
-| `data/` | `device_model.json` (źródło prawdy o urządzeniu), `menu_rows.json` |
-| `esp/` | firmware ESP32‑C6 (ESP‑IDF 5.4); rdzeń `components/tekla_core` testowalny na hoście |
-| `android/` | aplikacja natywna (Kotlin + Compose), tryb demo i połączenie z ESP |
-| `ui/` | klient WWW (czysty JS) + `gen/` (modele wspólne) + `assets/ic/` (bitmapy panelu); **nie jest serwowany z ESP**, to baza pod klienta Windows i do testów |
-| `tools/` | generatory modeli, aktualizacja OTA (`ota_upload.py`), serwer‑atrapa API (`tools/mock/`), skrypt zrzutów Androida |
-| `analiza/` | środowisko analizy: plik firmware kotła, dekompilacja, ~230 narzędzi, dowody, bitmapy, atlas panelu (opis: `analiza/README.md`) |
-| `archiwum_v1/` | historia: stary produkt v1 i dane sprzętowe PelletCAN (tylko do odczytu) |
-
-## Zasady (skrót, pełne w `CLAUDE.md`)
-ESP jest **Full** dla autoryzowanych klientów; zapis do kotła zawsze przechodzi przez model, walidację i odczyt zwrotny. **Żadnych sekretów w repo** (hasła, PIN-y, SSID, klucze; repo publiczne). Dowody oznaczone MEASURED/STRONG/INFERENCE/OPEN/REJECTED. Minimalne zmiany; commit + push na koniec etapu.
-
-## Stan
-Szczegóły w `docs/STATUS.md`. W skrócie: firmware ESP, aplikacja Android i testy kompilują się w CI; aplikacja uruchamia się w emulatorze w trybie demo. **Nic nie było uruchomione na prawdziwym kotle, module ESP ani telefonie.**
-
-
-## Android Home
-Wygląd Pulpitu („Modern Glass”): `docs/ANDROID_MODERN_GLASS.md`, punkt odniesienia `docs/ANDROID_HOME_BASELINE.md`; stare przekazania w `docs/archiwum/`. Zasada: zmiana → CI → zrzut z emulatora → oględziny → kolejna zmiana.
+| `esp/` | firmware ESP32-C6 (ESP-IDF 5.4); rdzeń `components/tekla_core` testowalny na hoście |
+| `custom_components/teklapelletcanv2/` | integracja Home Assistant i karty (`www/`) |
+| `android/` | aplikacja Android (Kotlin + Compose) |
+| `data/` | model urządzenia (`device_model.json`), menu, poziomy dostępu |
+| `ui/` | modele wspólne klientów, bitmapy panelu, prototyp lekkiego WWW (ESP go nie serwuje) |
+| `tools/` | generatory, `ota_upload.py`, atrapa API (`mock/`), DEV karty (`card_dev/`) |
+| `web_installer/` | strona do pierwszego wgrania (Web Serial) |
+| `analiza/` | analiza panelu: firmware sterownika, dekompilacja, emulator, ~230 narzędzi, dowody |
+| `archiwum_v1/` | historia: poprzedni produkt PelletCAN v1 (tylko do odczytu) |
+| `docs/` | dokumentacja ([indeks](docs/README.md); pełna: [docs/dokumentacja/](docs/dokumentacja/00_START.md)) |

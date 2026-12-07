@@ -1,6 +1,29 @@
 # Dokumentacja TeklaPelletCANv2
 
-Aktualna wersja: plik `VERSION` w korzeniu repo (jedno źródło dla firmware ESP, aplikacji Android, integracji HA i wydań).
+Aktualna wersja: plik `VERSION` w korzeniu repo (jedno źródło dla firmware ESP, aplikacji Android, integracji HA i wydań). Opis projektu, zrzuty i szybki start: [README.md](../README.md) w korzeniu repo.
+
+## Dokumentacja
+
+Pełna, uporządkowana dokumentacja po polsku w katalogu [dokumentacja/](dokumentacja/00_START.md), dla trzech grup czytelników: **U** = użytkownik, **I** = instalator/serwis, **D** = deweloper.
+
+| Rozdział | Dla | Treść |
+|---|---|---|
+| [00. Start](dokumentacja/00_START.md) | U I D | co to jest, schemat architektury, wymagania sprzętowe, co działa a co nie |
+| [01. Instalacja modułu](dokumentacja/01_INSTALACJA_MODULU.md) | I | web installer, Wi-Fi/BLE, parowanie, token z zapisem, hasła, aktualizacje OTA |
+| [02. Home Assistant](dokumentacja/02_HOME_ASSISTANT.md) | U I | HACS, konfiguracja, uprawnienie zapisu, zeroconf, encje, usługi, aktualizacja modułu z HA |
+| [03. Karty HA](dokumentacja/03_KARTY_HA.md) | U | karty classic i modern, opcje (`entry_id`, `mode`, `level`, `screen`, `max_width`, `mirror`), YAML, ekrany, poziomy PIN |
+| [04. Android](dokumentacja/04_ANDROID.md) | U | APK, parowanie, ekrany, poziomy, alarmy, aktualizacje |
+| [05. Użytkowanie](dokumentacja/05_UZYTKOWANIE.md) | U | obsługa kotła i jego bezpieczeństwo |
+| [06. Bezpieczeństwo](dokumentacja/06_BEZPIECZENSTWO.md) | I D | model zagrożeń, token zapisu, OTA, sieć IoT |
+| [07. Rozwiązywanie problemów](dokumentacja/07_ROZWIAZYWANIE_PROBLEMOW.md) | U I | FAQ: brak połączenia, `can_timeout`, starsze firmware kotła, karta, błędy zapisu |
+| [08. Architektura](dokumentacja/08_ARCHITEKTURA.md) | D | monorepo, przepływ danych, model, generatory, karty, Android, testy, CI |
+| [09. Wydania](dokumentacja/09_WYDANIA.md) | D | procedura wydania, HACS, OTA |
+| [10. RE panelu](dokumentacja/10_RE_PANELU.md) | D | skąd dane, etykiety dowodów, odesłanie do `analiza/` |
+| [11. Słownik](dokumentacja/11_SLOWNIK.md) | U I D | pojęcia |
+
+## Dokumenty techniczne i robocze
+
+Poniższe dokumenty są dla deweloperów i agentów (stan prac, kontrakt, historia); pozostają bez zmian.
 
 | Dokument | Po co |
 |---|---|
