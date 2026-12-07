@@ -2,7 +2,9 @@
 """Generator tablic dla ESP z data/device_model.json (zrodlo prawdy; NIE edytowac wynikow recznie).
 Wyjscie: esp/components/tekla_core/gen/model_pids.inc, model_levels.inc (tablica PID: typ, tryb, zakres, kodowanie zapisu) oraz ui/gen/model.min.json (dane dla strony: PID-y, listy NASTAW, stany wyjsc).
 Uzycie: python3 tools/gen_esp_tables.py   (z katalogu repo)"""
-import json, os, re
+import json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gen_keys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 m = json.load(open(os.path.join(ROOT, "data", "device_model.json"), encoding="utf-8"))
 TY = {"u8": "TT_U8", "u16": "TT_U16", "s16": "TT_S16", "u32": "TT_U32", "u32?": "TT_U32"}
@@ -30,6 +32,7 @@ for p in sorted(items, key=lambda x: int(x, 16)):
     elif p.lower() == "0x2321": e = "WE_PLAIN"   # nazwa obwodu CO (tekst 4 znaki w u32 big-endian): kodowanie "indeks opcji" z modelu jest bledne dla tekstu (pomiar w emulatorze 2026-12-03), pozostale czesci nazwy 0x2325/0x2329 sa plain
     elif e == "WE_NONE" and v["mode"] == "setting" and p.lower() not in NO_WRITE and (v.get("format") or {}).get("scale") not in (None, 1, 1.0): e, sc = "WE_SCALED", float(v["format"]["scale"])   # brak ramki panelu (np. CO3/CO4), ale RE ma skale wyswietlania (format.scale, np. 0.1 jak dla CO1/CO2) - bez tego odczyt i zapis bylyby 10x za duze
     elif e == "WE_NONE" and v["mode"] in ("setting", "command") and p.lower() not in NO_WRITE: e = "WE_PLAIN"   # 2026-12-03: kazdy zapisywalny PID bez kodowania panelu (testy wyjsc, tryb/zasilanie kotla 0x2002/0x2005, parametry spoza list...) -> wartosc surowa = wartosc API, zakres min/max z modelu (INFERENCE: kodowanie plain); wczesniej NoEncoding = zapis odrzucany
+    if e == "WE_PLAIN" and v["mode"] in ("setting", "command") and p.lower() not in NO_WRITE and gen_keys.name_decimal_div(v): e, sc = "WE_SCALED", 0.1   # konwencja nazw producenta ([dC]/[d%]/[dm/s]/[0.1%] = dziesiate; STRONG, decyzja wlasciciela 2026-12-07): zapis i odczyt kodowane x10 jak reszta nastaw dC
     fs = (v.get("format") or {}).get("scale")   # audyt: skala wyswietlania z RE (format.scale) musi zgadzac sie z kodowaniem zapisu (jak naprawiony wczesniej przypadek CO3/CO4) - inaczej odczyt i zapis bylyby 10x za duze/male
     if fs not in (None, 1, 1.0) and not (e == "WE_SCALED" and abs(sc - float(fs)) < 1e-9): SCALE_ERR.append("%s %s: format.scale=%s, kodowanie=%s skala=%s" % (p, v["name_en"], fs, e, sc))
     if e == "WE_SCALED" and v["mode"] not in ("setting", "command"): SCALE_ERR.append("%s: WE_SCALED dla PID-u niezapisywalnego" % p)
@@ -65,5 +68,4 @@ os.makedirs(os.path.join(ROOT, "ui", "gen"), exist_ok=True)
 json.dump(ui, open(os.path.join(ROOT, "ui", "gen", "model.min.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print("PID:", len(rows), "model.min.json:", os.path.getsize(os.path.join(ROOT, "ui", "gen", "model.min.json")), "B")
 # klucze opisowe zamiast PID (data/keys.json + gen/model_keys.inc) - po zapisaniu model_pids.inc (stad kodowania i skale zapisu); szczegoly: tools/gen_keys.py, docs/KLUCZE_ZAMIAST_PID.md
-import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import gen_keys; gen_keys.generate()
+gen_keys.generate()

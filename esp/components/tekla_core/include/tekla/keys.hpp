@@ -8,6 +8,7 @@
 #include "model.hpp"
 #include "guard.hpp"
 #include "live.hpp"
+#include "absent.hpp"
 namespace tekla {
 enum KeyDec : uint8_t { KD_TYPED = 0 /*wg typu PID z modelu*/, KD_STATE = 1 /*mlodszy bajt (stany wyjsc: 0x0101 = 1)*/ };
 enum KeyFlag : uint8_t { KF_SCALE_UNCONFIRMED = 1, KF_STREAM = 2 };
@@ -70,5 +71,15 @@ inline size_t json_keys_pairs(const LiveItem* it, size_t n, char* out, size_t ca
     if (k + (size_t)l + 1 > cap) break; memcpy(out + k, b, (size_t)l); k += (size_t)l; any = true;
   }
   out[k] = 0; *used = i; return k;
+}
+// Lista kluczy ("a.b","c.d") dla listy PID-ow (pole 'absent' w trybie kluczy); PID-y bez klucza pomijane (liczone jako zuzyte). Reszta jak json_absent_pids.
+inline size_t json_absent_keys(const uint16_t* pids, size_t n, char* out, size_t cap, size_t* used, bool comma_first) {
+  size_t k = 0, i = 0; bool any = comma_first;
+  for (; i < n; i++) {
+    const KeyEntry* e = key_for_pid(pids[i]); if (!e) continue;
+    char b[80]; int l = snprintf(b, sizeof b, "%s\"%s\"", any ? "," : "", e->key); if (l <= 0 || (size_t)l >= sizeof b) continue;
+    if (k + (size_t)l + 1 > cap) break; memcpy(out + k, b, (size_t)l); k += (size_t)l; any = true;
+  }
+  if (cap) out[k] = 0; *used = i; return k;
 }
 }  // namespace tekla

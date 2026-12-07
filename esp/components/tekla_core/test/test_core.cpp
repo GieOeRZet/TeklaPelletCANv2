@@ -9,6 +9,7 @@
 #include "tekla/ecdsa_der.hpp"
 #include "tekla/identity.hpp"
 #include "tekla/keys.hpp"
+#include "tekla/absent.hpp"
 #include <vector>
 #include <fstream>
 #include <iterator>
@@ -56,7 +57,7 @@ int main() {
       if ((e.mode == PM_SETTING || e.mode == PM_COMMAND) && (e.enc == WE_NONE || e.enc == WE_OTHER || e.enc == WE_BLOCKED)) CHECK(e.pid == 0x0004 || e.pid == 0x0005);
       if (e.enc != WE_NONE && e.mode != PM_SETTING && e.mode != PM_COMMAND) CHECK(false);   // kodowanie zapisu tylko dla PID-ow zapisywalnych
       if (e.enc == WE_SCALED && e.type == TT_U8) CHECK(e.max <= 255); if (e.type == TT_U16) CHECK(e.max <= 65535); }
-    CHECK(scaled == 27); for (uint16_t pid : {0x2032, 0x2033, 0x2034, 0x2035, 0x2048, 0x2049, 0x204A, 0x204B, 0x22BD, 0x22BE, 0x22BF, 0x22C0, 0x22C1, 0x22C2, 0x22C3, 0x22C4, 0x3747}) CHECK(find_pid(pid)->enc == WE_SCALED); }   // wszystkie 4 obwody CO i kalibracja czujnika zewnetrznego
+    CHECK(scaled == 36);   /* 27 z RE + 9 z konwencji nazw: 0x2166-2169, 0x2305-2308, 0x371B */ for (uint16_t pid : {0x2032, 0x2033, 0x2034, 0x2035, 0x2048, 0x2049, 0x204A, 0x204B, 0x22BD, 0x22BE, 0x22BF, 0x22C0, 0x22C1, 0x22C2, 0x22C3, 0x22C4, 0x3747}) CHECK(find_pid(pid)->enc == WE_SCALED); }   // wszystkie 4 obwody CO i kalibracja czujnika zewnetrznego
   // rejestry alarmow 0x4010+n (n=0..19) musza przechodzic plan_write (potwierdzenie alarmu), a znacznik czasu 0x4024 nie
   for (int n = 0; n < 20; n++) CHECK(plan_write(Mode::Full, 0, 4, (uint16_t)(0x4010 + n), (double)0x00010069u).err == WriteErr::Ok); CHECK(plan_write(Mode::Full, 0, 4, 0x4024, 1).err == WriteErr::NotWritable);
   // PID tylko do odczytu (live) i nieznany
@@ -141,8 +142,50 @@ int main() {
       CHECK(!key_writable(find_key("system.default_settings_request")) && !key_writable(find_key("system.parameters_set_number")) && key_writable(find_key("kociol.set_manual_temp")));
       CHECK(plan_write_key(find_key("kociol.set_manual_temp"), 4, 1.0 / 0.0).err == WriteErr::OutOfRange);                  // inf/NaN
       k = find_key("palnik.max_feeding"); CHECK(k && k->pid == 0x2257 && plan_write_key(k, 4, 2.5).raw == 25 && plan_write_key(k, 4, 0.5).err == WriteErr::OutOfRange); }
-    // PID-y bez skali w modelu (0x2166-2169, 0x2305-2308, 0x371B-371D, 0x200A-0x200C): skala 1 i flaga 'niepotwierdzona'
-    for (uint16_t pid : {0x2166, 0x2169, 0x2305, 0x2308, 0x371B, 0x371C, 0x371D, 0x200A, 0x200C}) { const KeyEntry* k = key_for_pid(pid); CHECK(k && k->div == 1 && (k->flags & KF_SCALE_UNCONFIRMED)); }
+    // Skale dziesietne z konwencji nazw producenta ([dC], [d%], [dm/s], [0.1%]; STRONG): div 10, bez flagi 'niepotwierdzona'; zapis x10 (round-trip)
+    for (uint16_t pid : {0x2166, 0x2169, 0x2305, 0x2308, 0x371B, 0x371C, 0x371D, 0x200A, 0x200C}) { const KeyEntry* k = key_for_pid(pid); CHECK(k && k->div == 10 && !(k->flags & KF_SCALE_UNCONFIRMED)); }
+    { const KeyEntry* k = key_for_pid(0x2166); WriteResult w = plan_write_key(k, 4, 30.0); CHECK(w.err == WriteErr::Ok && w.raw == 300 && key_decode(k, 300) == 30.0 && plan_write_key(k, 4, 50.1).err == WriteErr::OutOfRange);   // domyslnie 300 = 30,0 (zakres 0..500 = 0..50,0)
+      k = key_for_pid(0x2305); w = plan_write_key(k, 4, -11.0); CHECK(w.err == WriteErr::Ok && (int16_t)(w.raw & 0xFFFF) == -110 && key_decode(k, w.raw) == -11.0 && plan_write_key(k, 4, 4.1).err == WriteErr::OutOfRange && plan_write_key(k, 4, -11.1).err == WriteErr::OutOfRange);
+      k = key_for_pid(0x371B); w = plan_write_key(k, 4, 2.0); CHECK(w.err == WriteErr::Ok && w.raw == 20 && key_decode(k, 20) == 2.0);
+      const PidEntry* pe = find_pid(0x2166); CHECK(pe->enc == WE_SCALED && decode_raw(pe, 300) == 30.0);                       // sciezka PID (/api/param/0x2166) tez w jednostkach inzynierskich
+      pe = find_pid(0x200A); CHECK(pe->mode == PM_LIVE && pe->enc != WE_SCALED);                                              // PID live bez zapisu: kodowanie bez zmian (skala tylko w kluczu)
+      CHECK(key_decode(key_for_pid(0x200A), 215) == 21.5 && key_decode(key_for_pid(0x200A), 19990) == 1999.0);                // 19990 = brak czujnika (v1), >= 1500 w dC nie jest odczytem
+      // brak regresu skal PID z zestawu live (PM_LIVE): klucz /10 jak dotad (602 -> 60.2), sciezka PID (/api/params) nadal surowa; zadnego podwojnego /10
+      { struct { uint16_t pid; uint32_t raw; double key_v; } L[] = {{0x2001, 602, 60.2}, {0x4000, 525, 52.5}, {0x226C, 363, 36.3}, {0x2110, 408, 40.8}, {0x215F, 0xFFD7u, -4.1}, {0x2001, 601, 60.1}};
+        for (auto& x : L) { const KeyEntry* kk = key_for_pid(x.pid); const PidEntry* pp = find_pid(x.pid); CHECK(kk && kk->div == 10 && key_decode(kk, x.raw) == x.key_v && pp->enc != WE_SCALED && decode_raw(pp, x.raw) == (pp->type == TT_S16 ? (double)(int16_t)x.raw : (double)x.raw)); }
+        CHECK(live_value(LK_DC, 601) == 60.1 && live_value(LK_DC, 602) == 60.2); }                                          // /api/state i /ws: raz /10 (live_value), niezalezne od tabeli PID
+      // dalej niepotwierdzone (nie dotykamy): tlen i rodzina Lambda ([%] to nie jednostka dziesietna), [m%], temperatury bez jednostki
+      for (uint16_t pid : {0x2120, 0x371F, 0x372E, 0x2016, 0x2102, 0x3171}) { const KeyEntry* u = key_for_pid(pid); CHECK(u && u->div == 1 && (u->flags & KF_SCALE_UNCONFIRMED)); } }
+    // dostepnosc PID-u: ABSENT / PENDING / powrot (absent.hpp)
+    { BusLiveness bl; Availability a; int64_t t = 10000000; const uint16_t P = 0x400C, Q = 0x2001;
+      // martwa magistrala (nikt nie odpowiada): porazki nie licza sie, nigdy ABSENT
+      for (int i = 0; i < 20; i++) { t += 1000000; CHECK(!avail_update(a, SO_TIMEOUT, P, bl, t)); } CHECK(!a.absent && a.fails == 0);
+      // zywa magistrala (Q odpowiada) + P milczy: ABSENT dopiero po 3 kolejnych porazkach
+      bl.on_reply(Q, t += 100000); CHECK(!avail_update(a, SO_TIMEOUT, P, bl, t += 300000) && !a.absent && a.fails == 1);
+      bl.on_reply(Q, t += 100000); CHECK(!avail_update(a, SO_TIMEOUT, P, bl, t += 300000) && !a.absent && a.fails == 2);
+      bl.on_reply(Q, t += 100000); CHECK(avail_update(a, SO_TIMEOUT, P, bl, t += 300000) && a.absent);                          // 3. porazka: zmiana stanu
+      bl.on_reply(Q, t += 100000); CHECK(!avail_update(a, SO_TIMEOUT, P, bl, t += 300000) && a.absent);                        // kolejna porazka nie zmienia stanu
+      // powrot po pierwszym udanym odczycie (np. po aktualizacji firmware kotla)
+      bl.on_reply(P, t += 100000); CHECK(avail_update(a, SO_OK, P, bl, t) && !a.absent && a.fails == 0);
+      CHECK(!avail_update(a, SO_OK, P, bl, t += 1000000));
+      // przerwana seria: sukces w srodku zeruje licznik
+      Availability b; bl.on_reply(Q, t += 100000); avail_update(b, SO_TIMEOUT, P, bl, t += 300000); bl.on_reply(Q, t += 100000); avail_update(b, SO_TIMEOUT, P, bl, t += 300000);
+      bl.on_reply(P, t += 100000); avail_update(b, SO_OK, P, bl, t); bl.on_reply(Q, t += 100000); avail_update(b, SO_TIMEOUT, P, bl, t += 300000); CHECK(!b.absent && b.fails == 1);
+      // magistrala umiera w trakcie serii: 2 porazki przy zywej, potem cisza > 5 s -> seria zerwana, 3. porazka nie daje ABSENT
+      Availability c; bl.on_reply(Q, t += 100000); avail_update(c, SO_TIMEOUT, P, bl, t += 300000); bl.on_reply(Q, t += 100000); avail_update(c, SO_TIMEOUT, P, bl, t += 300000);
+      t += 6000000; CHECK(!avail_update(c, SO_TIMEOUT, P, bl, t) && !c.absent && c.fails == 0);
+      // wlasna odpowiedz PID-u nie swiadczy o zywej magistrali: P odpowiedzial i zamilkl, nikt inny nie mowi -> bez ABSENT
+      Availability d; BusLiveness b2; b2.on_reply(P, t += 100000); for (int i = 0; i < 5; i++) { t += 400000; avail_update(d, SO_TIMEOUT, P, b2, t); } CHECK(!d.absent);
+      // dowod zywej magistrali musi byc PO pierwszej porazce serii (inaczej kociol mogl umrzec po ostatniej odpowiedzi Q)
+      Availability e; BusLiveness b3; b3.on_reply(Q, t += 100000); for (int i = 0; i < 4; i++) { t += 300000; avail_update(e, SO_TIMEOUT, P, b3, t); } CHECK(!e.absent && e.fails == 4);
+      b3.on_reply(Q, t += 100000); CHECK(avail_update(e, SO_TIMEOUT, P, b3, t += 300000) && e.absent);
+      // SDO abort 'obiekt nie istnieje' = natychmiastowy ABSENT (nawet bez wczesniejszej zywej magistrali); inny abort liczy sie jak porazka
+      CHECK(sdo_outcome_from_abort(0x06020000u) == SO_ABORT_NOOBJ && sdo_outcome_from_abort(0x06090011u) == SO_ABORT_NOOBJ && sdo_outcome_from_abort(0x06010000u) == SO_ABORT_OTHER && sdo_outcome_from_abort(0x08000000u) == SO_ABORT_OTHER);
+      Availability f; BusLiveness b4; b4.on_reply(P, t += 1000); CHECK(avail_update(f, SO_ABORT_NOOBJ, P, b4, t) && f.absent); CHECK(avail_update(f, SO_OK, P, b4, t += 1000) && !f.absent);
+      // JSON listy: PID-y i klucze, paczki
+      uint16_t ab[3] = {0x372A, 0x3749, 0x1234}; char o[100]; size_t used = 0; size_t n = json_absent_pids(ab, 3, o, sizeof o, &used, false); CHECK(used == 3 && !strcmp(o, "\"0x372A\",\"0x3749\",\"0x1234\"") && n == strlen(o));
+      n = json_absent_pids(ab, 1, o, sizeof o, &used, true); CHECK(o[0] == ',' && used == 1); n = json_absent_pids(ab, 3, o, 20, &used, false); CHECK(used == 2 && o[n] == 0);
+      n = json_absent_keys(ab, 3, o, sizeof o, &used, false); CHECK(used == 3 && strstr(o, "\"") == o && strchr(o, '.') && !strstr(o, "0x")); }
     // JSON: metadane i para klucz:wartosc (live), bez PID
     { char b[400]; size_t l = key_meta_json(find_key("co1.comf_temp_set"), b, sizeof b); CHECK(l && strstr(b, "\"key\":\"co1.comf_temp_set\"") && strstr(b, "\"unit\":\"°C\"") && strstr(b, "\"min\":15") && strstr(b, "\"max\":30") && strstr(b, "\"step\":0.1") && strstr(b, "\"writable\":true") && strstr(b, "\"mode\":\"setting\""));
       CHECK(key_meta_json(find_key("co1.comf_temp_set"), b, 40) == 0);                                                      // za maly bufor

@@ -120,10 +120,10 @@
   {0x2163, TT_U16, PM_COMMAND, 0LL, 65535LL, WE_PLAIN, 1.0f}, /* Weather forecast 2 */
   {0x2164, TT_U8, PM_COMMAND, 0LL, 255LL, WE_PLAIN, 1.0f}, /* Weather validity left time [min] */
   {0x2165, TT_U32, PM_COMMAND, 0LL, 4294967295LL, WE_PLAIN, 1.0f}, /* Compatibility timestamp */
-  {0x2166, TT_S16, PM_COMMAND, 0LL, 500LL, WE_PLAIN, 1.0f}, /* CH res [dC] */
-  {0x2167, TT_S16, PM_COMMAND, 0LL, 500LL, WE_PLAIN, 1.0f}, /* CH res [dC] */
-  {0x2168, TT_S16, PM_COMMAND, 0LL, 500LL, WE_PLAIN, 1.0f}, /* CH res [dC] */
-  {0x2169, TT_S16, PM_COMMAND, 0LL, 500LL, WE_PLAIN, 1.0f}, /* CH res [dC] */
+  {0x2166, TT_S16, PM_COMMAND, 0LL, 500LL, WE_SCALED, 0.1f}, /* CH res [dC] */
+  {0x2167, TT_S16, PM_COMMAND, 0LL, 500LL, WE_SCALED, 0.1f}, /* CH res [dC] */
+  {0x2168, TT_S16, PM_COMMAND, 0LL, 500LL, WE_SCALED, 0.1f}, /* CH res [dC] */
+  {0x2169, TT_S16, PM_COMMAND, 0LL, 500LL, WE_SCALED, 0.1f}, /* CH res [dC] */
   {0x216A, TT_U8, PM_LIVE, 0LL, 1LL, WE_NONE, 1.0f}, /* Exchanger cleaning request */
   {0x216B, TT_U8, PM_SETTING, 0LL, 1LL, WE_PLAIN, 1.0f}, /* Exchanger silence mode */
   {0x216C, TT_U16, PM_SETTING, 35LL, 75LL, WE_PLAIN, 1.0f}, /* Boiler minimal return temperature */
@@ -300,10 +300,10 @@
   {0x2302, TT_U8, PM_LIVE, 0LL, 1LL, WE_NONE, 1.0f}, /* CH thermostat state */
   {0x2303, TT_U8, PM_LIVE, 0LL, 1LL, WE_NONE, 1.0f}, /* CH thermostat state */
   {0x2304, TT_U8, PM_LIVE, 0LL, 1LL, WE_NONE, 1.0f}, /* CH thermostat state */
-  {0x2305, TT_S16, PM_COMMAND, -110LL, 40LL, WE_PLAIN, 1.0f}, /* CH room set temp. adjustment [dC] */
-  {0x2306, TT_S16, PM_COMMAND, -110LL, 40LL, WE_PLAIN, 1.0f}, /* CH room set temp. adjustment [dC] */
-  {0x2307, TT_S16, PM_COMMAND, -110LL, 40LL, WE_PLAIN, 1.0f}, /* CH room set temp. adjustment [dC] */
-  {0x2308, TT_S16, PM_COMMAND, -110LL, 40LL, WE_PLAIN, 1.0f}, /* CH room set temp. adjustment [dC] */
+  {0x2305, TT_S16, PM_COMMAND, -110LL, 40LL, WE_SCALED, 0.1f}, /* CH room set temp. adjustment [dC] */
+  {0x2306, TT_S16, PM_COMMAND, -110LL, 40LL, WE_SCALED, 0.1f}, /* CH room set temp. adjustment [dC] */
+  {0x2307, TT_S16, PM_COMMAND, -110LL, 40LL, WE_SCALED, 0.1f}, /* CH room set temp. adjustment [dC] */
+  {0x2308, TT_S16, PM_COMMAND, -110LL, 40LL, WE_SCALED, 0.1f}, /* CH room set temp. adjustment [dC] */
   {0x2309, TT_U16, PM_LIVE, 0LL, 65535LL, WE_NONE, 1.0f}, /* Room temp. radio sensor batt. volt [mV] */
   {0x230A, TT_U16, PM_LIVE, 0LL, 65535LL, WE_NONE, 1.0f}, /* Room temp. radio sensor batt. volt [mV] */
   {0x230B, TT_U16, PM_LIVE, 0LL, 65535LL, WE_NONE, 1.0f}, /* Room temp. radio sensor batt. volt [mV] */
@@ -527,7 +527,7 @@
   {0x3718, TT_U32, PM_SETTING, 0LL, 4294967295LL, WE_PLAIN, 1.0f}, /* Next service date timestamp */
   {0x3719, TT_U32, PM_SETTING, 0LL, 4294967295LL, WE_PLAIN, 1.0f}, /* Confirm. service date timestamp */
   {0x371A, TT_U16, PM_LIVE, 0LL, 65535LL, WE_NONE, 1.0f}, /* Airflowmeter 1 flow */
-  {0x371B, TT_U16, PM_SETTING, 10LL, 1000LL, WE_PLAIN, 1.0f}, /* Min airflow (blower 100%) [dm/s] */
+  {0x371B, TT_U16, PM_SETTING, 10LL, 1000LL, WE_SCALED, 0.1f}, /* Min airflow (blower 100%) [dm/s] */
   {0x371C, TT_U16, PM_LIVE, 0LL, 65535LL, WE_NONE, 1.0f}, /* Boiler efficiency [d%] */
   {0x371D, TT_S16, PM_LIVE, -32768LL, 32767LL, WE_NONE, 1.0f}, /* Oxygen target [0.1%] */
   {0x371E, TT_U16, PM_LIVE, 0LL, 65535LL, WE_NONE, 1.0f}, /* Airflowmeter 2 flow */

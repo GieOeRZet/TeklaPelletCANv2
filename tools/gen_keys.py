@@ -10,7 +10,7 @@ Uruchamianie: normalnie przez 'python3 tools/gen_esp_tables.py' (ten wywoluje ge
 Samodzielnie: 'python3 tools/gen_keys.py [--rebuild]' (wymaga aktualnego model_pids.inc).
 
 Skala (div): wartosc API = surowa / div. Zrodla w kolejnosci: kodowanie zapisu WE_SCALED z modelu (RE MEASURED/STRONG) -> format.scale modelu -> rodzaj odczytu 'na zywo'
-(LK_DC/LK_D10 z live.hpp = /10, stosowany przez /api/state od poczatku) -> 1. PID z jednostka dziesietna w nazwie (dC, dS, dkW, d%, 0.1...), a bez skali w modelu - NIE zgadujemy:
+(LK_DC/LK_D10 z live.hpp = /10, stosowany przez /api/state od poczatku) -> konwencja nazw producenta ([dC], [d%], [dm/s], [0.1%] = /10; STRONG) -> 1. PID z jednostka dziesietna w nazwie (dC, dS, dkW, d%, 0.1...), a bez skali w modelu - NIE zgadujemy:
 div=1 i flaga scale_unconfirmed (lista w docs/KLUCZE_ZAMIAST_PID.md)."""
 import json, os, re, sys
 
@@ -42,6 +42,14 @@ STRIP = {"kociol": r"^boiler_", "palnik": r"^burner_", "cwu": r"^(hot_water_1_|h
 DECIMAL_UNIT = re.compile(r"^(d[A-Za-z%/]|D[a-z]|0\.1|m%)")   # jednostka dziesietna w nazwie (dC, dS, dkW, d%, dm/s, Dkg/h, 0.1bar...)
 UNIT_DEC = {"dC": "°C", "dS": "s", "dkW": "kW", "d%": "%", "dm/s": "m/s", "Dkg/h": "kg/h", "dkg/h": "kg/h", "0.1%": "%", "0.1bar": "bar", "0.1s": "s"}
 UNIT_FIX = {"C": "°C"}
+# Skala z konwencji nazw producenta (decyzja wlasciciela 2026-12-07: 'producent nie robi jednego parametru inaczej'; STRONG, nie MEASURED): jednostka dziesietna w nawiasie nazwy FW panelu, a model nie ma format.scale -> wartosc API = surowa / 10.
+# Dowody posrednie: archiwum v1 (REJESTRY.md) potwierdza raw/10 dla 0x2001 i 0x4000 ([dC]); 0x2166 (domyslnie 300, zakres 0..500 -> 30,0 z 50,0). 0x2120 i 0x371F ([%]) NIE sa objete (jednostka nie jest dziesietna).
+NAME_DECIMAL = {"dC", "d%", "dm/s", "0.1%"}
+
+
+def name_decimal_div(v):   # 10, gdy PID ma w nazwie jednostke dziesietna z NAME_DECIMAL i model nie podaje skali; inaczej None
+    fs = (v.get("format") or {}).get("scale")
+    return 10 if fs in (None, 1, 1.0) and bracket_unit(v.get("name_en")) in NAME_DECIMAL else None
 # PID-y, dla ktorych klienci stosuja skale spoza modelu (Android Compat.kt: tlen = 0x2120 / 100, MEASURED emu_probe 2026-12-03) albo skala jest podejrzana (0x371F, rodzina Lambda); div=1 + flaga, do potwierdzenia RE
 EXTRA_UNCONFIRMED = {0x2120, 0x371F}
 
@@ -142,14 +150,15 @@ def generate(rebuild=False, quiet=False):
             n += 1; key = base + ("_alt" if n == 2 else "_alt%d" % (n - 1))
         used[key] = pid; assigned[pid] = key
     # ---- metadane
-    out = {}; unconfirmed = []
+    out = {}; unconfirmed = []; by_conv = []
     for pid in pids:
         v = items[pid]; key = assigned[pid]; g, inst = cls_of[pid]; e, sc = enc[pid]; fs = (v.get("format") or {}).get("scale"); lk = live.get(pid); li = linfo.get(pid)
         def inv(s): r = round(1.0 / s); assert r >= 1 and abs(1.0 / s - r) < 1e-3, "skala %s nie jest odwrotnoscia calkowita (%s)" % (s, key); return int(r)
         d_enc = inv(sc) if e == "WE_SCALED" else None
         d_fmt = inv(float(fs)) if fs not in (None, 1, 1.0) else None
         d_live = 10 if lk in ("LK_DC", "LK_D10") else None
-        cand = {x for x in (d_enc, d_fmt, d_live) if x}
+        d_name = name_decimal_div(v)
+        cand = {x for x in (d_enc, d_fmt, d_live, d_name) if x}
         assert len(cand) <= 1, "%s (%s): sprzeczne skale enc=%s fmt=%s live=%s" % (key, hex(pid), d_enc, d_fmt, d_live)
         div = cand.pop() if cand else 1
         writable = v["mode"] in ("setting", "command") and e not in ("WE_NONE", "WE_OTHER", "WE_BLOCKED")
@@ -159,6 +168,8 @@ def generate(rebuild=False, quiet=False):
             if div > 1: unit = UNIT_DEC.get(unit, unit)
             unit = UNIT_FIX.get(unit, unit)
         unconf = False
+        by_name = bool(d_name) and not d_fmt and not d_live and not v.get("panel_write")
+        if by_name: by_conv.append(key)
         if div == 1 and bu and DECIMAL_UNIT.match(bu) and not (li or {}).get("unit"): unconf = True
         elif div == 1 and v["type"] == "s16" and v["max"] == 1500 and re.search(r"temp", nm.lower()) and lk is None and (bu in (None, "C")): unconf = True   # zakres 0..1500 jak dC (RE nie potwierdzil skali)
         if pid in EXTRA_UNCONFIRMED and div == 1: unconf = True
@@ -176,7 +187,7 @@ def generate(rebuild=False, quiet=False):
         gone = sorted(set(old) - set(items)); print("keys: PID-y z keys.json nieobecne w modelu (pominiete): %s" % [hex(x) for x in gone]) if gone else None
     doc = {"schema": 1, "evidence": "STRONG: klucze generowane z data/device_model.json (655 PID) przez tools/gen_keys.py; skala wg RE tam, gdzie model ja ma (MEASURED/STRONG), reszta div=1 (scale_unconfirmed)",
            "note": "Zrodlo kluczy w repo. Tabela klucz <-> PID istnieje TYLKO tu i w firmware ESP (esp/components/tekla_core/gen/model_keys.inc); klienci znaja wylacznie klucze. Nie edytowac recznie (generator zachowuje istniejace klucze).",
-           "groups": GROUPS, "count": len(out), "scale_unconfirmed": unconfirmed, "keys": out}
+           "groups": GROUPS, "count": len(out), "scale_unconfirmed": unconfirmed, "scale_by_name_convention": by_conv, "keys": out}
     os.makedirs(os.path.dirname(KEYS_JSON), exist_ok=True)
     head = json.dumps({k: v for k, v in doc.items() if k != "keys"}, ensure_ascii=False, indent=1)[:-2]   # nagłówek; klucze: jedna linia na klucz (czytelny diff)
     body = ",\n".join("  %s: %s" % (json.dumps(k), json.dumps(e, ensure_ascii=False)) for k, e in out.items())
