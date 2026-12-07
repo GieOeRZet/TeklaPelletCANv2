@@ -7,7 +7,7 @@ from .catalog import CATALOG, NAMES, is_writable
 from .const import CONF_PIDS, DOMAIN
 from .diag_sensor import DiagSensor, DIAG_KEYS
 from .binary_sensor import alarm_text
-from .entity import TeklaEntity
+from .entity import TeklaEntity, TeklaPidEntity
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -18,7 +18,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
     async_add_entities([TeklaSensor(c, p) for p in entry.options.get(CONF_PIDS, []) if p in CATALOG and not is_writable(entry.data, entry.options, p)])
 
 
-class TeklaSensor(TeklaEntity, SensorEntity):
+class TeklaSensor(TeklaPidEntity, SensorEntity):
     def __init__(self, coordinator, pid: str) -> None:
         super().__init__(coordinator)
         e = CATALOG[pid]
@@ -37,7 +37,7 @@ class TeklaSensor(TeklaEntity, SensorEntity):
 
     @property
     def available(self) -> bool:
-        return self.coordinator.last_update_success and self._pid in self.coordinator.values
+        return super().available and self._pid in self.coordinator.values
 
 
 class LastAlarm(TeklaEntity, SensorEntity):

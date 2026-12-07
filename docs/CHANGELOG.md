@@ -1,3 +1,8 @@
+## Niewydane (HA i WWW: ukrywanie nieobecnych parametrow)
+Integracja HA i WWW lite (bez zmiany `VERSION`/manifestu; karty HA robi inny agent). Opis: `docs/HA_ABSENT.md`.
+- **HA:** `api.params_ex/state_ex` (zgodnosc wstecz), `coordinator.absent`, encje PID nieobecne w kotle = `unavailable` z atrybutem `powod` (wracaja po odpowiedzi), WS `read` dodaje `_absent`, diagnostyka ma `absent`. Test `tools/test/ha_absent_test.py`.
+- **WWW lite:** wiersze z PID w `absent` znikaja (etykieta i wartosc), puste grupy znikaja, odswiezanie cykliczne; atrapa `?absent=`/`?abslive=`; e2e + zrzuty.
+
 ## Niewydane (parametry nieobecne)
 **Modul ESP: OTA zalecane** (kontrakt addytywny, zgodny wstecz; klienci bez obslugi `absent` dzialaja jak dotad).
 - **ESP:** rozroznienie ABSENT (nie ma w kotle) / PENDING / chwilowy blad: PID jest nieobecny po 3 kolejnych nieudanych odczytach przy zywej magistrali albo od razu po SDO abort `0x06020000`/`0x06090011`; martwa magistrala nie oznacza niczego; powrot po pierwszym udanym odczycie; ponowne proby co 120 s; stan tylko w RAM. Pole `absent` w `/api/params`, `/api/p`, `/api/state`, `/api/v` i ramka WS `{"t":"absent"}` (`docs/PARAMETRY_NIEOBECNE.md`, `docs/API_ESP.md` 6b). Logika w `tekla_core/absent.hpp` z testami natywnymi.

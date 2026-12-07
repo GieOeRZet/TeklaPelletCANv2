@@ -55,3 +55,6 @@ python3 tools/build_lite.py
 cd ui/lite/dist && python3 -m http.server 8080   # http://localhost:8080/?mock=1
 NODE_PATH=$(npm root -g) node ui/lite/e2e.js     # test + zrzuty
 ```
+
+## Niewydane (HA i WWW: ukrywanie nieobecnych parametrow)
+Wiersz z PID zgloszonym przez modul w `absent` (`/api/params`, `/api/state`) znika calkowicie, takze gdy to wartosc biezaca; grupa bez wierszy znika; po odpowiedzi PID wiersz wraca (odczyt otwartych grup co ok. 10 s). Atrapa: `?absent=0x400C`, `?abslive=`. Szczegoly: `docs/HA_ABSENT.md`. Dist: ok. 50 KB, gz ok. 16,6 KB.

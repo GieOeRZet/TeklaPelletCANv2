@@ -7,7 +7,7 @@ from homeassistant.exceptions import HomeAssistantError
 from .api import TeklaError
 from .catalog import CATALOG, NAMES, is_writable
 from .const import CONF_PIDS, DOMAIN
-from .entity import TeklaEntity
+from .entity import TeklaPidEntity
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -15,7 +15,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
     async_add_entities([TeklaSwitch(c, p) for p in entry.options.get(CONF_PIDS, []) if is_writable(entry.data, entry.options, p) and CATALOG[p]["kind"] == "switch" and not CATALOG[p].get("options")])
 
 
-class TeklaSwitch(TeklaEntity, SwitchEntity):
+class TeklaSwitch(TeklaPidEntity, SwitchEntity):
     def __init__(self, coordinator, pid: str) -> None:
         super().__init__(coordinator)
         e = CATALOG[pid]

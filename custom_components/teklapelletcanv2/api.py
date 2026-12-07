@@ -18,6 +18,14 @@ def norm_pid(pid: object) -> str | None:
     return f"0x{int(s, 16):04X}" if _PID_RE.fullmatch(s) else None
 
 
+def _absent_list(j: dict) -> list[str] | None:
+    """Pole 'absent' odpowiedzi modulu jako znormalizowana lista PID (None, gdy modul go nie zwraca)."""
+    a = j.get("absent")
+    if not isinstance(a, list):
+        return None
+    return [p for p in (norm_pid(x) for x in a) if p]
+
+
 class TeklaError(Exception):
     """Blad komunikacji lub odpowiedzi modulu."""
 
@@ -57,20 +65,33 @@ class TeklaApi:
     async def pair(self, password: str, name: str, write: bool = False) -> dict[str, Any]:
         return await self.call("POST", "/api/pair", {"password": password, "name": name, "write": write})
 
-    async def state(self) -> dict[str, float]:
+    async def state_ex(self) -> tuple[dict[str, float], list[str] | None]:
+        """Stan zestawu 'na zywo' + lista PID uznanych przez modul za nieobecne w kotle (None = starszy modul bez pola 'absent')."""
         j = await self.call("GET", "/api/state?all=1")
-        return {k: float(v) for k, v in (j.get("v") or {}).items()}
+        return {k: float(v) for k, v in (j.get("v") or {}).items()}, _absent_list(j)
+
+    async def state(self) -> dict[str, float]:
+        return (await self.state_ex())[0]
 
     async def info(self) -> dict[str, Any]:
         return await self.call("GET", "/api/info")
 
-    async def params(self, pids: list[str]) -> dict[str, float]:
+    async def params_ex(self, pids: list[str]) -> tuple[dict[str, float], list[str] | None]:
+        """Odczyt PID-ow + lista 'absent' (PID-y nieobecne w kotle wg modulu; None = starszy modul bez tego pola).
+        PID bez wartosci i bez wpisu w absent = jeszcze nie odczytany (PENDING)."""
         out: dict[str, float] = {}
+        absent: list[str] | None = None
         pids = [p for p in (norm_pid(x) for x in pids) if p]
         for i in range(0, len(pids), 30):
             j = await self.call("GET", "/api/params?pids=" + ",".join(pids[i : i + 30]), timeout=15)
             out.update({k: float(v) for k, v in (j.get("values") or {}).items()})
-        return out
+            a = _absent_list(j)
+            if a is not None:
+                absent = (absent or []) + a
+        return out, absent
+
+    async def params(self, pids: list[str]) -> dict[str, float]:
+        return (await self.params_ex(pids))[0]
 
     async def write(self, pid: str, value: float) -> float:
         """Zapis parametru (tylko token z uprawnieniem zapisu); zwraca wartosc po odczycie zwrotnym."""

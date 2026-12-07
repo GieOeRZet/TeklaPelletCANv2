@@ -12,7 +12,8 @@ _HIDE = {"token", "ssid", "ota_password", "password", "host"}   # sekrety i dane
 async def async_get_config_entry_diagnostics(hass, entry) -> dict[str, Any]:
     coord = hass.data[DOMAIN][entry.entry_id]
     out: dict[str, Any] = {"entry": {"title": entry.title, "id": entry.data.get(CONF_ID), "write": bool(entry.data.get("write")), "options": dict(entry.options)},
-                           "last_update_success": coord.last_update_success, "info": coord.info, "diag": coord.diag, "values": len(coord.values)}
+                           "last_update_success": coord.last_update_success, "info": coord.info, "diag": coord.diag, "values": len(coord.values),
+                           "absent": sorted(coord.absent)}   # PID-y nieobecne w kotle (encje "unavailable"; dane tylko z pamieci)
     try:
         out["diag"] = await coord.api.diag()
         out["log"] = await coord.api.log()

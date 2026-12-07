@@ -35,8 +35,11 @@ const EM = {
 const errText = e => (EM[e.code] || 'błąd') + ' [' + (e.code || '?') + ', HTTP ' + (e.status || 0) + ']';
 
 // ===== stan =====
-const S = { live: {}, read: {}, wr: {}, lvl: 0, lvlAt: 0, open: new Set(), conn: null, err: '', auth: false, info: null, alarms: null, net: null, test: {}, tick: 0 };
+const S = { live: {}, read: {}, abs: new Set(), absL: new Set(), wr: {}, lvl: 0, lvlAt: 0, open: new Set(), conn: null, err: '', auth: false, info: null, alarms: null, net: null, test: {}, tick: 0 };
 const val = p => { const w = S.wr[p]; if (w && Date.now() - w[1] < 8000) return w[0]; return S.live[p] !== undefined ? S.live[p] : S.read[p]; };
+// parametr nieobecny w kotle (modul: 'absent' w odpowiedzi /api/params i /api/state): ukrywany calkowicie; wartosc ma pierwszenstwo
+const isAbs = p => (S.abs.has(p) || S.absL.has(p)) && val(p) === undefined;
+const absList = a => (Array.isArray(a) ? a : []).map(x => hex(parseInt(x, 16)));
 const cfg = p => { const v = val(p); return v === undefined ? CFG_DEF[p] : v; };
 const level = () => { if (S.lvl > 0 && Date.now() - S.lvlAt > 300000) S.lvl = 0; return S.lvl; };
 addEventListener('pointerdown', () => { if (S.lvl > 0) S.lvlAt = Date.now(); }, true);
@@ -57,8 +60,8 @@ function realApi() {
   }
   return {
     real: 1, hasTok: () => !!tok, setTok(t) { tok = t; ls('tpl_token', t || null); },
-    state: () => call('GET', '/api/state').then(j => j.v || {}),
-    params: p => call('GET', '/api/params?pids=' + p.join(',')).then(j => j.values || {}),
+    state: () => call('GET', '/api/state').then(j => ({ v: j.v || {}, absent: j.absent })),
+    params: p => call('GET', '/api/params?pids=' + p.join(',')).then(j => ({ values: j.values || {}, absent: j.absent })),
     write: (p, v) => call('PUT', '/api/param/' + p, { value: v }).then(j => j.v),
     alarms: n => call('GET', '/api/alarms?n=' + n), network: () => call('GET', '/api/network'), info: () => call('GET', '/api/info'),
     pair: (password, name, write) => call('POST', '/api/pair', { password, name, write }),
@@ -68,7 +71,7 @@ function realApi() {
 
 // ===== warstwa danych: atrapa w przegladarce (wartosci ze scenariusza; zapisy tylko w pamieci strony) =====
 function mockApi() {
-  const vals = Object.assign({}, D.demo), RO = Q.get('ro') === '1', reg = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+  const vals = Object.assign({}, D.demo), ab = new Set(absList((Q.get('absent') || '').split(',').filter(Boolean))), abL = new Set(absList((Q.get('abslive') || '').split(',').filter(Boolean))), RO = Q.get('ro') === '1', reg = {}, wait = ms => new Promise(r => setTimeout(r, ms));
   const q = (k, p) => { if (Q.get(k) !== null) vals[p] = +Q.get(k); };
   q('co', '0x2105'); q('cwu', '0x2106'); q('buf', '0x2107'); q('sol', '0x2108'); q('kas', '0x350C'); q('mag', '0x3525');
   const addRows = (rows, n) => rows.forEach(r => { reg[n ? offPid(r[0], n) : r[0]] = r; });
@@ -76,13 +79,15 @@ function mockApi() {
   const dflt = p => { const r = reg[p]; return r ? r[10] : 0; };
   const t0 = Date.now();
   return {
-    mock: 1, hasTok: () => true,
+    mock: 1, hasTok: () => true, absent: ab, absLive: abL,   // zbiory 'nieobecnych' (?absent=0x400C,..; ?abslive= dla /api/state); test moze je czyscic
+
     async state() {
       await wait(120); const v = Object.assign({}, vals), w = Math.sin((Date.now() - t0) / 9000);
       ['0x2001', '0x2110', '0x4001', '0x4002', '0x2112', '0x2109'].forEach(p => { if (v[p] !== undefined) v[p] = Math.round((v[p] + w * 0.6) * 10) / 10; });
-      return v;
+      abL.forEach(p => { delete v[p]; });
+      return { v, absent: [...abL] };
     },
-    async params(ps) { await wait(150); const o = {}; ps.forEach(p => { o[p] = vals[p] !== undefined ? vals[p] : dflt(p); }); return o; },
+    async params(ps) { await wait(150); const o = {}; ps.forEach(p => { if (!ab.has(p)) o[p] = vals[p] !== undefined ? vals[p] : dflt(p); }); return { values: o, absent: ps.filter(p => ab.has(p)) }; },
     async write(p, v) {
       await wait(250);
       const fail = c => { const e = new Error(c); e.code = c; e.status = c === 'read_only_client' ? 403 : c === 'verify_failed' ? 502 : 400; throw e; };
@@ -108,22 +113,26 @@ S.auth = !api.hasTok();
 async function readPids(ps) {
   ps = ps.filter((p, i) => p && ps.indexOf(p) === i);
   for (let i = 0; i < ps.length; i += 30) {
-    try { Object.assign(S.read, await api.params(ps.slice(i, i + 30))); } catch (e) { if (e.status === 401) { S.auth = true; } }
+    const q = ps.slice(i, i + 30);
+    try {
+      const r = await api.params(q); Object.assign(S.read, r.values);
+      if (Array.isArray(r.absent)) { q.forEach(p => S.abs.delete(p)); absList(r.absent).forEach(p => { S.abs.add(p); delete S.read[p]; }); }   // starszy modul (bez pola): bez zmian
+    } catch (e) { if (e.status === 401) { S.auth = true; } }
   }
   render();
 }
 const loadCfg = () => readPids(D.cfgp);
 async function poll() {
   if (S.auth && !MOCK) return;
-  try { S.live = await api.state(); S.conn = true; S.err = ''; } catch (e) { S.conn = false; S.err = errText(e); if (e.status === 401) { S.auth = true; } }
+  try { const j = await api.state(); S.live = j.v; if (Array.isArray(j.absent)) S.absL = new Set(absList(j.absent)); S.conn = true; S.err = ''; } catch (e) { S.conn = false; S.err = errText(e); if (e.status === 401) { S.auth = true; } }
   S.tick++;
   if (S.tick % 2 === 0) refreshOpen();
   if (S.tick % 6 === 1) loadCfg();
   render();
 }
-function refreshOpen() {
+function refreshOpen() {   // groupsOf(s, 1): takze nieobecne (sprawdzamy, czy juz odpowiadaja)
   const ps = [];
-  allSecs().forEach(s => { if (!S.open.has(s.id)) return; groupsOf(s).forEach(g => { if (S.open.has(g.key)) g.rows.forEach(r => ps.push(r[0])); }); });
+  allSecs().forEach(s => { if (!S.open.has(s.id)) return; groupsOf(s, 1).forEach(g => { if (S.open.has(g.key)) g.rows.forEach(r => ps.push(r[0])); }); });
   if (S.open.has('alarm')) loadAlarms();
   if (S.open.has('info')) loadInfo();
   if (S.open.has('net')) loadNet();
@@ -141,8 +150,8 @@ function rowsFor(s) {
   const n = coN(s), L = D.lists[n ? 'co' : s.id] || [];
   return n ? L.map(r => { const c = r.slice(); c[0] = offPid(r[0], n); return c; }) : L;
 }
-function groupsOf(s) {
-  const rows = rowsFor(s), g = [], lv = level();
+function groupsOf(s, raw) {   // raw: bez ukrywania nieobecnych (do odczytu cyklicznego)
+  const rows = rowsFor(s).filter(r => raw || !isAbs(r[0])), g = [], lv = level();
   const r0 = rows.filter(r => r[4] === 0);
   if (r0.length) g.push({ key: s.id + ':0', t: s.id === 'stat' ? 'Wartości' : 'Nastawy', rows: r0 });
   for (let l = 1; l <= 3; l++) { const r = rows.filter(x => x[4] === l); if (r.length && lv >= l) g.push({ key: s.id + ':' + l, t: 'Nastawy poziom ' + l, rows: r }); }
@@ -275,7 +284,7 @@ function liveBody(s) {
   if (s.id === 'kociol') { const z = setv(); if (z !== undefined) rows.push(['Temperatura zadana', nf(z) + ' °C']); }
   else if (s.pill && val(s.pill) !== undefined) rows.push(['Zadana', nf(val(s.pill)) + ' °C']);
   if (stT || s.id === 'palnik') rows.push(['Stan', stT || '–']);
-  (s.kv || []).forEach(k => { if (k[4] && !cfg(k[4])) return; rows.push([k[0], nf(val(k[1]), k[3]) + (k[2] ? ' ' + k[2] : '')]); });
+  (s.kv || []).forEach(k => { if ((k[4] && !cfg(k[4])) || isAbs(k[1])) return; rows.push([k[0], nf(val(k[1]), k[3]) + (k[2] ? ' ' + k[2] : '')]); });
   rows.forEach(r => out.push(h('div', { c: 'row' }, [h('span', { c: 'lb', t: r[0] }), h('span', { c: 'vl', t: r[1] })])));
   const chips = (s.bar || []).filter(b => (!b.c || val(b.c) !== 0) && val(b.p) !== undefined).map(b => {
     const v = val(b.p), mix = b.k === 'mixer' || b.k === 'grate', on = v !== undefined && v > 0;
@@ -286,7 +295,7 @@ function liveBody(s) {
 }
 function lockNote(s) {
   const rows = rowsFor(s), lv = level();
-  if (!rows.some(r => r[4] > lv)) return null;
+  if (!rows.some(r => r[4] > lv && !isAbs(r[0]))) return null;
   return h('div', { c: 'note' }, [lv === 0 ? 'Nastawy wyższych poziomów są ukryte.' : 'Dostępne są jeszcze nastawy wyższych poziomów.', h('br'), h('button', { c: 'btn', type: 'button', t: 'Odblokuj PIN-em', onclick: pinDlg })]);
 }
 function alarmBody() {

@@ -24,7 +24,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
-from .api import TeklaApi, TeklaError
+from .api import TeklaApi, TeklaError, norm_pid
 from .catalog import platform_for
 from .const import CONF_ID, CONF_PIDS, CONF_TOKEN, DOMAIN, URL_BASE, VERSION
 from .coordinator import TeklaCoordinator
@@ -143,7 +143,7 @@ def _coord(hass: HomeAssistant, entry_id: str | None) -> TeklaCoordinator | None
 
 def _snapshot(c: TeklaCoordinator) -> dict:
     return {"values": c.values, "connected": bool(c.last_update_success), "level": 0, "name": c.entry.title,
-            "fw": (c.info or {}).get("fw"), "can": (c.info or {}).get("can")}
+            "fw": (c.info or {}).get("fw"), "can": (c.info or {}).get("can"), "absent": sorted(c.absent)}
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/devices"})
@@ -176,7 +176,10 @@ async def ws_read(hass, connection, msg):
     if c is None:
         connection.send_error(msg["id"], "not_found", "Brak skonfigurowanego modułu")
         return
-    connection.send_result(msg["id"], await c.read_now(msg["pids"][:40]))
+    pids = msg["pids"][:40]
+    vals = await c.read_now(pids)
+    # plaski slownik pid->wartosc (jak dotad) + '_absent': PID-y z zapytania, ktorych kociol nie ma (karty je ukrywaja)
+    connection.send_result(msg["id"], {**vals, "_absent": sorted({p for p in (norm_pid(x) for x in pids) if p} & c.absent)})
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/write", vol.Required("pid"): _PID, vol.Required("value"): vol.All(vol.Coerce(float), _finite), vol.Optional("entry_id"): str})

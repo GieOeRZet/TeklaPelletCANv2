@@ -109,6 +109,33 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   // brak poziomej przewijalnosci na mobilnym
   await p.context().close();
   p = await page(); const sw = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok(sw <= 0, 'mobil: brak przewijania poziomego (' + sw + ')'); await p.context().close();
+  // 8. nieobecne parametry (docs/HA_ABSENT.md): wiersz znika calkowicie (etykieta i wartosc), po odpowiedzi PID wraca
+  const CO10 = 'Temperatura CO dla -10';
+  p = await page(); let c1 = await open(p, 'Ogrzewanie 1'); await grp(c1, 'Nastawy');
+  const nBefore = +(await c1.locator('.gh', { hasText: 'Nastawy' }).first().locator('em').textContent());
+  ok(await c1.locator('button.row', { hasText: CO10 }).count() === 1, 'przed: wiersz "' + CO10 + '" widoczny (Ogrzewanie 1)');
+  await p.evaluate(() => scrollTo(0, 0)); await shot(p, '15_absent_przed_wiersz_widoczny', true); await p.context().close();
+  p = await page('&absent=0x400C'); c1 = await open(p, 'Ogrzewanie 1'); await grp(c1, 'Nastawy'); await p.waitForTimeout(400);
+  ok(await c1.locator('.row', { hasText: CO10 }).count() === 0 && !(await c1.textContent()).includes('-10'), 'absent 0x400C: wiersz znika calkowicie (etykieta i wartosc)');
+  ok(+(await c1.locator('.gh', { hasText: 'Nastawy' }).first().locator('em').textContent()) === nBefore - 1, 'licznik grupy pomniejszony o 1');
+  const c2 = await open(p, 'Ogrzewanie 2'); await grp(c2, 'Nastawy'); ok(await c2.locator('button.row', { hasText: CO10 }).count() === 1, 'CO2 (inny PID 0x400D) bez zmian');
+  await p.evaluate(() => scrollTo(0, 0)); await shot(p, '16_absent_po_wiersz_ukryty', true);
+  await p.evaluate(() => api.absent.clear()); await p.waitForTimeout(11500);   // odczyt cykliczny otwartej grupy (co ~10 s) wykrywa powrot parametru
+  ok(await c1.locator('button.row', { hasText: CO10 }).count() === 1, 'po odpowiedzi PID wiersz wraca (odczyt cykliczny)');
+  await p.context().close();
+  // /api/state z 'absent' (zestaw live): wiersz kv "Energia" w Kotle znika
+  p = await page('&abslive=0x3628'); k = await open(p, 'Kocioł');
+  ok(await k.locator('.row', { hasText: 'Energia' }).count() === 0 && await k.locator('.row', { hasText: 'Ciśnienie' }).count() === 1, 'abslive: wiersz zywy "Energia" ukryty, "Ciśnienie" zostaje');
+  await p.context().close();
+  // grupa, w ktorej wszystkie wiersze sa nieobecne, znika (Statystyki, poziom 1)
+  p = await page(); const stPids = await p.evaluate(() => D.lists.stat.map(r => r[0]).join(',')); await p.context().close();
+  p = await page('&absent=' + stPids); await p.locator('.top .btn').click(); await p.locator('.sh input.pin').fill('900'); await p.locator('.sh .pri').click(); await p.waitForTimeout(400);
+  const sts = await open(p, 'Statystyki'); ok(await sts.locator('.gh').count() === 1, 'przed odczytem grupa jest (PENDING)'); await sts.locator('.gh').click(); await p.waitForTimeout(700);
+  ok(await sts.locator('.gh').count() === 0, 'grupa bez wierszy (wszystko nieobecne) znika'); await p.context().close();
+  // starszy modul bez pola 'absent': bez zmian
+  p = await page(); await p.evaluate(() => { const o = api.params; api.params = async q => { const r = await o(q); return { values: r.values }; }; });
+  c1 = await open(p, 'Ogrzewanie 1'); await grp(c1, 'Nastawy'); ok(await c1.locator('button.row', { hasText: CO10 }).count() === 1, 'odpowiedz bez pola absent: zachowanie bez zmian');
+  await p.context().close();
   ok(errs.length === 0, 'brak bledow konsoli' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await br.close(); console.log(fails ? 'BLEDY: ' + fails : 'WSZYSTKO OK'); process.exit(fails ? 1 : 0);
 })();

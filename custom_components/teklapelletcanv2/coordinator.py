@@ -27,6 +27,9 @@ class TeklaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.info: dict[str, Any] = {}
         self.diag: dict[str, Any] = {}
         self.alarm: dict[str, Any] | None = None   # najnowszy wpis historii alarmow (None = brak danych / starsze firmware)
+        self._abs_state: set[str] = set()   # PID-y zestawu 'na zywo' nieobecne w kotle (z /api/state; tylko w pamieci, nie zapisywane)
+        self._abs_extra: set[str] = set()   # j.w. dla PID-ow z opcji (/api/params)
+        self._abs_read: set[str] = set()    # j.w. dla odczytow z kart (ws read)
         self._n = 0
         self.stats: dict[str, Any] = {"updates": 0, "failures": 0, "last_error": None, "last_ms": None, "last_ok": None, "last_fail": None}
 
@@ -34,12 +37,38 @@ class TeklaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def values(self) -> dict[str, float]:
         return (self.data or {}).get("v", {})
 
+    @property
+    def absent(self) -> set[str]:
+        """PID-y, ktorych kociol realnie nie ma (modul: >= 3 nieudane proby przy zywej magistrali). PID z wartoscia nie jest nieobecny."""
+        return (self._abs_state | self._abs_extra | self._abs_read) - set(self.values)
+
+    def is_absent(self, pid: str) -> bool:
+        return pid in self.absent
+
+    @staticmethod
+    def _merge_absent(prev: set[str], queried: list[str], got: list[str] | None) -> set[str]:
+        """Odpowiedz z polem 'absent': PID-y zapytane wychodza ze zbioru, wchodza te z listy. Bez pola (starszy modul) bez zmian."""
+        if got is None:
+            return prev
+        return (prev - {p for p in (norm_pid(x) for x in queried) if p}) | set(got)
+
     async def read_now(self, pids: list[str]) -> dict[str, float]:
-        """Odczyt wskazanych PID-ow z kotla (dla karty: ekrany list)."""
+        """Odczyt wskazanych PID-ow z kotla (dla karty: ekrany list); aktualizuje zbior nieobecnych."""
         try:
-            return await self.api.params(pids)
+            vals, ab = await self.api.params_ex(pids)
         except TeklaError:
             return {}
+        self._abs_read = self._merge_absent(self._abs_read, pids, ab)
+        self._abs_read -= set(vals)
+        self._forget(set(ab or []) - set(vals))
+        return vals
+
+    def _forget(self, pids: set[str]) -> None:
+        """Nieobecny PID nie zachowuje starej wartosci (ani w 'extra', ani w biezacych danych)."""
+        for p in pids:
+            self.extra.pop(p, None)
+        if self.data is not None and pids & set(self.data.get("v", {})):
+            self.data = {**self.data, "v": {k: x for k, x in self.data["v"].items() if k not in pids}}
 
     async def async_write(self, pid: str, value: float) -> float:
         """Zapis do kotla przez modul (odczyt zwrotny po stronie ESP); aktualizuje dane od razu."""
@@ -53,7 +82,9 @@ class TeklaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def _async_update_data(self) -> dict[str, Any]:
         t0 = time.monotonic()
         try:
-            v = await self.api.state()
+            v, ab = await self.api.state_ex()
+            if ab is not None:   # lista dla calego zestawu 'na zywo' jest kompletna: zastepuje poprzednia
+                self._abs_state = set(ab) - set(v)
             if self._n % 12 == 0:
                 self.info = await self.api.info()
             if self._n % 3 == 0:   # diagnostyka (m.in. stan CAN dla czujnika "Kociol (CAN)") co ok. 15 s
@@ -70,7 +101,10 @@ class TeklaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     pass
             sel = [p for p in self.entry.options.get(CONF_PIDS, []) if p not in v]
             if sel and self._n % EXTRA_EVERY == 0:
-                self.extra.update(await self.api.params(sel))
+                got, ab = await self.api.params_ex(sel)
+                self.extra.update(got)
+                self._abs_extra = self._merge_absent(self._abs_extra, sel, ab) - set(got)
+                self._forget(self._abs_extra)
             self._n += 1
         except TeklaError as e:
             self.stats["failures"] += 1; self.stats["last_error"] = f"{e.code}: {e}"; self.stats["last_fail"] = dt_util.utcnow().isoformat()
