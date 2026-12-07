@@ -25,7 +25,7 @@
 | **Konto/hasło DEV** | osobne hasło odblokowujące kanał BETA (OTA z wydania `beta`) |
 | **PIN poziomu (poziom 0-3)** | kod w kliencie odsłaniający kolejne pozycje menu i grupy nastaw jak w panelu; stała polityka w `access_levels.json`, nie dotyczy modułu |
 | **PIN deweloperski** | stała polityka klientów odblokowująca tylko widoczność opcji deweloperskich |
-| **Tryb lustra (`mirror`)** | opcja kart HA: poziom 0 na stałe i brak jakiegokolwiek zapisu z karty |
+| **Tryb lustra (`mirror`)** | opcja kart HA: poziom 0 na stałe i brak jakiegokolwiek zapisu z karty ([KARTA_MIRROR.md](../KARTA_MIRROR.md)) |
 | **OTA** | aktualizacja firmware modułu przez sieć (plik `tekla_pellet.bin`) |
 | **Rollback** | automatyczny powrót do poprzedniego firmware, gdy nowe nie wystartuje zdrowo w ok. 30 s |
 | **Pełny obraz (flash)** | `tekla_pellet_flash.bin`: bootloader + partycje + firmware, do pierwszego wgrania przez USB |
