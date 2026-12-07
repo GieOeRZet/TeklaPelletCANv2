@@ -1,4 +1,11 @@
-## Niewydane (opcja mirror)
+## 0.5.46 — opcja `mirror` w kartach, klucze zamiast PID (etap 1, ESP), czujnik "Kociol (CAN)", pelna dokumentacja
+**Modul ESP: OTA zalecane** (nowe punkty API `/api/keys`, `/api/v`, `/api/p`; klienci nadal na PID-ach). Karta HA: restart HA + Ctrl+F5. Dokumentacja: `README.md`, `docs/dokumentacja/`.
+- **Karty classic i modern:** opcja konfiguracji `mirror: true` - tryb lustra (poziom 0 na stale, calkowicie bez zapisu; `docs/KARTA_MIRROR.md`).
+- **ESP:** klucze opisowe zamiast adresow rejestrow w API (`docs/KLUCZE_ZAMIAST_PID.md`), wartosci przeskalowane; etap 2-5 (klienci, usuniecie PID z plikow) w nastepnych wydaniach.
+- **HA:** nowy czujnik "Kociol (CAN)" (stan magistrali), diagnostyka odswiezana co ok. 15 s.
+- **Dokumentacja:** README i 12 rozdzialow po polsku.
+
+### Opcja mirror
 Tylko karty HA (`teklapelletcan-card.js`, `teklapelletcan-modern-card.js`); bez zmiany `VERSION`. Restart HA + Ctrl+F5 po aktualizacji. Opis: `docs/KARTA_MIRROR.md`.
 - **Nowa opcja karty `mirror: true`** (domyslnie false) w obu kartach: tryb LUSTRA - poziom 0 na stale (`level` i okno PIN ignorowane/niedostepne, wiersz PIN znika z MENU, ekrany poziomu > 0 ukryte takze przez `screen`) i calkowicie bez zapisu do kotla.
 - Listy nastaw tylko do odczytu; okna zapisu (tryb AUTO/MAN/CO/CWU, Zasilanie, Paliwo + "Podaj paliwo", Program/dzien i Kopiuj, edytor Nazwa, zegar, PIN) nie otwieraja sie; Test wyjsc, Jezyk, Alarm dzwiekowy i przelaczniki Internet nieklikalne; Alarmy bez przycisku POTWIERDZ; kursor nad elementami zapisu nie jest "pointer".
@@ -6,7 +13,7 @@ Tylko karty HA (`teklapelletcan-card.js`, `teklapelletcan-modern-card.js`); bez 
 - DEV: parametr `?mirror=1` w `tools/card_dev/dev.html` i `dev_modern.html`; test `tools/card_dev/mirror_click.js` (prawdziwa mysz, obie karty).
 - Bez opcji `mirror` zachowanie kart bez zmian (modern_click.js, zrzuty classic bez roznic).
 
-## Niewydane (klucze, etap 1)
+### Klucze zamiast PID, etap 1
 **Moduł ESP: wymaga OTA (nowe API); klienci bez zmian** (etap 1 jest addytywny: PID-owe punkty działają jak dotąd). Bez zmiany `VERSION`/manifestu. Decyzja właściciela 2026-12-07 „klucze zamiast PID”; opis: `docs/KLUCZE_ZAMIAST_PID.md`, kontrakt: `docs/API_ESP.md` sekcja 6a.
 - **Klucze opisowe** (`kociol.set_manual_temp`, `co2.comf_temp_set`, ...) dla wszystkich 655 PID-ów: `tools/gen_keys.py` (wywoływany z `tools/gen_esp_tables.py`) generuje `data/keys.json` (klucz -> PID, instancja, typ, skala, zakres, tryb, poziom; klucze stabilne) i `esp/components/tekla_core/gen/model_keys.inc` (ok. 28 KB flash).
 - **Nowe punkty modułu:** `GET /api/keys` (metadane bez PID), `GET /api/v` (jak `/api/state`, w kluczach), `GET /api/p?keys=...|group=...` (wartości przeskalowane, poprawny znak), `PUT /api/p/<klucz>` (wartość w jednostkach inżynierskich, moduł sam skaluje; ten sam straznik, token z zapisem i odczyt zwrotny), WebSocket z `fmt:"keys"`; `identity.keys = 1`. Nowy kod błędu `unknown_key`. `CONFIG_HTTPD_MAX_URI_LEN=1024` (długie zapytania `keys=`).
