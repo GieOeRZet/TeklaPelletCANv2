@@ -14,6 +14,17 @@ const KMETA = k => { const e = KEYS[k]; return { key: k, type: e.type, unit: e.u
 const dirty = new Set();   // PID-y zapisane przez klienta: ich wartosc w 'settings' jest juz w jednostkach inzynierskich (reszta to surowe wartosci domyslne z modelu -> / div)
 const kval = k => { const e = KEYS[k], pid = e.pid.toLowerCase(); if (dirty.has(pid)) return settings[pid]; const L = live()[e.pid]; if (L !== undefined) return L; let v = settings[pid]; if (v === undefined) { v = Number((PW[pid] || {}).default); if (!Number.isFinite(v)) v = 0; } return +(v / e.div).toPrecision(10); };   // surowa wartosc domyslna z modelu / div = jednostki inzynierskie
 const toKeys = v => { const o = {}; for (const [pid, x] of Object.entries(v)) { const k = KBYPID[pid.toLowerCase()]; if (k) o[k] = x; } return o; };
+// ---- symulacja kotla ze starszym firmware (parametry nieobecne, docs/PARAMETRY_NIEOBECNE.md): te PID-y nie maja odpowiedzi; modul uznaje je za nieobecne po 3 probach odczytu
+// (tu: 3 zapytania obejmujace dany PID; w firmware: 3 proby SDO przy zywej magistrali). Wylaczenie: MOCK_ABSENT=0 albo POST /api/_mock/fw {"old":false} (kociol po aktualizacji).
+const OLD_FW_ABSENT = new Set(['0x400C', '0x400D', '0x400E', '0x400F', '0x372A', '0x3747', '0x372F', '0x3502', '0x3749', '0x374B', '0x374C']);
+const LIVE_PIDS = new Set(['0x3749']);   // z tej listy w zestawie 'na zywo' (live.hpp) jest tylko 0x3749
+let oldFw = process.env.MOCK_ABSENT !== '0'; const tries = {};
+const norm = pid => '0x' + pid.slice(2).toUpperCase().padStart(4, '0');
+const isOld = pid => oldFw && OLD_FW_ABSENT.has(norm(pid));
+const readable = pid => { if (!isOld(pid)) return true; const k = norm(pid); tries[k] = (tries[k] || 0) + 1; if (tries[k] === 3) setImmediate(checkAbsent); return false; };   // kazde zapytanie = 1 proba
+const isAbsent = pid => isOld(pid) && (tries[norm(pid)] || 0) >= 3;
+const absentPids = live => [...OLD_FW_ABSENT].filter(p => isAbsent(p) && (!live || LIVE_PIDS.has(p))).sort();
+const absentOut = (pids, keys) => keys ? pids.map(p => KBYPID[p.toLowerCase()]).filter(Boolean) : pids;
 const isKeyChars = s => /^[a-z0-9_.]+$/.test(s);
 const sessions = new Map(); const fails = new Map();
 const S = { mode: 'readonly' };
@@ -79,6 +90,7 @@ const srv = http.createServer(async (req, res) => {
   const tok = tokOf(req); let ses = sessions.get(tok); const cl0 = DEV.clients.find(c => c.tok === tok); if (!ses && cl0) { ses = { level: 0, client: true, write: !!cl0.write }; sessions.set(tok, ses); }
   if (!ses) return json(res, 401, { ok: false, code: 'unauthorized' });
 
+  if (p === '/api/_mock/fw' && req.method === 'POST') { const b = await body(req); oldFw = b.old !== false; for (const k of Object.keys(tries)) delete tries[k]; checkAbsent(); return json(res, 200, { ok: true, old: oldFw }); }   // tylko atrapa: 'kociol po aktualizacji firmware' (old:false) / znowu starszy
   if (p === '/api/service/unlock' && req.method === 'POST') { const b = await body(req); if (b.password !== 'demo') return json(res, 403, { ok: false, code: 'bad_password' }); DEV.svc.set(tok, Date.now() + 300000); return json(res, 200, { ok: true, valid_s: 300 }); }
   const SVC = () => okSvc(tok) ? false : (json(res, 403, { ok: false, code: 'service_locked' }), true);
   if (p === '/api/clients' && req.method === 'GET') return json(res, 200, { ok: true, clients: DEV.clients.map((c, i) => ({ i, name: c.name, write: !!c.write })) });
@@ -94,21 +106,20 @@ const srv = http.createServer(async (req, res) => {
   if (p === '/api/dev/unlock' && req.method === 'POST') { const b = await body(req); if (!DEV.devPw || b.password !== DEV.devPw) return json(res, 403, { ok: false, code: 'bad_password' }); DEV.dev.set(tok, Date.now() + 300000); return json(res, 200, { ok: true, valid_s: 300 }); }
   if (p === '/api/dev/beta' && req.method === 'GET') { if (!okDev(tok)) return json(res, 403, { ok: false, code: 'dev_locked' }); return json(res, 200, { ok: true, version: 'v0.3.0-beta.1', current: 'v0.2' }); }
   if (p === '/api/info') return json(res, 200, { ok: true, id: DEV.id, name: DEV.name, fw: '0.3.0', api: 2, node: 95, can: 'ok', uptime: Math.floor(process.uptime()), client: !!ses.client, write: !!ses.write });
-  if (p === '/api/state') return json(res, 200, { ok: true, v: live() });
-  if (p === '/api/v') return json(res, 200, { ok: true, v: toKeys(live()) });
+  if (p === '/api/state' || p === '/api/v') { for (const q of LIVE_PIDS) readable(q); const ab = absentPids(true), keys = p === '/api/v'; const o = { ok: true, v: keys ? toKeys(live()) : live() }; if (ab.length) o.absent = absentOut(ab, keys); return json(res, 200, o); }
   if (p === '/api/keys') { const g = u.searchParams.get('group'); if (g !== null && (!isKeyChars(g) || g.includes('.') || g.length > 23)) return json(res, 400, { ok: false, code: 'bad_request' }); const ks = Object.keys(KEYS).sort().filter(k => g === null || k.startsWith(g + '.')); return json(res, 200, { ok: true, schema: 1, count: ks.length, keys: ks.map(KMETA) }); }
   if (p === '/api/p' && req.method === 'GET') {
     const kq = u.searchParams.get('keys'), gq = u.searchParams.get('group'); let sel = []; const unknown = [];
     if (kq !== null) { for (const t of kq.split(',')) { if (!t) continue; if (KEYS[t]) { if (sel.length < 128) sel.push(t); } else if (unknown.length < 6 && t.length < 48 && isKeyChars(t) && !t.startsWith('0x')) unknown.push(t); } }   // adresy (0x...) nie sa kluczami: ignorowane bez echa
     else if (gq !== null) { if (!isKeyChars(gq) || gq.includes('.') || gq.length > 20) return json(res, 400, { ok: false, code: 'bad_request' }); sel = Object.keys(KEYS).sort().filter(k => k.startsWith(gq + '.')).slice(0, 128); }
     else return json(res, 400, { ok: false, code: 'bad_request' });
-    const values = {}; for (const k of sel) values[k] = kval(k); return json(res, 200, Object.assign({ ok: true, values }, unknown.length ? { unknown } : {}));
+    const values = {}, ab = []; for (const k of sel) { if (readable(KEYS[k].pid)) values[k] = kval(k); else if (isAbsent(KEYS[k].pid)) ab.push(k); } return json(res, 200, Object.assign({ ok: true, values }, ab.length ? { absent: ab } : {}, unknown.length ? { unknown } : {}));
   }
   { const mk = p.match(/^\/api\/p\/([a-z0-9_.]{1,63})$/);
     if (mk && req.method === 'PUT') { if (!ses.write) return json(res, 403, { ok: false, code: 'read_only_client' }); const K = KEYS[mk[1]]; if (!K) return json(res, 404, { ok: false, code: 'unknown_key' });
       const b = await body(req); if (typeof b.value !== 'number') return json(res, 400, { ok: false, code: 'bad_request' }); const r = plan(K.pid, b.value); if (!r.ok) return json(res, ST[r.code] || 500, { ok: false, code: r.code });
       settings[K.pid.toLowerCase()] = r.v; dirty.add(K.pid.toLowerCase()); bcast(K.pid, r.v); return json(res, 200, { ok: true, v: r.v }); } }
-  if (p === '/api/params' && u.searchParams.get('pids')) { const values = {}; for (const k of u.searchParams.get('pids').split(',')) { const mm = k.match(/^0x([0-9a-fA-F]{1,4})$/); if (!mm) continue; const K = '0x' + mm[1].toUpperCase().padStart(4, '0'); if (FW[K]) values[K] = settings[K.toLowerCase()] ?? live()[K] ?? 0; } return json(res, 200, { ok: true, values }); }
+  if (p === '/api/params' && u.searchParams.get('pids')) { const values = {}, ab = []; for (const k of u.searchParams.get('pids').split(',')) { const mm = k.match(/^0x([0-9a-fA-F]{1,4})$/); if (!mm) continue; const K = '0x' + mm[1].toUpperCase().padStart(4, '0'); if (FW[K]) { if (readable(K)) values[K] = settings[K.toLowerCase()] ?? live()[K] ?? 0; else if (isAbsent(K)) ab.push(K); } } return json(res, 200, Object.assign({ ok: true, values }, ab.length ? { absent: ab } : {})); }
   if (p === '/api/network') return json(res, 200, { ok: true, nodes: [{ node: 4, name: 'Kocioł', state: 'pracuje', age_s: 1 }, { node: 95, name: 'TeklaPellet (ten moduł)', state: 'pracuje', age_s: 0 }] });
   if (p === '/api/wifi/scan') return json(res, 200, { ok: true, networks: [{ ssid: 'DomowaSiec', rssi: -52 }, { ssid: 'Goscinna', rssi: -70 }] });
   if (p === '/api/wifi' && req.method === 'GET') return json(res, 200, { ok: true, ssid: 'DomowaSiec', connected: true });
@@ -124,7 +135,7 @@ const srv = http.createServer(async (req, res) => {
   if (p === '/api/diag') return json(res, 200, { ok: true, fw: '0.3.0', idf: 'v5.4.1', built: 'mock', slot: 'ota_0', reset: 1, uptime: Math.floor(process.uptime()), heap_free: 120000, heap_min: 90000, rssi: -58, ssid: 'mock', wifi_up_s: 1000, can: true, can_age_ms: 200, api: 2 });
   if (p === '/api/log') return json(res, 200, { ok: true, lines: ['start modułu', 'CAN: kocioł odpowiada (węzeł 4)', 'Wi-Fi: połączono'] });
   if ((p === '/api/restart' || p === '/api/factory_reset' || p === '/api/password' || p === '/api/recovery') && req.method === 'POST') { if (!okSvc(tok)) return json(res, 403, { ok: false, code: 'service_locked' }); return json(res, 200, { ok: true }); }
-  if (p === '/api/params') { if (!model.lists[u.searchParams.get('list')]) return json(res, u.searchParams.has('list') ? 404 : 400, { ok: false, code: u.searchParams.has('list') ? 'unknown_list' : 'bad_request' }); const rows = model.lists[u.searchParams.get('list')]; const values = {}; for (const r of rows) if (r.pid) values[r.pid] = settings[r.pid.toLowerCase()]; return json(res, 200, { ok: true, values }); }
+  if (p === '/api/params') { if (!model.lists[u.searchParams.get('list')]) return json(res, u.searchParams.has('list') ? 404 : 400, { ok: false, code: u.searchParams.has('list') ? 'unknown_list' : 'bad_request' }); const rows = model.lists[u.searchParams.get('list')]; const values = {}, ab = []; for (const r of rows) if (r.pid) { if (readable(r.pid)) values[r.pid] = settings[r.pid.toLowerCase()]; else if (isAbsent(r.pid)) ab.push(norm(r.pid)); } return json(res, 200, Object.assign({ ok: true, values }, ab.length ? { absent: ab } : {})); }
   if (p === '/api/alarms/ack' && req.method === 'POST') {
     if (!ses.write) return json(res, 403, { ok: false, code: 'read_only_client' }); const b = await body(req); if (typeof b.n !== 'number') return json(res, 400, { ok: false, code: 'bad_request' });
     const n = Math.trunc(b.n); if (n < 0 || n > 19) return json(res, 422, { ok: false, code: 'range' }); if (!((ALARMS.reg[n] >>> 17) & 1)) return json(res, 200, { ok: true, n, already: true });
@@ -142,6 +153,9 @@ const srv = http.createServer(async (req, res) => {
 });
 const wss = new WebSocketServer({ server: srv, path: '/ws' });
 function bcast(pid, v) { const kk = KBYPID[pid.toLowerCase()]; wss.clients.forEach(c => { if (c.readyState !== 1) return; if (c.keys) { if (kk) c.send(JSON.stringify({ t: 'param', key: kk, v })); } else c.send(JSON.stringify({ t: 'param', pid, v })); }); }   // klienci "fmt":"keys" dostaja klucz, reszta PID
-wss.on('connection', ws => { let ok = false; ws.on('message', d => { const m = JSON.parse(d); if (m.t === 'sub') { if (m.fmt) ws.keys = m.fmt === 'keys'; /* atrapa wysyla zawsze komplet */ } if (m.t === 'auth') { ok = sessions.has(m.token); ws.keys = m.fmt === 'keys'; ws.send(JSON.stringify(ok ? { t: 'hello' } : { t: 'err' })); if (ok) ws.send(JSON.stringify({ t: 'live', v: ws.keys ? toKeys(live()) : live() })); } }); });
-setInterval(() => { const v = live(), kv = toKeys(v); wss.clients.forEach(c => c.readyState === 1 && c.send(JSON.stringify({ t: 'live', v: c.keys ? kv : v }))); }, 1000);
+const sendAbsent = (c, force) => { const ab = absentPids(false); if (!ab.length && !force) return; c.send(JSON.stringify(c.keys ? { t: 'absent', keys: absentOut(ab, true) } : { t: 'absent', pids: ab })); };
+let lastAbs = '';
+function checkAbsent() { const sig = absentPids(false).join(','); if (sig !== lastAbs) { lastAbs = sig; wss.clients.forEach(c => c.readyState === 1 && c.authed && sendAbsent(c, true)); } }   // zmiana stanu ABSENT -> ramka WS (pelna lista)
+wss.on('connection', ws => { let ok = false; ws.on('message', d => { const m = JSON.parse(d); if (m.t === 'sub') { if (m.fmt) ws.keys = m.fmt === 'keys'; /* atrapa wysyla zawsze komplet */ } if (m.t === 'auth') { ok = sessions.has(m.token); ws.keys = m.fmt === 'keys'; ws.send(JSON.stringify(ok ? { t: 'hello' } : { t: 'err' })); if (ok) { ws.authed = true; ws.send(JSON.stringify({ t: 'live', v: ws.keys ? toKeys(live()) : live() })); sendAbsent(ws, true); } } }); });
+setInterval(() => { for (const q of LIVE_PIDS) if (wss.clients.size) readable(q); checkAbsent(); const v = live(), kv = toKeys(v); wss.clients.forEach(c => c.readyState === 1 && c.send(JSON.stringify({ t: 'live', v: c.keys ? kv : v }))); }, 1000);
 srv.listen(PORT, () => console.log('mock http://localhost:' + PORT));

@@ -1,3 +1,9 @@
+## Niewydane (parametry nieobecne)
+**Modul ESP: OTA zalecane** (kontrakt addytywny, zgodny wstecz; klienci bez obslugi `absent` dzialaja jak dotad).
+- **ESP:** rozroznienie ABSENT (nie ma w kotle) / PENDING / chwilowy blad: PID jest nieobecny po 3 kolejnych nieudanych odczytach przy zywej magistrali albo od razu po SDO abort `0x06020000`/`0x06090011`; martwa magistrala nie oznacza niczego; powrot po pierwszym udanym odczycie; ponowne proby co 120 s; stan tylko w RAM. Pole `absent` w `/api/params`, `/api/p`, `/api/state`, `/api/v` i ramka WS `{"t":"absent"}` (`docs/PARAMETRY_NIEOBECNE.md`, `docs/API_ESP.md` 6b). Logika w `tekla_core/absent.hpp` z testami natywnymi.
+- **Skale dziesietne (STRONG, konwencja nazw producenta):** `[dC]`, `[d%]`, `[dm/s]`, `[0.1%]` bez `format.scale` = 1/10: `0x200A-0x200C`, `0x2166-0x2169`, `0x2305-0x2308`, `0x371B-0x371D`. Zapisywalne (`0x2166-2169`, `0x2305-2308`, `0x371B`) maja kodowanie zapisu x10 takze w `/api/param/<pid>` (wartosci surowe 300 -> 30,0). `0x2120` i `0x371F` bez zmian (niepotwierdzone). Wartosc `>= 1500` dC z `0x200A-0x200C` = brak czujnika (v1: surowe 19990).
+- **Atrapa/e2e:** symulacja kotla ze starszym firmware i test kontraktu `absent` (REST + WS, powrot po aktualizacji).
+
 ## Niewydane (Android: ukrywanie nieobecnych parametrow)
 
 - Android: parametr, ktorego kociol realnie nie ma (pole `absent` z `GET /api/params`, np. `0x400C` na starszym firmware), jest ukrywany calkowicie: wiersze list nastaw (w tym Statystyki, Nazwy CO), Konfiguracja, wskazniki/odczyty warunkowe kafli, Test wyjsc, tryby w oknie Zasilanie, wiersze Jezyk i Alarm dzwiekowy. Pusta grupa/poziom znika razem z naglowkiem. PID, ktory pozniej dostal wartosc, wraca; stan tylko w pamieci (nie zapisywany). Starszy modul bez pola `absent` - zachowanie bez zmian.
