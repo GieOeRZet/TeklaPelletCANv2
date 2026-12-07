@@ -1,6 +1,6 @@
 # Karta classic: pokrycie danych RE (element z inwentarza -> jest / brak / rozbiezny)
 
-Stan: 2026-12-03, karta bez zmiany wersji. Dane: inwentarze widgetow panelu (`widgets_inv_pass61_L0.json`, `..._cascade_fuelstore_L0.json`, `..._home_L0.json`), `www/layout.json`, `www/rules.json`; DOM karty zrzucany przez `tools/card_dev/coverage.js`, porownanie `tools/card_dev/coverage.py` (bitmapa: id + polozenie +-2 px, albo samo polozenie i rozmiar = bitmapa inna dla animacji/stanu; tekst: kotwica wg wyrownania +-5 px). Scenariusze: zerowy (jak stan kontrolny emulatora: `zerofull`/`zerocasc`) i `warunki`.
+Stan: 2026-12-03 (uzupelnienia po audycie 2026-12-07: `docs/AUDYT_CLASSIC_2026-12-07.md`), karta bez zmiany wersji. Dane: inwentarze widgetow panelu (`widgets_inv_pass61_L0.json`, `..._cascade_fuelstore_L0.json`, `..._home_L0.json`), `www/layout.json`, `www/rules.json`; DOM karty zrzucany przez `tools/card_dev/coverage.js`, porownanie `tools/card_dev/coverage.py` (bitmapa: id + polozenie +-2 px, albo samo polozenie i rozmiar = bitmapa inna dla animacji/stanu; tekst: kotwica wg wyrownania +-5 px). Scenariusze: zerowy (jak stan kontrolny emulatora: `zerofull`/`zerocasc`) i `warunki`.
 
 Werdykty: JEST | JEST(warunkowo) = widoczny w scenariuszu `warunki` | BRAK | ROZBIEZNY | OK(nie rysowany: osierocony) = widget z parent==0 (niepodpiety do drzewa; MEASURED, oryginal go nie rysuje) | LUKA(warunkowy) = vis=0 domyslnie, karta nie ma reguly (OPEN, dane RE nie podaja warunku).
 
@@ -26,15 +26,16 @@ Pozostale ROZBIEZNY/BRAK to artefakty dopasowania lub scenariusza, nie bledy kar
 | Obszar | Zrodlo RE | Stan karty | Status |
 |---|---|---|---|
 | Listy nastaw (13 list, 214 wierszy: etykiety, PID, min/max/krok, typ edytora, poziom) | `data/device_model.json` -> `www/model.min.json` | 0 rozbieznosci (sprawdzone skryptem), kolejnosc wg poziomu monotoniczna we wszystkich listach; poziomy 0-3 wg PIN | JEST |
-| Wiersz Kociol idx 3 (`chart_or_special`, klucz 0x48, poziom 1) | `lists.json` | brak etykiety/PID - pomijany | OPEN (RE nie podaje tresci) |
+| Wiersz Kociol idx 3 (`chart_or_special`, klucz 0x48, poziom 1) | `lists.json`, `firmware_row_table.json` (typ 5, opcja STATYSTYKI), emulator L2 | wiersz "Wentylator wspomagajacy [%]" z ikona bm 55 + okno charakterystyki 5 punktow (PID 0x2268/0x226E/0x226F/0x2275/0x227A) | JEST (MEASURED, audyt 2026-12-07; `docs/AUDYT_CLASSIC_2026-12-07.md`) |
 | Widocznosc wierszy wg konfiguracji | `screens_config.json` | reguly ustawien Solary/Bufor to przesuniecie wierszy menu (teksty CO), nie wlasciwosc listy | brak reguly wewnatrz list |
 | Okna liczby/wyboru/tekstu | zrzuty `list_*_dialogs_sheet` | metryki num/radio w tabeli DEV (porownanie arkuszowe, nie 1:1 pikselowe) | JEST (kosmetyka OPEN) |
-| Okno Nazwa / edytor Internetu (klawiatura rolkowa) | pomiar 2026-12-03 nizej | nie zrobione | OPEN: patrz nizej |
+| Okno Nazwa (CO1-4) | pomiar 2026-12-03 i 2026-12-07 (zrzut okna, uklad) | edytor tekstu + wartosc nazwy w wierszu (3 x u32 BE, modul >= 0.5.40) | JEST (INFERENCE: pelne zestawy znakow, wypelnienie biezaca nazwa) |
+| Edytor SSID/hasla (Internet, klawiatura rolkowa) | `internet_editor.json` | nie zrobione (pole tylko do odczytu) | OPEN |
 | Alarmy: lista + POTWIERDZ | `alarms.json`, ws `alarm_ack` | dziala; test prawdziwym klikiem myszy -> `teklapelletcanv2/alarm_ack n=4` | JEST |
 | Home, menu, PIN, Paliwo, Zasilanie, Auto, Czas/Data, PROGRAM, Test wyjsc, Statystyki, Siec, Internet, Info | przeglad 0.5.31-0.5.38 | metryki % rozniacych sie pikseli w `docs/zrzuty_karta_dev/` | JEST (Czas/Data tylko podglad) |
 
 ### Pomiar edytora tekstu (Nazwa CO1), emulator, MEASURED
-Okno: tytul, znak wybrany nad przyciskami, przyciski ^ v OK < (rzad 1) i ABC abc 123.0 ?!& (rzad 2), duzy OK. ^/v zmienia znak, OK dopisuje do bufora (bez zapisu), < kasuje ostatni, ABC startuje od A, abc od a, 123.0 od 0, ?!& od pierwszego ^ = `!`. Zapis dopiero po duzym OK: ramki 0x584 na 0x2321 (4 znaki, u32 big-endian) i 0x2325 (kolejne 4); sekwencja `BDDD`+`a0!` dala 0x42444444 i 0x61302100. Brak pelnych zestawow znakow cyfr/symboli i wartosci dla 3. czesci. Nie zaimplementowano: generator modulu nadaje 0x2321 kodowanie `WE_OPTION_INDEX` (nie tekst), wiec zapis przez modul bylby zle zakodowany; wymaga zmiany po stronie modulu (WE_PLAIN dla 0x2321+n/0x2325+n/0x2329+n i 0x3730..0x373B) i pelnych zestawow znakow.
+Okno: tytul, znak wybrany nad przyciskami, przyciski ^ v OK < (rzad 1) i ABC abc 123.0 ?!& (rzad 2), duzy OK. ^/v zmienia znak, OK dopisuje do bufora (bez zapisu), < kasuje ostatni, ABC startuje od A, abc od a, 123.0 od 0, ?!& od pierwszego ^ = `!`. Zapis dopiero po duzym OK: ramki 0x584 na 0x2321 (4 znaki, u32 big-endian) i 0x2325 (kolejne 4); sekwencja `BDDD`+`a0!` dala 0x42444444 i 0x61302100. Brak pelnych zestawow znakow cyfr/symboli i wartosci dla 3. czesci. **Zaimplementowano 2026-12-07** (`_nameDialog`, uklad wg zrzutu emulatora: przyciski 52x36 w y=177 i y=212, x = 40/91/142/193; modul >= 0.5.40 ma `WE_PLAIN` dla 0x2321..0x232A); pelne zestawy znakow poza A-Z/a-z/0-9 oraz wypelnienie biezaca nazwa to INFERENCE. Dla Internetu (0x3730..0x373B) edytor jest innym ukladem - OPEN.
 
 ## Tabele per ekran (automat)
 

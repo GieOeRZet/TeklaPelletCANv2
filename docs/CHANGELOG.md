@@ -7,6 +7,17 @@ Audyt 2026-12-07 (`docs/AUDYT_HA_ESP_2026-12-07.md`); bez zmiany `VERSION`. **Mo
 - Atrapa `tools/mock` zgodna z firmware (tabela PID z `gen/model_pids.inc`, kody i statusy bledow, pierscien alarmow z potwierdzaniem, brakujace trasy); nowe testy `tools/mock/e2e.js` (176 sprawdzen + zgodnosc dokument/firmware/atrapa) i `tools/mock/ha_api_test.py`; testy rdzenia: NaN/Inf, skale, ujemne s16, spojnosc calego modelu; generator ESP kontroluje zgodnosc `format.scale` z kodowaniem zapisu.
 - Dokument `docs/API_ESP.md`: pelna tabela bledow (m.in. 503 `checking`, 422 `range`), opis zachowania przy braku odpowiedzi kotla, `POST /api/time`, aktualny pkt 14.
 
+## Niewydane (audyt classic)
+Audyt karty classic wzgledem RE i panelu (2026-12-07, `docs/AUDYT_CLASSIC_2026-12-07.md`); bez zmiany `VERSION`. Tylko karta HA (`teklapelletcan-card.js`); restart HA + Ctrl+F5 po aktualizacji. Nazwa obwodu CO wymaga modulu >= 0.5.40 (kodowanie zapisu 0x2321..).
+- **Naprawa (kotol):** wiersz "Nazwa" listy CO nie jest juz oknem wyboru z opcjami "A, ABC, abc, 123.0, ?!&" (zapisywal indeks 0..4 do 0x2321 i psul nazwe): wartosc = tekst z 3 czesci (0x2321/0x2325/0x2329 + n-1), edytor tekstu wg pomiaru panelu (zapis po duzym OK).
+- **Naprawa (kotol):** Program, okno dnia: Eko/Komfort nie zapisuja juz do kotla przy kazdym kliknieciu - zapis maski dopiero po OK i tylko gdy sie zmienila; Eko/Komfort przesuwaja galke godziny o +1 (RE, MEASURED); bez odczytu maski nie mozna nadpisac harmonogramu.
+- Listy: wiersze z oknem liczby (Kaskada stopnie mocy i liczba slave, Palnik czas wygaszania i liczba czyszczen rusztu, Konfiguracja ilosc obwodow i numer profilu) otwieraja suwak zamiast okna wyboru; min/max pod suwakiem bez miejsc dziesietnych, gdy oba calkowite.
+- Konfiguracja z modelu RE (26 wierszy): "Glowny modul IO" (BIG/STD) i "Modul rozszerzajacy CO" (STD/MINI) jako wybor, dodany wiersz "Dmuchawa z HALL", etykieta "Wyczysc alarmy" (MEASURED w emulatorze).
+- Nowe (RE MEASURED): wiersze-wykresy Kociol "Wentylator wspomagajacy [%]" i Palnik "Moc dmuchawy modulacja [%]" z oknem charakterystyki 5 punktow (zapis po OK); Alarmy: linia "Potwierdz.:"; Test wyjsc czyta stan pol i suwakow z kotla.
+- Zasilanie: stale gniazda jak w panelu (maks. 2 obwody CO, Woda w trzecim gniezdzie, wiersze sie nie przesuwaja). PIN: nieznany kod nie zeruje poziomu (RE). Statystyki: sredni tlen = surowa/10.
+- Przelacznik bez odczytu z kotla pokazuje "…" i nie zapisuje na slepo; komunikaty bledow modulu po polsku (`can_timeout`, `read_only_client`, `verify_failed`...).
+- DEV: `tools/card_dev/audit_dump.js`, `audit_lists.py`, `audit_home_menu.js` (porownanie z RE: 0 rozbieznosci), `emu_seq.py`, `emu_frames.py`, `emu_tall.py` (pomiary w emulatorze panelu).
+
 ## 0.5.44 — karta modern: dolna belka i tresc wg oryginalu (uklad i styl modern)
 Tylko karta HA (modul ESP i Android bez zmian wzgledem 0.5.43). Restart HA + Ctrl+F5 po aktualizacji. Tabela zgodnosci: `docs/KARTA_MODERN_ZGODNOSC.md`.
 - Dolna belka = belka oryginalnego Pulpitu (7 pol: menu, paliwo, palnik, CO1, CO2, CWU, zasilanie) z logika i wskaznikami jak classic, na kazdym ekranie.
