@@ -9,6 +9,14 @@ if (document.fonts && !window.__tpcFont) { window.__tpcFont = 1;   // czcionka p
 const FONT_PX = [12, 20, 26, 36, 64, 92];
 const SCREEN_BY_ROW = {0:"KOCIOL",1:"PALNIK",2:"OGRZEWANIE1",3:"OGRZEWANIE2",4:"OGRZEWANIE3",5:"OGRZEWANIE4",6:"CWU",7:"SOLARY",8:"BUFOR",9:"KASKADA",10:"MAGAZYN",11:"ALARMY",12:"INFO",17:"TEST_WYJSC",18:"STATYSTYKI",19:"SIEC",20:"INTERNET"};
 const OPS = {">=":(a,b)=>a>=b,"!=":(a,b)=>a!=b,"==":(a,b)=>a==b,"<=":(a,b)=>a<=b,">":(a,b)=>a>b,"<":(a,b)=>a<b};
+const DISPLAY_FACTOR = { "0x3613": 0.1, "0x3614": 0.1, "0x3615": 0.1, "0x3616": 0.1 };   // Statystyki: sredni tlen - panel pokazuje surowa/10 (list_scales.json 0x11, MEASURED: raw 127 -> "12.7"); modul oddaje surowa liczbe (WE_NONE, skala 1) - czynnik tylko gdy model nie ma wlasnej skali
+// Wiersze-wykresy list NASTAW (RE, MEASURED w emulatorze L2: Kociol "Wentylator wspomagajacy [%]" i Palnik "Moc dmuchawy modulacja [%]" maja po prawej ikone wykresu bm 55 zamiast wartosci; firmware_row_table: typ 5, opcja STATYSTYKI). Klucz 0x48 (Kociol, idx 3) nie ma PID-u w modelu, wiec etykieta stad.
+const CHART_ROWS = { "0x00|KOCIOL|inst1": { 3: { label: "Wentylator wspomagający [%]", level: 1, pids: ["0x2268", "0x226E", "0x226F", "0x2275", "0x227A"] } }, "0x0A|PALNIK|inst1": { 5: { pids: ["0x2261", "0x2262", "0x2263", "0x2264", "0x2265"] } } };   // pids = 5 punktow charakterystyki (moc palnika 20/40/60/80/100 %): Kociol "exh. fan char. 1..5" (MEASURED: okno pokazuje 20/30/40/50/60 = domyslne wartosci tych PID-ow, zapis po OK trafil w 0x226F), Palnik "blower char. 1..5"
+// Etykiety wierszy 24 i 25 listy Konfiguracja (poziom 2) - MEASURED w emulatorze (zrzuty listy L2: separator "2", potem "Dmuchawa z HALL" i "Wyczyść alarmy", oba przelaczniki). Model mial wiersz 24 (0x299D HALL Activated) bez etykiety, a "Dmuchawa z HALL" przypisane bledem do 0x404E ("Request reset alarm memory" = "Wyczyść alarmy")
+const LABEL_FIX = { "0x299D": "Dmuchawa z HALL", "0x404E": "Wyczyść alarmy" };
+const OUT_ROWS = [["Pompa CWU", "0x2296"], ["Pompa cyrkulacyjna CWU", "0x374A"], ["Pompa kotłowa", "0x2286"], ["Pompa solarna", "0x311F"], ["Podajnik", "0x2259"], ["Ruszt", "0x2279", 1], ["Wymiennik", "0x2285"], ["Zapalarka", "0x2284"], ["Podajnik palnika", "0x2295"], ["Magazyn paliwa transport(1)", "0x351E"], ["Magazyn paliwa podajnik(2)", "0x351F"], ["Dm.", "0x2283", 0, "0x2288", 100], ["WentWyc", "0x2293", 0, "0x2298", 50], ["Pompa CO1", "0x229D"], ["Pompa CO2", "0x229E"], ["Pompa CO3", "0x229F"], ["Pompa CO4", "0x22A0"], ["Mieszacz CO1", "0x214A", 1], ["Mieszacz CO2", "0x214B", 1], ["Mieszacz CO3", "0x214C", 1], ["Mieszacz CO4", "0x214D", 1], ["Mieszacz powrotu", "0x216D", 1]];   // Test wyjsc wg outputs_test.json (MEASURED): [podpis, PID testowy, 1 = pola A/CLOSE/OPEN, PID mocy suwaka, domyslna moc]
+// Kody bledow modulu (docs/API_ESP.md, tabela bledow) -> komunikaty dla uzytkownika; kod nieznany = tekst z integracji
+const ERR_PL = { can_timeout: "Kocioł nie odpowiedział (limit czasu CAN). Spróbuj ponownie.", no_can: "Moduł nie ma połączenia z kotłem (CAN).", read_only_client: "Moduł odrzucił zapis: token tylko do odczytu (włącz zapis dla tego klienta w ustawieniach modułu).", verify_failed: "Kocioł nie potwierdził zapisu (odczyt zwrotny różny od wysłanej wartości).", out_of_range: "Wartość poza zakresem dozwolonym przez moduł.", blocked: "Zapis tego parametru jest zablokowany.", no_encoding: "Moduł nie zna kodowania zapisu tego parametru (zaktualizuj moduł).", not_writable: "Parametr tylko do odczytu.", unknown_pid: "Nieznany parametr.", read_only_mode: "Moduł jest w trybie tylko do odczytu.", network: "Brak łączności z modułem.", bad_response: "Niepoprawna odpowiedź modułu." };
 const CFG_DEFAULT = {"0x2105":2,"0x2106":1,"0x2107":0,"0x2108":0,"0x350C":0,"0x3525":0};
 const CSS = `:host{display:block}ha-card{overflow:hidden;background:#0f1218}
 .wrap{position:relative;width:100%;background:#0f1218}.stage{position:relative;width:100%}
@@ -85,7 +93,7 @@ class TeklaPelletCANCard extends HTMLElement {
     if (this._layered(cur) && this._d.A.screens[this._layered(cur)]) { const lid = this._layered(cur); this._scr3(s, lid, cur); return; }
     if (cur.startsWith("CFG")) { this._cfgView(s); return; }
     if (cur.startsWith("SCR:PROGRAM")) { this._programView(s); return; }
-    if (cur.startsWith("SCR:TEST_WYJSC")) { this._outTest(s); return; }
+    if (cur.startsWith("SCR:TEST_WYJSC")) { this._otT = {}; this._outTest(s); this._outTestRead(cur); return; }
     if (cur.startsWith("SCR:STATYSTYKI")) { this._statView(s, cur); return; }
     if (cur.startsWith("SCR:SIEC")) { this._siecView(s, cur); return; }
     if (cur.startsWith("SCR:INTERNET")) { this._inetView(s, cur); return; }
@@ -164,13 +172,14 @@ class TeklaPelletCANCard extends HTMLElement {
     else if (c.k === "co") this._open({ row: 1 + c.n, title_pl: "Ogrzewanie " + c.n, target: "OGRZEWANIE" });
     else if (c.k === "cwu") this._open({ row: 6, title_pl: "Ciepla woda", target: "CWU" });
   }
+  _errText(e) { const c = e && e.code, m = (e && (e.message || e.code)) || String(e); return ERR_PL[c] || ERR_PL[m] || (m.length > 140 ? "Zapis nie powiódł się." : m); }
   async _write(pid, value) {
     try { const r = await this._hass.callWS(Object.assign({ type: "teklapelletcanv2/write", pid, value }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})); this._read[pid] = r && r.value !== undefined ? r.value : value; this._live[pid] = this._read[pid]; return null; }
-    catch (e) { const m = (e && (e.message || e.code)) || String(e); return m.length > 140 ? "Zapis nie powiódł się." : m; }
+    catch (e) { return this._errText(e); }
   }
   _stepper(init, lo, hi, steps, onChange, fmt, temp) {   // edycja liczby jak w panelu (zrzuty list_number_dialogs_sheet / edit_number_enum_sheet): min i max nad koncami suwaka, wartosc 64 px posrodku, suwak (tor 163 + wypelnienie + galka 69), szeroki pasek - / +; wspolrzedne sceny 480x272
-    const w = this._modeBox(), T = this._d.LAY ? 0 : 0; let v = Math.min(hi, Math.max(lo, init)), tm = 0; const frac = x => hi > lo ? (x - lo) / (hi - lo) : 0, q = Math.min(...steps.map(Math.abs).filter(x => x > 0)) || 1, dec = q < 1;
-    const val = this._rt(w, [120, 66, 200, 76], 4, 1, fmt(v)); this._rt(w, [40, 112, 52, 34], 2, 1, fmt(lo)); this._rt(w, [340, 112, 52, 34], 2, 1, fmt(hi));
+    const r3 = x => Math.round(x * 1000) / 1000; lo = r3(lo); hi = r3(hi); const w = this._modeBox(), T = this._d.LAY ? 0 : 0; let v = Math.min(hi, Math.max(lo, init)), tm = 0, mmf = x => Number.isInteger(lo) && Number.isInteger(hi) ? String(x) : x.toFixed(1); const frac = x => hi > lo ? (x - lo) / (hi - lo) : 0, q = Math.min(...steps.map(Math.abs).filter(x => x > 0)) || 1, dec = q < 1;
+    const val = this._rt(w, [120, 66, 200, 76], 4, 1, fmt(v)); this._rt(w, [40, 112, 52, 34], 2, 1, mmf(lo)); this._rt(w, [340, 112, 52, 34], 2, 1, mmf(hi));
     const upd = (nv, fire, fromSlider) => { v = Math.min(hi, Math.max(lo, Math.round(nv / q) * q)); v = Math.round(v * 1000) / 1000; val.textContent = fmt(v); if (!fromSlider) sl.set(frac(v), false); if (fire) { clearTimeout(tm); tm = setTimeout(() => onChange(v), 250); } };
     const sl = this._slider(w, { x: 66, y: 132, track: 163, fill: 165, knob: 69, tw: 301, th: 16, kw: 46, kh: 46, pad: 9, frac: frac(v), onChange: f => upd(lo + f * (hi - lo), true, true) });
     const bar = this._el("div", "", { position: "absolute", left: "65px", top: "185px", width: "310px", height: "37px", display: "flex", gap: "1px" });
@@ -183,16 +192,51 @@ class TeklaPelletCANCard extends HTMLElement {
     if (Array.isArray(r.options)) { opts = {}; r.options.forEach(x => { opts[x.v] = x.label; }); }
     else if (r.options && typeof r.options === "object") { opts = {}; Object.keys(r.options).forEach(k => { opts[+k] = r.options[k]; }); }
     else if (Array.isArray(r.options_dialog)) { opts = {}; r.options_dialog.slice(1).forEach((x, i) => { opts[i] = x; }); }
-    return { pid: r.pid, label: (r.label_pl || r.label || r.name || "").trim(), min: (r.min ?? 0) * sc, max: (r.max ?? 0) * sc, step: ((r.step > 0 ? r.step : 1) * sc), sc, kind: r.kind, dialog: r.dialog, opts, level: r.level_min || 0 };
+    if (r.dialog === "slider") opts = null;   // okno liczby z suwakiem (list_dialogs.json: MEASURED w emulatorze); model.min ma tu "opcje" 1..n (np. Master stopien mocy, Numer profilu), ktore NIE sa oknem wyboru
+    const k = sc === 1 ? DISPLAY_FACTOR[r.pid] : undefined;
+    return { pid: r.pid, label: (r.label_pl || r.label || r.name || "").trim(), min: (r.min ?? 0) * sc, max: (r.max ?? 0) * sc, step: ((r.step > 0 ? r.step : 1) * sc), sc: k || sc, k, kind: r.kind, dialog: r.dialog, opts, level: r.level_min || 0 };
   }
   _fmtRow(n, v) {
     if (v === undefined) return "…"; if (n.opts && n.opts[Math.round(v)] !== undefined) return n.opts[Math.round(v)];
-    if (n.kind === "switch") return v ? "Włączone" : "Wyłączone"; return n.sc < 1 || n.step < 1 ? (+v).toFixed(1) : String(Math.round(v));
+    if (n.kind === "switch") return v ? "Włączone" : "Wyłączone"; if (n.k) v = v * n.k; return n.sc < 1 || n.step < 1 ? (+v).toFixed(1) : String(Math.round(v));
+  }
+  _chartRow(n) {   // okno charakterystyki (wiersze-wykresy list Kociol/Palnik) wg zrzutow emulatora (MEASURED): tytul = etykieta, czarne pole 335x180 w (40,62), 5 punktow (bm 56, zaznaczony bm 57) na x = 60/135/210/285/360 (os 20/40/60/80/100 pod polem), wartosc nad punktem, niebieska laczaca linia, przyciski ^ (390,72) i v (390,121) zmieniaja wartosc zaznaczonego punktu o 1 (0..100), dotkniecie punktu zaznacza go, zapis zmienionych PID-ow dopiero po OK. INFERENCE: kolumna dotyku szersza od punktu, brak zaznaczenia na starcie (jak na zrzucie)
+    const pids = n.pids || []; if (pids.length !== 5) return; if (this.level < n.level) { this._pinDialog(); return; }
+    const w = this._modeBox(), grp = this._el("div", "", { position: "absolute", left: 0, top: 0, width: "480px", height: "272px", pointerEvents: "none" }), err = this._el("div", "er", { position: "absolute", left: "48px", top: "66px" });
+    const val = i => this._read[pids[i]] ?? this._live[pids[i]], v0 = pids.map((_, i) => val(i)), v = v0.slice(); let sel = -1, ov = null; const X = i => 60 + 75 * i, Y = x => 222 - 1.2 * x;
+    w.append(this._el("div", "", { position: "absolute", left: "40px", top: "62px", width: "335px", height: "180px", background: "#000" })); w.append(grp);
+    const paint = () => { grp.innerHTML = ""; const ok = v.every(x => x !== undefined);
+      if (ok) for (let i = 0; i < 4; i++) { const x1 = X(i), y1 = Y(v[i]), x2 = X(i + 1), y2 = Y(v[i + 1]); grp.append(this._el("div", "", { position: "absolute", left: x1 + "px", top: y1 - 2 + "px", width: Math.hypot(x2 - x1, y2 - y1) + "px", height: "4px", background: "#29aad6", transformOrigin: "0 50%", transform: "rotate(" + Math.atan2(y2 - y1, x2 - x1) + "rad)" })); }
+      pids.forEach((_, i) => { this._rtc(grp, [X(i) - 30, 241, 60, 26], 1, 1, String(20 * (i + 1))); if (v[i] === undefined) return; this._pic(grp, this._bm(i === sel ? 57 : 56), X(i) - 10, Y(v[i]) - 10); this._rtc(grp, [X(i) - 30, Y(v[i]) - 36, 60, 26], 1, 1, String(Math.round(v[i]))); }); if (!ok) { err.textContent = "Odczyt z kotła…"; } else if (err.textContent === "Odczyt z kotła…") err.textContent = ""; };
+    pids.forEach((_, i) => { const h = this._el("div", "", { position: "absolute", left: X(i) - 30 + "px", top: "62px", width: "60px", height: "180px", cursor: "pointer" }); h.onclick = () => { sel = i; paint(); }; w.append(h); });
+    const stepBtn = (y, glyph, d) => { const b = this._pic(w, this._bm(168), 390, y, { cursor: "pointer" }); this._pic(w, this._bm(glyph), 399, y + 12, { pointerEvents: "none" }); b.onclick = () => { if (sel < 0 || v[sel] === undefined) return; err.textContent = ""; v[sel] = Math.max(0, Math.min(100, Math.round(v[sel]) + d)); paint(); }; };
+    stepBtn(72, 5, 1); stepBtn(121, 3, -1); w.append(err); paint();
+    if (this._hass && v.some(x => x === undefined)) { const rd = k => this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(r => { Object.assign(this._read, r); pids.forEach((p, i) => { if (v0[i] === undefined && v[i] === undefined && r[p] !== undefined) { v0[i] = r[p]; v[i] = r[p]; } }); if (w.isConnected) { paint(); if (v.some(x => x === undefined) && k < 4) setTimeout(() => rd(k + 1), 1500); } }).catch(() => {}); rd(0); }
+    ov = this._dlg(n.label, w, [["OK", () => { const jobs = pids.map((p, i) => [p, v[i], v0[i]]).filter(([p, a, b]) => a !== undefined && a !== b); if (!jobs.length) return true;
+      (async () => { for (const [p, a] of jobs) { const e = await this._write(p, a); if (e) { err.textContent = p + ": " + e; return; } } ov && ov.remove(); })(); return false; }]]);
+  }
+  _nameDialog(n, after) {   // edytor tekstu "Nazwa" (obwod CO) jak w panelu - MEASURED w emulatorze (zrzut okna, coalescing z KARTA_POKRYCIE_RE): tytul, wybrany znak nad przyciskami, rzad 1 (y=177): ^ v OK < (52x36, x = 40/91/142/193), rzad 2 (y=212): ABC abc 123.0 ?!&, duzy OK = zapis. ^/v zmieniaja znak w zestawie, maly OK dopisuje go do tekstu, < kasuje ostatni, ABC startuje od A, abc od a, 123.0 od 0, ?!& od pustego (pierwszy ^ = "!"). Zapis dopiero po duzym OK: 3 czesci po 4 znaki (u32 big-endian) w pid, pid+4, pid+8. INFERENCE: pelne zestawy znakow (poza A-Z, a-z, 0-9) i wstepne wypelnienie biezaca nazwa nie sa zmierzone (panel w pomiarze startowal z pustego pola)
+    const SETS = { "ABC": "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abc": "abcdefghijklmnopqrstuvwxyz", "123.0": "0123456789.", "?!&": "!\"#$%&'()*+,-./:;<=>?@" }, hx = (p, d) => "0x" + (parseInt(p, 16) + d).toString(16).toUpperCase().padStart(4, "0");
+    const w = this._modeBox(), err = this._el("div", "er", { position: "absolute", left: "40px", top: "254px" }), cur0 = this._nameText(n.pid), start = cur0 === "…" ? "" : cur0; let buf = start, set = "ABC", idx = 0;
+    const lbl = this._rtc(w, [62, 152, 340, 25], 1, 0, ""), ch = () => (idx < 0 ? "" : SETS[set][idx]), paint = () => { lbl.textContent = buf + ch(); };
+    const btn = (x, y, glyph, text, cb) => { const b = this._pic(w, this._bm(168), x, y, { cursor: "pointer" }); if (glyph) this._pic(w, this._bm(glyph), x + (52 - (glyph === 4 ? 12 : 18)) / 2, y + (36 - (glyph === 4 ? 18 : 12)) / 2, { pointerEvents: "none" }); if (text) this._rtc(w, [x, y, 52, 36], 1, 1, text); b.onclick = cb; return b; };
+    const step = d => { const L = SETS[set].length; idx = idx < 0 ? (d > 0 ? 0 : L - 1) : (idx + d + L) % L; paint(); };
+    btn(40, 177, 5, null, () => step(1)); btn(91, 177, 3, null, () => step(-1));
+    btn(142, 177, 0, "OK", () => { if (buf.length < 12 && ch()) { buf += ch(); paint(); } }); btn(193, 177, 4, null, () => { buf = buf.slice(0, -1); paint(); });
+    ["ABC", "abc", "123.0", "?!&"].forEach((t, i) => btn(40 + i * 51, 212, 0, t, () => { set = t; idx = t === "?!&" ? -1 : 0; paint(); }));
+    w.append(err); paint(); let ov = null;
+    ov = this._dlg("Nazwa", w, [["OK", () => { if (buf === start) return true; const vals = [0, 1, 2].map(k => { let v = 0; for (let j = 0; j < 4; j++) v = v * 256 + (buf.charCodeAt(k * 4 + j) || 0); return v; });
+      (async () => { for (let k = 0; k < 3; k++) { const pid = hx(n.pid, 4 * k); if (vals[k] === (this._read[pid] ?? this._live[pid])) continue; err.textContent = ""; const e = await this._write(pid, vals[k]); if (e) { err.textContent = e; return; } }
+        ov && ov.remove(); after && after(); })(); return false; }]]);
+  }
+  _nameText(pid) {   // nazwa obwodu CO = 3 czesci po 4 znaki (u32 big-endian) w rejestrach pid, pid+4, pid+8 (0x2321/0x2325/0x2329 + instancja); ciag urywa sie na pierwszym NUL (MEASURED emu_probe 2026-12-03); brak odczytu = "…"
+    let o = ""; for (let k = 0; k < 3; k++) { const p = "0x" + (parseInt(pid, 16) + 4 * k).toString(16).toUpperCase().padStart(4, "0"), v = this._read[p] ?? this._live[p]; if (v === undefined) return k === 0 ? "…" : o; if (!v) return o; for (const sh of [24, 16, 8, 0]) { const c = (v >>> sh) & 255; if (!c) return o; o += String.fromCharCode(c); } } return o;
   }
   _editRow(n, after) {
     if (this.level < n.level) { this._pinDialog(); return; }
+    if (n.text) { this._nameDialog(n, after); return; }
     const err = this._el("div", "er"), save = async v => { err.textContent = ""; const e = await this._write(n.pid, v); if (e) { err.textContent = e; return false; } after && after(); return true; };
-    if (n.kind === "switch" && !(n.opts && n.dialog === "radio")) { const cur = this._read[n.pid] ?? this._live[n.pid] ?? 0; this._write(n.pid, cur ? 0 : 1).then(e => { if (e) this._dlg(n.label, this._el("div", "er", null, e), [["OK", () => true]]); else after && after(); }); return; }
+    if (n.kind === "switch" && !(n.opts && n.dialog === "radio")) { const cur = this._read[n.pid] ?? this._live[n.pid]; if (cur === undefined) return; this._write(n.pid, cur ? 0 : 1).then(e => { if (e) this._dlg(n.label, this._el("div", "er", null, e), [["OK", () => true]]); else after && after(); }); return; }
     if (n.opts) { const w = this._modeBox(), keys = Object.keys(n.opts); let cur = Math.round(this._read[n.pid] ?? this._live[n.pid] ?? -1); const err2 = this._el("div", "er", { position: "absolute", left: "40px", top: "236px" }), rad = [];   // wybor jak w panelu: kolka (bitmapa 151 puste / 152 zaznaczone) i etykiety 26 px, OK zamyka
       const paint = () => rad.forEach(([k, im]) => { im.src = this._bm(+k === cur ? 152 : 151); });
       keys.forEach((k, i) => { const y = 70 + i * 38; const im = this._pic(w, this._bm(+k === cur ? 152 : 151), 105, y, { cursor: "pointer" }); rad.push([k, im]); this._rt(w, [145, y, 280, 31], 2, 0, n.opts[k]);
@@ -202,21 +246,22 @@ class TeklaPelletCANCard extends HTMLElement {
     const body = this._stepper(cur, n.min, n.max, st, () => {}, v => (decimals ? v.toFixed(1) : String(Math.round(v))), /°C|\[C\]|\[dC\]/.test(n.label)); body.append(err); err.style.cssText = "position:absolute;left:40px;top:228px";
     let ov = null; ov = this._dlg(n.label, body, [["OK", () => { const v = body._get(); if (v === cur) return true; save(v).then(ok => { if (ok) ov && ov.remove(); }); return false; }]]);   // suwak i +/- zmieniaja tylko wartosc w oknie; zapis do kotla dopiero po OK (zamkniecie poza oknem = anulowanie)
   }
-  _rowsView(s, cur, title, rows, readPids, left, leftCb, ro) {
-    const draw = () => this._plist(s, { left: left || "< MENU", leftCb: leftCb || (() => this._go(this._stack.slice(0, -1))), title, rows: [].concat(...[0, 1, 2, 3].map(lv => { const g = rows.filter(n => (n.level || 0) === lv).map(n => { const v = this._read[n.pid] ?? this._live[n.pid], sw = n.kind === "switch" && !(n.opts && n.dialog === "radio"); return { label: n.label, value: sw ? undefined : this._fmtRow(n, v), toggle: sw ? (v === undefined ? 0 : v ? 1 : 0) : undefined, cb: ro ? null : () => this._editRow(n, draw) }; }); return g.length && lv > 0 ? [{ sep: lv }].concat(g) : g; })) });
+  _rowsView(s, cur, title, rows, readPids, left, leftCb, ro) {   // przelacznik bez odczytu = "…" (nie rysujemy stanu "wylaczony" z powietrza)
+    const draw = () => this._plist(s, { left: left || "< MENU", leftCb: leftCb || (() => this._go(this._stack.slice(0, -1))), title, rows: [].concat(...[0, 1, 2, 3].map(lv => { const g = rows.filter(n => (n.level || 0) === lv).map(n => { if (n.chart) return { label: n.label, chart: true, cb: ro ? null : () => this._chartRow(n) }; const v = this._read[n.pid] ?? this._live[n.pid], sw = n.kind === "switch" && !(n.opts && n.dialog === "radio"), unk = v === undefined; return { label: n.label, value: n.text ? this._nameText(n.pid) : sw && !unk ? undefined : this._fmtRow(n, v), toggle: sw && !unk ? (v ? 1 : 0) : undefined, cb: ro ? null : () => this._editRow(n, draw) }; }); return g.length && lv > 0 ? [{ sep: lv }].concat(g) : g; })) });
     draw();
     if (this._hass) { const chunks = []; for (let i = 0; i < readPids.length; i += 12) chunks.push(readPids.slice(i, i + 12)); const poll = (n) => { chunks.forEach(c => this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids: c }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(v => { Object.assign(this._read, v); if (this._stack[this._stack.length - 1] === cur && !this._stage.querySelector(".dlgx")) draw(); }).catch(() => {})); if (n < 6) setTimeout(() => { if (this._stack[this._stack.length - 1] === cur) poll(n + 1); }, 1500); }; poll(0); }
   }
   _listView(s, cur, key, title) {
     if (!this._d.MM) { s.innerHTML = "<div class='list'><div class='mut'>Ładowanie…</div></div>"; this._mm().then(() => { if (this._stack[this._stack.length - 1] === cur) this._render(); }); return; }
-    const rows = (this._d.MM.lists[key] || []).filter(r => r.pid && (r.level_min || 0) <= this.level).filter(r => r.kind !== "chart_or_special").map(r => this._norm(r));
-    const inst = key.split("|")[1] === "OGRZEWANIE" ? parseInt(key.split("|")[0], 16) - 1 : 0;   // obwody CO2..CO4: rejestry instancji sa kolejne (baza + n - 1; model.min.json ma te same PID-y list dla wszystkich obwodow) - bez tego zapis w CO2 trafialby w CO1
-    if (inst > 0) rows.forEach(r => { r.pid = "0x" + (parseInt(r.pid, 16) + inst).toString(16).toUpperCase().padStart(4, "0"); });
-    this._rowsView(s, cur, "NASTAWY", rows, rows.map(r => r.pid), "< " + (({ "Kociol": "KOCIOŁ", "Ciepla woda": "WODA", "Cwu": "WODA" })[title] || title.toUpperCase()));
+    const CR = CHART_ROWS[key] || {}, inst = key.split("|")[1] === "OGRZEWANIE" ? parseInt(key.split("|")[0], 16) - 1 : 0, rows = [], hx = (p, d) => "0x" + (parseInt(p, 16) + d).toString(16).toUpperCase().padStart(4, "0");   // obwody CO2..CO4: rejestry instancji sa kolejne (baza + n - 1; resolver T1 RE; model.min.json ma te same PID-y list dla wszystkich obwodow) - bez tego zapis w CO2 trafialby w CO1
+    (this._d.MM.lists[key] || []).forEach((r, i) => { const c = CR[i], lv = c && c.level !== undefined ? c.level : (r.level_min || 0); if (lv > this.level) return;
+      if (c) { rows.push({ pid: "", label: c.label || (r.label_pl || "").trim(), level: lv, chart: true, pids: c.pids }); return; }   // wiersz-wykres (ikona bm 55)
+      if (!r.pid || r.kind === "chart_or_special") return; const n = this._norm(r); if (r.pid === "0x2321") n.text = 1; if (inst > 0) n.pid = hx(n.pid, inst); rows.push(n); });
+    this._rowsView(s, cur, "NASTAWY", rows, [].concat(...rows.map(r => r.text ? [r.pid, hx(r.pid, 4), hx(r.pid, 8)] : r.chart ? r.pids : r.pid ? [r.pid] : [])), "< " + (({ "Kociol": "KOCIOŁ", "Ciepla woda": "WODA", "Cwu": "WODA" })[title] || title.toUpperCase()));
   }
-  _cfgView(s) {
+  _cfgView(s) {   // KONFIGURACJA = lista 0x10 z modelu RE (26 wierszy, jak NASTAWY: edytor wg list_dialogs - suwak / wybor radio / przelacznik); poprzednio z app.json (bez pola dialog: Glowny modul IO i Modul rozszerzajacy CO bledne jako przelaczniki, Ilosc obwodow i Numer profilu jako okna wyboru, brak wiersza 0x299D)
     if (!this._d.MM) { s.innerHTML = "<div class='list'><div class='mut'>Ładowanie…</div></div>"; this._mm().then(() => { if (this._stack[this._stack.length - 1] === "CFG") this._render(); }); return; }
-    const rows = (this._d.A.config || []).filter(r => (r.level_min || 0) <= this.level).map(r => this._norm(r));
+    const rows = (this._d.MM.lists["0x10|KONFIGURACJA|inst1"] || []).filter(r => r.pid && (r.level_min || 0) <= this.level).map(r => this._norm(LABEL_FIX[r.pid] ? Object.assign({}, r, { label_pl: LABEL_FIX[r.pid] }) : r));
     this._rowsView(s, "CFG", "KONFIGURACJA", rows, rows.map(r => r.pid));
   }
   // ===== Ekrany podrzedne skladane warstwowo (Kociol, Palnik, Ogrzewanie, CWU, Bufor, Solary, Magazyn, Kaskada) =====
@@ -413,7 +458,7 @@ class TeklaPelletCANCard extends HTMLElement {
     el.onwheel = e => { e.preventDefault(); el.scrollTop = clamp(el.scrollTop + e.deltaY); };
   }
   _outTest(s) {   // TEST WYJSC wg panelu (outputs_test.json, MEASURED): 22 wyjscia, trzy pola A / OFF / ON (ruszt i mieszacze A / CLOSE / OPEN) = zapis PID testowego 0/1/2; Dm. i WentWyc maja suwak mocy 0..100
-    const R = [["Pompa CWU", "0x2296"], ["Pompa cyrkulacyjna CWU", "0x374A"], ["Pompa kotłowa", "0x2286"], ["Pompa solarna", "0x311F"], ["Podajnik", "0x2259"], ["Ruszt", "0x2279", 1], ["Wymiennik", "0x2285"], ["Zapalarka", "0x2284"], ["Podajnik palnika", "0x2295"], ["Magazyn paliwa transport(1)", "0x351E"], ["Magazyn paliwa podajnik(2)", "0x351F"], ["Dm.", "0x2283", 0, "0x2288", 100], ["WentWyc", "0x2293", 0, "0x2298", 50], ["Pompa CO1", "0x229D"], ["Pompa CO2", "0x229E"], ["Pompa CO3", "0x229F"], ["Pompa CO4", "0x22A0"], ["Mieszacz CO1", "0x214A", 1], ["Mieszacz CO2", "0x214B", 1], ["Mieszacz CO3", "0x214C", 1], ["Mieszacz CO4", "0x214D", 1], ["Mieszacz powrotu", "0x216D", 1]];
+    const R = OUT_ROWS;
     this._ot = this._ot || {}; const sel = this._ot, st0 = (s.querySelector(".plist") || {}).scrollTop || 0;
     const box = this._el("div", "scr l2", { background: "#292829", cursor: "default" }); box._u = []; box._sig = "outtest";
     this._chrome(box, "< MENU", () => this._go(this._stack.slice(0, -1)), "TEST WYJŚĆ");
@@ -421,10 +466,17 @@ class TeklaPelletCANCard extends HTMLElement {
     R.forEach(([label, pid, cl, pw, pd]) => { const row = this._el("div", "", { position: "relative", height: "50px" }), cur = sel[pid] || 0, caps = ["A"].concat(cl ? ["CLOSE", "OPEN"] : ["OFF", "ON"]);   // wiersz 50 px: kreska u gory, podpis pola (12 px) wyzej, pole wyboru 30x31 (bitmapa 19 puste / 20 z haczykiem) nizej, jak na zrzucie panelu
       row.append(this._el("div", "", { position: "absolute", left: "30px", right: "30px", top: 0, height: "1px", background: "rgba(90,190,210,.30)" })); row.append(this._el("div", "t", { left: "30px", top: "0px", font: "26px/52px " + FONT, maxWidth: (pw ? 105 : 285) + "px", overflow: "hidden" }, label));
       caps.forEach((c, i) => { const x = 320 + i * 40; row.append(this._el("div", "t", { left: x - 15 + "px", width: "60px", textAlign: "center", top: "3px", font: "12px/12px " + FONT }, c)); const f = this._pic(row, this._bm(cur === i ? 20 : 19), x, 17, { cursor: "pointer" });
-        f.onclick = async () => { const old = cur; sel[pid] = i; this._outTest(s); const e = await this._write(pid, i); if (e) { sel[pid] = old; this._outTest(s); this._dlg("Test wyjść", this._el("div", "er", { margin: "60px 24px" }, e), [["OK"]]); } }; });
-      if (pw) { const sl = this._slider(row, { x: 137, y: 17, track: 186, fill: "165s", stretch: true, knob: 70, tw: 168, th: 11, kw: 33, kh: 33, pad: 9, frac: (sel[pw] ?? pd) / 100, onChange: f => { sel[pw] = Math.round(f * 100); }, onDone: async f => { const e = await this._write(pw, Math.round(f * 100)); if (e) this._dlg("Test wyjść", this._el("div", "er", { margin: "60px 24px" }, e), [["OK"]]); } }); sl.style.zIndex = 1; }
+        f.onclick = async () => { const old = cur; (this._otT = this._otT || {})[pid] = 1; sel[pid] = i; this._outTest(s); const e = await this._write(pid, i); if (e) { sel[pid] = old; this._outTest(s); this._dlg("Test wyjść", this._el("div", "er", { margin: "60px 24px" }, e), [["OK"]]); } }; });
+      if (pw) { const sl = this._slider(row, { x: 137, y: 17, track: 186, fill: "165s", stretch: true, knob: 70, tw: 168, th: 11, kw: 33, kh: 33, pad: 9, frac: (sel[pw] ?? pd) / 100, onChange: f => { (this._otT = this._otT || {})[pw] = 1; sel[pw] = Math.round(f * 100); }, onDone: async f => { const e = await this._write(pw, Math.round(f * 100)); if (e) this._dlg("Test wyjść", this._el("div", "er", { margin: "60px 24px" }, e), [["OK"]]); } }); sl.style.zIndex = 1; }
       body.append(row); });
     s.innerHTML = ""; s.append(box); this._scrollable(body); body.scrollTop = st0; this._fit();
+  }
+  _outTestRead(cur) {   // stan pol A/OFF/ON i suwakow mocy z kotla (odczyt PID testowych: dolny bajt 0/1/2, jak stany wyjsc; brak odpowiedzi = zostaje A) - kilka prob co 1,5 s, bez zapisu
+    if (!this._hass) return; const sel = this._ot = this._ot || {}, pids = [].concat(...OUT_ROWS.map(r => [r[1]].concat(r[3] ? [r[3]] : [])));
+    const go = n => { for (let i = 0; i < pids.length; i += 12) this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids: pids.slice(i, i + 12) }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(v => {
+      OUT_ROWS.forEach(r => { const t = v[r[1]]; if (t !== undefined && (Math.round(t) & 255) <= 2 && !this._otT[r[1]]) sel[r[1]] = Math.round(t) & 255; if (r[3] && v[r[3]] !== undefined && !this._otT[r[3]]) sel[r[3]] = Math.max(0, Math.min(100, Math.round(v[r[3]]))); });
+      if (this._stack[this._stack.length - 1] === cur && !this._stage.querySelector(".dlgx")) this._outTest(this._stage); }).catch(() => {}); if (n < 3) setTimeout(() => { if (this._stack[this._stack.length - 1] === cur) go(n + 1); }, 1500); };
+    go(0);
   }
   _programView(s) {   // ekran PROGRAM z danych: 7 dni (Pn..Nd) = maska 24 bity z PID-ow harmonogramu obwodu (bit h = godzina h, 1 = komfort = czerwony pasek), przewijany; dotkniecie dnia = okno edycji
     const A = this._d.A, prev = this._stack[this._stack.length - 2] || "", id = this._layered(prev) || "kociol", sc = A.schedules.circuits.find(c => c.id === id) || A.schedules.circuits[0], days = A.schedules.days, names = A.schedules.day_names, ab = { Pn: "Pn", Wt: "Wt", Sr: "Śr", Cz: "Cz", Pt: "Pt", Sb: "Sb", Nd: "Nd" };
@@ -476,6 +528,7 @@ class TeklaPelletCANCard extends HTMLElement {
       if (r.icon) { const im = this._el("img", "", { position: "absolute", left: "25px", top: "0px", height: "50px", mixBlendMode: "lighten", pointerEvents: "none" }); im.src = this._ic(r.icon); row.append(im); }
       row.append(this._el("div", "t", { left: (r.icon ? 69 : 30) + "px", top: "1px", font: "26px/50px " + FONT, maxWidth: (r.toggle !== undefined ? 360 : r.value !== undefined ? 415 - String(r.value).length * 10 : 380) + "px", overflow: "hidden", textOverflow: "ellipsis" }, r.label));
       if (r.toggle !== undefined) this._toggle(row, 398, 8, !!r.toggle, null);
+      else if (r.chart) this._pic(row, this._bm(55), 415, 7).style.pointerEvents = "none";
       else if (r.chev) row.append(this._el("div", "t", { right: "30px", top: "-2px", font: "26px/50px " + FONT }, ">"));
       else if (r.value !== undefined) row.append(this._el("div", "t", { right: "31px", top: "1px", font: "26px/50px " + FONT }, r.value));
       body.append(row);
@@ -540,7 +593,8 @@ class TeklaPelletCANCard extends HTMLElement {
     draw(); this._poll(cur, hx(0x3730, 6).concat(hx(0x3736, 6), ["0x373E", "0x373F", "0x3740", "0x3741", "0x373D", "0x373C"]), draw, 3);
   }
   _alarmView(s, cur) {   // HISTORIA ALARMOW wg alarms.json, inwentarza (okno wpisu przy (50,64), separatory bitmapa 71 y=63/249, strzalki (420,100)/(420,170) = bitmapa 168 + znaczek 5/3, przycisk bitmapa 6) i zrzutow alarmy_*.png. NR 1 = najnowszy; strzalki tylko od poziomu 1: gorna NR-1 (nowszy), dolna NR+1 (starszy)
-    const al = this._al = { list: (this._al || {}).list || null, idx: 0 }, pad = n => String(n).padStart(2, "0");
+    const al = this._al = { list: (this._al || {}).list || null, idx: 0, ct: {} }, pad = n => String(n).padStart(2, "0");
+    const ctRead = n => { al.ct[n] = null; if (!this._hass) return; const pid = "0x" + (0x4038 + n).toString(16).toUpperCase(); this._hass.callWS(Object.assign({ type: "teklapelletcanv2/read", pids: [pid] }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(v => { if (v[pid] !== undefined) { al.ct[n] = Math.round(v[pid]); if (this._stack[this._stack.length - 1] === cur && !this._stage.querySelector(".dlgx")) draw(); } else delete al.ct[n]; }).catch(() => { delete al.ct[n]; }); };   // czas potwierdzenia wpisu n (rejestr 0x4038+n, odczyt przez modul; brak odpowiedzi = bez linii)
     const draw = () => this._plain(s, "HISTORIA ALARMÓW", box => {
       this._pic(box, this._bm(71), 50, 63).style.pointerEvents = "none"; this._pic(box, this._bm(71), 50, 249).style.pointerEvents = "none";
       const a = al.list && al.list[al.idx]; if (!a) return;
@@ -549,7 +603,8 @@ class TeklaPelletCANCard extends HTMLElement {
       this._rt(box, [50, 144, 150, 25], 1, 0, "Powstanie:"); if (d) { this._rt(box, [200, 144, 120, 25], 1, 2, pad(d.getUTCDate()) + "." + pad(d.getUTCMonth() + 1) + "." + d.getUTCFullYear()); this._rt(box, [320, 144, 80, 25], 1, 2, d.getUTCHours() + ":" + pad(d.getUTCMinutes())); }
       const unconf = a.unconfirmed !== undefined ? a.unconfirmed : a.acked;   // moduly >= 0.5.38: unconfirmed (bit 17 = NIEPOTWIERDZONY, MEASURED); starsze: acked = surowy bit 17
       if (unconf) { const b = this._pic(box, this._bm(6), 166, 168); b.style.cursor = "pointer"; this._rt(box, [166, 174, 134, 25], 1, 1, "POTWIERDŹ").style.pointerEvents = "none";
-        b.onclick = async () => { try { await this._hass.callWS(Object.assign({ type: "teklapelletcanv2/alarm_ack", n: a.n }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})); load(0); } catch (e) { this._dlg("POTWIERDŹ", this._el("div", "er", { margin: "60px 24px" }, (e && e.message) || "Nie udało się potwierdzić alarmu (wymagany moduł ≥ 0.5.38 i zapis włączony w integracji)."), [["OK", () => true]]); } }; }   // zapis: zerowanie bitu 17 rejestru alarmu 0x4010+n w module (jak panel)
+        b.onclick = async () => { try { await this._hass.callWS(Object.assign({ type: "teklapelletcanv2/alarm_ack", n: a.n }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})); delete al.ct[a.n]; load(0); } catch (e) { this._dlg("POTWIERDŹ", this._el("div", "er", { margin: "60px 24px" }, (e && (ERR_PL[e.code] || e.message)) || "Nie udało się potwierdzić alarmu (wymagany moduł ≥ 0.5.38 i zapis włączony w integracji)."), [["OK", () => true]]); } }; }   // zapis: zerowanie bitu 17 rejestru alarmu 0x4010+n w module (jak panel)
+      if (!unconf) { const t = al.ct[a.n]; if (t > 0) { const c = new Date(t * 1000); this._rt(box, [50, 174, 150, 25], 1, 0, "Potwierdz.:"); this._rt(box, [200, 174, 120, 25], 1, 2, pad(c.getUTCDate()) + "." + pad(c.getUTCMonth() + 1) + "." + c.getUTCFullYear()); this._rt(box, [320, 174, 80, 25], 1, 2, c.getUTCHours() + ":" + pad(c.getUTCMinutes())); } else if (t === undefined) ctRead(a.n); }   // po potwierdzeniu panel dopisuje linie "Potwierdz.: DD.MM.RRRR G:MM" (alarms.json screen; czas z 0x4038+n, 0 = brak); przycisk znika
       const st = this._rt(box, [123, 209, 220, 25], 1, 1, a.active ? "AKTYWNY" : "NIEAKTYWNY"); st.style.color = a.active ? "#f00" : "#0f0";
       if (this.level >= 1) [[100, 5, -1], [170, 3, 1]].forEach(([y, ch, dir]) => { const g = this._el("div", "", { position: "absolute", left: "420px", top: y + "px", width: "52px", height: "36px", cursor: "pointer" }); const bg = this._pic(g, this._bm(168), 0, 0); this._pic(g, this._bm(ch), 17, 12).style.pointerEvents = "none"; bg.style.pointerEvents = "none";
         g.onpointerdown = () => { bg.src = this._bm(169); }; g.onpointerup = g.onpointerleave = () => { bg.src = this._bm(168); }; g.onclick = () => { const k = al.idx + dir; if (k >= 0 && k < al.list.length) { al.idx = k; draw(); } }; box.append(g); });
@@ -570,7 +625,7 @@ class TeklaPelletCANCard extends HTMLElement {
     const dg = [0, 0, 0, 0], w = this._modeBox(), nums = [];
     for (let i = 0; i < 4; i++) { const x = 65 + i * 80, n = this._rtc(w, [x - 14, 114, 80, 104], 5, 1, "0"); nums.push(n);
       [[82, 119, 1], [212, 104, 9]].forEach(([y, g, d]) => { const b = this._pic(w, this._bm(168), x, y, { cursor: "pointer" }); this._pic(w, this._bm(g), x, y, { pointerEvents: "none" }); b.onclick = () => { dg[i] = (dg[i] + d) % 10; nums[i].textContent = dg[i]; }; }); }
-    this._dlg("Wpisz PIN", w, [["OK", () => { if (!this._unlock(dg.join(""))) { this._lvl = 0; this._lvlAt = 0; } this._render(); return true; }]]);
+    this._dlg("Wpisz PIN", w, [["OK", () => { const code = dg.join(""); if (code === "0000") { this._lvl = 0; this._lvlAt = 0; } else this._unlock(code); this._render(); return true; }]]);   // RE (FUN 0x08037E74, MEASURED level3_pin): 0000 = poziom 0, 900/999/7153 = 1/2/3, kazdy inny kod = poziom BEZ ZMIANY (nie zerowanie)
   }
   _timeDialog(kind) {   // okna "Ustaw czas" / "Ustaw date" z Home (dialogs.HOME: tytuly tid 333/334, kolumny walca tid 433/434 oraz 430/335/429, bitmapy 24/21/22/23; wspolrzedne w scenie (inwentarz + (5,12)); biale pole czasu i pasek wyboru wg zrzutow home_dlg_czas/data - MEASURED). Tylko podglad biezacego czasu HA: zapis zegara kotla (0x2165, tor 0x372F) jest wylaczony - tylko reczna synchronizacja z aplikacji
     const L = this._d.LAY, T = n => L.texts[n] || { font: 1, align: 0, pl: "" }, w = this._modeBox(), now = new Date(), B = "#008aff", N = "#313031", row = (rect, t, d, col) => { const e = this._rt(w, [rect[0], rect[1] + d * 50, rect[2], 25], 1, T(rect[3]).align, t); e.style.color = col; return e; };
@@ -618,9 +673,9 @@ class TeklaPelletCANCard extends HTMLElement {
     this._rt(w, [30, 35, 130, 50], 1, 0, T(5) || "Kocioł");
     const pend = {}; let kOn = (this._pv("0x2005") ?? 0) === 1; const kOn0 = kOn;   // zmiany tylko lokalnie; zapis (0x2005, tryby obwodow) dopiero po OK - jak w panelu
     const mkTg = () => { const old = w.querySelector(".tgl"); if (old) old.remove(); const t = this._toggle(w, 160, 34, kOn, () => { kOn = !kOn; mkTg(); }); t.classList.add("tgl"); }; mkTg();
-    const rows = []; for (let i = 1; i <= co; i++) rows.push(["Ogrzewanie " + i, "0x" + (0x2064 + i - 1).toString(16).toUpperCase(), [131, 126, 132, 124]]); if (cwu) rows.push([T(2) || "Woda użytkowa", "0x2014", [130, 127, 132, 124]]);
-    const step = rows.length > 3 ? Math.floor(150 / (rows.length - 1)) : 50;
-    rows.forEach(([label, pid, icons], i) => { const dy = i * step; this._rt(w, [30, 100 + dy, 135, 50], 1, 0, label);
+    // okno Zasilanie ma STALE gniazda (MEASURED w emulatorze, zrzuty dla 0x2105 = 0/1/2/4 i 0x2106 = 0/1): Ogrzewanie 1 (y=100, gdy 0x2105 >= 1), Ogrzewanie 2 (y=150, gdy >= 2), Woda uzytkowa (y=200, gdy 0x2106 != 0); wiersze NIE przesuwaja sie w gore, a obwody 3 i 4 nie maja tu wiersza (jak na Pulpicie)
+    const rows = []; for (let i = 1; i <= Math.min(co, 2); i++) rows.push(["Ogrzewanie " + i, "0x" + (0x2064 + i - 1).toString(16).toUpperCase(), [131, 126, 132, 124], i - 1]); if (cwu) rows.push([T(2) || "Woda użytkowa", "0x2014", [130, 127, 132, 124], 2]);
+    rows.forEach(([label, pid, icons, slot]) => { const dy = slot * 50; this._rt(w, [30, 100 + dy, 135, 50], 1, 0, label);
       this._stops(w, { tx: 169, ty: 120 + dy, iy: 83 + dy, ix: [164, 217, 269, 330], icons, cur: Math.max(0, Math.min(3, Math.round(this._pv(pid) ?? 0))), pick: v => { err.textContent = ""; pend[pid] = v; } }); });
     w.append(err); let ov = null; ov = this._dlg(null, w, [["OK", () => { const jobs = []; if (kOn !== kOn0) jobs.push(["0x2005", kOn ? 1 : 0]); Object.keys(pend).forEach(k => { if (pend[k] !== Math.round(this._pv(k) ?? -1)) jobs.push([k, pend[k]]); }); if (!jobs.length) return true; (async () => { for (const [k, v] of jobs) { const e = await this._write(k, v); if (e) { err.textContent = k + ": " + e; return; } this._live[k] = v; } ov && ov.remove(); this._rerender(); })(); return false; }]]);
   }
