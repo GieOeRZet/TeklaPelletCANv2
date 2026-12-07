@@ -7,7 +7,7 @@ Karta nie zmienila wersji (`VERSION`, manifest, `const.py` bez zmian). Nic nie w
 ## 1. Metoda
 
 1. **Dane RE vs dane karty (maszynowo).** `tools/card_dev/audit_dump.js` zrzuca z DZIALAJACEJ karty wiersze wszystkich list (13 list x poziomy PIN 0-3, CO1-4) po `_norm`/przesunieciu instancji; `tools/card_dev/audit_lists.py` porownuje je z `lists.json`, `list_dialogs.json`, `list_scales.json`, `list_labels_pl.json`, `menu_tree.json` (liczba wierszy na poziom), `enum_labels.json`: liczba wierszy, etykieta, poziom, rodzaj edytora (suwak / wybor / przelacznik), zakres min/max, skala, opcje wyboru, PID instancji. Stan koncowy: **0 rozbieznosci** (poza 2 jawnie opisanymi wyjatkami MEASURED, patrz 3.3).
-2. **Menu i Home wg konfiguracji (maszynowo).** `tools/card_dev/audit_home_menu.js`: 40 kombinacji `home_config.json` (kafle dolnej belki 73/74), 36 kombinacji `menu_rules_check.json` i 33 `menu_sweep.json` (wiersze MENU: poziom x konfiguracja) liczone przez prawdziwy kod karty (`_visible`, `_home`). Wynik: 0 rozbieznosci.
+2. **Menu i Home wg konfiguracji (maszynowo).** `tools/card_dev/audit_home_menu.js`: 40 kombinacji `home_config.json` (kafle dolnej belki 73/74), 36 kombinacji `menu_rules_check.json` i 30 `menu_sweep.json` (wiersze MENU: poziom x konfiguracja) liczone przez prawdziwy kod karty (`_visible`, `_home`). Wynik: 0 rozbieznosci.
 3. **Pomiary w emulatorze (nowe, MEASURED).** `tools/card_dev/emu_seq.py`, `emu_frames.py`, `emu_tall.py` (sterowanie sesja panelu z punktu kontrolnego `ui_prepare_cfg.py`): listy Kociol/Palnik/CO1/Konfiguracja na poziomie 2 (separatory, kolejnosc, etykiety, wiersze-wykresy), okno Nazwa, okno charakterystyki, okno Zasilanie dla 0x2105 = 0/1/2/4 i 0x2106 = 0/1, dialog wyboru z wieloma opcjami.
 4. **Piksele.** `compare.js` + `metric.py` (stan zerowy i scenariusze) - metryki przed/po zmianach w sekcji 6.
 5. **Zachowania i bledy.** Testy prawdziwymi klikami / dotykiem (Playwright, CDP `Input.dispatchTouchEvent`) okien: liczba, wybor, tekst, wykres, program (dzien/kopiuj), potwierdzenie alarmu; przeglad bledow strony dla 4 scenariuszy x 2 trybow (`?real=1`) x 4 poziomow x ekrany/listy/okna: 0 bledow.
@@ -34,7 +34,7 @@ Legenda: **OK** = zgodne (dowod w kolumnie), **POPRAWIONE** = rozbieznosc znalez
 | Dolna belka ekranow (naglowek 79, dzielniki 170/171, kafel nastaw 159, ikona poziomu 91-94) | OK | `layout.json`, metryki ekranow 1.0-3.4 % |
 | Ikona poziomu w naglowku (94 = poziom 0, 91/92/93 = 1/2/3) | OK | POZIOM3_PIN6154_2026-12-03.md (MEASURED) |
 | Poziom 3: pole "NN%" (obciazenie CPU panelu) w naglowku | OPEN (nie do zrobienia) | wartosc wewnetrzna panelu (PASS 48), brak zrodla w module |
-| Menu: wiersze wg poziomu i konfiguracji (21 wierszy) | OK | 36 + 33 kombinacji (`audit_home_menu.js`) |
+| Menu: wiersze wg poziomu i konfiguracji (21 wierszy) | OK | 36 + 30 kombinacji (`audit_home_menu.js`) |
 | Menu: Jezyk (PID 0x0003), Alarm dzwiekowy (0x3506) | OK / INFERENCE | zgodnosc indeksu jezyka z wartoscia PID = INFERENCE (`menu_tree.json`) |
 | Poziom 5 min (auto-wylogowanie karty) | BY DESIGN (bez dowodu RE) | RE: "czy poziom jest zerowany czasem - nie badano"; zabezpieczenie karty HA |
 
