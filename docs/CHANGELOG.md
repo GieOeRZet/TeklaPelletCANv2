@@ -1,4 +1,11 @@
-## Niewydane (audyt HA/ESP)
+## 0.5.45 — audyt: karta classic vs RE, integracja HA, modul ESP; Android: teksty alarmow
+**Modul ESP: OTA zalecane** (limity odpytywania nieodpowiadajacych PID, poprawki WebSocket, odczyt liczb). Karta HA: restart HA + Ctrl+F5. Szczegoly: `docs/AUDYT_CLASSIC_2026-12-07.md`, `docs/AUDYT_HA_ESP_2026-12-07.md`.
+- **Karta classic:** wiersz "Nazwa" (CO) jako tekst z edytorem; okno dnia Programu zapisuje po OK; wykres Kociola; okno Zasilanie ze stalymi gniazdami; PIN nie zeruje poziomu przy nieznanym kodzie; liczba/okno wyboru dla Kaskady, Palnika, Konfiguracji wg RE; Test wyjsc czyta stan z kotla; bledy modulu po polsku.
+- **ESP:** backoff dla PID bez odpowiedzi, cache bez blokowania `/api/params`, zerowanie sesji WS na ponownie uzytym gniezdzie, walidacja PID/NaN, poprawny zapis czasu, atrapa i e2e.
+- **HA:** maskowanie hasla urzadzenia w diagnostyce, encje statystyk tylko do odczytu, nazwy bez numerow rejestrow, walidacja PID.
+- **Android:** teksty alarmow (assets/alarm_codes.json).
+
+### Audyt HA/ESP
 Audyt 2026-12-07 (`docs/AUDYT_HA_ESP_2026-12-07.md`); bez zmiany `VERSION`. **Modul ESP: OTA zalecane** (backoff PID bez odpowiedzi, cache bez blokad, poprawka bezpieczenstwa WebSocket). Integracja HA: restart HA po aktualizacji.
 - ESP: PID z zestawu live bez odpowiedzi kotla (starszy firmware, np. 0x3749) odpytywany coraz rzadziej (3 porazki -> 30 s, 10 -> 120 s), po 5 porazkach wartosc znika z `/api/state` zamiast wisiec zamrozona; PID spoza live bez odpowiedzi (0x400C, 0x372A, 0x3747, 0x374B/C, 0x372F, 0x3502) nie powoduje juz blokujacych odczytow przy `GET /api/params` (ponowienia w tle).
 - ESP, bezpieczenstwo: nowe polaczenie WebSocket nie dziedziczy juz stanu `auth` poprzedniego klienta o tym samym numerze gniazda; sprzatanie zamknietych gniazd takze bez zmian danych; ramka WS > 512 B zamyka polaczenie.
@@ -7,7 +14,7 @@ Audyt 2026-12-07 (`docs/AUDYT_HA_ESP_2026-12-07.md`); bez zmiany `VERSION`. **Mo
 - Atrapa `tools/mock` zgodna z firmware (tabela PID z `gen/model_pids.inc`, kody i statusy bledow, pierscien alarmow z potwierdzaniem, brakujace trasy); nowe testy `tools/mock/e2e.js` (176 sprawdzen + zgodnosc dokument/firmware/atrapa) i `tools/mock/ha_api_test.py`; testy rdzenia: NaN/Inf, skale, ujemne s16, spojnosc calego modelu; generator ESP kontroluje zgodnosc `format.scale` z kodowaniem zapisu.
 - Dokument `docs/API_ESP.md`: pelna tabela bledow (m.in. 503 `checking`, 422 `range`), opis zachowania przy braku odpowiedzi kotla, `POST /api/time`, aktualny pkt 14.
 
-## Niewydane (audyt classic)
+### Audyt classic
 Audyt karty classic wzgledem RE i panelu (2026-12-07, `docs/AUDYT_CLASSIC_2026-12-07.md`); bez zmiany `VERSION`. Tylko karta HA (`teklapelletcan-card.js`); restart HA + Ctrl+F5 po aktualizacji. Nazwa obwodu CO wymaga modulu >= 0.5.40 (kodowanie zapisu 0x2321..).
 - **Naprawa (kotol):** wiersz "Nazwa" listy CO nie jest juz oknem wyboru z opcjami "A, ABC, abc, 123.0, ?!&" (zapisywal indeks 0..4 do 0x2321 i psul nazwe): wartosc = tekst z 3 czesci (0x2321/0x2325/0x2329 + n-1), edytor tekstu wg pomiaru panelu (zapis po duzym OK).
 - **Naprawa (kotol):** Program, okno dnia: Eko/Komfort nie zapisuja juz do kotla przy kazdym kliknieciu - zapis maski dopiero po OK i tylko gdy sie zmienila; Eko/Komfort przesuwaja galke godziny o +1 (RE, MEASURED); bez odczytu maski nie mozna nadpisac harmonogramu.
