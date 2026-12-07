@@ -1,3 +1,8 @@
+## Niewydane (Android: ukrywanie nieobecnych parametrow)
+
+- Android: parametr, ktorego kociol realnie nie ma (pole `absent` z `GET /api/params`, np. `0x400C` na starszym firmware), jest ukrywany calkowicie: wiersze list nastaw (w tym Statystyki, Nazwy CO), Konfiguracja, wskazniki/odczyty warunkowe kafli, Test wyjsc, tryby w oknie Zasilanie, wiersze Jezyk i Alarm dzwiekowy. Pusta grupa/poziom znika razem z naglowkiem. PID, ktory pozniej dostal wartosc, wraca; stan tylko w pamieci (nie zapisywany). Starszy modul bez pola `absent` - zachowanie bez zmian.
+- Demo/CI: `--es absent "0x400C,0x372A"`. Opis: `docs/ANDROID_ABSENT.md`.
+
 ## 0.5.46 — opcja `mirror` w kartach, klucze zamiast PID (etap 1, ESP), czujnik "Kociol (CAN)", pelna dokumentacja
 **Modul ESP: OTA zalecane** (nowe punkty API `/api/keys`, `/api/v`, `/api/p`; klienci nadal na PID-ach). Karta HA: restart HA + Ctrl+F5. Dokumentacja: `README.md`, `docs/dokumentacja/`.
 - **Karty classic i modern:** opcja konfiguracji `mirror: true` - tryb lustra (poziom 0 na stale, calkowicie bez zapisu; `docs/KARTA_MIRROR.md`).

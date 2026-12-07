@@ -28,6 +28,8 @@ interface DataSource {
     val connected: StateFlow<Boolean>
     val level: StateFlow<Int>
     val fullMode: StateFlow<Boolean>
+    /** PID uznane przez modul za nieobecne w kotle (np. starszy firmware kotla): pole "absent" z GET /api/params. Tylko w pamieci (nie zapisywane), aktualizowane przy kazdym odczycie; starszy modul bez pola = zawsze puste. */
+    val absent: StateFlow<Set<String>>
     suspend fun read(pids: List<String>): Map<String, Double>
     suspend fun write(pid: String, v: Double): String?            // null = OK, inaczej komunikat bledu
     suspend fun alarms(): List<AlarmRow>
@@ -74,6 +76,7 @@ class DemoSource(private val model: AppModel, private val scope: CoroutineScope)
     override val connected = MutableStateFlow(true)
     override val level = MutableStateFlow(BoilerAccess.level())
     override val fullMode = MutableStateFlow(true)
+    override val absent = MutableStateFlow<Set<String>>(Ctl.injectedAbsent)   // demo: symulacja przez --es absent "0x400C,0x372A" (zrzuty CI)
     private var tick = Ctl.startTick
     private var job: Job? = null
 
@@ -87,7 +90,7 @@ class DemoSource(private val model: AppModel, private val scope: CoroutineScope)
     }
 
     private fun publish() {
-        val m = HashMap(store); if (Ctl.freeze) { m.putAll(Ctl.injected); _values.value = m; return }
+        val m = HashMap(store); m.keys.removeAll(absent.value); if (Ctl.freeze) { m.putAll(Ctl.injected); _values.value = m; return }
         val ph = (tick / 8) % 8; val bs = intArrayOf(0, 1, 2, 5, 5, 6, 7, 0)[ph]; val run = bs in 1..8
         fun w(a: Double, b: Double) = Math.round((a + sin(tick / 6.0) * b) * 10) / 10.0
         m["0x2007"] = bs.toDouble(); m["0x2001"] = w(62.0, 3.0); m["0x4000"] = w(41.0, 1.0); m["0x4001"] = w(48.0, 2.0); m["0x2110"] = w(53.0, 1.0)
@@ -96,10 +99,10 @@ class DemoSource(private val model: AppModel, private val scope: CoroutineScope)
         m["0x2254"] = if (run) 1.0 else 0.0; m["0x2251"] = if (run && tick % 6 < 3) 1.0 else 0.0
         m["0x2252"] = if (bs == 1 || bs == 5) 1.0 else 0.0; m["0x2253"] = if (bs == 1) 1.0 else 0.0; m["0x2276"] = if (bs == 7) 1.0 else 0.0
         m["0x22B9"] = if (ph == 2) 2.0 else if (ph == 5) 1.0 else 0.0
-        m.putAll(Ctl.injected); _values.value = m
+        m.putAll(Ctl.injected); m.keys.removeAll(absent.value); _values.value = m
     }
 
-    override suspend fun read(pids: List<String>): Map<String, Double> = pids.mapNotNull { p -> store[fmtPid(p)]?.let { fmtPid(p) to it } }.toMap()
+    override suspend fun read(pids: List<String>): Map<String, Double> = pids.filter { fmtPid(it) !in absent.value }.mapNotNull { p -> store[fmtPid(p)]?.let { fmtPid(p) to it } }.toMap()
     override suspend fun write(pid: String, v: Double): String? { store[fmtPid(pid)] = v; publish(); return null }
     override suspend fun alarms() = listOf(AlarmRow(1, 12, "Przykładowy alarm (dane demo)", "potwierdzony"))
     override suspend fun alarmAck(n: Int): String? = null
@@ -161,6 +164,8 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
     override val connected = MutableStateFlow(false)
     override val level = MutableStateFlow(0)
     override val fullMode = MutableStateFlow(true)
+    private val _absent = MutableStateFlow<Set<String>>(emptySet())   // tylko w pamieci: po aktualizacji firmware kotla parametry maja wrocic
+    override val absent: StateFlow<Set<String>> = _absent
     private var job: Job? = null
     private var timeSynced = false
     private var lastTimeAttempt = 0L
@@ -245,12 +250,18 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
         if (!j.optBoolean("ok")) { connected.value = false; if (j.optString("code") == "unauthorized" && !authNotified) { authNotified = true; Ctl.notify("Moduł odwołał to połączenie - sparuj go ponownie w Ustawieniach.") }; return false }
         connected.value = true; fullMode.value = true; val v = j.optJSONObject("v") ?: return true; val m = HashMap(_values.value)
         for (k in v.keys()) m[normPid(k)] = v.getDouble(k); _values.value = m
+        if (_absent.value.isNotEmpty()) _absent.value = _absent.value - m.keys   // PID, ktory dostal wartosc, wraca do list
         
         return true
     }
     override suspend fun read(pids: List<String>): Map<String, Double> {
         val out = HashMap<String, Double>()
-        for (chunk in pids.chunked(12)) { val j = call("GET", "/api/params?pids=" + chunk.joinToString(",")); val v = j.optJSONObject("values") ?: continue; for (k in v.keys()) out[normPid(k)] = v.getDouble(k) }
+        for (chunk in pids.chunked(12)) {
+            val j = call("GET", "/api/params?pids=" + chunk.joinToString(",")); val v = j.optJSONObject("values") ?: continue
+            val got = HashSet<String>(); for (k in v.keys()) { out[normPid(k)] = v.getDouble(k); got += normPid(k) }
+            val ab = j.optJSONArray("absent")   // brak pola (starszy modul) = zachowanie bez zmian; PID bez wartosci i bez wpisu w absent = jeszcze nie odczytany (PENDING)
+            if (ab != null) { val a = HashSet<String>(); for (i in 0 until ab.length()) a += normPid(ab.optString(i)); _absent.value = (_absent.value - chunk.map { normPid(it) }.toSet()) + (a - got) }
+        }
         return out
     }
     override suspend fun write(pid: String, v: Double): String? {

@@ -60,8 +60,11 @@ sealed class Dlg {
     class EditName(val row: SetRow, val cur: String, val done: (List<Pair<String, Double>>) -> Unit) : Dlg()
 }
 
-class Ui(val src: DataSource, val v: Map<String, Double>, val level: Int, val full: Boolean, val go: (String) -> Unit, val open: (Dlg) -> Unit, val toast: (String) -> Unit, val alarmActive: Boolean = false, val hist: List<Float> = emptyList()) {
+class Ui(val src: DataSource, val v: Map<String, Double>, val level: Int, val full: Boolean, val go: (String) -> Unit, val open: (Dlg) -> Unit, val toast: (String) -> Unit, val alarmActive: Boolean = false, val hist: List<Float> = emptyList(), val absent: Set<String> = emptySet()) {
     val m get() = Ctl.model
+    /** PID nieobecny w kotle (wg modulu) - pozycja ma byc ukryta calkowicie. */
+    fun gone(p: String?): Boolean = p != null && absent.isNotEmpty() && normPid(p) in absent
+    fun rowGone(r: SetRow): Boolean = r.pid != null && if (r.text) CoName.partPids(r.pid).any { gone(it) } else gone(r.pid)
     fun n(p: String?): Double? = if (p == null) null else v[p]
 }
 
@@ -145,7 +148,8 @@ fun TeklaApp() {
                 else if (stack.last() != s) stack.add(s)
             }
             BackHandler(stack.size > 1) { stack.removeAt(stack.lastIndex) }
-            val ui = Ui(src, vals, level, full, ::go, { dlg = it }, { Toast.makeText(ctx, it, Toast.LENGTH_SHORT).show() }, alarmActive, hist.toList())
+            val absentPids by src.absent.collectAsState()
+            val ui = Ui(src, vals, level, full, ::go, { dlg = it }, { Toast.makeText(ctx, it, Toast.LENGTH_SHORT).show() }, alarmActive, hist.toList(), absentPids)
             val screen = stack.last()
             CompositionLocalProvider(LocalFrame provides frame) {
                 val homeHaze = remember { HazeState() }
@@ -676,6 +680,7 @@ fun ScreenSettings(ui: Ui, s: ScreenDef) {
     val curMode = ui.n(modePid)?.toInt()
     val showSched = s.sched != null && (if (s.id == "kociol") curMode == 0 || curMode == 1 else curMode == 2)
     val modeLabel = "Tryb pracy"   // jednolicie na Kotle, CO i CWU (wlasciciel 2026-12-03); lista CO ma dodatkowo wlasny wiersz "Tryb pracy" (reczny/pogodowy) z modelu
+    AbsentProbe(ui, readoutPids(s))
     val modeRow = modePid?.let { SetRow(it, modeLabel, 0, 0.0, 3.0, 1.0, 0.0, modes.map { m -> Opt(m.v, m.label) }) }
     ListView(ui, s.list, top = {
         // Wskazniki wg RE, ktorych kafel nie pokazuje (Kociol/CO/CWU/Bufor: wszystkie; Palnik i inne: od 6. oraz warunkowe Tlen/Spaliny/Tmax/Termostat); brak odczytu = "…"
@@ -684,6 +689,18 @@ fun ScreenSettings(ui: Ui, s: ScreenDef) {
         if (modeRow != null) { val cur = ui.n(modePid); RowItem(modeLabel, modes.firstOrNull { it.v == cur?.toInt() }?.label ?: "…") { ui.open(Dlg.EditRow(modeRow, cur) { }) } }
         if (showSched) RowItem("Harmonogram", "›") { ui.go("sched:" + s.sched) }
     })
+}
+
+/** Odczyt w tle PID-ow, ktore ekran pokazuje, ale ktorych nie czyta lista nastaw (wskazniki, test wyjsc, okno Zasilanie): modul na ich podstawie uzupelnia ui.absent.
+ *  Rytm jak w listach nastaw: co ~1,2 s do 8 razy dopoki cos czeka na odczyt (PENDING), potem co 10 s - PID, ktory pozniej dostal wartosc, wraca. */
+@Composable
+fun AbsentProbe(ui: Ui, pids: List<String>) {
+    val key = pids.joinToString(",")
+    LaunchedEffect(key) {
+        if (pids.isEmpty()) return@LaunchedEffect
+        val got = HashSet<String>(); var tries = 0
+        while (true) { got += ui.src.read(pids).keys; val ab = ui.src.absent.value; val pending = pids.any { normPid(it) !in got && normPid(it) !in ab }; delay(if (pending && tries < 8) 1200L else 10000L); tries++ }
+    }
 }
 
 @Composable
@@ -704,8 +721,9 @@ fun ModeChips(ui: Ui, pid: String) {
 fun ListView(ui: Ui, key: String, readOnly: Boolean = false, top: (@Composable ColumnScope.() -> Unit)? = null) {
     val rows = ui.m.lists[key] ?: emptyList(); var lv by remember { mutableStateOf<Map<String, Double>>(emptyMap()) }
     // wartosci nastaw: modul podaje je z pamieci podrecznej (odczyt w tle) - brakujace dociagamy co ~1,2 s (do 8 razy), potem odswiezamy co 10 s
-    LaunchedEffect(key) { val pids = rows.flatMap { r -> if (r.text && r.pid != null) CoName.partPids(r.pid) else listOfNotNull(r.pid) }; var tries = 0; while (true) { lv = lv + ui.src.read(pids); val missing = pids.any { lv[it] == null }; delay(if (missing && tries < 8) 1200L else 10000L); tries++ } }
-    val visible = rows.filter { it.pid != null && it.label.isNotBlank() }
+    // PID nieobecne w kotle (ui.absent, z odpowiedzi /api/params) nie liczą się jako brakujące (koniec szybkiego odpytywania) i wiersz jest ukryty całkowicie
+    LaunchedEffect(key) { val pids = rows.flatMap { r -> if (r.text && r.pid != null) CoName.partPids(r.pid) else listOfNotNull(r.pid) }; var tries = 0; while (true) { lv = lv + ui.src.read(pids); val ab = ui.src.absent.value; val missing = pids.any { lv[it] == null && it !in ab }; delay(if (missing && tries < 8) 1200L else 10000L); tries++ } }
+    val visible = rows.filter { it.pid != null && it.label.isNotBlank() && !ui.rowGone(it) }
     // Jak w panelu: nastawy poziomu 0 zawsze; po wpisaniu PIN poziomu N dochodzi odciecie "Poziom 1..N" z nastawami danego poziomu
     for (level in 0..3) {
         if (level > ui.level) break
@@ -753,11 +771,11 @@ fun SwitchRow(ui: Ui, label: String, pid: String, cur: Double?, onSet: (Double) 
 fun ConfigView(ui: Ui) {
     // wartosci jak w listach nastaw: z pamieci podrecznej modulu, brakujace dociagane (do 8 razy co 1,2 s), potem odswiezanie co 10 s
     var lv by remember { mutableStateOf<Map<String, Double>>(emptyMap()) }
-    LaunchedEffect(Unit) { val pids = ui.m.config.map { it.pid }; var tries = 0; while (true) { val got = ui.src.read(pids); lv = lv + got; CfgCache.m.putAll(got); val missing = pids.any { lv[it] == null }; delay(if (missing && tries < 8) 1200L else 10000L); tries++ } }
+    LaunchedEffect(Unit) { val pids = ui.m.config.map { it.pid }; var tries = 0; while (true) { val got = ui.src.read(pids); lv = lv + got; CfgCache.m.putAll(got); val ab = ui.src.absent.value; val missing = pids.any { lv[it] == null && it !in ab }; delay(if (missing && tries < 8) 1200L else 10000L); tries++ } }
     // jak w panelu: poziom 0 zawsze, po PIN-ie dochodza odciecia "poziom 1..N"
     for (level in 0..3) {
         if (level > ui.level) break
-        val grp = ui.m.config.filter { it.levelMin == level }
+        val grp = ui.m.config.filter { it.levelMin == level && !ui.gone(it.pid) }
         if (grp.isEmpty()) continue
         Card(if (level == 0) "Konfiguracja kotła" else "Konfiguracja kotła - poziom $level") {
             for (r in grp) {
@@ -865,6 +883,7 @@ fun OutTestView(ui: Ui) {
     val scope = rememberCoroutineScope(); val sel = remember { mutableStateMapOf<String, Int>() }; val pw = remember { mutableStateMapOf<String, Float>() }
     fun send(pid: String, v: Double, onFail: () -> Unit = {}) { scope.launch { val e = ui.src.write(pid, v); if (e != null) { onFail(); ui.toast(e) } } }
     val coN = ((ui.n("0x2105") ?: 4.0).toInt()).coerceIn(0, 4); val cwuOn = (ui.n("0x2106") ?: 1.0) != 0.0
+    AbsentProbe(ui, OUT_ROWS.flatMap { listOfNotNull(it.pid, it.power) })   // wiersze/PID nieobecne w kotle znikaja
     // grupy wg ekranow panelu; obwody CO ponad liczbe z konfiguracji i CWU bez zbiornika sa ukryte
     fun visible(r: OutRow): Boolean { val m = Regex("CO([1-4])$").find(r.label); if (m != null) return m.groupValues[1].toInt() <= coN; return cwuOn || !r.label.contains("CWU") }
     val groups = listOf(
@@ -873,7 +892,7 @@ fun OutTestView(ui: Ui) {
         "Magazyn paliwa" to listOf("0x351E", "0x351F"),
         "Mieszacze" to listOf("0x214A", "0x214B", "0x214C", "0x214D", "0x216D"))
     for ((title, pids) in groups) {
-        val rows = pids.mapNotNull { p -> OUT_ROWS.firstOrNull { it.pid == p } }.filter { visible(it) }
+        val rows = pids.mapNotNull { p -> OUT_ROWS.firstOrNull { it.pid == p } }.filter { visible(it) && !ui.gone(it.pid) }
         if (rows.isEmpty()) continue
         Card(title) {
             for ((ri, r) in rows.withIndex()) {
@@ -884,7 +903,7 @@ fun OutTestView(ui: Ui) {
                         Column(Modifier.weight(1f).padding(end = 8.dp)) { Text(main, color = Txt, fontSize = 15.sp, maxLines = 2); if (sub != null) Text(sub, color = Mut, fontSize = 11.sp, maxLines = 1) }
                         OutSegments(names, cur) { i -> val old = cur; sel[r.pid] = i; send(r.pid, i.toDouble()) { sel[r.pid] = old } }
                     }
-                    if (r.power != null) { val p = r.power; val v = pw[p] ?: (if (p == "0x2288") 100f else 50f)
+                    if (r.power != null && !ui.gone(r.power)) { val p = r.power; val v = pw[p] ?: (if (p == "0x2288") 100f else 50f)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("Moc", color = Mut, fontSize = 12.sp, modifier = Modifier.width(40.dp))
                             Slider(v, { pw[p] = it }, valueRange = 0f..100f, onValueChangeFinished = { send(p, Math.round(pw[p] ?: v).toDouble()) }, modifier = Modifier.weight(1f))
@@ -965,6 +984,7 @@ fun Dialogs(ui: Ui, d: Dlg, close: () -> Unit) {
             var confirmOff by remember { mutableStateOf(false) }
             val pendModes = remember { mutableStateMapOf<String, Int>() }; var pendPower by remember { mutableStateOf<Boolean?>(null) }   // jak w panelu: zmiany zbierane lokalnie, zapis dopiero po OK (zamkniecie okna = anulowanie)
             val on = pendPower ?: ((ui.n("0x2005") ?: 0.0) > 0.0); val coN = ((ui.n("0x2105") ?: 1.0).toInt()).coerceIn(0, 4); val cwuOn = (ui.n("0x2106") ?: 0.0) != 0.0
+            AbsentProbe(ui, listOf("0x2005") + (1..coN).map { "0x" + (0x2064 + it - 1).toString(16).uppercase() } + (if (cwuOn) listOf("0x2014") else emptyList()))   // tryby obwodow nieobecne w kotle znikaja z okna
             fun setPower(want: Boolean) { pendPower = want }
             fun applyAll() { if (!ui.full) { ui.toast("Sterowanie wymaga tokenu z uprawnieniem zapisu"); close(); return }
                 scope.launch { var fail: String? = null; pendPower?.let { w -> if (w != ((ui.n("0x2005") ?: 0.0) > 0.0)) fail = ui.src.write("0x2005", if (w) 1.0 else 0.0) }
@@ -988,8 +1008,8 @@ fun Dialogs(ui: Ui, d: Dlg, close: () -> Unit) {
             AlertDialog(onDismissRequest = close, modifier = Modifier.fillMaxWidth(.95f), properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false), title = { Text("Zasilanie") }, text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) { Text("Kocioł", color = Txt, fontSize = 16.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f)); Switch(checked = on, onCheckedChange = { want -> if (want) setPower(true) else confirmOff = true }) }
-                    for (i in 1..coN) { HorizontalDivider(color = Line, modifier = Modifier.padding(top = 6.dp)); modeRow(if (coN > 1) "Ogrzewanie $i" else "Ogrzewanie", "0x" + (0x2064 + i - 1).toString(16).uppercase()) }
-                    if (cwuOn) { HorizontalDivider(color = Line, modifier = Modifier.padding(top = 6.dp)); modeRow("Woda użytkowa", "0x2014") }
+                    for (i in 1..coN) { if (ui.gone("0x" + (0x2064 + i - 1).toString(16).uppercase())) continue; HorizontalDivider(color = Line, modifier = Modifier.padding(top = 6.dp)); modeRow(if (coN > 1) "Ogrzewanie $i" else "Ogrzewanie", "0x" + (0x2064 + i - 1).toString(16).uppercase()) }
+                    if (cwuOn && !ui.gone("0x2014")) { HorizontalDivider(color = Line, modifier = Modifier.padding(top = 6.dp)); modeRow("Woda użytkowa", "0x2014") }
                 }
             }, confirmButton = { TextButton({ applyAll() }) { Text("OK") } }, dismissButton = { TextButton(close) { Text("Anuluj") } }) }
         is Dlg.Mode -> { AlertDialog(onDismissRequest = close, title = { Text("Dostęp ESP") }, text = { Text("ESP pracuje w trybie Full. Uprawnienia zapisu są kontrolowane lokalnie przez poziom dostępu aplikacji oraz walidację modelu urządzenia.") }, confirmButton = { TextButton(close) { Text("OK") } }) }
@@ -1175,6 +1195,7 @@ fun ModuleView(ui: Ui) {
 fun LanguageRow(ui: Ui) {
     var cur by remember { mutableStateOf<Int?>(null) }; var open by remember { mutableStateOf(false) }; var err by remember { mutableStateOf("") }; val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) { cur = ui.src.read(listOf("0x0003"))["0x0003"]?.let { Math.round(it).toInt() } }
+    if (ui.gone("0x0003")) return
     Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(enabled = cur != null) { open = true }.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text("Język (Language)", color = Txt, fontSize = 15.sp, modifier = Modifier.weight(1f)); Text(cur?.let { PANEL_LANGUAGES.getOrNull(it) ?: it.toString() } ?: "…", color = Mut, fontSize = 13.sp)
     }
@@ -1186,6 +1207,7 @@ fun LanguageRow(ui: Ui) {
 fun BeepRow(ui: Ui) {
     var on by remember { mutableStateOf<Boolean?>(null) }; val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) { on = ui.src.read(listOf("0x3506"))["0x3506"]?.let { it != 0.0 } }
+    if (ui.gone("0x3506")) return
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text("Alarm dźwiękowy", color = Txt, fontSize = 15.sp, modifier = Modifier.weight(1f))
         Switch(on == true, { v -> scope.launch { val e = ui.src.write("0x3506", if (v) 1.0 else 0.0); if (e == null) on = v else ui.toast(e) } }, enabled = on != null)

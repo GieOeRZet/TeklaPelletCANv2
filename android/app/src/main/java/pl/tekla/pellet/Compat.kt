@@ -57,6 +57,7 @@ private fun pidPlus(p: String, d: Int): String = "0x%04X".format(p.removePrefix(
  *  Wyjatki (MEASURED, rules.json): odczyt temperatury pokojowej tylko dla typu czujnika 1, 2, 3, 5 (nie 0 = brak i nie 4 = termostat);
  *  obroty (0x299C) tylko gdy aktywny czujnik HALL (0x299D != 0); energia (0x3628) tylko gdy wartosc != 0. */
 fun kvVisible(ui: Ui, s: ScreenDef, k: Kv): Boolean {
+    if (ui.gone(k.pid)) return false   // PID nieobecny w kotle (wg modulu): wskaznik znika calkowicie
     if (k.pid == "0x299C") return (ui.n("0x299D") ?: 0.0) != 0.0
     if (k.pid == "0x3628") return (ui.n("0x3628") ?: 0.0) != 0.0
     if (s.id.startsWith("co") && k.cond != null && k.pid.startsWith("0x201")) return (ui.n(k.cond)?.toInt() ?: 0) in intArrayOf(1, 2, 3, 5)
@@ -77,19 +78,26 @@ fun screenReadouts(ui: Ui, s: ScreenDef, kvInTile: Boolean): List<Readout> {
     when {
         s.id == "palnik" -> {
             // tlen [%] = 0x2120 / 100, widoczny gdy modul Lambda (0x2123 != 0); spaliny [°C] = 0x2119, widoczne gdy IN17 = czujnik temp. spalin (0x3606 == 2) - MEASURED (emu_probe 2026-12-03)
-            if ((ui.n("0x2123") ?: 0.0) != 0.0) out += Readout("Tlen", ui.n("0x2120")?.let { f1(it / 100.0, 1) + " %" } ?: "…")
-            if ((ui.n("0x3606") ?: 0.0).toInt() == 2) out += Readout("Spaliny", num("0x2119", 0, "°C"))
+            if ((ui.n("0x2123") ?: 0.0) != 0.0 && !ui.gone("0x2120")) out += Readout("Tlen", ui.n("0x2120")?.let { f1(it / 100.0, 1) + " %" } ?: "…")
+            if ((ui.n("0x3606") ?: 0.0).toInt() == 2 && !ui.gone("0x2119")) out += Readout("Spaliny", num("0x2119", 0, "°C"))
         }
         n in 1..4 -> {
             // Tmax (0x22D5 + n - 1) widoczna zawsze; temperatura CO zmierzona (0x4001..) tylko przy czujniku CO (0x22A5 + n - 1 == 1); termostat (typ 4): styk 0x2301 + n - 1 (1 = zwarty, 0 = rozwarty) - MEASURED
             val sensor = (ui.n(pidPlus("0x22A5", n - 1)) ?: 0.0).toInt() == 1
-            if (sensor) out += Readout("Temp. CO zmierzona", num(s.big ?: "0x4001", 1, "°C"))
-            out += Readout("Temp. maksymalna", ui.n(pidPlus("0x22D5", n - 1))?.let { f1(it, 0) + " °C" } ?: "…")
-            if ((ui.n(pidPlus("0x22A1", n - 1)) ?: 0.0).toInt() == 4) out += Readout("Termostat", ui.n(pidPlus("0x2301", n - 1))?.let { if (it.toInt() == 1) "zwarty" else "rozwarty" } ?: "…")
+            if (sensor && !ui.gone(s.big ?: "0x4001")) out += Readout("Temp. CO zmierzona", num(s.big ?: "0x4001", 1, "°C"))
+            if (!ui.gone(pidPlus("0x22D5", n - 1))) out += Readout("Temp. maksymalna", ui.n(pidPlus("0x22D5", n - 1))?.let { f1(it, 0) + " °C" } ?: "…")
+            if ((ui.n(pidPlus("0x22A1", n - 1)) ?: 0.0).toInt() == 4 && !ui.gone(pidPlus("0x2301", n - 1))) out += Readout("Termostat", ui.n(pidPlus("0x2301", n - 1))?.let { if (it.toInt() == 1) "zwarty" else "rozwarty" } ?: "…")
         }
         s.id == "bufor" -> {
             // gorna temperatura zadana (0x2280) i dolna zadana (0x2115) sa w app.json; gorna zmierzona (big 0x2112) jest w kaflu
         }
     }
     return out
+}
+
+/** PID-y wskaznikow ekranu (z app.json i warunkowe z screenReadouts) - do odczytu w tle, z ktorego modul uzupelnia liste PID nieobecnych w kotle (AbsentProbe). */
+fun readoutPids(s: ScreenDef): List<String> {
+    val n = if (s.id.startsWith("co") && s.id.length == 3) s.id.last() - '0' else 0
+    val extra = when { s.id == "palnik" -> listOf("0x2120", "0x2119"); n in 1..4 -> listOf(s.big ?: "0x4001", pidPlus("0x22D5", n - 1), pidPlus("0x2301", n - 1)); else -> emptyList() }
+    return (s.kv.map { it.pid } + extra).distinct()
 }
