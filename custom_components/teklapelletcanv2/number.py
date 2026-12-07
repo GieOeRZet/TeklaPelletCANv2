@@ -5,7 +5,7 @@ from homeassistant.components.number import NumberEntity, NumberMode
 from homeassistant.exceptions import HomeAssistantError
 
 from .api import TeklaError
-from .catalog import CATALOG, is_writable
+from .catalog import CATALOG, NAMES, is_writable
 from .const import CONF_PIDS, DOMAIN
 from .entity import TeklaEntity
 
@@ -23,7 +23,8 @@ class TeklaNumber(TeklaEntity, NumberEntity):
         e = CATALOG[pid]
         self._pid = pid
         self._attr_unique_id = f"{self._dev}_{pid}"
-        self._attr_name = f"{e['name']} ({pid})"
+        self._attr_name = NAMES[pid]
+        self._attr_extra_state_attributes = {"pid": pid}
         self._attr_native_min_value, self._attr_native_max_value, self._attr_native_step = e["min"], e["max"], e["step"]
         self._attr_native_unit_of_measurement = e.get("unit")
 

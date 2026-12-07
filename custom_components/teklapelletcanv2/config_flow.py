@@ -97,7 +97,8 @@ class TeklaFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     self._pending = data
                     return await self.async_step_entities()
                 return self.async_create_entry(title=self._ident.get("name", "TeklaPellet"), data=data, options={CONF_PIDS: [], CONF_SCAN: DEFAULT_SCAN})
-        schema = vol.Schema({vol.Required("password"): PW, vol.Required("access", default="read"): SelectSelector(SelectSelectorConfig(options=["read", "write"], mode=SelectSelectorMode.DROPDOWN, translation_key="access"))})
+        dflt = "write" if self._reauth is not None and self._reauth.data.get(CONF_WRITE) else "read"   # ponowne parowanie nie obniza po cichu uprawnienia
+        schema = vol.Schema({vol.Required("password"): PW, vol.Required("access", default=dflt): SelectSelector(SelectSelectorConfig(options=["read", "write"], mode=SelectSelectorMode.DROPDOWN, translation_key="access"))})
         return self.async_show_form(step_id="pair", data_schema=schema, errors=errors,
                                     description_placeholders={"name": self._ident.get("name", "TeklaPellet"), "host": self._host})
 

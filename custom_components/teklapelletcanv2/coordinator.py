@@ -12,7 +12,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.util import dt as dt_util
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import TeklaApi, TeklaError
+from .api import TeklaApi, TeklaError, norm_pid
 from .const import CONF_PIDS, CONF_SCAN, DEFAULT_SCAN, DOMAIN, EXTRA_EVERY
 
 _LOGGER = logging.getLogger(__name__)
@@ -43,6 +43,7 @@ class TeklaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def async_write(self, pid: str, value: float) -> float:
         """Zapis do kotla przez modul (odczyt zwrotny po stronie ESP); aktualizuje dane od razu."""
+        pid = norm_pid(pid) or pid   # klucz jak w /api/state (0xABCD, wielkie litery)
         v = await self.api.write(pid, value)
         self.extra[pid] = v
         if self.data is not None:

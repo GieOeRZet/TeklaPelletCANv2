@@ -8,6 +8,8 @@ bool read(uint16_t pid, uint32_t* raw);                    // blokujaco (<= kSdo
 bool write(uint16_t pid, uint32_t raw, uint8_t std_size = 0);   // std_size 0 = ramka jak panel (0x42); 1/2/4 = standardowy SDO download                    // wywolywac TYLKO po tekla::plan_write (straznik)
 bool cache_get(uint16_t pid, uint32_t* raw);                // nastawy z pamieci podrecznej (odczyt w tle); false = jeszcze nie ma
 void cache_put(uint16_t pid, uint32_t raw);                // po zapisie/odczycie zwrotnym
+bool cache_unreachable(uint16_t pid);                      // PID bez odpowiedzi kotla (np. starszy firmware): nie robic blokujacych odczytow, odswieza w tle
+void cache_mark_fail(uint16_t pid);                        // nieudany odczyt blokujacy -> stan 'brak odpowiedzi' (rzadkie ponowienia w tle)
 bool is_live_pid(uint16_t pid);                            // PID z zestawu live (czytany na biezaco)
 bool sync_time(uint32_t epoch, uint32_t* confirmed);        // dedykowany tor czasu: 0x372F=1 + PID 0x2165
 void rest_all_sets(uint32_t ttl_ms);                   // GET /api/state?all=1: odpytywanie wszystkich zestawow przez ttl_ms (integracje bez WebSocket)

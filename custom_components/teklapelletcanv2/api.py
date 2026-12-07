@@ -2,9 +2,20 @@
 from __future__ import annotations
 
 import asyncio
+import math
+import re
 from typing import Any
 
 import aiohttp
+
+
+_PID_RE = re.compile(r"0[xX][0-9A-Fa-f]{1,4}")
+
+
+def norm_pid(pid: object) -> str | None:
+    """Numer rejestru w postaci '0xABCD' albo None (chroni sciezke/zapytanie URL przed dowolnym tekstem)."""
+    s = str(pid).strip()
+    return f"0x{int(s, 16):04X}" if _PID_RE.fullmatch(s) else None
 
 
 class TeklaError(Exception):
@@ -55,6 +66,7 @@ class TeklaApi:
 
     async def params(self, pids: list[str]) -> dict[str, float]:
         out: dict[str, float] = {}
+        pids = [p for p in (norm_pid(x) for x in pids) if p]
         for i in range(0, len(pids), 30):
             j = await self.call("GET", "/api/params?pids=" + ",".join(pids[i : i + 30]), timeout=15)
             out.update({k: float(v) for k, v in (j.get("values") or {}).items()})
@@ -62,7 +74,10 @@ class TeklaApi:
 
     async def write(self, pid: str, value: float) -> float:
         """Zapis parametru (tylko token z uprawnieniem zapisu); zwraca wartosc po odczycie zwrotnym."""
-        return float((await self.call("PUT", f"/api/param/{pid}", {"value": value}, timeout=12)).get("v", value))
+        p = norm_pid(pid)
+        if p is None or not math.isfinite(float(value)):
+            raise TeklaError("bad_request", "niepoprawny PID albo wartosc")
+        return float((await self.call("PUT", f"/api/param/{p}", {"value": float(value)}, timeout=12)).get("v", value))
 
     async def alarms(self, n: int = 1) -> dict[str, Any]:
         """Najnowsze alarmy z pierscienia historii kotla (GET /api/alarms?n=N): {pos, count, alarms:[{n, code, active, acked, ts}]}."""

@@ -814,7 +814,7 @@
 "min":0.0,
 "max":100.0,
 "step":1.0,
-"write":true
+"write":false
 },
 {
 "pid":"0x2256",
@@ -2310,7 +2310,7 @@
 },
 {
 "pid":"0x299D",
-"name":"0x299D",
+"name":"HALL Activated",
 "unit":null,
 "level_min":2,
 "live":false,
@@ -3132,7 +3132,7 @@
 "min":0.0,
 "max":65535.0,
 "step":1.0,
-"write":true
+"write":false
 },
 {
 "pid":"0x3609",
@@ -3146,7 +3146,7 @@
 "min":0.0,
 "max":65535.0,
 "step":1.0,
-"write":true
+"write":false
 },
 {
 "pid":"0x3610",
@@ -3160,7 +3160,7 @@
 "min":0.0,
 "max":100.0,
 "step":1.0,
-"write":true
+"write":false
 },
 {
 "pid":"0x3611",
@@ -3174,7 +3174,7 @@
 "min":0.0,
 "max":4294967295.0,
 "step":1.0,
-"write":true
+"write":false
 },
 {
 "pid":"0x3612",
@@ -3188,7 +3188,7 @@
 "min":0.0,
 "max":4294967295.0,
 "step":1.0,
-"write":true
+"write":false
 },
 {
 "pid":"0x3613",
@@ -3202,7 +3202,7 @@
 "min":0.0,
 "max":255.0,
 "step":1.0,
-"write":true
+"write":false
 },
 {
 "pid":"0x3614",
@@ -3216,7 +3216,7 @@
 "min":0.0,
 "max":255.0,
 "step":1.0,
-"write":true
+"write":false
 },
 {
 "pid":"0x3615",
@@ -3230,7 +3230,7 @@
 "min":0.0,
 "max":255.0,
 "step":1.0,
-"write":true
+"write":false
 },
 {
 "pid":"0x3616",
@@ -3244,7 +3244,7 @@
 "min":0.0,
 "max":255.0,
 "step":1.0,
-"write":true
+"write":false
 },
 {
 "pid":"0x3618",
@@ -3258,7 +3258,7 @@
 "min":0.0,
 "max":65535.0,
 "step":1.0,
-"write":true
+"write":false
 },
 {
 "pid":"0x3619",
@@ -3272,7 +3272,7 @@
 "min":0.0,
 "max":65535.0,
 "step":1.0,
-"write":true
+"write":false
 },
 {
 "pid":"0x3628",
@@ -3314,7 +3314,7 @@
 "min":0.0,
 "max":65535.0,
 "step":1.0,
-"write":true
+"write":false
 },
 {
 "pid":"0x3700",

@@ -58,10 +58,10 @@
         "data": {
           "scan_interval": "Odświeżanie danych",
           "pids": "Parametry jako encje",
-          "ota_password": "Device password (for firmware updates from HA)"
+          "ota_password": "Hasło urządzenia (do aktualizacji firmware z HA)"
         },
         "data_description": {
-          "ota_password": "Optional. When set, HA downloads the new firmware from GitHub and pushes it to the module over the LAN."
+          "ota_password": "Opcjonalne. Gdy podane, HA pobiera nową wersję z GitHub i wgrywa ją do modułu po sieci lokalnej (moduł nie potrzebuje internetu). Hasło jest przechowywane w konfiguracji HA."
         }
       }
     }

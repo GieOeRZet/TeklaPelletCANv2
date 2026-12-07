@@ -23,14 +23,19 @@ lines = ["// GENEROWANE przez tools/gen_esp_tables.py z data/device_model.json -
          "// {pid, typ, tryb, min, max, kodowanie zapisu, skala}",
          "// WE_BLOCKED = zapis zabroniony (parametry poza listami panelu)",
          "// Odczyt stanu wyjsc: stan = (wartosc SDO & 0xFF) (patrz docs/ESP_API_V2.md 13.4)"]
-rows = []
+rows = []; SCALE_ERR = []
 for p in sorted(items, key=lambda x: int(x, 16)):
     v = items[p]; e, sc = enc(v.get("panel_write"))
     if p.lower() in BLOCK: e = "WE_BLOCKED"
     elif p.lower() == "0x2321": e = "WE_PLAIN"   # nazwa obwodu CO (tekst 4 znaki w u32 big-endian): kodowanie "indeks opcji" z modelu jest bledne dla tekstu (pomiar w emulatorze 2026-12-03), pozostale czesci nazwy 0x2325/0x2329 sa plain
     elif e == "WE_NONE" and v["mode"] == "setting" and p.lower() not in NO_WRITE and (v.get("format") or {}).get("scale") not in (None, 1, 1.0): e, sc = "WE_SCALED", float(v["format"]["scale"])   # brak ramki panelu (np. CO3/CO4), ale RE ma skale wyswietlania (format.scale, np. 0.1 jak dla CO1/CO2) - bez tego odczyt i zapis bylyby 10x za duze
     elif e == "WE_NONE" and v["mode"] in ("setting", "command") and p.lower() not in NO_WRITE: e = "WE_PLAIN"   # 2026-12-03: kazdy zapisywalny PID bez kodowania panelu (testy wyjsc, tryb/zasilanie kotla 0x2002/0x2005, parametry spoza list...) -> wartosc surowa = wartosc API, zakres min/max z modelu (INFERENCE: kodowanie plain); wczesniej NoEncoding = zapis odrzucany
+    fs = (v.get("format") or {}).get("scale")   # audyt: skala wyswietlania z RE (format.scale) musi zgadzac sie z kodowaniem zapisu (jak naprawiony wczesniej przypadek CO3/CO4) - inaczej odczyt i zapis bylyby 10x za duze/male
+    if fs not in (None, 1, 1.0) and not (e == "WE_SCALED" and abs(sc - float(fs)) < 1e-9): SCALE_ERR.append("%s %s: format.scale=%s, kodowanie=%s skala=%s" % (p, v["name_en"], fs, e, sc))
+    if e == "WE_SCALED" and v["mode"] not in ("setting", "command"): SCALE_ERR.append("%s: WE_SCALED dla PID-u niezapisywalnego" % p)
     rows.append("  {0x%04X, %s, %s, %dLL, %dLL, %s, %sf}, /* %s */" % (int(p, 16), TY.get(v["type"], "TT_U32"), MO.get(v["mode"], "PM_LIVE"), int(v["min"]), int(v["max"]), e, repr(sc), v["name_en"].replace("*/", "* /")))
+if SCALE_ERR:
+    print("BLAD SPOJNOSCI SKAL:\n  " + "\n  ".join(SCALE_ERR)); raise SystemExit(1)
 GEN = os.path.join(ROOT, "esp", "components", "tekla_core", "gen")
 os.makedirs(GEN, exist_ok=True)
 open(os.path.join(GEN, "model_pids.inc"), "w", encoding="utf-8").write("\n".join(lines + rows) + "\n")

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from homeassistant.components.sensor import SensorEntity, SensorStateClass
 
-from .catalog import CATALOG, is_writable
+from .catalog import CATALOG, NAMES, is_writable
 from .const import CONF_PIDS, DOMAIN
 from .diag_sensor import DiagSensor, DIAG_KEYS
 from .binary_sensor import alarm_text
@@ -24,7 +24,8 @@ class TeklaSensor(TeklaEntity, SensorEntity):
         e = CATALOG[pid]
         self._pid = pid
         self._attr_unique_id = f"{self._dev}_{pid}"
-        self._attr_name = f"{e['name']} ({pid})"
+        self._attr_name = NAMES[pid]
+        self._attr_extra_state_attributes = {"pid": pid}
         unit = e.get("unit")
         self._attr_native_unit_of_measurement = unit
         if unit:

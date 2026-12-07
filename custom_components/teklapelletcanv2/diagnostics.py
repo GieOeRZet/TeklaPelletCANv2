@@ -6,7 +6,7 @@ from typing import Any
 from .api import TeklaError
 from .const import CONF_ID, DOMAIN
 
-_HIDE = {"token", "ssid"}
+_HIDE = {"token", "ssid", "ota_password", "password", "host"}   # sekrety i dane sieci (ota_password = haslo urzadzenia z opcji integracji)
 
 
 async def async_get_config_entry_diagnostics(hass, entry) -> dict[str, Any]:

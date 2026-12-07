@@ -17,10 +17,10 @@ struct Req { bool write; uint16_t pid; uint32_t raw; uint32_t* out; bool* ok; Se
 static QueueHandle_t q; static tekla::IdentityResponder g_ident(cfg::kNodeId, cfg::kName, cfg::kVersion, cfg::kProduct); static bool g_booted; static int64_t g_hb_us;
 static bool g_can_ok; static int64_t g_last_reply_us; static volatile uint8_t g_mask = LS_BASE;
 static volatile int64_t g_rest_until; static uint8_t eff_mask(int64_t now) { return g_mask | (now < g_rest_until ? 0xFE : 0); }
-static double g_val[kLiveCount]; static bool g_known[kLiveCount], g_dirty[kLiveCount]; static int64_t g_next_us[kLiveCount]; static SemaphoreHandle_t g_mu;
+static double g_val[kLiveCount]; static bool g_known[kLiveCount], g_dirty[kLiveCount]; static int64_t g_next_us[kLiveCount]; static uint8_t g_fail[kLiveCount]; static SemaphoreHandle_t g_mu;   // g_fail: kolejne nieudane odczyty PID-u przy zywej magistrali (backoff)
 static bool transact(const CanFrame& tx, uint16_t pid, uint32_t* raw) {                // wyslij, czekaj na 0x580+node z tym samym indeksem
   if (!mcp::send(tx, 50)) return false; int64_t end = esp_timer_get_time() + (int64_t)cfg::kSdoTimeoutMs * 1000;
-  while (esp_timer_get_time() < end) { CanFrame f; if (mcp::recv(&f)) { if (f.id == 0x600u + cfg::kNodeId) { CanFrame o; if (g_ident.handle(f, &o)) mcp::send(o, 20); continue; } SdoReply r = sdo_parse_reply(cfg::kBoilerNode, f); if (r.ok && r.index == pid) { g_last_reply_us = esp_timer_get_time(); g_can_ok = true; if (raw) *raw = r.value; return true; } if (r.abort && r.index == pid) return false; } else vTaskDelay(1); }
+  while (esp_timer_get_time() < end) { CanFrame f; if (mcp::recv(&f)) { if (f.id == 0x600u + cfg::kNodeId) { CanFrame o; if (g_ident.handle(f, &o)) mcp::send(o, 20); continue; } SdoReply r = sdo_parse_reply(cfg::kBoilerNode, f); if (r.ok && r.index == pid) { g_last_reply_us = esp_timer_get_time(); g_can_ok = true; if (raw) *raw = r.value; return true; } if (r.abort && r.index == pid) { g_last_reply_us = esp_timer_get_time(); g_can_ok = true; return false; } } else vTaskDelay(1); }
   g_can_ok = esp_timer_get_time() - g_last_reply_us < 5000000; return false;
 }
 // Wartosci LK_PLAIN dekodowane wg typu PID z modelu panelu: SDO zwraca 4 B, a starszy bajt przy parametrach 8-bitowych bywa 0x01 (np. 0x2105 = 257 zamiast 1).
@@ -64,8 +64,14 @@ static void task(void*) {
     int64_t now = esp_timer_get_time(); bool did = false;
     for (size_t i = 0; i < kLiveCount && !did; i++) {
       const LiveDef& d = kLive[i]; if (!((d.sets & LS_BASE) || (d.sets & eff_mask(now))) || now < g_next_us[i]) continue;
-      uint32_t raw; g_next_us[i] = now + (int64_t)d.period_ms * 1000; did = true;
-      if (transact(sdo_read_frame(cfg::kBoilerNode, d.pid), d.pid, &raw)) { double v = d.kind == LK_PLAIN ? plain_value(d.pid, raw) : live_value(d.kind, raw); xSemaphoreTake(g_mu, portMAX_DELAY); if (!g_known[i] || g_val[i] != v) { g_val[i] = v; g_dirty[i] = true; } g_known[i] = true; xSemaphoreGive(g_mu); }
+      uint32_t raw, per = d.period_ms; did = true;
+      if (transact(sdo_read_frame(cfg::kBoilerNode, d.pid), d.pid, &raw)) { g_fail[i] = 0; double v = d.kind == LK_PLAIN ? plain_value(d.pid, raw) : live_value(d.kind, raw); xSemaphoreTake(g_mu, portMAX_DELAY); if (!g_known[i] || g_val[i] != v) { g_val[i] = v; g_dirty[i] = true; } g_known[i] = true; xSemaphoreGive(g_mu); }
+      else if (g_can_ok) {   // magistrala zyje, a ten PID milczy (np. starszy firmware kotla): rzadziej pytamy (3 porazki -> 30 s, 10 -> 120 s), wartosc starsza niz kilka prob jest uznana za nieznana (nie wisi zamrozona)
+        if (g_fail[i] < 255) g_fail[i]++;
+        if (g_fail[i] >= 3 && per < 30000) per = 30000; if (g_fail[i] >= 10 && per < 120000) per = 120000;
+        if (g_fail[i] >= 5) { xSemaphoreTake(g_mu, portMAX_DELAY); g_known[i] = false; xSemaphoreGive(g_mu); }
+      }
+      g_next_us[i] = esp_timer_get_time() + (int64_t)per * 1000;
     }
     if (!did && !cache_step(now)) vTaskDelay(pdMS_TO_TICKS(5));
   }
@@ -86,6 +92,8 @@ bool cache_get(uint16_t pid, uint32_t* raw) {
   xSemaphoreTake(g_mu, portMAX_DELAY); CEnt* e = c_find(pid, true); bool ok = false; if (e) { e->want_us = esp_timer_get_time() + 20000000; if (e->state == 1) { *raw = e->raw; ok = true; } } xSemaphoreGive(g_mu); return ok;
 }
 void cache_put(uint16_t pid, uint32_t raw) { xSemaphoreTake(g_mu, portMAX_DELAY); CEnt* e = c_find(pid, true); if (e) { e->raw = raw; e->state = 1; e->fails = 0; e->last_us = esp_timer_get_time(); } xSemaphoreGive(g_mu); }
+bool cache_unreachable(uint16_t pid) { xSemaphoreTake(g_mu, portMAX_DELAY); CEnt* e = c_find(pid, false); bool r = e && e->state == 2; xSemaphoreGive(g_mu); return r; }
+void cache_mark_fail(uint16_t pid) { xSemaphoreTake(g_mu, portMAX_DELAY); CEnt* e = c_find(pid, true); if (e && e->state != 1) { e->state = 2; e->last_us = esp_timer_get_time(); } xSemaphoreGive(g_mu); }
 bool is_live_pid(uint16_t pid) { return is_live(pid); }
 bool read(uint16_t pid, uint32_t* raw) { return submit(false, pid, 0, raw); }
 bool write(uint16_t pid, uint32_t raw, uint8_t std_size) { return submit(true, pid, raw, nullptr, std_size); }
@@ -94,9 +102,10 @@ bool sync_time(uint32_t epoch, uint32_t* confirmed) {
   // 0x2165 jest komendą u32, więc nie przechodzi przez zwykły guard WE_*.
   if (!submit(true, 0x372F, 1, nullptr)) return false;
   uint32_t rb = 0;
-  if (!submit(true, 0x2165, epoch, &rb)) return false;
+  if (!submit(true, 0x2165, epoch, &rb)) return false;   // brak potwierdzenia zapisu (ack SDO) = blad; sama wartosc w ack moze nie byc zwracana przez kociol
+  uint32_t back = 0; if (submit(false, 0x2165, 0, &back)) rb = back;   // potwierdzenie wartosci: odczyt zwrotny (gdy kociol go nie zwroci, zostaje wartosc z ack)
   if (confirmed) *confirmed = rb;
-  return rb == epoch;
+  return true;
 }
 void set_screen_mask(uint8_t m) { g_mask = m | LS_BASE; }
 void rest_all_sets(uint32_t ttl_ms) { g_rest_until = esp_timer_get_time() + (int64_t)ttl_ms * 1000; }

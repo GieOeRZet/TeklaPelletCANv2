@@ -5,7 +5,7 @@ from homeassistant.components.switch import SwitchEntity
 from homeassistant.exceptions import HomeAssistantError
 
 from .api import TeklaError
-from .catalog import CATALOG, is_writable
+from .catalog import CATALOG, NAMES, is_writable
 from .const import CONF_PIDS, DOMAIN
 from .entity import TeklaEntity
 
@@ -21,7 +21,8 @@ class TeklaSwitch(TeklaEntity, SwitchEntity):
         e = CATALOG[pid]
         self._pid = pid
         self._attr_unique_id = f"{self._dev}_{pid}"
-        self._attr_name = f"{e['name']} ({pid})"
+        self._attr_name = NAMES[pid]
+        self._attr_extra_state_attributes = {"pid": pid}
 
     @property
     def is_on(self):

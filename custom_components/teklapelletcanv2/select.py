@@ -5,7 +5,7 @@ from homeassistant.components.select import SelectEntity
 from homeassistant.exceptions import HomeAssistantError
 
 from .api import TeklaError
-from .catalog import CATALOG, is_writable
+from .catalog import CATALOG, NAMES, is_writable
 from .const import CONF_PIDS, DOMAIN
 from .entity import TeklaEntity
 
@@ -22,7 +22,8 @@ class TeklaSelect(TeklaEntity, SelectEntity):
         self._pid = pid
         self._map = {int(k): v for k, v in e["options"].items()}
         self._attr_unique_id = f"{self._dev}_{pid}"
-        self._attr_name = f"{e['name']} ({pid})"
+        self._attr_name = NAMES[pid]
+        self._attr_extra_state_attributes = {"pid": pid}
         self._attr_options = list(self._map.values())
 
     @property

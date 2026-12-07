@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import logging
 import asyncio
+import math
 import re
 import time
 from pathlib import Path
@@ -24,11 +25,21 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
 from .api import TeklaApi, TeklaError
+from .catalog import platform_for
 from .const import CONF_ID, CONF_PIDS, CONF_TOKEN, DOMAIN, URL_BASE, VERSION
 from .coordinator import TeklaCoordinator
 from .diag_sensor import DIAG_KEYS
 
 _LOGGER = logging.getLogger(__name__)
+_PID = vol.All(str, vol.Match(r"^0[xX][0-9A-Fa-f]{1,4}$"))
+
+
+def _finite(v: float) -> float:
+    if not math.isfinite(v):
+        raise vol.Invalid("wartosc musi byc skonczona")
+    return v
+
+
 PLATFORMS = ["binary_sensor", "sensor", "number", "select", "switch", "update"]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -59,9 +70,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # usun encje, ktorych nie wybrano w konfiguratorze (zostaje czujnik polaczenia)
     keep = {f"{entry.data[CONF_ID]}_{p}" for p in entry.options.get(CONF_PIDS, [])} | {f"{entry.data[CONF_ID]}_connected", f"{entry.data[CONF_ID]}_update", f"{entry.data[CONF_ID]}_alarm", f"{entry.data[CONF_ID]}_last_alarm"} | {f"{entry.data[CONF_ID]}_diag_{k}" for k in DIAG_KEYS}
     reg = er.async_get(hass)
+    prefix = f"{entry.data[CONF_ID]}_0x"
     for e in er.async_entries_for_config_entry(reg, entry.entry_id):
         if e.unique_id not in keep:
             reg.async_remove(e.entity_id)
+        elif e.unique_id.startswith(prefix) and platform_for(entry.data, entry.options, e.unique_id[len(prefix) - 2:]) != e.domain:
+            reg.async_remove(e.entity_id)   # PID zmienil platforme (np. zmiana uprawnienia odczyt <-> zapis albo poprawka katalogu): stara encja zostalaby osierocona
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_reload))
     return True
@@ -155,7 +169,7 @@ def ws_subscribe(hass, connection, msg):
     push()
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/read", vol.Required("pids"): [str], vol.Optional("entry_id"): str})
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/read", vol.Required("pids"): [_PID], vol.Optional("entry_id"): str})
 @websocket_api.async_response
 async def ws_read(hass, connection, msg):
     c = _coord(hass, msg.get("entry_id"))
@@ -165,7 +179,7 @@ async def ws_read(hass, connection, msg):
     connection.send_result(msg["id"], await c.read_now(msg["pids"][:40]))
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/write", vol.Required("pid"): str, vol.Required("value"): vol.Coerce(float), vol.Optional("entry_id"): str})
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/write", vol.Required("pid"): _PID, vol.Required("value"): vol.All(vol.Coerce(float), _finite), vol.Optional("entry_id"): str})
 @websocket_api.async_response
 async def ws_write(hass, connection, msg):
     """Zapis parametru z karty: dostępny dla każdego użytkownika HA, o ile konfiguracja integracji ma włączony zapis (Rekonfiguruj). Moduł sam waliduje PID wg modelu i robi odczyt zwrotny."""

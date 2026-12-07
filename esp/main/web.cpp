@@ -33,14 +33,13 @@ static esp_err_t jerr(httpd_req_t* r, const char* status, const char* code) { ch
 static cJSON* body_json(httpd_req_t* r) { if (r->content_len == 0 || r->content_len > 1024) return nullptr; char buf[1025]; int n = httpd_req_recv(r, buf, r->content_len); if (n <= 0) return nullptr; buf[n] = 0; return cJSON_Parse(buf); }
 static auth::Session* session(httpd_req_t* r) { char v[80] = {}; if (httpd_req_get_hdr_value_str(r, "Authorization", v, sizeof v) != ESP_OK || strncmp(v, "Bearer ", 7)) return nullptr; return auth::find(v + 7); }
 static uint32_t peer_ip(httpd_req_t* r) { int fd = httpd_req_to_sockfd(r); struct sockaddr_in6 a; socklen_t l = sizeof a; if (getpeername(fd, (struct sockaddr*)&a, &l) != 0) return 0; uint32_t x; memcpy(&x, &a.sin6_addr.un.u32_addr[3], 4); return x; }
+static void jesc(const char* in, char* out, size_t cap) { size_t o = 0; for (; *in && o + 7 < cap; in++) { unsigned char ch = (unsigned char)*in; if (ch == '"' || ch == '\\') { out[o++] = '\\'; out[o++] = (char)ch; } else if (ch >= 32) out[o++] = (char)ch; } out[o] = 0; }   // SSID moze zawierac " i \\ - bez znakow sterujacych
 static void urldecode(char* s) { char* o = s; for (; *s; s++) { if (*s == '%' && s[1] && s[2]) { char h[3] = {s[1], s[2], 0}; *o++ = (char)strtol(h, nullptr, 16); s += 2; } else if (*s == '+') *o++ = ' '; else *o++ = *s; } *o = 0; }
 static const char* werr(WriteErr e, const char** st) {
   switch (e) { case WriteErr::ReadOnlyMode: *st = "409 Conflict"; return "read_only_mode"; case WriteErr::UnknownPid: *st = "404 Not Found"; return "unknown_pid"; case WriteErr::NotWritable: *st = "409 Conflict"; return "not_writable";
     case WriteErr::Blocked: *st = "403 Forbidden"; return "blocked"; case WriteErr::NoEncoding: *st = "409 Conflict"; return "no_encoding"; case WriteErr::OutOfRange: *st = "400 Bad Request"; return "out_of_range";
     default: *st = "500 Internal Server Error"; return "error"; }
 }
-static double decode_raw(const PidEntry* e, uint32_t raw) {   // kazda galaz jawnie jako double: lancuch ?: z (int16_t) i uint32_t zamienial liczby ujemne na unsigned (0x3721 = -17 -> 4294967279)
-  double v = e->type == TT_S16 ? (double)(int16_t)(raw & 0xFFFF) : e->type == TT_U16 ? (double)(raw & 0xFFFF) : e->type == TT_U8 ? (double)(raw & 0xFF) : (double)raw; return e->enc == WE_SCALED ? v * e->scale : v; }
 // ---- WebSocket
 struct Cli { int fd; bool auth; uint8_t mask; int client; }; static Cli C[8];
 static uint8_t screen_mask(const char* n) { if (!strcmp(n, "kociol")) return LS_KOCIOL; if (!strcmp(n, "palnik")) return LS_PALNIK; if (n[0] == 'c' && n[1] == 'o' && n[2] >= '1' && n[2] <= '4') return LS_CO; if (!strcmp(n, "cwu")) return LS_CWU; if (!strcmp(n, "bufor")) return LS_BUFOR; if (!strcmp(n, "solary")) return LS_SOLAR; if (!strcmp(n, "magazyn")) return LS_MAGAZYN; return 0; }
@@ -48,8 +47,8 @@ static Cli* cli(int fd) { for (auto& c : C) if (c.fd == fd) return &c; for (auto
 static void update_mask() { uint8_t m = 0; for (auto& c : C) if (c.fd && c.auth) m |= c.mask; bus::set_screen_mask(m); }
 static void ws_send(int fd, const char* s) { httpd_ws_frame_t f{}; f.type = HTTPD_WS_TYPE_TEXT; f.payload = (uint8_t*)s; f.len = strlen(s); httpd_ws_send_frame_async(g_srv, fd, &f); }
 static esp_err_t h_ws(httpd_req_t* r) {
-  if (r->method == HTTP_GET) return ESP_OK;                                      // handshake
-  httpd_ws_frame_t f{}; if (httpd_ws_recv_frame(r, &f, 0) != ESP_OK) return ESP_FAIL; if (f.len == 0 || f.len > 512) return ESP_OK;
+  if (r->method == HTTP_GET) { int fd0 = httpd_req_to_sockfd(r); for (auto& c : C) if (c.fd == fd0) c = {}; update_mask(); return ESP_OK; }   // handshake: nowe polaczenie zapomina stan gniazda (fd jest uzywany ponownie - bez tego nowy klient dziedziczylby auth poprzedniego)
+  httpd_ws_frame_t f{}; if (httpd_ws_recv_frame(r, &f, 0) != ESP_OK) return ESP_FAIL; if (f.len == 0) return ESP_OK; if (f.len > 512) return ESP_FAIL;   // za duza ramka: zamknij (niewczytany ladunek rozsynchronizowalby strumien)
   uint8_t buf[513]; f.payload = buf; if (httpd_ws_recv_frame(r, &f, f.len) != ESP_OK) return ESP_FAIL; buf[f.len] = 0;
   cJSON* j = cJSON_Parse((char*)buf); if (!j) return ESP_OK; int fd = httpd_req_to_sockfd(r); Cli* c = cli(fd); const cJSON* t = cJSON_GetObjectItem(j, "t");
   if (c && t && cJSON_IsString(t)) {
@@ -60,8 +59,11 @@ static esp_err_t h_ws(httpd_req_t* r) {
   cJSON_Delete(j); return ESP_OK;
 }
 static void ws_task(void*) {                                                      // push zmian co 250 ms
-  for (;;) { vTaskDelay(pdMS_TO_TICKS(250)); static LiveItem it[96]; size_t n = bus::changes(it, 96); if (!n) continue; static char out[1800]; if (!tekla::json_live(it, n, out, sizeof out)) continue;
-    for (auto& c : C) if (c.fd && c.auth) { if (httpd_ws_get_fd_info(g_srv, c.fd) != HTTPD_WS_CLIENT_WEBSOCKET) { c = {}; continue; } ws_send(c.fd, out); } }
+  for (;;) { vTaskDelay(pdMS_TO_TICKS(250));
+    bool purged = false; for (auto& c : C) if (c.fd && httpd_ws_get_fd_info(g_srv, c.fd) != HTTPD_WS_CLIENT_WEBSOCKET) { c = {}; purged = true; }   // sprzatanie zamknietych gniazd takze bez zmian danych (maska zestawow i auth nie zostaja po rozlaczeniu)
+    if (purged) update_mask();
+    static LiveItem it[96]; size_t n = bus::changes(it, 96); if (!n) continue; static char out[1800]; if (!tekla::json_live(it, n, out, sizeof out)) continue;
+    for (auto& c : C) if (c.fd && c.auth) ws_send(c.fd, out); }
 }
 static void ws_broadcast_param(uint16_t pid, double v) { char b[64]; snprintf(b, sizeof b, "{\"t\":\"param\",\"pid\":\"0x%04X\",\"v\":%.10g}", pid, v); for (auto& c : C) if (c.fd && c.auth) ws_send(c.fd, b); }
 // ---- REST
@@ -79,14 +81,15 @@ static esp_err_t h_state(httpd_req_t* r) { NEED_SESSION; (void)S; bus::rest_all_
 static bool read_cached(uint16_t pid, uint32_t* raw, int& blocking) {
   if (bus::is_live_pid(pid)) return bus::read(pid, raw);
   if (bus::cache_get(pid, raw)) return true;
-  if (blocking > 0) { blocking--; if (bus::read(pid, raw)) { bus::cache_put(pid, *raw); return true; } }
+  if (bus::cache_unreachable(pid)) return false;   // kociol nie odpowiada na ten PID: bez blokujacych odczytow (300 ms kazdy), ponowienia robi zadanie w tle
+  if (blocking > 0) { blocking--; if (bus::read(pid, raw)) { bus::cache_put(pid, *raw); return true; } bus::cache_mark_fail(pid); }
   return false;
 }
 static esp_err_t h_params(httpd_req_t* r) { NEED_SESSION; (void)S; char q[512] = {}, key[320] = {}; httpd_req_get_url_query_str(r, q, sizeof q); if (httpd_query_key_value(q, "pids", key, sizeof key) == ESP_OK) { urldecode(key); httpd_resp_set_type(r, "application/json"); httpd_resp_sendstr_chunk(r, "{\"ok\":true,\"values\":{"); bool first = true; int blk = 2; char* sp = nullptr; for (char* t = strtok_r(key, ",", &sp); t; t = strtok_r(nullptr, ",", &sp)) { unsigned pid = 0; if (sscanf(t, "0x%x", &pid) != 1) continue; uint32_t raw; const PidEntry* e = find_pid((uint16_t)pid); char b[48]; if (e && read_cached((uint16_t)pid, &raw, blk)) { snprintf(b, sizeof b, "%s\"0x%04X\":%.10g", first ? "" : ",", pid, decode_raw(e, raw)); first = false; httpd_resp_sendstr_chunk(r, b); } } httpd_resp_sendstr_chunk(r, "}}"); return httpd_resp_sendstr_chunk(r, nullptr); } if (httpd_query_key_value(q, "list", key, sizeof key) != ESP_OK) return jerr(r, "400 Bad Request", "bad_request"); urldecode(key);
   const ListDef* L = nullptr; for (size_t i = 0; i < kListCount; i++) if (!strcmp(kLists[i].key, key)) L = &kLists[i]; if (!L) return jerr(r, "404 Not Found", "unknown_list");
   httpd_resp_set_type(r, "application/json"); httpd_resp_sendstr_chunk(r, "{\"ok\":true,\"values\":{"); int blk = 2; for (uint16_t i = 0; i < L->n; i++) { uint32_t raw; const PidEntry* e = find_pid(L->pids[i]); char b[48] = ""; if (e && read_cached(L->pids[i], &raw, blk)) snprintf(b, sizeof b, "%s\"0x%04X\":%.10g", i ? "," : "", L->pids[i], decode_raw(e, raw)); if (*b) httpd_resp_sendstr_chunk(r, b); }
   httpd_resp_sendstr_chunk(r, "}}"); return httpd_resp_sendstr_chunk(r, nullptr); }
-static esp_err_t h_param_put(httpd_req_t* r) { NEED_SESSION; if (!S->write) return jerr(r, "403 Forbidden", "read_only_client"); unsigned pid = 0; if (sscanf(r->uri, "/api/param/0x%x", &pid) != 1) return jerr(r, "400 Bad Request", "bad_request");
+static esp_err_t h_param_put(httpd_req_t* r) { NEED_SESSION; if (!S->write) return jerr(r, "403 Forbidden", "read_only_client"); unsigned pid = 0; if (sscanf(r->uri, "/api/param/0x%x", &pid) != 1 || pid > 0xFFFF) return jerr(r, "400 Bad Request", "bad_request");
   cJSON* j = body_json(r); const cJSON* v = j ? cJSON_GetObjectItem(j, "value") : nullptr; if (!v || !cJSON_IsNumber(v)) { cJSON_Delete(j); return jerr(r, "400 Bad Request", "bad_request"); } double dv = v->valuedouble; cJSON_Delete(j);
   WriteResult w = plan_write(Mode::Full, 0, cfg::kBoilerNode, (uint16_t)pid, dv); if (w.err != WriteErr::Ok) { const char* st; const char* c = werr(w.err, &st); return jerr(r, st, c); }
   const PidEntry* e = find_pid((uint16_t)pid); if (!bus::write((uint16_t)pid, w.raw)) return jerr(r, "502 Bad Gateway", "can_timeout");
@@ -166,7 +169,7 @@ static esp_err_t h_ip(httpd_req_t* r) { NEED_SESSION;
 static esp_err_t h_net_confirm(httpd_req_t* r) { NEED_SESSION; (void)S; net::ip_confirm(); return jsend(r, "200 OK", "{\"ok\":true}"); }
 static esp_err_t h_wifi(httpd_req_t* r) { NEED_SESSION;
   if (r->method == HTTP_POST) { NEED_SERVICE; cJSON* j = body_json(r); const cJSON* a = jstr(j, "ssid"); const cJSON* b = jstr(j, "pass"); bool ok = a && b && net::wifi_apply(a->valuestring, b->valuestring); cJSON_Delete(j); if (ok) logx("Wi-Fi: zmiana sieci"); return ok ? jsend(r, "200 OK", "{\"ok\":true,\"apply_s\":40}") : jerr(r, "400 Bad Request", "bad_request"); }
-  char ss[40]; net::current_ssid(ss, sizeof ss); char b[120]; snprintf(b, sizeof b, "{\"ok\":true,\"ssid\":\"%s\",\"connected\":%s}", ss, net::connected() ? "true" : "false"); return jsend(r, "200 OK", b); }
+  char ss0[40], ss[80]; net::current_ssid(ss0, sizeof ss0); jesc(ss0, ss, sizeof ss); char b[160]; snprintf(b, sizeof b, "{\"ok\":true,\"ssid\":\"%s\",\"connected\":%s}", ss, net::connected() ? "true" : "false"); return jsend(r, "200 OK", b); }
 static esp_err_t h_wifi_scan(httpd_req_t* r) { NEED_SESSION; (void)S; static char out[700]; net::scan_json(out, sizeof out); return jsend(r, "200 OK", out); }
 static esp_err_t h_password(httpd_req_t* r) { NEED_SESSION; NEED_SERVICE; cJSON* j = body_json(r); const cJSON* n = jstr(j, "new"); bool ok = n && auth::set_password(n->valuestring); cJSON_Delete(j); if (ok) logx("haslo zmienione"); return ok ? jsend(r, "200 OK", "{\"ok\":true}") : jerr(r, "400 Bad Request", "bad_request"); }
 static esp_err_t h_recover(httpd_req_t* r) { cJSON* j = body_json(r); const cJSON* c = jstr(j, "code"); const cJSON* n = jstr(j, "new"); int rc = c && n ? auth::recover(c->valuestring, n->valuestring, peer_ip(r)) : 3; cJSON_Delete(j);
@@ -196,8 +199,8 @@ static esp_err_t h_update(httpd_req_t* r) { NEED_SESSION; (void)S; char v[48] = 
   char b[200]; snprintf(b, sizeof b, "{\"ok\":true,\"current\":\"%s\",\"latest\":\"%s\",\"available\":%s}", cfg::kVersion, v, ota::version_newer(v, cfg::kVersion) ? "true" : "false"); return jsend(r, "200 OK", b); }
 static esp_err_t h_update_start(httpd_req_t* r) { NEED_SESSION; if (!S->write) return jerr(r, "403 Forbidden", "read_only_client"); if (!ota::beta_start(true)) return jerr(r, "409 Conflict", "busy"); logx("aktualizacja firmware (wydanie stabilne) start"); return jsend(r, "200 OK", "{\"ok\":true}"); }
 static esp_err_t h_update_status(httpd_req_t* r) { NEED_SESSION; (void)S; ota::BetaStatus st = ota::beta_status(); char b[160]; snprintf(b, sizeof b, "{\"ok\":true,\"state\":%d,\"pct\":%d,\"msg\":\"%s\"}", st.state, st.pct, st.msg); return jsend(r, "200 OK", b); }
-static esp_err_t h_diag(httpd_req_t* r) { NEED_SESSION; (void)S; wifi_ap_record_t ap{}; int rssi = esp_wifi_sta_get_ap_info(&ap) == ESP_OK ? ap.rssi : 0; const esp_partition_t* run = esp_ota_get_running_partition(); const esp_app_desc_t* d = esp_app_get_description(); char ssid[40] = {}; net::current_ssid(ssid, sizeof ssid);
-  char b[560]; snprintf(b, sizeof b, "{\"ok\":true,\"fw\":\"%s\",\"idf\":\"%s\",\"built\":\"%s %s\",\"slot\":\"%s\",\"reset\":%d,\"uptime\":%d,\"heap_free\":%u,\"heap_min\":%u,\"rssi\":%d,\"ssid\":\"%s\",\"wifi_up_s\":%d,\"can\":%s,\"can_age_ms\":%u,\"api\":%d}", cfg::kVersion, d ? d->idf_ver : "", d ? d->date : "", d ? d->time : "", run ? run->label : "", (int)esp_reset_reason(), (int)(esp_timer_get_time() / 1000000), (unsigned)esp_get_free_heap_size(), (unsigned)esp_get_minimum_free_heap_size(), rssi, ssid, (int)net::up_s(), bus::can_ok() ? "true" : "false", (unsigned)bus::last_reply_age_ms(), cfg::kApiVersion); return jsend(r, "200 OK", b); }
+static esp_err_t h_diag(httpd_req_t* r) { NEED_SESSION; (void)S; wifi_ap_record_t ap{}; int rssi = esp_wifi_sta_get_ap_info(&ap) == ESP_OK ? ap.rssi : 0; const esp_partition_t* run = esp_ota_get_running_partition(); const esp_app_desc_t* d = esp_app_get_description(); char ssid0[40] = {}, ssid[80] = {}; net::current_ssid(ssid0, sizeof ssid0); jesc(ssid0, ssid, sizeof ssid);
+  char b[600]; snprintf(b, sizeof b, "{\"ok\":true,\"fw\":\"%s\",\"idf\":\"%s\",\"built\":\"%s %s\",\"slot\":\"%s\",\"reset\":%d,\"uptime\":%d,\"heap_free\":%u,\"heap_min\":%u,\"rssi\":%d,\"ssid\":\"%s\",\"wifi_up_s\":%d,\"can\":%s,\"can_age_ms\":%u,\"api\":%d}", cfg::kVersion, d ? d->idf_ver : "", d ? d->date : "", d ? d->time : "", run ? run->label : "", (int)esp_reset_reason(), (int)(esp_timer_get_time() / 1000000), (unsigned)esp_get_free_heap_size(), (unsigned)esp_get_minimum_free_heap_size(), rssi, ssid, (int)net::up_s(), bus::can_ok() ? "true" : "false", (unsigned)bus::last_reply_age_ms(), cfg::kApiVersion); return jsend(r, "200 OK", b); }
 static esp_err_t h_ota_fw(httpd_req_t* r) { NEED_SESSION; NEED_SERVICE; return ota::handle_fw(r); }
 static esp_err_t h_page(httpd_req_t* r) { httpd_resp_set_type(r, "text/html; charset=utf-8"); httpd_resp_set_hdr(r, "Cache-Control", "no-cache"); return httpd_resp_send(r, kServicePage, sizeof kServicePage - 1); }
 bool web::start() {

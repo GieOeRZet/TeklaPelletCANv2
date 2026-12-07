@@ -38,6 +38,26 @@ int main() {
   // potwierdzenie alarmu: zapis rejestru 0x4012 z wyzerowanym bitem 17 (MEASURED panel: 0x4012 = 0x00010069)
   { WriteResult a = plan_write(Mode::Full, 0, 4, 0x4012, (double)0x00010069u); CHECK(a.err == WriteErr::Ok && a.raw == 0x00010069u); }
   { WriteResult a = plan_write(Mode::Full, 0, 4, 0x2034, 21.0); CHECK(a.err == WriteErr::Ok && a.raw == 210); WriteResult b = plan_write(Mode::Full, 0, 4, 0x2032, 21.0); CHECK(b.err == WriteErr::Ok && b.raw == 210); }   // CO3 (0x2034) skaluje jak CO1 (0x2032): 21.0 C -> raw 210
+  // AUDYT 2026-12-07: NaN/Inf nie moze ominac zakresu (porownania z NaN sa fałszywe), skala 0.1 bez szumu float, dekodowanie ze znakiem
+  CHECK(plan_write(Mode::Full, 0, 4, 0x2003, std::nan("")).err == WriteErr::OutOfRange); CHECK(plan_write(Mode::Full, 0, 4, 0x2003, INFINITY).err == WriteErr::OutOfRange); CHECK(plan_write(Mode::Full, 0, 4, 0x2032, -INFINITY).err == WriteErr::OutOfRange);
+  CHECK(plan_write(Mode::Full, 0, 4, 0x2032, 14.9).err == WriteErr::OutOfRange && plan_write(Mode::Full, 0, 4, 0x2032, 15.0).raw == 150 && plan_write(Mode::Full, 0, 4, 0x2032, 30.0).raw == 300 && plan_write(Mode::Full, 0, 4, 0x2032, 30.1).err == WriteErr::OutOfRange);
+  CHECK(plan_write(Mode::Full, 0, 4, 0x2032, 21.1).raw == 211 && plan_write(Mode::Full, 0, 4, 0x2032, 21.04).raw == 210);   // zaokraglenie do najblizszej 0.1 bez szumu float
+  { WriteResult n = plan_write(Mode::Full, 0, 4, 0x22C1, -2.5); CHECK(n.err == WriteErr::Ok && n.raw == (uint32_t)(int32_t)-25 && (int16_t)(n.raw & 0xFFFF) == -25); CHECK(plan_write(Mode::Full, 0, 4, 0x22C1, -3.1).err == WriteErr::OutOfRange); }   // s16 ze znakiem: skala 0.1, ramka u32 LE rozszerzona znakiem
+  { const PidEntry* e = find_pid(0x2032); CHECK(decode_raw(e, 211) == 21.1 && decode_raw(e, 150) == 15.0); const PidEntry* e3 = find_pid(0x2034); CHECK(e3->enc == WE_SCALED && decode_raw(e3, 210) == 21.0);   // CO3: ta sama skala co CO1
+    const PidEntry* sc = find_pid(0x22C1); CHECK(decode_raw(sc, 0xFFFFFFFFu) == -0.1 && decode_raw(sc, 0xFFE7) == -2.5);
+    const PidEntry* t = find_pid(0x3721); CHECK(t->type == TT_S16 && decode_raw(t, 0xFFEF) == -17.0);                  // wczesniej lancuch ?: dawal 4294967279
+    const PidEntry* u8 = find_pid(0x2105); CHECK(decode_raw(u8, 0x0101) == 1.0);                                       // starszy bajt 0x01 przy u8
+    const PidEntry* u32 = find_pid(0x2165); CHECK(decode_raw(u32, 0xFFFFFFFFu) == 4294967295.0); }
+  // spojnosc calego modelu: zakresy, skale (kazda skala <1 to odwrotnosc calkowita), brak zapisywalnego PID bez kodowania poza 0x0004/0x0005
+  { int scaled = 0; for (size_t i = 0; i < kPidCount; i++) { const PidEntry& e = kPids[i]; CHECK(e.min <= e.max); CHECK(e.scale > 0.0f);
+      if (e.enc == WE_SCALED) { scaled++; CHECK(scale_inv(&e) >= 1.0); CHECK(e.mode == PM_SETTING || e.mode == PM_COMMAND); }
+      else CHECK(e.scale == 1.0f);
+      if ((e.mode == PM_SETTING || e.mode == PM_COMMAND) && (e.enc == WE_NONE || e.enc == WE_OTHER || e.enc == WE_BLOCKED)) CHECK(e.pid == 0x0004 || e.pid == 0x0005);
+      if (e.enc != WE_NONE && e.mode != PM_SETTING && e.mode != PM_COMMAND) CHECK(false);   // kodowanie zapisu tylko dla PID-ow zapisywalnych
+      if (e.enc == WE_SCALED && e.type == TT_U8) CHECK(e.max <= 255); if (e.type == TT_U16) CHECK(e.max <= 65535); }
+    CHECK(scaled == 27); for (uint16_t pid : {0x2032, 0x2033, 0x2034, 0x2035, 0x2048, 0x2049, 0x204A, 0x204B, 0x22BD, 0x22BE, 0x22BF, 0x22C0, 0x22C1, 0x22C2, 0x22C3, 0x22C4, 0x3747}) CHECK(find_pid(pid)->enc == WE_SCALED); }   // wszystkie 4 obwody CO i kalibracja czujnika zewnetrznego
+  // rejestry alarmow 0x4010+n (n=0..19) musza przechodzic plan_write (potwierdzenie alarmu), a znacznik czasu 0x4024 nie
+  for (int n = 0; n < 20; n++) CHECK(plan_write(Mode::Full, 0, 4, (uint16_t)(0x4010 + n), (double)0x00010069u).err == WriteErr::Ok); CHECK(plan_write(Mode::Full, 0, 4, 0x4024, 1).err == WriteErr::NotWritable);
   // PID tylko do odczytu (live) i nieznany
   CHECK(plan_write(Mode::Full, 3, 4, 0x2001, 20).err == WriteErr::NotWritable);
   CHECK(plan_write(Mode::Full, 3, 4, 0x1234, 1).err == WriteErr::UnknownPid);

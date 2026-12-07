@@ -17,8 +17,9 @@ for key, rows in mm['lists'].items():
         pid = r.get('pid')
         if not pid: continue
         pid = '0x%04X' % (int(pid, 16) + (inst - 1 if inst > 1 else 0)); lab = r.get('label_pl') or ''
+        # wiersz bez etykiety PL (np. 0x299D): nazwa z tabeli panelu, nie numer rejestru
         if pid not in out or r.get('level_min', 0) < out[pid]['level_min']:
-            out[pid] = {'pid': pid, 'name': (('Ogrzewanie %d: ' % inst) if inst else '') + (clean(lab) or pid), 'unit': unit_of(lab), 'level_min': r.get('level_min', 0), 'live': False, 'list': key.split('|')[1] if '|' in key else key}
+            out[pid] = {'pid': pid, 'name': (('Ogrzewanie %d: ' % inst) if inst else '') + (clean(lab) or (mm['pids'].get(pid) or [''])[0].strip() or pid), 'unit': unit_of(lab), 'level_min': r.get('level_min', 0), 'live': False, 'list': key.split('|')[1] if '|' in key else key}
         lists_of.setdefault(pid, set()).add(key)
         scale = float((mm['pids'].get(pid) or [0] * 6)[5] or 1); k = r.get('kind')
         if k in ('number', 'enum', 'switch') and r.get('min') is not None and r.get('max') is not None:
@@ -34,6 +35,8 @@ for pid, ks in lists_of.items():   # PID wystepujacy w kilku listach (instancje 
     if len(ks) > 1 and 'kind' in out[pid]:
         out[pid]['write'] = False
 for e in out.values():
+    # zapis tylko dla PID-ow zapisywalnych wg modelu (setting/command); liczniki statystyk i inne PID-y 'live' z kind=number na listach panelu daja czujnik, nie encje number (zapis i tak odrzucilby modul: not_writable)
+    if (mm['pids'].get(e['pid']) or [0, 0, 'live'])[2] not in ('setting', 'command'): e['write'] = False
     e.setdefault('write', 'kind' in e)
 cat = sorted(out.values(), key=lambda e: e['pid'])
 dst = R / 'custom_components/teklapelletcanv2/catalog.json'; dst.parent.mkdir(parents=True, exist_ok=True)

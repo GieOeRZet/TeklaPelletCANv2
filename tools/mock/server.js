@@ -33,15 +33,18 @@ const types = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 't
 function serve(res, f) { fs.readFile(f, (e, d) => { if (e) { res.writeHead(404); return res.end('404'); } res.writeHead(200, { 'Content-Type': types[path.extname(f).slice(1)] || 'application/octet-stream' }); res.end(d); }); }
 const json = (res, code, o) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
 function body(req) { return new Promise(r => { let b = ''; req.on('data', c => b += c); req.on('end', () => { try { r(JSON.parse(b || '{}')); } catch (e) { r({}); } }); }); }
-// strazniki zapisu = lustro tekla_core/guard.hpp
-function plan(mode, level, pidStr, v) {
-  const p = pidStr.toLowerCase(), e = PW[p];
-  if (mode !== 'full') return { code: 'read_only_mode' }; if (!e) return { code: 'unknown_pid' }; if (BLOCK.has(p)) return { code: 'blocked' };
-  if (!['setting', 'command'].includes(e.mode)) return { code: 'not_writable' }; if (!e.panel_write) return { code: 'no_encoding' };
-  if (level < (LEVEL[p] ?? 3)) return { code: 'level_too_low' };
-  const sc = (model.pids[pidStr] || [])[5] || 1; const raw = Math.floor(v / sc + 0.5); if (raw < e.min || raw > e.max) return { code: 'out_of_range' };
-  return { ok: true, raw, v: raw * sc };
+// strazniki zapisu = lustro tekla_core/guard.hpp; tabela PID (typ, tryb, zakres, kodowanie, skala) wprost z esp/components/tekla_core/gen/model_pids.inc (to samo, co kompiluje firmware)
+const FW = {}; for (const l of fs.readFileSync(path.join(ROOT, 'esp', 'components', 'tekla_core', 'gen', 'model_pids.inc'), 'utf8').split('\n')) { const m = l.match(/^\s*\{0x([0-9A-F]{4}), (\w+), (\w+), (-?\d+)LL, (-?\d+)LL, (\w+), ([\d.e+-]+)f\}/); if (m) FW['0x' + m[1]] = { type: m[2], mode: m[3], min: +m[4], max: +m[5], enc: m[6], scale: +m[7] }; }
+const ST = { read_only_mode: 409, unknown_pid: 404, not_writable: 409, blocked: 403, no_encoding: 409, out_of_range: 400 };   // jak werr() w web.cpp
+function plan(pidStr, v) {
+  const e = FW[pidStr.toUpperCase().replace('0X', '0x')]; if (!e) return { code: 'unknown_pid' }; if (e.enc === 'WE_BLOCKED') return { code: 'blocked' };
+  if (e.mode !== 'PM_SETTING' && e.mode !== 'PM_COMMAND') return { code: 'not_writable' }; if (e.enc === 'WE_NONE' || e.enc === 'WE_OTHER') return { code: 'no_encoding' };
+  if (!Number.isFinite(v)) return { code: 'out_of_range' };
+  const inv = e.enc === 'WE_SCALED' ? Math.round(1 / e.scale) : 1; const raw = Math.floor(v * inv + 0.5); if (!(raw >= e.min && raw <= e.max)) return { code: 'out_of_range' };
+  return { ok: true, raw, v: raw / inv };
 }
+// pierscien alarmow (jak /api/alarms): rejestr 0x4010+n, bit 16 = aktywny, bit 17 = NIEPOTWIERDZONY
+const ALARMS = { pos: 3, count: 3, reg: [0x00010069, 0x0000000C, 0x00020000 | 0x45, ...Array(17).fill(0)], ts: [1700000100, 1700000200, 1700000300, ...Array(17).fill(0)] };
 
 // ---- tozsamosc / parowanie / serwis / IP / DEV (zgodnie z docs/API_ESP.md; stan w pamieci, bez trwalosci)
 const DEV = { id: 'tp-aabbccddeeff', name: 'TeklaPellet (atrapa)', clients: [], devPw: null, ip: { dhcp: true, ip: '192.168.1.50', mask: '255.255.255.0', gw: '192.168.1.1', dns1: '192.168.1.1', dns2: '' }, ipPending: false, svc: new Map(), dev: new Map() };
@@ -56,6 +59,7 @@ const srv = http.createServer(async (req, res) => {
     if (b.password !== 'demo') { fails.set(ip, { n: f.n + 1, t: Date.now() }); return json(res, 401, { ok: false, code: 'bad_password' }); }
     fails.delete(ip); const t = Math.random().toString(36).slice(2) + Date.now().toString(36); sessions.set(t, { level: 0, write: false }); return json(res, 200, { ok: true, token: t, write: false });
   }
+  if (p === '/api/setup' && req.method === 'POST') return json(res, 409, { ok: false, code: 'already_configured' });   // atrapa jest zawsze skonfigurowana (haslo demo)
   if (p === '/api/recover' && req.method === 'POST') { const b = await body(req); if (String(b.code || '') !== 'DEMO-DEMO-DEMO-DEMO-DEMO') return json(res, 403, { ok: false, code: 'bad_code' }); if (String(b.new || '').length < 8) return json(res, 400, { ok: false, code: 'bad_request' }); return json(res, 200, { ok: true }); }   // atrapa: haslo nie zmienia sie (zawsze demo)
   if (p === '/api/identity') return json(res, 200, { ok: true, id: DEV.id, name: DEV.name, model: 'TeklaPellet', fw: '0.3.0', api: 2, node: 95, setup_needed: false, recovery: true });
   if (p === '/api/pair' && req.method === 'POST') {
@@ -82,28 +86,41 @@ const srv = http.createServer(async (req, res) => {
   if (p === '/api/dev/set' && req.method === 'POST') { if (SVC()) return; if (DEV.devPw && !okDev(tok)) return json(res, 403, { ok: false, code: 'dev_locked' }); const b = await body(req); if (!b.password || b.password.length < 8) return json(res, 400, { ok: false, code: 'bad_request' }); DEV.devPw = b.password; return json(res, 200, { ok: true }); }
   if (p === '/api/dev/unlock' && req.method === 'POST') { const b = await body(req); if (!DEV.devPw || b.password !== DEV.devPw) return json(res, 403, { ok: false, code: 'bad_password' }); DEV.dev.set(tok, Date.now() + 300000); return json(res, 200, { ok: true, valid_s: 300 }); }
   if (p === '/api/dev/beta' && req.method === 'GET') { if (!okDev(tok)) return json(res, 403, { ok: false, code: 'dev_locked' }); return json(res, 200, { ok: true, version: 'v0.3.0-beta.1', current: 'v0.2' }); }
-  if (p === '/api/info') return json(res, 200, { ok: true, id: DEV.id, name: DEV.name, fw: '0.3.0', api: 2, node: 95, can: 'mock', uptime: Math.floor(process.uptime()), client: !!ses.client, write: !!ses.write });
+  if (p === '/api/info') return json(res, 200, { ok: true, id: DEV.id, name: DEV.name, fw: '0.3.0', api: 2, node: 95, can: 'ok', uptime: Math.floor(process.uptime()), client: !!ses.client, write: !!ses.write });
   if (p === '/api/state') return json(res, 200, { ok: true, v: live() });
-  if (p === '/api/params' && u.searchParams.get('pids')) { const values = {}; for (const k of u.searchParams.get('pids').split(',')) values[k] = settings[k.toLowerCase()] ?? live()[k] ?? 0; return json(res, 200, { ok: true, values }); }
+  if (p === '/api/params' && u.searchParams.get('pids')) { const values = {}; for (const k of u.searchParams.get('pids').split(',')) { const mm = k.match(/^0x([0-9a-fA-F]{1,4})$/); if (!mm) continue; const K = '0x' + mm[1].toUpperCase().padStart(4, '0'); if (FW[K]) values[K] = settings[K.toLowerCase()] ?? live()[K] ?? 0; } return json(res, 200, { ok: true, values }); }
   if (p === '/api/network') return json(res, 200, { ok: true, nodes: [{ node: 4, name: 'Kocioł', state: 'pracuje', age_s: 1 }, { node: 95, name: 'TeklaPellet (ten moduł)', state: 'pracuje', age_s: 0 }] });
   if (p === '/api/wifi/scan') return json(res, 200, { ok: true, networks: [{ ssid: 'DomowaSiec', rssi: -52 }, { ssid: 'Goscinna', rssi: -70 }] });
   if (p === '/api/wifi' && req.method === 'GET') return json(res, 200, { ok: true, ssid: 'DomowaSiec', connected: true });
   if (p === '/api/wifi' && req.method === 'POST') { if (!okSvc(tok)) return json(res, 403, { ok: false, code: 'service_locked' }); return json(res, 200, { ok: true, apply_s: 40 }); }
+  if (p === '/api/log/export') { res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Disposition': 'attachment; filename=teklapellet.log' }); return res.end('0s start modułu\n'); }
+  if (p === '/api/ota/fw' && req.method === 'POST') { if (!okSvc(tok)) return json(res, 403, { ok: false, code: 'service_locked' }); const buf = await new Promise(r => { const c = []; req.on('data', d => c.push(d)); req.on('end', () => r(Buffer.concat(c))); }); return buf.length < 100000 ? json(res, 400, { ok: false, code: 'bad_stream' }) : buf[0] !== 0xE9 ? json(res, 422, { ok: false, code: 'bad_pack' }) : json(res, 200, { ok: true, reboot: true }); }
+  if (p === '/api/dev/beta/update' && req.method === 'POST') { if (!okDev(tok)) return json(res, 403, { ok: false, code: 'dev_locked' }); return json(res, 200, { ok: true }); }
+  if (p === '/api/dev/beta/status' && req.method === 'GET') { if (!okDev(tok)) return json(res, 403, { ok: false, code: 'dev_locked' }); return json(res, 200, { ok: true, state: 0, pct: 0, msg: '' }); }
+  if (p === '/api/dev/beta/url' && req.method === 'POST') { if (!okDev(tok)) return json(res, 403, { ok: false, code: 'dev_locked' }); const b = await body(req); return /^https:\/\/[^\s"\\]{1,142}$/.test(String(b.url || '')) ? json(res, 200, { ok: true }) : json(res, 400, { ok: false, code: 'bad_url' }); }
   if (p === '/api/update' && req.method === 'GET') return json(res, 200, { ok: true, current: '0.3.0', latest: '0.3.1', available: true });
   if (p === '/api/update' && req.method === 'POST') { if (!ses.write) return json(res, 403, { ok: false, code: 'read_only_client' }); return json(res, 200, { ok: true }); }
   if (p === '/api/update/status') return json(res, 200, { ok: true, state: 0, pct: 0, msg: '' });
   if (p === '/api/diag') return json(res, 200, { ok: true, fw: '0.3.0', idf: 'v5.4.1', built: 'mock', slot: 'ota_0', reset: 1, uptime: Math.floor(process.uptime()), heap_free: 120000, heap_min: 90000, rssi: -58, ssid: 'mock', wifi_up_s: 1000, can: true, can_age_ms: 200, api: 2 });
   if (p === '/api/log') return json(res, 200, { ok: true, lines: ['start modułu', 'CAN: kocioł odpowiada (węzeł 4)', 'Wi-Fi: połączono'] });
   if ((p === '/api/restart' || p === '/api/factory_reset' || p === '/api/password' || p === '/api/recovery') && req.method === 'POST') { if (!okSvc(tok)) return json(res, 403, { ok: false, code: 'service_locked' }); return json(res, 200, { ok: true }); }
-  if (p === '/api/params') { const rows = model.lists[u.searchParams.get('list')] || []; const values = {}; for (const r of rows) if (r.pid) values[r.pid] = settings[r.pid.toLowerCase()]; return json(res, 200, { ok: true, values }); }
-  if (p === '/api/alarms/ack') return json(res, 200, { ok: true, n: 1, already: true });
-  if (p === '/api/alarms') return json(res, 200, { ok: true, alarms: [{ n: 1, code: 12, text: 'Przykładowy alarm (atrapa)', active: false, acked: true, unconfirmed: false }] });
-  if (p === '/api/time') { if (req.method === 'POST') { if (!ses.write) return json(res, 403, { ok: false, code: 'read_only_client' }); const b = await body(req); S.boilerTs = Number(b.epoch) || 0; return json(res, 200, { ok: true, epoch: S.boilerTs, boiler_timestamp: S.boilerTs, synced: true }); } return json(res, 200, { ok: true, boiler_timestamp: S.boilerTs || 0, available: true }); }
-  const m = p.match(/^\/api\/param\/(0x[0-9a-fA-F]+)$/);
-  if (m && req.method === 'PUT') { if (!ses.write) return json(res, 403, { ok: false, code: 'read_only_client' }); const b = await body(req), r = plan('full', 3, m[1], Number(b.value)); if (!r.ok) return json(res, r.code === 'level_too_low' ? 403 : 409, { ok: false, code: r.code }); settings[m[1].toLowerCase()] = r.v; wss.clients.forEach(c => c.readyState === 1 && c.send(JSON.stringify({ t: 'param', pid: m[1], v: r.v }))); return json(res, 200, { ok: true, v: r.v }); }
+  if (p === '/api/params') { if (!model.lists[u.searchParams.get('list')]) return json(res, u.searchParams.has('list') ? 404 : 400, { ok: false, code: u.searchParams.has('list') ? 'unknown_list' : 'bad_request' }); const rows = model.lists[u.searchParams.get('list')]; const values = {}; for (const r of rows) if (r.pid) values[r.pid] = settings[r.pid.toLowerCase()]; return json(res, 200, { ok: true, values }); }
+  if (p === '/api/alarms/ack' && req.method === 'POST') {
+    if (!ses.write) return json(res, 403, { ok: false, code: 'read_only_client' }); const b = await body(req); if (typeof b.n !== 'number') return json(res, 400, { ok: false, code: 'bad_request' });
+    const n = Math.trunc(b.n); if (n < 0 || n > 19) return json(res, 422, { ok: false, code: 'range' }); if (!((ALARMS.reg[n] >>> 17) & 1)) return json(res, 200, { ok: true, n, already: true });
+    ALARMS.reg[n] = (ALARMS.reg[n] & ~(1 << 17)) >>> 0; return json(res, 200, { ok: true, n, reg: ALARMS.reg[n] });
+  }
+  if (p === '/api/alarms' && req.method === 'GET') {
+    let want = parseInt(u.searchParams.get('n') || '1', 10); if (!(want >= 1)) want = 1; if (want > 8) want = 8; want = Math.min(want, ALARMS.count); const list = [];
+    for (let j = 0; j < want; j++) { const i = ((ALARMS.pos % 20) + 19 - j) % 20, reg = ALARMS.reg[i]; list.push({ n: i, code: reg & 0xFFFF, active: !!((reg >>> 16) & 1), acked: !((reg >>> 17) & 1), unconfirmed: !!((reg >>> 17) & 1), ts: ALARMS.ts[i] }); }
+    return json(res, 200, { ok: true, pos: ALARMS.pos, count: ALARMS.count, alarms: list });
+  }
+  if (p === '/api/time') { if (req.method === 'POST') { if (!ses.write) return json(res, 403, { ok: false, code: 'read_only_client' }); const b = await body(req); if (typeof b.epoch !== 'number') return json(res, 400, { ok: false, code: 'bad_request' }); if (b.epoch < 1700000000 || b.epoch > 4102444800) return json(res, 422, { ok: false, code: 'range' }); S.boilerTs = Math.trunc(b.epoch); return json(res, 200, { ok: true, epoch: S.boilerTs, boiler_timestamp: S.boilerTs, synced: true }); } return json(res, 200, { ok: true, boiler_timestamp: S.boilerTs || 0, available: true }); }
+  const m = p.match(/^\/api\/param\/(0x[0-9a-fA-F]{1,4})$/);
+  if (m && req.method === 'PUT') { if (!ses.write) return json(res, 403, { ok: false, code: 'read_only_client' }); const b = await body(req); if (typeof b.value !== 'number') return json(res, 400, { ok: false, code: 'bad_request' }); const r = plan(m[1], b.value); if (!r.ok) return json(res, ST[r.code] || 500, { ok: false, code: r.code }); settings[m[1].toLowerCase()] = r.v; wss.clients.forEach(c => c.readyState === 1 && c.send(JSON.stringify({ t: 'param', pid: m[1], v: r.v }))); return json(res, 200, { ok: true, v: r.v }); }
   json(res, 404, { ok: false, code: 'not_found' });
 });
 const wss = new WebSocketServer({ server: srv, path: '/ws' });
-wss.on('connection', ws => { let ok = false; ws.on('message', d => { const m = JSON.parse(d); if (m.t === 'auth') { ok = sessions.has(m.token); ws.send(JSON.stringify(ok ? { t: 'hello' } : { t: 'err' })); if (ok) ws.send(JSON.stringify({ t: 'live', v: live() })); } }); });
+wss.on('connection', ws => { let ok = false; ws.on('message', d => { const m = JSON.parse(d); if (m.t === 'sub') { /* atrapa wysyla zawsze komplet */ } if (m.t === 'auth') { ok = sessions.has(m.token); ws.send(JSON.stringify(ok ? { t: 'hello' } : { t: 'err' })); if (ok) ws.send(JSON.stringify({ t: 'live', v: live() })); } }); });
 setInterval(() => { const v = live(); wss.clients.forEach(c => c.readyState === 1 && c.send(JSON.stringify({ t: 'live', v }))); }, 1000);
 srv.listen(PORT, () => console.log('mock http://localhost:' + PORT));

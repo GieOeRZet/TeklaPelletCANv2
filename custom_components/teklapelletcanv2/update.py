@@ -107,6 +107,7 @@ class TeklaFirmwareUpdate(TeklaEntity, UpdateEntity):
                 except TeklaError as e:
                     if e.code != "network":   # zerwanie polaczenia tuz po wgraniu = restart modulu; sprawdzamy to wersja ponizej
                         raise HomeAssistantError(f"Moduł odrzucił aktualizację: {e.code}" + (" (nieprawidłowe hasło urządzenia w opcjach integracji)" if e.code in ("bad_password", "unauthorized") else "")) from e
+                done = False
                 for _ in range(60):   # do ok. 2 min na restart; potwierdzenie = nowa wersja w /api/info
                     await asyncio.sleep(2)
                     try:
@@ -114,7 +115,10 @@ class TeklaFirmwareUpdate(TeklaEntity, UpdateEntity):
                     except TeklaError:
                         continue
                     if info.get("fw") and info.get("fw") != before:
+                        done = True
                         break
+                if not done:
+                    raise HomeAssistantError("Moduł nie zgłosił nowej wersji w ciągu 2 minut po wgraniu (sprawdź dziennik modułu; po nieudanym starcie firmware wraca do poprzedniej wersji)")
             else:
                 try:
                     await api.update_start()
@@ -136,4 +140,8 @@ class TeklaFirmwareUpdate(TeklaEntity, UpdateEntity):
         finally:
             self._attr_in_progress = False
             self.async_write_ha_state()
+        try:   # odswiez wersje od razu (koordynator czyta /api/info rzadko)
+            self.coordinator.info = await api.info()
+        except TeklaError:
+            pass
         await self.coordinator.async_request_refresh()
