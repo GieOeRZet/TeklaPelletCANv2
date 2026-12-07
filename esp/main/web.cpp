@@ -135,7 +135,7 @@ static esp_err_t h_p(httpd_req_t* r) { NEED_SESSION; (void)S; static char q[1024
   for (size_t i = 0; i < ns; i++) { uint32_t raw; if (!read_cached(sel[i]->pid, &raw, blk)) continue; char b[100]; int l = snprintf(b, sizeof b, "%s\"%s\":%.10g", first ? "" : ",", sel[i]->key, key_decode(sel[i], raw)); if (l <= 0 || (size_t)l >= sizeof b) continue;
     if (k + (size_t)l >= sizeof buf) { httpd_resp_send_chunk(r, buf, (ssize_t)k); k = 0; } memcpy(buf + k, b, (size_t)l); k += (size_t)l; first = false; }
   if (k) httpd_resp_send_chunk(r, buf, (ssize_t)k); httpd_resp_sendstr_chunk(r, "}");
-  if (nu) { httpd_resp_sendstr_chunk(r, ",\"unknown\":["); for (size_t i = 0; i < nu; i++) { char b[64]; snprintf(b, sizeof b, "%s\"%s\"", i ? "," : "", unk[i]); httpd_resp_sendstr_chunk(r, b); } httpd_resp_sendstr_chunk(r, "]"); }
+  if (nu) { httpd_resp_sendstr_chunk(r, ",\"unknown\":["); for (size_t i = 0; i < nu; i++) { char b[64]; snprintf(b, sizeof b, "%s\"%.47s\"", i ? "," : "", unk[i]); httpd_resp_sendstr_chunk(r, b); } httpd_resp_sendstr_chunk(r, "]"); }
   httpd_resp_sendstr_chunk(r, "}"); return httpd_resp_sendstr_chunk(r, nullptr); }
 static esp_err_t h_p_put(httpd_req_t* r) { NEED_SESSION; if (!S->write) return jerr(r, "403 Forbidden", "read_only_client"); const char* k = r->uri + 7; size_t kl = strcspn(k, "?");   // "/api/p/" = 7 znakow
   const KeyEntry* ke = kl < 64 && key_chars_ok(k, kl) ? find_key(k, kl) : nullptr; if (!ke) return jerr(r, "404 Not Found", "unknown_key"); return param_write(r, ke->pid, ke); }
