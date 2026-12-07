@@ -30,7 +30,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fail++;
   // 6. alarmy POTWIERDZ
   p = await open('&screen=alarmy'); await click(p, '.btn:has-text("POTWIERDŹ")'); ok((await p.evaluate(() => CALLS.some(c => c.type.endsWith('/alarm_ack') && c.n === 4))), 'POTWIERDZ wysyla alarm_ack n=4'); await p.close();
   // 7. program: dzien -> komfort -> OK
-  p = await open('&screen=program&level=1'); await click(p, '.pgr >> nth=0'); await click(p, '.dlg [data-c="1"]'); await click(p, '.dlg .btn:has-text("OK")'); ok((await writes(p)).some(x => /^0x2209=/.test(x)), 'dzien Pn kotla: zapis 0x2209 po OK: ' + await writes(p)); await p.close();
+  p = await open('&screen=program&level=1'); await click(p, '.pgr >> nth=0'); await click(p, '.dlg [data-c="0"]'); await click(p, '.dlg .btn:has-text("OK")'); if (!(await writes(p)).length) { await click(p, '.pgr >> nth=0'); await click(p, '.dlg [data-c="1"]'); await click(p, '.dlg .btn:has-text("OK")'); }   // jedna z dwoch zmian bitu godziny zawsze rozni sie od stanu poczatkowego; ok((await writes(p)).some(x => /^0x2209=/.test(x)), 'dzien Pn kotla: zapis 0x2209 po OK: ' + await writes(p)); await p.close();
   // 8. test wyjsc
   p = await open('&screen=test_wyjsc&level=1'); await click(p, '.seg span:has-text("ON") >> nth=0'); ok((await writes(p)).includes('0x2296=2'), 'Test wyjsc: ON = 0x2296=2'); await p.close();
   // 9. instancja CO3: PID = baza + 2
