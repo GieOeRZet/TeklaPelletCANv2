@@ -1,0 +1,76 @@
+# Klucze zamiast PID-ów (decyzja właściciela 2026-12-07)
+
+Repo ma docelowo być **prywatne**, a klienci (integracja HA, karty, Android, WWW) **nie znają adresów rejestrów (PID, np. 0x2257)**. Zamiast tego używają **kluczy opisowych** (np. `palnik.max_feeding`). Tabela klucz <-> PID <-> typ <-> kodowanie zapisu <-> skala jest **tylko w firmware ESP** (generowana przy kompilacji z `data/device_model.json`) i w `data/keys.json` (źródło kluczy w repo). Moduł zwraca i przyjmuje wartości **przeskalowane** (jednostki inżynierskie, np. 21.1 °C, nie surowe 211; poprawny znak; precyzja `%.10g`) - klienci nie mają własnych mnożników ani heurystyk.
+
+Kontrakt API: `docs/API_ESP.md` sekcja 6a. Atrapa: `tools/mock/server.js` (+ `e2e.js`). Zadanie: `docs/ZADANIA.md` pkt 21.
+
+## 1. Stan (etap 1 - tylko strona ESP, addytywnie)
+- Moduł rozumie klucze **obok** PID-ów; dotychczasowi klienci działają bez zmian (`/api/state`, `/api/params`, `/api/param/<pid>`, WS bez `fmt`).
+- Nowe punkty: `GET /api/keys`, `GET /api/v`, `GET /api/p?keys=a,b|group=g`, `PUT /api/p/<klucz>`, WS z `fmt:"keys"`; `GET /api/identity` ma `keys:1`.
+- Żadna odpowiedź API kluczy nie zawiera adresu rejestru (test e2e: wzorzec `0x[0-9A-Fa-f]{4}`; test rdzenia sprawdza też metadane każdego klucza).
+- Kod: `esp/components/tekla_core/include/tekla/keys.hpp` (wyszukiwanie binarne po kluczu i po PID, dekodowanie, zapis przez ten sam `plan_write`), `esp/main/web.cpp` (handlery), tabela `esp/components/tekla_core/gen/model_keys.inc` (ok. 28 KB flash przy 655 kluczach; zapas na slot ok. 460 KB, rozmiar całego obrazu sprawdza CI `idf-build`).
+
+## 2. Zasady kluczy
+- Format: `grupa.nazwa`, wyrażenie `^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$`, do 63 znaków, **dokładnie jedna kropka**, bez adresów (`0x....`).
+- **Grupa** (po polsku, wg ekranu/obszaru panelu): `kociol`, `palnik`, `co1`..`co4` (instancje obwodów CO: te same nazwy w każdej, `co2.comf_temp_set` = ta sama nastawa dla obwodu 2), `cwu`, `bufor`, `solary`, `kaskada`, `magazyn`, `statystyki`, `konfiguracja`, `alarmy`, `test_wyjsc`, `system`.
+- **Nazwa** (po angielsku, slug z `name_en` modelu, bez jednostek): wszystkie 655 PID-ów mają `name_en`, a tylko część ma etykietę PL, więc **jedna zasada = angielskie slugi**; polskie opisy, kolejność w listach i opcje enumów to katalog opisowy klienta (pod kluczami). Prefiks równy grupie jest obcinany (`Boiler set manual temp` -> `kociol.set_manual_temp`), `-20C` -> `m20c`, `%` -> `pct`, wpisy powtarzalne dostają numer (`alarmy.register_0`..`_19`, numer = `n` z `/api/alarms`), kolizje: sufiks jednostki albo `_alt`, PID-y bez nazwy w RE: `system.unnamed_NN`.
+- **Stabilność:** `tools/gen_keys.py` zachowuje klucze zapisane w `data/keys.json` (nowe PID-y dostają nowe klucze wg reguł; `--rebuild` generuje wszystko od nowa - tylko świadomie, bo zmienia nazwy). Klient może polegać na kluczu jak na identyfikatorze.
+- Każdy PID modelu ma dokładnie jeden klucz (kontrola w generatorze, w `e2e.js` i w teście rdzenia `kKeyCount == kPidCount`).
+
+| grupa | kluczy | | grupa | kluczy |
+|---|---|---|---|---|
+| `kociol` | 29 | | `magazyn` | 13 |
+| `palnik` | 118 | | `statystyki` | 19 |
+| `co1`..`co4` | 4 x 48 | | `konfiguracja` | 33 |
+| `cwu` | 25 | | `alarmy` | 62 |
+| `bufor` | 14 | | `test_wyjsc` | 24 |
+| `solary` | 14 | | `system` | 94 |
+| `kaskada` | 18 | | razem | 655 (401 zapisywalnych, 71 w zestawie „na żywo”) |
+
+## 3. Skale i znak
+- Wartość API = surowa / `div`; `div` wyznacza generator w kolejności: kodowanie zapisu `WE_SCALED` z modelu (RE) -> `format.scale` modelu -> rodzaj odczytu „na żywo” `LK_DC`/`LK_D10` z `live.hpp` (temperatury w dC; `/api/state` dzieli przez 10 od początku) -> 1. Generator **przerywa**, gdy źródła są sprzeczne, a dla klucza zapisywalnego wymaga, by skala odczytu = skala zapisu (test rdzenia sprawdza zaokrąglenie `min/div` i `max/div` z powrotem do surowych `min`/`max`).
+- Typ `s16` z poprawnym znakiem (np. -2.1 °C), stany wyjść `0x0101` -> 1 (młodszy bajt), precyzja `%.10g`.
+- **Do potwierdzenia RE** (skala 1, `scale_unconfirmed:true` w `/api/keys` i `data/keys.json`): PID-y z jednostką dziesiętną w nazwie (`[dC]`, `[d%]`, `[dm/s]`, `[0.1%]`, `[m%]`), których model nie ma skali, oraz temperatury `s16` o zakresie jak dC bez skali i PID-y, dla których klienci znają skalę spoza modelu. **Nie zgadujemy.** Po potwierdzeniu skali w `analiza/` (pole `format.scale` albo kodowanie zapisu) wystarczy `python3 tools/gen_esp_tables.py` - klucz zostaje, zmienia się tylko `div`/`unit`:
+
+| klucz | typ | jedn. teraz | zakres surowy | nazwa w modelu |
+|---|---|---|---|---|
+| `kaskada.remote_boiler_1..3_temp` (0x200A-0x200C) | s16 | dC | 0..1500 | Remote boiler N temp[dC] |
+| `co1..co4.res` (0x2166-0x2169) | s16 | dC | 0..500 | CH res [dC] |
+| `co1..co4.room_set_temp_adjustment` (0x2305-0x2308) | s16 | dC | -110..40 | CH room set temp. adjustment [dC] |
+| `palnik.min_airflow_blower_100pct` (0x371B) | u16 | dm/s | 10..1000 | Min airflow (blower 100%) [dm/s] |
+| `kociol.efficiency` (0x371C) | u16 | d% | 0..65535 | Boiler efficiency [d%] |
+| `palnik.oxygen_target` (0x371D) | s16 | 0.1% | -32768..32767 | Oxygen target [0.1%] |
+| `system.unnamed_10` (0x372E) | u32 | m% | 70000..130000 | [m%] (bez nazwy) |
+| `co1..co4.room_measured_temp` (0x2016-0x2019) | s16 | - | -100..1500 | Room measured temp (zakres jak dC) |
+| `solary.temperature_2..4` (0x2102-0x2104) | s16 | °C | 0..1500 | Solar temperature N [C] (0x2109 jest w zestawie live = `/10`; rodzina prawdopodobnie ta sama skala) |
+| `bufor.t1..t3_measured_temperature` (0x3171-0x3173) | s16 | - | -300..1500 | Buffer Tn measured temperature (zakres jak dC) |
+| `palnik.lambda_oxygen` (0x2120) | u16 | % | 0..65535 | Lambda oxygen [%] - **Android (`Compat.kt`) dzieli przez 100** (MEASURED emu_probe 2026-12-03), model skali nie ma |
+| `palnik.lambda_oxygen_averaged` (0x371F) | s16 | % | -32768..32767 | Lambda oxygen averaged [%] - ta sama rodzina co 0x2120, skala podejrzana |
+
+Poza listą: `0x2001`, `0x2110`, `0x2112`, `0x2113`, `0x2109`, `0x215F`, `0x3721`, `0x4000`-`0x4004`, `0x226C` mają skalę 1/10 z odczytu „na żywo” (stosowaną w `/api/state` od początku); `0x226D`, `0x3706`, `0x3710` też `/10` (`LK_D10`).
+
+## 4. Jak generować
+```
+python3 tools/gen_esp_tables.py        # model_pids.inc, model_levels.inc, model_lists.inc + (na końcu) data/keys.json i model_keys.inc
+python3 tools/gen_keys.py [--rebuild]  # tylko klucze (wymaga aktualnego model_pids.inc); bez --rebuild klucze są zachowane
+sh esp/components/tekla_core/test/run.sh     # tłumaczenie klucz->PID, skale, zapis (21.1 -> 211), brak adresów w metadanych
+cd tools/mock && node e2e.js                 # kontrakt API kluczy na atrapie (odczyt, zapis z przeskalowaniem, błędy, brak adresów w odpowiedziach)
+```
+CI (`host-tests`) uruchamia `gen_esp_tables.py` i sprawdza `git diff --exit-code` także dla `data/keys.json`; nowy PID w modelu = nowy klucz w diffie do zatwierdzenia.
+
+## 5. Plan migracji klientów
+1. **Etap 1 (ten, niewydany):** ESP + kontrakt + dane + atrapa. Nic u klientów.
+2. **Etap 2:** integracja HA (`custom_components/teklapelletcanv2/`) i jej katalog (`catalog.json` generowany pod klucze; `coordinator`, usługi `read`/`write`/`probe` na kluczach, `unique_id` encji **bez zmian** - mapowanie stary PID -> klucz tylko w generatorze) + nowy `api.py`; wykrycie `identity.keys == 1`, dla starszego modułu zostaje ścieżka PID.
+3. **Etap 3:** karty classic/modern: `layout.json`, `rules.json`, `model*.json` generowane na klucze (`tools/gen_card_layout.py`), usunięcie mnożników i heurystyk `dc` z kart; zapis/odczyt przez WebSocket HA na kluczach.
+4. **Etap 4:** Android (`Source.kt`, modele, `Compat.kt` - bez własnego `/100` dla 0x2120 po potwierdzeniu RE).
+5. **Etap 5:** usunięcie PID-ów z plików klientów i z publicznych dokumentów (`analiza/`, `ui/gen/model.min.json` w obecnej postaci), moduł przestaje przyjmować PID (`/api/state`, `/api/params`, `/api/param/<pid>`, WS bez `fmt` -> 410/404), podniesienie `api` do 3, repo prywatne.
+
+Między etapami klucze się nie zmieniają (`gen_keys.py` zachowuje istniejące); klient wykrywa możliwości po `identity.keys`.
+
+## 6. Uwagi i OPEN
+- **OPEN:** nazwa `0x22CD` w modelu to `CH temp for -20C [C]` - duplikat nazwy `0x22C5` (prawdopodobnie błąd w `name_en`; klucz `co1.temp_for_m20c_alt`). Po poprawce nazwy w `analiza/` zmienia się tylko nowo nadawany klucz, istniejący zostaje.
+- **OPEN:** `system.ssid_part_N` / `system.key_part_N` (0x3730-0x373B, SSID/klucz Wi‑Fi panelu) są zwykłymi kluczami odczytu/zapisu jak wcześniej PID-y; decyzja, czy ukryć je przed API (sekret panelu), należy do właściciela.
+- **OPEN:** grupy dla PID-ów spoza list panelu (np. `palnik.*` z `Pwr reg`, `system.*` z wersjami modułów) przydzielono regułami po nazwie (`NAME_RULES` w `tools/gen_keys.py`); przydział nie wpływa na działanie, a klucze są stabilne; ewentualne poprawki robimy ręcznie w `data/keys.json` (generator je zachowuje).
+- `/api/keys` jest strumieniowane (ok. 100 KB bez filtra); klient pobiera je raz (albo per `group`) i buforuje.
+- `verify_failed` zwraca surowe `sent`/`back` (wartości rejestru, nie adres) - wyłącznie diagnostyka.
+- Nie sprawdzone na sprzęcie i w kompilacji lokalnie (brak IDF): handlery `web.cpp` kompiluje dopiero CI `idf-build`; rdzeń i atrapa są testowane lokalnie.

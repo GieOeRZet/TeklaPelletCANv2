@@ -64,3 +64,6 @@ ui = {"firmware_sha256": m.get("firmware_sha256"),
 os.makedirs(os.path.join(ROOT, "ui", "gen"), exist_ok=True)
 json.dump(ui, open(os.path.join(ROOT, "ui", "gen", "model.min.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print("PID:", len(rows), "model.min.json:", os.path.getsize(os.path.join(ROOT, "ui", "gen", "model.min.json")), "B")
+# klucze opisowe zamiast PID (data/keys.json + gen/model_keys.inc) - po zapisaniu model_pids.inc (stad kodowania i skale zapisu); szczegoly: tools/gen_keys.py, docs/KLUCZE_ZAMIAST_PID.md
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gen_keys; gen_keys.generate()

@@ -21,7 +21,7 @@ jobs:
       - name: Tabele wygenerowane sa aktualne
         run: |
           python3 tools/gen_esp_tables.py
-          git diff --exit-code -- esp/components/tekla_core/gen ui/gen
+          git diff --exit-code -- esp/components/tekla_core/gen ui/gen data/keys.json
       - name: Integracja HA - kompilacja Pythona, katalog PID aktualny, skladnia karty
         run: |
           python3 -m compileall -q custom_components/teklapelletcanv2 tools/ota_upload.py

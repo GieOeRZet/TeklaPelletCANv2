@@ -8,6 +8,13 @@ const dm = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'device_model.json
 const BLOCK = new Set(((dm.firmware_row_table || {}).rows_not_in_any_panel_list || []).filter(h => h.pid).map(h => h.pid.toLowerCase()));
 const PW = {}; for (const [p, v] of Object.entries(dm.pids.items)) PW[p.toLowerCase()] = v;
 const LEVEL = {}; for (const rows of Object.values(model.lists)) for (const r of rows) if (r.pid && r.level_min != null) LEVEL[r.pid.toLowerCase()] = Math.min(LEVEL[r.pid.toLowerCase()] ?? 9, r.level_min);
+// ---- klucze opisowe zamiast PID (data/keys.json = to samo zrodlo, z ktorego generowany jest model_keys.inc firmware); klienci widza TYLKO klucze i wartosci przeskalowane
+const KEYS = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'keys.json'), 'utf8')).keys; const KBYPID = {}; for (const [k, e] of Object.entries(KEYS)) KBYPID[e.pid.toLowerCase()] = k;
+const KMETA = k => { const e = KEYS[k]; return { key: k, type: e.type, unit: e.unit, mode: e.mode, min: e.min, max: e.max, step: e.step, kind: e.kind, level_min: e.level_min, writable: e.writable, stream: e.stream, scale_unconfirmed: e.scale_unconfirmed }; };
+const dirty = new Set();   // PID-y zapisane przez klienta: ich wartosc w 'settings' jest juz w jednostkach inzynierskich (reszta to surowe wartosci domyslne z modelu -> / div)
+const kval = k => { const e = KEYS[k], pid = e.pid.toLowerCase(); if (dirty.has(pid)) return settings[pid]; const L = live()[e.pid]; if (L !== undefined) return L; let v = settings[pid]; if (v === undefined) { v = Number((PW[pid] || {}).default); if (!Number.isFinite(v)) v = 0; } return +(v / e.div).toPrecision(10); };   // surowa wartosc domyslna z modelu / div = jednostki inzynierskie
+const toKeys = v => { const o = {}; for (const [pid, x] of Object.entries(v)) { const k = KBYPID[pid.toLowerCase()]; if (k) o[k] = x; } return o; };
+const isKeyChars = s => /^[a-z0-9_.]+$/.test(s);
 const sessions = new Map(); const fails = new Map();
 const S = { mode: 'readonly' };
 const settings = {}; for (const rows of Object.values(model.lists)) for (const r of rows) if (r.pid) settings[r.pid.toLowerCase()] = r.default ?? 0;
@@ -61,7 +68,7 @@ const srv = http.createServer(async (req, res) => {
   }
   if (p === '/api/setup' && req.method === 'POST') return json(res, 409, { ok: false, code: 'already_configured' });   // atrapa jest zawsze skonfigurowana (haslo demo)
   if (p === '/api/recover' && req.method === 'POST') { const b = await body(req); if (String(b.code || '') !== 'DEMO-DEMO-DEMO-DEMO-DEMO') return json(res, 403, { ok: false, code: 'bad_code' }); if (String(b.new || '').length < 8) return json(res, 400, { ok: false, code: 'bad_request' }); return json(res, 200, { ok: true }); }   // atrapa: haslo nie zmienia sie (zawsze demo)
-  if (p === '/api/identity') return json(res, 200, { ok: true, id: DEV.id, name: DEV.name, model: 'TeklaPellet', fw: '0.3.0', api: 2, node: 95, setup_needed: false, recovery: true });
+  if (p === '/api/identity') return json(res, 200, { ok: true, id: DEV.id, name: DEV.name, model: 'TeklaPellet', fw: '0.3.0', api: 2, node: 95, setup_needed: false, recovery: true, keys: 1 });
   if (p === '/api/pair' && req.method === 'POST') {
     const b = await body(req), f = fails.get(ip) || { n: 0, t: 0 }; if (f.n >= 5 && Date.now() - f.t < 60000) return json(res, 429, { ok: false, code: 'locked' });
     if (!b.name || b.name.length > 23 || /["\\]/.test(b.name)) return json(res, 400, { ok: false, code: 'bad_name' });
@@ -88,6 +95,19 @@ const srv = http.createServer(async (req, res) => {
   if (p === '/api/dev/beta' && req.method === 'GET') { if (!okDev(tok)) return json(res, 403, { ok: false, code: 'dev_locked' }); return json(res, 200, { ok: true, version: 'v0.3.0-beta.1', current: 'v0.2' }); }
   if (p === '/api/info') return json(res, 200, { ok: true, id: DEV.id, name: DEV.name, fw: '0.3.0', api: 2, node: 95, can: 'ok', uptime: Math.floor(process.uptime()), client: !!ses.client, write: !!ses.write });
   if (p === '/api/state') return json(res, 200, { ok: true, v: live() });
+  if (p === '/api/v') return json(res, 200, { ok: true, v: toKeys(live()) });
+  if (p === '/api/keys') { const g = u.searchParams.get('group'); if (g !== null && (!isKeyChars(g) || g.includes('.') || g.length > 23)) return json(res, 400, { ok: false, code: 'bad_request' }); const ks = Object.keys(KEYS).sort().filter(k => g === null || k.startsWith(g + '.')); return json(res, 200, { ok: true, schema: 1, count: ks.length, keys: ks.map(KMETA) }); }
+  if (p === '/api/p' && req.method === 'GET') {
+    const kq = u.searchParams.get('keys'), gq = u.searchParams.get('group'); let sel = []; const unknown = [];
+    if (kq !== null) { for (const t of kq.split(',')) { if (!t) continue; if (KEYS[t]) { if (sel.length < 128) sel.push(t); } else if (unknown.length < 6 && t.length < 48 && isKeyChars(t) && !t.startsWith('0x')) unknown.push(t); } }   // adresy (0x...) nie sa kluczami: ignorowane bez echa
+    else if (gq !== null) { if (!isKeyChars(gq) || gq.includes('.') || gq.length > 20) return json(res, 400, { ok: false, code: 'bad_request' }); sel = Object.keys(KEYS).sort().filter(k => k.startsWith(gq + '.')).slice(0, 128); }
+    else return json(res, 400, { ok: false, code: 'bad_request' });
+    const values = {}; for (const k of sel) values[k] = kval(k); return json(res, 200, Object.assign({ ok: true, values }, unknown.length ? { unknown } : {}));
+  }
+  { const mk = p.match(/^\/api\/p\/([a-z0-9_.]{1,63})$/);
+    if (mk && req.method === 'PUT') { if (!ses.write) return json(res, 403, { ok: false, code: 'read_only_client' }); const K = KEYS[mk[1]]; if (!K) return json(res, 404, { ok: false, code: 'unknown_key' });
+      const b = await body(req); if (typeof b.value !== 'number') return json(res, 400, { ok: false, code: 'bad_request' }); const r = plan(K.pid, b.value); if (!r.ok) return json(res, ST[r.code] || 500, { ok: false, code: r.code });
+      settings[K.pid.toLowerCase()] = r.v; dirty.add(K.pid.toLowerCase()); bcast(K.pid, r.v); return json(res, 200, { ok: true, v: r.v }); } }
   if (p === '/api/params' && u.searchParams.get('pids')) { const values = {}; for (const k of u.searchParams.get('pids').split(',')) { const mm = k.match(/^0x([0-9a-fA-F]{1,4})$/); if (!mm) continue; const K = '0x' + mm[1].toUpperCase().padStart(4, '0'); if (FW[K]) values[K] = settings[K.toLowerCase()] ?? live()[K] ?? 0; } return json(res, 200, { ok: true, values }); }
   if (p === '/api/network') return json(res, 200, { ok: true, nodes: [{ node: 4, name: 'Kocioł', state: 'pracuje', age_s: 1 }, { node: 95, name: 'TeklaPellet (ten moduł)', state: 'pracuje', age_s: 0 }] });
   if (p === '/api/wifi/scan') return json(res, 200, { ok: true, networks: [{ ssid: 'DomowaSiec', rssi: -52 }, { ssid: 'Goscinna', rssi: -70 }] });
@@ -117,10 +137,11 @@ const srv = http.createServer(async (req, res) => {
   }
   if (p === '/api/time') { if (req.method === 'POST') { if (!ses.write) return json(res, 403, { ok: false, code: 'read_only_client' }); const b = await body(req); if (typeof b.epoch !== 'number') return json(res, 400, { ok: false, code: 'bad_request' }); if (b.epoch < 1700000000 || b.epoch > 4102444800) return json(res, 422, { ok: false, code: 'range' }); S.boilerTs = Math.trunc(b.epoch); return json(res, 200, { ok: true, epoch: S.boilerTs, boiler_timestamp: S.boilerTs, synced: true }); } return json(res, 200, { ok: true, boiler_timestamp: S.boilerTs || 0, available: true }); }
   const m = p.match(/^\/api\/param\/(0x[0-9a-fA-F]{1,4})$/);
-  if (m && req.method === 'PUT') { if (!ses.write) return json(res, 403, { ok: false, code: 'read_only_client' }); const b = await body(req); if (typeof b.value !== 'number') return json(res, 400, { ok: false, code: 'bad_request' }); const r = plan(m[1], b.value); if (!r.ok) return json(res, ST[r.code] || 500, { ok: false, code: r.code }); settings[m[1].toLowerCase()] = r.v; wss.clients.forEach(c => c.readyState === 1 && c.send(JSON.stringify({ t: 'param', pid: m[1], v: r.v }))); return json(res, 200, { ok: true, v: r.v }); }
+  if (m && req.method === 'PUT') { if (!ses.write) return json(res, 403, { ok: false, code: 'read_only_client' }); const b = await body(req); if (typeof b.value !== 'number') return json(res, 400, { ok: false, code: 'bad_request' }); const r = plan(m[1], b.value); if (!r.ok) return json(res, ST[r.code] || 500, { ok: false, code: r.code }); settings[m[1].toLowerCase()] = r.v; dirty.add(m[1].toLowerCase()); bcast(m[1], r.v); return json(res, 200, { ok: true, v: r.v }); }
   json(res, 404, { ok: false, code: 'not_found' });
 });
 const wss = new WebSocketServer({ server: srv, path: '/ws' });
-wss.on('connection', ws => { let ok = false; ws.on('message', d => { const m = JSON.parse(d); if (m.t === 'sub') { /* atrapa wysyla zawsze komplet */ } if (m.t === 'auth') { ok = sessions.has(m.token); ws.send(JSON.stringify(ok ? { t: 'hello' } : { t: 'err' })); if (ok) ws.send(JSON.stringify({ t: 'live', v: live() })); } }); });
-setInterval(() => { const v = live(); wss.clients.forEach(c => c.readyState === 1 && c.send(JSON.stringify({ t: 'live', v }))); }, 1000);
+function bcast(pid, v) { const kk = KBYPID[pid.toLowerCase()]; wss.clients.forEach(c => { if (c.readyState !== 1) return; if (c.keys) { if (kk) c.send(JSON.stringify({ t: 'param', key: kk, v })); } else c.send(JSON.stringify({ t: 'param', pid, v })); }); }   // klienci "fmt":"keys" dostaja klucz, reszta PID
+wss.on('connection', ws => { let ok = false; ws.on('message', d => { const m = JSON.parse(d); if (m.t === 'sub') { if (m.fmt) ws.keys = m.fmt === 'keys'; /* atrapa wysyla zawsze komplet */ } if (m.t === 'auth') { ok = sessions.has(m.token); ws.keys = m.fmt === 'keys'; ws.send(JSON.stringify(ok ? { t: 'hello' } : { t: 'err' })); if (ok) ws.send(JSON.stringify({ t: 'live', v: ws.keys ? toKeys(live()) : live() })); } }); });
+setInterval(() => { const v = live(), kv = toKeys(v); wss.clients.forEach(c => c.readyState === 1 && c.send(JSON.stringify({ t: 'live', v: c.keys ? kv : v }))); }, 1000);
 srv.listen(PORT, () => console.log('mock http://localhost:' + PORT));

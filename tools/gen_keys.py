@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""Generator kluczy opisowych ("klucze zamiast PID"): data/device_model.json -> data/keys.json + esp/components/tekla_core/gen/model_keys.inc.
+
+Zrodlo prawdy o urzadzeniu = data/device_model.json (655 PID). Klucz ma postac 'grupa.nazwa' (jedna kropka, male litery, cyfry, '_'), np. 'kociol.set_manual_temp',
+'co2.comf_temp_set', 'cwu.comfort_temperature'. Grupa = ekran/obszar panelu (po polsku); nazwa = slug z name_en modelu (po angielsku, bez jednostek).
+Klucze sa STABILNE: jesli data/keys.json juz istnieje, PID-y, ktore maja w nim klucz, ZACHOWUJA go (zmiana algorytmu nie przemianowuje kluczy uzywanych przez klientow);
+nowe PID-y dostaja klucz wg regul; '--rebuild' generuje wszystko od nowa (tylko swiadomie, przy zmianie schematu).
+
+Uruchamianie: normalnie przez 'python3 tools/gen_esp_tables.py' (ten wywoluje generate() po zapisaniu model_pids.inc, z ktorego bierze kodowania i skale zapisu).
+Samodzielnie: 'python3 tools/gen_keys.py [--rebuild]' (wymaga aktualnego model_pids.inc).
+
+Skala (div): wartosc API = surowa / div. Zrodla w kolejnosci: kodowanie zapisu WE_SCALED z modelu (RE MEASURED/STRONG) -> format.scale modelu -> rodzaj odczytu 'na zywo'
+(LK_DC/LK_D10 z live.hpp = /10, stosowany przez /api/state od poczatku) -> 1. PID z jednostka dziesietna w nazwie (dC, dS, dkW, d%, 0.1...), a bez skali w modelu - NIE zgadujemy:
+div=1 i flaga scale_unconfirmed (lista w docs/KLUCZE_ZAMIAST_PID.md)."""
+import json, os, re, sys
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+GEN = os.path.join(ROOT, "esp", "components", "tekla_core", "gen")
+KEYS_JSON = os.path.join(ROOT, "data", "keys.json")
+KEY_RE = re.compile(r"^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$")
+PID_RE = re.compile(r"0x[0-9A-Fa-f]{4}")
+
+GROUPS = ["kociol", "palnik", "co1", "co2", "co3", "co4", "cwu", "bufor", "solary", "kaskada", "magazyn", "statystyki", "konfiguracja", "alarmy", "test_wyjsc", "system"]
+LIST_GROUP = {"KOCIOL": "kociol", "OGRZEWANIE": "co", "CWU": "cwu", "SOLARY": "solary", "BUFOR": "bufor", "KASKADA": "kaskada", "MAGAZYN": "magazyn", "PALNIK": "palnik", "KONFIGURACJA": "konfiguracja", "STATYSTYKI": "statystyki"}
+# PID spoza list panelu: grupa wg nazwy (pierwsza pasujaca regula); brak dopasowania = system
+NAME_RULES = [
+    (r"^(language|parameters set|default settings|compatibility|weather|device type|soft\. version|igne|ssid |key part|sound alarm|settings recovered|is reset|is summer|.*service date|videroom|can io|lambda module|vide room|radiogateway|airflowmeter . sw|inside temp)", "system"),
+    (r"^(ch |room )", "co"),
+    (r"^remote boiler|^cascade", "kaskada"),
+    (r"^(external fuel|ext\. fuel)", "magazyn"),
+    (r"^(hot water|hw1)", "cwu"),
+    (r"^buffer", "bufor"),
+    (r"^solar", "solary"),
+    (r"^(statistics|total fuel|user fuel|how much fuel|total grate)", "statystyki"),
+    (r"^(is fuel reserve|reserve sensor)", "magazyn"),
+    (r"^(outside temp|out temp)", "konfiguracja"),
+    (r"^boiler", "kociol"),
+    (r"^(burner|current burner|power regulator|blower|exh\. fan|exhaust|egt|lambda|oxygen|airflow|min airflow|grate|exchanger|igniter|pellet|burning|fuel consumption|nominal|sec\. air|modulation|fireup|incandescing|pause|pwr reg|virt\.|sweep|refueling|clean |time to grate|is grate|state on closing|min egt|max exh|min fire|blower|start burning|stop burning|boiler image|storage feeder|settings)", "palnik"),
+]
+STRIP = {"kociol": r"^boiler_", "palnik": r"^burner_", "cwu": r"^(hot_water_1_|hot_water_|hw1_)", "co": r"^ch_", "bufor": r"^buffer_", "solary": r"^solar_", "magazyn": r"^(external_fuel_storage_|ext_fuel_stor_|ext_fuel_storage_)", "kaskada": r"^cascade_",
+         "statystyki": r"^statistics_", "alarmy": r"^alarm_", "test_wyjsc": r"^burner_"}
+DECIMAL_UNIT = re.compile(r"^(d[A-Za-z%/]|D[a-z]|0\.1|m%)")   # jednostka dziesietna w nazwie (dC, dS, dkW, d%, dm/s, Dkg/h, 0.1bar...)
+UNIT_DEC = {"dC": "°C", "dS": "s", "dkW": "kW", "d%": "%", "dm/s": "m/s", "Dkg/h": "kg/h", "dkg/h": "kg/h", "0.1%": "%", "0.1bar": "bar", "0.1s": "s"}
+UNIT_FIX = {"C": "°C"}
+# PID-y, dla ktorych klienci stosuja skale spoza modelu (Android Compat.kt: tlen = 0x2120 / 100, MEASURED emu_probe 2026-12-03) albo skala jest podejrzana (0x371F, rodzina Lambda); div=1 + flaga, do potwierdzenia RE
+EXTRA_UNCONFIRMED = {0x2120, 0x371F}
+
+
+def bracket_unit(s):
+    m = re.search(r"\[([^\]]*)\]", (s or "").strip()); return m.group(1) if m else None
+
+
+def slugify(name, group):
+    n = re.sub(r"\s*\[[^\]]*\]\s*", " ", name or "").strip().lower()
+    n = re.sub(r"\(([0-9]+)\)", r" \1", n)
+    n = re.sub(r"-(\d)", r"m\1", n).replace("%", "pct")   # 'temp for -20C' -> temp_for_m20c (minus), '30%' -> 30pct
+    n = re.sub(r"[^a-z0-9]+", "_", n).strip("_")
+    if group in STRIP and re.sub(STRIP[group], "", n) not in ("", n): n = re.sub(STRIP[group], "", n)
+    return n
+
+
+def read_enc(path):   # model_pids.inc (wygenerowany przez gen_esp_tables.py): pid -> (kodowanie, skala)
+    enc = {}
+    for l in open(path, encoding="utf-8"):
+        m = re.match(r"\s*\{0x([0-9A-F]{4}), (\w+), (\w+), (-?\d+)LL, (-?\d+)LL, (\w+), ([\d.e+-]+)f\}", l)
+        if m: enc[int(m.group(1), 16)] = (m.group(6), float(m.group(7)))
+    return enc
+
+
+def read_live(path):   # live.hpp: pid -> rodzaj odczytu (LK_*)
+    return {int(a, 16): k for a, k in re.findall(r"\{(0x[0-9A-Fa-f]{4}), (LK_\w+)", open(path, encoding="utf-8").read())}
+
+
+def generate(rebuild=False, quiet=False):
+    m = json.load(open(os.path.join(ROOT, "data", "device_model.json"), encoding="utf-8"))
+    items = {int(p, 16): v for p, v in m["pids"]["items"].items()}
+    enc = read_enc(os.path.join(GEN, "model_pids.inc"))
+    live = read_live(os.path.join(ROOT, "esp", "components", "tekla_core", "include", "tekla", "live.hpp"))
+    assert set(enc) == set(items), "model_pids.inc nieaktualny wzgledem modelu (uruchom tools/gen_esp_tables.py)"
+    for p in live: assert p in items, "PID z live.hpp (0x%04X) nie istnieje w modelu" % p
+    # ---- informacje z list NASTAW (grupa, rodzaj, krok, poziom, instancja obwodu CO = baza + n - 1)
+    linfo = {}
+    for lk, rows in m["lists"]["items"].items():
+        cls = lk.split("|")[1]; inst = int(lk.split("|")[0], 16) if cls == "OGRZEWANIE" else 0
+        for r in rows:
+            if not r.get("pid"): continue
+            pid = int(r["pid"], 16) + (inst - 1 if inst > 1 else 0)
+            lv = r.get("level_min", 3) if r.get("level_min") is not None else 3
+            d = {"cls": cls, "inst": inst, "kind": r.get("kind") or "number", "step": r.get("step"), "level": lv, "unit": bracket_unit(r.get("label_pl"))}
+            if pid not in linfo or lv < linfo[pid]["level"]: linfo[pid] = d
+    tests = {int(r["test_pid"], 16) for r in m["outputs_test"]["rows"]}
+    # ---- biegi kolejnych PID-ow o tej samej nazwie (rodziny obwodow CO po 4; wpisy alarmow po 20)
+    pids = sorted(items); run_pos = {}; i = 0
+    while i < len(pids):
+        j = i
+        while j + 1 < len(pids) and pids[j + 1] == pids[j] + 1 and items[pids[j + 1]]["name_en"] == items[pids[i]]["name_en"] and items[pids[i]]["name_en"].strip(): j += 1
+        for k in range(i, j + 1): run_pos[pids[k]] = (k - i, j - i + 1)
+        i = j + 1
+
+    def classify(pid):   # -> (grupa, instancja 0|1..4)
+        v = items[pid]; nm = v["name_en"].strip(); low = nm.lower(); pos, ln = run_pos[pid]
+        if 0x4010 <= pid <= 0x404D: return "alarmy", 0
+        inst = 0
+        if pid in linfo and linfo[pid]["inst"]: inst = linfo[pid]["inst"]
+        elif ln == 4 and re.match(r"^(ch |room )", low): inst = pos + 1
+        if pid in tests or (v["mode"] == "command" and re.search(r"\btest\b", low)): return "test_wyjsc", inst
+        if pid in linfo:
+            g = LIST_GROUP[linfo[pid]["cls"]]
+            return ("co%d" % inst if g == "co" else g), (inst if g == "co" else 0)
+        for rx, g in NAME_RULES:
+            if re.match(rx, low):
+                if g == "co" and not inst: return "kociol", 0   # pojedynczy 'CH mixer state' (0x216F, zestaw 'na zywo' ekranu Kociol) - nie nalezy do rodziny obwodow
+                return ("co%d" % inst if g == "co" else g), (inst if g == "co" else 0)
+        return "system", 0
+
+    old = {}
+    if os.path.exists(KEYS_JSON) and not rebuild:
+        for k, e in json.load(open(KEYS_JSON, encoding="utf-8"))["keys"].items(): old[int(e["pid"], 16)] = k
+    used = {}
+    for pid in sorted(old):
+        if pid in items: used[old[pid]] = pid
+    unnamed = 0; assigned = dict((p, k) for k, p in used.items()); cls_of = {}
+    for pid in pids:
+        g, inst = classify(pid); cls_of[pid] = (g, inst)
+        if pid in assigned: continue
+        v = items[pid]; nm = v["name_en"].strip(); bare = re.sub(r"\s*\[[^\]]*\]\s*", " ", nm).strip()
+        gb = re.sub(r"\d+$", "", g)   # co1..co4 -> 'co' (reguly skracania po grupie bazowej)
+        pos, ln = run_pos[pid]
+        if not bare:
+            unnamed += 1; slug = "unnamed_%02d" % unnamed
+        else:
+            slug = slugify(nm, "test_wyjsc" if g == "test_wyjsc" else gb)
+            if g == "test_wyjsc": slug = re.sub(r"(_test)$", "", slug) or slug
+            if ln > 1 and not (inst and ln == 4): slug += "_%d" % pos   # alarmy: rejestr_0.._19 (numer wpisu = n z /api/alarms)
+            if g == "test_wyjsc" and inst: slug = "co%d_%s" % (inst, re.sub(r"^ch_", "", slug))
+        if not re.match(r"^[a-z]", slug): slug = "p_" + slug
+        key = g + "." + slug; base = key; n = 1
+        if key in used:   # kolizja nazw: najpierw sufiks jednostki (np. _min), potem _alt, _alt2...
+            us = re.sub(r"[^a-z0-9]+", "", (bracket_unit(nm) or "").lower()); uo = re.sub(r"[^a-z0-9]+", "", (bracket_unit(items[used[key]]["name_en"]) or "").lower())
+            if us and us != uo and base + "_" + us not in used: key = base + "_" + us
+        while key in used:
+            n += 1; key = base + ("_alt" if n == 2 else "_alt%d" % (n - 1))
+        used[key] = pid; assigned[pid] = key
+    # ---- metadane
+    out = {}; unconfirmed = []
+    for pid in pids:
+        v = items[pid]; key = assigned[pid]; g, inst = cls_of[pid]; e, sc = enc[pid]; fs = (v.get("format") or {}).get("scale"); lk = live.get(pid); li = linfo.get(pid)
+        def inv(s): r = round(1.0 / s); assert r >= 1 and abs(1.0 / s - r) < 1e-3, "skala %s nie jest odwrotnoscia calkowita (%s)" % (s, key); return int(r)
+        d_enc = inv(sc) if e == "WE_SCALED" else None
+        d_fmt = inv(float(fs)) if fs not in (None, 1, 1.0) else None
+        d_live = 10 if lk in ("LK_DC", "LK_D10") else None
+        cand = {x for x in (d_enc, d_fmt, d_live) if x}
+        assert len(cand) <= 1, "%s (%s): sprzeczne skale enc=%s fmt=%s live=%s" % (key, hex(pid), d_enc, d_fmt, d_live)
+        div = cand.pop() if cand else 1
+        writable = v["mode"] in ("setting", "command") and e not in ("WE_NONE", "WE_OTHER", "WE_BLOCKED")
+        if writable: assert div == (d_enc or 1), "%s: zapisywalny, a skala odczytu (%d) != skala zapisu (%d)" % (key, div, d_enc or 1)
+        nm = v["name_en"].strip(); bu = bracket_unit(nm); unit = (li or {}).get("unit") or bu or ""
+        if not (li or {}).get("unit"):
+            if div > 1: unit = UNIT_DEC.get(unit, unit)
+            unit = UNIT_FIX.get(unit, unit)
+        unconf = False
+        if div == 1 and bu and DECIMAL_UNIT.match(bu) and not (li or {}).get("unit"): unconf = True
+        elif div == 1 and v["type"] == "s16" and v["max"] == 1500 and re.search(r"temp", nm.lower()) and lk is None and (bu in (None, "C")): unconf = True   # zakres 0..1500 jak dC (RE nie potwierdzil skali)
+        if pid in EXTRA_UNCONFIRMED and div == 1: unconf = True
+        if unconf: unconfirmed.append(key)
+        step = (li or {}).get("step")
+        out[key] = {"pid": "0x%04X" % pid, "instance": inst, "type": v["type"] if v["type"] != "u32?" else "u32", "mode": v["mode"], "unit": unit or None, "div": div,
+                    "min": round(v["min"] / div, 6), "max": round(v["max"] / div, 6), "step": round((step if step else 1) / div, 6), "dec": "state" if lk == "LK_STATE" else "typed",
+                    "kind": (li or {}).get("kind") or "number", "level_min": (li or {})["level"] if li else 3, "writable": writable, "stream": lk is not None, "scale_unconfirmed": unconf}
+    # ---- kontrole
+    assert len(out) == len(items) == len(set(assigned.values())), "klucze nie pokrywaja 1:1 PID-ow modelu"
+    for k, e in out.items():
+        assert KEY_RE.match(k) and len(k) <= 63, "zly format klucza: " + k
+        assert not PID_RE.search(k), "klucz zawiera adres: " + k
+    if not quiet and old:
+        gone = sorted(set(old) - set(items)); print("keys: PID-y z keys.json nieobecne w modelu (pominiete): %s" % [hex(x) for x in gone]) if gone else None
+    doc = {"schema": 1, "evidence": "STRONG: klucze generowane z data/device_model.json (655 PID) przez tools/gen_keys.py; skala wg RE tam, gdzie model ja ma (MEASURED/STRONG), reszta div=1 (scale_unconfirmed)",
+           "note": "Zrodlo kluczy w repo. Tabela klucz <-> PID istnieje TYLKO tu i w firmware ESP (esp/components/tekla_core/gen/model_keys.inc); klienci znaja wylacznie klucze. Nie edytowac recznie (generator zachowuje istniejace klucze).",
+           "groups": GROUPS, "count": len(out), "scale_unconfirmed": unconfirmed, "keys": out}
+    os.makedirs(os.path.dirname(KEYS_JSON), exist_ok=True)
+    head = json.dumps({k: v for k, v in doc.items() if k != "keys"}, ensure_ascii=False, indent=1)[:-2]   # nagłówek; klucze: jedna linia na klucz (czytelny diff)
+    body = ",\n".join("  %s: %s" % (json.dumps(k), json.dumps(e, ensure_ascii=False)) for k, e in out.items())
+    open(KEYS_JSON, "w", encoding="utf-8").write(head + ',\n "keys": {\n' + body + "\n }\n}\n")
+    write_inc(out)
+    if not quiet:
+        from collections import Counter
+        print("keys: %d kluczy, grup: %s, scale_unconfirmed: %d -> data/keys.json, gen/model_keys.inc" % (len(out), dict(Counter(k.split(".")[0] for k in out)), len(unconfirmed)))
+    return out
+
+
+def write_inc(out):
+    units = [""]; kinds = []
+    for e in out.values():
+        if (e["unit"] or "") not in units: units.append(e["unit"] or "")
+        if e["kind"] not in kinds: kinds.append(e["kind"])
+    ents = sorted(out.items(), key=lambda kv: int(kv[1]["pid"], 16))   # tablica posortowana po PID (jak kPids)
+    order = sorted(range(len(ents)), key=lambda i: ents[i][0])           # indeksy posortowane po kluczu (wyszukiwanie binarne strcmp)
+    L = ["// GENEROWANE przez tools/gen_keys.py (wywolywane z tools/gen_esp_tables.py) z data/keys.json - nie edytowac recznie",
+         "// {klucz, pid, div (wartosc API = surowa / div), krok (surowy), odczyt (0 = wg typu, 1 = mlodszy bajt), rodzaj, jednostka, level_min, flagi (1 = skala niepotwierdzona w RE, 2 = w zestawie 'na zywo')}",
+         "// Wymaga: enum KeyKind/KeyDec i kUnitNames/kKindNames zdefiniowanych w keys.hpp przed include."]
+    uni = "static const char* const kUnitNames[] = {" + ", ".join('"%s"' % u for u in units) + "};"
+    kin = "static const char* const kKindNames[] = {" + ", ".join('"%s"' % k for k in kinds) + "};"
+    rows = []
+    for k, e in ents:
+        assert e["step"] * e["div"] <= 65535 and e["step"] * e["div"] >= 0
+        rows.append('  {"%s", %s, %d, %d, %d, %d, %d, %d, %d},' % (k, e["pid"], e["div"], round(e["step"] * e["div"]), 1 if e["dec"] == "state" else 0, kinds.index(e["kind"]), units.index(e["unit"] or ""), e["level_min"], (1 if e["scale_unconfirmed"] else 0) | (2 if e["stream"] else 0)))
+    ordl = "static const uint16_t kKeyOrder[] = {" + ", ".join(str(i) for i in order) + "};"
+    open(os.path.join(GEN, "model_keys.inc"), "w", encoding="utf-8").write("\n".join(L) + "\n" + uni + "\n" + kin + "\nstatic const KeyEntry kKeys[] = {\n" + "\n".join(rows) + "\n};\n" + ordl + "\n")
+
+
+if __name__ == "__main__":
+    generate(rebuild="--rebuild" in sys.argv)

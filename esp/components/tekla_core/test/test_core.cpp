@@ -8,6 +8,7 @@
 #include "tekla/netcfg.hpp"
 #include "tekla/ecdsa_der.hpp"
 #include "tekla/identity.hpp"
+#include "tekla/keys.hpp"
 #include <vector>
 #include <fstream>
 #include <iterator>
@@ -108,5 +109,46 @@ int main() {
     CHECK(!static_ip_ok(ip, m, ip) && !static_ip_ok(0x7F000001u, 0xFF000000u, 0x7F000002u) && !static_ip_ok(ip, 0xFF00FF00u, gw));
     const uint8_t mac[6] = {0x34, 0x85, 0x18, 0xAB, 0xCD, 0xEF}; char id[24], h[24]; device_id(mac, id, sizeof id); device_host(mac, h, sizeof h); CHECK(!strcmp(id, "tp-348518abcdef") && !strcmp(h, "teklapellet-abcdef"));
     CHECK(name_ok("Kociol dom") && name_ok("Zażółć") && !name_ok("") && !name_ok("a\"b") && !name_ok("a\\b") && !name_ok("123456789012345678901234") && !name_ok(nullptr)); }
+  // ---- klucze opisowe zamiast PID (keys.hpp): tlumaczenie klucz <-> PID, skale, zapis w jednostkach inzynierskich, brak adresow w metadanych
+  {
+    CHECK(kKeyCount == kPidCount);                                                                  // kazdy PID modelu ma klucz (1:1)
+    for (size_t i = 0; i < kKeyCount; i++) {
+      const KeyEntry& k = kKeys[i]; CHECK(find_pid(k.pid) != nullptr); CHECK(i == 0 || kKeys[i - 1].pid < k.pid); CHECK(find_key(k.key) == &k); CHECK(key_for_pid(k.pid) == &k);   // spojnosc tabel i obu wyszukiwan
+      size_t L = strlen(k.key); CHECK(L >= 3 && L <= 63 && strchr(k.key, '.') && strchr(k.key, '.') == strrchr(k.key, '.'));
+      for (size_t j = 0; j < L; j++) { char c = k.key[j]; CHECK((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '.'); }
+      CHECK(!(strstr(k.key, "0x")) && k.div >= 1 && k.unit < sizeof kUnitNames / sizeof kUnitNames[0] && k.kind < sizeof kKindNames / sizeof kKindNames[0]);
+      char meta[320]; size_t ml = key_meta_json(&k, meta, sizeof meta); CHECK(ml > 0);                // metadane mieszcza sie w buforze i nie zawieraja adresu rejestru
+      for (size_t j = 0; j + 5 < ml; j++) if (meta[j] == '0' && (meta[j + 1] == 'x' || meta[j + 1] == 'X')) { bool hex = true; for (int h = 2; h < 6; h++) { char c = meta[j + h]; if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'))) hex = false; } CHECK(!hex); }
+      if (key_writable(&k)) {                                                                       // skala zapisu = skala odczytu: wartosc min/div i max/div wraca jako surowe min/max (round-trip)
+        const PidEntry* e = find_pid(k.pid); WriteResult wmin = plan_write_key(&k, 4, (double)e->min / k.div), wmax = plan_write_key(&k, 4, (double)e->max / k.div);
+        CHECK(wmin.err == WriteErr::Ok && wmax.err == WriteErr::Ok && (int64_t)(int32_t)wmin.raw == e->min && wmax.raw == (uint32_t)e->max);
+      }
+    }
+    for (size_t i = 0; i < kLiveCount; i++) { const KeyEntry* k = key_for_pid(kLive[i].pid); CHECK(k && (k->flags & KF_STREAM)); }   // kazdy PID zestawu 'na zywo' ma klucz i flage stream
+    CHECK(!find_key("") && !find_key("kociol") && !find_key("kociol.") && !find_key("kociol.temp_") && !find_key("kociol.tem") && !find_key("zzz.zzz") && !find_key("0x2001"));
+    CHECK(find_key("kociol.temp", 11) == find_key("kociol.temp") && find_key("kociol.temp", 11)->pid == 0x2001 && !find_key("kociol.temp", 10));
+    // odczyt: temperatura kotla 669 (s16, dC) -> 66.9; znak s16: 0xFFEB -> -2.1; stan wyjscia 0x0101 -> 1
+    { const KeyEntry* k = find_key("kociol.temp"); CHECK(k && k->div == 10 && key_decode(k, 669) == 66.9);
+      k = key_for_pid(0x3721); CHECK(k && k->div == 10 && key_decode(k, 0xFFEB) == -2.1 && key_decode(k, 0x0000FFEB) < 0);                   // outside temp averaged: ujemna z poprawnym znakiem
+      k = key_for_pid(0x2277); CHECK(k && k->dec == KD_STATE && key_decode(k, 0x0101) == 1 && key_decode(k, 0x0100) == 0 && k->div == 1);
+      k = key_for_pid(0x2257); CHECK(k && k->div == 10 && key_decode(k, 211) == 21.1 && key_decode(k, 300) == 30.0); }
+    // zapis przez klucz: wartosc w jednostkach inzynierskich -> surowa (21.1 degC -> 211), zakres, brak kodowania, niezapisywalne
+    { const KeyEntry* k = find_key("co1.comf_temp_set"); CHECK(k && k->pid == 0x2032 && k->div == 10); WriteResult w1 = plan_write_key(k, 4, 21.1); CHECK(w1.err == WriteErr::Ok && w1.raw == 211 && w1.frame.data[4] == 211);
+      k = find_key("co3.comf_temp_set"); CHECK(k && k->pid == 0x2034); WriteResult w3 = plan_write_key(k, 4, 15.0); CHECK(w3.err == WriteErr::Ok && w3.raw == 150); CHECK(plan_write_key(k, 4, 14.9).err == WriteErr::OutOfRange && plan_write_key(k, 4, 30.1).err == WriteErr::OutOfRange);
+      k = find_key("kociol.set_manual_temp"); CHECK(k && k->pid == 0x2003 && plan_write_key(k, 4, 66).raw == 66 && plan_write_key(k, 4, 90).err == WriteErr::OutOfRange && plan_write_key(k, 4, 66.4).raw == 66);
+      CHECK(plan_write_key(find_key("kociol.temp"), 4, 20).err == WriteErr::NotWritable);                                   // live
+      CHECK(plan_write_key(find_key("system.default_settings_request"), 4, 1).err == WriteErr::NoEncoding && plan_write_key(find_key("system.parameters_set_number"), 4, 1).err == WriteErr::NoEncoding);   // 0x0005 / 0x0004 bez zapisu
+      CHECK(!key_writable(find_key("system.default_settings_request")) && !key_writable(find_key("system.parameters_set_number")) && key_writable(find_key("kociol.set_manual_temp")));
+      CHECK(plan_write_key(find_key("kociol.set_manual_temp"), 4, 1.0 / 0.0).err == WriteErr::OutOfRange);                  // inf/NaN
+      k = find_key("palnik.max_feeding"); CHECK(k && k->pid == 0x2257 && plan_write_key(k, 4, 2.5).raw == 25 && plan_write_key(k, 4, 0.5).err == WriteErr::OutOfRange); }
+    // PID-y bez skali w modelu (0x2166-2169, 0x2305-2308, 0x371B-371D, 0x200A-0x200C): skala 1 i flaga 'niepotwierdzona'
+    for (uint16_t pid : {0x2166, 0x2169, 0x2305, 0x2308, 0x371B, 0x371C, 0x371D, 0x200A, 0x200C}) { const KeyEntry* k = key_for_pid(pid); CHECK(k && k->div == 1 && (k->flags & KF_SCALE_UNCONFIRMED)); }
+    // JSON: metadane i para klucz:wartosc (live), bez PID
+    { char b[400]; size_t l = key_meta_json(find_key("co1.comf_temp_set"), b, sizeof b); CHECK(l && strstr(b, "\"key\":\"co1.comf_temp_set\"") && strstr(b, "\"unit\":\"°C\"") && strstr(b, "\"min\":15") && strstr(b, "\"max\":30") && strstr(b, "\"step\":0.1") && strstr(b, "\"writable\":true") && strstr(b, "\"mode\":\"setting\""));
+      CHECK(key_meta_json(find_key("co1.comf_temp_set"), b, 40) == 0);                                                      // za maly bufor
+      LiveItem it[3] = {{0x2001, 66.9}, {0x1234, 1}, {0x3721, -2.9}}; char o[200]; size_t used = 0; size_t n = json_keys_pairs(it, 3, o, sizeof o, &used, false);
+      CHECK(used == 3 && n > 0 && !strcmp(o, "\"kociol.temp\":66.9,\"konfiguracja.outside_temperature_averaged\":-2.9")); n = json_keys_pairs(it, 1, o, sizeof o, &used, true); CHECK(o[0] == ',' && used == 1);
+      char tiny[8]; n = json_keys_pairs(it, 3, tiny, sizeof tiny, &used, false); CHECK(n == 0 && used == 0); }                // nic sie nie miesci: used = 0 (wywolujacy musi to wykryc)
+  }
   printf(fails ? "TESTY: %d BLEDOW\n" : "TESTY OK\n", fails); return fails ? 1 : 0;
 }

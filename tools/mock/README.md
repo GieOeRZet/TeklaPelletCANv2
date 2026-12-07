@@ -11,3 +11,5 @@ Uruchomienie: `npm install && node server.js` (port 8099, hasło `demo`, PIN-y `
 
 
 **Stan 2026-11-29:** atrapa obsługuje tylko API (klient WWW wycofany do `archiwum_v1/klient_www_v2/`). Kontrakt zgodny z `docs/API_ESP.md`: parowanie z `write`, `GET/POST /api/clients`, `403 read_only_client`, `/api/time`; brak `/api/mode` i `/api/level`. Hasło `demo`.
+
+**Stan 2026-12-07 (klucze, etap 1):** atrapa obsługuje także API kluczy (`GET /api/keys`, `/api/v`, `/api/p?keys=|group=`, `PUT /api/p/<klucz>`, WS `fmt:"keys"`; tabela z `data/keys.json`), `e2e.js` sprawdza kontrakt i brak adresów rejestrów w odpowiedziach. Opis: `docs/KLUCZE_ZAMIAST_PID.md`.
