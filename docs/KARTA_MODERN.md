@@ -22,11 +22,14 @@ entry_id: abc          # gdy kilka modulow
 mode: auto             # auto (motyw HA) | dark | light
 level: 0               # 0..3, nadpisuje poziom z PIN
 screen: cwu:nastawy    # home|menu|config|kociol|palnik|co1..co4|cwu|bufor|solary|kaskada|magazyn|alarmy|info|test_wyjsc|statystyki|siec|internet|program; ":nastawy" = lista nastaw
+mirror: false          # true = LUSTRO: poziom 0 na stale, calkowicie bez zapisu (level i PIN ignorowane); patrz docs/KARTA_MIRROR.md
 ```
+
+**`mirror: true` (tryb lustra, niewydane):** karta pokazuje tylko to, co ma poziom 0, i niczego nie zapisuje do kotla - listy nastaw tylko do odczytu, okna zapisu (tryb, Zasilanie, Paliwo, Program, edycja, POTWIERDZ alarmu, Test wyjsc, zegar, PIN) sa nieaktywne, a komendy `write`/`alarm_ack` sa blokowane takze w `_write` i `callWS`. Dziala razem z `screen`. Opis: `docs/KARTA_MIRROR.md`.
 
 ## DEV i weryfikacja
 
-`cd tools/card_dev && node modern_server.js` (port 8131; `server.js` classic bez zmian) -> `http://localhost:8131/dev_modern.html?s=full&screen=cwu:nastawy&level=1&mode=dark&w=390` (`w` = szerokosc karty, `real=1` = jak w prawdziwym HA: live tylko z PID-ow zestawu live, reszta przez `read`). Zrzuty: `NODE_PATH=$(npm root -g) node modern_shot.js <katalog> [filtr]` (21 ekranow x telefon/szeroki x ciemny/jasny), `modern_dlgshot.js` (okna), **testy prawdziwych klikow myszy** `modern_click.js` (zapis po OK, anulowanie, potwierdzenie Zasilania, Podaj paliwo, PIN 900, alarm_ack, Program, Test wyjsc, CO3 -> 0x2034): wynik 21/21 OK. Zrzuty: `docs/zrzuty_karta_modern/`.
+`cd tools/card_dev && node modern_server.js` (port 8131; `server.js` classic bez zmian) -> `http://localhost:8131/dev_modern.html?s=full&screen=cwu:nastawy&level=1&mode=dark&w=390` (`mirror=1` = tryb lustra; test: `node mirror_click.js`) (`w` = szerokosc karty, `real=1` = jak w prawdziwym HA: live tylko z PID-ow zestawu live, reszta przez `read`). Zrzuty: `NODE_PATH=$(npm root -g) node modern_shot.js <katalog> [filtr]` (21 ekranow x telefon/szeroki x ciemny/jasny), `modern_dlgshot.js` (okna), **testy prawdziwych klikow myszy** `modern_click.js` (zapis po OK, anulowanie, potwierdzenie Zasilania, Podaj paliwo, PIN 900, alarm_ack, Program, Test wyjsc, CO3 -> 0x2034): wynik 21/21 OK. Zrzuty: `docs/zrzuty_karta_modern/`.
 
 ## Luki / OPEN
 

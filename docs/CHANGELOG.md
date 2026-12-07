@@ -1,3 +1,11 @@
+## Niewydane (opcja mirror)
+Tylko karty HA (`teklapelletcan-card.js`, `teklapelletcan-modern-card.js`); bez zmiany `VERSION`. Restart HA + Ctrl+F5 po aktualizacji. Opis: `docs/KARTA_MIRROR.md`.
+- **Nowa opcja karty `mirror: true`** (domyslnie false) w obu kartach: tryb LUSTRA - poziom 0 na stale (`level` i okno PIN ignorowane/niedostepne, wiersz PIN znika z MENU, ekrany poziomu > 0 ukryte takze przez `screen`) i calkowicie bez zapisu do kotla.
+- Listy nastaw tylko do odczytu; okna zapisu (tryb AUTO/MAN/CO/CWU, Zasilanie, Paliwo + "Podaj paliwo", Program/dzien i Kopiuj, edytor Nazwa, zegar, PIN) nie otwieraja sie; Test wyjsc, Jezyk, Alarm dzwiekowy i przelaczniki Internet nieklikalne; Alarmy bez przycisku POTWIERDZ; kursor nad elementami zapisu nie jest "pointer".
+- Ostatnia linia obrony: `_write` zwraca blad bez wywolania ws, a `hass.callWS` w mirror przepuszcza tylko odczyt (`read`/`alarms`/`network`) - `write` i `alarm_ack` sa odrzucane na poziomie karty.
+- DEV: parametr `?mirror=1` w `tools/card_dev/dev.html` i `dev_modern.html`; test `tools/card_dev/mirror_click.js` (prawdziwa mysz, obie karty).
+- Bez opcji `mirror` zachowanie kart bez zmian (modern_click.js, zrzuty classic bez roznic).
+
 ## Niewydane (klucze, etap 1)
 **Moduł ESP: wymaga OTA (nowe API); klienci bez zmian** (etap 1 jest addytywny: PID-owe punkty działają jak dotąd). Bez zmiany `VERSION`/manifestu. Decyzja właściciela 2026-12-07 „klucze zamiast PID”; opis: `docs/KLUCZE_ZAMIAST_PID.md`, kontrakt: `docs/API_ESP.md` sekcja 6a.
 - **Klucze opisowe** (`kociol.set_manual_temp`, `co2.comf_temp_set`, ...) dla wszystkich 655 PID-ów: `tools/gen_keys.py` (wywoływany z `tools/gen_esp_tables.py`) generuje `data/keys.json` (klucz -> PID, instancja, typ, skala, zakres, tryb, poziom; klucze stabilne) i `esp/components/tekla_core/gen/model_keys.inc` (ok. 28 KB flash).
