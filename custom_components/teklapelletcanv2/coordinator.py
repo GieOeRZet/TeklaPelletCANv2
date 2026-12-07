@@ -56,6 +56,7 @@ class TeklaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             v = await self.api.state()
             if self._n % 12 == 0:
                 self.info = await self.api.info()
+            if self._n % 3 == 0:   # diagnostyka (m.in. stan CAN dla czujnika "Kociol (CAN)") co ok. 15 s
                 try:
                     self.diag = await self.api.diag()
                 except TeklaError:   # starsze firmware bez /api/diag

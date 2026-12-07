@@ -12,7 +12,7 @@ from .entity import TeklaEntity
 
 async def async_setup_entry(hass, entry, async_add_entities):
     c = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities([TeklaConnected(c), TeklaAlarm(c)])
+    async_add_entities([TeklaConnected(c), TeklaBoilerCan(c), TeklaAlarm(c)])
 
 
 class TeklaConnected(TeklaEntity, BinarySensorEntity):
@@ -37,6 +37,33 @@ class TeklaConnected(TeklaEntity, BinarySensorEntity):
         a = {k: i.get(k) for k in ("fw", "api", "can", "uptime", "id") if i.get(k) is not None}
         a["zapis"] = bool(self.coordinator.entry.data.get("write"))
         return a
+
+
+class TeklaBoilerCan(TeklaEntity, BinarySensorEntity):
+    """Kociol (CAN): wlaczony, gdy modul odbiera ramki z magistrali CAN (diag.can); wylaczony = modul zyje, ale kociol/magistrala nie odpowiada."""
+    _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
+    _attr_name = "Kocioł (CAN)"
+
+    def __init__(self, coordinator):
+        super().__init__(coordinator)
+        self._attr_unique_id = f"{self._dev}_can"
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.last_update_success
+
+    @property
+    def is_on(self) -> bool | None:
+        d = self.coordinator.diag or {}
+        if "can" in d:
+            return bool(d.get("can"))
+        i = self.coordinator.info or {}
+        return (i.get("can") == "ok") if "can" in i else None
+
+    @property
+    def extra_state_attributes(self):
+        d = self.coordinator.diag or {}
+        return {k: d.get(k) for k in ("can_age_ms",) if d.get(k) is not None}
 
 
 ALARM_TEXTS: dict[str, str] = json.loads((Path(__file__).parent / "alarm_codes.json").read_text(encoding="utf-8"))   # kod -> tekst panelu (PL)
