@@ -3,7 +3,7 @@
 - [INDEKS_RE_GDZIE_SPRAWDZAC.md](INDEKS_RE_GDZIE_SPRAWDZAC.md): gdzie szukać reguł w RE przed każdą zmianą zachowania
 - [PLAN_GLOWNY_2026-12-08.md](PLAN_GLOWNY_2026-12-08.md): pełna lista zadań, decyzji i ryzyk (wątki A–D)
 
-Aktualna wersja: plik `VERSION` w korzeniu repo (jedno źródło dla firmware ESP, aplikacji Android, integracji HA i wydań). Opis projektu, zrzuty i szybki start: [README.md](../README.md) w korzeniu repo.
+Aktualne wersje: pliki `versions/firmware`, `versions/android`, `versions/ha` (osobne linie wersji komponentów; jedno źródło prawdy na komponent). Opis projektu, zrzuty i szybki start: [README.md](../README.md) w korzeniu repo.
 
 ## Dokumentacja
 
@@ -35,7 +35,7 @@ Poniższe dokumenty są dla deweloperów i agentów (stan prac, kontrakt, histor
 | `ZADANIA.md` | kolejka prac |
 | `API_ESP.md` | **kontrakt API** modułu (REST/WS/BLE); zmiana = aktualizacja tego pliku i `tools/mock/` |
 | `AKTUALIZACJE.md` | wersjonowanie, wydania, powiadomienia o nowych wersjach, aktualizacja modułu (aplikacja, HA, Debian/skrypt, USB) |
-| `CHANGELOG.md` | historia wydań |
+| `CHANGELOG_FIRMWARE.md`, `CHANGELOG_ANDROID.md`, `CHANGELOG_HA.md` | zmiany per komponent (od 0.5.47); `CHANGELOG.md` = indeks i historia wspólna do 0.5.47 |
 | `WEB_INSTALLER.md` | pierwsze wgranie przez przeglądarkę (USB) |
 | `INSTRUKCJA_BUDOWY_NIEZALEZNEJ.md` | mapa zasobów, protokół CAN/SDO, komendy dla budujących własnego klienta |
 | `ANDROID_MODERN_GLASS.md`, `ANDROID_HOME_BASELINE.md`, `UI_ZASADY.md` | wygląd i zasady interfejsu Androida |

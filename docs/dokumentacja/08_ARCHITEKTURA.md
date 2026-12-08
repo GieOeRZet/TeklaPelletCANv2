@@ -83,7 +83,7 @@ Nigdy nie edytuj plików generowanych ręcznie. Kopie (`ui/gen` → `www/`, `and
 
 ## Integracja HA
 
-Pliki: `__init__.py` (rejestracja zasobów kart, usług `probe`/`confirm_alarm`, komend WebSocket), `config_flow.py` (zeroconf → parowanie → wybór encji; rekonfiguracja; opcje; reautoryzacja), `coordinator.py`, `api.py` (klient HTTP modułu), `catalog.py`/`catalog.json` (parametry jako encje), platformy `binary_sensor`/`sensor`/`number`/`select`/`switch`/`update`, `diag_sensor.py`, `diagnostics.py`, `strings.json` i `translations/`. Wersja integracji: `manifest.json` i `const.py` (muszą zgadzać się z `VERSION`). Nie zmieniaj `entity_id`/`unique_id`/nazw usług bez zgody właściciela (CLAUDE.md, pkt 8).
+Pliki: `__init__.py` (rejestracja zasobów kart, usług `probe`/`confirm_alarm`, komend WebSocket), `config_flow.py` (zeroconf → parowanie → wybór encji; rekonfiguracja; opcje; reautoryzacja), `coordinator.py`, `api.py` (klient HTTP modułu), `catalog.py`/`catalog.json` (parametry jako encje), platformy `binary_sensor`/`sensor`/`number`/`select`/`switch`/`update`, `diag_sensor.py`, `diagnostics.py`, `strings.json` i `translations/`. Wersja integracji: `manifest.json` i `const.py` (muszą zgadzać się z `versions/ha`). Nie zmieniaj `entity_id`/`unique_id`/nazw usług bez zgody właściciela (CLAUDE.md, pkt 8).
 
 ## Karty HA
 
@@ -95,7 +95,7 @@ Pliki: `__init__.py` (rejestracja zasobów kart, usług `probe`/`confirm_alarm`,
 
 ## Android
 
-Pliki w `android/app/src/main/java/pl/tekla/pellet/`: `App.kt` (ekrany, okna), `Source.kt` (źródło danych: demo lub moduł; klient REST), `Devices.kt`/`DevicesUi.kt` (parowanie, mDNS, wiele modułów, token w Keystore), `Ble.kt` (pierwsza konfiguracja), `GlassHome.kt`/`GlassKit.kt`/`ModernGlassTheme.kt` (Pulpit i motyw), `Compat.kt` (reguły zgodności z RE), `Security.kt` (PIN poziomów, blokada aplikacji), `Updates*.kt` (wydania i OTA), `CrashLog.kt`. Modele ekranów (`assets/app.json`, `assets/model.min.json`, `assets/ic/`) są kopiami `ui/gen` (CI porównuje). Minimalnie API 26, `applicationId` `pl.tekla.pellet`. Opisy: [android/README.md](../../android/README.md), [ANDROID_ZGODNOSC_RE.md](../ANDROID_ZGODNOSC_RE.md), [UI_ZASADY.md](../UI_ZASADY.md). Wersja (`versionName`/`versionCode = X*10000+Y*100+Z`) pochodzi z `VERSION`.
+Pliki w `android/app/src/main/java/pl/tekla/pellet/`: `App.kt` (ekrany, okna), `Source.kt` (źródło danych: demo lub moduł; klient REST), `Devices.kt`/`DevicesUi.kt` (parowanie, mDNS, wiele modułów, token w Keystore), `Ble.kt` (pierwsza konfiguracja), `GlassHome.kt`/`GlassKit.kt`/`ModernGlassTheme.kt` (Pulpit i motyw), `Compat.kt` (reguły zgodności z RE), `Security.kt` (PIN poziomów, blokada aplikacji), `Updates*.kt` (wydania i OTA), `CrashLog.kt`. Modele ekranów (`assets/app.json`, `assets/model.min.json`, `assets/ic/`) są kopiami `ui/gen` (CI porównuje). Minimalnie API 26, `applicationId` `pl.tekla.pellet`. Opisy: [android/README.md](../../android/README.md), [ANDROID_ZGODNOSC_RE.md](../ANDROID_ZGODNOSC_RE.md), [UI_ZASADY.md](../UI_ZASADY.md). Wersja (`versionName`/`versionCode = X*10000+Y*100+Z`) pochodzi z `versions/android`.
 
 ## Testy
 
@@ -118,7 +118,7 @@ Workflow w `.github/workflows/`:
 | Plik | Uruchamia się | Co robi |
 |---|---|---|
 | `ci.yml` | push zmieniający kod/dane (filtr ścieżek; **zmiana samej dokumentacji nie uruchamia CI**), PR, ręcznie | host-tests (zgodność modelu, generatory, kompilacja Pythona, składnia kart, zgodność kopii, testy rdzenia), kompilacja ESP-IDF (esp32c6), kompilacja APK, zrzuty Androida z emulatora (commit „CI: zrzuty…” `[skip ci]` do `docs/zrzuty_android/`), publikacja wydania `beta` z gałęzi `beta` |
-| `release.yml` | push na `main` zmieniający `VERSION` (albo ręcznie) | wydanie GitHub `vX.Y.Z` (patrz [09_WYDANIA.md](09_WYDANIA.md)) |
+| `release.yml` | push na `main` zmieniający `versions/*` (albo ręcznie, domyślnie dry run) | wydanie per komponent w repo publicznym: firmware → `…_flash`, Android → `DROIDv2`, HA → `HA_v2` (patrz [09_WYDANIA.md](09_WYDANIA.md)) |
 | `firmware-installer.yml` | push na `main` (i gałąź roboczą) zmieniający `esp/`, `tools/` lub `data/` (albo ręcznie) | buduje obraz do web installera i publikuje wydanie `installer-latest` |
 | `pages-installer.yml` | zmiany w `web_installer/` | publikuje web installer na GitHub Pages |
 | `pages.yml` | ręcznie | podgląd lekkiego WWW z atrapą API |
@@ -138,4 +138,4 @@ Workflow w `.github/workflows/`:
 3. Raport po zadaniu: WYKONANE / ZMODYFIKOWANE PLIKI / ZACHOWANE / WERYFIKACJA / SKUTKI UBOCZNE / DO SPRAWDZENIA PRZEZ UŻYTKOWNIKA.
 4. Bezpieczeństwo kotła i brak sekretów w repo: [06_BEZPIECZENSTWO.md](06_BEZPIECZENSTWO.md).
 5. Zmiana kontraktu API = `docs/API_ESP.md` + `tools/mock/` + klienci; bump wersji zgodnie z [AKTUALIZACJE.md](../AKTUALIZACJE.md): patch = poprawki, minor = nowe funkcje, major = zmiana kontraktu.
-6. Każde wydanie: wpis w [docs/CHANGELOG.md](../CHANGELOG.md).
+6. Każde wydanie: wpis w changelogu komponentu ([firmware](../CHANGELOG_FIRMWARE.md), [Android](../CHANGELOG_ANDROID.md), [HA](../CHANGELOG_HA.md)).

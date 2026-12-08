@@ -78,11 +78,11 @@ Pełna dokumentacja (po polsku) jest w [docs/dokumentacja/](docs/dokumentacja/00
 | [10. RE panelu](docs/dokumentacja/10_RE_PANELU.md) | deweloper | skąd dane, etykiety dowodów |
 | [11. Słownik](docs/dokumentacja/11_SLOWNIK.md) | wszyscy | pojęcia |
 
-Dokumenty techniczne (kontrakt, status, kolejka prac): [docs/README.md](docs/README.md) - m.in. [kontrakt API modułu](docs/API_ESP.md), [status prac](docs/STATUS.md), [zadania](docs/ZADANIA.md), [zmiany](docs/CHANGELOG.md).
+Dokumenty techniczne (kontrakt, status, kolejka prac): [docs/README.md](docs/README.md) - m.in. [kontrakt API modułu](docs/API_ESP.md), [status prac](docs/STATUS.md), [zadania](docs/ZADANIA.md), zmiany: [firmware](docs/CHANGELOG_FIRMWARE.md), [Android](docs/CHANGELOG_ANDROID.md), [HA](docs/CHANGELOG_HA.md).
 
 ## Wydania i HACS
 
-- Najnowsze wydanie (APK, firmware, `latest.json`): [GitHub Releases](https://github.com/GieOeRZet/TeklaPelletCANv2/releases/latest). Aktualna wersja: plik [`VERSION`](VERSION).
+- Wydania (osobno per komponent): firmware [TeklaPelletCANv2_flash](https://github.com/GieOeRZet/TeklaPelletCANv2_flash/releases/latest), aplikacja [TeklaPelletDROIDv2](https://github.com/GieOeRZet/TeklaPelletDROIDv2/releases/latest), integracja HA [TeklaPelletHA_v2](https://github.com/GieOeRZet/TeklaPelletHA_v2/releases/latest). Wersje komponentów (osobne linie): [`versions/firmware`](versions/firmware), [`versions/android`](versions/android), [`versions/ha`](versions/ha).
 - Integracja HA przez **HACS** (własne repozytorium, [`hacs.json`](hacs.json)); po aktualizacji restart HA i Ctrl+F5.
 - Aktualizacja modułu: z HA, z aplikacji Android lub skryptem `tools/ota_upload.py` ([AKTUALIZACJE](docs/AKTUALIZACJE.md)).
 - Procedura wydania: [09_WYDANIA.md](docs/dokumentacja/09_WYDANIA.md).
