@@ -73,12 +73,14 @@ fun coCount(v: Map<String, Double>): Int = (v["0x2105"] ?: 1.0).toInt().coerceIn
 fun coLabel(i: Int, v: Map<String, Double>): String = if (coCount(v) <= 1) "CO" else "CO $i"
 fun fixCoTitle(t: String, v: Map<String, Double>): String { val m = Regex("^Ogrzewanie (\\d)$").matchEntire(t) ?: return t; return if (coCount(v) <= 1) "Ogrzewanie" else "Ogrzewanie - obwód ${m.groupValues[1]}" }
 
-/** Kafelek zadanej jak w panelu Estyma (Home): liczba + AUTO/MAN (0x2002: 0,2 = AUTO; 1,3 = MAN - INFERENCE dla programow harmonogramowych). */
+/** Kafelek zadanej jak w panelu Estyma (Home): liczba + ikona trybu kotla wg RE (0x2002: 0 = zegar A bm133, 1 = zegar M bm135, 2 = AUTO bm122, 3 = MAN bm128; MEASURED, uzupelnienia_edytory_progi.json mode_labels_home).
+ *  Podpis AUTO/MAN obok ikony jest NASZ (nie-RE; panel ma tylko ikony): sluzy jako opis dostepnosci i zostaje. */
 @Composable
 fun SetBadge(value: Double, program: Int?) {
     val t = LocalTeklaGlassTheme.current
     Row(Modifier.clip(RoundedCornerShape(8.dp)).background(t.text.copy(alpha = 0.10f)).border(1.dp, t.text.copy(alpha = 0.20f), RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(f1(value, 0), color = t.text, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+        if (program != null && program in 0..3) Ic(PROGICON[program], 20.dp)   // ikona panelu (RE)
         if (program != null) Text(if (program == 1 || program == 3) "MAN" else "AUTO", color = t.textSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
     }
 }
@@ -98,12 +100,10 @@ fun navTabs(v: Map<String, Double>): List<Triple<String, String, String>> {
     return out
 }
 
-fun fuelDots(fuel: Double, cap: Double, res: Double): Pair<Int, Boolean> {
-    if (cap <= 0) return 0 to false
-    if (res > 0 && fuel <= res) return 0 to true
-    val pm = Math.floor(fuel * 1000 / cap).toInt(); val th = intArrayOf(80, 250, 380, 570, 740, 870); val dd = intArrayOf(2, 5, 9, 14, 19, 24)
-    for (i in 5 downTo 0) if (pm >= th[i]) return dd[i] to false
-    return 0 to false
+/** Kropki zasobnika i rezerwa wg RE (patrz FuelRe w Compat.kt): (liczba kropek, rezerwa). Zastepuje progi INFERENCE. */
+fun fuelDots(fuel: Double, cap: Double, reserveFlag: Double?, legacyReserveKg: Double?): Pair<Int, Boolean> {
+    val res = FuelRe.reserve(reserveFlag, fuel, legacyReserveKg)
+    return (if (res) 0 else FuelRe.dots(FuelRe.px(fuel, cap))) to res
 }
 
 @Composable
@@ -499,7 +499,7 @@ fun HopperIcon(
 
 @Composable
 fun FuelTile(ui: Ui, modifier: Modifier) {
-    val fuel = ui.n("0x3601") ?: 0.0; val cap = ui.n("0x3600") ?: 0.0; val res = ui.n("0x3603") ?: 0.0; val level = if (cap > 0.0) (fuel / cap).toFloat().coerceIn(0f, 1f) else 0f; val empty = res > 0.0 && fuel <= res
+    val fuel = ui.n("0x3601") ?: 0.0; val cap = ui.n("0x3600") ?: 0.0; val empty = FuelRe.reserve(ui.n("0x3602"), fuel, ui.n("0x3603")); val level = FuelRe.level(fuel, cap, empty)
     Tile("Paliwo", null, if (empty) Acc2 else null, modifier, { ui.open(Dlg.Fuel) }, listOf(IxData(if (empty) "rezerwa" else "z ${f1(cap, 0)} kg", "", empty, Acc2))) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { HopperIcon(level, empty); BigNum(f1(fuel, 0), "kg") }
     }
@@ -554,8 +554,8 @@ fun HomeView(ui: Ui) {
     val t = ui.n("0x2001"); val set = ui.n("0x2004"); val bs = ui.n("0x2007")?.toInt() ?: 0
     val on = ui.n("0x2005") != 0.0; val prog = PROGICON[if (on) min((ui.n("0x2002") ?: 0.0).toInt(), 4) else 4]
     val run = bs in 1..8; val solar = (ui.n("0x2108") ?: 0.0) != 0.0; val buffer = (ui.n("0x2107") ?: 0.0) != 0.0
-    val fuel = ui.n("0x3601") ?: 0.0; val cap = ui.n("0x3600") ?: 0.0; val res = ui.n("0x3603") ?: 0.0
-    val (dots, emptyFuel) = fuelDots(fuel, cap, res); val wx = ui.n("0x215F")
+    val fuel = ui.n("0x3601") ?: 0.0; val cap = ui.n("0x3600") ?: 0.0; 
+    val (dots, emptyFuel) = fuelDots(fuel, cap, ui.n("0x3602"), ui.n("0x3603")); val wx = ui.n("0x215F")
     val mode = ui.m.statusTables["burner"]?.getOrNull(bs) ?: "—"
     val entries = (visibleTileIds(ui).filter { it != "kociol" && it != "palnik" } + listOf("fuel")).distinct()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -960,7 +960,7 @@ fun Dialogs(ui: Ui, d: Dlg, close: () -> Unit) {
                 confirmButton = { TextButton({ scope.launch { val level = BoilerAccess.unlock(pin); ui.toast(when { level > 0 -> "Poziom $level"; level == -1 -> "Opcje deweloperskie włączone"; level == -2 -> "Zbyt wiele prób - spróbuj za minutę"; else -> "Błędny PIN" }); if (level != 0 && level != -2) close() } }) { Text("OK") } }, dismissButton = { TextButton(close) { Text("Anuluj") } }) }
         is Dlg.Fuel -> { val fuelLive = ui.n("0x3601") ?: 0.0; var shown by remember { mutableStateOf<Double?>(null) }
             val cap = (ui.n("0x3600") ?: 0.0).let { if (it > 0.0) it else 135.0 }; val res = ui.n("0x3603") ?: 0.0
-            val fuel = shown ?: fuelLive; val level = (fuel / cap).toFloat().coerceIn(0f, 1f); val empty = res > 0.0 && fuel <= res
+            val fuel = shown ?: fuelLive; val empty = FuelRe.reserve(if (shown == null) ui.n("0x3602") else null, fuel, res); val level = FuelRe.level(fuel, cap, empty)   // RE: ikona = px/29 (FuelRe); w oknie po lokalnej zmianie flaga 0x3602 jest nieaktualna, wiec liczymy starsza regula
             // okno paliwa (wzor: panel Estyma): zbiornik z poziomem, suwak 0..pojemnosc (0x3600 z konfiguracji kotla), przyciski -15/-1/+1/+15 kg; kazda zmiana = zapis licznika 0x3601 przez modul (token z zapisem) z odczytem zwrotnym
             fun commit(nv0: Double) { shown = nv0.coerceIn(0.0, cap) }   // jak w panelu: zmiana lokalna, zapis 0x3601 dopiero po OK
             AlertDialog(onDismissRequest = close, text = {
@@ -1025,7 +1025,7 @@ fun Dialogs(ui: Ui, d: Dlg, close: () -> Unit) {
             else { val sc = ui.m.scale(r.pid); NumberDialog(r.label, r.min * sc, r.max * sc, if (sc > 0.0) sc else 1.0, cur ?: (r.def * sc), err, close) { v -> scope.launch { val e = ui.src.write(r.pid, v); if (e == null) { ui.toast("Zapisano"); close() } else err = e } } } }
         is Dlg.EditName -> { val r = d.row; val pids = CoName.partPids(r.pid!!); var txt by remember { mutableStateOf(d.cur) }
             AlertDialog(onDismissRequest = close, title = { Text(r.label) }, text = { Column {
-                OutlinedTextField(txt, { s -> txt = s.filter { it.code in 0x20..0x7E }.take(CoName.MAX) }, singleLine = true, label = { Text("Nazwa obwodu (do ${CoName.MAX} znaków)") })
+                OutlinedTextField(txt, { s -> txt = CoName.sanitize(s) }, singleLine = true, label = { Text("Nazwa obwodu (do ${CoName.MAX} znaków)") }, supportingText = { Text("ASCII 0x20-0x7E: litery, cyfry, symbole (jak edytor panelu)", fontSize = 11.sp) })   // systemowa klawiatura z filtrem znakow zamiast rolki panelu (decyzja Androida, nie-RE); pole startuje od biezacej nazwy (RE: prefill)
                 Text("${txt.length}/${CoName.MAX}", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
                 if (err.isNotEmpty()) Text(err, color = Bad, fontSize = 13.sp) } },
                 confirmButton = { TextButton({ val vals = CoName.encode(txt); scope.launch {   // zapis dopiero po OK: trzy u32 big-endian (czesci 1-3), kazdy z odczytem zwrotnym w module

@@ -418,9 +418,8 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
             if (m.id == "fuel") {
                 val fuel = Ctl.source?.values?.value?.get("0x3601") ?: 0.0
                 val cap = Ctl.source?.values?.value?.get("0x3600") ?: 0.0
-                val res = Ctl.source?.values?.value?.get("0x3603") ?: 0.0
-                val level = if (cap > 0.0) (fuel / cap).toFloat().coerceIn(0f, 1f) else 0f
-                val empty = res > 0.0 && fuel <= res
+                val empty = FuelRe.reserve(Ctl.source?.values?.value?.get("0x3602"), fuel, Ctl.source?.values?.value?.get("0x3603"))   // RE: rezerwa = 0x3602 != 0 (FuelRe)
+                val level = FuelRe.level(fuel, cap, empty)   // RE: px = floor(29*floor(100*kg/cap)/100)
                 HopperIcon(level, empty, 38.dp, 44.dp)
             } else GlassGlyphIcon(m.glyph, 38.dp, iconTint)
         },
