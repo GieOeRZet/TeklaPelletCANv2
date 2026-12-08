@@ -3,7 +3,7 @@
     "flow_title": "{name}",
     "step": {
       "user": {
-        "title": "Dodaj moduł TeklaPellet",
+        "title": "Dodaj moduł PelletCAN",
         "description": "Moduły w sieci są wykrywane automatycznie. Jeśli nie widzisz swojego, wpisz jego adres (IP lub nazwa, także przez VPN).",
         "data": {
           "host": "Adres modułu"

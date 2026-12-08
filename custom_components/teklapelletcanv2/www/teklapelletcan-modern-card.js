@@ -594,6 +594,7 @@ class TeklaPelletCANModernCard extends HTMLElement {
   _dragEnd() { this._dr = null; }
 }
 if (!customElements.get("teklapelletcan-modern-card")) customElements.define("teklapelletcan-modern-card", TeklaPelletCANModernCard);
+if (!customElements.get("pelletcan-modern-card")) customElements.define("pelletcan-modern-card", class extends TeklaPelletCANModernCard {});   // nowa nazwa typu; stara (teklapelletcan-modern-card) dziala nadal, dashboardy bez zmian
 window.customCards = window.customCards || [];
-window.customCards.push({ type: "teklapelletcan-modern-card", name: "TeklaPelletCAN (Modern Glass)", description: "Panel Estyma igneoTouch w stylu Modern Glass (jak aplikacja Android): te same ekrany, dane i poziomy PIN co karta classic", preview: false });
+window.customCards.push({ type: "pelletcan-modern-card", name: "PelletCAN modern-card", description: "Panel Estyma igneoTouch w stylu Modern Glass (jak aplikacja Android): te same ekrany, dane i poziomy PIN co karta classic", preview: false });
 })();

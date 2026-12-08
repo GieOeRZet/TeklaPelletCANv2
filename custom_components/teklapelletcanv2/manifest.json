@@ -1,9 +1,9 @@
 {
   "domain": "teklapelletcanv2",
-  "name": "TeklaPelletCANv2",
+  "name": "PelletCAN",
   "version": "0.5.46",
-  "documentation": "https://github.com/GieOeRZet/TeklaPelletCANv2/tree/main/ha",
-  "issue_tracker": "https://github.com/GieOeRZet/TeklaPelletCANv2/issues",
+  "documentation": "https://github.com/GieOeRZet/TeklaPelletHA_v2",
+  "issue_tracker": "https://github.com/GieOeRZet/TeklaPelletHA_v2/issues",
   "codeowners": [
     "@GieOeRZet"
   ],

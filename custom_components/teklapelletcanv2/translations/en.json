@@ -3,7 +3,7 @@
     "flow_title": "{name}",
     "step": {
       "user": {
-        "title": "Add TeklaPellet module",
+        "title": "Add PelletCAN module",
         "description": "Modules on the network are discovered automatically. Otherwise enter its address (IP or name, VPN works too).",
         "data": {
           "host": "Module address"

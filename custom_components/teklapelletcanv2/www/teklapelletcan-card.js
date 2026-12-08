@@ -757,5 +757,6 @@ class TeklaPelletCANCard extends HTMLElement {
   }
 }
 if (!customElements.get("teklapelletcan-card")) customElements.define("teklapelletcan-card", TeklaPelletCANCard);
+if (!customElements.get("pelletcan-classic-card")) customElements.define("pelletcan-classic-card", class extends TeklaPelletCANCard {});   // nowa nazwa typu; stara (teklapelletcan-card) dziala nadal, dashboardy bez zmian
 window.customCards = window.customCards || [];
-window.customCards.push({ type: "teklapelletcan-card", name: "TeklaPelletCAN (panel 1:1)", description: "Panel Estyma igneoTouch 1:1 z danymi na żywo z modułu TeklaPelletCANv2; PIN i zapis nastaw jak w panelu", preview: false });
+window.customCards.push({ type: "pelletcan-classic-card", name: "PelletCAN classic-card", description: "Panel Estyma igneoTouch 1:1 z danymi na żywo z modułu PelletCAN; PIN i zapis nastaw jak w panelu", preview: false });
