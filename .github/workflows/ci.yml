@@ -22,6 +22,8 @@ jobs:
         run: |
           python3 tools/gen_esp_tables.py
           git diff --exit-code -- esp/components/tekla_core/gen ui/gen data/keys.json
+      - name: Mapa repozytorium aktualna (ostrzezenie, nie blokuje)
+        run: python3 tools/gen_repo_map.py --check || echo "::warning::docs/MAPA_REPO.md nieaktualna - uruchom python3 tools/gen_repo_map.py"
       - name: Integracja HA - kompilacja Pythona, katalog PID aktualny, skladnia karty
         run: |
           python3 -m compileall -q custom_components/pelletcan tools/ota_upload.py
