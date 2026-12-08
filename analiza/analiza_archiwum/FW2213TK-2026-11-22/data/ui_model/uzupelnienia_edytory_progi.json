@@ -1,0 +1,93 @@
+{
+ "schema_version": "1.0",
+ "date": "2026-12-08",
+ "evidence_labels": "MEASURED (emulator, firmware FW2213TK, dowod w skryptach/ logach sesji) / STRONG (kod ARM z BIN, adresy PROJECT = RAW+0x08000000) / INFERENCE / OPEN / REJECTED",
+ "text_editor_widget": {
+  "evidence": "MEASURED + STRONG",
+  "class": "klawiatura rolkowa: konstruktor PROJECT 0x0802DF80, rozmiar 205x95; uzyta 3x (ctor callers 0x0802BF2E, 0x0803D92E=widok INTERNET vtable 0x0808F9AC, 0x08047E64=okno tekstowe Nazwa)",
+  "click_handler": "PROJECT 0x0802E354 (^/v/zestawy), emisja znaku 0x0803482C -> callback this+0x2C8 (arg: znak, 0 = kasuj)",
+  "state_bytes": "kb+0x2C4: [0]=biezacy znak, [1]=min, [2]=max, [3]=tryb symboli (0/1); poczatkowo 'A',0x41,0x5A,0",
+  "layout_in_widget_px": {"up":[0,25,52,36],"down":[51,25,52,36],"ok_append":[102,25,52,36],"back":[153,25,52,36],"ABC":[0,60,52,36],"abc":[51,60,52,36],"123.0":[102,60,52,36],"sym":[153,60,52,36],"char_label":[20,0,20,25]},
+  "button_bitmaps": "tlo 168 (wcisniety 169); ikony: ^ = bm5, v = bm3, < = bm4; 'OK' maly = bm110/111; napisy ABC/abc/123.0/?!& = TypedText 438..441 (font 1)",
+  "mode_sets": {
+   "ABC": {"start":"A","min":"A","max":"Z","wrap":false,"len":26},
+   "abc": {"start":"a","min":"a","max":"z","wrap":false,"len":26},
+   "123.0": {"start":"0","min":"0","max":"9","wrap":false,"len":10,"note":"mimo napisu '123.0' kropki NIE ma w tym zestawie (kropka tylko w symbolach)"},
+   "?!&": {"start":" (spacja 0x20, wyswietlana jako puste)","order":" ! \" # $ % & ' ( ) * + , - . /  :  ; < = > ? @  [ \\ ] ^ _ `  { | } ~","skips":"po '/' skok do ':' ; po '@' do '[' ; po '`' do '{' ; koniec '~' ; v nie schodzi ponizej '!' (spacja tylko jako start)","count":33}
+  },
+  "no_wraparound": "^ na max i v na min: bez zmiany (MEASURED: v w '123.0' na '0' bez zmiany; 12x^ w cyfrach -> '9')",
+  "append": "maly OK dopisuje biezacy znak (takze spacje w trybie symboli); kasowanie '<' = znak 0",
+  "glyphs": "font 1 (h20) zawiera cale ASCII 0x20..0x7E (glyphs.csv) - kazdy znak zestawow jest rysowalny",
+  "kb_state_persists": "STRONG/MEASURED czesciowo: obiekt klawiatury nie jest resetowany przy ponownym otwarciu okna (stan znak/tryb zostaje z poprzedniej sesji w tym widoku)"
+ },
+ "name_dialog_co": {
+  "evidence": "MEASURED (emulator L1, ekran CO1 Nastawy, wiersz Nazwa) + STRONG (kod)",
+  "dialog_class": "vtable 0x0807BCD0, PROJECT 0x08047E54 (ctor), 0x08047EA0 (setup: tytul, tekst poczatkowy = biezaca nazwa), callback znaku 0x08047F4C, serializacja 0x08047F8C",
+  "layout_480x272": {"dialog_rect":[5,12,470,280],"title":"Nazwa (TypedText 262, font 2) wysrodkowany, y~35","text_field":[140,72,200,25],"text_field_style":"TypedText 468, font 1, wysrodkowany, kolor 255,255,255","keyboard_origin":[40,152],"buttons_abs":{"up":[40,177,52,36],"down":[91,177,52,36],"ok_append":[142,177,52,36],"back":[193,177,52,36],"ABC":[40,212,52,36],"abc":[91,212,52,36],"123.0":[142,212,52,36],"sym":[193,212,52,36]},"char_label":[60,152,20,25],"big_ok":"~(415,228) (jak inne dialogi; zapis+zamkniecie)"},
+  "encoding": "bufor 12 znakow ASCII (kazdy znak 1 bajt); max 12: 13. znak ignorowany (MEASURED: 10xOK do 'Dc9AAAAAAAAA' = 12, kolejne OK bez zmiany); kasowanie na len 0 bez efektu",
+  "masking": "brak (tekst jawny)",
+  "write": {"when":"tylko duzy OK (maly OK/< zmieniaja lokalny bufor, brak ramek CAN - MEASURED)","handler":"lista NASTAW: PROJECT 0x0804858A -> 0x08047F8C (13 bajtow) -> 0x0803EF60","keys_pids":"klucz 0xD4/0xD5/0xD6 -> PID 0x2321/0x2325/0x2329 (+instancja-1), PID=value+inst-1","pack":"u32 big-endian na 4 znaki: bajty 0..3, 4..7, 8..11 (MEASURED: 'Dc9A'->0x44633941 'AAAA'->0x41414141 'AA\\0\\0'->0x00004141 jako LE-bajty 41 41 00 00 w ramce 0x584)","frames_example":["0x584: 42 21 23 01 41 39 63 44","0x584: 42 25 23 01 41 41 41 41","0x584: 42 29 23 01 00 00 41 41"],"all_three_written":"firmware wola SET dla 3 kluczy zawsze; CAN tylko dla zmienionych (on-change)"},
+  "prefill": "MEASURED: ponowne otwarcie pokazuje biezaca nazwe w polu (Dc9AAAAAAA) i dopisuje do niej",
+  "cancel": "MEASURED NEGATYWNIE: brak przycisku Anuluj; tap poza oknem (240,5) nie zamyka; okno zamyka tylko duzy OK (po zamknieciu wiersz pokazuje nowa nazwe wyrownana do prawej)",
+  "row_display": "wiersz Nazwa: etykieta 'Nazwa' po lewej, wartosc (nazwa) wyrownana do prawej jak inne wiersze"
+ },
+ "internet_editor": {
+  "evidence": "MEASURED (emulator L1, ekran INTERNET, widok vtable 0x0808F9AC) + STRONG",
+  "callback": "PROJECT 0x08045538 (znak), 0x080455C6 (wybor pola), presentery 0x0803DB18 (SSID) i 0x0803DBE2 (haslo)",
+  "keyboard_abs": {"rect":[260,130,205,95],"up":[260,155,52,36],"down":[311,155,52,36],"ok_append":[362,155,52,36],"back":[413,155,52,36],"ABC":[260,190,52,36],"abc":[311,190,52,36],"123.0":[362,190,52,36],"sym":[413,190,52,36],"char_label":[280,130,20,25],"visible_initially":false,"shown_after":"stuknieciu pola SSID albo PASSWORD"},
+  "fields": {"SSID":{"touch_rect":[35,50,315,25],"text_rect":[85,50,265,25],"mode_byte":1,"pids":["0x3730","0x3731","0x3732","0x3733","0x3734","0x3735"],"keys":"0x127..0x12C"},"PASSWORD":{"touch_rect":[37,80,365,25],"text_rect":[137,80,265,25],"mode_byte":2,"pids":["0x3736","0x3737","0x3738","0x3739","0x373A","0x373B"],"keys":"0x12D..0x132"}},
+  "max_len": 24,
+  "pack": "u32 big-endian na 4 znaki (c0<<24|c1<<16|c2<<8|c3), 6 u32; po KAZDYM znaku firmware zapisuje wszystkie 6 kluczy (CAN tylko zmienione: ramki 0x584 42 <pid> 01 <u32 LE>)",
+  "when_write": "natychmiast po maly OK (dopisanie) i po '<' (kasowanie: zapis NUL na pozycji); brak duzego OK, brak Anuluj, brak zamykania klawiatury (MEASURED: tap poza i na tytule nic nie zmienia)",
+  "prefill": "dopisywanie do biezacej wartosci pola (MEASURED: 'HOME12'+C -> 'HOME12C'; ramka tylko dla chunku 0x3731)",
+  "masking": "brak - haslo wyswietlane jawnie (MEASURED)",
+  "limit_measured": "SSID 'HOM'+21xA = 24 znaki, 22. OK ignorowany",
+  "serial_pin": "SERIAL (0x373F) i PIN (0x3740) NIE sa edytorami (brak przyciskow dotykowych; tylko tekst 'SERIAL: %u' / 'PIN: %u')",
+  "wifi_switch_key": "klucz 0x13B -> PID 0x373E (WiFi): wywolywany po wyborze pola z wartoscia 0 (0x0803DCAC) - STRONG, efekt nie mierzony",
+  "unrelated_frames": "w sesji pojawily sie ramki tla 0x3500=0, 0x3502=0, 0x350B=2, 0x0003 - nie pochodza z edytora"
+ },
+ "fuel_dots": {
+  "evidence": "MEASURED + STRONG",
+  "formula": "pct = (100*fuel_0x3601) / cap_0x3600  (sdiv, calkowite, bez ograniczenia; cap=0 -> 0)   [PROJECT 0x08031FF8..0x0803200A];  px = floor(29*pct/100)  [0x0802DA92..0x0802DAAA, mnoznik 0x51EB851F];  kontener 34x38 przy (86,220): h=px, y=258-px; bitmapa 52 (34x29) przesunieta o y=px-29 => odslaniane od dolu px wierszy",
+  "measured_container_h": "cap 200: fuel 0..200 -> h = floor(29*floor(100*f/200)/100) w 25/26 punktach (odstep: f=70 h=8 zamiast 10, prawdopodobnie opoznienie odswiezania; wymaga ponowienia)",
+  "dots_by_px_cap135": "px 0-1:0 kropek, 2/3-6:2, 7-10:5, 11-15:9, 16/17-20:14, 21/22-24:19, 25-29:24 (granice +-1 px z opoznienia pomiaru; pomiar kropek z fuel_dots_reserve0.json przeliczony wzorem)",
+  "thresholds_percent": "px>=3 (pct>=11), >=7 (pct>=24), >=11 (pct>=38), >=17 (pct>=59), >=22 (pct>=76), >=25 (pct>=87) - przyblizone; dokladne = wyliczyc z formuly",
+  "reserve": "gdy PID 0x3602 'Is fuel reserve' != 0: bitmapa obrysu 53 ('E', pomaranczowa), tekst kolor 247,166,0, kropki ukryte; inaczej bitmapa 51 i tekst bialy (setter PROJECT 0x0802DA54)",
+  "alarm_thresholds": "funkcja 0x08054162: porownuje pole obiektu z progami +0x12/+0x14 i podnosi/zeruje alarmy 0x32 (50) i 0x33 (51) - progi sa polami runtime (zrodlo nie ustalone) - OPEN"
+ },
+ "mode_labels_home": {
+  "evidence": "MEASURED (ikony i okno trybu) + STRONG",
+  "finding": "Panel nie ma tekstow H-AUTO/H-RECZ/AUTO/MAN: to IKONY 35x37: bm133 (zegar z litera A), bm135 (zegar z litera M), bm122 (napis AUTO), bm128 (napis MAN). Okno trybu pokazuje te same 4 ikony nad suwakiem 4-pozycyjnym 186+187. Mapowanie PID 0x2002: 0->133, 1->135, 2->122, 3->128.",
+  "text_names": "'Harmonogram auto/reczny' to INFERENCE (zegar + A/M); kolejnosc 0..3 = kolejnosc ikon od lewej w oknie (MEASURED)"
+ },
+ "conditional_row_labels": {
+  "evidence": "MEASURED + STRONG (typedtext_database.csv: 497 TypedText, zadnego z napisow Pokojowa/Zadana pokojowa/T. maks./Gora zadana/Dol zadana/Do czyszczenia rusztu/Styk)",
+  "finding": "W firmware tych etykiet NIE MA. Widgety sa gole liczby (TypedText 446-451, 453, 454: '<wildcard>' z ewentualna jednostka: 451='<>°C', 452='%', 450='kg', 445='<>s'), styk to bitmapy 177/178. Etykiety w karcie modern/Androidzie (POS_LABEL, app_spec.py) sa wlasne - REJECTED jako dane RE, dozwolone jako decyzja wygladu.",
+  "classic": "karta classic ich nie rysuje (zgodne z panelem)"
+ },
+ "slider_fills": {
+  "evidence": "MEASURED (sledzenie bitmap, NewEstyma 00_AGENT_START) + STRONG (klasy suwakow)",
+  "rule": "wypelnienie zalezy od KLASY okna, nie od wartosci: dialog liczbowy NASTAWY = tlo 163 + wypelnienie 165 (niebieskie 301x16, klasa PROJECT 0x08034A90); okno temperatur komfort/eco = 163 + 167 (gradient, klasa 0x080351C4); okno trybu/zasilania = 186 + 187 (gradient 181x11, klasy 0x08032F20/0x080333B8/0x080429A8). Klasa 0x08037448/0x08057630 uzywa 165 (inne konteksty)."
+ },
+ "level3_cpu_percent": {
+  "evidence": "STRONG (kod) + MEASURED obecnosc pola",
+  "formula": "value(u8 @0x200243E4) = 100 - [0x20024874]; liczone w EstymaTask (PROJECT 0x08062C94) co 10 obrotow petli (petla czeka 10 ms przez 0x080630D4 => odswiezenie ~co 100 ms+); licznik 0x20024874 zwieksza hook bezczynnosci (0x08056AD0): ++licznik, potem pusta petla 20000 iteracji (ok. 1 ms przy zegarze MCU). Tekst snprintf('%d')+'%' w polu (439,0) 40x30, TypedText 454 (font 0, wyrownanie prawe), tylko poziom>=3 poza HOME",
+  "conclusion": "obciazenie CPU panelu (0..100, typowo kilkadziesiat %); brak zrodla w danych kotla; wartosc na sprzecie nieznana (emulator ~37-40 %)"
+ },
+ "balloons_warnings": {
+  "evidence": "MEASURED NEGATYWNIE (skan statyczny)",
+  "finding": "Wsrod 497 TypedText sa tylko: komunikat AUTO (id 36), teksty alarmow, 'POTWIERDZ'. Brak tekstow typu 'Czy na pewno', 'Uwaga', ostrzezenie/potwierdzenie wylaczenia kotla. Panel nie ma takich dymkow; potwierdzenie wylaczenia kotla w karcie/Androidzie to nasza decyzja (bezpieczenstwo)."
+ },
+ "home_indicators": {
+  "reset_required_0x3728": {"evidence":"MEASURED","widget":"bitmapa 156 (27x27, czerwone strzalki obiegu + symbol zasilania) przy (400,143)","rule":"widocznosc: 0x3728 !=0 -> widoczny (setter PROJECT 0x0802D2C0); 0 -> ukryty; wstrzykniecie 1: vis=1, 0: vis=0 (po ~700 tikach)","note":"obok jest pomaranczowy znak '!' (alarm) w tym samym rzedzie"},
+  "wifi_icon_0x373D_0x373C": {"evidence":"MEASURED + STRONG (setter 0x0802DB54)","widget":"(75,4) 32x23, bitmapy 153/154/155","rule":"0x373D==0 ukryta; ==1 animacja 153->155 (laczenie); ==2 widoczna: sygnal 0x373C <33 -> 155 (1 luk), 33..65 -> 154 (2 luki), >=66 -> 153 (pelna). Nieaktywne luki ciemnoszare, aktywne biale (zrzuty h2_wifi_*). Pomiar: (2,10)->155, (2,32)->155, (2,66)->153 (pozostale wymagaja dluzszego czekania)"},
+  "season_0x3729": {"evidence":"STRONG (setter 0x0802DB2E: ==1 bm180 inaczej bm181) + MEASURED czesciowo","note":"w pomiarze oba stany dawaly bm181 (platek sniegu) po 700 tikach - OPEN, mozliwe opoznienie lub brak odswiezenia przy wstrzyknieciu; widocznosc wg 0x3505"},
+  "radio_sensor": {"evidence":"MEASURED","rule":"przy 0x3505==2 (CAN) wiersz w naglowku y=33: '77%' (x=247), '2950mV' (x=277), '12s' (x=322), 'v0.0' (x=367) czcionka 0 (TypedText 454/455/456/457); wartosci z 0x3725/0x3724/0x3726/0x372B.0x372C; widgety dolaczane do drzewa dopiero przy tej konfiguracji (poprzednio mierzono parent=0 w stanie domyslnym)"},
+  "reserve_sensor_0x3607": {"evidence":"STRONG tylko","rule":"setter 0x0802DB04 ustawia widocznosc kontenera okna Paliwo (+0x4D58, 470x280) wg wartosci - znaczenie wizualne nie zmierzone (OPEN: pomiar okna Paliwo przy 0x3607=0/1 nie wykonany w tej sesji)"}
+ },
+ "animation_tempo": {
+  "evidence": "MEASURED (emulator, Palnik, probkowanie bitmapy co 5 tikow)",
+  "periods_ms": {"fan_8_9_10":150,"feeder1_36_37_38":350,"feeder2_40_41_42":350,"igniter_65_66_67":450,"grate_58_59":625,"pump_138_143":75},
+  "note": "potwierdza ticks x 25 ms; kolejnosc rosnaca z zawinieciem (fan 9,10,8...; ruszt 59,58). Okresy mierzone z jitterem 140/160 ms (probkowanie)."
+ }
+}
