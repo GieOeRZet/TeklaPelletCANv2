@@ -72,6 +72,15 @@ Zasada własności plików: każdy wątek zmienia tylko swoje pliki; wspólne ko
 - D9. Licencja w korzeniu repo, kanał kontaktu bezpieczeństwa w README (decyzje właściciela, otwarte).
 - D10. Stare repozytoria (`TeklaPelletCAN`, `TeklaPelletDroid`, `TeklaPelletModern-card`, `TeklaPelletClassic-card`, `TeklaPelletCAN_HA`): usuwa właściciel; przed usunięciem `TeklaPelletCAN` zachować archiwum gałęzi `v0.1-baseline-2026-11-20`, `analysis-2105-profile-batch`, `android-new-app`.
 
+### E. Moduł ESP: CAN (z `docs/RE_CAN_PANEL_PARAMETRY_2026-12-08.md`, po wydaniu 0.5.48)
+- E1. R4: odczyt i udostępnienie EFLG/TEC/REC MCP2515 w diagnostyce (mało ryzykowne).
+- E2. R5: ABAT po timeoucie SDO, żeby nie wysyłać spóźnionych zapytań.
+- E3. R3: filtry sprzętowe MCP2515 (RXM=00, maska 0x7FF, RXF0=0x584, RXF1=0x600+węzeł, ew. 0x704) albo odczyt przez pin INT; **przełącznik domyślnie wyłączony**, włączenie po teście na kotle (panel nadaje serie ~8 ramek w ~10 ms, MCP2515 ma 2 bufory RX).
+- E4. C8: wykrywanie konfliktu węzła przy starcie (listen-only ≥2,5 s, zapytanie na własne ID, 300 ms); wolne ID zapasowe: 93..99, 104..109, 9..63.
+- E5. R2 (opcjonalnie, niski priorytet): SJW 2 (CNF1 0x03 → 0x43).
+- Wnioski bez zmian w kodzie: przepływność 125 kbit/s zgodna z panelem, węzeł 95 wolny, heartbeat 1 s zgodny, komentarz `kProduct` w `config.hpp` niezgodny z binarką (panel nazywa węzeł po ID).
+- Pomiary na magistrali do zrobienia (właściciel): czas odpowiedzi kotla, EFLG/REC, RX0OVR w seriach panelu.
+
 ## 3. Do sprawdzenia na sprzęcie (właściciel)
 
 - Zmiana wartości w karcie (np. `0x2166` 30,0 → 25,0) i odczyt zwrotny przez HA (zapis działa na prawdziwym kotle wg właściciela).
