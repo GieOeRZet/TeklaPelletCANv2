@@ -86,7 +86,6 @@ jobs:
   android-shots:
     needs: android-build
     runs-on: ubuntu-latest
-    permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
       - name: Pobranie APK z android-build
@@ -105,18 +104,12 @@ jobs:
           arch: x86_64
           profile: pixel_6
           script: sh -c 'sh tools/android_shots.sh; r=$?; sh tools/android_scen.sh || true; exit $r'
-      - name: Publikacja zrzutow jako artefakt CI
+      - name: Zrzuty jako artefakt CI (nie commitujemy ich do repo)
         uses: actions/upload-artifact@v4
         with:
           name: android-screenshots
           path: docs/zrzuty_android
           retention-days: 14
-      - name: Zapis zrzutow w repo (galaz biezaca)
-        run: |
-          git config user.name "ci"; git config user.email "ci@users.noreply.github.com"
-          git add -f docs/zrzuty_android
-          git commit -m "CI: zrzuty ekranow Androida [skip ci]" || exit 0
-          for i in 1 2 3 4; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep 5; done
   android-build:
     runs-on: ubuntu-latest
     steps:
