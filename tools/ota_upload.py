@@ -15,7 +15,7 @@ Plik .bin = esp/build/tekla_pellet.bin (z `idf.py build`) albo zalacznik wydania
 """
 import argparse, getpass, hashlib, json, os, sys, urllib.request
 
-REPO = "GieOeRZet/TeklaPelletCANv2"
+REPO = "GieOeRZet/TeklaPelletCANv2_flash"
 
 
 def latest_release_url():

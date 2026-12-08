@@ -64,7 +64,7 @@ class Ui(val src: DataSource, val v: Map<String, Double>, val level: Int, val fu
     val m get() = Ctl.model
     /** PID nieobecny w kotle (wg modulu) - pozycja ma byc ukryta calkowicie. */
     fun gone(p: String?): Boolean = p != null && absent.isNotEmpty() && normPid(p) in absent
-    fun rowGone(r: SetRow): Boolean = r.pid != null && if (r.text) CoName.partPids(r.pid).any { gone(it) } else gone(r.pid)
+    fun rowGone(r: SetRow): Boolean = r.pid != null && gone(r.pid)   // wiersz "Nazwa" (3 czesci) znika tylko gdy brak 1. czesci (pid wiersza) - jak w karcie HA
     fun n(p: String?): Double? = if (p == null) null else v[p]
 }
 

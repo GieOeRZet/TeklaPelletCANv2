@@ -82,3 +82,47 @@ jobs:
           # opis wydania = sekcja tej wersji z docs/CHANGELOG.md (aplikacja i HA pokazuja ja jako „Co nowego”)
           awk -v v="$V" '/^## /{p = ($2 == v)} p' docs/CHANGELOG.md > notes.md; [ -s notes.md ] || echo "Zobacz docs/CHANGELOG.md" > notes.md
           gh release create "$TAG" out/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "TeklaPelletCANv2 $V" --notes-file notes.md
+  # Publiczne repozytoria z samymi plikami wydan (bez kodu zrodlowego): firmware -> TeklaPelletCANv2_flash, APK -> TeklaPelletDROIDv2,
+  # integracja HA + karty -> TeklaPelletHA_v2. Wymaga sekretu PUBLISH_TOKEN (fine-grained PAT, Contents: read/write do tych trzech repo); bez niego job sie pomija.
+  publish-public:
+    needs: [publish]
+    runs-on: ubuntu-latest
+    env:
+      PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
+    steps:
+      - name: Sprawdzenie sekretu
+        id: sec
+        run: |
+          if [ -n "$PUBLISH_TOKEN" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "::warning::Brak sekretu PUBLISH_TOKEN - pomijam publikacje do publicznych repozytoriow"; fi
+      - uses: actions/checkout@v4
+        if: steps.sec.outputs.ok == '1'
+      - name: Publikacja firmware i aplikacji
+        if: steps.sec.outputs.ok == '1'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -e
+          V="$(tr -d ' \r\n' < VERSION)"; TAG="v$V"
+          mkdir pub
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -D pub
+          awk -v v="$V" '/^## /{p = ($2 == v)} p' docs/CHANGELOG.md > notes.md; [ -s notes.md ] || echo "Wydanie $V" > notes.md
+          export GH_TOKEN="$PUBLISH_TOKEN"
+          if ! gh release view "$TAG" --repo GieOeRZet/TeklaPelletCANv2_flash >/dev/null 2>&1; then
+            gh release create "$TAG" pub/tekla_pellet.bin pub/tekla_pellet_flash.bin pub/tekla_pellet_v1_signed.bin pub/latest.json --repo GieOeRZet/TeklaPelletCANv2_flash --latest --title "PelletCAN firmware $V" --notes-file notes.md
+          fi
+          if ! gh release view "$TAG" --repo GieOeRZet/TeklaPelletDROIDv2 >/dev/null 2>&1; then
+            gh release create "$TAG" pub/TeklaPellet.apk --repo GieOeRZet/TeklaPelletDROIDv2 --latest --title "PelletCAN Android $V" --notes-file notes.md
+          fi
+      - name: Publikacja integracji HA
+        if: steps.sec.outputs.ok == '1'
+        run: |
+          set -e
+          V="$(tr -d ' \r\n' < VERSION)"
+          git clone --depth 1 "https://x-access-token:${PUBLISH_TOKEN}@github.com/GieOeRZet/TeklaPelletHA_v2.git" ha
+          rm -rf ha/custom_components; mkdir -p ha/custom_components; cp -r custom_components/* ha/custom_components/; cp hacs.json ha/hacs.json
+          find ha -name __pycache__ -prune -exec rm -rf {} +
+          cd ha
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then git commit -m "PelletCAN $V"; git push origin main; fi
+          GH_TOKEN="$PUBLISH_TOKEN"; export GH_TOKEN
+          gh release view "v$V" --repo GieOeRZet/TeklaPelletHA_v2 >/dev/null 2>&1 || gh release create "v$V" --repo GieOeRZet/TeklaPelletHA_v2 --target main --latest --title "PelletCAN $V" --notes "Integracja PelletCAN dla Home Assistant oraz karty classic-card i modern-card (wersja $V)."

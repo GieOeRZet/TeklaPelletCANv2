@@ -11,14 +11,15 @@ import java.util.concurrent.TimeUnit
 
 /** Sprawdzanie nowych wydan (GitHub Releases): aplikacja Android i firmware modulu. Wydanie = tag vX.Y.Z; zalaczniki: TeklaPellet.apk, tekla_pellet.bin, latest.json. */
 object Updates {
-    const val REPO = "GieOeRZet/TeklaPelletCANv2"
+    const val REPO = "GieOeRZet/TeklaPelletDROIDv2"   // wydania aplikacji (APK); tagi vX.Y.Z takie same jak w repo firmware
+    const val FW_REPO = "GieOeRZet/TeklaPelletCANv2_flash"   // wydania firmware modulu (tekla_pellet.bin)
     const val RELEASES_PAGE = "https://github.com/$REPO/releases/latest"
     data class Release(val version: String, val apkUrl: String?, val page: String, val notes: String = "")
     private val http = OkHttpClient.Builder().connectTimeout(8, TimeUnit.SECONDS).readTimeout(10, TimeUnit.SECONDS).build()
     private val dl = OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build()
 
     /** Adres pliku firmware modulu w wydaniu GitHub (wersja bez przedrostka v). */
-    fun firmwareUrl(version: String) = "https://github.com/$REPO/releases/download/v${version.removePrefix("v")}/tekla_pellet.bin"
+    fun firmwareUrl(version: String) = "https://github.com/$FW_REPO/releases/download/v${version.removePrefix("v")}/tekla_pellet.bin"
 
     /** Pobranie firmware na telefon (do wgrania do modulu). Zwraca (bajty, null) albo (null, komunikat bledu). Sprawdza rozmiar i naglowek obrazu ESP (0xE9). */
     suspend fun downloadFirmware(version: String, onProgress: (Int) -> Unit): Pair<ByteArray?, String?> = withContext(Dispatchers.IO) {

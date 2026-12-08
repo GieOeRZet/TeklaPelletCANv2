@@ -17,7 +17,7 @@ Decyzja właściciela 2026-12-07: jeżeli parametr nie występuje realnie w kotl
 
 - `DataSource.absent: StateFlow<Set<String>>` (`Source.kt`). `RemoteSource.read()` parsuje `absent` z każdej porcji (po 12 PID) i aktualizuje zbiór: PID z porcji są najpierw zdejmowane z zestawu, potem dodawane te z `absent` (bez tych, które dostały wartość). Dodatkowo odczyt `/api/state` zdejmuje z zestawu PID, który dostał wartość.
 - **Pamięć:** zbiór jest tylko w RAM instancji `RemoteSource` - nie trafia do `DeviceStore`/SharedPreferences. Po aktualizacji firmware kotla i restarcie aplikacji (albo odczycie z wartością) parametry wracają.
-- `Ui.absent`, `Ui.gone(pid)`, `Ui.rowGone(wiersz)` (`App.kt`): wiersz tekstowy (Nazwy CO, 3 x u32) jest ukryty, gdy nieobecna jest którakolwiek z jego trzech części. Zbiór jest zbierany w `TeklaApp` (`collectAsState`), więc zmiana przerysowuje ekrany.
+- `Ui.absent`, `Ui.gone(pid)`, `Ui.rowGone(wiersz)` (`App.kt`): wiersz tekstowy (Nazwy CO, 3 x u32) jest ukryty tylko wtedy, gdy nieobecna jest jego pierwsza część (jak w karcie HA); brakujące dalsze części skracają nazwę. Zbiór jest zbierany w `TeklaApp` (`collectAsState`), więc zmiana przerysowuje ekrany.
 - Odświeżanie: pętla odczytu list (co ~1,2 s do 8 razy, dopóki coś jest PENDING; potem co 10 s) odświeża `absent` przy każdym odczycie. PID w `absent` nie liczą się jako "brakujące", więc nie przedłużają szybkiego odpytywania.
 
 ## Co jest ukrywane

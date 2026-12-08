@@ -23,6 +23,6 @@ constexpr uint32_t kLevelAutoLockMs = 5u * 60u * 1000u;     // auto-blokada pozi
 constexpr int kLoginMaxFails = 5; constexpr uint32_t kLoginLockMs = 60000;
 constexpr uint32_t kHealthyMs = 30000;                      // slot OTA poprawny po 30 s bez resetu (13.2)
 constexpr int kPbkdf2Iter = 10000;
-constexpr const char* kReleaseBaseUrl = "https://github.com/GieOeRZet/TeklaPelletCANv2/releases/latest/download";   // kanal STABILNY: latest.json + tekla_pellet.bin (ostatnie wydanie, nie BETA)
+constexpr const char* kReleaseBaseUrl = "https://github.com/GieOeRZet/TeklaPelletCANv2_flash/releases/latest/download";   // kanal STABILNY (publiczne repo z samymi plikami wydan): latest.json + tekla_pellet.bin (ostatnie wydanie, nie BETA)
 constexpr const char* kBetaBaseUrl = "https://github.com/GieOeRZet/TeklaPelletCANv2/releases/download/beta";   // kanal BETA: tekla_pellet_beta.bin (z podpisem) + beta.json; mozna zmienic na stronie serwisowej (konto DEV)
 }
