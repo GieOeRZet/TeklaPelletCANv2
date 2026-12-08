@@ -1,5 +1,6 @@
 # Dokumentacja PelletCAN
 
+- [INDEKS_RE_GDZIE_SPRAWDZAC.md](INDEKS_RE_GDZIE_SPRAWDZAC.md): gdzie szukać reguł w RE przed każdą zmianą zachowania
 - [PLAN_GLOWNY_2026-12-08.md](PLAN_GLOWNY_2026-12-08.md): pełna lista zadań, decyzji i ryzyk (wątki A–D)
 
 Aktualna wersja: plik `VERSION` w korzeniu repo (jedno źródło dla firmware ESP, aplikacji Android, integracji HA i wydań). Opis projektu, zrzuty i szybki start: [README.md](../README.md) w korzeniu repo.

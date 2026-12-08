@@ -1,5 +1,10 @@
 # Przewodnik pracy — jak ruszyć, jak szukać, jak sprawdzać, jak wydawać
 
+
+## Przed zmianą zachowania: sprawdź RE
+
+Zanim zmienisz zachowanie ekranu, widgetu lub parametru, przejdź procedurę z [INDEKS_RE_GDZIE_SPRAWDZAC.md](INDEKS_RE_GDZIE_SPRAWDZAC.md) (dokumentacja RE, dane `ui_model`, rejestr v1, dopiero potem emulator i kod). W komentarzu i changelogu podaj źródło i etykietę dowodu. Zmiana z obserwacji właściciela jest dozwolona, ale najpierw szukaj reguły w RE.
+
 Dokument dla każdego, kto (człowiek albo agent) przejmuje projekt. Stan prac: `STATUS.md`, kolejka: `ZADANIA.md`, zasady: `CLAUDE.md` w korzeniu repo. Ten plik mówi **JAK działać** i **GDZIE czego szukać**. Aktualizuj go, gdy zmienia się sposób pracy (data ostatniej aktualizacji: 2026-12-03, wersja 0.5.34).
 
 ## 1. Mapa repo (gdzie co leży)

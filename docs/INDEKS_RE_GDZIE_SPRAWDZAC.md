@@ -1,0 +1,62 @@
+# Indeks RE: gdzie sprawdzać, zanim zmienimy zachowanie
+
+Powód: reguły zachowania ekranów, widgetów i parametrów są w danych RE (panel Estyma igneoTouch FW2213TK). Zmiana w karcie, aplikacji albo module **bez sprawdzenia tych źródeł** kończy się błędem lub nadrabianiem wnioskami. Ten dokument wskazuje, gdzie szukać. Powstał 2026-12-08 po błędzie przy czasie podajnika (reguła „komórka widoczna, gdy PID ≠ 0” była w `RAPORT_POSTEPU.md`, a poprawkę zrobiono z obserwacji, zanim ją tam sprawdzono).
+
+Opisy plików poniżej pochodzą z nazw, README i stanu repozytorium; dokładną zawartość weryfikuj przed użyciem.
+
+## Procedura (obowiązkowa przed zmianą zachowania)
+
+1. **Zapisz, czego dotyczy zmiana**: ekran, widget, parametr (PID), okno, zachowanie.
+2. **Przeszukaj dokumentację i dane** w kolejności z sekcji „Gdzie szukać” (punkty 1–5). Szukaj PID, nazwy ekranu, tekstu z panelu.
+3. **Sprawdź rejestr z poprzedniej wersji** (`archiwum_v1/PelletCAN_esphome/rejestry/`): często opisuje, co kocioł faktycznie zwraca.
+4. **Jeśli RE milczy**: emulator i narzędzia (sekcja „Narzędzia”); dopiero wtedy kod binarki.
+5. **Dopiero potem zmień kod.** W komentarzu i changelogu podaj źródło i etykietę dowodu (MEASURED / STRONG / INFERENCE / OPEN / REJECTED).
+6. **Nowe ustalenie** dopisz do odpowiedniego dokumentu z tej listy, żeby następnym razem było znalezione.
+
+## Gdzie szukać
+
+### 1. Raporty i stan prac (zacznij tutaj)
+Katalog `analiza/NewEstyma/`:
+- `00_AGENT_START_HERE.md`, `01_PROJECT_STATE.md`, `02_WORKFLOW.md`, `03_TOOLING.md`, `05_PLAN_1TO1.md`: wejście do projektu RE, narzędzia, plan 1:1.
+- **`RAPORT_POSTEPU.md`**: ustalenia z kolejnych przebiegów (np. reguły widoczności komórek, presentery ekranów).
+- `UI_MODEL_LESSONS.md`, `OPEN_POD_MUREM.md`, `BACKLOG.md`, `TODO_UI_RECONSTRUCTION.md`: nauki, otwarte pozycje.
+- `METODYKA_EMULATOR.md`, `UI_RECORDER.md`: jak mierzyć w emulatorze.
+- `ANIMACJE_TEMPO_KLATEK_2026-12-03.md`: tempo animacji ikon.
+- `PARAMETRY_UKRYTE_DOMKNIECIE_2026_12_03.md`, `KODY_SPECJALNE_I_TABELA23_2026-12-03.md`, `POZIOM3_PIN6154_2026-12-03.md`: parametry ukryte, kody, poziom 3.
+- `AUDIT_SIEC_INFO_INTERNET_2026-11-24.md`, `AUDYT_BINARKA_VS_MODEL.md`: audyty Sieć/Info/Internet i binarka kontra model.
+- Raporty `AUTONOMOUS-PASS-*` w `analiza/analiza_archiwum/FW2213TK-2026-11-22/` (po jednym na przebieg: presentery, dialogi, menu, alarmy, formaty, katalogi).
+- Najnowsze uzupełnienia: `docs/RE_UZUPELNIENIA_EDYTORY_PROGI_2026-12-08.md`, `docs/RE_UZUPELNIENIA_KASKADA_MAGAZYN_INFO_BUFOR_2026-12-08.md` (gdy gotowy).
+
+### 2. Dane modelu UI (maszynowe)
+`analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/` (zacznij od `README.md` i `INDEX.json`):
+- `device_model.json`: model produktowy (źródło dla `data/device_model.json`); parametry, listy, menu.
+- `menu_tree.json` / `menu_tree.md`, `lists.json`, `list_labels_pl.json`, `list_dialogs.json`, `list_scales.json`, `enum_labels.json`: menu, listy nastaw, etykiety, skale.
+- `presenter_widget_map.json`, `real_panel_screens.json`, `screens_config.json`, `bind_raw/` (powiązania ekranów z PID, np. `PAL_*.json`, `KOCIOL_all.json`), `card_bindings/`: **które widgety zależą od których PID i kiedy są widoczne**.
+- `home_indicators.json`, `home_config.json`, `home_dialogs.json`, `home_dialogs_widgets.json`, `home_overlays_changed.json`: Pulpit, wskaźniki, okna.
+- `internet_screen.json`, `internet_editor.json`, `info_screen.json`, `siec_modules.json`, `audit_siec/`: ekrany Internet, edytor, Info, Sieć.
+- `outputs_test.json`: Test wyjść; `program_screen.json`, `program_pids.json`: ekran Program.
+- `alarms.json`, `alarm_codes_verified.json`: alarmy.
+- `dialogs_edit_pin.json`, `kody_specjalne*`, `level3/`: PIN i poziomy.
+- `live_sources.json`, `pid_to_point.json`: źródła wartości na żywo.
+- `atlas/` (zrzuty ekranów z emulatora, np. `L0_*_screen.png`), `dialog_shots/`, `dialog_render/`, `real_panel/`: zrzuty oryginału do porównań.
+- `coverage_matrix_agent.md/json`, `coverage_matrix_online.json`: macierze pokrycia.
+
+### 3. Dane w katalogu `data/` (poziom wyżej)
+`analiza/analiza_archiwum/FW2213TK-2026-11-22/data/`: `pid_matrix_655.csv` (PID, nazwa, typ, zakres, źródło), `poll_sequence_655.csv` (kolejność odpytywania przez panel), `presenter_map.csv`, `resolver_t2.csv`, `ui_key_usage.csv`, `cg_*.csv` (analizy), `bitmaps/`, `alarm_codes_texts.csv`.
+
+### 4. Rejestr z poprzedniej wersji (stary projekt, tylko do odczytu)
+`archiwum_v1/PelletCAN_esphome/rejestry/`: `REJESTRY.md`, `katalog-rejestrow.csv`, `panel-fw-parametry-FW2213TK.csv`. Opisują skale, zakresy i zachowanie wartości zmierzone na prawdziwym kotle (np. „0 gdy podajnik nie pracuje”).
+
+### 5. Dokumentacja produktu (nasze karty, aplikacja, API)
+`docs/KARTA_MODERN_ZGODNOSC.md`, `docs/AUDYT_CLASSIC_2026-12-07.md`, `docs/ANDROID_ZGODNOSC_RE.md`, `docs/API_ESP.md`, `docs/KLUCZE_ZAMIAST_PID.md`, `docs/PLAN_GLOWNY_2026-12-08.md`.
+
+## Narzędzia (`analiza/tools/`)
+- `ui_session.py`, `emu_startup.py`: sesje emulatora panelu (metodyka: `METODYKA_EMULATOR.md`).
+- `presenter_map.py`, `presenter_trace.py`, `presenter_widget_map.py`, `bind_screen.py`: powiązania ekranów, presentery.
+- `build_device_model.py`, `build_ui_model_index.py`: budowa modelu i indeksu.
+- `README` skanera: `analiza/RE-SCANNER-README.md` i wersja w katalogu przebiegu.
+- Narzędzia kart: `tools/card_dev/` (atrapa, zrzuty, porównania z oryginałem); generatory `tools/gen_card_layout.py`, `gen_card_rules.py`.
+- Binarka: `analiza/FW2213TK_kopia.bin` (adresy runtime = adresy z `decompiled.c` + 0x10000).
+
+## Przykład z błędu (żeby nie powtórzyć)
+Czas podajnika (PID `0x226D`) w karcie classic był pokazywany, gdy sama wartość ≠ 0. Źródła: `RAPORT_POSTEPU.md` („widoczność komórki = wartość PID ≠ 0”), `real_panel_screens.json` (PALNIK: liczba `0x226D` jako `number_above` komórki podajnika `0x2251`) i `REJESTRY.md` v1 (`0x226D` = 0, gdy podajnik nie pracuje). Wszystkie trzy wskazywały, że liczba znika z komórką. Poprawka dopiero po obserwacji właściciela; sprawdzenie w RE powinno być pierwsze.
