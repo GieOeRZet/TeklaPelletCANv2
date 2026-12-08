@@ -126,7 +126,7 @@ async function keysTests(ro, rw) {
     expect(await call('POST', '/api/clients/99', { write: true }, rw.token), 404, 'unknown_client', 'clients nieznany');
     expect(await call('POST', '/api/ota/fw', 'x', rw.token, true), 400, 'bad_stream', 'OTA za maly plik');
     expect(await call('POST', '/api/dev/unlock', { password: 'x' }, rw.token), 403, 'bad_password', 'dev unlock bez hasla'); expect(await call('GET', '/api/dev/beta', undefined, rw.token), 403, 'dev_locked', 'beta zablokowane');
-    r = await call('GET', '/api/update', undefined, ro.token); ok(r.j.ok && 'current' in r.j && 'latest' in r.j && typeof r.j.available === 'boolean', 'update'); r = await call('GET', '/api/diag', undefined, ro.token); ok(r.j.ok && 'heap_min' in r.j && 'can_age_ms' in r.j, 'diag');
+    r = await call('GET', '/api/update', undefined, ro.token); ok(r.j.ok && 'current' in r.j && 'latest' in r.j && typeof r.j.available === 'boolean', 'update'); r = await call('GET', '/api/diag', undefined, ro.token); ok(r.j.ok && 'heap_min' in r.j && 'can_age_ms' in r.j && typeof r.j.can_int === 'number' && typeof r.j.can_poll_timeouts === 'number' && r.j.can_int_en === true, 'diag');
     // WebSocket
     const tok = ro.token; await new Promise((res) => { const ws = new WebSocket(`ws://127.0.0.1:${PORT}/ws`); const got = []; const to = setTimeout(() => { ok(false, 'ws timeout ' + JSON.stringify(got)); ws.close(); res(); }, 4000);
       ws.on('open', () => ws.send(JSON.stringify({ t: 'auth', token: 'zly' }))); let step = 0;

@@ -11,6 +11,7 @@
 #include "freertos/semphr.h"
 #include "esp_timer.h"
 #include "esp_log.h"
+#include "nvs.h"
 using namespace tekla;
 namespace bus {
 static const char* TAG = "bus";
@@ -22,7 +23,8 @@ static double g_val[kLiveCount]; static bool g_known[kLiveCount], g_dirty[kLiveC
 static tekla::BusLiveness g_bl; static tekla::Availability g_av[kLiveCount]; static volatile uint32_t g_av_ver; static tekla::SdoOutcome g_out; static bool g_out_valid;   // dostepnosc PID-ow (ABSENT/PENDING, tekla/absent.hpp); g_bl/g_out/g_out_valid tylko w zadaniu magistrali; g_av i CEnt::av pod g_mu
 static bool transact(const CanFrame& tx, uint16_t pid, uint32_t* raw) {                // wyslij, czekaj na 0x580+node z tym samym indeksem; wynik rozrozniony w g_out (OK / brak odpowiedzi / SDO abort)
   g_out_valid = false; if (!mcp::send(tx, 50)) return false; int64_t end = esp_timer_get_time() + (int64_t)cfg::kSdoTimeoutMs * 1000;
-  while (esp_timer_get_time() < end) { CanFrame f; if (mcp::recv(&f)) { if (f.id == 0x600u + cfg::kNodeId) { CanFrame o; if (g_ident.handle(f, &o)) mcp::send(o, 20); continue; } SdoReply r = sdo_parse_reply(cfg::kBoilerNode, f); if (r.ok && r.index == pid) { g_last_reply_us = esp_timer_get_time(); g_can_ok = true; g_bl.on_reply(pid, g_last_reply_us); g_out = SO_OK; g_out_valid = true; if (raw) *raw = r.value; return true; } if (r.abort && r.index == pid) { g_last_reply_us = esp_timer_get_time(); g_can_ok = true; g_bl.on_reply(pid, g_last_reply_us); g_out = sdo_outcome_from_abort(r.value); g_out_valid = true; return false; } } else vTaskDelay(1); }
+  while (esp_timer_get_time() < end) { CanFrame f; if (mcp::recv(&f)) { if (f.id == 0x600u + cfg::kNodeId) { CanFrame o; if (g_ident.handle(f, &o)) mcp::send(o, 20); continue; } SdoReply r = sdo_parse_reply(cfg::kBoilerNode, f); if (r.ok && r.index == pid) { g_last_reply_us = esp_timer_get_time(); g_can_ok = true; g_bl.on_reply(pid, g_last_reply_us); g_out = SO_OK; g_out_valid = true; if (raw) *raw = r.value; return true; } if (r.abort && r.index == pid) { g_last_reply_us = esp_timer_get_time(); g_can_ok = true; g_bl.on_reply(pid, g_last_reply_us); g_out = sdo_outcome_from_abort(r.value); g_out_valid = true; return false; } } else mcp::wait_rx(1); }   // z INT: budzi ramka (min. 1 tick); bez INT: vTaskDelay(1) jak dawniej
+  mcp::abort_tx();   // timeout: niech MCP2515 nie powtarza zapytania do ACK (R5)
   g_can_ok = esp_timer_get_time() - g_last_reply_us < 5000000; g_out = SO_TIMEOUT; g_out_valid = true; return false;
 }
 // Wartosci LK_PLAIN dekodowane wg typu PID z modelu panelu: SDO zwraca 4 B, a starszy bajt przy parametrach 8-bitowych bywa 0x01 (np. 0x2105 = 257 zamiast 1).
@@ -35,7 +37,8 @@ static CanFrame std_write_frame(uint16_t pid, uint32_t raw, uint8_t size) {   //
   for (uint8_t i = 0; i < size; i++) f.data[4 + i] = (raw >> (8 * i)) & 0xFF; return f;
 }
 static void service() {                                      // tozsamosc wezla: odpowiedzi SDO na zapytania panelu + boot-up/heartbeat NMT
-  CanFrame f, o; while (mcp::recv(&f)) if (f.id == 0x600u + cfg::kNodeId && g_ident.handle(f, &o)) mcp::send(o, 20);
+  CanFrame f, o; for (int i = 0; i < 32 && mcp::recv(&f); i++) if (f.id == 0x600u + cfg::kNodeId && g_ident.handle(f, &o)) mcp::send(o, 20);   // limit iteracji: serie ramek panelu nie zablokuja watku
+  mcp::poll_errors();
   int64_t now = esp_timer_get_time(); if (now - g_hb_us >= (int64_t)cfg::kHeartbeatMs * 1000) { g_hb_us = now; mcp::send(g_booted ? tekla::nmt_heartbeat_frame(cfg::kNodeId) : tekla::nmt_bootup_frame(cfg::kNodeId), 20); g_booted = true; }
 }
 // ---- pamiec podreczna nastaw (PID-y spoza zestawu live): odczyt w tle, aby ekrany/klienci dostawali wartosci od razu
@@ -91,13 +94,15 @@ static void task(void*) {
       if (g_av[i].absent && per < 120000) per = 120000;   // nieobecny w kotle: ponowna proba co 120 s
       g_next_us[i] = esp_timer_get_time() + (int64_t)per * 1000;
     }
-    if (!did && !cache_step(now)) vTaskDelay(pdMS_TO_TICKS(5));
+    if (!did && !cache_step(now)) mcp::wait_rx(pdMS_TO_TICKS(5));   // z INT: czeka na ramke (min. 1 tick); bez INT: vTaskDelay jak dawniej
   }
 }
 bool start() {
   if (cfg::kExternalAntenna) { gpio_config_t g{}; g.pin_bit_mask = (1ULL << cfg::kPinRfSwitch) | (1ULL << cfg::kPinRfAntenna); g.mode = GPIO_MODE_OUTPUT; gpio_config(&g); gpio_set_level((gpio_num_t)cfg::kPinRfSwitch, 0); gpio_set_level((gpio_num_t)cfg::kPinRfAntenna, 1); }   // jak PelletCAN (external_antenna)
   mcp::Pins p{cfg::kPinSck, cfg::kPinMiso, cfg::kPinMosi, cfg::kPinCs, cfg::kPinInt, cfg::kSpiHz};
-  if (!mcp::init(p, cfg::kOsc16MHz ? mcp::Osc::MHz16 : mcp::Osc::MHz8)) { ESP_LOGE(TAG, "MCP2515 init nieudany"); return false; }
+  mcp::Options mo; mo.use_int = cfg::kUseIntPin; mo.hw_filters = cfg::kHwFilters; mo.filter_id[0] = 0x580u + cfg::kBoilerNode; mo.filter_id[1] = 0x600u + cfg::kNodeId;
+  { nvs_handle_t h; uint8_t v; if (nvs_open("can", NVS_READONLY, &h) == ESP_OK) { if (nvs_get_u8(h, "int", &v) == ESP_OK) mo.use_int = v != 0; if (nvs_get_u8(h, "flt", &v) == ESP_OK) mo.hw_filters = v != 0; nvs_close(h); } }
+  if (!mcp::init(p, cfg::kOsc16MHz ? mcp::Osc::MHz16 : mcp::Osc::MHz8, mo)) { ESP_LOGE(TAG, "MCP2515 init nieudany"); return false; }
   q = xQueueCreate(16, sizeof(Req)); g_mu = xSemaphoreCreateMutex(); for (size_t l = 0; l < kListCount; l++) for (uint16_t i = 0; i < kLists[l].n; i++) if (!is_live(kLists[l].pids[i])) c_find(kLists[l].pids[i], true); xTaskCreate(task, "bus", 4096, nullptr, 5, nullptr); return true;
 }
 static bool submit(bool wr, uint16_t pid, uint32_t raw, uint32_t* out, uint8_t ws = 0) {
@@ -141,5 +146,6 @@ void set_screen_mask(uint8_t m) { g_mask = m | LS_BASE; }
 void rest_all_sets(uint32_t ttl_ms) { g_rest_until = esp_timer_get_time() + (int64_t)ttl_ms * 1000; }
 size_t changes(LiveItem* out, size_t cap) { size_t n = 0; xSemaphoreTake(g_mu, portMAX_DELAY); for (size_t i = 0; i < kLiveCount && n < cap; i++) if (g_dirty[i]) { out[n++] = {kLive[i].pid, g_val[i]}; g_dirty[i] = false; } xSemaphoreGive(g_mu); return n; }
 size_t snapshot(LiveItem* out, size_t cap) { size_t n = 0; xSemaphoreTake(g_mu, portMAX_DELAY); for (size_t i = 0; i < kLiveCount && n < cap; i++) if (g_known[i]) out[n++] = {kLive[i].pid, g_val[i]}; xSemaphoreGive(g_mu); return n; }
+tekla::CanStats can_stats() { return mcp::stats(); }
 bool can_ok() { return g_can_ok; } uint32_t last_reply_age_ms() { return g_last_reply_us ? (uint32_t)((esp_timer_get_time() - g_last_reply_us) / 1000) : 0xFFFFFFFFu; }
 }  // namespace bus

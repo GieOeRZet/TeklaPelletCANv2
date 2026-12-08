@@ -7,8 +7,10 @@
 namespace cfg {
 constexpr uint8_t kNodeId = 95;            // wezel ESP na CAN (wlasciciel: 95); konfigurowalny w NVS "node"
 constexpr uint8_t kBoilerNode = 4;         // sterownik kotla
-// XIAO ESP32-C6 + MCP2515: piny i kwarc ze STAREGO projektu (docs/ARCHITEKTURA.md, firmware/main/main.cpp: PelletCAN/ESPHome): SCK=GPIO19, MISO=GPIO20, MOSI=GPIO18, CS=GPIO17; INT nieuzywany (odczyt przez odpytywanie flag)
-constexpr int kPinSck = 19, kPinMiso = 20, kPinMosi = 18, kPinCs = 17, kPinInt = -1;
+// XIAO ESP32-C6 + MCP2515: piny i kwarc ze STAREGO projektu (docs/ARCHITEKTURA.md, firmware/main/main.cpp: PelletCAN/ESPHome): SCK=GPIO19, MISO=GPIO20, MOSI=GPIO18, CS=GPIO17; INT = GPIO16 (D6; nakladka Seeed laczy !INT MCP2515 z D6)
+constexpr int kPinSck = 19, kPinMiso = 20, kPinMosi = 18, kPinCs = 17, kPinInt = 16;
+constexpr bool kUseIntPin = true;          // odbior CAN z przerwaniem INT (z fallbackiem na odpytywanie); false = tylko odpytywanie jak dawniej; NVS "can"/"int" (u8) nadpisuje; docs/OBSLUGA_INT_MCP2515.md
+constexpr bool kHwFilters = false;         // filtry sprzetowe MCP2515 (RXM=00, maska 0x7FF: 0x580+kBoilerNode i 0x600+kNodeId); domyslnie WYLACZONE (przyjmujemy wszystko); NVS "can"/"flt" (u8)
 constexpr bool kOsc16MHz = true;           // kwarc modulu MCP2515: 16 MHz (jak w starym projekcie); 8 MHz = false
 constexpr int kSpiHz = 1000000;            // 1 MHz jak w PelletCAN (przy zakloceniach 500/250 kHz)
 constexpr int kPinRfSwitch = 3, kPinRfAntenna = 14;   // XIAO ESP32-C6: GPIO3 niski = sterowanie wlaczone, GPIO14 wysoki = antena zewnetrzna U.FL

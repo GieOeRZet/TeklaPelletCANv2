@@ -2,6 +2,7 @@
 #include <cstdint>
 #include <cstddef>
 #include "tekla/live.hpp"
+#include "tekla/can_stats.hpp"
 namespace bus {
 bool start();                                              // MCP2515 + zadanie magistrali (kolejka zlecen + poller)
 bool read(uint16_t pid, uint32_t* raw);                    // blokujaco (<= kSdoTimeoutMs), zlecenia maja priorytet nad pollerem
@@ -19,5 +20,6 @@ void rest_all_sets(uint32_t ttl_ms);                   // GET /api/state?all=1: 
 void set_screen_mask(uint8_t mask);                        // zestaw ekranu (tekla::LiveScreen), bity sumowane przez klientow
 size_t changes(tekla::LiveItem* out, size_t cap);          // zmiany od ostatniego wywolania (do /ws)
 size_t snapshot(tekla::LiveItem* out, size_t cap);         // wszystkie znane wartosci live
+tekla::CanStats can_stats();                               // liczniki diagnostyczne CAN/MCP2515 (/api/diag)
 bool can_ok(); uint32_t last_reply_age_ms();
 }

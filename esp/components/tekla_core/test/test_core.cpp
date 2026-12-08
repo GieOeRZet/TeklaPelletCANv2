@@ -10,6 +10,7 @@
 #include "tekla/identity.hpp"
 #include "tekla/keys.hpp"
 #include "tekla/absent.hpp"
+#include "tekla/can_stats.hpp"
 #include <vector>
 #include <fstream>
 #include <iterator>
@@ -194,6 +195,14 @@ int main() {
       LiveItem it[3] = {{0x2001, 66.9}, {0x1234, 1}, {0x3721, -2.9}}; char o[200]; size_t used = 0; size_t n = json_keys_pairs(it, 3, o, sizeof o, &used, false);
       CHECK(used == 3 && n > 0 && !strcmp(o, "\"kociol.temp\":66.9,\"konfiguracja.outside_temperature_averaged\":-2.9")); n = json_keys_pairs(it, 1, o, sizeof o, &used, true); CHECK(o[0] == ',' && used == 1);
       char tiny[8]; n = json_keys_pairs(it, 3, tiny, sizeof tiny, &used, false); CHECK(n == 0 && used == 0); }                // nic sie nie miesci: used = 0 (wywolujacy musi to wykryc)
+    // diagnostyka CAN: EFLG, straznik poziomu INT, JSON diag
+    { CanStats s; CHECK(eflg_account(s, 0x00) == 0 && s.rx0ovr == 0 && s.rx1ovr == 0); CHECK(eflg_account(s, 0x40 | 0x04) == 0x40 && s.rx0ovr == 1 && s.rx1ovr == 0 && s.eflg == 0x44);
+      CHECK(eflg_account(s, 0xC0) == 0xC0 && s.rx0ovr == 2 && s.rx1ovr == 1); CHECK(eflg_account(s, 0x38) == 0 && s.rx0ovr == 2 && s.rx1ovr == 1);   // TXBO/TXEP/RXEP nie sa przepelnieniami
+      IntLevelGuard g; for (int i = 0; i < IntLevelGuard::kMax; i++) CHECK(g.immediate(true)); CHECK(!g.immediate(true) && !g.immediate(true));   // linia utknela nisko: po kMax przechodzi na timeout
+      g.on_frame(); CHECK(g.immediate(true)); CHECK(!g.immediate(false)); CHECK(g.streak == 0);   // wysoki poziom zeruje serie
+      s.int_cnt = 7; s.rx_frames = 4000000000u; s.poll_timeouts = 3; s.tec = 1; s.rec = 2; s.tx_abort = 5; s.int_en = true; char o[300]; size_t n = can_diag_json(s, o, sizeof o);
+      CHECK(n && o[0] == ',' && strstr(o, "\"can_int\":7") && strstr(o, "\"can_rx_frames\":4000000000") && strstr(o, "\"can_poll_timeouts\":3") && strstr(o, "\"can_tx_abort\":5") && strstr(o, "\"can_int_en\":true") && strstr(o, "\"can_eflg\":56") && strstr(o, "\"can_rx1ovr\":1") && n == strlen(o));
+      CHECK(can_diag_json(s, o, 20) == 0); }
   }
   printf(fails ? "TESTY: %d BLEDOW\n" : "TESTY OK\n", fails); return fails ? 1 : 0;
 }
