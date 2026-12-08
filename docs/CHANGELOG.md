@@ -1,3 +1,7 @@
+# Changelog - indeks i historia wspolna (do 0.5.47)
+
+Od 0.5.47 kazdy komponent ma wlasna linie wersji i wlasny changelog: [firmware](CHANGELOG_FIRMWARE.md) (`versions/firmware`), [aplikacja Android](CHANGELOG_ANDROID.md) (`versions/android`), [integracja HA i karty](CHANGELOG_HA.md) (`versions/ha`). Nowe wpisy trafiaja TYLKO do tych trzech plikow; ten plik jest historia wspolna do 0.5.47 i nie jest juz uzupelniany (sekcja 0.5.47 ponizej zostaje jako zapis punktu rozdzielenia).
+
 ## 0.5.47 — PelletCAN: nowe nazwy i domena (bez zgodnosci wstecznej), wydania w osobnych repozytoriach, ukrywanie nieobecnych parametrow
 
 ### HA: zmiana nazw na PelletCAN

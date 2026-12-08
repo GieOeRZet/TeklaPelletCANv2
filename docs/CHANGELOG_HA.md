@@ -1,0 +1,25 @@
+# Changelog - integracja HA i karty (TeklaPelletHA_v2)
+
+Osobna linia wersji (plik `versions/ha`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
+
+## 0.5.47 — PelletCAN: nowe nazwy i domena, ukrywanie nieobecnych parametrow
+Punkt startowy osobnej linii wersji integracji i kart (wczesniej wspolny numer z firmware i aplikacja). Po aktualizacji z wersji sprzed zmiany nazw: usunac stara integracje, dodac nowa (`docs/ZMIANA_NAZW_PELLETCAN.md`).
+
+### HA: zmiana nazw na PelletCAN
+Czysta zmiana nazw bez aliasow i bez zgodnosci wstecznej (decyzja wlasciciela 2026-12-08). **Po aktualizacji: usunac stara integracje, dodac nowa, poprawic dashboardy** - opis: `docs/ZMIANA_NAZW_PELLETCAN.md`. `VERSION`/manifest bez zmiany numeru.
+- **HA:** domena i katalog `teklapelletcanv2` -> `pelletcan` (URL statyczne, komendy ws `pelletcan/*`, uslugi `pelletcan.probe|confirm_alarm`), widoczne nazwy `TeklaPellet*` -> `PelletCAN`, nazwa urzadzenia `PelletCAN` (z niej `*_pelletcan_*` w entity_id).
+- **Karty:** typy `pelletcan-classic-card` i `pelletcan-modern-card` (pliki JS przemianowane; aliasy `teklapelletcan-*` usuniete).
+- **DEV/testy/docs:** sciezki i nazwy elementow w `tools/card_dev`, `tools/test`, `tools/mock/ha_api_test.py`, generatorach, `ui/lite` (tytul PelletCAN) i dokumentacji HA.
+
+### HA i WWW: ukrywanie nieobecnych parametrow
+Integracja HA i WWW lite (bez zmiany `VERSION`/manifestu; karty HA robi inny agent). Opis: `docs/HA_ABSENT.md`.
+- **HA:** `api.params_ex/state_ex` (zgodnosc wstecz), `coordinator.absent`, encje PID nieobecne w kotle = `unavailable` z atrybutem `powod` (wracaja po odpowiedzi), WS `read` dodaje `_absent`, diagnostyka ma `absent`. Test `tools/test/ha_absent_test.py`.
+- **WWW lite:** wiersze z PID w `absent` znikaja (etykieta i wartosc), puste grupy znikaja, odswiezanie cykliczne; atrapa `?absent=`/`?abslive=`; e2e + zrzuty.
+
+### karty: ukrywanie nieobecnych parametrow
+Tylko karty HA (`teklapelletcan-card.js`, `teklapelletcan-modern-card.js`) i DEV; bez zmiany `VERSION`/manifestu. Restart HA + Ctrl+F5 po aktualizacji. Wymaga modulu/integracji zwracajacych `_absent` w `teklapelletcanv2/read` (starsze: karty dzialaja jak dotad). Opis: `docs/KARTA_ABSENT.md`.
+- **Karty classic i modern:** parametry nieobecne w kotle (`_absent` w odpowiedzi `read`, np. 0x400C "Temperatura CO dla -10C") znikaja calkowicie z list nastaw, Konfiguracji i Statystyk (wiersz z etykieta i wartoscia; pusty naglowek grupy poziomu tez); instancje CO wg baza + n - 1; wiersz "Nazwa" znika, gdy brak czesci 1; tryb `mirror` tak samo.
+- `_absent` nie jest traktowane jak PID przy scalaniu odpowiedzi; PID, ktory pozniej dostal wartosc, wraca na liste; po zgloszeniu `_absent` odpytywanie list trwa ok. 15 s zamiast ok. 10 s.
+- DEV: `?absent=0x400C,0x372A` w `dev.html`/`dev_modern.html`; test `tools/card_dev/absent_click.js` (prawdziwa mysz, obie karty). Bez `_absent` zachowanie bez zmian (`compare.js`: 40 zrzutow bajt w bajt, `modern_click.js`, `mirror_click.js` OK).
+
+Wczesniejsze zmiany integracji i kart (0.5.46 i starsze): [CHANGELOG.md](CHANGELOG.md).

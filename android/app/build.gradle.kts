@@ -3,8 +3,8 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
-// Wersja z pliku VERSION w korzeniu repo (jedno zrodlo: ESP, Android, HA, wydania)
-val tpcVersion = file("../../VERSION").readText().trim()
+// Wersja z pliku versions/android w korzeniu repo (osobna linia wersji aplikacji; firmware i HA maja wlasne pliki w versions/)
+val tpcVersion = file("../../versions/android").readText().trim()
 val tpcParts = tpcVersion.substringBefore("-").split(".").map { it.toIntOrNull() ?: 0 } + listOf(0, 0, 0)
 android {
     namespace = "pl.tekla.pellet"
