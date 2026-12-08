@@ -155,7 +155,9 @@ int main() {
         for (auto& x : L) { const KeyEntry* kk = key_for_pid(x.pid); const PidEntry* pp = find_pid(x.pid); CHECK(kk && kk->div == 10 && key_decode(kk, x.raw) == x.key_v && pp->enc != WE_SCALED && decode_raw(pp, x.raw) == (pp->type == TT_S16 ? (double)(int16_t)x.raw : (double)x.raw)); }
         CHECK(live_value(LK_DC, 601) == 60.1 && live_value(LK_DC, 602) == 60.2); }                                          // /api/state i /ws: raz /10 (live_value), niezalezne od tabeli PID
       // dalej niepotwierdzone (nie dotykamy): tlen i rodzina Lambda ([%] to nie jednostka dziesietna), [m%], temperatury bez jednostki
-      for (uint16_t pid : {0x2120, 0x371F, 0x372E, 0x2016, 0x2102, 0x3171}) { const KeyEntry* u = key_for_pid(pid); CHECK(u && u->div == 1 && (u->flags & KF_SCALE_UNCONFIRMED)); } }
+      for (uint16_t pid : {0x2120, 0x371F, 0x372E, 0x2016, 0x2102}) { const KeyEntry* u = key_for_pid(pid); CHECK(u && u->div == 1 && (u->flags & KF_SCALE_UNCONFIRMED)); }
+      // Bufor T1-T3 (0x3171-3): format "%d.%d" i jednostka dC - MEASURED w RE (docs/RE_UZUPELNIENIA_KASKADA_MAGAZYN_INFO_BUFOR_2026-12-08.md)
+      for (uint16_t pid : {0x3171, 0x3172, 0x3173}) { const KeyEntry* u = key_for_pid(pid); CHECK(u && u->div == 10 && !(u->flags & KF_SCALE_UNCONFIRMED)); } }
     // dostepnosc PID-u: ABSENT / PENDING / powrot (absent.hpp)
     { BusLiveness bl; Availability a; int64_t t = 10000000; const uint16_t P = 0x400C, Q = 0x2001;
       // martwa magistrala (nikt nie odpowiada): porazki nie licza sie, nigdy ABSENT

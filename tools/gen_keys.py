@@ -29,7 +29,7 @@ PID_RE = re.compile(r"0x[0-9A-Fa-f]{4}")
 # 'dalej niepotwierdzone': na liscie jest jeszcze 0x3171 jako div==1 + KF_SCALE_UNCONFIRMED). Plik testu nie nalezy do wlasciciela tego generatora, wiec do czasu poprawki testu
 # skale (i jednostka) PID-ow z `pid_formats` o skali != 1 NIE sa stosowane (klucze zostaja jak dotad: div 1, scale_unconfirmed); lista oczekujacych jest w data/keys.json -> re_pending.
 # Po usunieciu 0x3171 z listy w ttescie ustawic True i uruchomic 'python3 tools/gen_esp_tables.py' (klucze maja wtedy div 10, jednostke degC, bez flagi niepotwierdzonej).
-RE_SCALES_ACTIVE = False
+RE_SCALES_ACTIVE = True
 
 GROUPS = ["kociol", "palnik", "co1", "co2", "co3", "co4", "cwu", "bufor", "solary", "kaskada", "magazyn", "statystyki", "konfiguracja", "alarmy", "test_wyjsc", "system"]
 LIST_GROUP = {"KOCIOL": "kociol", "OGRZEWANIE": "co", "CWU": "cwu", "SOLARY": "solary", "BUFOR": "bufor", "KASKADA": "kaskada", "MAGAZYN": "magazyn", "PALNIK": "palnik", "KONFIGURACJA": "konfiguracja", "STATYSTYKI": "statystyki"}
