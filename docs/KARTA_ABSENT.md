@@ -19,6 +19,8 @@ Ws `pelletcan/read` zwraca dotychczasowy plaski slownik `pid -> wartosc` **plus*
 - **Czas odpytywania**: lista odpytuje `read` co 1,5 s (classic 7 prob, modern 7). Gdy modul zglosil choc raz pole `_absent`, liczba prob rosnie do 11 (ok. 15 s), zeby objac okno PENDING.
 - **Starszy modul/integracja bez pola `_absent`**: zachowanie bez zmian (`...` dla wartosci bez odczytu, brak ukrywania). Modul zglaszajacy `_absent: []` i brak wartosci po wszystkich probach: wiersz zostaje z `...` (nie ukrywamy tego, czego modul nie uznal za nieobecne).
 
+- **Wskazniki Home z RE (2026-12-08)**: ikona reset (0x3728), WiFi (0x373D/0x373C), wiersz czujnika radiowego (0x3724-0x3726, 0x372B/0x372C) i flaga rezerwy 0x3602 sa czytane w tle ws `read`; PID nieobecny w kotle (lub bez wartosci) = element ukryty, a rezerwa wraca do poprzedniej reguly (0x3603).
+
 ## Czego nie dotyczy / OPEN
 
 - Widgety i wskazniki ekranow (Pulpit, Kociol, CO...) ustalaja wartosc z `live`/`read`; przy braku wartosci pokazuja to, co dotad (classic: widgety warunkowe z `rules.json` bez wartosci nie sa rysowane; modern: kafle i wartosci duze pokazuja `...`). Specjalnego ukrywania wskaznikow wg `_absent` nie dodano - OPEN (do decyzji, ktore widgety maja znikac, i czy to zmiana `rules.json`/`layout.json`, ktorych ta praca nie rusza).

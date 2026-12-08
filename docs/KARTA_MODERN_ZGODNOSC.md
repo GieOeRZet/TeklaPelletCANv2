@@ -10,10 +10,10 @@ Stan: 2026-12-04. Zasada (decyzja wlasciciela): **wyglad i uklad modern** (pozio
 | Znacznik alarmu bm2 (aktywny bit 16 / niepotwierdzony bit 17), klik = historia alarmow | dzwonek z czerwona kropka, klik = Alarmy | JEST(forma) |
 | Obraz kotla wg 0x370A (bm 11/12/13) | ten sam obraz | JEST |
 | Temperatura 0x2001 (1 miejsce), status palnika 0x2007 (tekst z tabeli, czerwony przy 10) | duza wartosc + status z kropka | JEST |
-| Kafel trybu: liczba (0x2004 gdy >=60, inaczej 0x2003), ikona trybu 0x2002 {0:bm133, 1:bm135, 2:bm122 AUTO, 3:bm128 MAN}; klik = okno trybu | kapsula: liczba + etykieta tekstowa (H-AUTO / H-RECZ / AUTO / MAN), klik = okno trybu | JEST(forma); etykiety INFERENCE |
+| Kafel trybu: liczba (0x2004 gdy >=60, inaczej 0x2003), ikona trybu 0x2002 {0:bm133, 1:bm135, 2:bm122 AUTO, 3:bm128 MAN}; klik = okno trybu | kapsula: liczba + etykieta tekstowa (H-AUTO / H-RECZ / AUTO / MAN), klik = okno trybu | JEST(forma); etykiety WLASNE, nie z RE (REJECTED jako dane RE: panel pokazuje ikony; classic je rysuje) |
 | Dolna belka 7 pol po 69 px: menu / paliwo / palnik / CO1 / CO2 / CWU / zasilanie | **ta sama belka na wszystkich ekranach** (7 pol, ta sama kolejnosc) | JEST (poprawione) |
 | - menu (bm77, bez LED), tap -> MENU | ikona bm77, tap -> MENU | JEST |
-| - paliwo: obrys bm51 + kropki bm52 odslaniane od dolu wg 0x3601 (progi INFERENCE), 'E' bm53 i tekst pomaranczowy gdy rezerwa 0x3603 > 0 i kg <= rezerwa, tekst `Nkg`; tap -> okno Paliwo | te same bitmapy jako maska (obrys / kropki w akcencie / E w kolorze ostrzezenia), tekst `Nkg`, tap -> okno Paliwo | JEST |
+| - paliwo: obrys bm51 + kropki bm52 odslaniane od dolu wg 0x3601 (wzor RE: px = floor(29*floor(100*kg/cap)/100), MEASURED + STRONG), 'E' bm53 zamiast obrysu, tekst pomaranczowy i brak kropek gdy flaga 0x3602 != 0 (awaryjnie 0x3603 > 0 i kg <= rezerwa), tekst `Nkg`; tap -> okno Paliwo | te same bitmapy jako maska (obrys / kropki w akcencie / E w kolorze ostrzezenia), tekst `Nkg`, tap -> okno Paliwo | JEST |
 | - palnik: LED (bm31) gdy 0x2007 nie in {0,9,10}, ikona bm43, klodka bm72 gdy 0x2006 == 0; tap -> Palnik | pasek-dioda w akcencie, ikona bm43, klodka; tap -> Palnik | JEST |
 | - CO1, CO2: pole zywe tylko gdy 0x2105 >= n (inaczej puste); LED gdy 0x2064/0x2065 != 0; ikony bm144/146; tap -> Ogrzewanie n | jak wyzej; pole puste i nieaktywne, gdy nieskonfigurowane | JEST |
 | - CWU: pole zywe gdy 0x2106 != 0; LED gdy 0x2014 != 0 i 0x2005 != 0; ikona bm174 | jak wyzej | JEST |
@@ -73,12 +73,12 @@ Stan: 2026-12-04. Zasada (decyzja wlasciciela): **wyglad i uklad modern** (pozio
 | Alarmy: NR, KOD, tekst, Powstanie (czas RTC panelu jak UTC), AKTYWNY/NIEAKTYWNY, POTWIERDZ dla niepotwierdzonych (bit 17) -> `alarm_ack`; strzalki od poziomu 1 | lista 8 ostatnich wpisow, te same pola i przycisk | JEST(forma) |
 | Info: "igneoTouch v<0x3664> TE", "Controller by Estyma (www.estyma.pl)" | jak classic | JEST |
 | Siec: do 20 wezlow, nazwa klasy (SLAVE, CAN IO, VIDE ROOM...) + Node ID | lista wierszy | JEST |
-| Internet: SSID, PASSWORD (tekst jak w panelu), SERIAL, PIN (6 znakow), przelaczniki WiFi 0x373E i Zmiany zdalne 0x3741, ikona zasiegu przy 0x373D == 2 | te same pola; zasieg jako tekst | JEST(forma); edytor tekstu LUKA (OPEN w RE) |
+| Internet: SSID, PASSWORD (tekst jak w panelu), SERIAL, PIN (6 znakow), przelaczniki WiFi 0x373E i Zmiany zdalne 0x3741, ikona zasiegu przy 0x373D == 2 | te same pola; zasieg jako tekst; edytor SSID/hasla (klawiatura rolkowa, max 24, zapis RAZ po "Zatwierdz" z odczytem zwrotnym; roznica swiadoma wzgledem panelu) | JEST(forma + edytor, 2026-12-08) |
 | Test wyjsc: 22 wyjscia, A/OFF/ON (ruszt i mieszacze A/CLOSE/OPEN), suwak mocy Dm./WentWyc | te same wiersze i PID-y, zapis po kliknieciu (ekran testowy) | JEST |
 
 ## Pozostale rozbieznosci / LUKI
-- Edytor tekstu (nazwa obwodu, SSID/haslo): LUKA RE (jak classic).
+- Edytor tekstu (nazwa obwodu, SSID/haslo): ZAMKNIETE 2026-12-08 wg RE (`uzupelnienia_edytory_progi.json`): wspolna klawiatura rolkowa (zestawy bez zawijania, 123.0 tylko cyfry, ?!& 33 znaki, max 12 / 24 znaki), Nazwa: zapis po OK (3 x u32 BE), Internet: zapis RAZ po "Zatwierdz". Modern ma wlasne Anuluj (panel go nie ma). Home: ikona reset 0x3728, ikona WiFi 0x373D/0x373C i wiersz czujnika radiowego 0x3505==2 w naglowku (dane RE, uklad modern).
 - Czas/data: tylko podglad (jak classic; zapis zegara kotla wylaczony).
-- Etykiety oznaczone INFERENCE (tryby kotla, wiersze bez szablonu w RE, "zadana"/"ID" Kaskady) to nasze opisy ikon/pozycji widgetow.
+- Etykiety oznaczone INFERENCE (tryby kotla, wiersze bez szablonu w RE, "zadana"/"ID" Kaskady) to nasze opisy ikon/pozycji widgetow. **Wlasne, nie z RE (REJECTED jako dane RE, `uzupelnienia_edytory_progi.json` conditional_row_labels: w firmware ich nie ma, 497 TypedText bez takich napisow):** "Pokojowa", "Zadana pokojowa", "T. maks.", "Do czyszczenia rusztu", "Gora zadana", "Dol zadana", "Styk" (zwarty/rozwarty) oraz H-AUTO / H-RECZ / Auto / Reczny; zostawione swiadomie jako decyzja wygladu modern (classic ich nie rysuje).
 - Kafle Pulpitu (siatka) sa elementem uklad Modern, nie panelu; ich wartosci pochodza z tych samych PID-ow co ekrany.
 - Weryfikacja: atrapa modulu `tools/card_dev` (scenariusze `full`, `owner`, `warunki`, `real=1`), zrzuty ciemne/jasne w `docs/zrzuty_karta_modern/`, testy prawdziwych klikow `tools/card_dev/modern_click.js`; nie sprawdzono w prawdziwym HA ani na kotle.

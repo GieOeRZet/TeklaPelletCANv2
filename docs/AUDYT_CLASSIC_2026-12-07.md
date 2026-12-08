@@ -30,7 +30,7 @@ Legenda: **OK** = zgodne (dowod w kolumnie), **POPRAWIONE** = rozbieznosc znalez
 | Home: dolna belka wg konfiguracji (kafle CO1/CO2/CWU: 73 puste / 74 aktywne) | OK | 40/40 kombinacji `home_config.json` (`audit_home_menu.js`) |
 | Home: paski LED (palnik 0x2007 != 0/9/10, CO 0x2064/65, CWU 0x2014&0x2005, zasilanie 0x2005), klodka 0x2006, paliwo (kropki, "E" przy rezerwie), pogoda 0x3505/0x215F/0x3721 | OK | `home_indicators.json` (MEASURED + zdjecia wlasciciela); progi kropek paliwa = INFERENCE (OPEN: progi) |
 | Home: znacznik alarmu (bm 2, aktywny LUB niepotwierdzony) | OK | funkcja panelu 0x080472B0; dotkniecie -> Alarmy = INFERENCE |
-| Home: ikony WiFi / "reset wymagany" 0x3728 / 0x3607 / czujnik radiowy | OPEN | `home_indicators.json` (setter bez pomiaru polozenia widgetu); karta ich nie rysuje |
+| Home: ikony WiFi / "reset wymagany" 0x3728 / czujnik radiowy | POPRAWIONE (2026-12-08) | MEASURED + STRONG (`uzupelnienia_edytory_progi.json` home_indicators): bm156 (400,143) przy 0x3728 != 0; WiFi (75,4) bm153-155 wg 0x373D/0x373C; wiersz radiowy y=33 przy 0x3505 == 2. 0x3607: OPEN (znaczenie wizualne niezmierzone) |
 | Dolna belka ekranow (naglowek 79, dzielniki 170/171, kafel nastaw 159, ikona poziomu 91-94) | OK | `layout.json`, metryki ekranow 1.0-3.4 % |
 | Ikona poziomu w naglowku (94 = poziom 0, 91/92/93 = 1/2/3) | OK | POZIOM3_PIN6154_2026-12-03.md (MEASURED) |
 | Poziom 3: pole "NN%" (obciazenie CPU panelu) w naglowku | OPEN (nie do zrobienia) | wartosc wewnetrzna panelu (PASS 48), brak zrodla w module |
@@ -98,7 +98,7 @@ Wyjatki zgodne z pomiarem (nie bledy): etykieta 0x404E = "Wyczysc alarmy" (MEASU
 | Alarmy L0: naglowek (x=80) i strzalki poza ekranem | OPEN | dane RE niespojne (ramka przejscia), karta rysuje uklad L1 bez strzalek |
 | Statystyki (13 wierszy tylko do odczytu) | OK + POPRAWIONE | `list_scales.json` 0x11: sredni tlen 0x3613..16 = surowa/10 (raw 127 -> "12.7") |
 | Siec: nazwy klas (SLAVE, CAN IO, VIDE ROOM...), "Node ID=n" | OK | `can_node_names.csv`, `siec_modules.json` (nieznany = UNKNOWN); kolumny SW / T= OPEN (modul ich nie zna) |
-| Internet: SSID/PASSWORD (6 x u32 BE), SERIAL, PIN, WiFi, Zmiany zdalne, ikona zasiegu | OK (odczyt, przelaczniki) | `internet_screen.json`; edytor SSID/hasla: OPEN (inny uklad "klawiatury rolkowej") |
+| Internet: SSID/PASSWORD (6 x u32 BE), SERIAL, PIN, WiFi, Zmiany zdalne, ikona zasiegu | OK + POPRAWIONE (2026-12-08) | `internet_screen.json`, `internet_editor.json`, `uzupelnienia_edytory_progi.json`: edytor SSID/hasla wg RE (klawiatura (260,130), max 24, jawne); zapis RAZ po OK (decyzja wlasciciela; panel: po kazdym znaku) |
 | Info: "igneoTouch v2.213 TE", stala linia Estyma | OK | `info_screen.json`; linia 2 (nazwa kotla) i licznik OPEN |
 
 ## 4. Lista poprawek (kazda z dowodem)
@@ -121,21 +121,21 @@ Wyjatki zgodne z pomiarem (nie bledy): etykieta 0x404E = "Wyczysc alarmy" (MEASU
 
 ## 5. OPEN (z powodem)
 
-- **Internet: edytor SSID/hasla** - inny uklad ("klawiatura rolkowa" w prawym dolnym rogu, zapis po kazdym znaku); zapis danych WiFi z karty HA bez uzgodnienia nie jest zalecany. Pole tylko do odczytu.
+- ~~Internet: edytor SSID/hasla~~ - ZAMKNIETE 2026-12-08 (patrz sekcja 3; zapis RAZ po zatwierdzeniu). OPEN: klucz 0x13B (PID 0x373E) wywolywany przy wyborze pola - efekt niezmierzony.
 - **Siec: kolumny "SW v.." i "T=.."** - modul zna tylko Node ID/stan (`GET /api/network`).
 - **Info: linia 2 (nazwa kotla) i licznik w rogu** - zrodlo nieznane (`info_screen.json`).
-- **Home: ikona WiFi / "reset wymagany" / czujnik radiowy / 0x3607** - setter znany, polozenie widgetu niezmierzone; nie rysowane (nie zgadujemy).
+- ~~Home: ikona WiFi / "reset wymagany" / czujnik radiowy~~ - ZAMKNIETE 2026-12-08 (MEASURED + STRONG). **0x3607** (czujnik rezerwy) i pora roku 0x3729 (bm180/181 w pomiarze) - OPEN.
 - **Alarmy L0** - polozenie naglowka (x=80) i strzalek: dane niespojne.
 - **Zasilanie / Home dla obwodow 3-4** - panel nie ma dla nich kafla ani wiersza (MEASURED); sterowanie CO3/CO4 tylko z ekranow obwodow.
 - **Wykres Kociola: kolumna dotyku szersza od punktu, brak zaznaczenia na starcie** - INFERENCE (patrz komentarze w kodzie). **Wiersz-wykres Palnika** - okno nie otwiera sie w emulatorze; czy otwiera sie na kotle/innych warunkach: OPEN.
-- **Edytor Nazwa: pelne zestawy znakow cyfr/symboli, wstepne wypelnienie biezaca nazwa** - panel zmierzono od pustego pola (INFERENCE).
+- ~~Edytor Nazwa: pelne zestawy znakow, wstepne wypelnienie~~ - ZAMKNIETE 2026-12-08 (MEASURED + STRONG: 123.0 = tylko cyfry, ?!& = 33 znaki, bez zawijania, max 12, pole od biezacej nazwy). OPEN: czy panel ma anulowanie (w emulatorze brak).
 - **Test wyjsc: odczyt stanu** - czy kotol oddaje stan pola testowego przy odczycie SDO (dolny bajt 0/1/2) - niesprawdzone na kotle (brak odpowiedzi = zostaje "A").
 - **Czas/Data: zapis** - BY DESIGN.
 - **Okna potwierdzen / komunikatow bledow panelu** (np. potwierdzenie wylaczenia kotla) - brak pomiaru w danych RE (`menu_tree.json` open); karta pokazuje bledy zapisu w oknie edycji.
 - **Domyslna konfiguracja przy braku danych z modulu** (`CFG_DEFAULT`: 2 obwody CO, CWU) - wybor karty, nie dane RE.
 - **Auto-wylogowanie po 5 min** - decyzja karty, bez dowodu RE.
 - **Poziom 3: "NN%"** - brak zrodla.
-- **Progi kropek paliwa na Home** - INFERENCE (zdjecia wlasciciela).
+- ~~Progi kropek paliwa na Home~~ - ZAMKNIETE 2026-12-08: wzor panelu px = floor(29*floor(100*kg/cap)/100) (MEASURED + STRONG); zdjecia wlasciciela (2026-11-25) nie podaly pojemnosci zbiornika - do porownania na sprzecie przy znanym `0x3600` (OPEN: odchylka punktu f=70 do ponowienia w emulatorze). Rezerwa: flaga 0x3602.
 
 ## 6. Weryfikacja i metryki
 
