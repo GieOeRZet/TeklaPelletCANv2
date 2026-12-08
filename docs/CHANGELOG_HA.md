@@ -2,6 +2,11 @@
 
 Osobna linia wersji (plik `versions/ha`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.49 — (niewydane) silnik reguł RE: Info, Bufor, Kaskada, Magazyn
+
+- Karty classic i modern: ekrany Info (model, wersja, data serwisu), Bufor (T1–T3, „%”, „N°C”, zatrzask braku czujnika), Kaskada („---” czerwone, migające) i Magazyn (silniki, czujnik poziomu, rezerwa) wg reguł RE; ikona WiFi i kropki paliwa przez wspólny silnik klauzul.
+- Testy: `tools/card_dev/re_info_bufor_click.js` (classic i modern, wszystkie OK).
+
 ## 0.5.48 — wyniki RE w kartach, czujniki wersji
 
 - Karty classic i modern: kropki paliwa wg wzoru RE, klawiatura okna „Nazwa” zgodna z panelem, edytor Internet (SSID i hasło, **zapis raz po zatwierdzeniu**), ikony Pulpitu (`0x3728`, WiFi, czujnik radiowy).

@@ -2,6 +2,11 @@
 
 Osobna linia wersji (plik `versions/android`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.49 — (niewydane) wyniki RE: Info, Bufor, Kaskada, Magazyn
+
+- Dane RE w ekranach Info, Bufor, Kaskada, Magazyn (`FuelRe`, `PanelCharsets`, `RowItemV`), edytor Internet, ikony Pulpitu.
+- Weryfikacja: CI zielone (build, zrzuty); nie sprawdzone na urządzeniu.
+
 ## 0.5.48 — wyniki RE: paliwo, nazwa obwodu, Internet, Pulpit
 
 - Zasobnik paliwa: liczba kropek wg zmierzonego wzoru RE (zależy od pojemności zasobnika), rezerwa wg `0x3602`.
