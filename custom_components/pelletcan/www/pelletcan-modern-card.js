@@ -89,7 +89,7 @@ const CSS = `
 .bs .bl{position:absolute;left:50%;top:2px;width:24px;height:3px;margin-left:-12px;border-radius:2px;background:var(--idle)}.bs .bl.on{background:var(--acc)}
 .bs .ic2{display:block;width:34px;height:22px;background:var(--tx2);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;margin-top:3px}.bs.act .ic2{background:var(--tx)}.bs.off .ic2{display:none}
 .bs .fw{position:relative;width:34px;height:20px;margin-top:2px}.bs .fw i{position:absolute;left:0;top:0;width:34px;height:20px;margin:0}.bs .kg{font-size:8.5px;line-height:10px;color:var(--tx2);height:10px}
-.slot .ar2{position:absolute;right:0;bottom:12px;width:16px;height:6px;background:var(--acc);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.slot .ar2{position:absolute;right:0;bottom:12px;width:16px;height:6px;background:var(--c,var(--acc));-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
 .mu{color:var(--mut)}.ac2{color:var(--acc)}
 .st{position:absolute;right:10px;top:46px;font-size:9px;color:var(--warn);z-index:3;pointer-events:none}
 .ph{position:absolute;left:0;right:0;top:60px;text-align:center;font-size:13px;color:var(--mut)}
@@ -290,7 +290,7 @@ class PelletCANModernCard extends HTMLElement {
     const v = p => this._v(p), on = p => (v(p) ?? 0) !== 0, lb = (b.l || "").split(" ")[0];
     if (b.k === "pump") { if (id.startsWith("co") && v(hx(0x22A1 + +id.slice(2) - 1)) === 5) return ""; return this._led([138, 139, 140, 141, 142, 143], on(b.p), 75, lb); }
     if (b.k === "mixer") { const m = R(v(b.p) ?? 0); if (m !== 1 && m !== 2) return ""; return this._led([105], true, 1e9, "Mieszacz", `<span class="ar">${m === 1 ? "◀" : "▶"}</span>`); }   // mieszacz widoczny tylko dla typu 1/2; strzalka wg bm 106/107
-    if (b.k === "grate") return this._led([59, 59], true, 625, home ? "" : "Ruszt", `<i class="ar2" style="--m:url(${this._bm(R(v(b.p) ?? 0) === 2 ? 109 : 108)})"></i>`);   // ruszt i strzalki: w oryginale zawsze widoczne (vis=1 w kazdym stanie); strzalki 109 przy 0x2276==2 (INFERENCE)
+    if (b.k === "grate") return this._led([59, 59], true, 625, home ? "" : "Ruszt", `<i class="ar2" style="--m:url(${this._bm(R(v(b.p) ?? 0) === 2 ? 109 : 108)});--c:${R(v(b.p) ?? 0) === 2 ? "#c80028" : "#00a0c8"}"></i>`);   // ruszt i strzalki: w oryginale zawsze widoczne (vis=1 w kazdym stanie); strzalki 109 przy 0x2276==2 (INFERENCE)
     if (b.k === "sens" || b.k === "sens2") { const r = this._rules("magazyn").filter(x => x.it.k === "img" && x.show && x.it.x === (b.k === "sens" ? 170 : 370)); if (!r.length) return ""; return this._led([30], r[0].bm === 30, 1e9, b.k === "sens" ? "Poziom" : "Rezerwa"); }   // czujniki Magazynu: bm29/30 wg regul (INFERENCE 0x3524: 0->29, 1->30)
     let label = home ? "" : lb; if (b.n && on(b.p)) { if (b.hm) { /* czas do czyszczenia pokazuje regula zapalarki */ label = ""; } else label = fx(v(b.n), b.nd ? 1 : 0); }
     if (b.hm) { const e = this._ruleLine(id, "145,200"); label = e || ""; }
