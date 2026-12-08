@@ -5,7 +5,7 @@ name: Wydanie
 on:
   push:
     branches: [main]
-    paths: ["VERSION"]
+    paths: ["VERSION", ".github/workflows/release.yml"]
   workflow_dispatch:
 concurrency: { group: release, cancel-in-progress: false }
 jobs:
