@@ -32,7 +32,7 @@ Skoro wersje sa niezalezne, zgodnosc zapewnia **numer API modulu**, niezalezny o
 
 1. Stan repozytorium czysty, praca zatwierdzona na galezi roboczej.
 2. CI zielone dla ostatniego commita: `host-tests`, `android-build`, `idf-build` (`gh api repos/<wlasciciel>/<repo>/commits/<sha>/check-runs`). **Uwaga:** commit zmieniajacy tylko `analiza/` lub dokumentacje (poza `docs/CHANGELOG*.md`) **nie uruchamia CI** (filtr sciezek) - wtedy przejdz lokalnie kroki `host-tests` z `ci.yml` (`cmp` modelu, `validate_ui_model.py`, generatory + `git diff --exit-code`, `release_tool.py check`, `compileall`, `node --check`, test rdzenia).
-3. Zrzuty z emulatora Androida (artefakt `android-screenshots` w CI - **nie trafiaja juz do repo**) obejrzane; karty sprawdzone w DEV.
+3. Zrzuty z emulatora Androida obejrzane: **galaz `screenshots`** (katalog glowny galezi = zawartosc `docs/zrzuty_android`; orphan, jeden commit nadpisywany force-pushem po kazdym przebiegu `android-shots`, `[skip ci]`; `README.txt` w niej podaje commit zrodlowy) oraz artefakt `android-screenshots` (14 dni). Zrzuty nie trafiaja juz na galaz robocza; `docs/zrzuty_android/` w galezi roboczej to stan historyczny; karty sprawdzone w DEV.
 4. Zmiany wymagajace proby na kotle opisane w changelogu jako niesprawdzone.
 
 ## Proces wydania per komponent (krok po kroku)

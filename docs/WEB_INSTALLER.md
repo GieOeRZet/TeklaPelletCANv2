@@ -58,6 +58,8 @@ Instalator nie zna haseł, PIN-ów ani danych kotła. Nie komunikuje się z magi
 
 Implementacja instalatora jest dodatkowym komponentem repozytorium. Główne instrukcje budowy niezależnej zawierają odnośnik do tego dokumentu.
 
+> Zrzuty CI Androida (nie dotycza instalatora): galaz `screenshots`, opis w `docs/dokumentacja/09_WYDANIA.md`.
+
 ## Badanie: skad instalator pobiera plik i co z CORS (2026-12-08)
 
 **Stan dzisiaj.** `web_installer/index.html` pobiera przez `fetch()` dwa pliki z wydania `installer-latest` repo glownego: `https://github.com/GieOeRZet/TeklaPelletCANv2/releases/download/installer-latest/{manifest.json,tekla_pellet_flash.bin}`. Strona jest serwowana z GitHub Pages (`gieoerzet.github.io`, inne pochodzenie niz `github.com`). Wydanie `installer-latest` buduje `firmware-installer.yml` (przy kazdej zmianie `esp/`, `tools/`, `data/`; bez numeru wersji), strone wdraza `pages-installer.yml`.
