@@ -2,6 +2,12 @@
 
 Osobna linia wersji (plik `versions/firmware`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.48 — skale i klucze z RE
+
+- Bufor: czujniki T1–T3 (PID 0x3171–3) w katalogu kluczy ze skalą ÷10 i jednostką °C (format „%d.%d°C”, zmierzone w RE).
+- Katalog kluczy uzupełniony o nowe parametry z RE (stan WiFi i sygnał kotła, Bufor, Info, serwis) i **zamrożony** (655 par klucz → PID); generator przerywa, gdy zamrożony klucz zniknie albo zmieni PID.
+- Bez zmian w protokole i endpointach (zmiany addytywne).
+
 ## 0.5.47 — firmware: parametry nieobecne (ABSENT), skale dziesietne
 Punkt startowy osobnej linii wersji firmware (wczesniej wspolny numer z aplikacja i HA).
 

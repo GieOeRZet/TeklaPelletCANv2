@@ -2,6 +2,14 @@
 
 Osobna linia wersji (plik `versions/ha`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.48 — wyniki RE w kartach, czujniki wersji
+
+- Karty classic i modern: kropki paliwa wg wzoru RE, klawiatura okna „Nazwa” zgodna z panelem, edytor Internet (SSID i hasło, **zapis raz po zatwierdzeniu**), ikony Pulpitu (`0x3728`, WiFi, czujnik radiowy).
+- Karta classic: czas podajnika pod ikoną widoczny tylko, gdy podajnik pracuje.
+- Karta modern: kolor strzałek rusztu z bitmap RE (niebieska, czerwona); **naprawiony wiersz „Nazwa”** (wcześniej mógł zapisać indeks opcji zamiast tekstu i uszkodzić nazwę obwodu).
+- Integracja: czujniki diagnostyczne „Wersja firmware” i „Wersja integracji”; aktualizacje firmware modułu sprawdzane w repozytorium firmware (HA ma internet, moduł może go nie mieć).
+- Dane kart i aplikacji uzupełnione o ustalenia RE (Info, Bufor, Kaskada, Magazyn); karty jeszcze nie rysują wszystkich nowych elementów, trwa wdrożenie.
+
 ## 0.5.47 — PelletCAN: nowe nazwy i domena, ukrywanie nieobecnych parametrow
 Punkt startowy osobnej linii wersji integracji i kart (wczesniej wspolny numer z firmware i aplikacja). Po aktualizacji z wersji sprzed zmiany nazw: usunac stara integracje, dodac nowa (`docs/ZMIANA_NAZW_PELLETCAN.md`).
 

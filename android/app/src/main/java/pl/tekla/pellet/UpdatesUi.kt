@@ -37,10 +37,11 @@ fun UpdatesCard(ui: Ui) {
     var prog by remember { mutableStateOf<Float?>(null) }
     var pw by remember { mutableStateOf("") }
     var pick by remember { mutableStateOf(false) }
+    var fwRels by remember { mutableStateOf(emptyList<Updates.Release>()) }   // wydania firmware modulu (repo flash), osobne wersje niz aplikacja
     fun check(force: Boolean) {
         scope.launch {
             checking = true
-            rels = Updates.releases(force); app = rels.firstOrNull(); checked = true
+            rels = Updates.releases(force); app = rels.firstOrNull(); fwRels = Updates.firmwareReleases(force); checked = true
             if (!ui.src.isDemo) { fwNow = ui.src.moduleFw(); fwSelf = ui.src.fwUpdateInfo() }
             checking = false
         }
@@ -73,14 +74,14 @@ fun UpdatesCard(ui: Ui) {
         Text("Aplikacja: ${BuildConfig.VERSION_NAME}" + when { !checked -> " (sprawdzam…)"; app == null -> " (nie można sprawdzić nowej wersji)"; appNew -> " → dostępna ${app!!.version}"; else -> " (aktualna)" }, color = Txt, fontSize = 14.sp)
         if (appNew) Button({ Updates.openDownload(app!!) }, Modifier.fillMaxWidth().padding(top = 6.dp)) { Text("Pobierz nową wersję aplikacji") }
         if (!ui.src.isDemo) {
-            val latest = app?.version; val cur = fwNow
+            val latest = fwRels.firstOrNull()?.version; val cur = fwNow
             val newer = latest != null && cur != null && Updates.newer(latest, cur)
             Text("Moduł: " + (cur ?: "brak danych (offline?)") + (if (latest == null || cur == null) "" else if (newer) " → dostępna $latest" else " (aktualny)"), color = Txt, fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp))
             if (!ui.src.serviceUnlocked) OutlinedTextField(pw, { pw = it }, label = { Text("Hasło urządzenia (do wgrania firmware)") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
             val canInstall = !busy && (ui.src.serviceUnlocked || pw.isNotEmpty())
             if (newer) Button({ runInstall(latest, "firmware $latest") { Updates.downloadFirmware(latest!!) { p -> prog = p / 100f } } }, Modifier.fillMaxWidth().padding(top = 6.dp), enabled = canInstall) { Text(if (busy) "Aktualizuję…" else "Zaktualizuj moduł do $latest") }
             Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton({ if (rels.isEmpty()) { ui.toast("Brak listy wydań (brak internetu lub GitHub nie odpowiada)"); check(true) } else pick = true }, Modifier.weight(1f), enabled = canInstall) { Text("Wybierz wersję…", fontSize = 13.sp) }
+                OutlinedButton({ if (fwRels.isEmpty()) { ui.toast("Brak listy wydań (brak internetu lub GitHub nie odpowiada)"); check(true) } else pick = true }, Modifier.weight(1f), enabled = canInstall) { Text("Wybierz wersję…", fontSize = 13.sp) }
                 OutlinedButton({ picker.launch(arrayOf("*/*")) }, Modifier.weight(1f), enabled = canInstall) { Text("Wgraj z pliku…", fontSize = 13.sp) }
             }
             val self = fwSelf
@@ -95,8 +96,7 @@ fun UpdatesCard(ui: Ui) {
                 }
             }, Modifier.fillMaxWidth().padding(top = 6.dp)) { Text("Niech moduł pobierze sam (ma internet) → ${self.second}") }
         }
-        val oldest = listOfNotNull(BuildConfig.VERSION_NAME, if (!ui.src.isDemo) fwNow else null).minWithOrNull { a, b -> if (Updates.newer(a, b)) 1 else if (Updates.newer(b, a)) -1 else 0 }
-        val fresh = if (oldest == null) emptyList() else rels.filter { Updates.newer(it.version, oldest) }.take(6)
+        val fresh = (rels.filter { Updates.newer(it.version, BuildConfig.VERSION_NAME) }.take(3) + (if (ui.src.isDemo || fwNow == null) emptyList() else fwRels.filter { Updates.newer(it.version, fwNow!!) }.take(3)))
         if (fresh.isNotEmpty()) ChangelogBlock(fresh)
         OutlinedButton({ check(true) }, Modifier.fillMaxWidth().padding(top = 10.dp), enabled = !checking && !busy) { Text(if (checking) "Sprawdzam…" else "Sprawdź aktualizacje") }
         prog?.let { LinearProgressIndicator(progress = { it }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) }
@@ -105,8 +105,8 @@ fun UpdatesCard(ui: Ui) {
     }
     if (pick) AlertDialog(onDismissRequest = { pick = false }, title = { Text("Wybierz wersję firmware") }, text = {
         Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
-            for (r in rels) TextButton({ pick = false; runInstall(r.version, "firmware ${r.version}") { Updates.downloadFirmware(r.version) { p -> prog = p / 100f } } }, Modifier.fillMaxWidth()) {
-                Text(r.version + (if (r.version == rels.firstOrNull()?.version) "  (najnowsza)" else "") + (if (r.version == fwNow) "  (zainstalowana)" else ""), modifier = Modifier.fillMaxWidth())
+            for (r in fwRels) TextButton({ pick = false; runInstall(r.version, "firmware ${r.version}") { Updates.downloadFirmware(r.version) { p -> prog = p / 100f } } }, Modifier.fillMaxWidth()) {
+                Text(r.version + (if (r.version == fwRels.firstOrNull()?.version) "  (najnowsza)" else "") + (if (r.version == fwNow) "  (zainstalowana)" else ""), modifier = Modifier.fillMaxWidth())
             }
         }
     }, confirmButton = { TextButton({ pick = false }) { Text("Anuluj") } })

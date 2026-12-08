@@ -2,6 +2,14 @@
 
 Osobna linia wersji (plik `versions/android`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.48 — wyniki RE: paliwo, nazwa obwodu, Internet, Pulpit
+
+- Zasobnik paliwa: liczba kropek wg zmierzonego wzoru RE (zależy od pojemności zasobnika), rezerwa wg `0x3602`.
+- Okno „Nazwa” obwodu CO: filtr znaków do ASCII, maks. 12 znaków, zapis dopiero po „Zapisz”.
+- Nowy ekran Internet kotła (SSID i hasło, limit 24 znaki): **jeden zapis po zatwierdzeniu** z odczytem zwrotnym; konfiguracja modułu ESP dostępna na tym ekranie i w Menu.
+- Pulpit: ikona `0x3728` i ikona WiFi kotła wg sygnału; tryby kotła jako ikony panelu.
+- Aktualizacje firmware modułu sprawdzane w repozytorium firmware (osobne wersje niż aplikacja); lista wydań aplikacji osobno.
+
 ## 0.5.47 — Android: ukrywanie nieobecnych parametrow
 Punkt startowy osobnej linii wersji aplikacji (wczesniej wspolny numer z firmware i HA).
 

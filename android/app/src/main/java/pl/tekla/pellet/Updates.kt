@@ -41,12 +41,18 @@ object Updates {
     }
 
     private var listCache: Pair<Long, List<Release>>? = null
+    private var fwCache: Pair<Long, List<Release>>? = null
 
     /** Wydania stabilne (tag vX.Y.Z; bez wersji roboczych/probnych), od najnowszego. Lista (a nie /releases/latest), bo inne wydania repozytorium (np. instalator USB) potrafia byc oznaczone jako "latest". Cache 1 h. */
-    suspend fun releases(force: Boolean = false): List<Release> = withContext(Dispatchers.IO) {
-        val c = listCache; if (!force && c != null && System.currentTimeMillis() - c.first < 3600_000L) return@withContext c.second
+    suspend fun releases(force: Boolean = false): List<Release> = releasesOf(REPO, force, false)
+
+    /** Wydania firmware modulu (repo flash, wlasne wersjonowanie niezalezne od aplikacji). */
+    suspend fun firmwareReleases(force: Boolean = false): List<Release> = releasesOf(FW_REPO, force, true)
+
+    private suspend fun releasesOf(repo: String, force: Boolean, fw: Boolean): List<Release> = withContext(Dispatchers.IO) {
+        val c = if (fw) fwCache else listCache; if (!force && c != null && System.currentTimeMillis() - c.first < 3600_000L) return@withContext c.second
         val r = runCatching {
-            http.newCall(Request.Builder().url("https://api.github.com/repos/$REPO/releases?per_page=30").header("Accept", "application/vnd.github+json").build()).execute().use { resp ->
+            http.newCall(Request.Builder().url("https://api.github.com/repos/$repo/releases?per_page=30").header("Accept", "application/vnd.github+json").build()).execute().use { resp ->
                 if (!resp.isSuccessful) null else {
                     val arr = org.json.JSONArray(resp.body?.string() ?: "[]"); val out = ArrayList<Release>()
                     for (k in 0 until arr.length()) {
@@ -62,7 +68,7 @@ object Updates {
                 }
             }
         }.getOrNull()
-        if (r != null) listCache = System.currentTimeMillis() to r
+        if (r != null) { if (fw) fwCache = System.currentTimeMillis() to r else listCache = System.currentTimeMillis() to r }
         r ?: emptyList()
     }
 
