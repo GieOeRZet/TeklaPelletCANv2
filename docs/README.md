@@ -1,5 +1,6 @@
 # Dokumentacja PelletCAN
 
+- [HANDOFF_2026-12-08.md](HANDOFF_2026-12-08.md): przekazanie sesji (stan, w toku, kolejność, decyzje, środowisko)
 - [INDEKS_RE_GDZIE_SPRAWDZAC.md](INDEKS_RE_GDZIE_SPRAWDZAC.md): gdzie szukać reguł w RE przed każdą zmianą zachowania
 - [PLAN_GLOWNY_2026-12-08.md](PLAN_GLOWNY_2026-12-08.md): pełna lista zadań, decyzji i ryzyk (wątki A–D)
 
