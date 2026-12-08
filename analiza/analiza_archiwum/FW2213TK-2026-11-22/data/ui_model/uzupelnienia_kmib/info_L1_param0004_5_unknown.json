@@ -1,0 +1,218 @@
+{
+ "view": "0x808f638",
+ "ok": true,
+ "sets": {
+  "0x4": 5
+ },
+ "widgets": [
+  {
+   "this": "0x2001603c",
+   "ax": 0,
+   "ay": 0,
+   "w": 480,
+   "h": 272,
+   "cls": "other",
+   "hidden": false,
+   "text": null,
+   "bmp": null
+  },
+  {
+   "this": "0x20016080",
+   "ax": 0,
+   "ay": 0,
+   "w": 480,
+   "h": 272,
+   "cls": "box",
+   "hidden": false,
+   "text": null,
+   "bmp": null
+  },
+  {
+   "this": "0x200160b0",
+   "ax": 0,
+   "ay": 0,
+   "w": 480,
+   "h": 45,
+   "cls": "image",
+   "hidden": false,
+   "text": null,
+   "bmp": null
+  },
+  {
+   "this": "0x200160dc",
+   "ax": 221,
+   "ay": 10,
+   "w": 480,
+   "h": 25,
+   "cls": "text",
+   "hidden": false,
+   "text": "INFO",
+   "bmp": null
+  },
+  {
+   "this": "0x20016110",
+   "ax": 26,
+   "ay": 10,
+   "w": 130,
+   "h": 20,
+   "cls": "text",
+   "hidden": false,
+   "text": "MENU",
+   "bmp": null
+  },
+  {
+   "this": "0x20016154",
+   "ax": 12,
+   "ay": 6,
+   "w": 9,
+   "h": 25,
+   "cls": "text",
+   "hidden": false,
+   "text": "<",
+   "bmp": null
+  },
+  {
+   "this": "0x200161b4",
+   "ax": 0,
+   "ay": 0,
+   "w": 130,
+   "h": 45,
+   "cls": "other",
+   "hidden": false,
+   "text": null,
+   "bmp": null
+  },
+  {
+   "this": "0x200161e8",
+   "ax": 420,
+   "ay": 0,
+   "w": 150,
+   "h": 50,
+   "cls": "other",
+   "hidden": false,
+   "text": null,
+   "bmp": null
+  },
+  {
+   "this": "0x2001621c",
+   "ax": 390,
+   "ay": 9,
+   "w": 39,
+   "h": 23,
+   "cls": "image",
+   "hidden": false,
+   "text": null,
+   "bmp": null
+  },
+  {
+   "this": "0x20016248",
+   "ax": 350,
+   "ay": 10,
+   "w": 23,
+   "h": 21,
+   "cls": "image",
+   "hidden": true,
+   "text": null,
+   "bmp": null
+  },
+  {
+   "this": "0x20016274",
+   "ax": 439,
+   "ay": 0,
+   "w": 40,
+   "h": 30,
+   "cls": "text",
+   "hidden": true,
+   "text": "98%",
+   "bmp": null
+  },
+  {
+   "this": "0x200162f8",
+   "ax": 40,
+   "ay": 50,
+   "w": 175,
+   "h": 25,
+   "cls": "text",
+   "hidden": false,
+   "text": "igneoTouch v2.213 TE",
+   "bmp": null
+  },
+  {
+   "this": "0x20016330",
+   "ax": 40,
+   "ay": 147,
+   "w": 388,
+   "h": 32,
+   "cls": "text",
+   "hidden": false,
+   "text": "Controller by Estyma (www.estyma.pl)",
+   "bmp": null
+  },
+  {
+   "this": "0x20016360",
+   "ax": -7844,
+   "ay": 2055,
+   "w": 40,
+   "h": 114,
+   "cls": "other",
+   "hidden": true,
+   "text": null,
+   "bmp": null
+  },
+  {
+   "this": "0x20016364",
+   "ax": 40,
+   "ay": 114,
+   "w": 125,
+   "h": 25,
+   "cls": "text",
+   "hidden": false,
+   "text": "videRoom PIN 0",
+   "bmp": null
+  },
+  {
+   "this": "0x2001639c",
+   "ax": 470,
+   "ay": 152,
+   "w": 10,
+   "h": 25,
+   "cls": "text",
+   "hidden": false,
+   "text": "0",
+   "bmp": null
+  },
+  {
+   "this": "0x200163b8",
+   "ax": 470,
+   "ay": 152,
+   "w": 256,
+   "h": 460,
+   "cls": "other",
+   "hidden": true,
+   "text": null,
+   "bmp": null
+  },
+  {
+   "this": "0x200163d4",
+   "ax": 40,
+   "ay": 82,
+   "w": 0,
+   "h": 25,
+   "cls": "text",
+   "hidden": false,
+   "text": "",
+   "bmp": null
+  },
+  {
+   "this": "0x20020738",
+   "ax": -480,
+   "ay": 0,
+   "w": 480,
+   "h": 272,
+   "cls": "other",
+   "hidden": true,
+   "text": null,
+   "bmp": null
+  }
+ ]
+}

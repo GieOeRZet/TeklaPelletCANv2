@@ -1,0 +1,496 @@
+{
+ "view_screen": "0x808ee18",
+ "view_settings": "0x808f944",
+ "sets": {
+  "0x351a": 3
+ },
+ "lvl": null,
+ "texts": [
+  {
+   "ay": 0,
+   "ax": 20,
+   "hidden": true,
+   "text": "A"
+  },
+  {
+   "ay": 0,
+   "ax": 439,
+   "hidden": true,
+   "text": "9%"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 5,
+   "ax": 418,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 6,
+   "ax": 12,
+   "hidden": false,
+   "text": "<"
+  },
+  {
+   "ay": 10,
+   "ax": 26,
+   "hidden": false,
+   "text": "EKRAN GŁ."
+  },
+  {
+   "ay": 10,
+   "ax": 199,
+   "hidden": false,
+   "text": "NASTAWY"
+  },
+  {
+   "ay": 15,
+   "ax": 81,
+   "hidden": true,
+   "text": "Moc dmuchawy modulacja [%]"
+  },
+  {
+   "ay": 55,
+   "ax": 130,
+   "hidden": true,
+   "text": "9999.9"
+  },
+  {
+   "ay": 55,
+   "ax": 330,
+   "hidden": true,
+   "text": "100"
+  },
+  {
+   "ay": 55,
+   "ax": 438,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 59,
+   "ax": 30,
+   "hidden": false,
+   "text": "Liczba kotłów slave"
+  },
+  {
+   "ay": 59,
+   "ax": 275,
+   "hidden": false,
+   "text": "3"
+  },
+  {
+   "ay": 60,
+   "ax": 0,
+   "hidden": true,
+   "text": "ABC"
+  },
+  {
+   "ay": 60,
+   "ax": 51,
+   "hidden": true,
+   "text": "abc"
+  },
+  {
+   "ay": 60,
+   "ax": 102,
+   "hidden": true,
+   "text": "123.0"
+  },
+  {
+   "ay": 60,
+   "ax": 153,
+   "hidden": true,
+   "text": "?!&"
+  },
+  {
+   "ay": 85,
+   "ax": 255,
+   "hidden": true,
+   "text": "75"
+  },
+  {
+   "ay": 100,
+   "ax": 257,
+   "hidden": true,
+   "text": "Zamarzanie"
+  },
+  {
+   "ay": 100,
+   "ax": 257,
+   "hidden": true,
+   "text": "Zamarzanie"
+  },
+  {
+   "ay": 105,
+   "ax": 438,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 109,
+   "ax": 30,
+   "hidden": false,
+   "text": "Master stopień mocy"
+  },
+  {
+   "ay": 109,
+   "ax": 275,
+   "hidden": false,
+   "text": "1"
+  },
+  {
+   "ay": 115,
+   "ax": 180,
+   "hidden": true,
+   "text": "50"
+  },
+  {
+   "ay": 145,
+   "ax": 105,
+   "hidden": true,
+   "text": "25"
+  },
+  {
+   "ay": 155,
+   "ax": 438,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 159,
+   "ax": 30,
+   "hidden": false,
+   "text": "Slave 1 stopień mocy"
+  },
+  {
+   "ay": 159,
+   "ax": 275,
+   "hidden": false,
+   "text": "2"
+  },
+  {
+   "ay": 175,
+   "ax": 30,
+   "hidden": true,
+   "text": "0"
+  },
+  {
+   "ay": 205,
+   "ax": 438,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 209,
+   "ax": 30,
+   "hidden": false,
+   "text": "Slave 2 stopień mocy"
+  },
+  {
+   "ay": 209,
+   "ax": 275,
+   "hidden": false,
+   "text": "3"
+  },
+  {
+   "ay": 230,
+   "ax": 30,
+   "hidden": true,
+   "text": "0"
+  },
+  {
+   "ay": 230,
+   "ax": 105,
+   "hidden": true,
+   "text": "0"
+  },
+  {
+   "ay": 230,
+   "ax": 180,
+   "hidden": true,
+   "text": "0"
+  },
+  {
+   "ay": 230,
+   "ax": 255,
+   "hidden": true,
+   "text": "0"
+  },
+  {
+   "ay": 230,
+   "ax": 330,
+   "hidden": true,
+   "text": "0"
+  },
+  {
+   "ay": 255,
+   "ax": 438,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 259,
+   "ax": 30,
+   "hidden": false,
+   "text": "Slave 3 stopień mocy"
+  },
+  {
+   "ay": 259,
+   "ax": 275,
+   "hidden": false,
+   "text": "4"
+  },
+  {
+   "ay": 305,
+   "ax": 438,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 309,
+   "ax": 30,
+   "hidden": false,
+   "text": "Próg zwiększania stopnia mocy [%]"
+  },
+  {
+   "ay": 309,
+   "ax": 275,
+   "hidden": false,
+   "text": "50"
+  },
+  {
+   "ay": 355,
+   "ax": 438,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 359,
+   "ax": 30,
+   "hidden": false,
+   "text": "Próg zmniejszania stopnia mocy [%]"
+  },
+  {
+   "ay": 359,
+   "ax": 275,
+   "hidden": false,
+   "text": "80"
+  },
+  {
+   "ay": 405,
+   "ax": 438,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 409,
+   "ax": 30,
+   "hidden": false,
+   "text": "Opóźn. zwiększ. stopnia mocy [min]"
+  },
+  {
+   "ay": 409,
+   "ax": 275,
+   "hidden": false,
+   "text": "30"
+  },
+  {
+   "ay": 455,
+   "ax": 438,
+   "hidden": true,
+   "text": ">"
+  },
+  {
+   "ay": 459,
+   "ax": 30,
+   "hidden": false,
+   "text": "Opóźn. zmniejsz. stopnia mocy [min]"
+  },
+  {
+   "ay": 459,
+   "ax": 275,
+   "hidden": false,
+   "text": "30"
+  }
+ ]
+}

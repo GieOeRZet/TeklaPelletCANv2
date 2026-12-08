@@ -1,0 +1,2645 @@
+{
+ "schema_version": "1.0",
+ "date": "2026-12-08",
+ "evidence_labels": "MEASURED (emulator FW2213TK, dowody w uzupelnienia_kmib/) / STRONG (kod ARM z BIN) / FACT-STATIC / INFERENCE / OPEN / REJECTED",
+ "address_convention": "RUNTIME = adres w emulatorze/tools/disasm_thumb.py; RAW = RUNTIME-0x08010000; PROJECT = RUNTIME-0x10000",
+ "evidence_dir": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/uzupelnienia_kmib/",
+ "firmware_sha256": "1d679d6810cfb44a4c1d862d67552b7220f3edeb3a2807f3067d46185d0c5071",
+ "info": {
+  "menu_row": {
+   "row": 12,
+   "title_pl": "Informacje o programie",
+   "target": "INFO",
+   "runtime_class": 13,
+   "icon_bitmaps": [
+    74,
+    89
+   ],
+   "level_min": 0,
+   "config_cond": [],
+   "embedded_control": null,
+   "visible_in": [
+    "FULL|L0",
+    "DEFAULT|L1",
+    "FULL|L3",
+    "2105=1|L0",
+    "0x2106=0|L0",
+    "350C=1|L0",
+    "2105=0|L1",
+    "2105=3|L1",
+    "0x2108=0|L1",
+    "350C=1,3525=1|L1",
+    "DEFAULT|L0",
+    "FULL|L2",
+    "DEFAULT|L3",
+    "2105=2|L0",
+    "0x2107=0|L0",
+    "3525=1|L0",
+    "2105=1|L1",
+    "0x2106=0|L1",
+    "350C=1|L1",
+    "350C=1,3525=1|L2",
+    "FULL|L1",
+    "DEFAULT|L2",
+    "2105=0|L0",
+    "2105=3|L0",
+    "0x2108=0|L0",
+    "350C=1,3525=1|L0",
+    "2105=2|L1",
+    "0x2107=0|L1",
+    "3525=1|L1",
+    "350C=1,3525=1|L3"
+   ],
+   "evidence": "MEASURED (menu_sweep: wiersz widoczny gdy dodany do kontenera, 33 warianty konfiguracji x poziomy; ikona A=74)"
+  },
+  "screen": {
+   "layout_480x272": [
+    {
+     "id": "0x200160b0",
+     "x": 0,
+     "y": 0,
+     "w": 480,
+     "h": 45,
+     "vis": 1,
+     "k": "img",
+     "bm": 79
+    },
+    {
+     "id": "0x200160dc",
+     "x": 221,
+     "y": 10,
+     "w": 480,
+     "h": 25,
+     "vis": 1,
+     "k": "txt",
+     "tid": 52
+    },
+    {
+     "id": "0x20016154",
+     "x": 12,
+     "y": 6,
+     "w": 9,
+     "h": 25,
+     "vis": 1,
+     "k": "txt",
+     "tid": 436
+    },
+    {
+     "id": "0x2001621c",
+     "x": 390,
+     "y": 9,
+     "w": 39,
+     "h": 23,
+     "vis": 1,
+     "k": "img",
+     "bm": 94
+    },
+    {
+     "id": "0x20016248",
+     "x": 350,
+     "y": 10,
+     "w": 23,
+     "h": 21,
+     "vis": 0,
+     "k": "img",
+     "bm": 162
+    },
+    {
+     "id": "0x20016274",
+     "x": 439,
+     "y": 0,
+     "w": 40,
+     "h": 30,
+     "vis": 1,
+     "k": "txt",
+     "tid": 454
+    },
+    {
+     "id": "0x200162f8",
+     "x": 40,
+     "y": 50,
+     "w": 175,
+     "h": 25,
+     "vis": 1,
+     "k": "txt",
+     "tid": 82
+    },
+    {
+     "id": "0x20016330",
+     "x": 40,
+     "y": 147,
+     "w": 388,
+     "h": 32,
+     "vis": 1,
+     "k": "txt",
+     "tid": 83
+    },
+    {
+     "id": "0x20016364",
+     "x": 40,
+     "y": 114,
+     "w": 125,
+     "h": 25,
+     "vis": 1,
+     "k": "txt",
+     "tid": 492
+    },
+    {
+     "id": "0x2001639c",
+     "x": 470,
+     "y": 152,
+     "w": 10,
+     "h": 25,
+     "vis": 1,
+     "k": "txt",
+     "tid": 460
+    },
+    {
+     "id": "0x200163d4",
+     "x": 40,
+     "y": 82,
+     "w": 148,
+     "h": 25,
+     "vis": 1,
+     "k": "txt",
+     "tid": 492
+    }
+   ],
+   "rules": null,
+   "layout_source": "custom_components/pelletcan/www/layout.json + rules.json (z widgets_inv_*.json, pid_diff)"
+  },
+  "existing_info_screen_json": "info_screen.json (linia 1 + stala + real_panel_2026_11_25)",
+  "source_function": {
+   "ctor_RUNTIME": "0x0806F458",
+   "ctor_RAW": "0x5F458",
+   "vptr_RUNTIME": "0x0808F638",
+   "note": "adresy RUNTIME (tools/disasm_thumb.py); RAW = RUNTIME-0x08010000. Wszystkie teksty skladane JEDNORAZOWO w konstruktorze (snprintf Unicode, bufory w widoku) - bez odswiezania na zywo",
+   "evidence": "STRONG (kod) + MEASURED (set_local przed wejsciem)"
+  },
+  "line1": {
+   "text": "igneoTouch v<ver> TE",
+   "xy": [
+    40,
+    50
+   ],
+   "typed_text": 82,
+   "font": 1,
+   "source_pid": "0x3664",
+   "ui_key": "0x198",
+   "getter_RUNTIME": "0x08050BA4",
+   "format": "v<2100: '%d.%d%d %s' = v/100 . (v/10)%10 v%10 ; v>=2100: '%d.%d%d%d %s' = v/1000 . (v/100)%10 (v/10)%10 v%10",
+   "suffix": "TE = stala UTF-16 w kodzie (RUNTIME 0x0806F830), NIE z PID 0x3665",
+   "fmt_RUNTIME": [
+    "0x0806F844",
+    "0x0806F850"
+   ],
+   "color": "bialy",
+   "evidence": "STRONG+MEASURED; regula formatu juz w info_screen.json (byla); suffix 'TE' = stala - NOWE; PID 0x3665 nie jest czytany przez zaden widget (REJECTED jako zrodlo linii 2)"
+  },
+  "line2": {
+   "text": "<nazwa modelu kotla>",
+   "xy": [
+    40,
+    82
+   ],
+   "typed_text": 492,
+   "font": 1,
+   "source_pid": "0x0004",
+   "pid_name": "Parameters set Number (u16, setting, synced, polling 0x604)",
+   "storage_RAM": "0x20021FBA",
+   "lookup_RUNTIME": "0x080244E4",
+   "table_RAM": "0x20008C50 (23 wskaznikow na rekordy 16 B od 0x20008AE0: +8 u16 numer, +0xC wsk. nazwy ASCII we flash RAW 0x14540)",
+   "fallback": "numer spoza tabeli -> pusty lancuch (linia nie widoczna)",
+   "color": "czerwony (255,0,0) gdy PID 0x0005 'Default settings request' (RAM 0x20021FA7) == 1, w przeciwnym razie bialy",
+   "model_names": {
+    "10": "Bio Compact 10kW",
+    "18": "Bio Compact 18kW",
+    "120": "Draco Bio Compact FBII 12kW",
+    "180": "Draco Bio Compact FBII 18kW",
+    "230": "Draco Bio Compact FII 23kW",
+    "12": "Draco Bio 12kW",
+    "15": "Draco Bio 15kW",
+    "25": "Draco Bio 25kW",
+    "35": "Draco Bio 35kW",
+    "50": "Draco Bio 50kW",
+    "75": "Draco Bio 75kW",
+    "2000": "Tytan Bio 20kW",
+    "2500": "Tytan Bio 25kW",
+    "3000": "Tytan Bio 30kW",
+    "16": "Draco Duo Eco 16kW",
+    "30": "Draco Duo Eco 30kW",
+    "150": "Draco Bio D 15kW",
+    "220": "Draco Bio D 22kW",
+    "300": "Draco Bio D 30kW",
+    "500": "Draco Bio D 50kW",
+    "1550": "Draco Bio Lux 15kW",
+    "1220": "Draco Bio Lux 22kW",
+    "1300": "Draco Bio Lux 30kW"
+   },
+   "model_names_source": "uzupelnienia_kmib/info_model_names_ram.json (tools/re_model_names_dump.py)",
+   "real_panel": "zdjecie wlasciciela: 'Draco Bio Compact FBII 18kW' <=> 0x0004 = 180 (INFERENCE z tabeli; wartosci 0x0004 nie odczytano z HA)",
+   "was_known": "tabela 23 = numery zestawow i nazwy: kody_specjalne_tabela23.json, tabela23_modele.csv (2026-12-03, 'zmiana ekranu INFO: nazwa modelu'); NIE bylo w info_screen.json (OPEN) ani w karcie",
+   "evidence": "MEASURED: 0x0004=180 -> 'Draco Bio Compact FBII 18kW', 1220 -> 'Draco Bio Lux 22kW', 5/999 -> brak linii (info_L1_param0004_*.json/png) + STRONG kod"
+  },
+  "line3": {
+   "text": "videRoom PIN %d",
+   "xy": [
+    40,
+    114
+   ],
+   "typed_text": 492,
+   "font": 1,
+   "source": "RAM u16 0x2002232E (NIE PID 0x2170: test 0x2170 nie zmienial tekstu)",
+   "producer_RUNTIME": "0x080732D4 (wywolanie 0x08072DC8 przy starcie zadania)",
+   "formula": "(flag + suma 6 polowek 16-bit unikalnego ID STM32 @0x1FFF7A10..1B) mod 10000 (mnozenie 0xD1B7 >>29 zamiast dzielenia); flag = bajt RAM 0x2002232C",
+   "fmt_RUNTIME": "0x0806F860",
+   "color": "bialy",
+   "consequence": "PIN jest cecha KONKRETNEGO egzemplarza panelu; karta/Android nie moga go policzyc. Moga go pokazac tylko jesli panel udostepni go po CAN (PID 0x2170 'VideRoom PIN' jest czytany z kotla - zwiazek z 0x2002232E OPEN)",
+   "evidence": "MEASURED (w:0x2002232E=1234 -> 'videRoom PIN 1234', info_L1_ram_pin1234_flag1.json) + STRONG kod; zwiazek z 0x2170 OPEN; w emulatorze 0 bo startowe zadanie z CRC/UID nie jest wykonywane"
+  },
+  "line4": {
+   "text": "Controller by Estyma (www.estyma.pl)",
+   "xy": [
+    40,
+    147
+   ],
+   "typed_text": 83,
+   "font": 2,
+   "evidence": "FACT stala (byla)"
+  },
+  "corner_number": {
+   "xy": [
+    470,
+    152
+   ],
+   "typed_text": 460,
+   "font": 1,
+   "source": "bajt RAM 0x2002232C: 1 gdy CRC32 (sprzet STM32, wielomian 04C11DB7, init FFFFFFFF, slowa LE) calego obrazu 0x08010000..+0x1F0000 == 0 (RUNTIME 0x08072D98..0x08072DC6)",
+   "value_on_intact_image": 1,
+   "check": "obliczono: CRC calego FW2213TK_kopia.bin = 0x00000000 => na prawdziwym panelu '1' (zgodne ze zdjeciem wlasciciela '1'); emulator 0 bo CRC nie jest wykonywane",
+   "evidence": "STRONG (kod + obliczenie CRC) + MEASURED wyswietlanie (w:0x2002232C=1 -> '1')",
+   "was_open": "info_screen.json: 'znaczenie liczby 0 w rogu' OPEN"
+  },
+  "service_date": {
+   "text": "Nastepny serwis <d.m.rrrr>",
+   "xy": [
+    40,
+    232
+   ],
+   "typed_text": 84,
+   "font": 1,
+   "source_pid": "0x3718",
+   "ui_key": "0x123",
+   "getter_RUNTIME": "0x08050BB4",
+   "visible": "tylko gdy 0x3718 != 0 (sprawdzane przy wejsciu)",
+   "format": "'%d.%d.%d' = dzien . miesiac(1-12) . rok, BEZ zer wiodacych; unix UTC bez strefy (konwersja RUNTIME 0x08049370); 1800000000 -> '15.1.2027'",
+   "evidence": "MEASURED (info_L1_param0004_1220_service_date.json) + STRONG kod; nie bylo w modelu"
+  },
+  "photo_discrepancy": "zdjecie prawdziwego panelu (v2.118): 3 linie + '1' pod 3. linia po lewej; kod FW2213TK buduje linie wersji, nazwy, videRoom PIN, Controller i liczbe po PRAWEJ (x=470). Panel ze zdjecia ma najpewniej INNA wersje oprogramowania panelu - OPEN; potrzebne zdjecie/bin 2.118",
+  "touch": "tylko naglowek: '< MENU' i ikona domu (actions_pass65_L0_nodes6-11.json 10_screen); brak NASTAWY"
+ },
+ "bufor": {
+  "menu_row": {
+   "row": 8,
+   "title_pl": "Bufor",
+   "target": "BUFOR",
+   "runtime_class": 7,
+   "icon_bitmaps": [
+    67,
+    84
+   ],
+   "level_min": 0,
+   "config_cond": [
+    {
+     "pid": "0x2107",
+     "op": "!=",
+     "val": 0
+    }
+   ],
+   "embedded_control": null,
+   "visible_in": [
+    "FULL|L0",
+    "FULL|L3",
+    "2105=1|L0",
+    "0x2106=0|L0",
+    "350C=1|L0",
+    "2105=0|L1",
+    "2105=3|L1",
+    "0x2108=0|L1",
+    "350C=1,3525=1|L1",
+    "FULL|L2",
+    "2105=2|L0",
+    "3525=1|L0",
+    "2105=1|L1",
+    "0x2106=0|L1",
+    "350C=1|L1",
+    "350C=1,3525=1|L2",
+    "FULL|L1",
+    "2105=0|L0",
+    "2105=3|L0",
+    "0x2108=0|L0",
+    "350C=1,3525=1|L0",
+    "2105=2|L1",
+    "3525=1|L1",
+    "350C=1,3525=1|L3"
+   ],
+   "evidence": "MEASURED (menu_sweep: wiersz widoczny gdy dodany do kontenera, 33 warianty konfiguracji x poziomy; ikona A=67)"
+  },
+  "settings_list_0x07": [
+   {
+    "idx": 0,
+    "pid": "0x2114",
+    "panel_key": "0x00F3",
+    "name_en": "Buffer top set temperature",
+    "label_pl": "Temp. minimalna (góra) [°C]",
+    "level_min": 0,
+    "type": "u16",
+    "raw_min": 7,
+    "raw_max": 80,
+    "raw_default": 45,
+    "unit_hint": null,
+    "editor": "slider",
+    "dialog_title": "Temp. minimalna (góra) [°C]",
+    "dialog_value0": "45",
+    "dialog_min": "7",
+    "dialog_max": "80",
+    "display": "integer, bez skali (scale 1.0)",
+    "evidence": "MEASURED (list_dialogs/list_labels_pl/list_scales); poziom wg lists.json"
+   },
+   {
+    "idx": 1,
+    "pid": "0x2115",
+    "panel_key": "0x00F4",
+    "name_en": "Buffer bottom set temperature",
+    "label_pl": "Temp. maksymalna (dół) [°C]  ",
+    "level_min": 0,
+    "type": "u16",
+    "raw_min": 7,
+    "raw_max": 80,
+    "raw_default": 65,
+    "unit_hint": null,
+    "editor": "slider",
+    "dialog_title": "Temp. maksymalna (dół) [°C]  ",
+    "dialog_value0": "65",
+    "dialog_min": "7",
+    "dialog_max": "80",
+    "display": "integer, bez skali (scale 1.0)",
+    "evidence": "MEASURED (list_dialogs/list_labels_pl/list_scales); poziom wg lists.json"
+   },
+   {
+    "idx": 2,
+    "pid": "0x2281",
+    "panel_key": "0x00F6",
+    "name_en": "Buffer minimal pump temperature",
+    "label_pl": "Minimalna temp. pomp [°C]",
+    "level_min": 1,
+    "type": "u8",
+    "raw_min": 15,
+    "raw_max": 60,
+    "raw_default": 25,
+    "unit_hint": null,
+    "editor": "slider",
+    "dialog_title": "Minimalna temp. pomp [°C]",
+    "dialog_value0": "25",
+    "dialog_min": "15",
+    "dialog_max": "60",
+    "display": "integer, bez skali (scale 1.0)",
+    "evidence": "MEASURED (list_dialogs/list_labels_pl/list_scales); poziom wg lists.json"
+   },
+   {
+    "idx": 3,
+    "pid": "0x2282",
+    "panel_key": "0x00F7",
+    "name_en": "Buffer is automatic top temperature",
+    "label_pl": "Automatyczna temp. góra [°C]",
+    "level_min": 1,
+    "type": "u8",
+    "raw_min": 0,
+    "raw_max": 1,
+    "raw_default": 0,
+    "unit_hint": null,
+    "editor": "switch",
+    "dialog_title": null,
+    "dialog_value0": null,
+    "dialog_min": null,
+    "dialog_max": null,
+    "display": "integer, bez skali (scale 1.0)",
+    "evidence": "MEASURED (list_dialogs/list_labels_pl/list_scales); poziom wg lists.json"
+   },
+   {
+    "idx": 4,
+    "pid": "0x299B",
+    "panel_key": "0x009C",
+    "name_en": "",
+    "label_pl": "Zwiększenie temperatury źródła [°C]",
+    "level_min": 1,
+    "type": "u8",
+    "raw_min": 3,
+    "raw_max": 30,
+    "raw_default": 20,
+    "unit_hint": null,
+    "editor": "slider",
+    "dialog_title": "Zwiększenie temperatury źródła [°C]",
+    "dialog_value0": "20",
+    "dialog_min": "3",
+    "dialog_max": "30",
+    "display": "integer, bez skali (scale 1.0)",
+    "evidence": "MEASURED (list_dialogs/list_labels_pl/list_scales); poziom wg lists.json"
+   },
+   {
+    "idx": 5,
+    "pid": "0x3170",
+    "panel_key": "0x009D",
+    "name_en": "Buffer pump delta min temperature",
+    "label_pl": "Delta załączenia pompy [°C]",
+    "level_min": 1,
+    "type": "u8",
+    "raw_min": 2,
+    "raw_max": 20,
+    "raw_default": 5,
+    "unit_hint": null,
+    "editor": "slider",
+    "dialog_title": "Delta załączenia pompy [°C]",
+    "dialog_value0": "5",
+    "dialog_min": "2",
+    "dialog_max": "20",
+    "display": "integer, bez skali (scale 1.0)",
+    "evidence": "MEASURED (list_dialogs/list_labels_pl/list_scales); poziom wg lists.json"
+   },
+   {
+    "idx": 6,
+    "pid": "0x3011",
+    "panel_key": "0x00FC",
+    "name_en": "Burner pwr. depend of buf. energy level",
+    "label_pl": "Stopniowa redukcja mocy",
+    "level_min": 1,
+    "type": "u8",
+    "raw_min": 0,
+    "raw_max": 1,
+    "raw_default": 0,
+    "unit_hint": null,
+    "editor": "switch",
+    "dialog_title": null,
+    "dialog_value0": null,
+    "dialog_min": null,
+    "dialog_max": null,
+    "display": "integer, bez skali (scale 1.0)",
+    "evidence": "MEASURED (list_dialogs/list_labels_pl/list_scales); poziom wg lists.json"
+   }
+  ],
+  "screen": {
+   "layout_480x272": [
+    {
+     "id": "0x200160b0",
+     "x": 0,
+     "y": 0,
+     "w": 480,
+     "h": 45,
+     "vis": 1,
+     "k": "img",
+     "bm": 79
+    },
+    {
+     "id": "0x200160dc",
+     "x": 213,
+     "y": 10,
+     "w": 480,
+     "h": 25,
+     "vis": 1,
+     "k": "txt",
+     "tid": 47
+    },
+    {
+     "id": "0x20016154",
+     "x": 12,
+     "y": 6,
+     "w": 9,
+     "h": 25,
+     "vis": 1,
+     "k": "txt",
+     "tid": 436
+    },
+    {
+     "id": "0x2001621c",
+     "x": 390,
+     "y": 9,
+     "w": 39,
+     "h": 23,
+     "vis": 1,
+     "k": "img",
+     "bm": 94
+    },
+    {
+     "id": "0x20016248",
+     "x": 350,
+     "y": 10,
+     "w": 23,
+     "h": 21,
+     "vis": 0,
+     "k": "img",
+     "bm": 162
+    },
+    {
+     "id": "0x20016274",
+     "x": 439,
+     "y": 0,
+     "w": 40,
+     "h": 30,
+     "vis": 1,
+     "k": "txt",
+     "tid": 454
+    },
+    {
+     "id": "0x200162f8",
+     "x": 9,
+     "y": 239,
+     "w": 19,
+     "h": 19,
+     "vis": 1,
+     "k": "img",
+     "bm": 139
+    },
+    {
+     "id": "0x20016368",
+     "x": 344,
+     "y": 225,
+     "w": 31,
+     "h": 49,
+     "vis": 1,
+     "k": "img",
+     "bm": 159
+    },
+    {
+     "id": "0x20016394",
+     "x": 0,
+     "y": 226,
+     "w": 241,
+     "h": 1,
+     "vis": 1,
+     "k": "img",
+     "bm": 170
+    },
+    {
+     "id": "0x200163c0",
+     "x": 37,
+     "y": 226,
+     "w": 1,
+     "h": 47,
+     "vis": 1,
+     "k": "img",
+     "bm": 171
+    },
+    {
+     "id": "0x200163ec",
+     "x": 77,
+     "y": 226,
+     "w": 1,
+     "h": 47,
+     "vis": 1,
+     "k": "img",
+     "bm": 171
+    },
+    {
+     "id": "0x20016418",
+     "x": 117,
+     "y": 226,
+     "w": 1,
+     "h": 47,
+     "vis": 1,
+     "k": "img",
+     "bm": 171
+    },
+    {
+     "id": "0x20016444",
+     "x": 157,
+     "y": 226,
+     "w": 1,
+     "h": 47,
+     "vis": 1,
+     "k": "img",
+     "bm": 171
+    },
+    {
+     "id": "0x20016470",
+     "x": 197,
+     "y": 226,
+     "w": 1,
+     "h": 47,
+     "vis": 1,
+     "k": "img",
+     "bm": 171
+    },
+    {
+     "id": "0x2001673c",
+     "x": 366,
+     "y": 127,
+     "w": 98,
+     "h": 16,
+     "vis": 0,
+     "g": "0x200164d0",
+     "k": "img",
+     "bm": 158
+    },
+    {
+     "id": "0x200167b0",
+     "x": 371,
+     "y": 119,
+     "w": 10,
+     "h": 25,
+     "vis": 0,
+     "g": "0x20016768",
+     "k": "txt",
+     "tid": 466
+    },
+    {
+     "id": "0x200167f4",
+     "x": 368,
+     "y": 143,
+     "w": 17,
+     "h": 31,
+     "vis": 0,
+     "g": "0x20016768",
+     "k": "img",
+     "bm": 63
+    },
+    {
+     "id": "0x20016894",
+     "x": 77,
+     "y": 65,
+     "w": 67,
+     "h": 151,
+     "vis": 1,
+     "k": "img",
+     "bm": 179
+    },
+    {
+     "id": "0x200168c0",
+     "x": 115,
+     "y": 78,
+     "w": 21,
+     "h": 126,
+     "vis": 1,
+     "k": "img",
+     "bm": 15
+    },
+    {
+     "id": "0x200168ec",
+     "x": 0,
+     "y": 135,
+     "w": 300,
+     "h": 73,
+     "vis": 1,
+     "k": "txt",
+     "tid": 465
+    },
+    {
+     "id": "0x20016924",
+     "x": 320,
+     "y": 143,
+     "w": 67,
+     "h": 44,
+     "vis": 1,
+     "k": "txt",
+     "tid": 464
+    },
+    {
+     "id": "0x2001695c",
+     "x": 0,
+     "y": 50,
+     "w": 300,
+     "h": 73,
+     "vis": 1,
+     "k": "txt",
+     "tid": 465
+    },
+    {
+     "id": "0x20016994",
+     "x": 320,
+     "y": 58,
+     "w": 67,
+     "h": 44,
+     "vis": 1,
+     "k": "txt",
+     "tid": 464
+    },
+    {
+     "id": "0x200169cc",
+     "x": 0,
+     "y": 80,
+     "w": 76,
+     "h": 32,
+     "vis": 0,
+     "k": "txt",
+     "tid": 451
+    },
+    {
+     "id": "0x20016a04",
+     "x": 0,
+     "y": 120,
+     "w": 76,
+     "h": 32,
+     "vis": 0,
+     "k": "txt",
+     "tid": 451
+    },
+    {
+     "id": "0x20016a3c",
+     "x": 0,
+     "y": 160,
+     "w": 76,
+     "h": 32,
+     "vis": 0,
+     "k": "txt",
+     "tid": 451
+    },
+    {
+     "id": "0x20016a74",
+     "x": 75,
+     "y": 118,
+     "w": 138,
+     "h": 32,
+     "vis": 1,
+     "k": "txt",
+     "tid": 452
+    },
+    {
+     "id": "0x20016aac",
+     "x": 416,
+     "y": 195,
+     "w": 62,
+     "h": 32,
+     "vis": 1,
+     "k": "txt",
+     "tid": 451
+    }
+   ],
+   "rules": {
+    "w": {
+     "0x20016994": {
+      "d": 1,
+      "e": "MEASURED(emu_probe 2026-12-03: wstrzyknieto 0x2280=66 -> tekst 66; wartosc zadana gornej temperatury, rejestr live)",
+      "c": [
+       {
+        "t": "x",
+        "s": {
+         "p": "0x2280",
+         "d": 0
+        }
+       }
+      ]
+     },
+     "0x20016924": {
+      "d": 1,
+      "e": "MEASURED(emu_probe 2026-12-03: wstrzyknieto 0x2115=70 -> tekst 70)",
+      "c": [
+       {
+        "t": "x",
+        "s": {
+         "p": "0x2115",
+         "d": 0
+        }
+       }
+      ]
+     }
+    },
+    "pids": [
+     "0x2115",
+     "0x2280"
+    ],
+    "gaps": [
+     "Teksty T1..T3 (0x200169cc/0x20016a04/0x20016a3c, 0,80/120/160): zrodla 0x3171/0x3172/0x3173 (MEASURED, 1 miejsce, np. 55.4), ale vis=0 w ZADNEJ z 8 zmierzonych konfiguracji (0x2105/2106/2107/2108, 0x3011, 0x2282, 0x3606 0..2, wszystkie temperatury) - warunek widocznosci OPEN, nie rysowane.",
+     "Teksty '%' (0x20016a74, 75,118) i '#°C' (0x20016aac, 416,195) sa osierocone (parent == 0) i NIE sa rysowane w oryginale - MEASURED (zrzut bufora z temperaturami 45/60/50/40: brak ich na ekranie mimo wartosci 37..47 w buforze tekstu). Karta ich nie rysuje."
+    ]
+   },
+   "layout_source": "custom_components/pelletcan/www/layout.json + rules.json (z widgets_inv_*.json, pid_diff)"
+  },
+  "source_function": {
+   "ctor_RUNTIME": "0x08055A8C",
+   "update_RUNTIME": "0x0804DF78 (RAW 0x3DF78)",
+   "setters_RUNTIME": {
+    "T1": "0x08055F14",
+    "T2": "0x08055F5A",
+    "T3": "0x08055F9A",
+    "energy_0x3174": "0x08055FDA",
+    "required_0x2211": "0x08055EC6",
+    "top_measured": "0x08055EDE",
+    "bottom_measured": "0x08055FF8",
+    "top_set_0x2280": "0x08056028",
+    "bottom_set_0x2115": "0x08056040",
+    "pump_0x2277": "0x08055A44"
+   }
+  },
+  "T1_T3": {
+   "widgets": [
+    {
+     "id": "0x200169cc",
+     "pid": "0x3171",
+     "ui_key": "0xF8",
+     "xy": [
+      0,
+      80
+     ],
+     "view_off": "0x994",
+     "can_io": "CAN IO 5 (0x45) kanal 0 PDO2"
+    },
+    {
+     "id": "0x20016a04",
+     "pid": "0x3172",
+     "ui_key": "0xF9",
+     "xy": [
+      0,
+      120
+     ],
+     "view_off": "0x9CC",
+     "can_io": "kanal 4 PDO3"
+    },
+    {
+     "id": "0x20016a3c",
+     "pid": "0x3173",
+     "ui_key": "0xFA",
+     "xy": [
+      0,
+      160
+     ],
+     "view_off": "0xA04",
+     "can_io": "kanal 9 PDO4"
+    }
+   ],
+   "box": "w=76,h=32, TypedText 451 '<wildcard>°C', font 2, wyrownanie do prawej (prawa krawedz x=76; lewo od zbiornika bm179 w (77,65))",
+   "unit": "s16 w dC: tekst '%d.%d' = v/10 . v%10 + '°C' (stored 549 -> '55.0°C'); w data/keys.json div=1 -> powinno byc 10",
+   "visibility": "widoczne gdy wartosc != 20022 (0x4E16 = 'brak danych') w momencie TWORZENIA widoku; setter tylko ZERUJE flage widocznosci przy 20022 i nigdy jej nie ustawia - po ukryciu pozostaje ukryte do ponownego wejscia na ekran. Domyslnie (brak modulu) 20022 -> ukryte. Brak zaleznosci od poziomu ani od 0x2105..0x2108/0x3011/0x2282.",
+   "evidence": "MEASURED: L:T1=55.1,T2=50.2,T3=45.4 przed wejsciem -> '55.0/50.2/45.4°C' widoczne; te same wartosci PO wejsciu -> teksty zaktualizowane ale HIDDEN; default -> HIDDEN (bufor_L1_*.json/png) + STRONG kod setterow",
+   "closes": "rules.json BUFOR gaps: 'warunek widocznosci OPEN'"
+  },
+  "percent_widget": {
+   "id": "0x20016a74",
+   "pid": "0x3174",
+   "ui_key": "0xFB",
+   "xy": [
+    75,
+    118
+   ],
+   "box": "w=138,h=32 wyrownanie do prawej (prawa krawedz 213), TypedText 452 '<wildcard>%', font 2",
+   "format": "'%d' + '%'",
+   "level_gate": "dodawany do kontenera tylko gdy poziom dostepu (model+0x158) != 0 (RUNTIME 0x08055E88); na L0 'osierocony' (stad wczesniejsze 'nie rysowany')",
+   "formula": "0x3174 liczy sam panel: floor(clamp(100 * srednia_5_czujnikow((T - Tmin)/(Tmax - Tmin)), 0, 100)); czujniki: 0x2112, 0x2113, 0x3171, 0x3172, 0x3173 (dC); Tmin = PID 0x2281 (domysl. 25), Tmax = PID 0x2115 (domysl. 65); BEZ obcinania pojedynczych czujnikow",
+   "evidence": "MEASURED: 24 punkty pomiarowe (bufor_energy_fit_all.json), m.in. wszystkie 5 czujnikow 24.9..69.8C, zmiana 0x2115=55 i 0x2281=35 przesuwa wynik, 0x2114/0x2280 bez wplywu; formula zgodna w kazdym; kod funkcji liczacej nie wskazano (OPEN: miejsce w EstymaTask)"
+  },
+  "required_temp_widget": {
+   "id": "0x20016aac",
+   "pid": "0x2211",
+   "ui_key": "0x9B",
+   "xy": [
+    416,
+    195
+   ],
+   "box": "w=62,h=32 wyrownanie do prawej (prawa krawedz 478), TypedText 451 '<wildcard>°C', font 2",
+   "format": "'%d' + '°C'",
+   "level_gate": "tylko poziom != 0 (RUNTIME 0x08055D04)",
+   "semantics": "wartosc = 0x2115 (dol zadana) + 0x299B ('Zwiekszenie temperatury zrodla'): 85=65+20, 75=55+20, 75=65+10 (MEASURED); inny stan = 7 (w pomiarach przy wszystkich czujnikach 69.8C i dalej - warunek OPEN). Odpowiada 'wymagana temp.' z KARTA_POKRYCIE_RE; na prawdziwym kotle odczytano 7 (archiwum_v1 REJESTRY)",
+   "evidence": "MEASURED (relacja) + STRONG (setter); nazwa semantyczna INFERENCE; warunek przejscia 85<->7 OPEN"
+  },
+  "big_values": {
+   "top_measured": {
+    "pid": "0x2112",
+    "id": "0x2001695c",
+    "xy": [
+     0,
+     50
+    ],
+    "format": "%d.%d (dC/10)"
+   },
+   "bottom_measured": {
+    "pid": "0x2113",
+    "id": "0x200168ec",
+    "xy": [
+     0,
+     135
+    ]
+   },
+   "top_set": {
+    "pid": "0x2280",
+    "id": "0x20016994",
+    "xy": [
+     320,
+     58
+    ],
+    "format": "%d + °C (zadana gora, tylko odczyt)"
+   },
+   "bottom_set": {
+    "pid": "0x2115",
+    "id": "0x20016924",
+    "xy": [
+     320,
+     143
+    ]
+   },
+   "note": "classic: tekst 0x2280 w karcie jest na sztywno '0°C' (pelletcan-classic-card.js ~303) - powinien byc 0x2280; T1-T3, % i N°C karta nie rysuje",
+   "evidence": "bylo w rules.json (0x2115/0x2280) i live_BUFOR.json; reszta wg kodu"
+  }
+ },
+ "kaskada": {
+  "menu_row": {
+   "row": 9,
+   "title_pl": "Kaskada",
+   "target": "KASKADA",
+   "runtime_class": 8,
+   "icon_bitmaps": [
+    70,
+    82
+   ],
+   "level_min": 0,
+   "config_cond": [
+    {
+     "pid": "0x350C",
+     "op": "!=",
+     "val": 0
+    }
+   ],
+   "embedded_control": null,
+   "visible_in": [
+    "350C=1|L0",
+    "350C=1,3525=1|L1",
+    "350C=1|L1",
+    "350C=1,3525=1|L2",
+    "350C=1,3525=1|L0",
+    "350C=1,3525=1|L3"
+   ],
+   "evidence": "MEASURED (menu_sweep: wiersz widoczny gdy dodany do kontenera, 33 warianty konfiguracji x poziomy; ikona A=70)"
+  },
+  "settings_list_0x08": [
+   {
+    "idx": 0,
+    "pid": "0x351A",
+    "panel_key": "0x0158",
+    "name_en": "Cascade slaves number",
+    "label_pl": "Liczba kotłów slave",
+    "level_min": 0,
+    "type": "u8",
+    "raw_min": 1,
+    "raw_max": 3,
+    "raw_default": 1,
+    "unit_hint": null,
+    "editor": "slider",
+    "dialog_title": "Liczba kotłów slave",
+    "dialog_value0": "2",
+    "dialog_min": "1",
+    "dialog_max": "3",
+    "display": "integer, bez skali (scale 1.0)",
+    "evidence": "MEASURED (list_dialogs/list_labels_pl/list_scales); poziom wg lists.json"
+   },
+   {
+    "idx": 1,
+    "pid": "0x3511",
+    "panel_key": "0x014D",
+    "name_en": "Cascade master power level",
+    "label_pl": "Master stopień mocy",
+    "level_min": 0,
+    "type": "u8",
+    "raw_min": 1,
+    "raw_max": 4,
+    "raw_default": 1,
+    "unit_hint": null,
+    "editor": "slider",
+    "dialog_title": "Master stopień mocy",
+    "dialog_value0": "1",
+    "dialog_min": "1",
+    "dialog_max": "4",
+    "display": "integer, bez skali (scale 1.0)",
+    "evidence": "MEASURED (list_dialogs/list_labels_pl/list_scales); poziom wg lists.json"
+   },
+   {
+    "idx": 2,
+    "pid": "0x3512",
+    "panel_key": "0x014E",
+    "name_en": "Cascade slave 1 power level",
+    "label_pl": "Slave 1 stopień mocy",
+    "level_min": 0,
+    "type": "u8",
+    "raw_min": 1,
+    "raw_max": 4,
+    "raw_default": 2,
+    "unit_hint": null,
+    "editor": "slider",
+    "dialog_title": "Slave 1 stopień mocy",
+    "dialog_value0": "2",
+    "dialog_min": "1",
+    "dialog_max": "4",
+    "display": "integer, bez skali (scale 1.0)",
+    "evidence": "MEASURED (list_dialogs/list_labels_pl/list_scales); poziom wg lists.json"
+   },
+   {
+    "idx": 3,
+    "pid": "0x3513",
+    "panel_key": "0x014F",
+    "name_en": "Cascade slave 2 power level",
+    "label_pl": "Slave 2 stopień mocy",
+    "level_min": 0,
+    "type": "u8",
+    "raw_min": 1,
+    "raw_max": 4,
+    "raw_default": 3,
+    "unit_hint": null,
+    "editor": "slider",
+    "dialog_title": "Slave 2 stopień mocy",
+    "dialog_value0": "3",
+    "dialog_min": "1",
+    "dialog_max": "4",
+    "display": "integer, bez skali (scale 1.0)",
+    "evidence": "MEASURED (list_dialogs/list_labels_pl/list_scales); poziom wg lists.json"
+   },
+   {
+    "idx": 4,
+    "pid": "0x3514",
+    "panel_key": "0x0150",
+    "name_en": "Cascade slave 3 power level",
+    "label_pl": "Slave 3 stopień mocy",
+    "level_min": 0,
+    "type": "u8",
+    "raw_min": 1,
+    "raw_max": 4,
+    "raw_default": 4,
+    "unit_hint": null,
+    "editor": "slider",
+    "dialog_title": "Slave 3 stopień mocy",
+    "dialog_value0": "4",
+    "dialog_min": "1",
+    "dialog_max": "4",
+    "display": "integer, bez skali (scale 1.0)",
+    "evidence": "MEASURED (list_dialogs/list_labels_pl/list_scales); poziom wg lists.json"
+   },
+   {
+    "idx": 5,
+    "pid": "0x3515",
+    "panel_key": "0x0151",
+    "name_en": "Cascade minimal energy [%]",
+    "label_pl": "Próg zwiększania stopnia mocy [%]",
+    "level_min": 0,
+    "type": "u8",
+    "raw_min": 0,
+    "raw_max": 100,
+    "raw_default": 50,
+    "unit_hint": "%",
+    "editor": "slider",
+    "dialog_title": "Próg zwiększania stopnia mocy [%]",
+    "dialog_value0": "50",
+    "dialog_min": "0",
+    "dialog_max": "100",
+    "display": "integer, bez skali (scale 1.0)",
+    "evidence": "MEASURED (list_dialogs/list_labels_pl/list_scales); poziom wg lists.json"
+   },
+   {
+    "idx": 6,
+    "pid": "0x3516",
+    "panel_key": "0x0152",
+    "name_en": "Cascade maximal energy [%]",
+    "label_pl": "Próg zmniejszania stopnia mocy [%]",
+    "level_min": 0,
+    "type": "u8",
+    "raw_min": 0,
+    "raw_max": 100,
+    "raw_default": 80,
+    "unit_hint": "%",
+    "editor": "slider",
+    "dialog_title": "Próg zmniejszania stopnia mocy [%]",
+    "dialog_value0": "80",
+    "dialog_min": "0",
+    "dialog_max": "100",
+    "display": "integer, bez skali (scale 1.0)",
+    "evidence": "MEASURED (list_dialogs/list_labels_pl/list_scales); poziom wg lists.json"
+   },
+   {
+    "idx": 7,
+    "pid": "0x3517",
+    "panel_key": "0x0153",
+    "name_en": "Cascade time to inc power lvel [min]",
+    "label_pl": "Opóźn. zwiększ. stopnia mocy [min]",
+    "level_min": 0,
+    "type": "u8",
+    "raw_min": 0,
+    "raw_max": 240,
+    "raw_default": 30,
+    "unit_hint": "min",
+    "editor": "slider",
+    "dialog_title": "Opóźn. zwiększ. stopnia mocy [min]",
+    "dialog_value0": "30",
+    "dialog_min": "0",
+    "dialog_max": "240",
+    "display": "integer, bez skali (scale 1.0)",
+    "evidence": "MEASURED (list_dialogs/list_labels_pl/list_scales); poziom wg lists.json"
+   },
+   {
+    "idx": 8,
+    "pid": "0x3518",
+    "panel_key": "0x0154",
+    "name_en": "Cascade time to dec power lvel [min]",
+    "label_pl": "Opóźn. zmniejsz. stopnia mocy [min]",
+    "level_min": 0,
+    "type": "u8",
+    "raw_min": 0,
+    "raw_max": 240,
+    "raw_default": 30,
+    "unit_hint": "min",
+    "editor": "slider",
+    "dialog_title": "Opóźn. zmniejsz. stopnia mocy [min]",
+    "dialog_value0": "30",
+    "dialog_min": "0",
+    "dialog_max": "240",
+    "display": "integer, bez skali (scale 1.0)",
+    "evidence": "MEASURED (list_dialogs/list_labels_pl/list_scales); poziom wg lists.json"
+   }
+  ],
+  "screen": {
+   "layout_480x272": [
+    {
+     "id": "0x200160b0",
+     "x": 0,
+     "y": 0,
+     "w": 480,
+     "h": 45,
+     "vis": 1,
+     "k": "img",
+     "bm": 79
+    },
+    {
+     "id": "0x200160dc",
+     "x": 201,
+     "y": 10,
+     "w": 480,
+     "h": 25,
+     "vis": 1,
+     "k": "txt",
+     "tid": 58
+    },
+    {
+     "id": "0x20016154",
+     "x": 12,
+     "y": 6,
+     "w": 9,
+     "h": 25,
+     "vis": 1,
+     "k": "txt",
+     "tid": 436
+    },
+    {
+     "id": "0x2001621c",
+     "x": 390,
+     "y": 9,
+     "w": 39,
+     "h": 23,
+     "vis": 1,
+     "k": "img",
+     "bm": 94
+    },
+    {
+     "id": "0x20016248",
+     "x": 350,
+     "y": 10,
+     "w": 23,
+     "h": 21,
+     "vis": 0,
+     "k": "img",
+     "bm": 162
+    },
+    {
+     "id": "0x20016274",
+     "x": 439,
+     "y": 0,
+     "w": 40,
+     "h": 30,
+     "vis": 1,
+     "k": "txt",
+     "tid": 454
+    },
+    {
+     "id": "0x200162f8",
+     "x": 7,
+     "y": 250,
+     "w": 19,
+     "h": 19,
+     "vis": 0,
+     "k": "img",
+     "bm": 138
+    },
+    {
+     "id": "0x20016368",
+     "x": 344,
+     "y": 225,
+     "w": 31,
+     "h": 49,
+     "vis": 1,
+     "k": "img",
+     "bm": 159
+    },
+    {
+     "id": "0x20016394",
+     "x": 0,
+     "y": 226,
+     "w": 241,
+     "h": 1,
+     "vis": 1,
+     "k": "img",
+     "bm": 170
+    },
+    {
+     "id": "0x200163c0",
+     "x": 37,
+     "y": 226,
+     "w": 1,
+     "h": 47,
+     "vis": 1,
+     "k": "img",
+     "bm": 171
+    },
+    {
+     "id": "0x200163ec",
+     "x": 77,
+     "y": 226,
+     "w": 1,
+     "h": 47,
+     "vis": 1,
+     "k": "img",
+     "bm": 171
+    },
+    {
+     "id": "0x20016418",
+     "x": 117,
+     "y": 226,
+     "w": 1,
+     "h": 47,
+     "vis": 1,
+     "k": "img",
+     "bm": 171
+    },
+    {
+     "id": "0x20016444",
+     "x": 157,
+     "y": 226,
+     "w": 1,
+     "h": 47,
+     "vis": 1,
+     "k": "img",
+     "bm": 171
+    },
+    {
+     "id": "0x20016470",
+     "x": 197,
+     "y": 226,
+     "w": 1,
+     "h": 47,
+     "vis": 1,
+     "k": "img",
+     "bm": 171
+    },
+    {
+     "id": "0x2001673c",
+     "x": 366,
+     "y": 127,
+     "w": 98,
+     "h": 16,
+     "vis": 0,
+     "g": "0x200164d0",
+     "k": "img",
+     "bm": 158
+    },
+    {
+     "id": "0x200167b0",
+     "x": 371,
+     "y": 119,
+     "w": 10,
+     "h": 25,
+     "vis": 0,
+     "g": "0x20016768",
+     "k": "txt",
+     "tid": 466
+    },
+    {
+     "id": "0x200167f4",
+     "x": 368,
+     "y": 143,
+     "w": 17,
+     "h": 31,
+     "vis": 0,
+     "g": "0x20016768",
+     "k": "img",
+     "bm": 63
+    },
+    {
+     "id": "0x20016894",
+     "x": 460,
+     "y": 205,
+     "w": 10,
+     "h": 9,
+     "vis": 0,
+     "k": "img",
+     "bm": 68
+    },
+    {
+     "id": "0x200168c0",
+     "x": 460,
+     "y": 205,
+     "w": 10,
+     "h": 9,
+     "vis": 0,
+     "k": "img",
+     "bm": 25
+    },
+    {
+     "id": "0x200168ec",
+     "x": 205,
+     "y": 195,
+     "w": 200,
+     "h": 70,
+     "vis": 1,
+     "k": "txt",
+     "tid": 348
+    },
+    {
+     "id": "0x20016924",
+     "x": 320,
+     "y": 195,
+     "w": 200,
+     "h": 70,
+     "vis": 0,
+     "k": "txt",
+     "tid": 460
+    },
+    {
+     "id": "0x200169d8",
+     "x": 50,
+     "y": 180,
+     "w": 70,
+     "h": 20,
+     "vis": 1,
+     "g": "0x2001697c",
+     "k": "txt",
+     "tid": 493
+    },
+    {
+     "id": "0x20016a10",
+     "x": 50,
+     "y": 100,
+     "w": 70,
+     "h": 50,
+     "vis": 1,
+     "g": "0x2001697c",
+     "k": "txt",
+     "tid": 494
+    },
+    {
+     "id": "0x20016a48",
+     "x": 75,
+     "y": 90,
+     "w": 45,
+     "h": 50,
+     "vis": 1,
+     "g": "0x2001697c",
+     "k": "txt",
+     "tid": 493
+    },
+    {
+     "id": "0x20016a80",
+     "x": 80,
+     "y": 150,
+     "w": 45,
+     "h": 50,
+     "vis": 1,
+     "g": "0x2001697c",
+     "k": "txt",
+     "tid": 493
+    },
+    {
+     "id": "0x20016ab8",
+     "x": 58,
+     "y": 70,
+     "w": 54,
+     "h": 100,
+     "vis": 1,
+     "g": "0x2001697c",
+     "k": "img",
+     "bm": 14
+    },
+    {
+     "id": "0x20016b74",
+     "x": 150,
+     "y": 180,
+     "w": 70,
+     "h": 20,
+     "vis": 1,
+     "g": "0x20016b18",
+     "k": "txt",
+     "tid": 493
+    },
+    {
+     "id": "0x20016bac",
+     "x": 150,
+     "y": 100,
+     "w": 70,
+     "h": 50,
+     "vis": 1,
+     "g": "0x20016b18",
+     "k": "txt",
+     "tid": 494
+    },
+    {
+     "id": "0x20016be4",
+     "x": 175,
+     "y": 90,
+     "w": 45,
+     "h": 50,
+     "vis": 1,
+     "g": "0x20016b18",
+     "k": "txt",
+     "tid": 493
+    },
+    {
+     "id": "0x20016c1c",
+     "x": 180,
+     "y": 150,
+     "w": 45,
+     "h": 50,
+     "vis": 1,
+     "g": "0x20016b18",
+     "k": "txt",
+     "tid": 493
+    },
+    {
+     "id": "0x20016c54",
+     "x": 158,
+     "y": 70,
+     "w": 54,
+     "h": 100,
+     "vis": 1,
+     "g": "0x20016b18",
+     "k": "img",
+     "bm": 14
+    },
+    {
+     "id": "0x20016d10",
+     "x": 250,
+     "y": 180,
+     "w": 70,
+     "h": 20,
+     "vis": 0,
+     "g": "0x20016cb4",
+     "k": "txt",
+     "tid": 493
+    },
+    {
+     "id": "0x20016d48",
+     "x": 250,
+     "y": 100,
+     "w": 70,
+     "h": 50,
+     "vis": 0,
+     "g": "0x20016cb4",
+     "k": "txt",
+     "tid": 494
+    },
+    {
+     "id": "0x20016d80",
+     "x": 275,
+     "y": 90,
+     "w": 45,
+     "h": 50,
+     "vis": 0,
+     "g": "0x20016cb4",
+     "k": "txt",
+     "tid": 493
+    },
+    {
+     "id": "0x20016db8",
+     "x": 280,
+     "y": 150,
+     "w": 45,
+     "h": 50,
+     "vis": 0,
+     "g": "0x20016cb4",
+     "k": "txt",
+     "tid": 493
+    },
+    {
+     "id": "0x20016df0",
+     "x": 258,
+     "y": 70,
+     "w": 54,
+     "h": 100,
+     "vis": 0,
+     "g": "0x20016cb4",
+     "k": "img",
+     "bm": 14
+    },
+    {
+     "id": "0x20016eac",
+     "x": 350,
+     "y": 180,
+     "w": 70,
+     "h": 20,
+     "vis": 0,
+     "g": "0x20016e50",
+     "k": "txt",
+     "tid": 493
+    },
+    {
+     "id": "0x20016ee4",
+     "x": 350,
+     "y": 100,
+     "w": 70,
+     "h": 50,
+     "vis": 0,
+     "g": "0x20016e50",
+     "k": "txt",
+     "tid": 494
+    },
+    {
+     "id": "0x20016f1c",
+     "x": 375,
+     "y": 90,
+     "w": 45,
+     "h": 50,
+     "vis": 0,
+     "g": "0x20016e50",
+     "k": "txt",
+     "tid": 493
+    },
+    {
+     "id": "0x20016f54",
+     "x": 380,
+     "y": 150,
+     "w": 45,
+     "h": 50,
+     "vis": 0,
+     "g": "0x20016e50",
+     "k": "txt",
+     "tid": 493
+    },
+    {
+     "id": "0x20016f8c",
+     "x": 358,
+     "y": 70,
+     "w": 54,
+     "h": 100,
+     "vis": 0,
+     "g": "0x20016e50",
+     "k": "img",
+     "bm": 14
+    }
+   ],
+   "rules": {
+    "w": {
+     "0x2001697c": {
+      "d": 1,
+      "e": "MEASURED(BINDINGS_L0_cascade_fuelstore.csv)",
+      "c": [
+       {
+        "t": "v",
+        "p": "0x350C",
+        "m": {
+         "0": 0,
+         "1": 1
+        }
+       }
+      ],
+      "grp": 1
+     },
+     "0x20016b18": {
+      "d": 1,
+      "e": "MEASURED(BINDINGS_L0_cascade_fuelstore.csv)",
+      "c": [
+       {
+        "t": "v",
+        "p": "0x350C",
+        "m": {
+         "0": 0,
+         "1": 1
+        }
+       }
+      ],
+      "grp": 1
+     },
+     "0x20016cb4": {
+      "d": 0,
+      "e": "MEASURED(BINDINGS_L0_cascade_fuelstore.csv)",
+      "c": [
+       {
+        "t": "v",
+        "p": "0x351A",
+        "m": {
+         "1": 0,
+         "2": 1,
+         "3": 1
+        }
+       }
+      ],
+      "grp": 1
+     },
+     "0x20016e50": {
+      "d": 0,
+      "e": "MEASURED(BINDINGS_L0_cascade_fuelstore.csv)",
+      "c": [
+       {
+        "t": "v",
+        "p": "0x351A",
+        "m": {
+         "1": 0,
+         "2": 0,
+         "3": 1
+        }
+       }
+      ],
+      "grp": 1
+     },
+     "0x200168ec": {
+      "d": 1,
+      "e": "MEASURED(vis 0x350C)+MEASURED(tekst 0x3519)",
+      "c": [
+       {
+        "t": "v",
+        "p": "0x350C",
+        "m": {
+         "0": 0,
+         "1": 1
+        }
+       },
+       {
+        "t": "x",
+        "s": {
+         "p": "0x3519",
+         "d": 0
+        }
+       }
+      ]
+     },
+     "0x200169d8": {
+      "d": 1,
+      "e": "MEASURED(wartosc statyczna z inwentarza)",
+      "c": [
+       {
+        "t": "x",
+        "s": {
+         "lit": "MASTER"
+        }
+       }
+      ],
+      "g": "0x2001697c"
+     },
+     "0x20016a10": {
+      "d": 1,
+      "e": "MEASURED(znak stopnia jest czescia tekstu wartosci; 0x200A..C to surowe dC w odczycie read - mnoznik k=0.1)",
+      "c": [
+       {
+        "t": "x",
+        "s": {
+         "p": "0x2001",
+         "d": 1,
+         "u": "°",
+         "k": 0.1
+        }
+       }
+      ],
+      "g": "0x2001697c"
+     },
+     "0x20016a48": {
+      "d": 1,
+      "e": "MEASURED",
+      "c": [
+       {
+        "t": "x",
+        "s": {
+         "p": "0x400A",
+         "d": 0,
+         "u": "°"
+        }
+       }
+      ],
+      "g": "0x2001697c"
+     },
+     "0x20016a80": {
+      "d": 1,
+      "e": "MEASURED",
+      "c": [
+       {
+        "t": "x",
+        "s": {
+         "p": "0x3511",
+         "d": 0
+        }
+       }
+      ],
+      "g": "0x2001697c"
+     },
+     "0x20016ab8": {
+      "d": 1,
+      "e": "MEASURED",
+      "c": [],
+      "g": "0x2001697c"
+     },
+     "0x20016b74": {
+      "d": 1,
+      "e": "MEASURED(wartosc statyczna z inwentarza)",
+      "c": [
+       {
+        "t": "x",
+        "s": {
+         "lit": "SLAVE 1"
+        }
+       }
+      ],
+      "g": "0x20016b18"
+     },
+     "0x20016bac": {
+      "d": 1,
+      "e": "MEASURED(znak stopnia jest czescia tekstu wartosci; 0x200A..C to surowe dC w odczycie read - mnoznik k=0.1)",
+      "c": [
+       {
+        "t": "x",
+        "s": {
+         "p": "0x200A",
+         "d": 1,
+         "u": "°",
+         "k": 0.1
+        }
+       }
+      ],
+      "g": "0x20016b18"
+     },
+     "0x20016be4": {
+      "d": 1,
+      "e": "MEASURED",
+      "c": [
+       {
+        "t": "x",
+        "s": {
+         "p": "0x200D",
+         "d": 0,
+         "u": "°"
+        }
+       }
+      ],
+      "g": "0x20016b18"
+     },
+     "0x20016c1c": {
+      "d": 1,
+      "e": "MEASURED",
+      "c": [
+       {
+        "t": "x",
+        "s": {
+         "p": "0x3512",
+         "d": 0
+        }
+       }
+      ],
+      "g": "0x20016b18"
+     },
+     "0x20016c54": {
+      "d": 1,
+      "e": "MEASURED",
+      "c": [],
+      "g": "0x20016b18"
+     },
+     "0x20016d10": {
+      "d": 1,
+      "e": "MEASURED(wartosc statyczna z inwentarza)",
+      "c": [
+       {
+        "t": "x",
+        "s": {
+         "lit": "SLAVE 2"
+        }
+       }
+      ],
+      "g": "0x20016cb4"
+     },
+     "0x20016d48": {
+      "d": 0,
+      "e": "MEASURED(znak stopnia jest czescia tekstu wartosci; 0x200A..C to surowe dC w odczycie read - mnoznik k=0.1)",
+      "c": [
+       {
+        "t": "x",
+        "s": {
+         "p": "0x200B",
+         "d": 1,
+         "u": "°",
+         "k": 0.1
+        }
+       }
+      ],
+      "g": "0x20016cb4"
+     },
+     "0x20016d80": {
+      "d": 1,
+      "e": "MEASURED",
+      "c": [
+       {
+        "t": "x",
+        "s": {
+         "p": "0x200E",
+         "d": 0,
+         "u": "°"
+        }
+       }
+      ],
+      "g": "0x20016cb4"
+     },
+     "0x20016db8": {
+      "d": 1,
+      "e": "MEASURED",
+      "c": [
+       {
+        "t": "x",
+        "s": {
+         "p": "0x3513",
+         "d": 0
+        }
+       }
+      ],
+      "g": "0x20016cb4"
+     },
+     "0x20016df0": {
+      "d": 1,
+      "e": "MEASURED",
+      "c": [],
+      "g": "0x20016cb4"
+     },
+     "0x20016eac": {
+      "d": 1,
+      "e": "MEASURED(wartosc statyczna z inwentarza)",
+      "c": [
+       {
+        "t": "x",
+        "s": {
+         "lit": "SLAVE 3"
+        }
+       }
+      ],
+      "g": "0x20016e50"
+     },
+     "0x20016ee4": {
+      "d": 1,
+      "e": "MEASURED(znak stopnia jest czescia tekstu wartosci; 0x200A..C to surowe dC w odczycie read - mnoznik k=0.1)",
+      "c": [
+       {
+        "t": "x",
+        "s": {
+         "p": "0x200C",
+         "d": 1,
+         "u": "°",
+         "k": 0.1
+        }
+       }
+      ],
+      "g": "0x20016e50"
+     },
+     "0x20016f1c": {
+      "d": 1,
+      "e": "MEASURED",
+      "c": [
+       {
+        "t": "x",
+        "s": {
+         "p": "0x200F",
+         "d": 0,
+         "u": "°"
+        }
+       }
+      ],
+      "g": "0x20016e50"
+     },
+     "0x20016f54": {
+      "d": 1,
+      "e": "MEASURED",
+      "c": [
+       {
+        "t": "x",
+        "s": {
+         "p": "0x3514",
+         "d": 0
+        }
+       }
+      ],
+      "g": "0x20016e50"
+     },
+     "0x20016f8c": {
+      "d": 1,
+      "e": "MEASURED",
+      "c": [],
+      "g": "0x20016e50"
+     },
+     "0x20016894": {
+      "d": 0,
+      "e": "MEASURED(vis 0x351B != 0)",
+      "c": [
+       {
+        "t": "v",
+        "p": "0x351B",
+        "m": {
+         "0": 0
+        },
+        "g": 1
+       }
+      ]
+     },
+     "0x200168c0": {
+      "d": 0,
+      "e": "MEASURED(vis 0x351C != 0)",
+      "c": [
+       {
+        "t": "v",
+        "p": "0x351C",
+        "m": {
+         "0": 0
+        },
+        "g": 1
+       }
+      ]
+     },
+     "0x20016924": {
+      "d": 0,
+      "e": "MEASURED(vis != 0; format gg:mm:ss = (0x3517 min * 60 - 0x351B s) mod 65536: zgodne co do sekundy z 5 probkami pid_diff - 1 -> 00:29:59, 65535 -> 00:30:01, 32767 -> 09:36:09, 5678 -> 17:07:38; analogicznie 0x3518/0x351C)",
+      "c": [
+       {
+        "t": "v2",
+        "any": 1,
+        "a": [
+         [
+          "0x351B",
+          "!=",
+          0
+         ],
+         [
+          "0x351C",
+          "!=",
+          0
+         ]
+        ]
+       },
+       {
+        "t": "x",
+        "s": {
+         "hms": [
+          "0x3517",
+          60,
+          "0x351B",
+          "0x3518",
+          "0x351C"
+         ]
+        }
+       }
+      ]
+     }
+    },
+    "pids": [
+     "0x2001",
+     "0x200A",
+     "0x200B",
+     "0x200C",
+     "0x200D",
+     "0x200E",
+     "0x200F",
+     "0x350C",
+     "0x3511",
+     "0x3512",
+     "0x3513",
+     "0x3514",
+     "0x3517",
+     "0x3518",
+     "0x3519",
+     "0x351A",
+     "0x351B",
+     "0x351C",
+     "0x400A"
+    ],
+    "gaps": [
+     "Tekst odliczania (0x20016924): wzor zgodny z probkami (patrz e) wlacznie z zawinieciem licznika 16-bitowego; dla czasu do zmniejszenia stopnia (0x351C/0x3518) tylko ta sama zasada (probki 0x351C daja identyczne wyniki).",
+     "Wyroznik kolejnosci jednostek: wg inwentarza master i slave 1 sa widoczne przy 0x350C != 0 (MEASURED); przy 0x350C==0 caly zestaw ukryty."
+    ]
+   },
+   "layout_source": "custom_components/pelletcan/www/layout.json + rules.json (z widgets_inv_*.json, pid_diff)"
+  },
+  "transitions": {
+   "< MENU": "MENU",
+   "ikona domu": "HOME",
+   "NASTAWY (359,249)": "lista nastaw 0x08"
+  },
+  "source_function": {
+   "update_RUNTIME": "0x0804E466.. (kaskada_presenter_keys.txt)",
+   "group_visibility_RUNTIME": "0x08057040(view, 0x351A, 0x350C)",
+   "temp_text_RUNTIME": "0x08056BFA",
+   "required_temp_RUNTIME": "0x08056C84",
+   "level_RUNTIME": "0x08056CA2",
+   "blink_tick_RUNTIME": "0x08056CD0",
+   "groups_view_off": {
+    "MASTER": "0x944",
+    "SLAVE1": "0xAE0",
+    "SLAVE2": "0xC7C",
+    "SLAVE3": "0xE18"
+   }
+  },
+  "group_visibility_static": "0x350C==0: wszystkie 4 grupy ukryte; !=0: MASTER zawsze, SLAVE1 gdy 0x351A>=1, SLAVE2 gdy >=2, SLAVE3 gdy ==3 (0x351A poza 1..3 nie zmienia flag). Zgodne z rules.json (bylo MEASURED) - teraz dodatkowo FACT-STATIC",
+  "temperature_text": {
+   "pids": {
+    "MASTER": "0x2001",
+    "SLAVE1": "0x200A",
+    "SLAVE2": "0x200B",
+    "SLAVE3": "0x200C"
+   },
+   "valid": "'%d.%d°' (dC/10, jedno miejsce), bialy",
+   "no_data": "wartosc 20022 (0x4E16): tekst '---' CZERWONY (255,0,0) i MIGANIE: co 20 tikow TouchGFX przelaczana widocznosc tekstu (INFERENCE: ~330 ms przy 60 Hz); setter ustawia flage migania obj+0x19A",
+   "default_in_emulator": "SLAVE1-3 bez danych: '---' czerwone, migajace (kas_scr_2.png; SLAVE2 w momencie zrzutu w fazie ukrytej); MASTER 0.0° (0x2001=0 jest wartoscia wazna)",
+   "evidence": "MEASURED (zrzut) + STRONG (kod); NIE bylo w rules.json (tekst bez wartosci pokazuje sie jako nieokreslony)"
+  },
+  "requested_temp_text": {
+   "pids": {
+    "MASTER": "0x400A",
+    "SLAVE1": "0x200D",
+    "SLAVE2": "0x200E",
+    "SLAVE3": "0x200F"
+   },
+   "format": "'%d°' (C, bez miejsc), bez obslugi 20022",
+   "evidence": "STRONG kod + bylo w rules"
+  },
+  "level_text": {
+   "pids": {
+    "MASTER": "0x3511",
+    "SLAVE1": "0x3512",
+    "SLAVE2": "0x3513",
+    "SLAVE3": "0x3514"
+   },
+   "format": "'%d' - bufor 2 znaki (jedna cyfra 1..4)",
+   "evidence": "STRONG kod"
+  },
+  "settings_list_visibility": "wszystkie 9 wierszy zawsze (poziomy 0-3) i niezaleznie od 0x351A=1/2/3 (wiersz 0 pokazuje wartosc 0x351A); jedyny warunek: wiersz MENU przy 0x350C != 0",
+  "evidence_settings": "MEASURED (kaskada_settings_slaves{1,2,3}.json)",
+  "hidden_icon_bm138": "ikona (7,250) bm138 ukryta stale: ekran Kaskada/Magazyn nie ma settera pompy (klucz 0x1F tylko w Bufor) - STRONG (brak w presenterze)"
+ },
+ "magazyn": {
+  "menu_row": {
+   "row": 10,
+   "title_pl": "Dodatkowy magazyn paliwa",
+   "target": "MAGAZYN",
+   "runtime_class": 9,
+   "icon_bitmaps": [
+    69,
+    99
+   ],
+   "level_min": 0,
+   "config_cond": [
+    {
+     "pid": "0x3525",
+     "op": "!=",
+     "val": 0
+    }
+   ],
+   "embedded_control": null,
+   "visible_in": [
+    "350C=1,3525=1|L1",
+    "3525=1|L0",
+    "350C=1,3525=1|L2",
+    "350C=1,3525=1|L0",
+    "3525=1|L1",
+    "350C=1,3525=1|L3"
+   ],
+   "evidence": "MEASURED (menu_sweep: wiersz widoczny gdy dodany do kontenera, 33 warianty konfiguracji x poziomy; ikona A=69)"
+  },
+  "settings_list_0x09": [
+   {
+    "idx": 0,
+    "pid": "0x3520",
+    "panel_key": "0x015E",
+    "name_en": "Ext. fuel storage motor 1 transport. time [s]",
+    "label_pl": "Praca silnika transportującego (1) [s]",
+    "level_min": 0,
+    "type": "u16",
+    "raw_min": 5,
+    "raw_max": 60,
+    "raw_default": 30,
+    "unit_hint": "s",
+    "editor": "slider",
+    "dialog_title": "Praca silnika transportującego (1) [s]",
+    "dialog_value0": "30",
+    "dialog_min": "5",
+    "dialog_max": "60",
+    "display": "integer, bez skali (scale 1.0)",
+    "evidence": "MEASURED (list_dialogs/list_labels_pl/list_scales); poziom wg lists.json"
+   },
+   {
+    "idx": 1,
+    "pid": "0x3521",
+    "panel_key": "0x0160",
+    "name_en": "Ext. fuel storage time [s] to empty transport. hose",
+    "label_pl": "Pauza silnika transportującego (1) [s]",
+    "level_min": 0,
+    "type": "u16",
+    "raw_min": 0,
+    "raw_max": 30,
+    "raw_default": 15,
+    "unit_hint": "s",
+    "editor": "slider",
+    "dialog_title": "Pauza silnika transportującego (1) [s]",
+    "dialog_value0": "15",
+    "dialog_min": "0",
+    "dialog_max": "30",
+    "display": "integer, bez skali (scale 1.0)",
+    "evidence": "MEASURED (list_dialogs/list_labels_pl/list_scales); poziom wg lists.json"
+   },
+   {
+    "idx": 2,
+    "pid": "0x3527",
+    "panel_key": "0x0163",
+    "name_en": "Ext. fuel storage feeder work time [s]",
+    "label_pl": "Praca silnika podajnika (2) [s]",
+    "level_min": 0,
+    "type": "u16",
+    "raw_min": 1,
+    "raw_max": 60,
+    "raw_default": 10,
+    "unit_hint": "s",
+    "editor": "slider",
+    "dialog_title": "Praca silnika podajnika (2) [s]",
+    "dialog_value0": "10",
+    "dialog_min": "1",
+    "dialog_max": "60",
+    "display": "integer, bez skali (scale 1.0)",
+    "evidence": "MEASURED (list_dialogs/list_labels_pl/list_scales); poziom wg lists.json"
+   },
+   {
+    "idx": 3,
+    "pid": "0x3528",
+    "panel_key": "0x0164",
+    "name_en": "Ext. fuel storage feeder pause time [s]",
+    "label_pl": "Pauza silnika podajnika (2) [s]",
+    "level_min": 0,
+    "type": "u16",
+    "raw_min": 0,
+    "raw_max": 30,
+    "raw_default": 10,
+    "unit_hint": "s",
+    "editor": "slider",
+    "dialog_title": "Pauza silnika podajnika (2) [s]",
+    "dialog_value0": "10",
+    "dialog_min": "0",
+    "dialog_max": "30",
+    "display": "integer, bez skali (scale 1.0)",
+    "evidence": "MEASURED (list_dialogs/list_labels_pl/list_scales); poziom wg lists.json"
+   },
+   {
+    "idx": 4,
+    "pid": "0x3529",
+    "panel_key": "0x0161",
+    "name_en": "Ext. fuel storage reserve sensor",
+    "label_pl": "Czujnik rezerwy paliwa",
+    "level_min": 1,
+    "type": "u8",
+    "raw_min": 0,
+    "raw_max": 1,
+    "raw_default": 0,
+    "unit_hint": null,
+    "editor": "switch",
+    "dialog_title": null,
+    "dialog_value0": null,
+    "dialog_min": null,
+    "dialog_max": null,
+    "display": "integer, bez skali (scale 1.0)",
+    "evidence": "MEASURED (list_dialogs/list_labels_pl/list_scales); poziom wg lists.json"
+   },
+   {
+    "idx": 5,
+    "pid": "0x352B",
+    "panel_key": "0x0165",
+    "name_en": "Ext. fuel storage max cycles no.",
+    "label_pl": "Maksymalna liczba cykli",
+    "level_min": 1,
+    "type": "u8",
+    "raw_min": 5,
+    "raw_max": 100,
+    "raw_default": 15,
+    "unit_hint": null,
+    "editor": "slider",
+    "dialog_title": "Maksymalna liczba cykli",
+    "dialog_value0": "15",
+    "dialog_min": "5",
+    "dialog_max": "100",
+    "display": "integer, bez skali (scale 1.0)",
+    "evidence": "MEASURED (list_dialogs/list_labels_pl/list_scales); poziom wg lists.json"
+   },
+   {
+    "idx": 6,
+    "pid": "0x3526",
+    "panel_key": "0x015F",
+    "name_en": "Ext. fuel storage motor 1 overrun time [s]",
+    "label_pl": "Wybieg silnika transportującego (1) [s]",
+    "level_min": 1,
+    "type": "u16",
+    "raw_min": 3,
+    "raw_max": 15,
+    "raw_default": 5,
+    "unit_hint": "s",
+    "editor": "slider",
+    "dialog_title": "Wybieg silnika transportującego (1) [s]",
+    "dialog_value0": "5",
+    "dialog_min": "3",
+    "dialog_max": "15",
+    "display": "integer, bez skali (scale 1.0)",
+    "evidence": "MEASURED (list_dialogs/list_labels_pl/list_scales); poziom wg lists.json"
+   }
+  ],
+  "screen": {
+   "layout_480x272": [
+    {
+     "id": "0x200160b0",
+     "x": 0,
+     "y": 0,
+     "w": 480,
+     "h": 45,
+     "vis": 1,
+     "k": "img",
+     "bm": 79
+    },
+    {
+     "id": "0x200160dc",
+     "x": 166,
+     "y": 10,
+     "w": 480,
+     "h": 25,
+     "vis": 1,
+     "k": "txt",
+     "tid": 48
+    },
+    {
+     "id": "0x20016154",
+     "x": 12,
+     "y": 6,
+     "w": 9,
+     "h": 25,
+     "vis": 1,
+     "k": "txt",
+     "tid": 436
+    },
+    {
+     "id": "0x2001621c",
+     "x": 390,
+     "y": 9,
+     "w": 39,
+     "h": 23,
+     "vis": 1,
+     "k": "img",
+     "bm": 94
+    },
+    {
+     "id": "0x20016248",
+     "x": 350,
+     "y": 10,
+     "w": 23,
+     "h": 21,
+     "vis": 0,
+     "k": "img",
+     "bm": 162
+    },
+    {
+     "id": "0x20016274",
+     "x": 439,
+     "y": 0,
+     "w": 40,
+     "h": 30,
+     "vis": 1,
+     "k": "txt",
+     "tid": 454
+    },
+    {
+     "id": "0x200162f8",
+     "x": 7,
+     "y": 250,
+     "w": 19,
+     "h": 19,
+     "vis": 0,
+     "k": "img",
+     "bm": 138
+    },
+    {
+     "id": "0x20016368",
+     "x": 344,
+     "y": 225,
+     "w": 31,
+     "h": 49,
+     "vis": 1,
+     "k": "img",
+     "bm": 159
+    },
+    {
+     "id": "0x20016394",
+     "x": 0,
+     "y": 226,
+     "w": 241,
+     "h": 1,
+     "vis": 1,
+     "k": "img",
+     "bm": 170
+    },
+    {
+     "id": "0x200163c0",
+     "x": 37,
+     "y": 226,
+     "w": 1,
+     "h": 47,
+     "vis": 1,
+     "k": "img",
+     "bm": 171
+    },
+    {
+     "id": "0x200163ec",
+     "x": 77,
+     "y": 226,
+     "w": 1,
+     "h": 47,
+     "vis": 1,
+     "k": "img",
+     "bm": 171
+    },
+    {
+     "id": "0x20016418",
+     "x": 117,
+     "y": 226,
+     "w": 1,
+     "h": 47,
+     "vis": 1,
+     "k": "img",
+     "bm": 171
+    },
+    {
+     "id": "0x20016444",
+     "x": 157,
+     "y": 226,
+     "w": 1,
+     "h": 47,
+     "vis": 1,
+     "k": "img",
+     "bm": 171
+    },
+    {
+     "id": "0x20016470",
+     "x": 197,
+     "y": 226,
+     "w": 1,
+     "h": 47,
+     "vis": 1,
+     "k": "img",
+     "bm": 171
+    },
+    {
+     "id": "0x2001673c",
+     "x": 366,
+     "y": 127,
+     "w": 98,
+     "h": 16,
+     "vis": 0,
+     "g": "0x200164d0",
+     "k": "img",
+     "bm": 158
+    },
+    {
+     "id": "0x200167b0",
+     "x": 371,
+     "y": 119,
+     "w": 10,
+     "h": 25,
+     "vis": 0,
+     "g": "0x20016768",
+     "k": "txt",
+     "tid": 466
+    },
+    {
+     "id": "0x200167f4",
+     "x": 368,
+     "y": 143,
+     "w": 17,
+     "h": 31,
+     "vis": 0,
+     "g": "0x20016768",
+     "k": "img",
+     "bm": 63
+    },
+    {
+     "id": "0x20016894",
+     "x": 100,
+     "y": 80,
+     "w": 270,
+     "h": 124,
+     "vis": 1,
+     "k": "img",
+     "bm": 0
+    },
+    {
+     "id": "0x200168c0",
+     "x": 40,
+     "y": 235,
+     "w": 34,
+     "h": 27,
+     "vis": 0,
+     "k": "img",
+     "bm": 42
+    },
+    {
+     "id": "0x200168fc",
+     "x": 1,
+     "y": 235,
+     "w": 34,
+     "h": 27,
+     "vis": 0,
+     "k": "img",
+     "bm": 36
+    },
+    {
+     "id": "0x20016938",
+     "x": 170,
+     "y": 106,
+     "w": 11,
+     "h": 21,
+     "vis": 0,
+     "k": "img",
+     "bm": 30
+    },
+    {
+     "id": "0x20016964",
+     "x": 170,
+     "y": 106,
+     "w": 11,
+     "h": 21,
+     "vis": 1,
+     "k": "img",
+     "bm": 29
+    },
+    {
+     "id": "0x20016990",
+     "x": 370,
+     "y": 157,
+     "w": 11,
+     "h": 21,
+     "vis": 0,
+     "k": "img",
+     "bm": 30
+    },
+    {
+     "id": "0x200169bc",
+     "x": 370,
+     "y": 157,
+     "w": 11,
+     "h": 21,
+     "vis": 0,
+     "k": "img",
+     "bm": 29
+    }
+   ],
+   "rules": {
+    "w": {
+     "0x200169bc": {
+      "d": 0,
+      "e": "MEASURED(vis 0x3529: czujnik rezerwy)",
+      "c": [
+       {
+        "t": "v",
+        "p": "0x3529",
+        "m": {
+         "0": 0,
+         "1": 1
+        }
+       },
+       {
+        "t": "v",
+        "p": "0x352A",
+        "m": {
+         "1": 0
+        }
+       }
+      ]
+     },
+     "0x20016990": {
+      "d": 0,
+      "e": "MEASURED(emu_probe 2026-12-03: 0x3529=1 i 0x352A=1 -> bm30 widoczna; 0x3529=1 i 0x352A=0 -> bm29 widoczna)",
+      "c": [
+       {
+        "t": "v2",
+        "a": [
+         [
+          "0x3529",
+          "==",
+          1
+         ],
+         [
+          "0x352A",
+          "==",
+          1
+         ]
+        ]
+       }
+      ]
+     },
+     "0x20016964": {
+      "d": 1,
+      "e": "INFERENCE(0x3524 External fuel storage level sens. state: 0 -> bm29, 1 -> bm30)",
+      "c": [
+       {
+        "t": "v",
+        "p": "0x3524",
+        "m": {
+         "0": 1,
+         "1": 0
+        }
+       }
+      ]
+     },
+     "0x20016938": {
+      "d": 0,
+      "e": "INFERENCE(0x3524)",
+      "c": [
+       {
+        "t": "v",
+        "p": "0x3524",
+        "m": {
+         "0": 0,
+         "1": 1
+        }
+       }
+      ]
+     },
+     "0x200168fc": {
+      "d": 1,
+      "e": "INFERENCE(0x3522 External fuel storage motor 1 state; klatki 36..38 jak podajnik w Palniku)",
+      "c": [
+       {
+        "t": "f",
+        "p": "0x3522",
+        "i": [
+         36,
+         37,
+         38
+        ],
+        "per": 350
+       }
+      ]
+     },
+     "0x200168c0": {
+      "d": 1,
+      "e": "INFERENCE(0x3523 motor 2 state; klatki 40..42)",
+      "c": [
+       {
+        "t": "f",
+        "p": "0x3523",
+        "i": [
+         40,
+         41,
+         42
+        ],
+        "per": 350
+       }
+      ]
+     }
+    },
+    "pids": [
+     "0x3522",
+     "0x3523",
+     "0x3524",
+     "0x3529",
+     "0x352A"
+    ],
+    "gaps": [
+     "Para bm29/bm30 przy 0x3529/0x352A: MEASURED (emu_probe 2026-12-03). Powiazania 0x3522/0x3523 (silniki, klatki 36..38 / 40..42) i 0x3524 (czujnik poziomu) pozostaja INFERENCE: firmware nadpisuje te stany po wstrzyknieciu ramka 0x584 (stored = 0 po 3 powtorzeniach), wiec w emulatorze nie da sie ich zmienic - zrodlem sa wejscia modulu CAN IO. OPEN do potwierdzenia na kotle."
+    ]
+   },
+   "layout_source": "custom_components/pelletcan/www/layout.json + rules.json (z widgets_inv_*.json, pid_diff)"
+  },
+  "transitions": {
+   "< MENU": "MENU",
+   "ikona domu": "HOME",
+   "NASTAWY (359,249)": "lista nastaw 0x09"
+  },
+  "source_function": {
+   "update_RUNTIME": "0x0804E2F2..0x0804E346",
+   "motor_RUNTIME": "0x0805684C(view, n, stan)",
+   "level_sensor_RUNTIME": "0x08056894",
+   "reserve_sensor_RUNTIME": "0x080568BC(view, 0x3529, 0x352A)"
+  },
+  "bindings_static": {
+   "0x3522": {
+    "widget": "0x200168fc (1,235) bm36, klatki 36-38",
+    "rule": "stan!=0 -> widoczny + animacja; 0 -> ukryty (ui_key 0x15B)"
+   },
+   "0x3523": {
+    "widget": "0x200168c0 (40,235) bm42, klatki 40-42",
+    "rule": "stan!=0 -> widoczny; 0 -> ukryty (ui_key 0x15C)"
+   },
+   "0x3524": {
+    "widgets": "0x20016964 bm29 / 0x20016938 bm30 w (170,106) przy linii MAX lewego leja",
+    "rule": "0 -> bm29 (szara kropka), !=0 -> bm30 (zielona); ui_key 0x15D"
+   },
+   "0x3529+0x352A": {
+    "widgets": "0x200169bc bm29 / 0x20016990 bm30 w (370,157) przy linii MIN",
+    "rule": "0x3529==0 -> oba ukryte; 0x3529!=0: 0x352A==0 -> bm29, !=0 -> bm30 (ui_keys 0x161, 0x162)"
+   }
+  },
+  "evidence_bindings": "FACT-STATIC z kodu setterow: zmienia INFERENCE -> STRONG/FACT-STATIC dla 0x3522/0x3523/0x3524 (poprzednio nie dalo sie zmierzyc w emulatorze - firmware nadpisuje te PID-y)",
+  "bitmaps": "bm29 = szara kropka, bm30 = zolto-zielona swiecaca kropka (bitmaps_29_30_*.png); bm36/42 = ikony podajnikow '1' i '2'",
+  "settings_list_visibility": "L0: 4 wiersze (0..3), L>=1: 7 wierszy; niezalezne od 0x3529 (0/1); wiersz 'Czujnik rezerwy' = przelacznik (slot 5, separator-klucz w slocie 4)",
+  "evidence_settings": "MEASURED (magazyn_settings_*.json)"
+ }
+}

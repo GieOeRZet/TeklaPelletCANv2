@@ -1,0 +1,163 @@
+[
+ {
+  "index": 0,
+  "record": "0x20008AE0",
+  "param_set_number": 10,
+  "name": "Bio Compact 10kW",
+  "name_ptr": "0x08024540"
+ },
+ {
+  "index": 1,
+  "record": "0x20008AF0",
+  "param_set_number": 18,
+  "name": "Bio Compact 18kW",
+  "name_ptr": "0x08024554"
+ },
+ {
+  "index": 2,
+  "record": "0x20008B00",
+  "param_set_number": 120,
+  "name": "Draco Bio Compact FBII 12kW",
+  "name_ptr": "0x08024568"
+ },
+ {
+  "index": 3,
+  "record": "0x20008B10",
+  "param_set_number": 180,
+  "name": "Draco Bio Compact FBII 18kW",
+  "name_ptr": "0x08024584"
+ },
+ {
+  "index": 4,
+  "record": "0x20008B20",
+  "param_set_number": 230,
+  "name": "Draco Bio Compact FII 23kW",
+  "name_ptr": "0x080245A0"
+ },
+ {
+  "index": 5,
+  "record": "0x20008B30",
+  "param_set_number": 12,
+  "name": "Draco Bio 12kW",
+  "name_ptr": "0x080245BC"
+ },
+ {
+  "index": 6,
+  "record": "0x20008B40",
+  "param_set_number": 15,
+  "name": "Draco Bio 15kW",
+  "name_ptr": "0x080245CC"
+ },
+ {
+  "index": 7,
+  "record": "0x20008B50",
+  "param_set_number": 25,
+  "name": "Draco Bio 25kW",
+  "name_ptr": "0x080245DC"
+ },
+ {
+  "index": 8,
+  "record": "0x20008B60",
+  "param_set_number": 35,
+  "name": "Draco Bio 35kW",
+  "name_ptr": "0x080245EC"
+ },
+ {
+  "index": 9,
+  "record": "0x20008B70",
+  "param_set_number": 50,
+  "name": "Draco Bio 50kW",
+  "name_ptr": "0x080245FC"
+ },
+ {
+  "index": 10,
+  "record": "0x20008B80",
+  "param_set_number": 75,
+  "name": "Draco Bio 75kW",
+  "name_ptr": "0x0802460C"
+ },
+ {
+  "index": 11,
+  "record": "0x20008B90",
+  "param_set_number": 2000,
+  "name": "Tytan Bio 20kW",
+  "name_ptr": "0x0802466C"
+ },
+ {
+  "index": 12,
+  "record": "0x20008BA0",
+  "param_set_number": 2500,
+  "name": "Tytan Bio 25kW",
+  "name_ptr": "0x0802467C"
+ },
+ {
+  "index": 13,
+  "record": "0x20008BB0",
+  "param_set_number": 3000,
+  "name": "Tytan Bio 30kW",
+  "name_ptr": "0x0802468C"
+ },
+ {
+  "index": 14,
+  "record": "0x20008BC0",
+  "param_set_number": 16,
+  "name": "Draco Duo Eco 16kW",
+  "name_ptr": "0x0802469C"
+ },
+ {
+  "index": 15,
+  "record": "0x20008BD0",
+  "param_set_number": 30,
+  "name": "Draco Duo Eco 30kW",
+  "name_ptr": "0x080246B0"
+ },
+ {
+  "index": 16,
+  "record": "0x20008BE0",
+  "param_set_number": 150,
+  "name": "Draco Bio D 15kW",
+  "name_ptr": "0x0802461C"
+ },
+ {
+  "index": 17,
+  "record": "0x20008BF0",
+  "param_set_number": 220,
+  "name": "Draco Bio D 22kW",
+  "name_ptr": "0x08024630"
+ },
+ {
+  "index": 18,
+  "record": "0x20008C00",
+  "param_set_number": 300,
+  "name": "Draco Bio D 30kW",
+  "name_ptr": "0x08024644"
+ },
+ {
+  "index": 19,
+  "record": "0x20008C10",
+  "param_set_number": 500,
+  "name": "Draco Bio D 50kW",
+  "name_ptr": "0x08024658"
+ },
+ {
+  "index": 20,
+  "record": "0x20008C20",
+  "param_set_number": 1550,
+  "name": "Draco Bio Lux 15kW",
+  "name_ptr": "0x080246C4"
+ },
+ {
+  "index": 21,
+  "record": "0x20008C30",
+  "param_set_number": 1220,
+  "name": "Draco Bio Lux 22kW",
+  "name_ptr": "0x080246D8"
+ },
+ {
+  "index": 22,
+  "record": "0x20008C40",
+  "param_set_number": 1300,
+  "name": "Draco Bio Lux 30kW",
+  "name_ptr": "0x080246EC"
+ }
+]
