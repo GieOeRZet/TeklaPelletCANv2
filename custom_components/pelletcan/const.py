@@ -12,4 +12,4 @@ API_VERSION = 2
 EXTRA_EVERY = 6        # PID-y spoza zestawu "na zywo" odpytywane co N cykli
 CONF_WRITE = "write"
 CONF_OTA_PW = "ota_password"   # opcjonalne haslo urzadzenia do aktualizacji firmware z HA (przechowywane w opcjach wpisu)
-GITHUB_REPO = "GieOeRZet/TeklaPelletCANv2"   # repo wydan firmware (nazwa repo zostaje; zmiana nazwy zrodla wydan - osobny etap)
+GITHUB_REPO = "GieOeRZet/TeklaPelletCANv2_flash"   # publiczne repo wydan firmware modulu (HA sprawdza je sam; modul w VLAN bez internetu nie musi)

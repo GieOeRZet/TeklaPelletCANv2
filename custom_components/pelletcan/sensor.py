@@ -5,7 +5,7 @@ from homeassistant.components.sensor import SensorEntity, SensorStateClass
 
 from .catalog import CATALOG, NAMES, is_writable
 from .const import CONF_PIDS, DOMAIN
-from .diag_sensor import DiagSensor, DIAG_KEYS
+from .diag_sensor import DiagSensor, DIAG_KEYS, VersionSensor
 from .binary_sensor import alarm_text
 from .entity import TeklaEntity, TeklaPidEntity
 
@@ -13,6 +13,7 @@ from .entity import TeklaEntity, TeklaPidEntity
 async def async_setup_entry(hass, entry, async_add_entities):
     c = hass.data[DOMAIN][entry.entry_id]
     # zapisywalne PID-y (token z zapisem + poziom) tworza number/select/switch zamiast czujnika
+    async_add_entities([VersionSensor(c, "fw"), VersionSensor(c, "integration")])   # wersja firmware modulu i integracji
     async_add_entities([LastAlarm(c)])   # ostatni alarm z historii kotla (tekst panelu)
     async_add_entities([DiagSensor(c, k) for k in DIAG_KEYS])   # diagnostyka modulu (domyslnie wylaczone w rejestrze encji)
     async_add_entities([TeklaSensor(c, p) for p in entry.options.get(CONF_PIDS, []) if p in CATALOG and not is_writable(entry.data, entry.options, p)])

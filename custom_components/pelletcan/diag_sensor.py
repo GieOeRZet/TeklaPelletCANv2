@@ -4,6 +4,7 @@ from __future__ import annotations
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.const import EntityCategory, UnitOfTime
 
+from .const import VERSION
 from .entity import TeklaEntity
 
 # klucz /api/diag -> (nazwa, jednostka, klasa urzadzenia)
@@ -37,3 +38,21 @@ class DiagSensor(TeklaEntity, SensorEntity):
     @property
     def native_value(self):
         return (self.coordinator.diag or {}).get(self._key)
+
+
+class VersionSensor(TeklaEntity, SensorEntity):
+    """Wersje oprogramowania: firmware modulu (z /api/identity) i integracji (z manifestu). Wlaczone domyslnie - widac od razu, czy moduł i integracja sa zgodne."""
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, coordinator, kind: str) -> None:
+        super().__init__(coordinator)
+        self._kind = kind
+        self._attr_unique_id = f"{self._dev}_version_{kind}"
+        self._attr_name = "Wersja firmware" if kind == "fw" else "Wersja integracji"
+        self._attr_icon = "mdi:chip" if kind == "fw" else "mdi:package-variant"
+
+    @property
+    def native_value(self):
+        if self._kind == "fw":
+            return (self.coordinator.info or {}).get("fw")
+        return VERSION
