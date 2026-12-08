@@ -1,5 +1,7 @@
 # Zadania (priorytety) — aktualizacja 2026-12-03
 
+> **Uwaga 2026-12-08:** punkty 16 i 17 (Kaskada, Magazyn, edytory tekstu, Info linia 2, T1–T3 w Buforze) były opisane jako „brak danych w RE”. To było błędne: oznaczają „jeszcze nie wyciągnięte”. Aktualna lista zadań i wątków: [PLAN_GLOWNY_2026-12-08.md](PLAN_GLOWNY_2026-12-08.md).
+
 Kolejność = rekomendowana. Każde zadanie: cel, gdzie, kryterium „zrobione”. Wszystko, co dotyka zapisu do kotła, wymaga świadomej zgody właściciela i próby na kotle z nim. **Jak pracować: `PRZEWODNIK_PRACY.md`. Stan: `STATUS.md`.**
 
 ## A. Weryfikacja na sprzęcie (blokuje ocenę reszty — z właścicielem)
