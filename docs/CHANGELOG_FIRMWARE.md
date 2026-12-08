@@ -2,6 +2,15 @@
 
 Osobna linia wersji (plik `versions/firmware`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.49 — odbiór CAN z przerwaniem INT, diagnostyka magistrali
+
+- Odbiór CAN z przerwaniem INT układu MCP2515 (GPIO16 / D6 na nakładce Seeed) z **bezpiecznym fallbackiem na odpytywanie**: gdy INT jest wyłączony, niepodłączony albo niesprawny, zachowanie jest takie jak dotąd. Rzadsze gubienie ramek w seriach panelu (rolowanie bufora BUKT było już włączone; odczyt wielu ramek naraz).
+- Nowa diagnostyka w `/api/diag` (pola dodatkowe, zgodne wstecz): `can_eflg`, `can_tec`, `can_rec`, `can_rx0ovr`, `can_rx1ovr`, `can_int`, `can_rx_frames`, `can_poll_timeouts`, `can_tx_abort`, `can_int_en`.
+- Po przekroczeniu czasu odpowiedzi SDO i nadawania przerywana jest oczekująca ramka (kontroler nie powtarza zapytania do skutku).
+- Konsola przeniesiona na USB Serial/JTAG (logi przez USB-C), żeby GPIO16 (INT) nie kolidował z UART0.
+- Opcjonalne filtry sprzętowe (domyślnie wyłączone). Opis: `docs/OBSLUGA_INT_MCP2515.md`.
+- Bez zmian w protokole, endpointach i przepływności (125 kbit/s).
+
 ## 0.5.48 — skale i klucze z RE
 
 - Bufor: czujniki T1–T3 (PID 0x3171–3) w katalogu kluczy ze skalą ÷10 i jednostką °C (format „%d.%d°C”, zmierzone w RE).
