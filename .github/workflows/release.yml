@@ -1,15 +1,65 @@
 name: Wydanie
-# Wydanie powstaje po wypchnieciu zmiany pliku VERSION na galaz main (albo recznie). Tag vX.Y.Z + zalaczniki:
-#   tekla_pellet.bin (OTA modulu; pobiera go sam modul i tools/ota_upload.py), tekla_pellet_flash.bin (pierwsze wgranie przez USB),
-#   tekla_pellet_v1_signed.bin (aktualizacja ZE STAREGO firmware v1: strona ustawien "Wgraj plik recznie"), TeklaPellet.apk (Android), latest.json (manifest sprawdzany przez modul). Aplikacja Android i HA pytaja GitHub o /releases/latest.
+# Wydanie PER KOMPONENT (kazdy ma wlasna linie wersji i wlasne publiczne repozytorium; dokumentacja: docs/dokumentacja/09_WYDANIA.md):
+#   firmware (versions/firmware) -> GieOeRZet/TeklaPelletCANv2_flash : tekla_pellet.bin, tekla_pellet_flash.bin, tekla_pellet_v1_signed.bin, latest.json
+#   Android  (versions/android)  -> GieOeRZet/TeklaPelletDROIDv2     : TeklaPellet.apk
+#   HA       (versions/ha)       -> GieOeRZet/TeklaPelletHA_v2       : custom_components/ + hacs.json (commit na main repo HA) + tag i release
+# Wydawany jest tylko komponent, ktorego plik wersji zmienil sie w pushu na main I ktory nie ma jeszcze tagu vX.Y.Z w swoim repo (tools/release_tool.py detect).
+# Opis wydania i CHANGELOG.md w repo publicznym = docs/CHANGELOG_<KOMPONENT>.md. Sekret PUBLISH_TOKEN (fine-grained PAT, Contents: read/write do trzech repo publicznych) jest wymagany.
+# Reczne uruchomienie: domyslnie dry_run=true (buduje i pokazuje, co by wydal; nic nie publikuje).
 on:
   push:
     branches: [main]
-    paths: ["VERSION", ".github/workflows/release.yml"]
+    paths: ["versions/**", ".github/workflows/release.yml"]
   workflow_dispatch:
+    inputs:
+      components:
+        description: "Co wydac (przy recznym starcie liczy sie tylko brak tagu vX.Y.Z w repo komponentu; w pushu na main - zmiana pliku versions/*)"
+        type: choice
+        options: [firmware, android, ha, all]
+        default: all
+      dry_run:
+        description: "Tylko zbuduj i pokaz (bez publikacji)"
+        type: boolean
+        default: true
+      legacy_main_release:
+        description: "Firmware: dodatkowo wydanie vX.Y.Z w repo glownym (tylko dla starych modulow pytajacych o releases/latest repo glownego, np. 0.5.43)"
+        type: boolean
+        default: false
 concurrency: { group: release, cancel-in-progress: false }
+env:
+  PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
 jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      firmware: ${{ steps.d.outputs.firmware }}
+      firmware_version: ${{ steps.d.outputs.firmware_version }}
+      android: ${{ steps.d.outputs.android }}
+      android_version: ${{ steps.d.outputs.android_version }}
+      ha: ${{ steps.d.outputs.ha }}
+      ha_version: ${{ steps.d.outputs.ha_version }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Spojnosc wersji i changelogow
+        run: python3 tools/release_tool.py check
+      - name: Sekret PUBLISH_TOKEN
+        run: |
+          if [ -z "$PUBLISH_TOKEN" ]; then
+            if [ "${{ inputs.dry_run }}" = "true" ]; then echo "::warning::Brak PUBLISH_TOKEN - dry run trwa dalej, tagi sprawdzane bez uwierzytelnienia";
+            else echo "::error::Brak sekretu PUBLISH_TOKEN - nie ma jak opublikowac wydania w repozytoriach publicznych"; exit 1; fi
+          fi
+      - name: Wykrycie komponentow do wydania
+        id: d
+        env:
+          GH_TOKEN: ${{ secrets.PUBLISH_TOKEN || github.token }}
+          BEFORE: ${{ github.event.before }}
+          ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.components || '' }}
+        run: |
+          python3 tools/release_tool.py detect --before "$BEFORE" --only "$ONLY" | tee -a "$GITHUB_OUTPUT"
   firmware:
+    needs: detect
+    if: needs.detect.outputs.firmware == 'true'
     runs-on: ubuntu-latest
     container: espressif/idf:v5.4.1
     steps:
@@ -32,6 +82,8 @@ jobs:
             esp/build/tekla_pellet.bin
             esp/build/tekla_pellet_flash.bin
   android:
+    needs: detect
+    if: needs.detect.outputs.android == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -54,75 +106,94 @@ jobs:
           fi
       - uses: actions/upload-artifact@v4
         with: { name: release-apk, path: "${{ runner.temp }}/TeklaPellet.apk" }
-  publish:
-    needs: [firmware, android]
+  publish-firmware:
+    needs: [detect, firmware]
+    if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
     permissions: { contents: write }
+    env:
+      V: ${{ needs.detect.outputs.firmware_version }}
+      PUB_REPO: GieOeRZet/TeklaPelletCANv2_flash
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { path: art }
-      - name: Wydanie GitHub
-        env: { GH_TOKEN: "${{ github.token }}" }
+        with: { name: release-firmware, path: art }
+      - name: Pakiety i opis wydania
         run: |
           set -e
           pip install cryptography >/dev/null
-          V="$(tr -d ' \r\n' < VERSION)"; TAG="v$V"
-          mkdir out
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            # wydanie juz istnieje: dokladamy tylko pakiet dla starego firmware v1 (podpisany z JUZ opublikowanego tekla_pellet.bin)
-            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p tekla_pellet.bin -D out
-            python3 tools/sign_legacy_ota.py out/tekla_pellet.bin out/tekla_pellet_v1_signed.bin
-            gh release upload "$TAG" out/tekla_pellet_v1_signed.bin --repo "$GITHUB_REPOSITORY" --clobber
-            exit 0
-          fi
-          cp art/release-firmware/tekla_pellet.bin art/release-firmware/tekla_pellet_flash.bin art/release-apk/TeklaPellet.apk out/
+          mkdir out; find art -name tekla_pellet.bin -exec cp {} out/ \; ; find art -name tekla_pellet_flash.bin -exec cp {} out/ \;
           python3 tools/sign_legacy_ota.py out/tekla_pellet.bin out/tekla_pellet_v1_signed.bin
-          printf '{"version":"%s","fw":"tekla_pellet.bin","apk":"TeklaPellet.apk"}' "$V" > out/latest.json
-          # opis wydania = sekcja tej wersji z docs/CHANGELOG.md (aplikacja i HA pokazuja ja jako „Co nowego”)
-          awk -v v="$V" '/^## /{p = ($2 == v)} p' docs/CHANGELOG.md > notes.md; [ -s notes.md ] || echo "Zobacz docs/CHANGELOG.md" > notes.md
-          gh release create "$TAG" out/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "PelletCAN $V" --notes-file notes.md
-  # Publiczne repozytoria z samymi plikami wydan (bez kodu zrodlowego): firmware -> TeklaPelletCANv2_flash, APK -> TeklaPelletDROIDv2,
-  # integracja HA + karty -> TeklaPelletHA_v2. Wymaga sekretu PUBLISH_TOKEN (fine-grained PAT, Contents: read/write do tych trzech repo); bez niego job sie pomija.
-  publish-public:
-    needs: [publish]
-    runs-on: ubuntu-latest
-    env:
-      PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
-    steps:
-      - name: Sprawdzenie sekretu
-        id: sec
+          printf '{"version":"%s","fw":"tekla_pellet.bin"}' "$V" > out/latest.json
+          python3 tools/release_tool.py notes firmware "$V" > notes.md
+      - name: Wydanie w TeklaPelletCANv2_flash
+        env: { GH_TOKEN: "${{ secrets.PUBLISH_TOKEN }}" }
         run: |
-          if [ -n "$PUBLISH_TOKEN" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "::warning::Brak sekretu PUBLISH_TOKEN - pomijam publikacje do publicznych repozytoriow"; fi
-      - uses: actions/checkout@v4
-        if: steps.sec.outputs.ok == '1'
-      - name: Publikacja firmware i aplikacji
-        if: steps.sec.outputs.ok == '1'
+          set -e
+          gh release view "v$V" --repo "$PUB_REPO" >/dev/null 2>&1 && { echo "::error::Wydanie v$V juz istnieje w $PUB_REPO"; exit 1; }
+          gh release create "v$V" out/* --repo "$PUB_REPO" --latest --title "PelletCAN firmware $V" --notes-file notes.md
+      - name: CHANGELOG.md w repo publicznym
+        env: { GH_TOKEN: "${{ secrets.PUBLISH_TOKEN }}" }
+        run: |
+          set -e
+          git clone --depth 1 "https://x-access-token:${PUBLISH_TOKEN}@github.com/$PUB_REPO.git" pub
+          cp docs/CHANGELOG_FIRMWARE.md pub/CHANGELOG.md; cd pub
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git add CHANGELOG.md; git diff --cached --quiet || { git commit -m "Changelog firmware $V"; git push origin HEAD; }
+      # OPCJA dla starych modulow (np. 0.5.43 pyta o releases/latest repo glownego): wydanie takze w repo glownym. Domyslnie wylaczona.
+      - name: Wydanie w repo glownym (opcja legacy_main_release)
+        if: ${{ inputs.legacy_main_release }}
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           set -e
-          V="$(tr -d ' \r\n' < VERSION)"; TAG="v$V"
-          mkdir pub
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -D pub
-          awk -v v="$V" '/^## /{p = ($2 == v)} p' docs/CHANGELOG.md > notes.md; [ -s notes.md ] || echo "Wydanie $V" > notes.md
-          export GH_TOKEN="$PUBLISH_TOKEN"
-          if ! gh release view "$TAG" --repo GieOeRZet/TeklaPelletCANv2_flash >/dev/null 2>&1; then
-            gh release create "$TAG" pub/tekla_pellet.bin pub/tekla_pellet_flash.bin pub/tekla_pellet_v1_signed.bin pub/latest.json --repo GieOeRZet/TeklaPelletCANv2_flash --latest --title "PelletCAN firmware $V" --notes-file notes.md
-          fi
-          if ! gh release view "$TAG" --repo GieOeRZet/TeklaPelletDROIDv2 >/dev/null 2>&1; then
-            gh release create "$TAG" pub/TeklaPellet.apk --repo GieOeRZet/TeklaPelletDROIDv2 --latest --title "PelletCAN Android $V" --notes-file notes.md
-          fi
-      - name: Publikacja integracji HA
-        if: steps.sec.outputs.ok == '1'
+          gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 && { echo "wydanie v$V juz jest w repo glownym"; exit 0; }
+          gh release create "v$V" out/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "PelletCAN firmware $V" --notes-file notes.md
+  publish-android:
+    needs: [detect, android]
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    env:
+      V: ${{ needs.detect.outputs.android_version }}
+      PUB_REPO: GieOeRZet/TeklaPelletDROIDv2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: release-apk, path: art }
+      - name: Wydanie w TeklaPelletDROIDv2
+        env: { GH_TOKEN: "${{ secrets.PUBLISH_TOKEN }}" }
         run: |
           set -e
-          V="$(tr -d ' \r\n' < VERSION)"
-          git clone --depth 1 "https://x-access-token:${PUBLISH_TOKEN}@github.com/GieOeRZet/TeklaPelletHA_v2.git" ha_pub
+          python3 tools/release_tool.py notes android "$V" > notes.md
+          gh release view "v$V" --repo "$PUB_REPO" >/dev/null 2>&1 && { echo "::error::Wydanie v$V juz istnieje w $PUB_REPO"; exit 1; }
+          gh release create "v$V" art/TeklaPellet.apk --repo "$PUB_REPO" --latest --title "PelletCAN Android $V" --notes-file notes.md
+      - name: CHANGELOG.md w repo publicznym
+        run: |
+          set -e
+          git clone --depth 1 "https://x-access-token:${PUBLISH_TOKEN}@github.com/$PUB_REPO.git" pub
+          cp docs/CHANGELOG_ANDROID.md pub/CHANGELOG.md; cd pub
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git add CHANGELOG.md; git diff --cached --quiet || { git commit -m "Changelog Android $V"; git push origin HEAD; }
+  publish-ha:
+    needs: [detect]
+    if: ${{ needs.detect.outputs.ha == 'true' && !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    env:
+      V: ${{ needs.detect.outputs.ha_version }}
+      PUB_REPO: GieOeRZet/TeklaPelletHA_v2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Synchronizacja custom_components do TeklaPelletHA_v2, tag i wydanie
+        env: { GH_TOKEN: "${{ secrets.PUBLISH_TOKEN }}" }
+        run: |
+          set -e
+          python3 tools/release_tool.py notes ha "$V" > notes.md
+          gh release view "v$V" --repo "$PUB_REPO" >/dev/null 2>&1 && { echo "::error::Wydanie v$V juz istnieje w $PUB_REPO"; exit 1; }
+          git clone --depth 1 "https://x-access-token:${PUBLISH_TOKEN}@github.com/$PUB_REPO.git" ha_pub
           rm -rf ha_pub/custom_components; mkdir -p ha_pub/custom_components; cp -r custom_components/* ha_pub/custom_components/; cp hacs.json ha_pub/hacs.json
+          cp docs/CHANGELOG_HA.md ha_pub/CHANGELOG.md
           find ha_pub -name __pycache__ -prune -exec rm -rf {} +
           cd ha_pub
           git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
           git add -A
-          if ! git diff --cached --quiet; then git commit -m "PelletCAN $V"; git push origin main; fi
-          GH_TOKEN="$PUBLISH_TOKEN"; export GH_TOKEN
-          gh release view "v$V" --repo GieOeRZet/TeklaPelletHA_v2 >/dev/null 2>&1 || gh release create "v$V" --repo GieOeRZet/TeklaPelletHA_v2 --target main --latest --title "PelletCAN $V" --notes "Integracja PelletCAN dla Home Assistant oraz karty classic-card i modern-card (wersja $V)."
+          git diff --cached --quiet || { git commit -m "PelletCAN $V"; git push origin HEAD:main; }
+          gh release create "v$V" --repo "$PUB_REPO" --target main --latest --title "PelletCAN $V" --notes-file ../notes.md
