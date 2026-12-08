@@ -10,14 +10,15 @@ const KEYED = new Set([105, 59, 8, 9, 10, 34, 35, 36, 37, 38, 40, 41, 42, 65, 66
 const SCREEN_BY_ROW = { 0: "KOCIOL", 1: "PALNIK", 2: "OGRZEWANIE1", 3: "OGRZEWANIE2", 4: "OGRZEWANIE3", 5: "OGRZEWANIE4", 6: "CWU", 7: "SOLARY", 8: "BUFOR", 9: "KASKADA", 10: "MAGAZYN", 11: "ALARMY", 12: "INFO", 17: "TEST_WYJSC", 18: "STATYSTYKI", 19: "SIEC", 20: "INTERNET" };
 const NODE2ID = { KOCIOL: "kociol", PALNIK: "palnik", OGRZEWANIE1: "co1", OGRZEWANIE2: "co2", OGRZEWANIE3: "co3", OGRZEWANIE4: "co4", CWU: "cwu", SOLARY: "solary", BUFOR: "bufor", KASKADA: "kaskada", MAGAZYN: "magazyn" };
 const ID2NODE = {}; Object.keys(NODE2ID).forEach(k => { ID2NODE[NODE2ID[k]] = k; });
-const MIR_BLOCK = new Set(["mode", "fuel", "pin", "clock", "edit", "day", "ot", "inettg", "ack"]), MIR_WS = /^pelletcan\/(read|alarms|network|devices)$/;   // LUSTRO: akcje zapisujace/otwierajace okna zapisu (neutralizowane po renderze) i jedyne komendy ws dozwolone w lustrze
+const MIR_BLOCK = new Set(["mode", "fuel", "pin", "clock", "edit", "day", "ot", "inettg", "inetedit", "ack"]), MIR_WS = /^pelletcan\/(read|alarms|network|devices)$/;   // LUSTRO: akcje zapisujace/otwierajace okna zapisu (neutralizowane po renderze) i jedyne komendy ws dozwolone w lustrze
 const OPS = { ">=": (a, b) => a >= b, "!=": (a, b) => a != b, "==": (a, b) => a == b, "<=": (a, b) => a <= b, ">": (a, b) => a > b, "<": (a, b) => a < b };
 const CFG_DEFAULT = { "0x2105": 2, "0x2106": 1, "0x2107": 0, "0x2108": 0, "0x350C": 0, "0x3525": 0 };
 const KMUL = { "0x2016": .1, "0x2017": .1, "0x2018": .1, "0x2019": .1, "0x200A": .1, "0x200B": .1, "0x200C": .1, "0x2120": .01 };   // modul oddaje przez 'read' surowe liczby (dC / setne) dla PID spoza zestawu live
 const LANGS = ["PL", "EN", "LT", "SK", "CZ", "ES", "RO", "EST"];
-const KMODE = { 0: "H-AUTO", 1: "H-RĘCZ", 2: "AUTO", 3: "MAN" };   // tryb kotla (ikony panelu 133/135/122/128: zegar A, zegar M, AUTO, MAN)
+const KMODE = { 0: "H-AUTO", 1: "H-RĘCZ", 2: "AUTO", 3: "MAN" };   // tryb kotla: WLASNE etykiety modern, NIE z RE (decyzja wygladu). RE (uzupelnienia_edytory_progi.json mode_labels_home, MEASURED): panel pokazuje IKONY bm133/135/122/128 dla 0x2002 = 0..3, a nazwy tekstowe H-AUTO/H-RECZ to INFERENCE (REJECTED jako dane RE); classic uzywa ikon
 const KMODE_L = { 0: "Harmonogram auto", 1: "Harmonogram ręczny", 2: "Auto", 3: "Ręczny" };
 const CMODE = { 0: "Wył.", 1: "Eko", 2: "Harm.", 3: "Komfort" };
+/* Etykiety wierszy widgetow warunkowych ponizej sa WLASNE, NIE z RE: w firmware ich nie ma (497 TypedText bez takich napisow; widgety to gole liczby, styk = bm177/178) - uzupelnienia_edytory_progi.json conditional_row_labels: MEASURED (skan) / REJECTED jako dane RE; zostawione swiadomie jako decyzja wygladu modern (classic ich nie rysuje). */
 const POS_LABEL = { "235,52": "Pokojowa", "357,60": "Zadana pokojowa", "71,80": "T. maks.", "145,200": "Do czyszczenia rusztu", "320,58": "Góra zadana", "320,143": "Dół zadana" };   // etykiety widgetow warunkowych bez szablonu tekstu (INFERENCE)
 const GL = {   // glify 24x24 (kreska), styl Modern Glass
   home: '<path d="M4 11l8-7 8 7v9H4z"/>', boiler: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 3V1.5M15 3V1.5M9 17h6"/>', co: '<path d="M6 5v14M10 5v14M14 5v14M18 5v14M4 8h16M4 16h16"/>',
@@ -78,6 +79,7 @@ const CSS = `
 .dlg h3{margin:0 0 8px;font-size:15px;font-weight:600;text-align:center}.dlg .val{font-size:34px;font-weight:300;text-align:center;line-height:38px}
 .dlg .er{color:var(--bad);font-size:10.5px;min-height:12px;text-align:center}.dlg .ac{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
 .dlg input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0;height:20px}
+.kbf{min-height:30px;line-height:30px;text-align:center;font-size:17px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;padding:0 8px;overflow:hidden;white-space:pre;text-overflow:ellipsis}.kbc{text-align:center;font-size:20px;height:26px;line-height:26px;color:var(--acc);white-space:pre}.kbg{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.kbg .btn{height:32px;font-size:13px;display:flex;align-items:center;justify-content:center}
 .rg{display:flex;gap:6px;margin-top:4px}.rg .btn{flex:1;border:1px solid rgba(var(--ink),.25)}
 .opt{display:flex;align-items:center;gap:10px;padding:7px 10px;margin:4px 0;border-radius:11px;border:1px solid var(--line);font-size:13px;cursor:pointer}.opt i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--mut);flex:none}.opt.sel{border-color:var(--acc)}.opt.sel i{border-color:var(--acc);background:radial-gradient(var(--acc) 45%,transparent 50%)}
 .md{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.md .mb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:50px;border-radius:12px;border:1px solid var(--line);cursor:pointer;font-size:10px;color:var(--tx2)}.md .mb.sel{border-color:var(--acc);background:rgba(var(--ink),.10);color:var(--tx)}.md .mb .led{width:24px;height:22px}.md .mb.sel .led{background:var(--acc)}
@@ -188,7 +190,7 @@ class PelletCANModernCard extends HTMLElement {
   }
   _tick() {
     if (!this._d || !this._view) return;
-    this._alarmMark(); const [k, a] = this._cur().split(":"); if (k === "HOME") this._need(["0x2003", "0x2101"]); else if (k === "SCR") this._need(["0x2003"].concat(this._screenPids(a)));
+    this._alarmMark(); const [k, a] = this._cur().split(":"); if (k === "HOME") this._need(["0x2003", "0x2101", "0x3602", "0x3728", "0x373C", "0x373D", "0x3724", "0x3725", "0x3726", "0x372B", "0x372C"]);   // PID-y wskaznikow Home spoza zestawu live (RE: home_indicators.json) else if (k === "SCR") this._need(["0x2003"].concat(this._screenPids(a)));
     if (!this._down && !this._ovh.querySelector(".dlg")) this._build(false);
   }
   _need(pids) {   // PID-y spoza zestawu live: odczyt ws 'read' (porcje po 12), nie czesciej niz co 5 s na PID, wynik w this._read
@@ -239,17 +241,28 @@ class PelletCANModernCard extends HTMLElement {
   }
   _hdHtml(title, sub) {
     const home = title === null, conn = this._conn === true, lv = this.level, w1 = this._v("0x215F"), w2 = this._v("0x3721"), wx = home && (this._v("0x3505") ?? 1) !== 0 && w1 !== undefined ? `<span style="margin-right:12px">${this._v("0x3729") === 1 ? "☀" : "❄"} ${fx(w1)}°C${w2 !== undefined ? " · śr. " + fx(w2) + "°C" : ""}</span>` : "";   // pogoda (jak Home panelu): 0x215F, srednia 0x3721, pora roku 0x3729
+    // WSKAZNIKI HOME wg RE (home_indicators.json: reset_wymagany_0x3728, wifi_0x373D_0x373C, czujnik_radiowy_zewn; uzupelnienia_edytory_progi.json home_indicators): (a) 0x3728 != 0 -> ikona bm156 'reset wymagany' (MEASURED); (b) WiFi: 0x373D 0 ukryta, 1 animacja laczenia bm153..155 (tempo INFERENCE), 2 wg sily 0x373C: <33 bm155, 33..65 bm154, >=66 bm153 (MEASURED + STRONG); (c) przy 0x3505 == 2 wiersz czujnika radiowego: 0x3725 %, 0x3724 mV, 0x3726 s, wersja 0x372B.0x372C (MEASURED). Uklad modern wlasny (naglowek), dane z RE.
+    const ind = [], icn = (bm, extra, col) => `<i class="led on" ${extra || ""} style="${col ? "background:" + col + ";" : ""}--m:url(${ledImg(bm)});display:inline-block;width:16px;height:16px;margin:0 8px 0 0;vertical-align:middle"></i>`;
+    if (home) { if ((this._v("0x3728") ?? 0) !== 0) ind.push(icn(156, 'title="Reset wymagany"', "var(--bad)"));
+      const wm = this._v("0x373D"); if (wm) { const q = this._v("0x373C") ?? 0; ind.push(wm === 1 ? icn(153, 'data-fr="153,154,155" data-per="400" data-an="1"') : icn(q < 33 ? 155 : q < 66 ? 154 : 153)); }
+      if (this._v("0x3505") === 2) { const g = p => this._v(p), a = g("0x3725"), b = g("0x3724"), c = g("0x3726"), d1 = g("0x372B"), d2 = g("0x372C"); if (a !== undefined || b !== undefined || c !== undefined) ind.push(`<span style="margin-right:12px" title="Czujnik radiowy">${a === undefined ? "…" : R(a) + "%"} ${b === undefined ? "…" : R(b) + "mV"} ${c === undefined ? "…" : R(c) + "s"}${d1 !== undefined && d2 !== undefined ? " v" + R(d1) + "." + R(d2) : ""}</span>`); } }
     const now = new Date(), clk = home ? `<span class="clk" data-a="clock" data-k="czas" style="margin:0 8px 0 12px;font-size:15px;font-weight:600">${now.getHours()}:${String(now.getMinutes()).padStart(2, "0")}</span><span class="clk mu" data-a="clock" data-k="data" style="font-size:11px">${["Niedziela", "Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota"][now.getDay()]}</span>` : "";   // zegar i dzien tygodnia jak w naglowku Home panelu; klik = okna Ustaw czas / Ustaw date
     const left = home ? `<img class="logo" src="${BASE}img/ergie_logo.png" alt="">${clk}` : `<div class="ib g clk" data-a="back">${svg("back")}</div>`;
-    const mid = home ? `<div class="ttl" style="text-align:right;font-size:11px;font-weight:400;color:var(--tx2)">${wx}<span class="dot ${conn ? "ok" : this._conn === false ? "bad" : ""}"></span>${conn ? "Połączono" : this._conn === false ? "Brak połączenia" : "Czekam na moduł"}</div>` : `<div class="ttl">${esc(title)}${sub ? `<span class="sub">${esc(sub)}</span>` : ""}</div>`;
+    const mid = home ? `<div class="ttl" style="text-align:right;font-size:11px;font-weight:400;color:var(--tx2)">${ind.join("")}${wx}<span class="dot ${conn ? "ok" : this._conn === false ? "bad" : ""}"></span>${conn ? "Połączono" : this._conn === false ? "Brak połączenia" : "Czekam na moduł"}</div>` : `<div class="ttl">${esc(title)}${sub ? `<span class="sub">${esc(sub)}</span>` : ""}</div>`;
     return `<div class="hd">${left}${mid}${lv > 0 ? `<div class="ib g clk" data-a="pin">${svg("key")}${lv}</div>` : ""}${home ? "" : `<div class="ib g clk" data-a="home">${svg("home")}</div>`}<div class="ib g clk" data-a="go" data-s="ALM">${svg("bell")}${this._almAny ? '<i class="rd"></i>' : ""}</div></div>`;
+  }
+  _fuelPx() {   // KROPKI PALIWA wg RE (uzupelnienia_edytory_progi.json fuel_dots, MEASURED + STRONG, setter 0x0802DA54): pct = floor(100*0x3601/0x3600) (calkowite; cap 0 -> 0), px = floor(29*pct/100); bitmapa 52 (34x29) odslaniana od dolu px wierszy => liczba kropek (0-2 px: 0, 3-6: 2, 7-10: 5, 11-15: 9, 16/17-20: 14, 21/22-24: 19, 25-29: 24; granice +-1). Zastepuje progi kg INFERENCE (nie uwzglednialy pojemnosci).
+    const k = this._v("0x3601"), cap = this._v("0x3600"); if (k === undefined || !(cap > 0)) return 0; return Math.max(0, Math.min(29, Math.floor(29 * Math.floor(100 * R(k) / R(cap)) / 100)));
+  }
+  _fuelRes() {   // REZERWA wg RE (fuel_dots.reserve, STRONG): flaga 0x3602 ('Is fuel reserve'; raw 256 = 0 => maska 0xFF) != 0 => ikona 'E' (bm53), kg w kolorze ostrzegawczym, kropki ukryte. Bez 0x3602 w odczycie (starszy modul/kociol): poprzednia regula INFERENCE (0x3603 > 0 i 0x3601 <= 0x3603)
+    const f = this._v("0x3602"); if (f !== undefined) return (R(f) & 255) !== 0; const res = this._v("0x3603") ?? 0, kg = this._v("0x3601"); return res > 0 && kg !== undefined && kg <= res;
   }
   _navHtml(cur) {   // dolna belka = belka oryginalu (Home, classic _home): 7 pol menu | paliwo (kg) | palnik | CO1 | CO2 | CWU | zasilanie; LED wg home_indicators.json (RE); pola nieskonfigurowane (CO wg 0x2105, CWU wg 0x2106) puste i nieaktywne
     const v = p => this._v(p), on = p => (v(p) ?? 0) !== 0, co = this._coCount(), cwu = this._cwuOn(), st = R(v("0x2007") ?? 0), ic = n => `<i class="ic2" style="--m:url(${this._bm(n)})"></i>`;
     const here = cur === "MENU" ? "menu" : cur.startsWith("SCR:") || cur.startsWith("LIST:") || cur.startsWith("PROGRAM:") ? cur.split(":")[1] : "";
     const slot = (k, inner, led, off) => `<div class="bs${off ? " off" : ""}${here === k ? " act" : ""}" ${off ? "" : `data-a="bar" data-k="${k}"`}>${led === undefined ? "" : `<i class="bl${led ? " on" : ""}"></i>`}${inner}</div>`;
-    const kg = v("0x3601"), res = v("0x3603") ?? 0, low = res > 0 && kg !== undefined && kg <= res, k = kg ?? 0, lv = k >= 100 ? 1 : k >= 80 ? 0.6 : k >= 60 ? 0.4 : k >= 40 ? 0.25 : k >= 30 ? 0.18 : k >= 10 ? 0.1 : 0;   // liczba kropek zasobnika maleje z paliwem (INFERENCE progow, jak classic)
-    const fuel = `<div class="fw"><i style="--m:url(${this._bm(51)});background:var(--tx2);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat"></i><i style="--m:url(${this._bm(52)});background:var(--acc);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;clip-path:inset(${Math.round((1 - lv) * 100)}% 0 0 0)"></i>${low ? `<i style="--m:url(${this._bm(53)});background:var(--warn);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat"></i>` : ""}</div><span class="kg" style="${low ? "color:var(--warn)" : ""}">${kg === undefined ? "" : R(kg) + "kg"}</span>`;
+    const kg = v("0x3601"), low = this._fuelRes(), lv = low ? 0 : this._fuelPx() / 29;   // kropki i rezerwa wg RE (patrz _fuelPx / _fuelRes)
+    const fuel = `<div class="fw">${low ? "" : `<i style="--m:url(${this._bm(51)});background:var(--tx2);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat"></i>`}<i style="--m:url(${this._bm(52)});background:var(--acc);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;clip-path:inset(${((1 - lv) * 100).toFixed(2)}% 0 0 0)"></i>${low ? `<i style="--m:url(${this._bm(53)});background:var(--warn);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat"></i>` : ""}</div><span class="kg" style="${low ? "color:var(--warn)" : ""}">${kg === undefined ? "" : R(kg) + "kg"}</span>`;
     const lock = v("0x2006") === 0 ? `<i class="ic2" style="--m:url(${this._bm(72)});position:absolute;right:12px;top:5px;width:8px;height:12px;margin:0;background:var(--bad)"></i>` : "";
     return `<div class="nav g">${slot("menu", ic(77))}${slot("fuel", fuel)}${slot("palnik", ic(43) + lock, st !== 0 && st !== 9 && st !== 10)}${slot("co1", ic(144), co >= 1 && on("0x2064"), co < 1)}${slot("co2", ic(146), co >= 2 && on("0x2065"), co < 2)}${slot("cwu", ic(174), cwu && on("0x2014") && on("0x2005"), !cwu)}${slot("power", ic(115), on("0x2005"))}</div>`;
   }
@@ -278,7 +291,7 @@ class PelletCANModernCard extends HTMLElement {
     const tiles = []; const set = (x) => x === undefined ? "…" : fx(x);
     for (let i = 1; i <= this._coCount(); i++) { const pm = v(hx(0x2064 + i - 1)); tiles.push({ s: "SCR:co" + i, n: this._coCount() <= 1 ? "CO" : "CO " + i, g: "co", val: fx(v(hx(0x4001 + i - 1))), u: "°C", sub: pm === undefined ? "…" : CMODE[R(pm)] || "…", m: 1, on: (pm ?? 0) !== 0 }); }
     if (this._cwuOn()) tiles.push({ s: "SCR:cwu", n: "CWU", g: "cwu", val: fx(v("0x2110")), u: "°C", sub: "→ " + set(v("0x201A")) + " °C", on: on("0x2014") });
-    const kg = v("0x3601"), res = v("0x3603") ?? 0, cap = v("0x3600"); tiles.push({ a: "fuel", n: "Paliwo", g: "fuel", val: fx(kg), u: "kg", sub: "≈ " + fx(cap, 1) + " kg", warn: res > 0 && kg !== undefined && kg <= res, m: 1 });
+    const kg = v("0x3601"), res = v("0x3603") ?? 0, cap = v("0x3600"); tiles.push({ a: "fuel", n: "Paliwo", g: "fuel", val: fx(kg), u: "kg", sub: "≈ " + fx(cap, 1) + " kg", warn: this._fuelRes(), m: 1 });
     if ((this._cfgVal("0x2107") ?? 0) !== 0) tiles.push({ s: "SCR:bufor", n: "Bufor", g: "buf", val: fx(v("0x2112")), u: "°C", sub: fx(v("0x2113")) + " °C", m: 1 });
     if ((this._cfgVal("0x2108") ?? 0) !== 0) tiles.push({ s: "SCR:solary", n: "Solary", g: "sun", val: fx(v("0x2109")), u: "°C", sub: fx(v("0x2101"), 0) + " W", m: 1 });
     if ((this._cfgVal("0x350C") ?? 0) !== 0) tiles.push({ s: "SCR:kaskada", n: "Kaskada", g: "stack", val: fx(v("0x2001")), u: "°C", sub: "stopień " + fx(v("0x3519"), 0), m: 1 });
@@ -423,17 +436,17 @@ class PelletCANModernCard extends HTMLElement {
     if (!this._d.MM) return null; const [k, id] = cur.split(":");
     if (k === "CFG") return (this._d.A.config || []).filter(r => (r.level_min || 0) <= this.level).map(r => this._norm(r));
     if (k === "STAT") return (this._d.MM.lists["0x11|STATYSTYKI|inst1"] || []).filter(r => r.pid).map(r => this._norm(r));
-    const key = this._d.A.screens[id].list, rows = (this._d.MM.lists[key] || []).filter(r => r.pid && (r.level_min || 0) <= this.level).filter(r => r.kind !== "chart_or_special").map(r => this._norm(r));
+    const key = this._d.A.screens[id].list, rows = (this._d.MM.lists[key] || []).filter(r => r.pid && (r.level_min || 0) <= this.level).filter(r => r.kind !== "chart_or_special").map(r => { const n = this._norm(r); if (r.pid === "0x2321") n.text = 1; return n; });   // wiersz Nazwa CO (0x2321): tekst z 3 rejestrow, nie lista opcji
     const inst = key.split("|")[1] === "OGRZEWANIE" ? parseInt(key.split("|")[0], 16) - 1 : 0;   // obwody CO2..CO4: PID instancji = baza + n - 1
     if (inst > 0) rows.forEach(r => { r.pid = hx(parseInt(r.pid, 16) + inst); }); return rows;
   }
-  _listLoad(cur) { this._mm().then(() => { if (this._cur() !== cur) return; const rows = this._listRows(cur) || []; this._poll(rows.map(r => r.pid), 6); this._build(true); }); }
+  _listLoad(cur) { this._mm().then(() => { if (this._cur() !== cur) return; const rows = this._listRows(cur) || []; this._poll([].concat(...rows.map(r => r.text ? [r.pid, hx(parseInt(r.pid, 16) + 4), hx(parseInt(r.pid, 16) + 8)] : [r.pid])), 6); this._build(true); }); }
   _fmtRow(n, v) { if (v === undefined) return "…"; if (n.opts && n.opts[R(v)] !== undefined) return n.opts[R(v)]; if (n.kind === "switch") return v ? "Włączone" : "Wyłączone"; return n.sc < 1 || n.step < 1 ? (+v).toFixed(1) : String(R(v)); }
   _listHtml(cur) {
     const rows = this._listRows(cur), ro = cur === "STAT"; if (!rows) { this._mm().then(() => this._build(true)); return `<div class="ph">Ładowanie…</div>`; }
     this._rowsCur = rows; let html = "";
     [0, 1, 2, 3].forEach(lv => { const g = rows.map((n, i) => [n, i]).filter(([n]) => (n.level || 0) === lv && !this._rowAbsent(n)); if (!g.length) return; if (lv > 0) html += `<div class="sp">${svg("key")}poziom ${lv}</div>`;
-      g.forEach(([n, i]) => { const v = this._read[n.pid] ?? this._live[n.pid], sw = n.kind === "switch" && !(n.opts && n.dialog === "radio"); html += `<div class="it${ro ? " ro" : ""}" ${ro ? "" : `data-a="edit" data-i="${i}"`}><span>${esc(n.label)}</span>${sw ? `<span class="sw${v ? " on" : ""}"></span>` : `<span class="vl">${esc(this._fmtRow(n, v))}</span>`}</div>`; }); });
+      g.forEach(([n, i]) => { const v = this._read[n.pid] ?? this._live[n.pid], sw = n.kind === "switch" && !(n.opts && n.dialog === "radio"); html += `<div class="it${ro ? " ro" : ""}" ${ro ? "" : `data-a="edit" data-i="${i}"`}><span>${esc(n.label)}</span>${sw ? `<span class="sw${v ? " on" : ""}"></span>` : `<span class="vl">${esc(n.text ? this._nameText(n.pid) : this._fmtRow(n, v))}</span>`}</div>`; }); });
     return `<div class="sc g" style="left:8px;top:48px;width:464px;height:178px"><div class="lst">${html || '<div class="ph" style="position:static;padding:30px">Brak pozycji</div>'}</div></div>`;
   }
   /* ---------- okna (zapis do kotla dopiero po OK; zamkniecie poza oknem = anulowanie) ---------- */
@@ -448,8 +461,41 @@ class PelletCANModernCard extends HTMLElement {
     if (this.mirror) return;   // LUSTRO
     if (!n) return; if (this.level < n.level) { this._pinDlg(); return; }
     const after = () => this._build(true);
+    if (n.text) return this._nameDlg(n, after);
     if (n.kind === "switch" && !(n.opts && n.dialog === "radio")) { const cur = this._read[n.pid] ?? this._live[n.pid] ?? 0; this._write(n.pid, cur ? 0 : 1).then(e => { if (e) this._err(e); else after(); }); return; }
     if (n.opts) return this._optDlg(n, after); return this._numDlg(n, after);
+  }
+  _nameText(pid) {   // nazwa obwodu CO = 3 czesci po 4 znaki (u32 big-endian) w pid, pid+4, pid+8 (0x2321/0x2325/0x2329 + instancja); urywa sie na pierwszym NUL (MEASURED); brak odczytu czesci 1 = "…" (jak classic _nameText)
+    let o = ""; for (let k = 0; k < 3; k++) { const p = hx(parseInt(pid, 16) + 4 * k), v = this._read[p] ?? this._live[p]; if (v === undefined) return k === 0 ? "…" : o; if (!v) return o; for (const sh of [24, 16, 8, 0]) { const c = (v >>> sh) & 255; if (!c) return o; o += String.fromCharCode(c); } } return o;
+  }
+  _kbEl(st, mem) {   // KLAWIATURA ROLKOWA panelu (RE: uzupelnienia_edytory_progi.json text_editor_widget, MEASURED + STRONG) w ukladzie modern: pole tekstu, znak biezacy, ^ v OK(dopisz) <, ABC abc 123.0 ?!&. Zestawy BEZ zawijania: ABC=A..Z, abc=a..z, '123.0'=tylko 0..9 (bez kropki), '?!&'=33 znaki od spacji (skoki po '/', '@', '`'; v nie schodzi ponizej '!'); maly OK dopisuje takze spacje, '<' kasuje, limit st.max. mem = {set, idx} zostaje miedzy otwarciami (STRONG).
+    const SETS = { "ABC": "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abc": "abcdefghijklmnopqrstuvwxyz", "123.0": "0123456789", "?!&": " !\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~" };
+    const el = document.createElement("div"); el.innerHTML = `<div class="kbf" data-f></div><div class="kbc" data-c></div><div class="kbg">${[["up", "▲"], ["dn", "▼"], ["ok", "OK"], ["bk", "◀"], ["ABC", "ABC"], ["abc", "abc"], ["123.0", "123.0"], ["?!&", "?!&"]].map(([k, t]) => `<div class="btn g clk" data-k="${k}">${t}</div>`).join("")}</div>`;
+    const f = el.querySelector("[data-f]"), c = el.querySelector("[data-c]"), ch = () => SETS[mem.set][mem.idx] || "", paint = () => { f.textContent = st.s + "\u200b"; c.textContent = ch() === " " ? "␣" : ch(); }; paint();
+    el.addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b) return; const k = b.dataset.k, L = SETS[mem.set].length;
+      if (k === "up") mem.idx = Math.min(L - 1, mem.idx + 1); else if (k === "dn") mem.idx = Math.max(mem.set === "?!&" && mem.idx > 0 ? 1 : 0, mem.idx - 1);
+      else if (k === "ok") { if (st.s.length < st.max) st.s += ch(); } else if (k === "bk") st.s = st.s.slice(0, -1); else { mem.set = k; mem.idx = 0; }
+      paint(); if (el._chg) el._chg(); });
+    return el;
+  }
+  _u32s(t, n) { return Array.from({ length: n }, (_, i) => { let v = 0; for (let j = 0; j < 4; j++) v = v * 256 + (t.charCodeAt(i * 4 + j) || 0); return v; }); }   // tekst ASCII -> n x u32 big-endian (4 znaki na rejestr)
+  async _writeText(jobs, er) {   // zapis RAZ po zatwierdzeniu: zmienione u32 po kolei, potem odczyt zwrotny; zwraca true gdy OK, inaczej wpisuje komunikat bledu do er
+    for (const [pid, v] of jobs) { const e = await this._write(pid, v); if (e) { er.textContent = pid + ": " + e; return false; } }
+    if (jobs.length && this._hass) { try { const r = await this._ws({ type: "pelletcan/read", pids: jobs.map(j => j[0]) }); const bad = jobs.filter(([pid, v]) => r && r[pid] !== undefined && (R(r[pid]) >>> 0) !== v); if (bad.length) { er.textContent = "Odczyt zwrotny różni się od zapisanej wartości (" + bad[0][0] + ")"; return false; } } catch (e) { er.textContent = "Brak odczytu zwrotnego: " + ((e && (e.message || e.code)) || e); return false; } }
+    return true;
+  }
+  _nameDlg(n, after) {   // okno "Nazwa" CO wg RE (name_dialog_co, MEASURED + STRONG): ASCII, max 12 znakow, pole startuje od BIEZACEJ nazwy, klawiatura rolkowa (_kbEl), zapis TYLKO po zatwierdzeniu: 3 x u32 big-endian w pid, pid+4, pid+8 (0x2321/0x2325/0x2329 + instancja-1), tylko zmienione, z odczytem zwrotnym. ROZNICA: panel nie ma Anuluj (tap poza oknem nie zamyka); modern ma Anuluj i zamkniecie poza oknem (wspolne _modal) - bez zapisu.
+    if (this.mirror) return; const c0 = this._nameText(n.pid), start = c0 === "…" ? "" : c0, st = { s: start, max: 12 }; this._kbm = this._kbm || {}; const mem = this._kbm.name = this._kbm.name || { set: "ABC", idx: 0 };
+    const body = document.createElement("div"); body.append(this._kbEl(st, mem)); body.insertAdjacentHTML("beforeend", '<div class="er"></div>'); const er = body.querySelector(".er"), base = parseInt(n.pid, 16);
+    const d = this._modal("Nazwa", body, [["Anuluj"], ["OK", () => { if (st.s === start) return true; const vals = this._u32s(st.s, 3), jobs = vals.map((v, k) => [hx(base + 4 * k), v]).filter(([pid, v]) => v !== (this._read[pid] ?? this._live[pid]));
+      this._writeText(jobs, er).then(ok => { if (ok) { d._close(); after && after(); } }); return false; }, 1]]);
+  }
+  _inetEdit(k) {   // EDYTOR INTERNET (SSID 0x3730..35, haslo 0x3736..3B) wg RE (internet_editor.json PASS 70 + uzupelnienia_edytory_progi.json internet_editor, MEASURED + STRONG): ta sama klawiatura rolkowa, max 24 znaki (6 x u32 big-endian), haslo JAWNE, dopisywanie do biezacej wartosci. ROZNICA SWIADOMA (decyzja wlasciciela 2026-12-08): panel zapisuje po kazdym znaku; karta edytuje lokalnie i zapisuje RAZ po 'Zatwierdz' (zmienione u32 + odczyt zwrotny). Lustro: edycja wylaczona.
+    if (this.mirror) return; const base = k === "ssid" ? 0x3730 : 0x3736, pids = Array.from({ length: 6 }, (_, i) => hx(base + i)); let cur = ""; for (const p of pids) { const v = this._read[p] ?? this._live[p]; if (!v) break; for (let sh = 24; sh >= 0; sh -= 8) { const c = (v >>> sh) & 255; if (c) cur += String.fromCharCode(c); } }
+    const st = { s: cur, max: 24 }; this._kbm = this._kbm || {}; const mem = this._kbm.inet = this._kbm.inet || { set: "ABC", idx: 0 };
+    const body = document.createElement("div"); body.append(this._kbEl(st, mem)); body.insertAdjacentHTML("beforeend", '<div class="er"></div>'); const er = body.querySelector(".er");
+    const d = this._modal(k === "ssid" ? "SSID" : "Hasło", body, [["Anuluj"], ["Zatwierdź", () => { if (st.s === cur) return true; const jobs = this._u32s(st.s, 6).map((v, i) => [pids[i], v]).filter(([pid, v]) => v !== (((this._read[pid] ?? this._live[pid]) ?? 0) >>> 0));
+      this._writeText(jobs, er).then(ok => { if (ok) { d._close(); this._build(true); } }); return false; }, 1]]);
   }
   _optDlg(n, after) {
     const keys = Object.keys(n.opts), cur0 = Math.round(this._read[n.pid] ?? this._live[n.pid] ?? -1); let sel = cur0;
@@ -563,8 +609,8 @@ class PelletCANModernCard extends HTMLElement {
   _inetHtml() {   // INTERNET wg internet_screen.json: SSID/PASSWORD = tekst w u32 big-endian (4 znaki na PID), SERIAL, PIN, przelaczniki WiFi (0x373E) i Zmiany zdalne (0x3741); edytor tekstu (klawiatura rolkowa) - OPEN w RE
     const V = p => this._v(p), a = (b, n) => Array.from({ length: n }, (_, i) => hx(b + i)), txt = ps => { let o = ""; for (const p of ps) { const v = V(p); if (!v) break; for (let sh = 24; sh >= 0; sh -= 8) { const c = (v >>> sh) & 255; if (c) o += String.fromCharCode(c); } } return o; };
     const line = (l, v) => `<div class="it ro"><span>${l}</span><span class="vl">${esc(v)}</span></div>`, tg = (l, p) => `<div class="it" data-a="inettg" data-p="${p}"><span>${l}</span><span class="sw${V(p) ? " on" : ""}"></span></div>`;
-    const q = V("0x373C") ?? 100;
-    return `<div class="sc g" style="left:8px;top:48px;width:464px;height:178px"><div class="lst">${line("SSID", txt(a(0x3730, 6)) || "…")}${line("PASSWORD", txt(a(0x3736, 6)) || "…")}${line("SERIAL", V("0x373F") ? String(R(V("0x373F"))) : "…")}${line("PIN", V("0x3740") ? String(R(V("0x3740"))).slice(0, 6) : "…")}${tg("WiFi", "0x373E")}${tg("Zmiany zdalne", "0x3741")}${V("0x373D") === 2 ? line("Zasięg", q < 33 ? "słaby" : q < 66 ? "średni" : "dobry") : ""}</div></div>`;
+    const q = V("0x373C") ?? 100, ed = (l, k, v) => `<div class="it" data-a="inetedit" data-k="${k}"><span>${l}</span><span class="vl">${esc(v)}</span></div>`;
+    return `<div class="sc g" style="left:8px;top:48px;width:464px;height:178px"><div class="lst">${ed("SSID", "ssid", txt(a(0x3730, 6)) || "…")}${ed("PASSWORD", "pw", txt(a(0x3736, 6)) || "…")}${line("SERIAL", V("0x373F") ? String(R(V("0x373F"))) : "…")}${line("PIN", V("0x3740") ? String(R(V("0x3740"))).slice(0, 6) : "…")}${tg("WiFi", "0x373E")}${tg("Zmiany zdalne", "0x3741")}${V("0x373D") === 2 ? line("Zasięg", q < 33 ? "słaby" : q < 66 ? "średni" : "dobry") : ""}</div></div>`;
   }
   async _inetTg(p) { if (this.mirror) return; const e = await this._write(p, this._v(p) ? 0 : 1); if (e) this._err(e); else this._build(true); }
   _infoHtml() {
@@ -587,7 +633,7 @@ class PelletCANModernCard extends HTMLElement {
     else if (a === "nav") { const id = D.id; if (id === "power") this._powerDlg(); else if (id === "home") this._toHome(); else { this._stack = id === "menu" ? ["HOME", "MENU"] : ["HOME", "SCR:" + id]; this._closeDlg(); this._enter(); this._build(true); } }
     else if (a === "pin") this._pinDlg(); else if (a === "mode") this._modeDlg(D.id); else if (a === "fuel") this._fuelDlg();
     else if (a === "menurow") this._menuRow(+D.i); else if (a === "edit") this._editRow((this._rowsCur || [])[+D.i]);
-    else if (a === "day") this._dayDlg(D.id, D.d); else if (a === "ot") this._otPick(D.p, +D.v); else if (a === "inettg") this._inetTg(D.p); else if (a === "ack") this._ack(+D.n);
+    else if (a === "day") this._dayDlg(D.id, D.d); else if (a === "ot") this._otPick(D.p, +D.v); else if (a === "inettg") this._inetTg(D.p); else if (a === "inetedit") this._inetEdit(D.k); else if (a === "ack") this._ack(+D.n);
   }
   _dragStart(e) { this._moved = false; if (e.pointerType === "touch" || e.button) { this._dr = null; return; } const sc = e.target.closest && e.target.closest(".sc"); this._dr = sc && !e.target.closest("input") ? { sc, y: e.clientY, s: sc.scrollTop, moved: false } : null; }
   _dragMove(e) { const d = this._dr; if (!d) return; const k = this._card.clientWidth / W, dy = (e.clientY - d.y) / k; if (Math.abs(dy) > 4) { d.moved = true; this._moved = true; } if (d.moved) d.sc.scrollTop = d.s - dy; }
