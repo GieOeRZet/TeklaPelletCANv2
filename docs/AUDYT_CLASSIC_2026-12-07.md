@@ -99,7 +99,10 @@ Wyjatki zgodne z pomiarem (nie bledy): etykieta 0x404E = "Wyczysc alarmy" (MEASU
 | Statystyki (13 wierszy tylko do odczytu) | OK + POPRAWIONE | `list_scales.json` 0x11: sredni tlen 0x3613..16 = surowa/10 (raw 127 -> "12.7") |
 | Siec: nazwy klas (SLAVE, CAN IO, VIDE ROOM...), "Node ID=n" | OK | `can_node_names.csv`, `siec_modules.json` (nieznany = UNKNOWN); kolumny SW / T= OPEN (modul ich nie zna) |
 | Internet: SSID/PASSWORD (6 x u32 BE), SERIAL, PIN, WiFi, Zmiany zdalne, ikona zasiegu | OK + POPRAWIONE (2026-12-08) | `internet_screen.json`, `internet_editor.json`, `uzupelnienia_edytory_progi.json`: edytor SSID/hasla wg RE (klawiatura (260,130), max 24, jawne); zapis RAZ po OK (decyzja wlasciciela; panel: po kazdym znaku) |
-| Info: "igneoTouch v2.213 TE", stala linia Estyma | OK | `info_screen.json`; linia 2 (nazwa kotla) i licznik OPEN |
+| Info: "igneoTouch v<0x3664> TE", linia 2 = nazwa modelu (tabela 23 wg 0x0004, czerwona przy 0x0005 == 1), stala linia Estyma, liczba "1" w rogu, "Nastepny serwis d.m.rrrr" (0x3718) | OK + POPRAWIONE (2026-12-08) | MEASURED/STRONG: `uzupelnienia_kaskada_magazyn_info_bufor.json`, `rules.json` INFO; linia 3 "videRoom PIN" pominieta (decyzja produktu); test `re_info_bufor_click.js` |
+| Bufor: T1-T3 (0x3171-3), "%" (wzor + 0x3174), "N°C" (0x2211), 0x2280 | POPRAWIONE (2026-12-08) | MEASURED: T1-T3 zatrzasnieta przy wejsciu (widoczne, gdy != 20022 w chwili otwarcia), "%" i "N°C" tylko przy poziomie PIN >= 1; 0x2280 jako wartosc PID |
+| Kaskada: brak danych slave | POPRAWIONE (2026-12-08) | MEASURED: 20022 w 0x200A-C = czerwone migajace "---" (miganie 500 ms INFERENCE); MASTER bez zmian |
+| Magazyn: 0x3522/0x3523/0x3524 | OK (etykiety dowodu FACT-STATIC) | settery 0x0805684C / 0x08056894; bm29 szara / bm30 zielona (170,106), podajniki != 0; test obu stanow |
 
 ## 4. Lista poprawek (kazda z dowodem)
 
@@ -123,7 +126,7 @@ Wyjatki zgodne z pomiarem (nie bledy): etykieta 0x404E = "Wyczysc alarmy" (MEASU
 
 - ~~Internet: edytor SSID/hasla~~ - ZAMKNIETE 2026-12-08 (patrz sekcja 3; zapis RAZ po zatwierdzeniu). OPEN: klucz 0x13B (PID 0x373E) wywolywany przy wyborze pola - efekt niezmierzony.
 - **Siec: kolumny "SW v.." i "T=.."** - modul zna tylko Node ID/stan (`GET /api/network`).
-- **Info: linia 2 (nazwa kotla) i licznik w rogu** - zrodlo nieznane (`info_screen.json`).
+- ~~Info: linia 2 (nazwa kotla) i licznik w rogu~~ - ZAMKNIETE 2026-12-08 (MEASURED/STRONG: 0x0004 -> tabela 23; licznik = stala "1"). OPEN: linia 3 "videRoom PIN" (cecha egzemplarza panelu, pominieta), uklad panelu v2.118 (brak binarki).
 - ~~Home: ikona WiFi / "reset wymagany" / czujnik radiowy~~ - ZAMKNIETE 2026-12-08 (MEASURED + STRONG). **0x3607** (czujnik rezerwy) i pora roku 0x3729 (bm180/181 w pomiarze) - OPEN.
 - **Alarmy L0** - polozenie naglowka (x=80) i strzalek: dane niespojne.
 - **Zasilanie / Home dla obwodow 3-4** - panel nie ma dla nich kafla ani wiersza (MEASURED); sterowanie CO3/CO4 tylko z ekranow obwodow.

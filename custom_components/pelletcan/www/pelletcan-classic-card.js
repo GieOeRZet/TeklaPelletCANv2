@@ -40,7 +40,7 @@ class PelletCANClassicCard extends HTMLElement {
     loadAll().then(d => { this._d = d; if (this._cfg && this._cfg.screen) this._stack = this._startStack(this._cfg.screen); clearInterval(this._timer); clearInterval(this._animT); this._timer = setInterval(() => { if (!document.hidden && this._vis !== false) this._tick(); }, 1000); this._animT = setInterval(() => this._animTick(), 25); this._render(); }).catch(e => { this._stage.textContent = "Błąd ładowania panelu: " + e; });
     this._subscribe();
   }
-  _animTick() { if (document.hidden || this._vis === false || !this._stage) return; this._stage.querySelectorAll("img").forEach(e => { if (!e._af) return; const v = e._af(); if (v && e.getAttribute("src") !== v) e.setAttribute("src", v); }); }
+  _animTick() { if (document.hidden || this._vis === false || !this._stage) return; this._stage.querySelectorAll("img,.bl").forEach(e => { if (!e._af) return; const v = e._af(); if (v && e.getAttribute("src") !== v) e.setAttribute("src", v); }); }
   disconnectedCallback() { clearInterval(this._timer); clearInterval(this._animT); if (this._unsub) { this._unsub.then(f => f()).catch(() => {}); this._unsub = null; } }
   set hass(h) { this._hass = this._mirrorHass(h); if (this.isConnected && !this._unsub) this._subscribe(); }
   _mirrorHass(h) {   // LUSTRO: ostatnia linia obrony - przez callWS przechodza tylko komendy ODCZYTU (read/alarms/network); write, alarm_ack i kazda inna trafiaja na odrzucenie bez wywolania ws
@@ -325,7 +325,7 @@ class PelletCANClassicCard extends HTMLElement {
       [["spalanie[kg/h]", "0x3710", 1, [270, 50]], ["moc[kW]", "0x3706", 1, [270, 75]], ["moc[%]", "0x4005", 0, [270, 100]], ["jasność", "0x2250", 0, [270, 125]], ["T. palnika", "0x226C", 0, [270, 175]]].forEach(([n, p, d, xy]) => { const t = rt([xy[0], xy[1], 200, 25], 1, 1); U(t, "t", () => n + "=" + num(p, d)); }); }
     else if (id.startsWith("co")) { pic(BASE + "img/panel_radiator.png", 80, 113); stText(225, 185, 250); const t70 = rt([71, 80, 26, 32], 2, 1); U(t70, "t", () => pv("0x22D5") === undefined ? "" : String(Math.round(pv("0x22D5")))); }
     else if (id === "cwu") { pic(BASE + "img/panel_tank_cwu.png", 100, 60); const t = rt([180, 50, 157, 104], 5, 1); U(t, "t", () => num("0x2110", 1)); }
-    else if (id === "bufor") { pic(BASE + "img/panel_tank_buffer.png", 77, 65); let t = rt([0, 50, 300, 73], 4, 2); U(t, "t", () => num("0x2112", 1)); rt([320, 58, 67, 44], 3, 0, "0°C"); t = rt([0, 135, 300, 73], 4, 2); U(t, "t", () => num("0x2113", 1)); t = rt([320, 143, 67, 44], 3, 0); U(t, "t", () => Math.round(pv("0x2115") ?? 65) + "°C"); }
+    else if (id === "bufor") { pic(BASE + "img/panel_tank_buffer.png", 77, 65); let t = rt([0, 50, 300, 73], 4, 2); U(t, "t", () => num("0x2112", 1)); t = rt([320, 58, 67, 44], 3, 0); U(t, "t", () => num("0x2280", 0) + "°C"); t = rt([0, 135, 300, 73], 4, 2); U(t, "t", () => num("0x2113", 1)); t = rt([320, 143, 67, 44], 3, 0); U(t, "t", () => Math.round(pv("0x2115") ?? 65) + "°C"); }
     else if (id === "solary") { pic(BASE + "img/panel_solar.png", 80, 57); let t = rt([0, 52, 90, 44], 3, 2); U(t, "t", () => num("0x2109", 1)); t = rt([0, 168, 150, 44], 3, 2); U(t, "t", () => num("0x2103", 1)); t = rt([256, 57, 200, 73], 4, 0); U(t, "t", () => num("0x2102", 1)); t = rt([258, 154, 200, 44], 3, 0); U(t, "t", () => "P=" + Math.round(pv("0x2101") ?? 0) + "W"); const e = stText(256, 116, 200); e.style.textAlign = "left"; e.style.left = "368px"; e.style.top = "112px"; e.style.width = "110px"; }
     else if (id === "kaskada") { [["MASTER", 58, "0x2001", "0x3511", "1"], ["SLAVE 1", 158, null, "0x3512", "2"]].forEach(([n, x, tp, np, nn]) => { pic(this._ic(14), x, 70); rt([x - 8, 180, 70, 20], 0, 1, n); const t = rt([x - 8, 100, 70, 50], 1, 1); U(t, "t", () => tp ? num(tp, 1) + "°" : "---"); rt([x + 17, 90, 45, 50], 0, 1, "7°"); const nt = rt([x + 22, 150, 45, 50], 0, 1, nn); }); rt([205, 195, 200, 70], 1, 1, "Stopień mocy 0"); }
     else if (id === "magazyn") { pic(BASE + "img/panel_warehouse.png", 100, 80); }
@@ -417,12 +417,27 @@ class PelletCANClassicCard extends HTMLElement {
     for (let i = 0; i < miss.length; i += 12) this._hass.callWS(Object.assign({ type: "pelletcan/read", pids: miss.slice(i, i + 12) }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(v => { this._merge(v); this._rerender(); }).catch(() => {});
   }
   _ruleLayer(box, node, items, id, RS, pv) {   // widgety warunkowe ekranu wg www/rules.json (generator tools/gen_card_rules.py; reguly z pid_diff emulatora): widocznosc, bitmapa, tekst, polozenie, animacja klatek
+    // RE 2026-12-08 (docs/DANE_MODEL_ZMIANY_2026-12-08.md pkt 2, rules.json ext.version 2): klauzule vl, l, bq, fe, ch; zrodla tekstu ver, tbl(+by+color), date, sw, calc, nodata; pola layoutu al, skip
     if (!RS) return; const LAY = this._d.LAY, W = RS.w, rv = p => { const v = this._live[p]; return v !== undefined ? v : this._read[p]; }, extra = id === "cwu" ? ["0x2278"] : [];
-    const OPS2 = { "==": (a, b) => a === b, "!=": (a, b) => a !== b }, R = v => Math.round(v);
+    const OPS2 = { "==": (a, b) => a === b, "!=": (a, b) => a !== b, ">=": (a, b) => a >= b, "<=": (a, b) => a <= b, ">": (a, b) => a > b, "<": (a, b) => a < b }, R = v => Math.round(v);
+    const rawv = (p, div) => { const l = this._live[p]; if (l !== undefined) return R(l * (div || 1)); const v = this._read[p]; return v === undefined ? undefined : R(v); };   // wartosc "surowa" jak w RE (20022 = brak danych): feed live jest juz przeliczony (x div), odczyt 'read' jest surowy
+    const lat = box._lat || (box._lat = {});   // klauzula vl: widocznosc zatrzasnieta przy wejsciu na ekran (box budowany od nowa przy kazdym wejsciu, wiec zatrzask znika z opuszczeniem ekranu)
+    Object.keys(W).forEach(k => W[k].c.forEach(c => { if (c.t === "vl") { if (this._live[c.p] === undefined) delete this._read[c.p]; this._rpAt = 0; } }));   // wartosc "przy wejsciu" = pierwszy swiezy odczyt po wejsciu (nie stary cache)
     const hms = t => { t = ((R(t) % 65536) + 65536) % 65536;   // licznik 16-bitowy z zawinieciem (MEASURED w pid_diff: 1800 - 65535 -> 00:30:01, 1800 - 5678 -> 17:07:38)
        const z = n => String(n).padStart(2, "0"); return z(Math.floor(t / 3600)) + ":" + z(Math.floor(t / 60) % 60) + ":" + z(t % 60); };
+    const nd = s => { if (!s.nodata || !s.p) return false; const v = rawv(s.p, s.nodata.div); return v !== undefined && s.nodata.raw.includes(v); };
+    const calc = c => {   // MEASURED (RE 2026-12-08, 24 punkty): "%" bufora = floor(clamp(100*avg((T-lo)/(hi-lo)),0,100)); T w degC (0x3171-3: surowe dC x k z odczytu read), lo = 0x2281, hi = 0x2115; brak T/lo/hi (lub czujnik 20022 = brak danych: INFERENCE) -> wartosc PID 0x3174
+      if (c.op !== "buffer_energy") return undefined; const T = c.ps.map((p, i) => { const l = this._live[p]; if (l !== undefined) return +l; const v = this._read[p]; return v === undefined ? undefined : i >= 2 && c.k ? v * c.k : +v; }), lo = rv(c.lo), hi = rv(c.hi);
+      if (T.some(t => t === undefined || t >= 2000) || lo === undefined || hi === undefined || !(hi > lo)) return undefined; return String(Math.floor(Math.min(100, Math.max(0, 100 * T.reduce((a, t) => a + (t - lo) / (hi - lo), 0) / T.length)) + 1e-9)); };
+    const colorOf = s => { if (nd(s)) return s.nodata.color; if (s.color) { const v = rv(s.color.sel); const k = v === undefined ? undefined : String(R(v)); return k !== undefined && s.color.c && s.color.c[k] ? s.color.c[k] : s.color.def || ""; } return ""; };
     const fmt = s => {
       if (s.lit !== undefined) return s.lit;
+      if (s.ver) { const v = rv(s.ver); if (v === undefined) return undefined; return (v >= 2100 ? Math.floor(v / 1000) + "." + String(R(v) % 1000).padStart(3, "0") : Math.floor(v / 100) + "." + String(R(v) % 100).padStart(2, "0")) + (s.sfx || ""); }   // STRONG+MEASURED (RE 2026-12-08): v<2100 %d.%d%d, v>=2100 %d.%d%d%d
+      if (s.tbl) { const bv = rv(s.by), t = ((this._d.RU && this._d.RU.tables) || {})[s.tbl]; return bv === undefined || !t ? undefined : t[String(R(bv))]; }   // MEASURED (RE 2026-12-08): nazwa z tabeli 23 wg 0x0004; numer spoza tabeli = brak linii
+      if (s.date) { const v = rv(s.date); if (v === undefined) return undefined; const d = new Date(R(v) * 1000); return d.getUTCDate() + "." + (d.getUTCMonth() + 1) + "." + d.getUTCFullYear(); }   // MEASURED+STRONG: Unix UTC -> d.m.rrrr bez zer wiodacych
+      if (s.sw) { const a = rv(s.sw[0]), b = rv(s.sw[1]); return a === undefined || b === undefined ? undefined : (s.pfx || "") + R(a) + "." + R(b); }
+      if (s.p && nd(s)) return s.nodata.txt;   // MEASURED/STRONG (RE 2026-12-08): brak danych slave (20022) = "---"; migotanie 500 ms = INFERENCE
+      if (s.p && s.calc) { const cv = calc(s.calc); if (cv !== undefined) return cv + (s.u || ""); }
       if (s.p) { let v = rv(s.p); if (v === undefined) return undefined; if (s.k && this._live[s.p] === undefined) v *= s.k; if (s.dc && v >= 100) v /= 10; return (+v).toFixed(s.d) + (s.u || ""); }   // k: odczyt 'read' daje surowa liczbe modulu (np. dC), wartosci z feedu live sa juz przeliczone; dc: nastawy CO3/CO4 modul oddaje w dC, CO1/CO2 w C
       if (s.sel) { const v = rv(s.sel); if (v === undefined) return undefined; const k = String(R(v)); if (s.c[k]) return fmt(s.c[k]); if (s.auto && k === "2") { const m = this._sched && this._sched[id]; return m === undefined ? undefined : fmt(s.auto[(m >> new Date().getHours()) & 1 ? 0 : 1]); } return undefined; }
       if (s.nm) { const vs = s.nm.map(rv); if (vs[0] === undefined) return undefined; let r = ""; for (const v of vs) { if (v === undefined) break; let end = false; for (const sh of [24, 16, 8, 0]) { const b = (v >>> sh) & 255; if (!b) { end = true; break; } r += String.fromCharCode(b); } if (end) break; } return r; }   // 3 czesci po 4 znaki (u32 big-endian), ciag urywa sie na pierwszym NUL (MEASURED emu_probe 2026-12-03)
@@ -436,28 +451,36 @@ class PelletCANClassicCard extends HTMLElement {
       const e = W[wid]; let res = []; for (const c of e.c) {
         if (c.t === "v") { const v = rv(c.p); if (v === undefined) continue; const k = String(R(v)); if (k in c.m) res.push(!!c.m[k]); else if (c.g !== undefined && R(v) !== 0) res.push(!!c.g); }
         else if (c.t === "v2") { const rs = c.a.map(([p, op, val]) => { const v = rv(p); return v === undefined ? undefined : OPS2[op](R(v), val); }); if (c.any) { if (rs.some(r => r === true)) res.push(true); else if (!rs.includes(undefined)) res.push(false); } else if (!rs.includes(undefined)) res.push(rs.every(Boolean)); }
+        else if (c.t === "l") res.push(this.level >= (c.min || 0));   // MEASURED (RE 2026-12-08): "%" i "N degC" bufora tylko przy poziomie PIN >= 1
+        else if (c.t === "vl") { const key = wid + "|" + c.p; if (lat[key] === undefined) { const v = rawv(c.p, c.div); if (v !== undefined) lat[key] = !(c.not || []).includes(v); } res.push(lat[key] === true); }   // MEASURED (RE 2026-12-08): T1-T3 widoczne, gdy wartosc != 20022 w chwili wejscia na ekran; zatrzask do opuszczenia ekranu, brak wartosci = ukryty
       }
       let r = res.length ? res.every(Boolean) : e.d === 1; if (e.g && W[e.g]) r = r && vis(e.g); return r;
     };
     const text = wid => { const c = W[wid].c.find(c => c.t === "x"); return c ? fmt(c.s) : undefined; };
     items.slice().sort((a, b) => (a.k === "img" ? 0 : 1) - (b.k === "img" ? 0 : 1)).forEach(it => {   // bitmapy pod tekstami (kolejnosc adresow w inwentarzu nie jest kolejnoscia rysowania panelu)
-      const e = W[it.id]; if (!e) return; const isImg = it.k === "img", T = isImg ? null : LAY.texts[it.tid];
-      const el = isImg ? this._pic(box, "", it.x, it.y) : this._rt(box, [it.x, it.y, it.w, it.h], T.font, T.align); if (isImg) el.style.pointerEvents = "none";
+      const e = W[it.id]; if (!e || it.skip) return; const isImg = it.k === "img", T = isImg ? null : LAY.texts[it.tid];   // skip: widget nierysowany (INFO linia 3 "videRoom PIN", decyzja produktu 2026-12-08)
+      const el = isImg ? this._pic(box, "", it.x, it.y) : this._rt(box, [it.x, it.y, it.w, it.h], T.font, it.al !== undefined ? it.al : T.align); if (isImg) el.style.pointerEvents = "none";
       const px = T ? Math.round(FONT_PX[T.font] * 0.165) : 0;
       const f = () => {
-        const vv = vis(it.id); let show = vv, x = it.x, y = it.y, src = null, txt = null;
+        const vv = vis(it.id); let show = vv, x = it.x, y = it.y, src = null, txt = null, feSrc = null, chPx = null;
         for (const c of e.c) {
           if (c.t === "b") { const v = rv(c.p); src = v !== undefined && String(R(v)) in c.m ? c.m[String(R(v))] : it.bm; }
           else if (c.t === "p") { const v = rv(c.p); if (v !== undefined && String(R(v)) in c.m) { x = c.m[String(R(v))][0]; y = c.m[String(R(v))][1]; } }
           else if (c.t === "a") { const t0 = text(c.w); x = c.dx + tw(t0 === undefined ? "0.0" : t0); }
           else if (c.t === "f") { const v = rv(c.p); if (v !== undefined && R(v) !== 0) src = c.i[Math.floor(Date.now() / c.per) % c.i.length]; else show = false; }
+          else if (c.t === "bq") { const w = c.when, wv = w ? rv(w[0]) : 0, v = rv(c.p); if (v !== undefined && wv !== undefined && (!w || OPS2[w[1]](R(wv), w[2]))) { const r = c.r.find(([a, b]) => (a === null || R(v) >= a) && (b === null || R(v) <= b)); if (r) src = r[2]; } }   // STRONG+MEASURED: bitmapa wg przedzialow wartosci (WiFi: 0x373C)
+          else if (c.t === "fe") { const v = rv(c.p); if (v !== undefined && R(v) === c.eq) feSrc = c.i[Math.floor(Date.now() / c.per) % c.i.length]; }   // animacja klatek, nadrzedna wobec bq (tempo INFERENCE)
+          else if (c.t === "ch") { const n = rv(c.num), d = rv(c.den); if (n !== undefined && d !== undefined) chPx = d > 0 ? Math.min(c.max, Math.floor(c.max * Math.floor(100 * n / d) / 100)) : 0; }   // MEASURED+STRONG: px = floor(max*floor(100*num/den)/100), odslanianie od dolu
         }
-        if (!isImg) { const t = text(it.id); if (t === undefined) show = false; else txt = (T.pl || "\x02").replace("\x02", t); }
+        if (feSrc !== null) src = feSrc;
+        if (isImg && chPx !== null) { const cp = "inset(" + Math.max(0, it.h - Math.min(chPx, it.h)) + "px 0 0 0)"; if (el.style.clipPath !== cp) el.style.clipPath = cp; }
+        if (!isImg) { const cx = e.c.find(c => c.t === "x"); let t = cx ? fmt(cx.s) : undefined, col = cx ? colorOf(cx.s) : "", blink = 0; if (t === undefined) show = false; else { if (cx.s.u && T.pl && T.pl.includes("\x02" + cx.s.u) && t.endsWith(cx.s.u) && !nd(cx.s)) t = t.slice(0, -cx.s.u.length); txt = (T.pl || "\x02").replace("\x02", t); if (nd(cx.s)) blink = cx.s.nodata.blink || 0; }   // jednostka z regul nie dubluje jednostki z szablonu tekstu (np. tid 451 "\x02degC")
+          if (blink && Math.floor(Date.now() / blink) % 2 === 1) show = false; if (el._col !== col) { el._col = col; el.style.color = col; } }
         if (el._s !== show) { el._s = show; el.style.display = show ? "" : "none"; }
         if (isImg) { const b = src === null ? it.bm : src; if (show && el._b !== b) { el._b = b; el.src = this._bm(b); } el.style.left = x + "px"; el.style.top = y + "px"; }
         else { if (txt !== null && el.textContent !== txt) el.textContent = txt; el.style.left = x + "px"; el.style.top = it.y + px + "px"; }
       };
-      f(); box._u.push(f); if (e.c.some(c => c.t === "f")) { el._af = () => (f(), null); }
+      f(); box._u.push(f); if (e.c.some(c => c.t === "f" || c.t === "fe")) { el._af = () => (f(), null); } if (e.c.some(c => c.t === "x" && c.s.nodata)) { el.classList.add("bl"); el._af = () => (f(), null); }   // miganie tekstu "---" (500 ms) przez _animTick
     });
     box._u.push(() => this._rulePoll(RS.pids.concat(extra))); this._rulePoll(RS.pids.concat(extra));
   }
@@ -610,12 +633,14 @@ class PelletCANClassicCard extends HTMLElement {
     const rows = (this._d.MM.lists["0x11|STATYSTYKI|inst1"] || []).filter(r => r.pid).map(r => this._norm(r));
     this._rowsView(s, cur, "STATYSTYKI", rows, rows.map(r => r.pid), "< MENU", null, true);
   }
-  _infoView(s, cur) {   // INFO wg info_screen.json: wersja sterownika z PID 0x3664 ("v2.213", regula formatu MEASURED), stala linia Estyma; nazwa kotla i "videRoom PIN" - zrodlo OPEN, nie rysowane
+  _infoView(s, cur) {   // INFO wg rules.json + layout.json (RE 2026-12-08, docs/DANE_MODEL_ZMIANY_2026-12-08.md pkt 4.1): linia 1 "igneoTouch v<0x3664> TE"; linia 2 nazwa modelu z tabeli 23 wg 0x0004 (czerwona przy 0x0005 == 1, numer spoza tabeli = brak linii; MEASURED); linia 4 stala; liczba w rogu stala "1" (STRONG); "Nastepny serwis d.m.rrrr" (0x3718 != 0; MEASURED+STRONG); linia 3 "videRoom PIN" POMINIETA (decyzja produktu 2026-12-08)
+    const RS = this._d.RU && this._d.RU.screens.INFO, items = this._d.LAY.screens.INFO, pv = p => this._live[p];
     const draw = () => {
-      const v = this._read["0x3664"] ?? this._live["0x3664"], ver = v === undefined ? "" : v >= 2100 ? Math.floor(v / 1000) + "." + String(Math.round(v) % 1000).padStart(3, "0") : Math.floor(v / 100) + "." + String(Math.round(v) % 100).padStart(2, "0");
+      if (RS && items) { this._plain(s, "INFO", box => this._ruleLayer(box, "INFO", items, "info", RS, pv)); return; }
+      const v = this._read["0x3664"] ?? this._live["0x3664"], ver = v === undefined ? "" : v >= 2100 ? Math.floor(v / 1000) + "." + String(Math.round(v) % 1000).padStart(3, "0") : Math.floor(v / 100) + "." + String(Math.round(v) % 100).padStart(2, "0");   // zapas bez rules.json
       this._plain(s, "INFO", box => { if (ver) this._rt(box, [40, 50, 175, 25], 1, 0, "igneoTouch v" + ver + " TE"); this._rt(box, [40, 147, 388, 32], 2, 0, "Controller by Estyma (www.estyma.pl)"); });
     };
-    draw(); this._poll(cur, ["0x3664"], draw, 2);
+    draw(); this._poll(cur, RS ? RS.pids : ["0x3664"], draw, this._absSeen ? 11 : 7);
   }
   _siecView(s, cur) {   // SIEC wg inwentarza: lista przewijana 20 wierszy po 28 px od y=50, w kazdym separator (bitmapa 71) i kolumny x=15/150/260/340; wiersz = nazwa klasy | "Node ID=n" (| "SW v.." | "T=.." - modul tego nie zna)
     const nm = n => n >= 5 && n <= 7 ? "SLAVE " + (n - 4) : n === 8 ? "RADIO GATEWAY" : n >= 0x40 && n <= 0x47 ? "CAN IO " + (n - 0x40) : n === 0x50 ? "MODUL LAMBDA" : n === 0x51 ? "IO BOARD PRO" : n === 0x54 || n === 0x55 ? "FLOWMETER " + (n - 0x53) : n === 0x56 || n === 0x57 ? "CAN IO BIG" : n === 0x5A ? "VIDE GSM" : n === 0x5B ? "VIDE NET WIFI" : n === 0x5C ? "VIDE NET" : n >= 0x64 && n <= 0x67 ? "VIDE ROOM " + (n - 0x63) : n >= 0x6E && n <= 0x75 ? "CAN GATEWAY " + (n - 0x6E) : n >= 0x78 && n <= 0x7F ? "CAN IO MINI " + (n - 0x78) : "UNKNOWN";

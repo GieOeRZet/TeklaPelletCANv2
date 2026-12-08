@@ -19,7 +19,7 @@ const KMODE = { 0: "H-AUTO", 1: "H-RĘCZ", 2: "AUTO", 3: "MAN" };   // tryb kotl
 const KMODE_L = { 0: "Harmonogram auto", 1: "Harmonogram ręczny", 2: "Auto", 3: "Ręczny" };
 const CMODE = { 0: "Wył.", 1: "Eko", 2: "Harm.", 3: "Komfort" };
 /* Etykiety wierszy widgetow warunkowych ponizej sa WLASNE, NIE z RE: w firmware ich nie ma (497 TypedText bez takich napisow; widgety to gole liczby, styk = bm177/178) - uzupelnienia_edytory_progi.json conditional_row_labels: MEASURED (skan) / REJECTED jako dane RE; zostawione swiadomie jako decyzja wygladu modern (classic ich nie rysuje). */
-const POS_LABEL = { "235,52": "Pokojowa", "357,60": "Zadana pokojowa", "71,80": "T. maks.", "145,200": "Do czyszczenia rusztu", "320,58": "Góra zadana", "320,143": "Dół zadana" };   // etykiety widgetow warunkowych bez szablonu tekstu (INFERENCE)
+const POS_LABEL = { "235,52": "Pokojowa", "357,60": "Zadana pokojowa", "71,80": "T. maks.", "145,200": "Do czyszczenia rusztu", "320,58": "Góra zadana", "320,143": "Dół zadana", "0,80": "T1", "0,120": "T2", "0,160": "T3", "75,118": "Energia", "416,195": "Wymagana temp." };   // etykiety widgetow warunkowych bez szablonu tekstu (INFERENCE)
 const GL = {   // glify 24x24 (kreska), styl Modern Glass
   home: '<path d="M4 11l8-7 8 7v9H4z"/>', boiler: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 3V1.5M15 3V1.5M9 17h6"/>', co: '<path d="M6 5v14M10 5v14M14 5v14M18 5v14M4 8h16M4 16h16"/>',
   cwu: '<path d="M12 3C8 9 6 12 6 15a6 6 0 0012 0c0-3-2-6-6-12z"/>', power: '<path d="M12 3v8"/><path d="M6.5 7a8 8 0 1011 0"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
@@ -59,7 +59,7 @@ const CSS = `
 .big{font-size:44px;font-weight:300;line-height:48px;white-space:nowrap}.big.m{font-size:34px;line-height:38px}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:9px;border:1px solid rgba(var(--ink),.28);background:rgba(var(--ink),.10);cursor:pointer;font-size:12px;line-height:16px;white-space:nowrap}.pill b{font-size:9px;font-weight:600;letter-spacing:.6px;color:var(--tx2)}
 .stt{font-size:13px;color:var(--tx2);line-height:15px;white-space:nowrap}.stt.bad{color:var(--bad)}.stt.ok{color:var(--ok)}
-.kv{font-size:10.5px;line-height:13px;color:var(--tx2);white-space:nowrap}.kv b{color:var(--tx);font-weight:500}
+.nd{animation:pcnd 1s step-end infinite}@keyframes pcnd{50%{opacity:0}}.kv{font-size:10.5px;line-height:13px;color:var(--tx2);white-space:nowrap}.kv b{color:var(--tx);font-weight:500}
 .leds{position:absolute;left:0;right:0;bottom:7px;height:36px;display:flex;align-items:flex-end;padding:0 14px;gap:6px}
 .slot{width:42px;text-align:center;font-size:8.5px;color:var(--mut);position:relative}.slot .lb{display:block;height:10px;line-height:10px}
 .led{display:block;margin:0 auto;width:30px;height:24px;background:var(--idle);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}.led.on{background:var(--acc)}
@@ -179,18 +179,22 @@ class PelletCANModernCard extends HTMLElement {
   _enter() {   // wejscie na ekran: odczyty z kotla przez modul (PID-y spoza zestawu live)
     const cur = this._cur(), [k, a] = cur.split(":");
     if (k === "HOME") { this._need(["0x2003", "0x2101"]); this._schedLoad("kociol"); }
-    else if (k === "SCR") { const id = a; this._need(["0x2003"].concat(this._screenPids(id))); if (this._d.A.schedules.circuits.find(c => c.id === id)) this._schedLoad(id); }
+    else if (k === "SCR") { const id = a; this._latchReset(ID2NODE[id]); this._need(["0x2003"].concat(this._screenPids(id))); if (this._d.A.schedules.circuits.find(c => c.id === id)) this._schedLoad(id); }
     else if (k === "MENU") this._poll(["0x0003", "0x3506"], 2);
     else if (k === "LIST" || k === "CFG" || k === "STAT") this._listLoad(cur);
     else if (k === "PROGRAM") this._progLoad(a);
-    else if (k === "INFO") this._poll(["0x3664"], 2);
+    else if (k === "INFO") this._poll(((this._d.RU && this._d.RU.screens.INFO) || { pids: ["0x3664"] }).pids, this._absSeen ? 11 : 7);
     else if (k === "INET") this._poll(this._inetPids(), 3);
     else if (k === "NET") this._netLoad(0);
     else if (k === "ALM") this._almLoad(0);
   }
+  _latchReset(node) {   // wejscie na ekran: zeruje zatrzask klauzuli vl (RE 2026-12-08: widocznosc T1-T3 bufora zatrzasnieta przy wejsciu) i kasuje stary cache read, zeby "wartosc przy wejsciu" byla pierwszym swiezym odczytem
+    this._lat = {}; const RS = this._d && this._d.RU && this._d.RU.screens[node]; if (!RS) return;
+    Object.keys(RS.w).forEach(k => RS.w[k].c.forEach(c => { if (c.t === "vl" && this._live[c.p] === undefined) { delete this._read[c.p]; delete this._reqAt[c.p]; } }));
+  }
   _tick() {
     if (!this._d || !this._view) return;
-    this._alarmMark(); const [k, a] = this._cur().split(":"); if (k === "HOME") this._need(["0x2003", "0x2101", "0x3602", "0x3728", "0x373C", "0x373D", "0x3724", "0x3725", "0x3726", "0x372B", "0x372C"]);   // PID-y wskaznikow Home spoza zestawu live (RE: home_indicators.json) else if (k === "SCR") this._need(["0x2003"].concat(this._screenPids(a)));
+    this._alarmMark(); const [k, a] = this._cur().split(":"); if (k === "HOME") this._need(["0x2003", "0x2101", "0x3602", "0x3728", "0x373C", "0x373D", "0x3724", "0x3725", "0x3726", "0x372B", "0x372C"]); else if (k === "SCR") this._need(["0x2003"].concat(this._screenPids(a)));   // PID-y wskaznikow Home spoza zestawu live (RE: home_indicators.json); galaz SCR (odswiezanie PID-ow ekranu) byla przez pomylke w komentarzu - przywrocona
     if (!this._down && !this._ovh.querySelector(".dlg")) this._build(false);
   }
   _need(pids) {   // PID-y spoza zestawu live: odczyt ws 'read' (porcje po 12), nie czesciej niz co 5 s na PID, wynik w this._read
@@ -319,11 +323,24 @@ class PelletCANModernCard extends HTMLElement {
   }
   /* ---------- widgety warunkowe wg rules.json ---------- */
   _rules(id) {   // ocena regul ekranu (www/rules.json, generator tools/gen_card_rules.py): widocznosc, tekst, bitmapa; port logiki karty classic (_ruleLayer)
-    const node = ID2NODE[id], RS = this._d.RU && this._d.RU.screens[node], items = (this._d.LAY.screens[node] || []); if (!RS) return []; const LAY = this._d.LAY, Wd = RS.w, rv = p => { const v = this._live[p]; return v !== undefined ? v : this._read[p]; };
-    const OPS2 = { "==": (a, b) => a === b, "!=": (a, b) => a !== b };
+    // RE 2026-12-08 (docs/DANE_MODEL_ZMIANY_2026-12-08.md pkt 2): klauzule vl, l; zrodla tekstu ver, tbl(+by+color), date, sw, calc, nodata; pole layoutu skip (id: klucz zestawu regul, np. "bufor" albo wprost wezel "INFO")
+    const node = ID2NODE[id] || id, RS = this._d.RU && this._d.RU.screens[node], items = (this._d.LAY.screens[node] || []); if (!RS) return []; const LAY = this._d.LAY, Wd = RS.w, rv = p => { const v = this._live[p]; return v !== undefined ? v : this._read[p]; };
+    const OPS2 = { "==": (a, b) => a === b, "!=": (a, b) => a !== b, ">=": (a, b) => a >= b, "<=": (a, b) => a <= b, ">": (a, b) => a > b, "<": (a, b) => a < b }, lat = (this._lat = this._lat || {});
+    const rawv = (p, div) => { const l = this._live[p]; if (l !== undefined) return R(l * (div || 1)); const v = this._read[p]; return v === undefined ? undefined : R(v); };   // "surowa" wartosc RE (20022 = brak danych): feed live jest przeliczony (x div), odczyt 'read' surowy
     const hms = t => { t = ((R(t) % 65536) + 65536) % 65536; const z = n => String(n).padStart(2, "0"); return z(Math.floor(t / 3600)) + ":" + z(Math.floor(t / 60) % 60) + ":" + z(t % 60); };
+    const nd = s => { if (!s.nodata || !s.p) return false; const v = rawv(s.p, s.nodata.div); return v !== undefined && s.nodata.raw.includes(v); };
+    const calc = c => {   // MEASURED (RE 2026-12-08, 24 punkty): "%" bufora = floor(clamp(100*avg((T-lo)/(hi-lo)),0,100)); T w degC (0x3171-3: surowe dC x k z odczytu read), lo = 0x2281, hi = 0x2115; brak T/lo/hi (lub czujnik 20022 = brak danych: INFERENCE) -> wartosc PID 0x3174
+      if (c.op !== "buffer_energy") return undefined; const T = c.ps.map((p, i) => { const l = this._live[p]; if (l !== undefined) return +l; const v = this._read[p]; return v === undefined ? undefined : i >= 2 && c.k ? v * c.k : +v; }), lo = rv(c.lo), hi = rv(c.hi);
+      if (T.some(t => t === undefined || t >= 2000) || lo === undefined || hi === undefined || !(hi > lo)) return undefined; return String(Math.floor(Math.min(100, Math.max(0, 100 * T.reduce((a, t) => a + (t - lo) / (hi - lo), 0) / T.length)) + 1e-9)); };
+    const colorOf = s => { if (nd(s)) return s.nodata.color; if (s.color) { const v = rv(s.color.sel); const k = v === undefined ? undefined : String(R(v)); return k !== undefined && s.color.c && s.color.c[k] ? s.color.c[k] : s.color.def || ""; } return ""; };
     const fmt = s => {
       if (s.lit !== undefined) return s.lit;
+      if (s.ver) { const v = rv(s.ver); if (v === undefined) return undefined; return (v >= 2100 ? Math.floor(v / 1000) + "." + String(R(v) % 1000).padStart(3, "0") : Math.floor(v / 100) + "." + String(R(v) % 100).padStart(2, "0")) + (s.sfx || ""); }   // STRONG+MEASURED: v<2100 %d.%d%d, v>=2100 %d.%d%d%d
+      if (s.tbl) { const bv = rv(s.by), t = (this._d.RU.tables || {})[s.tbl]; return bv === undefined || !t ? undefined : t[String(R(bv))]; }   // MEASURED: nazwa z tabeli 23 wg 0x0004; numer spoza tabeli = brak linii
+      if (s.date) { const v = rv(s.date); if (v === undefined) return undefined; const d = new Date(R(v) * 1000); return d.getUTCDate() + "." + (d.getUTCMonth() + 1) + "." + d.getUTCFullYear(); }   // MEASURED+STRONG: Unix UTC -> d.m.rrrr bez zer wiodacych
+      if (s.sw) { const a = rv(s.sw[0]), b = rv(s.sw[1]); return a === undefined || b === undefined ? undefined : (s.pfx || "") + R(a) + "." + R(b); }
+      if (s.p && nd(s)) return s.nodata.txt;   // MEASURED/STRONG: brak danych slave (20022) = "---"; miganie 500 ms = INFERENCE
+      if (s.p && s.calc) { const cv = calc(s.calc); if (cv !== undefined) return cv + (s.u || ""); }
       if (s.p) { let v = rv(s.p); if (v === undefined) return undefined; if (s.k && this._live[s.p] === undefined) v *= s.k; if (s.dc && v >= 100) v /= 10; return (+v).toFixed(s.d) + (s.u || ""); }
       if (s.sel) { const v = rv(s.sel); if (v === undefined) return undefined; const k = String(R(v)); if (s.c[k]) return fmt(s.c[k]); if (s.auto && k === "2") { const m = this._sched[id]; return m === undefined ? undefined : fmt(s.auto[(m >> new Date().getHours()) & 1 ? 0 : 1]); } return undefined; }
       if (s.nm) { const vs = s.nm.map(rv); if (vs[0] === undefined) return undefined; let r = ""; for (const v of vs) { if (v === undefined) break; let end = false; for (const sh of [24, 16, 8, 0]) { const b = (v >>> sh) & 255; if (!b) { end = true; break; } r += String.fromCharCode(b); } if (end) break; } return r; }
@@ -333,13 +350,19 @@ class PelletCANModernCard extends HTMLElement {
     };
     const vis = wid => { const e = Wd[wid]; let res = []; for (const c of e.c) {
         if (c.t === "v") { const v = rv(c.p); if (v === undefined) continue; const k = String(R(v)); if (k in c.m) res.push(!!c.m[k]); else if (c.g !== undefined && R(v) !== 0) res.push(!!c.g); }
-        else if (c.t === "v2") { const rs = c.a.map(([p, op, val]) => { const v = rv(p); return v === undefined ? undefined : OPS2[op](R(v), val); }); if (c.any) { if (rs.some(r => r === true)) res.push(true); else if (!rs.includes(undefined)) res.push(false); } else if (!rs.includes(undefined)) res.push(rs.every(Boolean)); } }
+        else if (c.t === "v2") { const rs = c.a.map(([p, op, val]) => { const v = rv(p); return v === undefined ? undefined : OPS2[op](R(v), val); }); if (c.any) { if (rs.some(r => r === true)) res.push(true); else if (!rs.includes(undefined)) res.push(false); } else if (!rs.includes(undefined)) res.push(rs.every(Boolean)); }
+        else if (c.t === "l") res.push(this.level >= (c.min || 0));   // MEASURED: "%" i "N degC" bufora tylko przy poziomie PIN >= 1
+        else if (c.t === "vl") { const key = node + "|" + wid + "|" + c.p; if (lat[key] === undefined) { const v = rawv(c.p, c.div); if (v !== undefined) lat[key] = !(c.not || []).includes(v); } res.push(lat[key] === true); } }   // MEASURED: T1-T3 widoczne, gdy wartosc != 20022 w chwili wejscia na ekran; zatrzask do opuszczenia ekranu, brak wartosci = ukryty
       let r = res.length ? res.every(Boolean) : e.d === 1; if (e.g && Wd[e.g]) r = r && vis(e.g); return r; };
     const text = wid => { const c = Wd[wid].c.find(c => c.t === "x"); return c ? fmt(c.s) : undefined; };
-    const out = []; items.forEach(it => { const e = Wd[it.id]; if (!e) return; let show = vis(it.id), bm = it.bm, txt = null;
-      for (const c of e.c) { if (c.t === "b") { const v = rv(c.p); bm = v !== undefined && String(R(v)) in c.m ? c.m[String(R(v))] : it.bm; } else if (c.t === "f") { const v = rv(c.p); if (!(v !== undefined && R(v) !== 0)) show = false; } }
-      if (it.k === "txt") { const t = text(it.id), T = LAY.texts[it.tid]; if (t === undefined || !T) show = false; else txt = (T.pl || "\x02").replace("\x02", t); }
-      out.push({ it, show, bm, txt, key: it.x + "," + it.y, tpl: it.k === "txt" && LAY.texts[it.tid] ? LAY.texts[it.tid].pl || "" : "" }); });
+    const out = []; items.forEach(it => { const e = Wd[it.id]; if (!e || it.skip) return; let show = vis(it.id), bm = it.bm, txt = null, col = "", ndf = false, feBm = null, chPx = null;
+      for (const c of e.c) { if (c.t === "b") { const v = rv(c.p); bm = v !== undefined && String(R(v)) in c.m ? c.m[String(R(v))] : it.bm; } else if (c.t === "f") { const v = rv(c.p); if (!(v !== undefined && R(v) !== 0)) show = false; }
+        else if (c.t === "bq") { const w = c.when, wv = w ? rv(w[0]) : 0, v = rv(c.p); if (v !== undefined && wv !== undefined && (!w || OPS2[w[1]](R(wv), w[2]))) { const r = c.r.find(([a, b]) => (a === null || R(v) >= a) && (b === null || R(v) <= b)); if (r) bm = r[2]; } }   // STRONG+MEASURED: bitmapa wg przedzialow wartosci (WiFi 0x373C)
+        else if (c.t === "fe") { const v = rv(c.p); if (v !== undefined && R(v) === c.eq) feBm = c.i[Math.floor(Date.now() / c.per) % c.i.length]; }   // animacja klatek, nadrzedna wobec bq (tempo INFERENCE)
+        else if (c.t === "ch") { const n = rv(c.num), d = rv(c.den); if (n !== undefined && d !== undefined) chPx = d > 0 ? Math.min(c.max, Math.floor(c.max * Math.floor(100 * n / d) / 100)) : 0; } }   // MEASURED+STRONG: px = floor(max*floor(100*num/den)/100), odslanianie od dolu
+      if (feBm !== null) bm = feBm;
+      if (it.k === "txt") { const cx = e.c.find(c => c.t === "x"), T = LAY.texts[it.tid]; let t = cx ? fmt(cx.s) : undefined; if (t === undefined || !T) show = false; else { ndf = nd(cx.s); if (cx.s.u && T.pl && T.pl.includes("\x02" + cx.s.u) && t.endsWith(cx.s.u) && !ndf) t = t.slice(0, -cx.s.u.length); txt = (T.pl || "\x02").replace("\x02", t); col = colorOf(cx.s); } }   // jednostka z regul nie dubluje jednostki z szablonu tekstu (np. tid 451)
+      out.push({ it, show, bm, txt, col, nd: ndf, chPx, key: it.x + "," + it.y, tpl: it.k === "txt" && LAY.texts[it.tid] ? LAY.texts[it.tid].pl || "" : "" }); });
     return out;
   }
   _ruleLine(id, key) { const r = this._rules(id).find(x => x.key === key && x.show && x.txt !== null); return r ? r.txt : ""; }
@@ -387,7 +410,7 @@ class PelletCANModernCard extends HTMLElement {
     const barHtml = bars.map(b => this._barItem(b, id, false)).join("");
     const gear = `<div class="a btn g clk" data-a="go" data-s="LIST:${id}" style="right:12px;bottom:10px">${svg("gear")}Nastawy</div>`;
     let right = "";
-    if (id === "bufor") right = `<div class="a" style="left:162px;top:10px"><div class="kv">Góra</div><div class="big m">${fx(v("0x2112"))}<small>°C</small></div></div><div class="a" style="left:300px;top:10px"><div class="kv">Dół</div><div class="big m">${fx(v("0x2113"))}<small>°C</small></div></div><div class="a" style="left:162px;top:84px;display:flex;flex-direction:column;gap:1px">${lines.join("")}</div>`;
+    if (id === "bufor") right = `<div class="a" style="left:162px;top:10px"><div class="kv">Góra</div><div class="big m">${fx(v("0x2112"))}<small>°C</small></div></div><div class="a" style="left:300px;top:10px"><div class="kv">Dół</div><div class="big m">${fx(v("0x2113"))}<small>°C</small></div></div><div class="a" style="left:162px;top:84px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,auto);column-gap:22px;row-gap:1px">${lines.join("")}</div>`;
     else if (id === "palnik") right = `<div class="a stt${statusCls === "bad" ? " bad" : ""}" style="left:162px;top:8px;font-size:22px;font-weight:300;line-height:26px"><span class="dot${stN !== 0 && stN !== 9 && stN !== 10 ? " ok" : stN === 10 ? " bad" : ""}"></span>${esc(burnerTxt)}</div><div class="a" style="left:162px;top:42px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,auto);column-gap:22px;row-gap:2px;font-size:12px">${lines.join("")}</div>`;
     else if (id === "magazyn") right = "";
     else right = `${status ? `<div class="a stt ${statusCls}" style="left:162px;top:8px"><span class="dot${statusCls === "ok" ? " ok" : statusCls === "bad" ? " bad" : ""}"></span>${esc(status)}</div>` : ""}${big ? `<div class="a big" style="left:162px;top:${status ? 24 : 14}px">${big}<small>°C</small></div>` : ""}<div class="a" style="left:162px;top:80px;display:flex;align-items:center;gap:8px">${pillHtml}${sch}</div><div class="a" style="left:162px;top:108px;display:grid;grid-template-columns:repeat(2,auto);column-gap:18px;row-gap:1px">${lines.join("")}</div>`;
@@ -402,7 +425,7 @@ class PelletCANModernCard extends HTMLElement {
   _cascHtml(id) {
     const r = this._rules(id), mods = [[50, "MASTER"], [150, "SLAVE 1"], [250, "SLAVE 2"], [350, "SLAVE 3"]], cards = [];
     mods.forEach(([x0, nm]) => { const it = r.filter(e => e.it.k === "txt" && e.it.x >= x0 && e.it.x < x0 + 40); const get = y => it.find(e => e.it.y === y); const name = get(180); if (!name || !name.show) return; const t = get(100), s = get(90), nn = get(150);
-      cards.push(`<div class="g" style="padding:8px 10px;text-align:center"><div class="kv" style="font-weight:600;color:var(--tx)">${esc(name.txt)}</div><div class="big m" style="font-size:26px;line-height:32px">${t && t.show ? esc((t.txt || "").replace("°", "")) : "…"}<small>°C</small></div><div class="kv">zadana: <b>${s && s.show ? esc(s.txt) + "C" : "…"}</b></div><div class="kv">ID: <b>${nn && nn.show ? esc(nn.txt) : "…"}</b></div></div>`); });
+      cards.push(`<div class="g" style="padding:8px 10px;text-align:center"><div class="kv" style="font-weight:600;color:var(--tx)">${esc(name.txt)}</div><div class="big m" style="font-size:26px;line-height:32px">${t && t.show && t.nd ? `<span class="nd" style="color:${esc(t.col)}">${esc(t.txt)}</span>` : (t && t.show ? esc((t.txt || "").replace("°", "")) : "…") + "<small>°C</small>"}</div><div class="kv">zadana: <b>${s && s.show ? esc(s.txt) + "C" : "…"}</b></div><div class="kv">ID: <b>${nn && nn.show ? esc(nn.txt) : "…"}</b></div></div>`); });
     const lines = r.filter(e => e.it.k === "txt" && e.show && e.it.y === 195 && e.txt).map(e => `<div class="kv"><b>${esc(e.txt)}</b></div>`).join("");
     return `<div class="a" style="left:8px;top:48px;width:464px;height:122px;display:grid;grid-template-columns:repeat(${Math.max(1, cards.length)},1fr);gap:6px">${cards.join("") || '<div class="ph">Brak modułów kaskady</div>'}</div><div class="tile g a" style="left:8px;top:176px;width:464px;height:50px;cursor:default;display:flex;align-items:center;justify-content:space-between;padding:0 14px"><div style="display:flex;gap:16px">${lines || '<div class="kv">…</div>'}</div><div class="btn g clk" data-a="go" data-s="LIST:kaskada">${svg("gear")}Nastawy</div></div>`;
   }
@@ -613,9 +636,10 @@ class PelletCANModernCard extends HTMLElement {
     return `<div class="sc g" style="left:8px;top:48px;width:464px;height:178px"><div class="lst">${ed("SSID", "ssid", txt(a(0x3730, 6)) || "…")}${ed("PASSWORD", "pw", txt(a(0x3736, 6)) || "…")}${line("SERIAL", V("0x373F") ? String(R(V("0x373F"))) : "…")}${line("PIN", V("0x3740") ? String(R(V("0x3740"))).slice(0, 6) : "…")}${tg("WiFi", "0x373E")}${tg("Zmiany zdalne", "0x3741")}${V("0x373D") === 2 ? line("Zasięg", q < 33 ? "słaby" : q < 66 ? "średni" : "dobry") : ""}</div></div>`;
   }
   async _inetTg(p) { if (this.mirror) return; const e = await this._write(p, this._v(p) ? 0 : 1); if (e) this._err(e); else this._build(true); }
-  _infoHtml() {
-    const v = this._read["0x3664"] ?? this._live["0x3664"], ver = v === undefined ? "" : v >= 2100 ? Math.floor(v / 1000) + "." + String(R(v) % 1000).padStart(3, "0") : Math.floor(v / 100) + "." + String(R(v) % 100).padStart(2, "0");
-    return `<div class="tile g a" style="left:8px;top:48px;width:464px;height:178px;cursor:default;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px"><div style="font-size:20px;font-weight:300">${ver ? "igneoTouch v" + esc(ver) + " TE" : "igneoTouch …"}</div><div class="mu" style="font-size:13px">Controller by Estyma (www.estyma.pl)</div></div>`;
+  _infoHtml() {   // INFO wg rules.json + layout.json (RE 2026-12-08): linia 1 "igneoTouch v<0x3664> TE", linia 2 nazwa modelu z tabeli 23 wg 0x0004 (czerwona przy 0x0005 == 1, numer spoza tabeli = brak linii; MEASURED), linia Estyma stala, "Nastepny serwis d.m.rrrr" gdy 0x3718 != 0 (MEASURED+STRONG), liczba "1" w rogu (STRONG); linia 3 "videRoom PIN" pominieta (decyzja produktu 2026-12-08); ten sam uklad modern
+    const r = this._rules("INFO"), g = x => r.find(e => e.it.id === x && e.show && e.txt !== null), ver = g("0x200162f8"), mod = g("0x200163d4"), svc = g("0x20016364") || g("info_service"), cr = g("0x2001639c");
+    const v = this._read["0x3664"] ?? this._live["0x3664"], vtxt = ver ? ver.txt : v === undefined ? "" : "igneoTouch v" + (v >= 2100 ? Math.floor(v / 1000) + "." + String(R(v) % 1000).padStart(3, "0") : Math.floor(v / 100) + "." + String(R(v) % 100).padStart(2, "0")) + " TE";   // zapas bez rules.json
+    return `<div class="tile g a" style="left:8px;top:48px;width:464px;height:178px;cursor:default;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px"><div style="font-size:20px;font-weight:300">${vtxt ? esc(vtxt) : "igneoTouch …"}</div>${mod ? `<div style="font-size:15px;${mod.col ? "color:" + esc(mod.col) : ""}">${esc(mod.txt)}</div>` : ""}<div class="mu" style="font-size:13px">Controller by Estyma (www.estyma.pl)</div>${svc ? `<div class="mu" style="font-size:12px">${esc(svc.txt)}</div>` : ""}${cr ? `<div class="mu a" style="right:10px;bottom:6px;font-size:10px">${esc(cr.txt)}</div>` : ""}</div>`;
   }
   _almLoad(n) { if (!this._hass) return; const cur = this._cur(); this._ws({ type: "pelletcan/alarms", n: 8 }).then(r => { this._al.list = (r && r.alarms) || []; if (this._cur() === cur && !this._ovh.querySelector(".dlg")) this._build(true); }).catch(() => {}); if (n < 12) setTimeout(() => { if (this._cur() === cur) this._almLoad(n + 1); }, 10000); }
   _almHtml() {   // HISTORIA ALARMOW: NR 1 = najnowszy; POTWIERDZ dla niepotwierdzonych (bit 17 = NIEPOTWIERDZONY, MEASURED); czas pierscienia = czas RTC panelu (jak UTC)
