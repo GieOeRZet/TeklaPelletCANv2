@@ -1,26 +1,28 @@
-## Niewydane (HA: zmiana nazw na PelletCAN)
+## 0.5.47 — PelletCAN: nowe nazwy i domena (bez zgodnosci wstecznej), wydania w osobnych repozytoriach, ukrywanie nieobecnych parametrow
+
+### HA: zmiana nazw na PelletCAN
 Czysta zmiana nazw bez aliasow i bez zgodnosci wstecznej (decyzja wlasciciela 2026-12-08). **Po aktualizacji: usunac stara integracje, dodac nowa, poprawic dashboardy** - opis: `docs/ZMIANA_NAZW_PELLETCAN.md`. `VERSION`/manifest bez zmiany numeru.
 - **HA:** domena i katalog `teklapelletcanv2` -> `pelletcan` (URL statyczne, komendy ws `pelletcan/*`, uslugi `pelletcan.probe|confirm_alarm`), widoczne nazwy `TeklaPellet*` -> `PelletCAN`, nazwa urzadzenia `PelletCAN` (z niej `*_pelletcan_*` w entity_id).
 - **Karty:** typy `pelletcan-classic-card` i `pelletcan-modern-card` (pliki JS przemianowane; aliasy `teklapelletcan-*` usuniete).
 - **DEV/testy/docs:** sciezki i nazwy elementow w `tools/card_dev`, `tools/test`, `tools/mock/ha_api_test.py`, generatorach, `ui/lite` (tytul PelletCAN) i dokumentacji HA.
 
-## Niewydane (HA i WWW: ukrywanie nieobecnych parametrow)
+### HA i WWW: ukrywanie nieobecnych parametrow
 Integracja HA i WWW lite (bez zmiany `VERSION`/manifestu; karty HA robi inny agent). Opis: `docs/HA_ABSENT.md`.
 - **HA:** `api.params_ex/state_ex` (zgodnosc wstecz), `coordinator.absent`, encje PID nieobecne w kotle = `unavailable` z atrybutem `powod` (wracaja po odpowiedzi), WS `read` dodaje `_absent`, diagnostyka ma `absent`. Test `tools/test/ha_absent_test.py`.
 - **WWW lite:** wiersze z PID w `absent` znikaja (etykieta i wartosc), puste grupy znikaja, odswiezanie cykliczne; atrapa `?absent=`/`?abslive=`; e2e + zrzuty.
 
-## Niewydane (parametry nieobecne)
+### parametry nieobecne
 **Modul ESP: OTA zalecane** (kontrakt addytywny, zgodny wstecz; klienci bez obslugi `absent` dzialaja jak dotad).
 - **ESP:** rozroznienie ABSENT (nie ma w kotle) / PENDING / chwilowy blad: PID jest nieobecny po 3 kolejnych nieudanych odczytach przy zywej magistrali albo od razu po SDO abort `0x06020000`/`0x06090011`; martwa magistrala nie oznacza niczego; powrot po pierwszym udanym odczycie; ponowne proby co 120 s; stan tylko w RAM. Pole `absent` w `/api/params`, `/api/p`, `/api/state`, `/api/v` i ramka WS `{"t":"absent"}` (`docs/PARAMETRY_NIEOBECNE.md`, `docs/API_ESP.md` 6b). Logika w `tekla_core/absent.hpp` z testami natywnymi.
 - **Skale dziesietne (STRONG, konwencja nazw producenta):** `[dC]`, `[d%]`, `[dm/s]`, `[0.1%]` bez `format.scale` = 1/10: `0x200A-0x200C`, `0x2166-0x2169`, `0x2305-0x2308`, `0x371B-0x371D`. Zapisywalne (`0x2166-2169`, `0x2305-2308`, `0x371B`) maja kodowanie zapisu x10 takze w `/api/param/<pid>` (wartosci surowe 300 -> 30,0). `0x2120` i `0x371F` bez zmian (niepotwierdzone). Wartosc `>= 1500` dC z `0x200A-0x200C` = brak czujnika (v1: surowe 19990).
 - **Atrapa/e2e:** symulacja kotla ze starszym firmware i test kontraktu `absent` (REST + WS, powrot po aktualizacji).
 
-## Niewydane (Android: ukrywanie nieobecnych parametrow)
+### Android: ukrywanie nieobecnych parametrow
 
 - Android: parametr, ktorego kociol realnie nie ma (pole `absent` z `GET /api/params`, np. `0x400C` na starszym firmware), jest ukrywany calkowicie: wiersze list nastaw (w tym Statystyki, Nazwy CO), Konfiguracja, wskazniki/odczyty warunkowe kafli, Test wyjsc, tryby w oknie Zasilanie, wiersze Jezyk i Alarm dzwiekowy. Pusta grupa/poziom znika razem z naglowkiem. PID, ktory pozniej dostal wartosc, wraca; stan tylko w pamieci (nie zapisywany). Starszy modul bez pola `absent` - zachowanie bez zmian.
 - Demo/CI: `--es absent "0x400C,0x372A"`. Opis: `docs/ANDROID_ABSENT.md`.
 
-## Niewydane (karty: ukrywanie nieobecnych parametrow)
+### karty: ukrywanie nieobecnych parametrow
 Tylko karty HA (`teklapelletcan-card.js`, `teklapelletcan-modern-card.js`) i DEV; bez zmiany `VERSION`/manifestu. Restart HA + Ctrl+F5 po aktualizacji. Wymaga modulu/integracji zwracajacych `_absent` w `teklapelletcanv2/read` (starsze: karty dzialaja jak dotad). Opis: `docs/KARTA_ABSENT.md`.
 - **Karty classic i modern:** parametry nieobecne w kotle (`_absent` w odpowiedzi `read`, np. 0x400C "Temperatura CO dla -10C") znikaja calkowicie z list nastaw, Konfiguracji i Statystyk (wiersz z etykieta i wartoscia; pusty naglowek grupy poziomu tez); instancje CO wg baza + n - 1; wiersz "Nazwa" znika, gdy brak czesci 1; tryb `mirror` tak samo.
 - `_absent` nie jest traktowane jak PID przy scalaniu odpowiedzi; PID, ktory pozniej dostal wartosc, wraca na liste; po zgloszeniu `_absent` odpytywanie list trwa ok. 15 s zamiast ok. 10 s.
@@ -179,7 +181,7 @@ Zgłoszenie: „karta CO jakaś goła, brakuje widgetów”. Przyczyna: ekrany p
 - **Uwaga:** jeśli w CO1 zmieniałeś nastawy, myśląc, że to CO2, sprawdź wartości w obu obwodach. Zapis w CO2–4 nie był wcześniej weryfikowany na kotle; weryfikacja wymaga konfiguracji z więcej niż jednym obwodem (0x2105 ≥ 2).
 - Interfejs WWW (lite) — prototyp na atrapie dołączony do repo (`ui/lite/`, `docs/WWW_LITE.md`).
 
-## Niewydane (www lite)
+### www lite
 - Eksperymentalny lekki interfejs WWW (jedna strona, zwijane sekcje, czysty JS, ~16 KB gzip): `ui/lite/`, `tools/build_lite.py` (buduje jeden `ui/lite/dist/index.html`), `docs/WWW_LITE.md`, zrzuty `docs/zrzuty_www_lite/`, workflow `pages.yml` (tylko ręcznie). Atrapa API w przeglądarce (`?mock=1`); z prawdziwym modułem nieprzetestowany. Nie zmienia karty, firmware ani Androida.
 
 ## 0.5.35 — HA: aktualizacja firmware modułu bez internetu w module

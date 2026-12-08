@@ -47,11 +47,11 @@ Więcej: [zrzuty Androida](docs/zrzuty_android/), [karta modern](docs/zrzuty_kar
 
 1. **Wgraj firmware do modułu** przez przeglądarkę (Chrome/Edge): [web installer](https://gieoerzet.github.io/TeklaPelletCANv2/installer/) ([opis](docs/WEB_INSTALLER.md)).
 2. **Skonfiguruj moduł** (Wi-Fi, hasło urządzenia, kod odzyskiwania - zapisz go!) aplikacją Android przez Bluetooth albo stroną serwisową ([instrukcja](docs/dokumentacja/01_INSTALACJA_MODULU.md)).
-3. **Home Assistant:** HACS → ⋮ → Własne repozytoria → `https://github.com/GieOeRZet/teklapelletcanv2` (Integracja) → pobierz → **restart HA** → *Dodaj integrację → TeklaPelletCANv2* → hasło urządzenia, uprawnienie *Tylko odczyt* (domyślnie) lub *Odczyt i zapis* ([instrukcja](docs/dokumentacja/02_HOME_ASSISTANT.md)).
+3. **Home Assistant:** HACS → ⋮ → Własne repozytoria → `https://github.com/GieOeRZet/teklapelletcanv2` (Integracja) → pobierz → **restart HA** → *Dodaj integrację → PelletCAN* → hasło urządzenia, uprawnienie *Tylko odczyt* (domyślnie) lub *Odczyt i zapis* ([instrukcja](docs/dokumentacja/02_HOME_ASSISTANT.md)).
 4. **Dodaj kartę** na pulpicie ([karty](docs/dokumentacja/03_KARTY_HA.md)):
 
    ```yaml
-   type: custom:teklapelletcan-card          # albo custom:teklapelletcan-modern-card
+   type: custom:pelletcan-classic-card          # albo custom:pelletcan-modern-card
    ```
 
 5. **Android:** pobierz `TeklaPellet.apk` z [wydania](https://github.com/GieOeRZet/TeklaPelletCANv2/releases/latest) i sparuj moduł ([instrukcja](docs/dokumentacja/04_ANDROID.md)).
@@ -126,7 +126,7 @@ Kocioł jest prawdziwy. Moduł jest bramką: zapis tylko tokenem z uprawnieniem 
 | Katalog | Zawartość |
 |---|---|
 | `esp/` | firmware ESP32-C6 (ESP-IDF 5.4); rdzeń `components/tekla_core` testowalny na hoście |
-| `custom_components/teklapelletcanv2/` | integracja Home Assistant i karty (`www/`) |
+| `custom_components/pelletcan/` | integracja Home Assistant i karty (`www/`) |
 | `android/` | aplikacja Android (Kotlin + Compose) |
 | `data/` | model urządzenia (`device_model.json`), menu, poziomy dostępu |
 | `ui/` | modele wspólne klientów, bitmapy panelu, prototyp lekkiego WWW (ESP go nie serwuje) |

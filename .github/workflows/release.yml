@@ -81,7 +81,7 @@ jobs:
           printf '{"version":"%s","fw":"tekla_pellet.bin","apk":"TeklaPellet.apk"}' "$V" > out/latest.json
           # opis wydania = sekcja tej wersji z docs/CHANGELOG.md (aplikacja i HA pokazuja ja jako „Co nowego”)
           awk -v v="$V" '/^## /{p = ($2 == v)} p' docs/CHANGELOG.md > notes.md; [ -s notes.md ] || echo "Zobacz docs/CHANGELOG.md" > notes.md
-          gh release create "$TAG" out/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "TeklaPelletCANv2 $V" --notes-file notes.md
+          gh release create "$TAG" out/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "PelletCAN $V" --notes-file notes.md
   # Publiczne repozytoria z samymi plikami wydan (bez kodu zrodlowego): firmware -> TeklaPelletCANv2_flash, APK -> TeklaPelletDROIDv2,
   # integracja HA + karty -> TeklaPelletHA_v2. Wymaga sekretu PUBLISH_TOKEN (fine-grained PAT, Contents: read/write do tych trzech repo); bez niego job sie pomija.
   publish-public:
