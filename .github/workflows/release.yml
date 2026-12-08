@@ -117,10 +117,10 @@ jobs:
         run: |
           set -e
           V="$(tr -d ' \r\n' < VERSION)"
-          git clone --depth 1 "https://x-access-token:${PUBLISH_TOKEN}@github.com/GieOeRZet/TeklaPelletHA_v2.git" ha
-          rm -rf ha/custom_components; mkdir -p ha/custom_components; cp -r custom_components/* ha/custom_components/; cp hacs.json ha/hacs.json
-          find ha -name __pycache__ -prune -exec rm -rf {} +
-          cd ha
+          git clone --depth 1 "https://x-access-token:${PUBLISH_TOKEN}@github.com/GieOeRZet/TeklaPelletHA_v2.git" ha_pub
+          rm -rf ha_pub/custom_components; mkdir -p ha_pub/custom_components; cp -r custom_components/* ha_pub/custom_components/; cp hacs.json ha_pub/hacs.json
+          find ha_pub -name __pycache__ -prune -exec rm -rf {} +
+          cd ha_pub
           git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
           git add -A
           if ! git diff --cached --quiet; then git commit -m "PelletCAN $V"; git push origin main; fi
