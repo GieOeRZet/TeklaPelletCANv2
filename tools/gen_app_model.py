@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Wspolny model aplikacji (WWW + Android): ui/gen/app.json oraz android/app/src/main/assets/app.json.
 Zrodla: data/device_model.json (konfiguracja kotla, harmonogramy, listy), data/menu_rows.json (menu z warunkami), tools/app_spec.py (ekrany, demo).
-Uzycie: python3 tools/gen_app_model.py"""
+Uzycie: python3 tools/gen_app_model.py   (potem skopiowac ui/gen/app.json do custom_components/pelletcan/www/app.json - CI porownuje kopie)"""
 import json, os, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import app_spec as S
+import re_block   # blok `re`: ustalenia RE 2026-12-08 (sekcja uzupelnienia_re modelu + klucze); patrz tools/re_block.py i docs/DANE_MODEL_ZMIANY_2026-12-08.md
 m = json.load(open(os.path.join(ROOT, "data", "device_model.json"), encoding="utf-8"))
 menu = json.load(open(os.path.join(ROOT, "data", "menu_rows.json"), encoding="utf-8"))["rows"]
 cfg_rows = []
@@ -27,6 +28,7 @@ out = {
     "menu": menu, "screens": S.SCREENS, "status": S.STATUS, "config": cfg_rows,
     "schedules": {"circuits": sched, "days": S.DAYS, "day_names": S.DAY_NAMES, "default_mask": 4194240, "bits": 24, "comfort_bit": 1, "note": "maska 24-bit na dzien: bit h = godzina h:00-h+1:00; 1 = komfort, 0 = eko; zapis 42 idx_lo idx_hi 01 u32LE"},
     "program_modes": S.PROGRAM_MODES, "boiler_images": S.BOILER_IMAGES, "pump_frames": S.PUMP, "demo": S.DEMO,
+    "re": re_block.build(),
 }
 for p in (os.path.join(ROOT, "ui", "gen", "app.json"), os.path.join(ROOT, "android", "app", "src", "main", "assets", "app.json")):
     os.makedirs(os.path.dirname(p), exist_ok=True); json.dump(out, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

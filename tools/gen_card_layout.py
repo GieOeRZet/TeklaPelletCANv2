@@ -53,6 +53,17 @@ for src, nm in ((L, names), (CF, {'9_screen': 'KASKADA', '10_screen': 'MAGAZYN'}
         if n['node'] in nm:
             (it, dl), u = screen(n['widgets']); layout['screens'][nm[n['node']]] = it; layout['dialogs'][nm[n['node']]] = dl; allbm |= u
 (it, dl), u = screen(H); layout['screens']['HOME'] = it; layout['dialogs']['HOME'] = dl; allbm |= u
+# RE 2026-12-08 (ui_model/model_uzupelnienia_re.json: info): INFO - linie 2 i 3 maja w inwentarzu szerokosc 148/125 i wyrownanie do prawej z tabeli TypedText 492, a panel rysuje je od x=40 w lewo
+# (zrzuty info_L1_*.png): pola widgetu 'w' (szerokosc) i 'al' (nadpisanie wyrownania: 0 = lewo) - stare karty ich nie znaja i je ignoruja. Linia 3 (videRoom PIN) ma 'skip': 1 (decyzja produktu).
+# Widget daty serwisu (tid 84, 40,232) nie wystepuje w inwentarzu (domyslnie niewidoczny) - dopisany jako 'info_service' (vis 0; regula widocznosci: rules.json INFO).
+URE = json.load(open(os.path.join(D, 'ui_model', 'model_uzupelnienia_re.json'), encoding='utf-8'))
+_info = {it['id']: it for it in layout['screens']['INFO']}
+for ln in URE['info']['lines']:
+    if ln['widget'] == 'info_service':
+        layout['screens']['INFO'].append({'id': 'info_service', 'x': ln['xy'][0], 'y': ln['xy'][1], 'w': 300, 'h': 25, 'vis': 0, 'k': 'txt', 'tid': ln['tid']})
+    elif ln['id'] in ('model', 'pin'):
+        it = _info[ln['widget']]; it['w'] = 440; it['al'] = 0
+        if ln.get('skip'): it['skip'] = 1
 os.makedirs(os.path.join(WWW, 'bm'), exist_ok=True)
 src = os.path.join(D, 'bitmaps', 'png')
 for fn in sorted(os.listdir(src)):   # komplet 188 bitmap panelu (id = numer pliku)

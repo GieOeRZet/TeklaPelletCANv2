@@ -7,6 +7,10 @@ Elementy bez pokrycia w danych sa zapisane jako LUKI ("gaps") i NIE sa rysowane.
 Format wyjscia (rules.json): {"v":1,"screens":{WEZEL:{"w":{id_widgetu:{"d":domyslna_widocznosc,"g":id_rodzica_kontenera,"e":dowod,"c":[klauzule]}},"pids":[...],"gaps":[...]}}}
 Klauzule: v (widocznosc: p,m{wartosc:0/1},g=wynik dla niezerowych spoza m) | v2 (widocznosc: a=[[pid,op,wartosc]..] wszystkie, albo dowolny gdy any=1) | b (bitmapa: p,m) | x (tekst: s=zrodlo)
  | p (polozenie bezwzgledne: p,m{wartosc:[x,y]}) | a (x za tekstem innego widgetu: w,dx) | f (animacja klatek, gdy PID != 0: p,i,per).
+ROZSZERZENIA 2026-12-08 (RE: docs/RE_UZUPELNIENIA_*; dane: ui_model/model_uzupelnienia_re.json; specyfikacja dla kart i Androida: docs/DANE_MODEL_ZMIANY_2026-12-08.md). ZGODNE WSTECZ: stare karty ignoruja nieznane
+klauzule (t) i nieznane pola, a widgety z nowymi klauzulami maja 'd' ustawione tak, ze bez obslugi klauzuli zachowuja dotychczasowy wyglad. Nowe klauzule: vl (widocznosc zatrzasnieta przy wejsciu na ekran: p,not,div) | l (poziom PIN >= min) |
+bq (bitmapa wg progow: p,r=[[min|null,max|null,bm]..],when) | fe (animacja klatek, gdy PID == eq: p,eq,i,per) | ch (przyciecie wysokosci od dolu: num,den,max). Nowe zrodla tekstu s: ver (wersja 0x3664, sfx) | tbl+by (tabela tables[tbl] wg wartosci PID by; color{sel,c,def})
+| date (Unix UTC -> d.m.rrrr) | sw (dwa PID-y 'vA.B', pfx) | calc (wzor na wielu PID-ach, np. buf_energy) | nodata{raw,div,txt,color,blink} (brak danych: wartosc surowa 20022). Ekrany INFO i HOME dodane do screens (karty classic/modern rysuja je dotad z kodu).
 Zrodlo tekstu s: {p,d,u,k,dc}=wartosc PID z d miejscami i przyrostkiem u (k = mnoznik dla wartosci z odczytu 'read' - modul zwraca tam surowe liczby; dc = podziel przez 10, gdy wartosc >= 100, bo modul oddaje czesc nastaw w dC, a czesc w C) | {lit} | {sel,c{wartosc:s},auto[s_komfort,s_eco]} | {ver:[pid_przed_kropka,pid_po_kropce]} | {nm:[pid1,pid2,pid3]} (3 czesci nazwy, 4 znaki w u32 big-endian, ciag urywa sie na pierwszym znaku NUL) | {hm:pid} (minuty jako g:mm) | {hms:[pid_a,mnoznik,pid_b]}.
 Widgety 'osierocone' (parent==0 w inwentarzu, nie dolaczone do drzewa widgetow) NIE sa rysowane przez oryginal (MEASURED w emulatorze: wartosc w buforze tekstu sie zmienia, na ekranie nic) - generator ich nie emituje.
 Instancje CO2-4: PID-y = baza + (n-1) (zasada z CHANGELOG 0.5.36; CO2 sprawdzone na pid_diff_3_screen.json, CO3/CO4 = INFERENCE)."""
@@ -20,6 +24,8 @@ hx = lambda n: '0x%04X' % n
 INV = {}
 for f, key in (('widgets_inv_pass61_L0.json', 'L0'), ('widgets_inv_pass65_cascade_fuelstore_L0.json', 'CF')):
     for n in J(D, f): INV[(key, n['node'])] = {w['this']: w for w in n['widgets']}
+INV[('H', 'home')] = {w['this']: w for w in J(D, 'widgets_inv_pass65_home_L0.json')[0]['widgets']}
+URE = J(D, 'ui_model', 'model_uzupelnienia_re.json')   # ustalenia RE 2026-12-08 (builder: analiza/tools/build_model_uzupelnienia_re.py)
 
 def meas(fname, pid, wid, field):
     """Przebieg pomiarowy {wartosc(str): pole} dla widgetu wid przy zmianie PID (pole: vis|bmp|text|rect)."""
@@ -49,7 +55,7 @@ def scr(name): return out['screens'].setdefault(name, {'w': {}, 'pids': set(), '
 def pids_of(o, acc):
     if isinstance(o, dict):
         for k, v in o.items():
-            if k in ('p', 'sel') and isinstance(v, str) and v.startswith('0x'): acc.add(v)
+            if k in ('p', 'sel', 'ver', 'by', 'date', 'num', 'den', 'lo', 'hi') and isinstance(v, str) and v.startswith('0x'): acc.add(v)
             else: pids_of(v, acc)
     elif isinstance(o, list):
         for v in o:
@@ -67,6 +73,8 @@ def add(S, inv, wid, ev, *clauses):
 def group(S, inv, gid, ev, *clauses):
     """Kontener (widget bez bitmapy/tekstu) z regula widocznosci; jego dzieci dostaja 'g'. Musi byc dodany PRZED dziecmi."""
     w = inv[gid]; ent = S['w'].setdefault(gid, {'d': 1 if w['vis'] == 1 else 0, 'e': ev, 'c': []}); ent['c'] += list(clauses); pids_of(list(clauses), S['pids']); ent['grp'] = 1
+
+def dflt(S, wid, d): S['w'][wid]['d'] = d   # wymusza domyslna widocznosc widgetu (karty bez obslugi nowych klauzul zachowuja wtedy dotychczasowy wyglad: d=0 -> niewidoczny)
 
 def gap(S, txt): S['gaps'].append(txt)
 
@@ -132,8 +140,20 @@ def bufor():
     S = scr('BUFOR'); inv = INV[('L0', '8_screen')]
     add(S, inv, '0x20016994', 'MEASURED(emu_probe 2026-12-03: wstrzyknieto 0x2280=66 -> tekst 66; wartosc zadana gornej temperatury, rejestr live)', {'t': 'x', 's': {'p': '0x2280', 'd': 0}})
     add(S, inv, '0x20016924', 'MEASURED(emu_probe 2026-12-03: wstrzyknieto 0x2115=70 -> tekst 70)', {'t': 'x', 's': {'p': '0x2115', 'd': 0}})
-    gap(S, 'Teksty T1..T3 (0x200169cc/0x20016a04/0x20016a3c, 0,80/120/160): zrodla 0x3171/0x3172/0x3173 (MEASURED, 1 miejsce, np. 55.4), ale vis=0 w ZADNEJ z 8 zmierzonych konfiguracji (0x2105/2106/2107/2108, 0x3011, 0x2282, 0x3606 0..2, wszystkie temperatury) - warunek widocznosci OPEN, nie rysowane.')
-    gap(S, 'Teksty \'%\' (0x20016a74, 75,118) i \'#°C\' (0x20016aac, 416,195) sa osierocone (parent == 0) i NIE sa rysowane w oryginale - MEASURED (zrzut bufora z temperaturami 45/60/50/40: brak ich na ekranie mimo wartosci 37..47 w buforze tekstu). Karta ich nie rysuje.')
+    # RE 2026-12-08 (uzupelnienia_kaskada_magazyn_info_bufor.json -> model_uzupelnienia_re.json: bufor): T1-T3, '%' i 'N degC' - dawniej luki (OPEN)
+    B = URE['bufor']; ent = lambda x: x['ev'].split(' ')[0]
+    for t in B['t_sensors']['items']:   # T1-T3: widoczne, gdy wartosc != 20022 W CHWILI WEJSCIA na ekran (zatrzask); d=0 (inwentarz): karty bez klauzuli 'vl' ich nie rysuja, jak dotad
+        v = t['visible']
+        add(S, inv, t['widget'], 'MEASURED+STRONG(RE 2026-12-08: widocznosc zatrzasnieta przy wejsciu, brak danych = 20022; tekst %d.%d + degC, skala 0.1: surowe 549 -> 55.0)', {'t': 'vl', 'p': t['pid'], 'not': v['not_raw'], 'div': v['div']}, {'t': 'x', 's': {'p': t['pid'], 'd': 1, 'u': '\u00b0C', 'k': 0.1}})
+        dflt(S, t['widget'], 0)
+    pc, calc = B['percent'], B['percent']['formula']
+    add(S, inv, pc['widget'], 'MEASURED(RE 2026-12-08: 24 punkty; wartosc liczy panel wzorem z calc; widoczny tylko przy poziomie PIN >= 1)', {'t': 'l', 'min': pc['level_min']},
+        {'t': 'x', 's': {'p': pc['pid'], 'd': 0, 'u': '%', 'calc': {'op': calc['id'], 'ps': calc['ps'], 'k': 0.1, 'lo': calc['lo'], 'hi': calc['hi'], 'expr': 'floor(clamp(100*avg((T-lo)/(hi-lo)),0,100))'}}})
+    dflt(S, pc['widget'], 0)
+    rq = B['required_temp']
+    add(S, inv, rq['widget'], 'MEASURED(relacja 0x2115 + 0x299B) + STRONG(setter); nazwa INFERENCE; widoczny tylko przy poziomie PIN >= 1 (RE 2026-12-08)', {'t': 'l', 'min': rq['level_min']}, {'t': 'x', 's': {'p': rq['pid'], 'd': 0, 'u': '\u00b0C'}})
+    dflt(S, rq['widget'], 0)
+    gap(S, "T1..T3, '%' i 'N degC' (RE 2026-12-08): T1-T3 widoczne gdy wartosc != 20022 w chwili wejscia na ekran (klauzula vl, zatrzask do ponownego wejscia); '%' (0x3174, wzor calc) i 'N degC' (0x2211) dodawane do widoku tylko przy poziomie PIN >= 1 (klauzula l); dawniej oba uznane za 'osierocone'. Stare karty (bez vl/l) ich nie rysuja (d=0).")
 
 # ---------------------------------------------------------------- SOLARY (7_screen)
 def solary():
@@ -152,7 +172,9 @@ def kaskada():
              ('0x20016e50', '0x20016eac', 'SLAVE 3', '0x20016ee4', '0x200C', '0x20016f1c', '0x200F', '0x20016f54', '0x3514', '0x20016f8c')]
     for g, wn, lab, wt, pt, wr, pr, wl, pl, wi in units:
         add(S, inv, wn, 'MEASURED(wartosc statyczna z inwentarza)', {'t': 'x', 's': {'lit': lab}})
-        add(S, inv, wt, 'MEASURED(znak stopnia jest czescia tekstu wartosci; 0x200A..C to surowe dC w odczycie read - mnoznik k=0.1)', {'t': 'x', 's': {'p': pt, 'd': 1, 'u': '\u00b0', 'k': 0.1}})
+        snd = {'p': pt, 'd': 1, 'u': '\u00b0', 'k': 0.1}
+        if lab != 'MASTER': nd = URE['kaskada']['temp_text']['no_data']; snd['nodata'] = {'raw': nd['raw'], 'div': nd['div'], 'txt': nd['txt'], 'color': nd['color'], 'blink': nd['blink']['ms']}   # RE 2026-12-08: brak danych slave (20022) = '---' czerwone, migajace (MEASURED zrzut + STRONG kod)
+        add(S, inv, wt, 'MEASURED(znak stopnia jest czescia tekstu wartosci; 0x200A..C to surowe dC w odczycie read - mnoznik k=0.1)' + ('' if lab == 'MASTER' else '+MEASURED/STRONG(RE 2026-12-08: nodata 20022 -> --- czerwone, miganie 20 tikow = 500 ms INFERENCE)'), {'t': 'x', 's': snd})
         add(S, inv, wr, 'MEASURED', {'t': 'x', 's': {'p': pr, 'd': 0, 'u': '\u00b0'}})
         add(S, inv, wl, 'MEASURED', {'t': 'x', 's': {'p': pl, 'd': 0}})
         add(S, inv, wi, 'MEASURED')
@@ -167,13 +189,46 @@ def magazyn():
     S = scr('MAGAZYN'); inv = INV[('CF', '10_screen')]; f = 'pid_diff_MAGAZYN.json'
     add(S, inv, '0x200169bc', 'MEASURED(vis 0x3529: czujnik rezerwy)', {'t': 'v', 'p': '0x3529', 'm': vmap(f, '0x3529', '0x200169bc')}, {'t': 'v', 'p': '0x352A', 'm': {'1': 0}})     # bm29 = czujnik nie zadzialal
     add(S, inv, '0x20016990', 'MEASURED(emu_probe 2026-12-03: 0x3529=1 i 0x352A=1 -> bm30 widoczna; 0x3529=1 i 0x352A=0 -> bm29 widoczna)', {'t': 'v2', 'a': [['0x3529', '==', 1], ['0x352A', '==', 1]]})
-    add(S, inv, '0x20016964', 'INFERENCE(0x3524 External fuel storage level sens. state: 0 -> bm29, 1 -> bm30)', {'t': 'v', 'p': '0x3524', 'm': {'0': 1, '1': 0}})
-    add(S, inv, '0x20016938', 'INFERENCE(0x3524)', {'t': 'v', 'p': '0x3524', 'm': {'0': 0, '1': 1}})
-    add(S, inv, '0x200168fc', 'INFERENCE(0x3522 External fuel storage motor 1 state; klatki 36..38 jak podajnik w Palniku)', {'t': 'f', 'p': '0x3522', 'i': [36, 37, 38], 'per': 350})
-    add(S, inv, '0x200168c0', 'INFERENCE(0x3523 motor 2 state; klatki 40..42)', {'t': 'f', 'p': '0x3523', 'i': [40, 41, 42], 'per': 350})
-    gap(S, 'Para bm29/bm30 przy 0x3529/0x352A: MEASURED (emu_probe 2026-12-03). Powiazania 0x3522/0x3523 (silniki, klatki 36..38 / 40..42) i 0x3524 (czujnik poziomu) pozostaja INFERENCE: firmware nadpisuje te stany po wstrzyknieciu ramka 0x584 (stored = 0 po 3 powtorzeniach), wiec w emulatorze nie da sie ich zmienic - zrodlem sa wejscia modulu CAN IO. OPEN do potwierdzenia na kotle.')
+    # RE 2026-12-08: powiazania z kodu setterow (0x0805684C silniki, 0x08056894 czujnik poziomu) = FACT-STATIC (dawniej INFERENCE); bm29 = szara kropka, bm30 = zielona
+    add(S, inv, '0x20016964', 'FACT-STATIC(setter 0x08056894; 0x3524 == 0 -> bm29 szara kropka; != 0 -> ukryta)', {'t': 'v', 'p': '0x3524', 'm': {'0': 1, '1': 0}, 'g': 0})
+    add(S, inv, '0x20016938', 'FACT-STATIC(setter 0x08056894; 0x3524 != 0 -> bm30 zielona kropka)', {'t': 'v', 'p': '0x3524', 'm': {'0': 0, '1': 1}, 'g': 1})
+    add(S, inv, '0x200168fc', 'FACT-STATIC(setter 0x0805684C; 0x3522 != 0 -> podajnik 1 widoczny i animowany bm36-38 co 350 ms, 0 -> ukryty)', {'t': 'f', 'p': '0x3522', 'i': [36, 37, 38], 'per': 350})
+    add(S, inv, '0x200168c0', 'FACT-STATIC(setter 0x0805684C; 0x3523 != 0 -> podajnik 2 widoczny i animowany bm40-42 co 350 ms, 0 -> ukryty)', {'t': 'f', 'p': '0x3523', 'i': [40, 41, 42], 'per': 350})
+    gap(S, 'Para bm29/bm30 przy 0x3529/0x352A: MEASURED (emu_probe 2026-12-03). Powiazania 0x3522/0x3523 (silniki) i 0x3524 (czujnik poziomu): FACT-STATIC z kodu setterow (RE 2026-12-08; firmware nadpisuje te stany po wstrzyknieciu ramka 0x584, wiec nie dalo sie ich zmierzyc w emulatorze).')
 
-for fn in (kociol, palnik, cwu, solary, bufor, kaskada, magazyn): fn()
+# ---------------------------------------------------------------- INFO (10_screen z pass61) - RE 2026-12-08: linia 2 = nazwa modelu, data serwisu, liczba w rogu; linia 3 (videRoom PIN) pominieta
+def info():
+    S = scr('INFO'); inv = INV[('L0', '10_screen')]; I = {l['id']: l for l in URE['info']['lines']}
+    inv.setdefault('info_service', {'this': 'info_service', 'parent': '0x0', 'vis': 0, 'role': 'text', 'text_id': 84, 'bitmap_id': None})   # widget daty serwisu nie wystepuje w inwentarzu (domyslnie 0 = niewidoczny)
+    add(S, inv, I['version']['widget'], 'STRONG+MEASURED(0x3664: v<2100 %d.%d%d, v>=2100 %d.%d%d%d; sufiks TE = stala panelu)', {'t': 'x', 's': {'ver': '0x3664', 'sfx': I['version']['suffix']}})
+    add(S, inv, I['model']['widget'], 'MEASURED(RE 2026-12-08: nazwa z tabeli tables.model_names wg 0x0004; numer spoza tabeli = brak linii; kolor czerwony gdy 0x0005 == 1)',
+        {'t': 'x', 's': {'tbl': 'model_names', 'by': '0x0004', 'color': {'sel': '0x0005', 'c': {'1': '#ff0000'}, 'def': '#ffffff'}}})
+    add(S, inv, I['controller']['widget'], 'STRONG(stala)', {'t': 'x', 's': {'lit': I['controller']['text']}})
+    add(S, inv, I['corner']['widget'], 'STRONG(flaga CRC obrazu panelu: na sprawnym panelu zawsze 1) + MEASURED(wyswietlanie)', {'t': 'x', 's': {'lit': I['corner']['const']}})
+    add(S, inv, I['service_date']['widget'], 'MEASURED+STRONG(RE 2026-12-08: 0x3718 Unix UTC -> d.m.rrrr bez zer; widoczny tylko gdy != 0; tekst tid 84 ma prefiks Nastepny serwis)', {'t': 'v', 'p': '0x3718', 'm': {'0': 0}, 'g': 1}, {'t': 'x', 's': {'date': '0x3718'}})
+    gap(S, "Linia 3 (0x20016364, 'videRoom PIN %d'): POMINIETA decyzja produktu 2026-12-08 - wartosc zalezy od unikalnego ID procesora konkretnego panelu (suma polowek ID mod 10000), klient jej nie policzy; zwiazek z PID 0x2170 OPEN.")
+    gap(S, 'INFO nie ma nastaw ani przejsc poza naglowkiem (< MENU, dom). Zdjecie prawdziwego panelu (v2.118) ma uklad 3-liniowy i liczbe po lewej (OPEN: brak binarki 2.118).')
+
+# ---------------------------------------------------------------- HOME (pass65_home) - RE 2026-12-08: wskazniki Pulpitu (reset, WiFi, czujnik radiowy), tryb kotla, kropki paliwa, pora roku
+def home():
+    S = scr('HOME'); inv = INV[('H', 'home')]; H = URE['home']
+    r = H['reset_required']; add(S, inv, r['widget'], 'MEASURED(%s != 0 -> bm156 widoczna)' % r['pid'], {'t': 'v', 'p': r['pid'], 'm': {'0': 0}, 'g': 1})
+    w = H['wifi']; add(S, inv, w['widget'], 'STRONG+MEASURED(0x373D: 0 ukryta, 1 animacja 153-154-155, 2 wg sily 0x373C: <33 bm155, 33..65 bm154, >=66 bm153; tempo animacji INFERENCE)',
+                       {'t': 'v', 'p': w['state_pid'], 'm': {'0': 0}, 'g': 1}, {'t': 'bq', 'p': w['signal_pid'], 'when': [w['state_pid'], '==', 2], 'r': [[b.get('min'), b.get('max'), b['bm']] for b in w['signal_bm']]},
+                       {'t': 'fe', 'p': w['state_pid'], 'eq': 1, 'i': w['bitmaps'], 'per': w['anim_per_ms']})
+    rs = H['radio_sensor']
+    for c in rs['cells']:
+        sw = {'sw': c['pids'], 'pfx': 'v'} if 'pids' in c else {'p': c['pid'], 'd': 0}
+        add(S, inv, c['widget'], 'MEASURED(przy %s == %d wiersz czujnika radiowego y=%d; wartosc z %s)' % (rs['when'][0], rs['when'][2], rs['y'], ','.join(c.get('pids') or [c['pid']])), {'t': 'v', 'p': rs['when'][0], 'm': {'0': 0, '1': 0, '2': 1}}, {'t': 'x', 's': sw})
+    fd = H['fuel_dots']
+    group(S, inv, fd['container'], 'MEASURED+STRONG(rezerwa 0x3602 != 0 -> kropki ukryte; wysokosc kontenera px = floor(29*floor(100*0x3601/0x3600)/100))', {'t': 'v', 'p': fd['reserve_pid'], 'm': {'0': 1, '1': 0}}, {'t': 'ch', 'num': fd['fuel_pid'], 'den': fd['tank_pid'], 'max': fd['max_px']})
+    add(S, inv, fd['image_widget'], 'MEASURED+STRONG(bm52 odslaniana od dolu o px wierszy)')
+    add(S, inv, fd['outline_widget'], 'MEASURED(0x3602 != 0 -> bm53 E pomaranczowa, inaczej bm51)', {'t': 'b', 'p': fd['reserve_pid'], 'm': {'0': fd['bm_outline'], '1': fd['bm_outline_reserve']}})
+    mi = H['mode_icons']; add(S, inv, mi['home_widget'], 'MEASURED(ikony trybu kotla 0x2002: 0 bm133, 1 bm135, 2 bm122, 3 bm128; nazwy tekstowe INFERENCE)', {'t': 'b', 'p': mi['pid'], 'm': {k: v for k, v in mi['map'].items()}})
+    se = H['season']; add(S, inv, se['widget'], 'STRONG(setter 0x0802DB2E: 0x3729 == 1 -> bm180 lato, inaczej bm181; widocznosc wg 0x3505 != 0); pomiar emulatora nierozstrzygajacy (OPEN)', {'t': 'v', 'p': '0x3505', 'm': {'0': 0, '1': 1, '2': 1}}, {'t': 'b', 'p': se['pid'], 'm': {'1': 180, '0': 181}})
+    gap(S, 'Wskazniki Pulpitu z RE 2026-12-08; karty classic/modern rysuja Pulpit z kodu (nie czytaja tego ekranu) - tu dane i specyfikacja klauzul (docs/DANE_MODEL_ZMIANY_2026-12-08.md). Stan 0x3607 (czujnik rezerwy) i progi alarmow paliwa 0x32/0x33: OPEN.')
+
+for fn in (kociol, palnik, cwu, solary, bufor, kaskada, magazyn, info, home): fn()
 for n in range(4): co(n)
 
 # kontrola zgodnosci: CO2 wyprowadzone przesunieciem CO1 == surowy pomiar pid_diff_3_screen.json
@@ -184,6 +239,9 @@ for wid, pid1, pid2 in (('0x20017584', '0x22A1', '0x22A2'), ('0x2001760c', '0x22
             for k in a:
                 if k in b and a[k] != b[k]: sys.exit('NIEZGODNOSC CO1 vs CO2: %s %s %s' % (wid, fld, k))
 
+out['tables'] = {'model_names': URE['tables']['model_names']['items']}   # RE 2026-12-08: numer zestawu 0x0004 -> nazwa modelu (INFO linia 2); zrodlo tekstu s.tbl
+out['ext'] = {'version': 2, 'ev': 'RE 2026-12-08', 'doc': 'docs/DANE_MODEL_ZMIANY_2026-12-08.md', 'clauses': ['vl', 'l', 'bq', 'fe', 'ch'], 'sources': ['ver', 'tbl', 'date', 'sw', 'calc', 'nodata'],
+              'compat': 'v pozostaje 1: stare karty ignoruja nieznane klauzule i pola; widgety z nowymi klauzulami maja d=0 albo reguly zgodne z dotychczasowymi'}
 for S in out['screens'].values(): S['pids'] = sorted(S['pids'])
 out['evidence'] = 'MEASURED/FACT/INFERENCE per widget (pole e); luki w polu gaps'
 json.dump(out, open(os.path.join(WWW, 'rules.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

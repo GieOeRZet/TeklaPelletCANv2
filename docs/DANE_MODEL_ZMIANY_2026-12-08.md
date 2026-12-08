@@ -1,0 +1,50 @@
+# Dane modelu: zmiany z RE 2026-12-08 i specyfikacja dla kart oraz Androida
+
+Źródła RE: `RE_UZUPELNIENIA_KASKADA_MAGAZYN_INFO_BUFOR_2026-12-08.md`, `RE_UZUPELNIENIA_EDYTORY_PROGI_2026-12-08.md`. Etykiety dowodów: MEASURED / STRONG / FACT-STATIC / INFERENCE / OPEN / REJECTED.
+
+## 1. Droga danych (co jest czym)
+1. `analiza/.../ui_model/model_uzupelnienia_re.json` (builder `analiza/tools/build_model_uzupelnienia_re.py`) składa dwa pliki uzupełnień RE w postać konsumowalną.
+2. `analiza/tools/build_device_model.py` -> sekcja `uzupelnienia_re` w `device_model.json` (+ `format` 0x3171-3 i 0x2211, notka w `info_screen`); kopia do `data/device_model.json` (`cmp` w CI).
+3. Generatory: `tools/gen_esp_tables.py` (+ `gen_keys.py`: nazwy kluczy, `re_notes`, zamrożenie, `model.min.json`), `tools/gen_card_layout.py` (`layout.json`), `tools/gen_card_rules.py` (`rules.json`), `tools/gen_app_model.py` (`app.json` ze znacznikiem `re`, kopie: `ui/gen`, `android/.../assets`, `www/`), `tools/gen_ha_catalog.py` (bez zmian).
+4. Kolejność: model -> kopia -> `gen_esp_tables` -> `gen_card_layout` -> `gen_card_rules` -> `gen_app_model` (+ `cp ui/gen/app.json` i `model.min.json` do `www/` i `android/.../assets/`) -> `gen_ha_catalog`.
+5. **Zgodność wsteczna**: `rules.json` ma nadal `v:1`; nowe klauzule i pola są ignorowane przez obecny kod kart (pętle porównują `t` ze znanymi wartościami; nieznane źródło tekstu `s` daje „brak tekstu”, czyli widget ukryty). Widgety z nowymi klauzulami mają `d:0` (bądź reguły zgodne z dawnymi), więc obecne karty wyglądają jak dotąd. Zmiany widoczne dla starych kart: `layout.json` INFO (dodatkowe pola), `rules.json` BUFOR/KASKADA/MAGAZYN (evidence, `nodata`, `g` dla 0x3524), `pids` BUFOR (+0x2211, 0x3171-4, 0x2281, 0x2112/3 do odczytu w tle).
+
+## 2. Nowe konstrukcje reguł (`rules.json`, `ext.version = 2`)
+Wszystkie PID-y w polach `p`, `ps`, `by`, `num`, `den`, `lo`, `hi`, `ver`, `date`, `sw`; wartości „surowe” = jak w ścieżce PID (`pelletcan/read`), przy kluczach moduł oddaje wartości przeskalowane (porównuj `round(wartosc * div)`; pole `k` = 1/div tylko dla ścieżki PID i znika po przejściu na klucze). Wszystko poniżej: nowe pola nie istnieją w obecnym kodzie kart.
+
+| Konstrukcja | Semantyka | Przykład / ekran |
+|---|---|---|
+| klauzula `vl` `{p,not:[raw],div}` | widoczność „zatrzaśnięta przy wejściu”: przy wejściu na ekran (nie przy każdym rerenderze) czekaj na pierwszą znaną wartość `p`; widoczny, gdy `round(v*div)` nie należy do `not`; wynik trzymaj do opuszczenia ekranu (po wejściu 20022 nie ukrywa, brak wartości przy wejściu = ukryty do kolejnego wejścia; MEASURED) | BUFOR T1-T3: `{"t":"vl","p":"0x3171","not":[20022],"div":10}` + `x {p,d:1,u:"°C",k:0.1}` |
+| klauzula `l` `{min}` | widoczny tylko, gdy poziom PIN karty >= `min` (wynik łączony iloczynem z innymi klauzulami widoczności) | BUFOR „%” (0x20016a74) i „N°C” (0x20016aac): `{"t":"l","min":1}` |
+| `s.calc` `{op:"buffer_energy",ps,k,lo,hi}` | wartość wyliczana z wielu PID: `floor(clamp(100*avg_i((T_i-lo)/(hi-lo)),0,100))`, T_i w °C (0x2112, 0x2113, 0x3171-3; `k` mnoży wartość z ścieżki read), `lo` = 0x2281, `hi` = 0x2115. Gdy któryś T_i nieznany: pokaż wartość PID `p` (0x3174), jeśli znana; brak = ukryj. MEASURED (24 punkty) | BUFOR „%”: `s:{p:"0x3174",d:0,u:"%",calc:{...}}` |
+| `s.nodata` `{raw:[..],div,txt,color,blink}` | gdy `round(v*div)` ∈ `raw`: pokaż `txt` kolorem `color`, migając: widoczny/ukryty co `blink` ms (500 = 20 tików × 25 ms, INFERENCE) | KASKADA SLAVE 1-3 (temp.): `nodata:{raw:[20022],div:10,txt:"---",color:"#ff0000",blink:500}`; MASTER bez `nodata` |
+| `s.ver` `{ver,sfx}` | wersja: v<2100 `floor(v/100).floor(v/10)%10 v%10`; v>=2100 `floor(v/1000).floor(v/100)%10 floor(v/10)%10 v%10`, potem `sfx` | INFO linia 1 (prefiks „igneoTouch v” jest w tekście TypedText 82), `sfx:" TE"` |
+| `s.tbl` + `by` + `color` | tekst = `tables[tbl][String(wartosc by)]`; brak wpisu = widget ukryty; kolor `color.c[wartosc sel]` albo `def` | INFO linia 2: `tbl:"model_names",by:"0x0004",color:{sel:"0x0005",c:{"1":"#ff0000"},def:"#ffffff"}`; tabela 23 numerów w `rules.json -> tables.model_names` |
+| `s.date` | Unix UTC -> `d.m.rrrr` (bez zer wiodących, bez strefy: `getUTCDate()`, `getUTCMonth()+1`, `getUTCFullYear()`); 1800000000 -> `15.1.2027`. Widoczność: `v {p:"0x3718",m:{"0":0},g:1}` | INFO „Następny serwis” (widget `info_service` w `layout.json`: 40,232, tid 84 z prefiksem) |
+| `s.sw` `{sw:[a,b],pfx}` | tekst `pfx + a + "." + b` | HOME czujnik radiowy: „v0.0” |
+| klauzula `bq` `{p,r:[[min|null,max|null,bm]..],when:[pid,op,val]}` | bitmapa wg przedziałów wartości `p` (aktywna, gdy `when` spełniony) | HOME WiFi: 0x373C: <=32 -> 155, 33..65 -> 154, >=66 -> 153 |
+| klauzula `fe` `{p,eq,i,per}` | animacja klatek `i` co `per` ms, gdy `p == eq` (nadrzędna wobec `bq`) | HOME WiFi: 0x373D == 1: 153,154,155 co 400 ms (tempo INFERENCE) |
+| klauzula `ch` `{num,den,max}` | wysokość od dołu: `px = floor(max*floor(100*num/den)/100)` (den=0 -> 0); widoczne dolne `px` wierszy obrazu (odsłanianie od dołu) | HOME kropki paliwa: bm52 w kontenerze 34x38 (86,220), `max:29` |
+| `layout.json` pola `al`, `skip`, `w` | `al:0` nadpisuje wyrównanie tabeli TypedText (lewo), `skip:1` = nie rysuj, `w` = szerokość | INFO linie 2/3 (w 440, `al` 0), linia 3 `skip` |
+
+## 3. Dane semantyczne `app.json -> re` (karty i Android)
+Bloki: `tables` (model_names), `info`, `bufor`, `kaskada`, `magazyn`, `home`, `editors`; przy polach z PID dopisany klucz (`pid`->`key`, `pids`->`keys`, `*_pid`->`*_key`, warunki `[pid,op,val]` -> `<pole>_key`), `ev` = etykiety dowodu. Instancje CO: `editors.name_dialog.keys_by_instance`.
+
+## 4. Specyfikacja zmian po stronie kart classic i modern
+**Wspólne**: wczytywać `rules.json` (`tables`, `ext`) i `app.json.re`; zaimplementować klauzule `vl`, `l`, `bq`, `fe`, `ch` oraz źródła `ver`, `tbl`, `date`, `sw`, `calc`, `nodata` w `_ruleLayer` (classic) i `_rules` (modern, ten sam silnik). Mierzyć poziom PIN jak `this.level`.
+
+1. **INFO** (classic `_infoView`; modern analogicznie): rysować wg `rules.json -> screens.INFO` i `layout.json` INFO: linia 1 `ver`; linia 2 nazwa modelu z `tables.model_names` wg 0x0004 (czerwona przy 0x0005 == 1, brak wpisu = brak linii), lewo od x=40; linia 3 „videRoom PIN” NIE rysować (decyzja produktu); linia 4 stała; liczba w rogu stała „1” (470,152); „Następny serwis” (40,232) tylko przy 0x3718 != 0. PID-y do odczytu w tle: 0x3664, 0x0004, 0x0005, 0x3718.
+2. **BUFOR**: T1-T3 (0,80/120/160; 76x32, font 2, wyrównanie prawo, „55.0°C”) z klauzulą `vl` (zatrzask przy wejściu); „%” (75,118,138x32) przez `calc`; „N°C” (416,195) z 0x2211; oba tylko `l.min:1`; tekst 0x2280 (320,58) ma pokazywać wartość PID, nie stałe „0°C” (classic: stary wariant `rt([320,58,67,44],3,0,"0°C")` ~wiersz 328 — usunąć lub podmienić na `num("0x2280",0)+"°C"`; wariant z regułami już to robi).
+3. **KASKADA**: SLAVE n bez danych (raw 20022): „---” czerwone (#ff0000), miganie 500 ms; MASTER bez zmian („0.0°” jest ważne); wiersze nastaw: zawsze 9.
+4. **MAGAZYN**: reguły już istnieją; zmiana tylko etykiet dowodu na FACT-STATIC; 0x3524: 0 -> bm29 szara kropka, !=0 -> bm30 zielona (170,106); podajniki 0x3522/0x3523 (bm36-38 / 40-42, 350 ms) tylko gdy != 0.
+5. **HOME** (z kodu karty -> opcjonalnie z `rules.json -> screens.HOME` / `app.json.re.home`): ikona reset bm156 (400,143) przy 0x3728 != 0; WiFi (75,4) wg `bq`/`fe`; wiersz czujnika radiowego (y=33, x 247/277/322/367, font 0) przy 0x3505 == 2; ikony trybu kotla 0x2002 -> bm133/135/122/128 zamiast tekstów H-AUTO/H-RĘCZ (modern: teksty własne, nie RE); kropki paliwa: `px = floor(29*floor(100*kg/cap)/100)`, progi kropek `re.home.fuel_dots.dots_by_px` (zamiast progów INFERENCE); rezerwa 0x3602 != 0: bm53, tekst #f7a600, bez kropek.
+6. **Edytory** (`app.json.re.editors`): zestawy klawiatury `keyboard.sets` (123.0 = tylko cyfry; ?!& = 33 znaki od spacji, bez zawijania, przeskoki wbudowane w ciąg `chars`; mały OK dopisuje także spację; `<` kasuje); okno „Nazwa” CO: max 12 znaków ASCII, zapis tylko dużym OK, 3 x u32 big-endian (`keys_by_instance`); ekran INTERNET: SSID/hasło max 24 znaki, jawne, bez Anuluj, 6 x u32 BE (`keys`); **zapis raz po zatwierdzeniu** (`product_write: ONCE_ON_CONFIRM`, decyzja właściciela), nie po każdym znaku jak w panelu.
+
+## 5. Specyfikacja dla Androida
+`app.json.re` jest jedynym wejściem (org.json ignoruje nieznane pola, więc obecna aplikacja działa bez zmian). Do zrobienia: INFO — linia 2 z tabeli `re.tables.model_names.items` wg `system.parameters_set_number`, data serwisu (`system.next_service_date_timestamp`, UTC `d.m.rrrr`), liczba „1”, bez „videRoom PIN”; Bufor — T1-T3 z zatrzaskiem przy wejściu (nie na każdą aktualizację), „%” (wzór `re.bufor.percent.formula`) i „N°C” (`bufor.required_source_temperature`) przy PIN >= 1; Kaskada — „---” czerwone migające dla slave z surową wartością 20022 (po aktywacji skal kluczy: 2002.2); Magazyn — kropki 29/30 wg `re.magazyn.bindings`; Pulpit — `re.home` (ikona 0x3728, WiFi `system.wifi_connection_state`/`wifi_signal_strength`, wiersz radiowy, tryb ikonami, kropki paliwa); edytory wg pkt 4.6. Do czasu aktywacji skali (patrz pkt 6) T1-T3 w API kluczy mają `div` 1 (surowe dC): dzielić przez 10 samodzielnie.
+
+## 6. Klucze (B1)
+Zamrożony katalog v1 i lista zmian: `docs/KLUCZE_ZAMIAST_PID.md` sekcja 7. **Wstrzymana aktywacja skali T1-T3** (div 10, °C) do poprawki testu rdzenia `esp/components/tekla_core/test/test_core.cpp` (usunąć 0x3171 z listy „niepotwierdzone”), potem `RE_SCALES_ACTIVE = True` w `tools/gen_keys.py` i `python3 tools/gen_esp_tables.py`.
+
+## 7. OPEN
+Linia „videRoom PIN” (egzemplarz panelu); tempo migania (20 tików, ms niezmierzone); warunek 0x2211 85<->7; funkcja licząca „%” w kodzie; T1-T3 przy utracie czujnika po otwarciu; wartość „brak czujnika” zwracana przez prawdziwy kocioł dla 0x200A-C (v1: 19990 vs RE: 20022); pora roku 0x3729; 0x3607; progi alarmów paliwa; „NN%” poziomu 3. Do sprawdzenia przez RE: czy „osierocone” widgety CWU („wymagana temp.”) i CO (czujnik radiowy) nie są analogicznie bramkowane poziomem PIN jak „%”/„N°C” w Buforze.
