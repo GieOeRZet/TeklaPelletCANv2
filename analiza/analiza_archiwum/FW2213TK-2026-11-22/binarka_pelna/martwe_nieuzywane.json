@@ -1,0 +1,3184 @@
+{
+ "sha256": "1d679d6810cfb44a4c1d862d67552b7220f3edeb3a2807f3067d46185d0c5071",
+ "evidence": "INFERENCE (brak odwolan w grafie statycznym; emulator nie wykonal)",
+ "method": "martwy = nieosiagalny z wektorow, funkcji wykonanych w emulatorze i tablic wskaznikow z odwolaniem (bin_catalog.py); 'scisle' = zero odwolan w calej binarce",
+ "functions": [
+  {
+   "addr": "0x80101ac",
+   "size": 3132,
+   "dead": "scisle",
+   "subsystem": "boot/sterowniki",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: boot/sterowniki"
+  },
+  {
+   "addr": "0x801d93a",
+   "size": 114,
+   "dead": "przechodnio",
+   "subsystem": "nieokreslone",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja nieokreslone poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x801ed86",
+   "size": 34,
+   "dead": "przechodnio",
+   "subsystem": "nieokreslone",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (nieokreslone)"
+  },
+  {
+   "addr": "0x8020ad6",
+   "size": 6,
+   "dead": "przechodnio",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x8021a20",
+   "size": 10076,
+   "dead": "scisle",
+   "subsystem": "RTC",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: RTC"
+  },
+  {
+   "addr": "0x8024db8",
+   "size": 24,
+   "dead": "przechodnio",
+   "subsystem": "nieokreslone",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (nieokreslone)"
+  },
+  {
+   "addr": "0x8024e08",
+   "size": 54,
+   "dead": "scisle",
+   "subsystem": "nieokreslone",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: nieokreslone"
+  },
+  {
+   "addr": "0x802637c",
+   "size": 2,
+   "dead": "przechodnio",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x80291cc",
+   "size": 108,
+   "dead": "scisle",
+   "subsystem": "nieokreslone",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja nieokreslone poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x802b4da",
+   "size": 8,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: male stuby (gettery/settery/thunki, heurystyka)"
+  },
+  {
+   "addr": "0x802c2f0",
+   "size": 0,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x802d03a",
+   "size": 8,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x802d280",
+   "size": 0,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x802dd2c",
+   "size": 0,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x802e3ce",
+   "size": 2,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: male stuby (gettery/settery/thunki, heurystyka)"
+  },
+  {
+   "addr": "0x802eeca",
+   "size": 6,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x802ef14",
+   "size": 0,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x802f384",
+   "size": 16,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x802f5ea",
+   "size": 0,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x802f7d4",
+   "size": 6,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x802fc04",
+   "size": 10,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x803068c",
+   "size": 0,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x80306fe",
+   "size": 2,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x8031c52",
+   "size": 18,
+   "dead": "scisle",
+   "subsystem": "nieokreslone",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (nieokreslone)"
+  },
+  {
+   "addr": "0x8031dcc",
+   "size": 24,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x80322be",
+   "size": 8,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x803278a",
+   "size": 12,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x80329a2",
+   "size": 0,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x8032ece",
+   "size": 12,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x8033066",
+   "size": 12,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x8033356",
+   "size": 6,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x8033418",
+   "size": 6,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x803353a",
+   "size": 2,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x80338aa",
+   "size": 6,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: male stuby (gettery/settery/thunki, heurystyka)"
+  },
+  {
+   "addr": "0x8033f3e",
+   "size": 28,
+   "dead": "scisle",
+   "subsystem": "nieokreslone",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (nieokreslone)"
+  },
+  {
+   "addr": "0x8034380",
+   "size": 128,
+   "dead": "scisle",
+   "subsystem": "nieokreslone",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja nieokreslone poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x803439a",
+   "size": 102,
+   "dead": "scisle",
+   "subsystem": "nieokreslone",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja nieokreslone poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x80343f6",
+   "size": 10,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x8034430",
+   "size": 32,
+   "dead": "scisle",
+   "subsystem": "nieokreslone",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (nieokreslone)"
+  },
+  {
+   "addr": "0x80359bc",
+   "size": 700,
+   "dead": "scisle",
+   "subsystem": "nieokreslone",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja nieokreslone poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8035a88",
+   "size": 496,
+   "dead": "scisle",
+   "subsystem": "nieokreslone",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja nieokreslone poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x80381f0",
+   "size": 12,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: male stuby (gettery/settery/thunki, heurystyka)"
+  },
+  {
+   "addr": "0x80384ae",
+   "size": 36,
+   "dead": "scisle",
+   "subsystem": "nieokreslone",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (nieokreslone)"
+  },
+  {
+   "addr": "0x8038922",
+   "size": 78,
+   "dead": "scisle",
+   "subsystem": "nieokreslone",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja nieokreslone poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8038940",
+   "size": 48,
+   "dead": "scisle",
+   "subsystem": "nieokreslone",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (nieokreslone)"
+  },
+  {
+   "addr": "0x8038aa2",
+   "size": 218,
+   "dead": "scisle",
+   "subsystem": "nieokreslone",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: nieokreslone"
+  },
+  {
+   "addr": "0x803942c",
+   "size": 4,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x8039d34",
+   "size": 4,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x803b054",
+   "size": 0,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x803b1fc",
+   "size": 10,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: male stuby (gettery/settery/thunki, heurystyka)"
+  },
+  {
+   "addr": "0x803b398",
+   "size": 6,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x803b6ae",
+   "size": 2,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x803b6c8",
+   "size": 2,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x803b6e2",
+   "size": 2,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x803b6fc",
+   "size": 16,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x803b716",
+   "size": 4,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x803b730",
+   "size": 4,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x803b74a",
+   "size": 4,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x803ba2a",
+   "size": 2,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x803ba4e",
+   "size": 10,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x803bcd0",
+   "size": 8,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x803c178",
+   "size": 222,
+   "dead": "scisle",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x803c2b8",
+   "size": 3464,
+   "dead": "scisle",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x803c2d2",
+   "size": 3438,
+   "dead": "scisle",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x803c94c",
+   "size": 1780,
+   "dead": "scisle",
+   "subsystem": "grafika",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja grafika poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x803c964",
+   "size": 1756,
+   "dead": "scisle",
+   "subsystem": "grafika",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja grafika poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x803d3f2",
+   "size": 78,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x803d68a",
+   "size": 5544,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x803d696",
+   "size": 260,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x803d850",
+   "size": 196,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x803d914",
+   "size": 8,
+   "dead": "przechodnio",
+   "subsystem": "parametry/NVM",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (parametry/NVM)"
+  },
+  {
+   "addr": "0x803e358",
+   "size": 16348,
+   "dead": "przechodnio",
+   "subsystem": "grafika",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja grafika poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x803ec32",
+   "size": 38,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x803ec58",
+   "size": 44,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x803ec84",
+   "size": 14000,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x803f3a0",
+   "size": 12180,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x803fb04",
+   "size": 10288,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x803fb86",
+   "size": 46,
+   "dead": "przechodnio",
+   "subsystem": "nieokreslone",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (nieokreslone)"
+  },
+  {
+   "addr": "0x803fda0",
+   "size": 18,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x80420f4",
+   "size": 14,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8042102",
+   "size": 14,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8042110",
+   "size": 14,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x804211e",
+   "size": 14,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x804212c",
+   "size": 32,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x804214c",
+   "size": 32,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x804216c",
+   "size": 28,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8042188",
+   "size": 68,
+   "dead": "przechodnio",
+   "subsystem": "parametry/NVM",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja parametry/NVM poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8042214",
+   "size": 6,
+   "dead": "przechodnio",
+   "subsystem": "boot/sterowniki",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (boot/sterowniki)"
+  },
+  {
+   "addr": "0x804221a",
+   "size": 6,
+   "dead": "przechodnio",
+   "subsystem": "boot/sterowniki",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (boot/sterowniki)"
+  },
+  {
+   "addr": "0x8042220",
+   "size": 86,
+   "dead": "przechodnio",
+   "subsystem": "parametry/NVM",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja parametry/NVM poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8042276",
+   "size": 30,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8042294",
+   "size": 34,
+   "dead": "przechodnio",
+   "subsystem": "parametry/NVM",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (parametry/NVM)"
+  },
+  {
+   "addr": "0x80422b6",
+   "size": 12,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8042a70",
+   "size": 292,
+   "dead": "scisle",
+   "subsystem": "grafika",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja grafika poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8042bda",
+   "size": 3208,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8042ea4",
+   "size": 20,
+   "dead": "przechodnio",
+   "subsystem": "nieokreslone",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (nieokreslone)"
+  },
+  {
+   "addr": "0x8042eb8",
+   "size": 80,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x804379c",
+   "size": 48,
+   "dead": "scisle",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8043862",
+   "size": 106,
+   "dead": "przechodnio",
+   "subsystem": "nieokreslone",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja nieokreslone poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x804482c",
+   "size": 38,
+   "dead": "przechodnio",
+   "subsystem": "grafika",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (grafika)"
+  },
+  {
+   "addr": "0x8045392",
+   "size": 60,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x80453ce",
+   "size": 84,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8045d0e",
+   "size": 14,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x8045d70",
+   "size": 364,
+   "dead": "scisle",
+   "subsystem": "nieokreslone",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja nieokreslone poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8045d72",
+   "size": 362,
+   "dead": "przechodnio",
+   "subsystem": "nieokreslone",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja nieokreslone poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8045e6a",
+   "size": 14,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x8045edc",
+   "size": 104,
+   "dead": "przechodnio",
+   "subsystem": "nieokreslone",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja nieokreslone poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8045f50",
+   "size": 12,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x8045f5c",
+   "size": 18,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x8045f6e",
+   "size": 12,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x8045fce",
+   "size": 8,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x804608c",
+   "size": 8,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x80460e6",
+   "size": 8,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x804644a",
+   "size": 8,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x804734e",
+   "size": 36,
+   "dead": "przechodnio",
+   "subsystem": "boot/sterowniki",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (boot/sterowniki)"
+  },
+  {
+   "addr": "0x80473a6",
+   "size": 8132,
+   "dead": "przechodnio",
+   "subsystem": "boot/sterowniki",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja boot/sterowniki poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8047416",
+   "size": 50,
+   "dead": "przechodnio",
+   "subsystem": "alarmy",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (alarmy)"
+  },
+  {
+   "addr": "0x8047ed2",
+   "size": 38,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8047f18",
+   "size": 34,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8047f3a",
+   "size": 34,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8047fa2",
+   "size": 34,
+   "dead": "przechodnio",
+   "subsystem": "UI: napisy",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI: napisy)"
+  },
+  {
+   "addr": "0x8047fc4",
+   "size": 34,
+   "dead": "przechodnio",
+   "subsystem": "UI: napisy",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI: napisy)"
+  },
+  {
+   "addr": "0x8047fe6",
+   "size": 34,
+   "dead": "przechodnio",
+   "subsystem": "UI: napisy",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI: napisy)"
+  },
+  {
+   "addr": "0x8048036",
+   "size": 34,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8048058",
+   "size": 34,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x804807a",
+   "size": 34,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x80480ca",
+   "size": 34,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x80480ec",
+   "size": 34,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x804810e",
+   "size": 34,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x804817e",
+   "size": 34,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x80481a0",
+   "size": 34,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x80481c2",
+   "size": 34,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8048212",
+   "size": 34,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8048234",
+   "size": 34,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8048256",
+   "size": 34,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8048312",
+   "size": 34,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8048334",
+   "size": 34,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8048356",
+   "size": 30,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8048374",
+   "size": 30,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8048392",
+   "size": 30,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x80483d4",
+   "size": 30,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x80483f2",
+   "size": 30,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8048410",
+   "size": 30,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x804842e",
+   "size": 30,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x804844c",
+   "size": 30,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x804846a",
+   "size": 30,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8048492",
+   "size": 30,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x80484d0",
+   "size": 30,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x80484ee",
+   "size": 30,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x804852c",
+   "size": 30,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x804854a",
+   "size": 30,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x80485a0",
+   "size": 30,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x80485be",
+   "size": 10,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x80485c8",
+   "size": 30,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x804861a",
+   "size": 30,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8048658",
+   "size": 30,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8048676",
+   "size": 30,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x80495ac",
+   "size": 0,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: male stuby (gettery/settery/thunki, heurystyka)"
+  },
+  {
+   "addr": "0x8049698",
+   "size": 216,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8049780",
+   "size": 224,
+   "dead": "przechodnio",
+   "subsystem": "UI: napisy",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI: napisy poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8049874",
+   "size": 0,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: male stuby (gettery/settery/thunki, heurystyka)"
+  },
+  {
+   "addr": "0x8049960",
+   "size": 216,
+   "dead": "przechodnio",
+   "subsystem": "UI: napisy",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI: napisy poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8049a48",
+   "size": 216,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8049c18",
+   "size": 216,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8049ca0",
+   "size": 80,
+   "dead": "scisle",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8049ed0",
+   "size": 216,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x804a188",
+   "size": 216,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x804a440",
+   "size": 214,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x804a610",
+   "size": 216,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x804a6f8",
+   "size": 356,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x804a968",
+   "size": 216,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x804ab38",
+   "size": 214,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x804ad08",
+   "size": 214,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x804aed8",
+   "size": 216,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x804b0a8",
+   "size": 356,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x804b400",
+   "size": 354,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x804b588",
+   "size": 216,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x804b758",
+   "size": 216,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x804b928",
+   "size": 356,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x804b9e4",
+   "size": 168,
+   "dead": "scisle",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x804ba90",
+   "size": 0,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: male stuby (gettery/settery/thunki, heurystyka)"
+  },
+  {
+   "addr": "0x804bae0",
+   "size": 42,
+   "dead": "scisle",
+   "subsystem": "grafika",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: grafika"
+  },
+  {
+   "addr": "0x804bed4",
+   "size": 146,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x804cabc",
+   "size": 378,
+   "dead": "przechodnio",
+   "subsystem": "parametry/NVM",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja parametry/NVM poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x804cc0e",
+   "size": 40,
+   "dead": "scisle",
+   "subsystem": "parametry/NVM",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: parametry/NVM"
+  },
+  {
+   "addr": "0x804d7d8",
+   "size": 14,
+   "dead": "scisle",
+   "subsystem": "UI",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: UI"
+  },
+  {
+   "addr": "0x804d7e6",
+   "size": 142,
+   "dead": "scisle",
+   "subsystem": "parametry/NVM",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: parametry/NVM"
+  },
+  {
+   "addr": "0x804fcd4",
+   "size": 1702,
+   "dead": "scisle",
+   "subsystem": "grafika",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: grafika"
+  },
+  {
+   "addr": "0x80508ac",
+   "size": 158,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8050ad0",
+   "size": 34,
+   "dead": "przechodnio",
+   "subsystem": "alarmy",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (alarmy)"
+  },
+  {
+   "addr": "0x8050bc0",
+   "size": 142,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8050e62",
+   "size": 494,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8050e8c",
+   "size": 496,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8050f4c",
+   "size": 28,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8051020",
+   "size": 48,
+   "dead": "scisle",
+   "subsystem": "UI",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: UI"
+  },
+  {
+   "addr": "0x8051050",
+   "size": 44,
+   "dead": "scisle",
+   "subsystem": "UI",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8051376",
+   "size": 60,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x80513b2",
+   "size": 40,
+   "dead": "przechodnio",
+   "subsystem": "parametry/NVM",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (parametry/NVM)"
+  },
+  {
+   "addr": "0x80513e8",
+   "size": 452,
+   "dead": "przechodnio",
+   "subsystem": "parametry/NVM",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja parametry/NVM poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x805153a",
+   "size": 42,
+   "dead": "przechodnio",
+   "subsystem": "parametry/NVM",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (parametry/NVM)"
+  },
+  {
+   "addr": "0x80515dc",
+   "size": 84,
+   "dead": "przechodnio",
+   "subsystem": "UI: napisy",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI: napisy poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x805163c",
+   "size": 28,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x805204a",
+   "size": 204,
+   "dead": "przechodnio",
+   "subsystem": "nieokreslone",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja nieokreslone poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8052820",
+   "size": 14,
+   "dead": "scisle",
+   "subsystem": "UI",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: UI"
+  },
+  {
+   "addr": "0x805282e",
+   "size": 14,
+   "dead": "scisle",
+   "subsystem": "UI",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: UI"
+  },
+  {
+   "addr": "0x8052e56",
+   "size": 52,
+   "dead": "przechodnio",
+   "subsystem": "nieokreslone",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (nieokreslone)"
+  },
+  {
+   "addr": "0x8052e8a",
+   "size": 42,
+   "dead": "przechodnio",
+   "subsystem": "nieokreslone",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (nieokreslone)"
+  },
+  {
+   "addr": "0x8053668",
+   "size": 6,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x8054932",
+   "size": 6,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x8057ba6",
+   "size": 116,
+   "dead": "przechodnio",
+   "subsystem": "grafika",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja grafika poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8057d1c",
+   "size": 72,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8057d36",
+   "size": 46,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8057d64",
+   "size": 14,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8057d72",
+   "size": 12,
+   "dead": "scisle",
+   "subsystem": "UI",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8057d80",
+   "size": 150,
+   "dead": "przechodnio",
+   "subsystem": "grafika",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja grafika poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8057f4c",
+   "size": 64,
+   "dead": "przechodnio",
+   "subsystem": "grafika",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja grafika poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x805a678",
+   "size": 246,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x805a78c",
+   "size": 16,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x805a7a0",
+   "size": 16,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x805ae54",
+   "size": 26,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x805ae6e",
+   "size": 6,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x805ae74",
+   "size": 148,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x805af08",
+   "size": 70,
+   "dead": "przechodnio",
+   "subsystem": "nieokreslone",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja nieokreslone poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x805b258",
+   "size": 212,
+   "dead": "przechodnio",
+   "subsystem": "UI: napisy",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI: napisy poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x805bd7c",
+   "size": 68,
+   "dead": "przechodnio",
+   "subsystem": "nieokreslone",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja nieokreslone poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x805bd9a",
+   "size": 38,
+   "dead": "przechodnio",
+   "subsystem": "nieokreslone",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (nieokreslone)"
+  },
+  {
+   "addr": "0x805d0b8",
+   "size": 388,
+   "dead": "scisle",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x805dd54",
+   "size": 0,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: male stuby (gettery/settery/thunki, heurystyka)"
+  },
+  {
+   "addr": "0x805dd58",
+   "size": 0,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: male stuby (gettery/settery/thunki, heurystyka)"
+  },
+  {
+   "addr": "0x805ee8c",
+   "size": 16,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x805f0d0",
+   "size": 98,
+   "dead": "przechodnio",
+   "subsystem": "grafika",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja grafika poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x805f132",
+   "size": 40,
+   "dead": "przechodnio",
+   "subsystem": "nieokreslone",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (nieokreslone)"
+  },
+  {
+   "addr": "0x805f1b4",
+   "size": 16,
+   "dead": "przechodnio",
+   "subsystem": "UI: napisy",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI: napisy)"
+  },
+  {
+   "addr": "0x805f2bc",
+   "size": 316,
+   "dead": "scisle",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x80609b6",
+   "size": 18,
+   "dead": "scisle",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x80609ca",
+   "size": 2,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x80609de",
+   "size": 68,
+   "dead": "scisle",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x80609f2",
+   "size": 48,
+   "dead": "scisle",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8060a06",
+   "size": 28,
+   "dead": "scisle",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x8060a1a",
+   "size": 8,
+   "dead": "scisle",
+   "subsystem": "UI",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x80612d6",
+   "size": 8,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x8061c28",
+   "size": 28,
+   "dead": "przechodnio",
+   "subsystem": "grafika",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (grafika)"
+  },
+  {
+   "addr": "0x8062ea2",
+   "size": 124,
+   "dead": "scisle",
+   "subsystem": "alarmy",
+   "source": "emul/doc",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja alarmy poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8063ffc",
+   "size": 226,
+   "dead": "scisle",
+   "subsystem": "nieokreslone",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja nieokreslone poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x8066370",
+   "size": 12,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x8066fbe",
+   "size": 12,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x8067826",
+   "size": 1954,
+   "dead": "scisle",
+   "subsystem": "boot/sterowniki",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: boot/sterowniki"
+  },
+  {
+   "addr": "0x8067a70",
+   "size": 4,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x8067c1c",
+   "size": 92,
+   "dead": "scisle",
+   "subsystem": "boot/sterowniki",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: boot/sterowniki"
+  },
+  {
+   "addr": "0x8067f2c",
+   "size": 24,
+   "dead": "scisle",
+   "subsystem": "boot/sterowniki",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: boot/sterowniki"
+  },
+  {
+   "addr": "0x806d304",
+   "size": 620,
+   "dead": "scisle",
+   "subsystem": "nieokreslone",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: nieokreslone"
+  },
+  {
+   "addr": "0x806d308",
+   "size": 620,
+   "dead": "scisle",
+   "subsystem": "nieokreslone",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: nieokreslone"
+  },
+  {
+   "addr": "0x806d384",
+   "size": 8,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: male stuby (gettery/settery/thunki, heurystyka)"
+  },
+  {
+   "addr": "0x806d3c4",
+   "size": 336,
+   "dead": "scisle",
+   "subsystem": "nieokreslone",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: nieokreslone"
+  },
+  {
+   "addr": "0x806d3e0",
+   "size": 8,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: male stuby (gettery/settery/thunki, heurystyka)"
+  },
+  {
+   "addr": "0x806fb68",
+   "size": 74,
+   "dead": "scisle",
+   "subsystem": "nieokreslone",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: nieokreslone"
+  },
+  {
+   "addr": "0x8072114",
+   "size": 82,
+   "dead": "scisle",
+   "subsystem": "sterowniki: dotyk/I2C",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: sterowniki: dotyk/I2C"
+  },
+  {
+   "addr": "0x8072ee8",
+   "size": 46,
+   "dead": "scisle",
+   "subsystem": "UI: napisy",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: UI: napisy"
+  },
+  {
+   "addr": "0x8074086",
+   "size": 30,
+   "dead": "scisle",
+   "subsystem": "nieokreslone",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: nieokreslone"
+  },
+  {
+   "addr": "0x807412a",
+   "size": 138,
+   "dead": "scisle",
+   "subsystem": "UI",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: UI"
+  },
+  {
+   "addr": "0x80741ec",
+   "size": 80,
+   "dead": "scisle",
+   "subsystem": "UI",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: UI"
+  },
+  {
+   "addr": "0x8079a54",
+   "size": 0,
+   "dead": "scisle",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: male stuby (gettery/settery/thunki, heurystyka)"
+  },
+  {
+   "addr": "0x807e68c",
+   "size": 120,
+   "dead": "scisle",
+   "subsystem": "nieokreslone",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja nieokreslone poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x80802dc",
+   "size": 72,
+   "dead": "przechodnio",
+   "subsystem": "parametry/NVM",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja parametry/NVM poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x80843f2",
+   "size": 70,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  },
+  {
+   "addr": "0x80994f8",
+   "size": 26,
+   "dead": "przechodnio",
+   "subsystem": "UI",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (UI)"
+  },
+  {
+   "addr": "0x809951c",
+   "size": 32,
+   "dead": "przechodnio",
+   "subsystem": "nieokreslone",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (nieokreslone)"
+  },
+  {
+   "addr": "0x8099540",
+   "size": 20,
+   "dead": "przechodnio",
+   "subsystem": "nieokreslone",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (nieokreslone)"
+  },
+  {
+   "addr": "0x8099558",
+   "size": 20,
+   "dead": "przechodnio",
+   "subsystem": "nieokreslone",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (nieokreslone)"
+  },
+  {
+   "addr": "0x809bfd4",
+   "size": 28,
+   "dead": "przechodnio",
+   "subsystem": "nieokreslone",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (nieokreslone)"
+  },
+  {
+   "addr": "0x809bff4",
+   "size": 20,
+   "dead": "przechodnio",
+   "subsystem": "nieokreslone",
+   "source": "bl",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (nieokreslone)"
+  },
+  {
+   "addr": "0x809c14c",
+   "size": 24,
+   "dead": "scisle",
+   "subsystem": "boot/sterowniki (strefa startowa)",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: boot/sterowniki (strefa startowa)"
+  },
+  {
+   "addr": "0x809f794",
+   "size": 96,
+   "dead": "scisle",
+   "subsystem": "boot/sterowniki (strefa startowa)",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: boot/sterowniki (strefa startowa)"
+  },
+  {
+   "addr": "0x809f7ac",
+   "size": 72,
+   "dead": "scisle",
+   "subsystem": "boot/sterowniki (strefa startowa)",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: boot/sterowniki (strefa startowa)"
+  },
+  {
+   "addr": "0x809f7c4",
+   "size": 48,
+   "dead": "scisle",
+   "subsystem": "boot/sterowniki (strefa startowa)",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: boot/sterowniki (strefa startowa)"
+  },
+  {
+   "addr": "0x809f7dc",
+   "size": 24,
+   "dead": "scisle",
+   "subsystem": "boot/sterowniki (strefa startowa)",
+   "source": "orphan",
+   "executed_in_emulator": false,
+   "hypothesis": "kandydat na funkcje (znaleziony po prologu), nikt nie odwoluje sie do adresu; moze byc fragmentem lub pozostaloscia po wersji; przydatny jako wzorzec obslugi: boot/sterowniki (strefa startowa)"
+  },
+  {
+   "addr": "0x80a45d8",
+   "size": 12,
+   "dead": "przechodnio",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x80a4608",
+   "size": 12,
+   "dead": "przechodnio",
+   "subsystem": "male stuby (gettery/settery/thunki, heurystyka)",
+   "source": "ptr",
+   "executed_in_emulator": false,
+   "hypothesis": "maly stub/getter nieuzywany; pozostalosc po klasie bazowej TouchGFX/bibliotece (male stuby (gettery/settery/thunki, heurystyka))"
+  },
+  {
+   "addr": "0x80a4fe4",
+   "size": 2086,
+   "dead": "scisle",
+   "subsystem": "UI",
+   "source": "gapfill",
+   "executed_in_emulator": false,
+   "hypothesis": "funkcja UI poza grafem wywolan (INFERENCE); moze byc wariantem obslugi (inny model kotla/jezyk/tryb serwisowy) lub kodem biblioteki bez uzycia"
+  }
+ ],
+ "texts_not_seen_not_referenced": [
+  {
+   "id": 3,
+   "absolute": 60,
+   "PL": "Sterownik",
+   "EN": "Controller",
+   "in_model_corpus": false
+  },
+  {
+   "id": 4,
+   "absolute": 61,
+   "PL": "Palnik",
+   "EN": "Burner",
+   "in_model_corpus": true
+  },
+  {
+   "id": 7,
+   "absolute": 64,
+   "PL": "Czyszczenie",
+   "EN": "Cleaning",
+   "in_model_corpus": true
+  },
+  {
+   "id": 8,
+   "absolute": 65,
+   "PL": "Rozpalanie",
+   "EN": "Firing up",
+   "in_model_corpus": true
+  },
+  {
+   "id": 9,
+   "absolute": 66,
+   "PL": "Rozżarzanie",
+   "EN": "Incandescing",
+   "in_model_corpus": true
+  },
+  {
+   "id": 10,
+   "absolute": 67,
+   "PL": "Moc 1",
+   "EN": "Power 1",
+   "in_model_corpus": true
+  },
+  {
+   "id": 11,
+   "absolute": 68,
+   "PL": "Moc 2",
+   "EN": "Power 2",
+   "in_model_corpus": true
+  },
+  {
+   "id": 13,
+   "absolute": 70,
+   "PL": "Wygaszanie",
+   "EN": "Burning off",
+   "in_model_corpus": true
+  },
+  {
+   "id": 15,
+   "absolute": 72,
+   "PL": "Postój",
+   "EN": "Standby",
+   "in_model_corpus": false
+  },
+  {
+   "id": 21,
+   "absolute": 78,
+   "PL": "Przegrzanie",
+   "EN": "Overheat",
+   "in_model_corpus": true
+  },
+  {
+   "id": 22,
+   "absolute": 79,
+   "PL": "Woda max",
+   "EN": "Max water",
+   "in_model_corpus": true
+  },
+  {
+   "id": 23,
+   "absolute": 80,
+   "PL": "Wyłączone",
+   "EN": "Switched off",
+   "in_model_corpus": false
+  },
+  {
+   "id": 24,
+   "absolute": 81,
+   "PL": "Chłodzenie",
+   "EN": "Cooling",
+   "in_model_corpus": false
+  },
+  {
+   "id": 25,
+   "absolute": 82,
+   "PL": "Test",
+   "EN": "Test",
+   "in_model_corpus": true
+  },
+  {
+   "id": 27,
+   "absolute": 84,
+   "PL": "Grzanie",
+   "EN": "Heating",
+   "in_model_corpus": true
+  },
+  {
+   "id": 28,
+   "absolute": 85,
+   "PL": "Wybieg",
+   "EN": "Overrun",
+   "in_model_corpus": true
+  },
+  {
+   "id": 29,
+   "absolute": 86,
+   "PL": "Oczekiwanie",
+   "EN": "Waiting",
+   "in_model_corpus": true
+  },
+  {
+   "id": 31,
+   "absolute": 88,
+   "PL": "Alarm",
+   "EN": "Alarm",
+   "in_model_corpus": true
+  },
+  {
+   "id": 32,
+   "absolute": 89,
+   "PL": "Stop",
+   "EN": "Stop",
+   "in_model_corpus": true
+  },
+  {
+   "id": 33,
+   "absolute": 90,
+   "PL": "Lato",
+   "EN": "Summer",
+   "in_model_corpus": true
+  },
+  {
+   "id": 34,
+   "absolute": 91,
+   "PL": "Źródło blokuje",
+   "EN": "Source is blocking",
+   "in_model_corpus": false
+  },
+  {
+   "id": 38,
+   "absolute": 95,
+   "PL": "EKRAN GŁ.",
+   "EN": "MAIN",
+   "in_model_corpus": true
+  },
+  {
+   "id": 84,
+   "absolute": 141,
+   "PL": "Następny serwis \u0002",
+   "EN": "Next service at \u0002",
+   "in_model_corpus": false
+  },
+  {
+   "id": 85,
+   "absolute": 142,
+   "PL": "Podaj paliwo",
+   "EN": "Give fuel",
+   "in_model_corpus": true
+  },
+  {
+   "id": 87,
+   "absolute": 144,
+   "PL": "Powietrze MIN (moc 20%)",
+   "EN": "Air min (power 20%)",
+   "in_model_corpus": true
+  },
+  {
+   "id": 88,
+   "absolute": 145,
+   "PL": "Powietrze MIN (moc 100%)",
+   "EN": "Air max (power 100%)",
+   "in_model_corpus": true
+  },
+  {
+   "id": 91,
+   "absolute": 148,
+   "PL": "pellets",
+   "EN": "pellets",
+   "in_model_corpus": false
+  },
+  {
+   "id": 92,
+   "absolute": 149,
+   "PL": "drewno",
+   "EN": "wood",
+   "in_model_corpus": true
+  },
+  {
+   "id": 104,
+   "absolute": 161,
+   "PL": "Test pompy      ",
+   "EN": "Pump test",
+   "in_model_corpus": false
+  },
+  {
+   "id": 120,
+   "absolute": 177,
+   "PL": "Test pompy      ",
+   "EN": "Pump test",
+   "in_model_corpus": false
+  },
+  {
+   "id": 121,
+   "absolute": 178,
+   "PL": "Test mieszacza  ",
+   "EN": "Mixing valve test",
+   "in_model_corpus": false
+  },
+  {
+   "id": 214,
+   "absolute": 271,
+   "PL": "Wtorek",
+   "EN": "Tuesday",
+   "in_model_corpus": true
+  },
+  {
+   "id": 215,
+   "absolute": 272,
+   "PL": "Środa",
+   "EN": "Wednesday",
+   "in_model_corpus": false
+  },
+  {
+   "id": 216,
+   "absolute": 273,
+   "PL": "Czwartek",
+   "EN": "Thursday",
+   "in_model_corpus": false
+  },
+  {
+   "id": 217,
+   "absolute": 274,
+   "PL": "Piątek",
+   "EN": "Friday",
+   "in_model_corpus": false
+  },
+  {
+   "id": 218,
+   "absolute": 275,
+   "PL": "Sobota",
+   "EN": "Saturday",
+   "in_model_corpus": true
+  },
+  {
+   "id": 219,
+   "absolute": 276,
+   "PL": "Niedziela",
+   "EN": "Sunday",
+   "in_model_corpus": true
+  },
+  {
+   "id": 245,
+   "absolute": 302,
+   "PL": "Powietrze wtórne",
+   "EN": "Air secondary",
+   "in_model_corpus": false
+  },
+  {
+   "id": 269,
+   "absolute": 326,
+   "PL": "POTWIERDŹ",
+   "EN": "CONFIRM",
+   "in_model_corpus": false
+  },
+  {
+   "id": 271,
+   "absolute": 328,
+   "PL": "Przegrzanie procesora",
+   "EN": "CPU overheating",
+   "in_model_corpus": true
+  },
+  {
+   "id": 274,
+   "absolute": 331,
+   "PL": "Przegrzanie palnika",
+   "EN": "Burner overheating",
+   "in_model_corpus": true
+  },
+  {
+   "id": 277,
+   "absolute": 334,
+   "PL": "Reset procesora",
+   "EN": "CPU reset",
+   "in_model_corpus": true
+  },
+  {
+   "id": 278,
+   "absolute": 335,
+   "PL": "STB",
+   "EN": "STB",
+   "in_model_corpus": true
+  },
+  {
+   "id": 287,
+   "absolute": 344,
+   "PL": "Zwarcie czujnika CWU",
+   "EN": "Short HW sensor",
+   "in_model_corpus": true
+  },
+  {
+   "id": 288,
+   "absolute": 345,
+   "PL": "Przerwa czujnika CWU",
+   "EN": "HW Sensor break",
+   "in_model_corpus": true
+  },
+  {
+   "id": 289,
+   "absolute": 346,
+   "PL": "Zwarcie czujnika pokojowego",
+   "EN": "Short room sensor",
+   "in_model_corpus": true
+  },
+  {
+   "id": 290,
+   "absolute": 347,
+   "PL": "Przerwa czujnika pokojowego",
+   "EN": "Room sensor break",
+   "in_model_corpus": true
+  },
+  {
+   "id": 292,
+   "absolute": 349,
+   "PL": "Komunikacja z modułem Lambda",
+   "EN": "Communication with the Lambda module",
+   "in_model_corpus": true
+  },
+  {
+   "id": 293,
+   "absolute": 350,
+   "PL": "Przegrzanie solarów",
+   "EN": "Solar collectors overheating",
+   "in_model_corpus": true
+  },
+  {
+   "id": 294,
+   "absolute": 351,
+   "PL": "Zamarzanie solarów",
+   "EN": "Solar collectors freezing",
+   "in_model_corpus": true
+  },
+  {
+   "id": 346,
+   "absolute": 403,
+   "PL": "AIR[m/s]=\u0002",
+   "EN": "AIR[m/s]=\u0002",
+   "in_model_corpus": false
+  },
+  {
+   "id": 347,
+   "absolute": 404,
+   "PL": "ETA[%]=\u0002",
+   "EN": "ETA[%]=\u0002",
+   "in_model_corpus": false
+  },
+  {
+   "id": 369,
+   "absolute": 426,
+   "PL": "drewno->pellet",
+   "EN": "wood->pellets",
+   "in_model_corpus": true
+  },
+  {
+   "id": 438,
+   "absolute": 495,
+   "PL": "ABC",
+   "EN": "ABC",
+   "in_model_corpus": true
+  },
+  {
+   "id": 439,
+   "absolute": 496,
+   "PL": "abc",
+   "EN": "abc",
+   "in_model_corpus": true
+  },
+  {
+   "id": 440,
+   "absolute": 497,
+   "PL": "123.0",
+   "EN": "123.0",
+   "in_model_corpus": true
+  },
+  {
+   "id": 441,
+   "absolute": 498,
+   "PL": "?!&",
+   "EN": "?!&",
+   "in_model_corpus": true
+  },
+  {
+   "id": 442,
+   "absolute": 499,
+   "PL": "\u0002s",
+   "EN": "\u0002s",
+   "in_model_corpus": false
+  },
+  {
+   "id": 443,
+   "absolute": 500,
+   "PL": "\u0002",
+   "EN": "\u0002",
+   "in_model_corpus": false
+  },
+  {
+   "id": 449,
+   "absolute": 506,
+   "PL": "\u0002",
+   "EN": "\u0002",
+   "in_model_corpus": false
+  },
+  {
+   "id": 467,
+   "absolute": 524,
+   "PL": "\u0002mA",
+   "EN": "\u0002mA",
+   "in_model_corpus": false
+  },
+  {
+   "id": 476,
+   "absolute": 533,
+   "PL": "\u0002 = \u0002",
+   "EN": "\u0002 = \u0002",
+   "in_model_corpus": false
+  },
+  {
+   "id": 481,
+   "absolute": 538,
+   "PL": "1234567890:.,/ -+",
+   "EN": "$",
+   "in_model_corpus": false
+  },
+  {
+   "id": 482,
+   "absolute": 539,
+   "PL": "1234567890:.,/ -+",
+   "EN": "$",
+   "in_model_corpus": false
+  },
+  {
+   "id": 483,
+   "absolute": 540,
+   "PL": "1234567890:.,/ -+",
+   "EN": "$",
+   "in_model_corpus": false
+  },
+  {
+   "id": 484,
+   "absolute": 541,
+   "PL": "1234567890:.,/ -+",
+   "EN": "$",
+   "in_model_corpus": false
+  },
+  {
+   "id": 485,
+   "absolute": 542,
+   "PL": "1234567890:.,/ -+",
+   "EN": "$",
+   "in_model_corpus": false
+  },
+  {
+   "id": 486,
+   "absolute": 543,
+   "PL": "1234567890:.,/ -+",
+   "EN": "$",
+   "in_model_corpus": false
+  },
+  {
+   "id": 487,
+   "absolute": 544,
+   "PL": "abcdefghijklmnoprstuwxyz= ",
+   "EN": "$",
+   "in_model_corpus": false
+  },
+  {
+   "id": 488,
+   "absolute": 545,
+   "PL": "ABCDEFGHIJKLMNOPRSTUWXYZV",
+   "EN": "$",
+   "in_model_corpus": false
+  },
+  {
+   "id": 489,
+   "absolute": 546,
+   "PL": " ;?@)(*'&#\"!\\]^_`{|}~",
+   "EN": "$",
+   "in_model_corpus": false
+  },
+  {
+   "id": 490,
+   "absolute": 547,
+   "PL": "abcdefghijklmnopqrstuwxyzv= °",
+   "EN": "$",
+   "in_model_corpus": false
+  },
+  {
+   "id": 491,
+   "absolute": 548,
+   "PL": "ABCDEFGHIJKLMNOPRSTUWXYZV",
+   "EN": "$",
+   "in_model_corpus": false
+  }
+ ],
+ "strings_utf16_not_in_pointer_table": [
+  {
+   "raw": "0x1523a",
+   "len": 18,
+   "text": "'¡\\xa04ÌPQRS'"
+  },
+  {
+   "raw": "0x1524c",
+   "len": 20,
+   "text": "'2¡\\xa04ûüýþú'"
+  },
+  {
+   "raw": "0x2e610",
+   "len": 16,
+   "text": "'ÕÖ×ØÙÚÛ'"
+  },
+  {
+   "raw": "0x3bdf0",
+   "len": 14,
+   "text": "'¶ÕôĒıŏ'"
+  },
+  {
+   "raw": "0x4140c",
+   "len": 16,
+   "text": "'ÕÖ×ØÙÚÛ'"
+  },
+  {
+   "raw": "0x415bc",
+   "len": 16,
+   "text": "'¿ÀÁÂÃÄÅ'"
+  },
+  {
+   "raw": "0x415cc",
+   "len": 16,
+   "text": "'èéêëìíî'"
+  },
+  {
+   "raw": "0x6f5c4",
+   "len": 8,
+   "text": "'ŬŭŮ'"
+  },
+  {
+   "raw": "0x6f5dc",
+   "len": 8,
+   "text": "'¯²µ'"
+  },
+  {
+   "raw": "0x6f628",
+   "len": 8,
+   "text": "'ŬŭŮ'"
+  },
+  {
+   "raw": "0x6f640",
+   "len": 8,
+   "text": "'¯²µ'"
+  }
+ ],
+ "bitmaps_not_seen_not_referenced": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  10,
+  16,
+  18,
+  26,
+  33,
+  43,
+  44,
+  45,
+  57,
+  102,
+  103,
+  104,
+  110,
+  117,
+  118,
+  125,
+  144,
+  145,
+  146,
+  147,
+  151,
+  152,
+  160,
+  161,
+  164,
+  166,
+  182,
+  183
+ ],
+ "params_in_catalog_without_ui_row_or_poll": [],
+ "tables_reference_check": {
+  "tablica wierszy NASTAW 0x3F028": {
+   "raw": "0x3f028",
+   "end": "0x3fbc8",
+   "referenced_by_functions": [],
+   "n_refs": 0
+  },
+  "druga kopia tablicy wierszy 0x4868C": {
+   "raw": "0x4868c",
+   "end": "0x4922c",
+   "referenced_by_functions": [],
+   "n_refs": 0
+  },
+  "9 krzywych 100x u16 0x15A50": {
+   "raw": "0x15a50",
+   "end": "0x1617c",
+   "referenced_by_functions": [],
+   "n_refs": 0
+  },
+  "MenuTree 0x42348": {
+   "raw": "0x42348",
+   "end": "0x423c6",
+   "referenced_by_functions": [],
+   "n_refs": 0
+  },
+  "tablica alarmow 0x4098C": {
+   "raw": "0x4098c",
+   "end": "0x40a9c",
+   "referenced_by_functions": [],
+   "n_refs": 0
+  },
+  "nazwy modeli kotla 0x14540": {
+   "raw": "0x14540",
+   "end": "0x14700",
+   "referenced_by_functions": [],
+   "n_refs": 0
+  },
+  "nazwy wezlow CAN 0xFB4C": {
+   "raw": "0xfb4c",
+   "end": "0xfd7c",
+   "referenced_by_functions": [],
+   "n_refs": 0
+  },
+  "tablica nazw wezlow 0x47104": {
+   "raw": "0x47104",
+   "end": "0x47120",
+   "referenced_by_functions": [],
+   "n_refs": 0
+  }
+ },
+ "counts": {
+  "functions_dead_strict": 128,
+  "functions_dead_transitive": 151,
+  "texts": 73,
+  "bitmaps": 35,
+  "utf16_free": 11,
+  "params": 0
+ }
+}

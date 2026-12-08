@@ -1,0 +1,1230 @@
+{
+ "sha256": "1d679d6810cfb44a4c1d862d67552b7220f3edeb3a2807f3067d46185d0c5071",
+ "evidence": "MEASURED (dekodowanie binarki) / STRONG (porownanie z CSV i modelem)",
+ "texts": {
+  "layout": "tablica wskaznikow 0x597B8: 8 blokow x 495 wpisow (kolejnosc blokow: CZ,ES,EST,EN,LT,PL,RO,SK); wpis = RAW + 0x08010000",
+  "ids_binary": 495,
+  "ids_csv": 495,
+  "mismatches_vs_csv": 0,
+  "mismatch_sample": [],
+  "only_in_binary": 0,
+  "unique_strings": 2666,
+  "total_entries": 3960,
+  "ids_pl_text_not_in_product_model": [
+   {
+    "id": 2,
+    "PL": "Woda użytkowa"
+   },
+   {
+    "id": 3,
+    "PL": "Sterownik"
+   },
+   {
+    "id": 15,
+    "PL": "Postój"
+   },
+   {
+    "id": 19,
+    "PL": "Przepłukiwanie"
+   },
+   {
+    "id": 23,
+    "PL": "Wyłączone"
+   },
+   {
+    "id": 24,
+    "PL": "Chłodzenie"
+   },
+   {
+    "id": 30,
+    "PL": "Ochrona kotła"
+   },
+   {
+    "id": 34,
+    "PL": "Źródło blokuje"
+   },
+   {
+    "id": 36,
+    "PL": "W tym trybie temperatura\nzadawana jest automatycznie."
+   },
+   {
+    "id": 46,
+    "PL": "WODA"
+   },
+   {
+    "id": 48,
+    "PL": "MAGAZYN PALIWA"
+   },
+   {
+    "id": 51,
+    "PL": "HISTORIA ALARMÓW"
+   },
+   {
+    "id": 54,
+    "PL": "TEST WYJŚĆ"
+   },
+   {
+    "id": 57,
+    "PL": "SIEĆ"
+   },
+   {
+    "id": 62,
+    "PL": "Ogrzewanie obwód 1"
+   },
+   {
+    "id": 63,
+    "PL": "Ogrzewanie obwód 2"
+   },
+   {
+    "id": 64,
+    "PL": "Ogrzewanie obwód 3"
+   },
+   {
+    "id": 65,
+    "PL": "Ogrzewanie obwód 4"
+   },
+   {
+    "id": 72,
+    "PL": "Historia alarmów"
+   },
+   {
+    "id": 73,
+    "PL": "Język (Language)                             PL"
+   },
+   {
+    "id": 75,
+    "PL": "Alarm dźwiękowy"
+   },
+   {
+    "id": 78,
+    "PL": "Test wyjść"
+   },
+   {
+    "id": 80,
+    "PL": "Sieć"
+   },
+   {
+    "id": 82,
+    "PL": "igneoTouch v\u0002"
+   },
+   {
+    "id": 84,
+    "PL": "Następny serwis \u0002"
+   },
+   {
+    "id": 91,
+    "PL": "pellets"
+   },
+   {
+    "id": 104,
+    "PL": "Test pompy      "
+   },
+   {
+    "id": 106,
+    "PL": "\u0002"
+   },
+   {
+    "id": 120,
+    "PL": "Test pompy      "
+   },
+   {
+    "id": 121,
+    "PL": "Test mieszacza  "
+   },
+   {
+    "id": 208,
+    "PL": "Zmiana kotła"
+   },
+   {
+    "id": 209,
+    "PL": "Wpisz PIN"
+   },
+   {
+    "id": 213,
+    "PL": "Poniedziałek"
+   },
+   {
+    "id": 215,
+    "PL": "Środa"
+   },
+   {
+    "id": 216,
+    "PL": "Czwartek"
+   },
+   {
+    "id": 217,
+    "PL": "Piątek"
+   },
+   {
+    "id": 220,
+    "PL": "Pn"
+   },
+   {
+    "id": 221,
+    "PL": "Wt"
+   },
+   {
+    "id": 222,
+    "PL": "Śr"
+   },
+   {
+    "id": 223,
+    "PL": "Cz"
+   },
+   {
+    "id": 224,
+    "PL": "Pt"
+   },
+   {
+    "id": 225,
+    "PL": "Sb"
+   },
+   {
+    "id": 226,
+    "PL": "Nd"
+   },
+   {
+    "id": 235,
+    "PL": "Dm."
+   },
+   {
+    "id": 242,
+    "PL": "Pompa CO\u0002"
+   },
+   {
+    "id": 243,
+    "PL": "Mieszacz CO\u0002"
+   },
+   {
+    "id": 245,
+    "PL": "Powietrze wtórne"
+   },
+   {
+    "id": 263,
+    "PL": "NR: \u0002"
+   },
+   {
+    "id": 264,
+    "PL": "KOD: \u0002"
+   },
+   {
+    "id": 265,
+    "PL": "Powstanie:"
+   },
+   {
+    "id": 266,
+    "PL": "Potwierdz.:"
+   },
+   {
+    "id": 267,
+    "PL": "AKTYWNY"
+   },
+   {
+    "id": 268,
+    "PL": "NIEAKTYWNY"
+   },
+   {
+    "id": 269,
+    "PL": "POTWIERDŹ"
+   },
+   {
+    "id": 334,
+    "PL": "Ustaw datę"
+   },
+   {
+    "id": 335,
+    "PL": "Styczeń\n\nLuty\n\nMarzec\n\nKwiecień\n\nMaj\n\nCzerwiec\n\nLipiec\n\nSierpień\n\nWrzesień\n\nPaździernik\n\nListopad\n\nGrudzień"
+   },
+   {
+    "id": 336,
+    "PL": "jasność=\u0002"
+   },
+   {
+    "id": 337,
+    "PL": "obroty=\u0002"
+   },
+   {
+    "id": 338,
+    "PL": "T. palnika=\u0002"
+   },
+   {
+    "id": 339,
+    "PL": "Ciśnienie=\u0002"
+   },
+   {
+    "id": 340,
+    "PL": "Energia łącznie [kWh]=\u0002"
+   },
+   {
+    "id": 341,
+    "PL": "T. powrotu=\u0002"
+   },
+   {
+    "id": 342,
+    "PL": "tlen[%]=\u0002"
+   },
+   {
+    "id": 343,
+    "PL": "moc[kW]=\u0002"
+   },
+   {
+    "id": 344,
+    "PL": "moc[%]=\u0002"
+   },
+   {
+    "id": 345,
+    "PL": "spalanie[kg/h]=\u0002"
+   },
+   {
+    "id": 346,
+    "PL": "AIR[m/s]=\u0002"
+   },
+   {
+    "id": 347,
+    "PL": "ETA[%]=\u0002"
+   },
+   {
+    "id": 348,
+    "PL": "Stopień mocy \u0002"
+   },
+   {
+    "id": 374,
+    "PL": "spaliny[°C]=\u0002"
+   },
+   {
+    "id": 429,
+    "PL": "\u0002"
+   },
+   {
+    "id": 430,
+    "PL": "1\n\n2\n\n3\n\n4\n\n5\n\n6\n\n7\n\n8\n\n9\n\n10\n\n11\n\n12\n\n13\n\n14\n\n15\n\n16\n\n17\n\n18\n\n19\n\n20\n\n21\n\n22\n\n23\n\n24\n\n25\n\n26\n\n27\n\n28"
+   },
+   {
+    "id": 431,
+    "PL": "\n29"
+   },
+   {
+    "id": 433,
+    "PL": "\u0002"
+   },
+   {
+    "id": 434,
+    "PL": "\u0002"
+   },
+   {
+    "id": 435,
+    "PL": "\n31"
+   },
+   {
+    "id": 437,
+    "PL": ">"
+   },
+   {
+    "id": 442,
+    "PL": "\u0002s"
+   },
+   {
+    "id": 443,
+    "PL": "\u0002"
+   },
+   {
+    "id": 444,
+    "PL": "\u0002"
+   },
+   {
+    "id": 445,
+    "PL": "\u0002s"
+   },
+   {
+    "id": 446,
+    "PL": "\u0002"
+   },
+   {
+    "id": 447,
+    "PL": "\u0002"
+   },
+   {
+    "id": 448,
+    "PL": "\u0002"
+   },
+   {
+    "id": 449,
+    "PL": "\u0002"
+   },
+   {
+    "id": 450,
+    "PL": "\u0002kg"
+   },
+   {
+    "id": 451,
+    "PL": "\u0002°C"
+   },
+   {
+    "id": 452,
+    "PL": "\u0002%"
+   },
+   {
+    "id": 453,
+    "PL": "\u0002kg"
+   },
+   {
+    "id": 454,
+    "PL": "\u0002%"
+   },
+   {
+    "id": 455,
+    "PL": "\u0002mV"
+   },
+   {
+    "id": 456,
+    "PL": "\u0002s"
+   },
+   {
+    "id": 457,
+    "PL": "\u0002"
+   },
+   {
+    "id": 458,
+    "PL": "\u0002"
+   },
+   {
+    "id": 459,
+    "PL": "\u0002"
+   },
+   {
+    "id": 460,
+    "PL": "\u0002"
+   },
+   {
+    "id": 461,
+    "PL": "\u0002"
+   },
+   {
+    "id": 462,
+    "PL": "\u0002"
+   },
+   {
+    "id": 463,
+    "PL": "P=\u0002W"
+   },
+   {
+    "id": 464,
+    "PL": "\u0002°C"
+   },
+   {
+    "id": 465,
+    "PL": "\u0002"
+   },
+   {
+    "id": 466,
+    "PL": "\u0002"
+   },
+   {
+    "id": 467,
+    "PL": "\u0002mA"
+   },
+   {
+    "id": 468,
+    "PL": "\u0002"
+   },
+   {
+    "id": 470,
+    "PL": "\u0002"
+   },
+   {
+    "id": 471,
+    "PL": "\u0002"
+   },
+   {
+    "id": 472,
+    "PL": "\u0002"
+   },
+   {
+    "id": 473,
+    "PL": "\u0002"
+   },
+   {
+    "id": 474,
+    "PL": "\u0002"
+   },
+   {
+    "id": 475,
+    "PL": "\u0002"
+   },
+   {
+    "id": 476,
+    "PL": "\u0002 = \u0002"
+   },
+   {
+    "id": 477,
+    "PL": "E"
+   },
+   {
+    "id": 481,
+    "PL": "1234567890:.,/ -+"
+   },
+   {
+    "id": 482,
+    "PL": "1234567890:.,/ -+"
+   },
+   {
+    "id": 483,
+    "PL": "1234567890:.,/ -+"
+   },
+   {
+    "id": 484,
+    "PL": "1234567890:.,/ -+"
+   },
+   {
+    "id": 485,
+    "PL": "1234567890:.,/ -+"
+   },
+   {
+    "id": 486,
+    "PL": "1234567890:.,/ -+"
+   },
+   {
+    "id": 487,
+    "PL": "abcdefghijklmnoprstuwxyz= "
+   },
+   {
+    "id": 488,
+    "PL": "ABCDEFGHIJKLMNOPRSTUWXYZV"
+   },
+   {
+    "id": 489,
+    "PL": " ;?@)(*'&#\"!\\]^_`{|}~"
+   },
+   {
+    "id": 490,
+    "PL": "abcdefghijklmnopqrstuwxyzv= °"
+   },
+   {
+    "id": 491,
+    "PL": "ABCDEFGHIJKLMNOPRSTUWXYZV"
+   },
+   {
+    "id": 492,
+    "PL": "\u0002"
+   },
+   {
+    "id": 493,
+    "PL": "\u0002"
+   },
+   {
+    "id": 494,
+    "PL": "\u0002"
+   }
+  ],
+  "strings_utf16_outside_table": [
+   {
+    "raw": "0x1523a",
+    "len": 18,
+    "text": "'¡\\xa04ÌPQRS'"
+   },
+   {
+    "raw": "0x1524c",
+    "len": 20,
+    "text": "'2¡\\xa04ûüýþú'"
+   },
+   {
+    "raw": "0x2e610",
+    "len": 16,
+    "text": "'ÕÖ×ØÙÚÛ'"
+   },
+   {
+    "raw": "0x3bdf0",
+    "len": 14,
+    "text": "'¶ÕôĒıŏ'"
+   },
+   {
+    "raw": "0x4140c",
+    "len": 16,
+    "text": "'ÕÖ×ØÙÚÛ'"
+   },
+   {
+    "raw": "0x415bc",
+    "len": 16,
+    "text": "'¿ÀÁÂÃÄÅ'"
+   },
+   {
+    "raw": "0x415cc",
+    "len": 16,
+    "text": "'èéêëìíî'"
+   },
+   {
+    "raw": "0x6f5c4",
+    "len": 8,
+    "text": "'ŬŭŮ'"
+   },
+   {
+    "raw": "0x6f5dc",
+    "len": 8,
+    "text": "'¯²µ'"
+   },
+   {
+    "raw": "0x6f628",
+    "len": 8,
+    "text": "'ŬŭŮ'"
+   },
+   {
+    "raw": "0x6f640",
+    "len": 8,
+    "text": "'¯²µ'"
+   }
+  ]
+ },
+ "parameters": {
+  "binary_catalog_pids": 655,
+  "model_pids": 655,
+  "in_binary_not_in_model": [],
+  "in_model_not_in_binary": [],
+  "row_table_pids_not_in_model": [],
+  "resolver_pids_not_in_catalog": [
+   "0x211a",
+   "0x218b",
+   "0x218c",
+   "0x2269",
+   "0x228d",
+   "0x228e",
+   "0x228f",
+   "0x3002",
+   "0x3668",
+   "0x3669"
+  ],
+  "without_ui_key_and_row": 98,
+  "without_ui_key_row_and_poll": []
+ },
+ "alarms": {
+  "binary_codes": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   30,
+   31,
+   32,
+   36,
+   40,
+   41,
+   42,
+   43,
+   50,
+   51,
+   52,
+   53,
+   80,
+   81,
+   82,
+   83,
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   110,
+   115,
+   116,
+   118,
+   119,
+   120,
+   123,
+   124,
+   130,
+   131,
+   139,
+   140,
+   150,
+   151,
+   160,
+   161,
+   200,
+   201,
+   202,
+   203,
+   204,
+   205,
+   206,
+   250,
+   251,
+   252,
+   253,
+   254
+  ],
+  "model_codes": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   30,
+   31,
+   32,
+   36,
+   40,
+   41,
+   42,
+   43,
+   50,
+   51,
+   52,
+   53,
+   80,
+   81,
+   82,
+   83,
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   110,
+   115,
+   116,
+   117,
+   118,
+   119,
+   120,
+   121,
+   122,
+   123,
+   124,
+   130,
+   131,
+   139,
+   140,
+   150,
+   151,
+   160,
+   161,
+   200,
+   201,
+   202,
+   203,
+   204,
+   205,
+   206,
+   250,
+   251,
+   252,
+   253,
+   254
+  ],
+  "in_binary_not_in_model": [],
+  "in_model_not_in_binary": [
+   117,
+   121,
+   122
+  ]
+ },
+ "bitmaps": {
+  "count": 188,
+  "ids_in_model_json_bitmap_keys": 50,
+  "seen_in_emulator_widgets": 120,
+  "referenced_by_tables": 93,
+  "never_seen_nor_referenced": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   10,
+   16,
+   18,
+   26,
+   33,
+   43,
+   44,
+   45,
+   57,
+   102,
+   103,
+   104,
+   110,
+   117,
+   118,
+   125,
+   144,
+   145,
+   146,
+   147,
+   151,
+   152,
+   160,
+   161,
+   164,
+   166,
+   182,
+   183
+  ]
+ },
+ "ascii_strings": {
+  "intervals": 850,
+  "by_kind": {
+   "nazwa parametru 0x3500 (angiel": 1,
+   "nazwa parametru 0x3502 (angiel": 1,
+   "nazwa parametru 0x350B (angiel": 1,
+   "nazwa parametru 0x3126 (angiel": 1,
+   "nazwa parametru 0x3714 (angiel": 1,
+   "nazwa parametru 0x372D (angiel": 1,
+   "nazwa parametru 0x3743 (angiel": 1,
+   "nazwa parametru 0x3661 (angiel": 1,
+   "nazwa parametru 0x3662 (angiel": 1,
+   "nazwa parametru 0x4037 (angiel": 1,
+   "nazwa parametru 0x4023 (angiel": 1,
+   "nazwa parametru 0x3663 (angiel": 1,
+   "nazwa parametru 0x3664 (angiel": 1,
+   "nazwa parametru 0x3665 (angiel": 1,
+   "nazwa parametru 0x404B (angiel": 1,
+   "nazwa parametru 0x404C (angiel": 1,
+   "nazwa parametru 0x404D (angiel": 1,
+   "nazwa parametru 0x404E (angiel": 1,
+   "nazwa parametru 0x3728 (angiel": 1,
+   "nazwa parametru 0x0005 (angiel": 1,
+   "tekst ASCII": 221,
+   "fragment tekstu ASCII": 88,
+   "nazwa parametru 0x0003 (angiel": 1,
+   "nazwa parametru 0x0004 (angiel": 1,
+   "nazwa parametru 0x215F (angiel": 1,
+   "nazwa parametru 0x3721 (angiel": 1,
+   "nazwa parametru 0x3747 (angiel": 1,
+   "nazwa parametru 0x4006 (angiel": 1,
+   "nazwa parametru 0x3724 (angiel": 1,
+   "nazwa parametru 0x3725 (angiel": 1,
+   "nazwa parametru 0x3726 (angiel": 1,
+   "nazwa parametru 0x372B (angiel": 1,
+   "nazwa parametru 0x372C (angiel": 1,
+   "nazwa parametru 0x3729 (angiel": 1,
+   "nazwa parametru 0x372A (angiel": 1,
+   "nazwa parametru 0x2161 (angiel": 1,
+   "nazwa parametru 0x2162 (angiel": 1,
+   "nazwa parametru 0x2163 (angiel": 1,
+   "nazwa parametru 0x2164 (angiel": 1,
+   "nazwa parametru 0x2207 (angiel": 1,
+   "nazwa parametru 0x2208 (angiel": 1,
+   "nazwa parametru 0x2291 (angiel": 1,
+   "nazwa parametru 0x3333 (angiel": 1,
+   "nazwa parametru 0x2001 (angiel": 1,
+   "nazwa parametru 0x200A (angiel": 1,
+   "nazwa parametru 0x200B (angiel": 1,
+   "nazwa parametru 0x200C (angiel": 1,
+   "nazwa parametru 0x200D (angiel": 1,
+   "nazwa parametru 0x200E (angiel": 1,
+   "nazwa parametru 0x200F (angiel": 1,
+   "nazwa parametru 0x2004 (angiel": 1,
+   "nazwa parametru 0x2003 (angiel": 1,
+   "nazwa parametru 0x2002 (angiel": 1,
+   "nazwa parametru 0x2005 (angiel": 1,
+   "nazwa parametru 0x2286 (angiel": 1,
+   "nazwa parametru 0x2209 (angiel": 1,
+   "nazwa parametru 0x220A (angiel": 1,
+   "nazwa parametru 0x220B (angiel": 1,
+   "nazwa parametru 0x220C (angiel": 1,
+   "nazwa parametru 0x220D (angiel": 1,
+   "nazwa parametru 0x220E (angiel": 1,
+   "nazwa parametru 0x220F (angiel": 1,
+   "nazwa parametru 0x2277 (angiel": 1,
+   "nazwa parametru 0x2285 (angiel": 1,
+   "nazwa parametru 0x2293 (angiel": 1,
+   "nazwa parametru 0x2298 (angiel": 1,
+   "nazwa parametru 0x228C (angiel": 1,
+   "nazwa parametru 0x216A (angiel": 1,
+   "nazwa parametru 0x216B (angiel": 1,
+   "nazwa parametru 0x216C (angiel": 1,
+   "nazwa parametru 0x216D (angiel": 1,
+   "nazwa parametru 0x216E (angiel": 1,
+   "nazwa parametru 0x22BC (angiel": 1,
+   "nazwa parametru 0x4000 (angiel": 1,
+   "nazwa parametru 0x2006 (angiel": 1,
+   "nazwa parametru 0x3121 (angiel": 1,
+   "nazwa parametru 0x3122 (angiel": 1,
+   "nazwa parametru 0x3127 (angiel": 1,
+   "nazwa parametru 0x3128 (angiel": 1,
+   "nazwa parametru 0x4009 (angiel": 1,
+   "nazwa parametru 0x3129 (angiel": 1,
+   "nazwa parametru 0x312A (angiel": 1,
+   "nazwa parametru 0x3701 (angiel": 1,
+   "nazwa parametru 0x299E (angiel": 1,
+   "nazwa parametru 0x3708 (angiel": 1,
+   "nazwa parametru 0x371C (angiel": 1,
+   "nazwa parametru 0x3750 (angiel": 1,
+   "nazwa parametru 0x2007 (angiel": 1,
+   "nazwa parametru 0x2251 (angiel": 1,
+   "nazwa parametru 0x2252 (angiel": 1,
+   "nazwa parametru 0x2253 (angiel": 1,
+   "nazwa parametru 0x2254 (angiel": 1,
+   "nazwa parametru 0x226D (angiel": 1,
+   "nazwa parametru 0x4007 (angiel": 1,
+   "nazwa parametru 0x4005 (angiel": 1,
+   "nazwa parametru 0x2273 (angiel": 1,
+   "nazwa parametru 0x2256 (angiel": 1,
+   "nazwa parametru 0x370E (angiel": 1,
+   "nazwa parametru 0x2257 (angiel": 1,
+   "nazwa parametru 0x3710 (angiel": 1,
+   "nazwa parametru 0x3711 (angiel": 1,
+   "nazwa parametru 0x228B (angiel": 1,
+   "nazwa parametru 0x218A (angiel": 1,
+   "nazwa parametru 0x360A (angiel": 1,
+   "nazwa parametru 0x3709 (angiel": 1,
+   "nazwa parametru 0x2276 (angiel": 1,
+   "nazwa parametru 0x2258 (angiel": 1,
+   "nazwa parametru 0x3700 (angiel": 1,
+   "nazwa parametru 0x2272 (angiel": 1,
+   "nazwa parametru 0x2259 (angiel": 1,
+   "nazwa parametru 0x2279 (angiel": 1,
+   "nazwa parametru 0x3712 (angiel": 1,
+   "nazwa parametru 0x2284 (angiel": 1,
+   "nazwa parametru 0x2295 (angiel": 1,
+   "nazwa parametru 0x2283 (angiel": 1,
+   "nazwa parametru 0x2288 (angiel": 1,
+   "nazwa parametru 0x2266 (angiel": 1,
+   "nazwa parametru 0x2260 (angiel": 1,
+   "nazwa parametru 0x2267 (angiel": 1,
+   "nazwa parametru 0x2261 (angiel": 1,
+   "nazwa parametru 0x2262 (angiel": 1,
+   "nazwa parametru 0x2263 (angiel": 1,
+   "nazwa parametru 0x2264 (angiel": 1,
+   "nazwa parametru 0x2265 (angiel": 1,
+   "nazwa parametru 0x2268 (angiel": 1,
+   "nazwa parametru 0x226E (angiel": 1,
+   "nazwa parametru 0x226F (angiel": 1,
+   "nazwa parametru 0x2275 (angiel": 1,
+   "nazwa parametru 0x227A (angiel": 1,
+   "nazwa parametru 0x2289 (angiel": 1,
+   "nazwa parametru 0x2290 (angiel": 1,
+   "nazwa parametru 0x2292 (angiel": 1,
+   "nazwa parametru 0x3605 (angiel": 1,
+   "nazwa parametru 0x214E (angiel": 1,
+   "nazwa parametru 0x2152 (angiel": 1,
+   "nazwa parametru 0x215A (angiel": 1,
+   "nazwa parametru 0x215B (angiel": 1,
+   "nazwa parametru 0x2153 (angiel": 1,
+   "nazwa parametru 0x2151 (angiel": 1,
+   "nazwa parametru 0x3702 (angiel": 1,
+   "nazwa parametru 0x3703 (angiel": 1,
+   "nazwa parametru 0x299D (angiel": 1,
+   "nazwa parametru 0x300E (angiel": 1,
+   "nazwa parametru 0x3013 (angiel": 1,
+   "nazwa parametru 0x226A (angiel": 1,
+   "nazwa parametru 0x2250 (angiel": 1,
+   "nazwa parametru 0x226B (angiel": 1,
+   "nazwa parametru 0x226C (angiel": 1,
+   "nazwa parametru 0x299C (angiel": 1,
+   "nazwa parametru 0x2999 (angiel": 1,
+   "nazwa parametru 0x299A (angiel": 1,
+   "nazwa parametru 0x299F (angiel": 1,
+   "nazwa parametru 0x4008 (angiel": 1,
+   "nazwa parametru 0x3704 (angiel": 1,
+   "nazwa parametru 0x3001 (angiel": 1,
+   "nazwa parametru 0x300B (angiel": 1,
+   "nazwa parametru 0x3705 (angiel": 1,
+   "nazwa parametru 0x3003 (angiel": 1,
+   "nazwa parametru 0x3010 (angiel": 1,
+   "nazwa parametru 0x3012 (angiel": 1,
+   "nazwa parametru 0x3706 (angiel": 1,
+   "nazwa parametru 0x371D (angiel": 1,
+   "nazwa parametru 0x371F (angiel": 1,
+   "nazwa parametru 0x372E (angiel": 1,
+   "nazwa parametru 0x370B (angiel": 1,
+   "nazwa parametru 0x3727 (angiel": 1,
+   "nazwa parametru 0x3748 (angiel": 1,
+   "nazwa parametru 0x3000 (angiel": 1,
+   "nazwa parametru 0x3005 (angiel": 1,
+   "nazwa parametru 0x3006 (angiel": 1,
+   "nazwa parametru 0x3007 (angiel": 1,
+   "nazwa parametru 0x300C (angiel": 1,
+   "nazwa parametru 0x3008 (angiel": 1,
+   "nazwa parametru 0x3009 (angiel": 1,
+   "nazwa parametru 0x300A (angiel": 1,
+   "nazwa parametru 0x2120 (angiel": 1,
+   "nazwa parametru 0x2270 (angiel": 1,
+   "nazwa parametru 0x2271 (angiel": 1,
+   "nazwa parametru 0x227B (angiel": 1,
+   "nazwa parametru 0x227C (angiel": 1,
+   "nazwa parametru 0x227D (angiel": 1,
+   "nazwa parametru 0x228A (angiel": 1,
+   "nazwa parametru 0x227E (angiel": 1,
+   "nazwa parametru 0x227F (angiel": 1,
+   "nazwa parametru 0x225A (angiel": 1,
+   "nazwa parametru 0x370C (angiel": 1,
+   "nazwa parametru 0x370D (angiel": 1,
+   "nazwa parametru 0x370F (angiel": 1,
+   "nazwa parametru 0x3715 (angiel": 1,
+   "nazwa parametru 0x3716 (angiel": 1,
+   "nazwa parametru 0x3717 (angiel": 1,
+   "nazwa parametru 0x371B (angiel": 1,
+   "nazwa parametru 0x374D (angiel": 1,
+   "nazwa parametru 0x371A (angiel": 1,
+   "nazwa parametru 0x371E (angiel": 1,
+   "nazwa parametru 0x2110 (angiel": 1,
+   "nazwa parametru 0x2010 (angiel": 1,
+   "nazwa parametru 0x2012 (angiel": 1,
+   "nazwa parametru 0x201A (angiel": 1,
+   "nazwa parametru 0x2014 (angiel": 1,
+   "nazwa parametru 0x201C (angiel": 1,
+   "nazwa parametru 0x2210 (angiel": 1,
+   "nazwa parametru 0x2212 (angiel": 1,
+   "nazwa parametru 0x2214 (angiel": 1,
+   "nazwa parametru 0x2216 (angiel": 1,
+   "nazwa parametru 0x2218 (angiel": 1,
+   "nazwa parametru 0x2278 (angiel": 1,
+   "nazwa parametru 0x2296 (angiel": 1,
+   "nazwa parametru 0x3749 (angiel": 1,
+   "nazwa parametru 0x374A (angiel": 1,
+   "nazwa parametru 0x2297 (angiel": 1,
+   "nazwa parametru 0x374B (angiel": 1,
+   "nazwa parametru 0x374C (angiel": 1,
+   "nazwa parametru 0x2111 (angiel": 1,
+   "nazwa parametru 0x300D (angiel": 1,
+   "nazwa parametru 0x2154 (angiel": 1,
+   "nazwa parametru 0x2155 (angiel": 1,
+   "nazwa parametru 0x2156 (angiel": 1,
+   "nazwa parametru 0x2157 (angiel": 1,
+   "nazwa parametru 0x2158 (angiel": 1,
+   "nazwa parametru 0x2159 (angiel": 1,
+   "nazwa parametru 0x2160 (angiel": 1,
+   "nazwa parametru 0x400A (angiel": 1,
+   "nazwa parametru 0x3004 (angiel": 1,
+   "nazwa parametru 0x300F (angiel": 1,
+   "nazwa parametru 0x351E (angiel": 1,
+   "nazwa parametru 0x351F (angiel": 1,
+   "nazwa parametru 0x3522 (angiel": 1,
+   "nazwa parametru 0x3523 (angiel": 1,
+   "nazwa parametru 0x3524 (angiel": 1,
+   "nazwa parametru 0x3520 (angiel": 1,
+   "nazwa parametru 0x3526 (angiel": 1,
+   "nazwa parametru 0x3521 (angiel": 1,
+   "nazwa parametru 0x3527 (angiel": 1,
+   "nazwa parametru 0x3528 (angiel": 1,
+   "nazwa parametru 0x3529 (angiel": 1,
+   "nazwa parametru 0x352A (angiel": 1,
+   "nazwa parametru 0x352B (angiel": 1,
+   "nazwa parametru 0x3511 (angiel": 1,
+   "nazwa parametru 0x3512 (angiel": 1,
+   "nazwa parametru 0x3513 (angiel": 1,
+   "nazwa parametru 0x3514 (angiel": 1,
+   "nazwa parametru 0x3515 (angiel": 1,
+   "nazwa parametru 0x3516 (angiel": 1,
+   "nazwa parametru 0x3517 (angiel": 1,
+   "nazwa parametru 0x3518 (angiel": 1,
+   "nazwa parametru 0x351B (angiel": 1,
+   "nazwa parametru 0x351C (angiel": 1,
+   "nazwa parametru 0x3519 (angiel": 1,
+   "nazwa parametru 0x351A (angiel": 1,
+   "nazwa parametru 0x2035 (angiel": 1,
+   "nazwa parametru 0x204B (angiel": 1,
+   "nazwa parametru 0x2169 (angiel": 1,
+   "nazwa parametru 0x2067 (angiel": 1,
+   "nazwa parametru 0x2019 (angiel": 1,
+   "nazwa parametru 0x229C (angiel": 1,
+   "nazwa parametru 0x22A0 (angiel": 1,
+   "nazwa parametru 0x22A4 (angiel": 1,
+   "nazwa parametru 0x22A8 (angiel": 1,
+   "nazwa parametru 0x4004 (angiel": 1,
+   "nazwa parametru 0x22B0 (angiel": 1,
+   "nazwa parametru 0x22B4 (angiel": 1,
+   "nazwa parametru 0x2129 (angiel": 1,
+   "nazwa parametru 0x212D (angiel": 1,
+   "nazwa parametru 0x2131 (angiel": 1,
+   "nazwa parametru 0x2135 (angiel": 1,
+   "nazwa parametru 0x2139 (angiel": 1,
+   "nazwa parametru 0x213D (angiel": 1,
+   "nazwa parametru 0x2141 (angiel": 1,
+   "nazwa parametru 0x2145 (angiel": 1,
+   "nazwa parametru 0x2149 (angiel": 1,
+   "nazwa parametru 0x214D (angiel": 1,
+   "nazwa parametru 0x22B8 (angiel": 1,
+   "nazwa parametru 0x22C0 (angiel": 1,
+   "nazwa parametru 0x22C4 (angiel": 1,
+   "nazwa parametru 0x22D0 (angiel": 1,
+   "nazwa parametru 0x400F (angiel": 1,
+   "nazwa parametru 0x22CC (angiel": 1,
+   "nazwa parametru 0x22D4 (angiel": 1,
+   "nazwa parametru 0x22D8 (angiel": 1,
+   "nazwa parametru 0x22DC (angiel": 1,
+   "nazwa parametru 0x22E8 (angiel": 1,
+   "nazwa parametru 0x22EC (angiel": 1,
+   "nazwa parametru 0x22F4 (angiel": 1,
+   "nazwa parametru 0x22F8 (angiel": 1,
+   "nazwa parametru 0x22FC (angiel": 1,
+   "nazwa parametru 0x2300 (angiel": 1,
+   "nazwa parametru 0x2304 (angiel": 1,
+   "nazwa parametru 0x2308 (angiel": 1,
+   "nazwa parametru 0x230C (angiel": 1,
+   "nazwa parametru 0x2310 (angiel": 1,
+   "nazwa parametru 0x2314 (angiel": 1,
+   "nazwa parametru 0x231C (angiel": 1,
+   "nazwa parametru 0x2320 (angiel": 1,
+   "nazwa parametru 0x2318 (angiel": 1,
+   "nazwa parametru 0x2324 (angiel": 1,
+   "nazwa parametru 0x2328 (angiel": 1,
+   "nazwa parametru 0x232C (angiel": 1,
+   "nazwa parametru 0x3011 (angiel": 1,
+   "nazwa parametru 0x2112 (angiel": 1,
+   "nazwa parametru 0x2113 (angiel": 1,
+   "nazwa parametru 0x2280 (angiel": 1,
+   "nazwa parametru 0x2115 (angiel": 1,
+   "nazwa parametru 0x2281 (angiel": 1,
+   "nazwa parametru 0x2282 (angiel": 1,
+   "nazwa parametru 0x2211 (angiel": 1,
+   "nazwa parametru 0x299B (angiel": 1,
+   "nazwa parametru 0x3170 (angiel": 1,
+   "nazwa parametru 0x3171 (angiel": 1,
+   "nazwa parametru 0x3172 (angiel": 1,
+   "nazwa parametru 0x3173 (angiel": 1,
+   "nazwa parametru 0x3174 (angiel": 1,
+   "nazwa parametru 0x2109 (angiel": 1,
+   "nazwa parametru 0x2102 (angiel": 1,
+   "nazwa parametru 0x2103 (angiel": 1,
+   "nazwa parametru 0x2104 (angiel": 1,
+   "nazwa parametru 0x2101 (angiel": 1,
+   "nazwa parametru 0x2116 (angiel": 1,
+   "nazwa parametru 0x3116 (angiel": 1,
+   "nazwa parametru 0x3117 (angiel": 1,
+   "nazwa parametru 0x3118 (angiel": 1,
+   "nazwa parametru 0x3119 (angiel": 1,
+   "nazwa parametru 0x311A (angiel": 1,
+   "nazwa parametru 0x311B (angiel": 1,
+   "nazwa parametru 0x311C (angiel": 1,
+   "nazwa parametru 0x311F (angiel": 1,
+   "nazwa parametru 0x3120 (angiel": 1,
+   "nazwa parametru 0x3501 (angiel": 1,
+   "nazwa parametru 0x3505 (angiel": 1,
+   "nazwa parametru 0x2105 (angiel": 1,
+   "nazwa parametru 0x2106 (angiel": 1,
+   "nazwa parametru 0x2107 (angiel": 1,
+   "nazwa parametru 0x2108 (angiel": 1,
+   "nazwa parametru 0x2123 (angiel": 1,
+   "nazwa parametru 0x3506 (angiel": 1,
+   "nazwa parametru 0x350A (angiel": 1,
+   "nazwa parametru 0x3508 (angiel": 1,
+   "nazwa parametru 0x3509 (angiel": 1,
+   "nazwa parametru 0x350C (angiel": 1,
+   "nazwa parametru 0x350D (angiel": 1,
+   "nazwa parametru 0x3525 (angiel": 1,
+   "nazwa parametru 0x3707 (angiel": 1,
+   "nazwa parametru 0x3629 (angiel": 1,
+   "nazwa parametru 0x362B (angiel": 1,
+   "nazwa parametru 0x370A (angiel": 1,
+   "nazwa parametru 0x3718 (angiel": 1,
+   "nazwa parametru 0x3719 (angiel": 1,
+   "nazwa parametru 0x3720 (angiel": 1,
+   "nazwa parametru 0x372F (angiel": 1,
+   "nazwa parametru 0x3722 (angiel": 1,
+   "nazwa parametru 0x3723 (angiel": 1,
+   "nazwa parametru 0x3730 (angiel": 1,
+   "nazwa parametru 0x3731 (angiel": 1,
+   "nazwa parametru 0x3732 (angiel": 1,
+   "nazwa parametru 0x3733 (angiel": 1,
+   "nazwa parametru 0x3734 (angiel": 1,
+   "nazwa parametru 0x3735 (angiel": 1,
+   "nazwa parametru 0x3736 (angiel": 1,
+   "nazwa parametru 0x3737 (angiel": 1,
+   "nazwa parametru 0x3738 (angiel": 1,
+   "nazwa parametru 0x3739 (angiel": 1,
+   "nazwa parametru 0x373A (angiel": 1,
+   "nazwa parametru 0x373B (angiel": 1,
+   "nazwa parametru 0x2125 (angiel": 1,
+   "nazwa parametru 0x2170 (angiel": 1,
+   "nazwa parametru 0x3600 (angiel": 1,
+   "nazwa parametru 0x3601 (angiel": 1,
+   "nazwa parametru 0x3604 (angiel": 1,
+   "nazwa parametru 0x3602 (angiel": 1,
+   "nazwa parametru 0x3606 (angiel": 1,
+   "nazwa parametru 0x3607 (angiel": 1,
+   "nazwa parametru 0x3507 (angiel": 1,
+   "nazwa parametru 0x2124 (angiel": 1,
+   "nazwa parametru 0x2294 (angiel": 1,
+   "nazwa parametru 0x2122 (angiel": 1,
+   "nazwa parametru 0x2165 (angiel": 1,
+   "nazwa parametru 0x3608 (angiel": 1,
+   "nazwa parametru 0x3609 (angiel": 1,
+   "nazwa parametru 0x3610 (angiel": 1,
+   "nazwa parametru 0x3611 (angiel": 1,
+   "nazwa parametru 0x3612 (angiel": 1,
+   "nazwa parametru 0x3613 (angiel": 1,
+   "nazwa parametru 0x3614 (angiel": 1,
+   "nazwa parametru 0x3615 (angiel": 1,
+   "nazwa parametru 0x3616 (angiel": 1,
+   "nazwa parametru 0x3617 (angiel": 1,
+   "nazwa parametru 0x3618 (angiel": 1,
+   "nazwa parametru 0x3619 (angiel": 1,
+   "nazwa parametru 0x3628 (angiel": 1,
+   "nazwa parametru 0x362A (angiel": 1,
+   "nazwa parametru 0x362C (angiel": 1,
+   "nazwa parametru 0x3627 (angiel": 1,
+   "nazwa parametru 0x3626 (angiel": 1,
+   "nazwa parametru 0x3625 (angiel": 1,
+   "nazwa parametru 0x3624 (angiel": 1,
+   "nazwa parametru 0x3623 (angiel": 1,
+   "nazwa parametru 0x3620 (angiel": 1,
+   "nazwa parametru 0x3621 (angiel": 1,
+   "nazwa parametru 0x3622 (angiel": 1,
+   "nazwa parametru 0x3630 (angiel": 1,
+   "nazwa parametru 0x3631 (angiel": 1,
+   "nazwa parametru 0x3632 (angiel": 1,
+   "nazwa parametru 0x3633 (angiel": 1,
+   "nazwa parametru 0x3634 (angiel": 1,
+   "nazwa parametru 0x3635 (angiel": 1,
+   "nazwa parametru 0x3636 (angiel": 1,
+   "nazwa parametru 0x3637 (angiel": 1,
+   "nazwa parametru 0x3638 (angiel": 1,
+   "nazwa parametru 0x3639 (angiel": 1,
+   "nazwa parametru 0x363A (angiel": 1,
+   "nazwa parametru 0x363B (angiel": 1,
+   "nazwa parametru 0x363C (angiel": 1,
+   "nazwa parametru 0x363D (angiel": 1,
+   "nazwa parametru 0x363E (angiel": 1,
+   "nazwa parametru 0x363F (angiel": 1,
+   "nazwa parametru 0x3640 (angiel": 1,
+   "nazwa parametru 0x3648 (angiel": 1,
+   "nazwa parametru 0x3650 (angiel": 1,
+   "nazwa parametru 0x3658 (angiel": 1,
+   "nazwa parametru 0x3659 (angiel": 1,
+   "nazwa parametru 0x365A (angiel": 1,
+   "nazwa parametru 0x365B (angiel": 1,
+   "nazwa parametru 0x366A (angiel": 1,
+   "nazwa parametru 0x366B (angiel": 1,
+   "nazwa parametru 0x3666 (angiel": 1,
+   "nazwa parametru 0x3667 (angiel": 1,
+   "nazwa parametru 0x365C (angiel": 1,
+   "nazwa parametru 0x365D (angiel": 1,
+   "nazwa parametru 0x365E (angiel": 1,
+   "nazwa parametru 0x365F (angiel": 1,
+   "nazwa parametru 0x3660 (angiel": 1,
+   "format printf": 95,
+   "sciezka pliku (assert/debug)": 17
+  }
+ }
+}
