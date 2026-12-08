@@ -261,7 +261,11 @@ fun Card(title: String?, modifier: Modifier = Modifier, content: @Composable Col
 }
 
 @Composable
-fun RowItem(label: String, value: String, locked: Boolean = false, click: (() -> Unit)? = null, valueColor: Color? = null) {
+fun RowItem(label: String, value: String, locked: Boolean = false, click: (() -> Unit)? = null) = RowItemV(label, value, locked, click, null)
+
+/** RowItem z opcjonalnym kolorem wartosci (np. czerwona nazwa modelu kotla na ekranie INFO). */
+@Composable
+fun RowItemV(label: String, value: String, locked: Boolean, click: (() -> Unit)?, valueColor: Color?) {
     Row(Modifier.fillMaxWidth().then(if (click != null) Modifier.clickable(onClick = click) else Modifier).padding(vertical = 13.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label + if (locked) " 🔒" else "", color = if (locked) Mut else Txt, fontSize = 15.sp, modifier = Modifier.weight(1f))
         Text(value, color = valueColor ?: Txt, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
@@ -876,7 +880,7 @@ fun InfoView(ui: Ui) {
         RowItem("Tryb", if (ui.full) "pełna kontrola" else "tylko odczyt"); RowItem("Poziom PIN", ui.level.toString())
         // Ekran INFO panelu (RE, patrz InfoRe w Compat.kt): wersja panelu, nazwa modelu kotla (tabela 23 wg PID 0x0004), data nastepnego serwisu; wiersz pokazany dopiero po odczycie wartosci
         InfoRe.version(ui)?.let { RowItem("Oprogramowanie panelu", it) }
-        InfoRe.model(ui)?.let { (name, red) -> RowItem("Model kotła", name, valueColor = if (red) Color(0xFFFF0000) else null) }
+        InfoRe.model(ui)?.let { (name, red) -> RowItemV("Model kotła", name, false, null, if (red) Color(0xFFFF0000) else null) }
         InfoRe.serviceDate(ui)?.let { RowItem("Następny serwis", it) }
     }
 }
