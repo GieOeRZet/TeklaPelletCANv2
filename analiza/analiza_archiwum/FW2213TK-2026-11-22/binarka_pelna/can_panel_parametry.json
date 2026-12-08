@@ -1,0 +1,123 @@
+{
+ "binarka_sha256": "1d679d6810cfb44a4c1d862d67552b7220f3edeb3a2807f3067d46185d0c5071",
+ "etykiety": "MEASURED/STRONG/INFERENCE/OPEN",
+ "zegar": {
+  "HSE_Hz": 8000000,
+  "PLLM": 8,
+  "PLLN": 360,
+  "PLLP": 2,
+  "PLLQ": 7,
+  "PLL_zrodlo_HSE": true,
+  "SYSCLK_Hz": 180000000.0,
+  "HPRE": 1,
+  "PPRE1": 4,
+  "PPRE2": 2,
+  "APB1_Hz": 45000000.0,
+  "over_drive": true,
+  "FLASH_wait_states": 5,
+  "SysTick_ms": 1.0,
+  "etykieta": "MEASURED (rejestry/instrukcje @0x8074518..0x80745fe); HSE=8 MHz = stala HSE_VALUE @0x8028b1c (STRONG: bez rzeczywistego kwarcu na plytce; PLL VCO-in i SYSCLK<=180 MHz wymuszaja HSE<=8 MHz)"
+ },
+ "can_panelu": {
+  "uzywany": "CAN2 (0x40006800), RX PB12, TX PB13, AF9",
+  "CAN1": "tylko zegar+bank filtrow (CAN_Init(CAN1) nie jest nigdzie wolany; brak ISR CAN1)",
+  "init_fun": "0x8070b6c",
+  "baud_arg_kbit": 125,
+  "wywolanie": "0x806fdb0 (movs r0,#0x7d)",
+  "BTR": "0x340023",
+  "BRP": 36,
+  "TQ_ns": 800.0,
+  "TQ_na_bit": 10,
+  "SYNC_1_PROP+PS1": 5,
+  "PS2": 4,
+  "SJW_TQ": 1,
+  "bitrate_bps": 125000.0,
+  "punkt_probkowania_proc": 60.0,
+  "probkowanie": "pojedyncze (bxCAN)",
+  "MCR": {
+   "TTCM": 0,
+   "ABOM": 1,
+   "AWUM": 0,
+   "NART": 0,
+   "RFLM": 0,
+   "TXFP": 0
+  },
+  "tryb": "normalny (nie LBKM/SILM)",
+  "tolerancja_oscylatorow_proc": 0.5,
+  "przerwania": "tylko FMP0 (CAN_IT_FMP0), IRQ 64 prio 0x90; brak BOF/ERR/FOV/EWG/EPV",
+  "etykieta": "MEASURED (bajty), BTR liczone wg CAN_Init @0x8071584"
+ },
+ "filtry": {
+  "banki": "14 aktywny: tryb maski, 16-bit, ID=0 MASKA=0, FIFO0 (przyjmuje WSZYSTKO, std+ext+RTR); banki 15..27 wylaczone",
+  "FIFO": "FIFO0 (ISR 0x807f9f8 = CAN_Receive(FIFO0) + xQueueSendFromISR do 'ReceivedCanMessages' 100x20 B, timeout 0)",
+  "CAN2SB": "14 (reset); SPL nie zmienia",
+  "etykieta": "MEASURED; filtrowanie programowe w CanRxTask (0x807e94c -> 0x8073b80)"
+ },
+ "TX": {
+  "zadanie": "CanTxTask 0x80754a8: kolejka 100x20 B, CAN_Transmit(CAN2); status 4 (brak skrzynki) => vTaskDelay(2 tiki=2 ms) i ponowienie BEZ limitu czasu",
+  "NART": 0,
+  "TXFP": 0,
+  "etykieta": "MEASURED"
+ },
+ "bledy": {
+  "ESR/MSR/TEC/REC": "nigdzie nie czytane (jedyne uzycia bazy CAN2: init, CanTxTask, ISR; wszystkie CAN_* dostaja baze z tych miejsc)",
+  "bus_off": "tylko sprzetowe ABOM=1 (auto-odzysk po 128x11 bitow recesywnych)",
+  "timeout_SDO_klient": "brak (poller wysyla 1 zapytanie 0x604 na tik schedulera ok. 100 ms, bez oczekiwania/ponowien; okno +0xC=10 przy starcie)",
+  "etykieta": "MEASURED (literaly), STRONG (brak innych sciezek)"
+ },
+ "id": {
+  "wezel_panelu": 4,
+  "heartbeat": "0x704, DLC1, dana 0x05, co 10 tikow schedulera (ok. 1 s)",
+  "serwer_SDO": "0x600+node -> 0x580+node (0x801ff50), abort 0x80 z kodami 0x0602_0000/0x0601_0002/0x0609_0011/0x0609_0031/0x0609_0032",
+  "klient_poller": "0x604 odczyt (40 idx 01), przyjmuje 0x584 (cmd>>5==2, subidx 1, walidacja min/max)",
+  "przyjmowane": "0x701..0x77F (heartbeat), 0x581..0x5FF (SDO resp.) = tablica obecnosci; 0x240..0x257; 0x180/0x280+node (CAN IO), 0x584+n i 0x1EE+n (moduly)",
+  "obecnosc_timeout": "0x12C=300 jednostek ciszy (INFERENCE: 1 jednostka = 1 tik 100 ms => 30 s)",
+  "skan_tozsamosci": "0x600+k (k=1..127) 40 18 10 02, 1 na wywolanie (wywolujacy OPEN)",
+  "nadawane_okresowo": "0x704 hb; 0x605..0x607 zapis 0x3004:01=0 i odczyt 0x2001:01 (wezly 5..7); 0x584 publikacje; 0x250/254/255/26F..271/201/240..247/278..27F/340../440../540../378.. (PDO-podobne)",
+  "sync_nmt_emcy": "w 106 ramkach TX panelu na pustej magistrali (can_tx_boot_no_partners.csv, 6000 tikow emulacji) brak 0x000 (NMT), 0x080 (SYNC/EMCY) i boot-up 0x704 z dana 0x00 (MEASURED w emulacji; kod ctor heartbeat ustawia tylko dana 5)",
+  "etykieta": "MEASURED/STRONG wg pozycji"
+ },
+ "moduł": {
+  "MCP2515": {
+   "osc_Hz": 16000000.0,
+   "CNF1": "0x3",
+   "CNF2": "0xf0",
+   "CNF3": "0x86",
+   "BRP": 4,
+   "TQ_ns": 500.0,
+   "TQ_na_bit": 16,
+   "PRSEG": 1,
+   "PS1": 7,
+   "PS2": 7,
+   "SJW_TQ": 1,
+   "SAM_3_probki": true,
+   "BTLMODE": true,
+   "bitrate_bps": 125000.0,
+   "punkt_probkowania_proc": 56.25,
+   "tolerancja_oscylatorow_proc": 0.312
+  },
+  "node": 95,
+  "heartbeat_ms": 1000,
+  "sdo_timeout_ms": 300
+ },
+ "wspolne_adresy": {
+  "CAN1_0x40006400": [
+   "0x8071868"
+  ],
+  "CAN2_0x40006800": [
+   "0x8070ca4",
+   "0x8075550",
+   "0x807fa48"
+  ],
+  "CAN1_FILTER_0x40006600": [
+   "0x807186c"
+  ]
+ },
+ "zgodnosc": {
+  "bitrate": true,
+  "bit_time_us": [
+   8.0,
+   8.0
+  ]
+ }
+}
