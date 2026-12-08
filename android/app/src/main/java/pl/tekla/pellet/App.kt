@@ -261,10 +261,22 @@ fun Card(title: String?, modifier: Modifier = Modifier, content: @Composable Col
 }
 
 @Composable
-fun RowItem(label: String, value: String, locked: Boolean = false, click: (() -> Unit)? = null) {
+fun RowItem(label: String, value: String, locked: Boolean = false, click: (() -> Unit)? = null, valueColor: Color? = null) {
     Row(Modifier.fillMaxWidth().then(if (click != null) Modifier.clickable(onClick = click) else Modifier).padding(vertical = 13.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label + if (locked) " 🔒" else "", color = if (locked) Mut else Txt, fontSize = 15.sp, modifier = Modifier.weight(1f))
-        Text(value, color = Txt, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+        Text(value, color = valueColor ?: Txt, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+    }
+    HorizontalDivider(color = Line)
+}
+
+/** Wiersz odczytu "brak danych" wg RE (Kaskada, slave bez danych): tekst czerwony (#ff0000) migajacy, widoczny/ukryty co `blinkMs` (RE: 20 tikow = 500 ms, INFERENCE). Uklad jak RowItem. */
+@Composable
+fun NoDataRow(label: String, text: String, blinkMs: Long) {
+    var on by remember { mutableStateOf(true) }
+    LaunchedEffect(blinkMs) { while (true) { delay(blinkMs); on = !on } }
+    Row(Modifier.fillMaxWidth().padding(vertical = 13.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = Txt, fontSize = 15.sp, modifier = Modifier.weight(1f))
+        Text(text, color = Color(0xFFFF0000), fontWeight = FontWeight.SemiBold, fontSize = 15.sp, modifier = Modifier.alpha(if (on) 1f else 0f))
     }
     HorizontalDivider(color = Line)
 }
@@ -626,7 +638,7 @@ fun SchedMini(ui: Ui, id: String, framed: Boolean = true) {
 }
 
 @Composable
-fun ScreenView(ui: Ui, s: ScreenDef) { ScreenTile(ui, s); ScreenSettings(ui, s) }
+fun ScreenView(ui: Ui, s: ScreenDef) { remember(s.id) { ScreenLatch.reset() }; ScreenTile(ui, s); ScreenSettings(ui, s) }   // wejscie na ekran = nowe zatrzasniecie widocznosci (Bufor T1-T3, RE)
 
 /** Glowny kafel ekranu podrzednego: przypiety na gorze, nie przewija sie razem z nastawami. */
 @Composable
@@ -662,11 +674,23 @@ fun ScreenTile(ui: Ui, s: ScreenDef) {
                     if (s.pill != null && boilerSet(ui.v, s.pill) != null) { if (s.pill == "0x2004") SetBadge(boilerSet(ui.v, s.pill)!!, ui.n("0x2002")?.toInt()) else Text("→ ${f1(boilerSet(ui.v, s.pill), 1)} °C", color = Acc, fontSize = 18.sp, fontWeight = FontWeight.Medium) }
                 }
                 if (kvMode) pillRow() else Box(Modifier.fillMaxWidth().height(36.dp), contentAlignment = Alignment.CenterStart) { pillRow() }
-                if (kvMode) for (k in s.kv.filter { kvVisible(ui, s, it) }.take(5)) Text("${k.label}: ${kvText(ui, k)}".trim(), color = Txt, fontSize = 12.sp)
+                if (kvMode) for (k in s.kv.filter { kvVisible(ui, s, it) }.take(5)) KvLine(ui, k)
             }
         }
         Box(Modifier.fillMaxWidth().height(44.dp)) { if (s.bar.isNotEmpty()) BarView(ui, s.bar, compact = true, start = true) }
     }
+}
+
+/** Wiersz wskaznika w kaflu: czujniki Magazynu (0x3524 poziom, 0x352A rezerwa) jako kropka szara (0) / zielona (!= 0) wg RE (bm29 / bm30); pozostale jako tekst "etykieta: wartosc". */
+@Composable
+fun KvLine(ui: Ui, k: Kv) {
+    if (k.pid == "0x3524" || k.pid == "0x352A") {
+        val x = ui.rn(k.pid)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (x != null) Box(Modifier.size(10.dp).clip(CircleShape).background(if (x != 0.0) Okc else Mut.copy(alpha = .5f)))
+            Text(if (x == null) "${k.label}: …" else k.label, color = Txt, fontSize = 12.sp)
+        }
+    } else Text("${k.label}: ${kvText(ui, k)}".trim(), color = Txt, fontSize = 12.sp)
 }
 
 /** Nastawy pod glownym kaflem (przewijane). */
@@ -686,7 +710,7 @@ fun ScreenSettings(ui: Ui, s: ScreenDef) {
     ListView(ui, s.list, top = {
         // Wskazniki wg RE, ktorych kafel nie pokazuje (Kociol/CO/CWU/Bufor: wszystkie; Palnik i inne: od 6. oraz warunkowe Tlen/Spaliny/Tmax/Termostat); brak odczytu = "…"
         val ro = screenReadouts(ui, s, s.big == null || s.state != null)
-        if (ro.isNotEmpty()) { for (r in ro) RowItem(r.label, r.value); LevelSep("NASTAWY") }
+        if (ro.isNotEmpty()) { for (r in ro) if (r.nodata) NoDataRow(r.label, r.value, ui.m.noDataBlinkMs) else RowItem(r.label, r.value); LevelSep("NASTAWY") }
         if (modeRow != null) { val cur = ui.n(modePid); RowItem(modeLabel, modes.firstOrNull { it.v == cur?.toInt() }?.label ?: "…") { ui.open(Dlg.EditRow(modeRow, cur) { }) } }
         if (showSched) RowItem("Harmonogram", "›") { ui.go("sched:" + s.sched) }
     })
@@ -700,7 +724,7 @@ fun AbsentProbe(ui: Ui, pids: List<String>) {
     LaunchedEffect(key) {
         if (pids.isEmpty()) return@LaunchedEffect
         val got = HashSet<String>(); var tries = 0
-        while (true) { got += ui.src.read(pids).keys; val ab = ui.src.absent.value; val pending = pids.any { normPid(it) !in got && normPid(it) !in ab }; delay(if (pending && tries < 8) 1200L else 10000L); tries++ }
+        while (true) { val rd = ui.src.read(pids); ReCache.put(ui.src, rd); got += rd.keys; val ab = ui.src.absent.value; val pending = pids.any { normPid(it) !in got && normPid(it) !in ab }; delay(if (pending && tries < 8) 1200L else 10000L); tries++ }
     }
 }
 
@@ -846,9 +870,14 @@ fun NetworkView(ui: Ui) {
 
 @Composable
 fun InfoView(ui: Ui) {
+    AbsentProbe(ui, InfoRe.pids)
     Card("Informacje o programie") {
         RowItem("Aplikacja", "TeklaPellet 0.1"); RowItem("Źródło danych", if (ui.src.isDemo) "demo (dane przykładowe)" else "urządzenie ESP")
         RowItem("Tryb", if (ui.full) "pełna kontrola" else "tylko odczyt"); RowItem("Poziom PIN", ui.level.toString())
+        // Ekran INFO panelu (RE, patrz InfoRe w Compat.kt): wersja panelu, nazwa modelu kotla (tabela 23 wg PID 0x0004), data nastepnego serwisu; wiersz pokazany dopiero po odczycie wartosci
+        InfoRe.version(ui)?.let { RowItem("Oprogramowanie panelu", it) }
+        InfoRe.model(ui)?.let { (name, red) -> RowItem("Model kotła", name, valueColor = if (red) Color(0xFFFF0000) else null) }
+        InfoRe.serviceDate(ui)?.let { RowItem("Następny serwis", it) }
     }
 }
 

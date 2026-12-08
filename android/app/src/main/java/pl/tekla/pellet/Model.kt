@@ -70,6 +70,21 @@ class AppModel(ctx: Context) {
     val demoConfig: Map<String, Double> = app.getJSONObject("demo").getJSONObject("config").let { d -> d.keys().asSequence().associate { normPid(it) to d.getDouble(it) } }
     val demoValues: Map<String, Double> = app.getJSONObject("demo").getJSONObject("values").let { d -> d.keys().asSequence().associate { normPid(it) to d.getDouble(it) } }
 
+    // Dane RE (assets/app.json -> "re", docs/DANE_MODEL_ZMIANY_2026-12-08.md pkt 3); brak bloku (starszy plik) = wartosci domyslne z RE
+    private val re: JSONObject? = app.optJSONObject("re")
+    /** Tabela 23 modeli kotla: numer zestawu parametrow (PID 0x0004, tekst dziesietny) -> nazwa (linia 2 ekranu INFO; MEASURED). */
+    val modelNames: Map<String, String> = re?.optJSONObject("tables")?.optJSONObject("model_names")?.optJSONObject("items")?.let { o -> o.keys().asSequence().associateWith { o.getString(it) } } ?: emptyMap()
+    private val noData = re?.optJSONObject("kaskada")?.optJSONObject("temp_text")?.optJSONObject("no_data")
+    /** Surowa wartosc "brak danych" czujnika (RE: 20022 = 0x4E16; dotyczy 0x200A-C Kaskady i 0x3171-3 Bufora). */
+    val noDataRaw: Int = noData?.optJSONArray("raw")?.optInt(0, 20022) ?: 20022
+    /** Okres migania "---" w Kaskadzie w ms (RE: 20 tikow = 500 ms, INFERENCE). */
+    val noDataBlinkMs: Long = (noData?.optJSONObject("blink")?.optInt("ms", 500) ?: 500).toLong()
+    /** Wzor "%" Bufora (0x3174): PID-y temperatur, Tmin (lo), Tmax (hi); RE: re.bufor.percent.formula (MEASURED). null = brak wzoru. */
+    val bufferFormula: Triple<List<String>, String, String>? = re?.optJSONObject("bufor")?.optJSONObject("percent")?.optJSONObject("formula")?.let { f ->
+        val ps = f.optJSONArray("ps")?.strs()?.map { normPid(it) }; val lo = f.str("lo"); val hi = f.str("hi")
+        if (ps != null && lo != null && hi != null) Triple(ps, normPid(lo), normPid(hi)) else null
+    }
+
     private val pidScale: Map<String, Double> = mm.getJSONObject("pids").let { p -> p.keys().asSequence().associate { normPid(it) to p.getJSONArray(it).optDouble(5, 1.0) } }
     fun scale(pid: String): Double = pidScale[normPid(pid)] ?: 1.0
     /** Dodatkowy czynnik wyswietlania (tylko gdy model ma skale 1; patrz DISPLAY_FACTOR w Compat.kt). */

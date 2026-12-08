@@ -83,6 +83,7 @@ class DemoSource(private val model: AppModel, private val scope: CoroutineScope)
     init {
         for (rows in model.lists.values) for (r in rows) if (r.pid != null) { store[r.pid] = r.def * model.scale(r.pid); if (r.text) CoName.partPids(r.pid).forEach { store.putIfAbsent(it, 0.0) } }
         store.putAll(model.demoValues); store.putAll(model.demoConfig)
+        for (p in DC_PIDS) store[p]?.let { store[p] = it * 10.0 }   // demo odtwarza odpowiedz modulu na /api/params: te PID-y sa SUROWE w dC (RE: T1-T3 Bufora, slave Kaskady); app.json niesie degC
         store["0x2002"] = 2.0   // demo: program kotla = Harmonogram
         for (c in model.circuits) for (p in c.pids) store[p] = model.defaultMask.toDouble()
         publish()
