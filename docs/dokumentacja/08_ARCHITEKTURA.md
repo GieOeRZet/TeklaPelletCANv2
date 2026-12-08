@@ -9,7 +9,7 @@
 | Katalog | Zawartość |
 |---|---|
 | `esp/` | firmware ESP32-C6 (ESP-IDF 5.4); `main/` (REST/WS `web.cpp`, `bus.*` CAN, `auth.*`, `ota.*`, `net.*`, `ble.*`, strona serwisowa), `components/mcp2515/` (sterownik SPI), `components/tekla_core/` (rdzeń **testowalny natywnie**: ramki SDO, model, strażnik zapisu, live, JSON, tożsamość); tabele modelu są **generowane** (`tekla_core/gen/`) |
-| `custom_components/teklapelletcanv2/` | integracja HA (config flow, koordynator, platformy, usługi, komendy WebSocket) i **karty** (`www/`) |
+| `custom_components/pelletcan/` | integracja HA (config flow, koordynator, platformy, usługi, komendy WebSocket) i **karty** (`www/`) |
 | `android/` | aplikacja Kotlin + Compose (`app/src/main/java/pl/tekla/pellet/`) |
 | `data/` | produktowy model (`device_model.json`, `menu_rows.json`), `access_levels.json` |
 | `ui/` | modele wspólne dla klientów (`gen/app.json`, `gen/model.min.json`), bitmapy panelu (`assets/ic/`), prototyp lekkiego WWW (`lite/`) - ESP go nie serwuje |
@@ -34,11 +34,11 @@ sequenceDiagram
     E->>K: odczyt parametrów (SDO) - zestawy "na żywo" cyklicznie
     K-->>E: wartości
     C->>E: GET /api/state (co ~5 s), /api/info, /api/diag, /api/alarms
-    W->>C: teklapelletcanv2/subscribe
+    W->>C: pelletcan/subscribe
     C-->>W: migawka wartości + stan połączenia
-    W->>C: teklapelletcanv2/read (PID-y spoza zestawu live)
+    W->>C: pelletcan/read (PID-y spoza zestawu live)
     C->>E: GET /api/params
-    W->>C: teklapelletcanv2/write (po OK w oknie)
+    W->>C: pelletcan/write (po OK w oknie)
     C->>E: PUT /api/param/{pid} (token z zapisem)
     E->>K: zapis (kodowanie z modelu) + odczyt zwrotny
     E-->>C: wartość po odczycie / błąd (verify_failed, can_timeout...)
@@ -65,7 +65,7 @@ Po zmianie danych/specyfikacji uruchom (CI sprawdza, że wyniki są aktualne, `g
 |---|---|
 | `python3 tools/gen_esp_tables.py` | `esp/components/tekla_core/gen/*.inc` (PID-y, kodowania zapisu, poziomy, listy) oraz `ui/gen/*` |
 | `python3 tools/gen_app_model.py` (+ `tools/app_spec.py`) | `ui/gen/app.json` i kopia dla Androida |
-| `python3 tools/gen_ha_catalog.py` | `custom_components/teklapelletcanv2/catalog.json` (katalog encji; po zmianie zestawu „na żywo” w `live.hpp`) |
+| `python3 tools/gen_ha_catalog.py` | `custom_components/pelletcan/catalog.json` (katalog encji; po zmianie zestawu „na żywo” w `live.hpp`) |
 | `python3 tools/gen_card_layout.py` | `www/layout.json` + `www/bm/` (inwentarze widgetów panelu) |
 | `python3 tools/gen_card_rules.py` | `www/rules.json` (reguły widgetów warunkowych) |
 | `python3 tools/gen_card_icons.py` | ikony do kart |
@@ -87,8 +87,8 @@ Pliki: `__init__.py` (rejestracja zasobów kart, usług `probe`/`confirm_alarm`,
 
 ## Karty HA
 
-- **Classic** (`www/teklapelletcan-card.js`): scena stała **480x272** skalowana do szerokości (`_fit`), układ z `layout.json` (pozycje widgetów i bitmapy panelu wyliczone z inwentarzy RE), reguły widocznosci i podmiany bitmap/tekstów z `rules.json` (widgety warunkowe), dane z `model.json`/`model.min.json`, `app.json`. Okna we współrzędnych sceny; współrzędne okien z Pulpitu = inwentarz + (5, 12) px.
-- **Modern** (`www/teklapelletcan-modern-card.js`): ta sama zawartość i logika, własny render (szklane kafle, scena 960x544 skalowana), wspólne pliki danych.
+- **Classic** (`www/pelletcan-classic-card.js`): scena stała **480x272** skalowana do szerokości (`_fit`), układ z `layout.json` (pozycje widgetów i bitmapy panelu wyliczone z inwentarzy RE), reguły widocznosci i podmiany bitmap/tekstów z `rules.json` (widgety warunkowe), dane z `model.json`/`model.min.json`, `app.json`. Okna we współrzędnych sceny; współrzędne okien z Pulpitu = inwentarz + (5, 12) px.
+- **Modern** (`www/pelletcan-modern-card.js`): ta sama zawartość i logika, własny render (szklane kafle, scena 960x544 skalowana), wspólne pliki danych.
 - Obie rejestrują się jako `customCards`, ładowane przez `add_extra_js_url` z wersją (`?v=`). Opcja `mirror`: karta przepuszcza przez `callWS` tylko komendy odczytu.
 - Pułapki (m.in. `pointer-events` w oknach z Pulpitu, jeden właściciel pliku karty naraz, testy prawdziwymi kliknięciami): [PRZEWODNIK_PRACY.md, sekcja 4](../PRZEWODNIK_PRACY.md#4-karta-ha-classic--jak-ją-rozwijać-i-sprawdzać-dev).
 - **DEV:** `cd tools/card_dev && node server.js` (classic, port 8130), `node modern_server.js` (modern, port 8131) - karta z atrapą modułu, porównanie ze zrzutami oryginału (`compare.js`, `compare.py`, metryka różnic pikseli). Opis: [tools/card_dev/README.md](../../tools/card_dev/README.md). Zgodność z RE: [KARTA_POKRYCIE_RE.md](../KARTA_POKRYCIE_RE.md), [KARTA_MODERN.md](../KARTA_MODERN.md), [KARTA_MODERN_ZGODNOSC.md](../KARTA_MODERN_ZGODNOSC.md).
@@ -104,10 +104,10 @@ Pliki w `android/app/src/main/java/pl/tekla/pellet/`: `App.kt` (ekrany, okna), `
 | rdzeń ESP (natywnie) | `sh esp/components/tekla_core/test/run.sh` |
 | model panelu | `python3 analiza/tools/validate_ui_model.py` (po `pip install pillow`) |
 | atrapa API i zgodność dokument/firmware/atrapa | `cd tools/mock && npm i && node server.js` (hasło `demo`), `node e2e.js`; test klienta HA: `tools/mock/ha_api_test.py` |
-| integracja HA | `python3 -m compileall -q custom_components/teklapelletcanv2` (kompilacja); działanie na żywym HA - ręcznie |
+| integracja HA | `python3 -m compileall -q custom_components/pelletcan` (kompilacja); działanie na żywym HA - ręcznie |
 | karty | `node --check` obu plików JS; DEV z atrapą i testy kliknięć (`tools/card_dev/`, `modern_click.js`) |
 | Android | kompilacja i zrzuty w CI (emulator, tryb demo) |
-| sprzęt | `teklapelletcanv2.probe`, [lista kontrolna](../TEST_SPRZETOWY_2026-11-26.md) - **tylko właściciel, na kotle** |
+| sprzęt | `pelletcan.probe`, [lista kontrolna](../TEST_SPRZETOWY_2026-11-26.md) - **tylko właściciel, na kotle** |
 
 Zielone testy na atrapie **nie dowodzą**, że działa sprzęt (CAN, Wi-Fi, mDNS, OTA).
 

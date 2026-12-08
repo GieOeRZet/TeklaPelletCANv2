@@ -8,9 +8,9 @@ Dokument dla każdego, kto (człowiek albo agent) przejmuje projekt. Stan prac: 
 |---|---|---|
 | Firmware ESP32-C6 | `esp/` (`main/`, `components/tekla_core/`) | rdzeń `tekla_core` testowalny natywnie; tabele PID **generowane** (`esp/components/tekla_core/gen/`) — nie edytować ręcznie |
 | Aplikacja Android | `android/app/src/main/java/pl/tekla/pellet/` | `App.kt` (ekrany, okna), `Source.kt` (API modułu), `GlassHome.kt` (Pulpit), `Updates*.kt` |
-| Integracja HA | `custom_components/teklapelletcanv2/` | `__init__.py` (usługi, WebSocket dla kart), `catalog.json` (generowany) |
-| Karta HA „classic” (1:1 z panelem) | `custom_components/teklapelletcanv2/www/teklapelletcan-card.js` | `layout.json` + `bm/` (bitmapy panelu), `model*.json`, `app.json`, `fonts/` |
-| Karta HA „modern” | `www/teklapelletcan-modern-card.js` | mniej dopracowana |
+| Integracja HA | `custom_components/pelletcan/` | `__init__.py` (usługi, WebSocket dla kart), `catalog.json` (generowany) |
+| Karta HA „classic” (1:1 z panelem) | `custom_components/pelletcan/www/pelletcan-classic-card.js` | `layout.json` + `bm/` (bitmapy panelu), `model*.json`, `app.json`, `fonts/` |
+| Karta HA „modern” | `www/pelletcan-modern-card.js` | mniej dopracowana |
 | Model urządzenia (655 PID, listy, alarmy…) | `data/device_model.json` | **kopia produktowa**; źródło i poprawki w `analiza/` (patrz niżej) |
 | Poziomy PIN (stałe polityki) | `data/access_levels.json` | kopiowane do Androida i HA (CI sprawdza zgodność) |
 | Kontrakt API modułu | `docs/API_ESP.md` | zmiana kontraktu = aktualizacja dokumentu **i** `tools/mock/` |
@@ -25,7 +25,7 @@ Dokument dla każdego, kto (człowiek albo agent) przejmuje projekt. Stan prac: 
 1. **Źródło prawdy o urządzeniu** = `analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/device_model.json`. Poprawki danych robimy tam (narzędzia `analiza/tools/`), potem **kopiujemy** do `data/device_model.json` (CI: `cmp`).
 2. Po zmianie `data/` lub `tools/app_spec.py` uruchom generatory (CI sprawdza, że pliki są aktualne):
    - `python3 tools/gen_esp_tables.py` → `esp/components/tekla_core/gen/*.inc`, `ui/gen/*` (kodowania zapisu, poziomy, listy);
-   - `python3 tools/gen_ha_catalog.py` → `custom_components/teklapelletcanv2/catalog.json` (po zmianie zestawu PID-ów „na żywo” w `live.hpp`);
+   - `python3 tools/gen_ha_catalog.py` → `custom_components/pelletcan/catalog.json` (po zmianie zestawu PID-ów „na żywo” w `live.hpp`);
    - `python3 tools/gen_card_layout.py` → `www/layout.json` + `www/bm/` (inwentarze widgetów panelu);
    - `python3 tools/gen_app_model.py` → modele Androida.
 3. Etykiety dowodów: **MEASURED / STRONG / INFERENCE / OPEN / REJECTED** (w danych i dokumentach). Nie awansuj wniosku, bo „wygląda wiarygodnie”.
@@ -77,12 +77,12 @@ Zasada: **ekran/okno ma wynikać z danych RE i zrzutu oryginału, nie z inwencji
 
 ## 6. Procedura wydania (sprawdzona w praktyce)
 
-1. Zmiana wersji: `VERSION`, `custom_components/teklapelletcanv2/manifest.json`, `const.py` (**jedna wartość we wszystkich trzech**; CI to sprawdza).
+1. Zmiana wersji: `VERSION`, `custom_components/pelletcan/manifest.json`, `const.py` (**jedna wartość we wszystkich trzech**; CI to sprawdza).
 2. Wpis w `docs/CHANGELOG.md` pod nagłówkiem `## X.Y.Z — …` (treść trafia do opisu wydania i do changeloga w aplikacji/HA).
 3. Commit na gałąź roboczą, `git fetch origin <gałąź> main`, merge; **konflikty w `docs/zrzuty_android/` (bot) rozwiązuj `git checkout --ours docs/zrzuty_android`**; push.
 4. Poczekaj na CI (`host-tests`, `android-build`, `idf-build`) — `gh api repos/GieOeRZet/teklapelletcanv2/commits/<sha>/check-runs`. Commit zmieniający tylko `analiza/` **nie uruchamia CI** (filtr ścieżek) — wtedy przed wydaniem przejdź lokalnie kroki `host-tests` z `ci.yml` (cmp modelu, `validate_ui_model.py`, generatory + `git diff --exit-code`, `compileall`, `node --check`, test rdzenia).
 5. Push na `main` (`git push origin HEAD:main`) → workflow „Wydanie” tworzy wydanie `vX.Y.Z` z plikami: `TeklaPellet.apk`, `tekla_pellet.bin` (OTA), `tekla_pellet_flash.bin` (pełny obraz), `tekla_pellet_v1_signed.bin`, `latest.json`.
-6. HA: narzędzia `ha_manage_hacs`: `update_information`, potem `download` z wersją. **Wywołanie kończy się timeoutem 60 s, ale instalacja zwykle przechodzi — nie powtarzaj, tylko sprawdź plik `custom_components/teklapelletcanv2/const.py` (`ha_read_file`).** Integracja ładuje się po **restarcie HA (robi właściciel)**; kartę trzeba odświeżyć Ctrl+F5.
+6. HA: narzędzia `ha_manage_hacs`: `update_information`, potem `download` z wersją. **Wywołanie kończy się timeoutem 60 s, ale instalacja zwykle przechodzi — nie powtarzaj, tylko sprawdź plik `custom_components/pelletcan/const.py` (`ha_read_file`).** Integracja ładuje się po **restarcie HA (robi właściciel)**; kartę trzeba odświeżyć Ctrl+F5.
 7. Moduł ESP: OTA przez Debiana: `python3 tools/ota_upload.py --host <IP> --latest` (pyta o hasło urządzenia). Moduł po wgraniu sam wraca do poprzedniego firmware, jeśli nie wstanie zdrowo w ~30 s. Aktualizacja z HA (od 0.5.35): encja `update` + hasło urządzenia w opcjach integracji; moduł nie potrzebuje internetu (stary `/api/update` zwraca `http_-1` w sieci bez internetu).
 8. Powiadom właściciela, co zmienić po jego stronie (restart HA, OTA modułu, nowy APK) i **czego nie sprawdziłeś** (zapisy na kotle).
 
@@ -90,13 +90,13 @@ GitHub w tych sesjach: **tylko REST** (`gh api`), GraphQL (`gh pr …`, `gh rele
 
 ## 7. Diagnostyka na żywo (HA)
 
-- Usługa `teklapelletcanv2.probe` (HA → Narzędzia deweloperskie → Usługi, albo `ha_call_service … return_response`): stan modułu (`fw`, `slot`, `can`, `uptime`, `heap`), wartości koordynatora, `api.params`. **Pole `pids`** (np. `["0x3702","0x215A"]`) czyta dowolne rejestry (po ~4 s; moduł czyta je w tle). Pole „nie odpowiada” = rejestr nieobsługiwany przez kocioł.
+- Usługa `pelletcan.probe` (HA → Narzędzia deweloperskie → Usługi, albo `ha_call_service … return_response`): stan modułu (`fw`, `slot`, `can`, `uptime`, `heap`), wartości koordynatora, `api.params`. **Pole `pids`** (np. `["0x3702","0x215A"]`) czyta dowolne rejestry (po ~4 s; moduł czyta je w tle). Pole „nie odpowiada” = rejestr nieobsługiwany przez kocioł.
 - Kiedy sprawdzasz zapis: komunikaty modułu (`verify_failed` z `sent`/`back`, `blocked`, `no_encoding`, `read_only_client`) pokazują, gdzie zawiodło; dziennik modułu: `/api/log`.
 - Wersja modułu widoczna w `info.fw`; **sprawdzaj ją zawsze przed oceną „nie działa”** (poprawki modułu działają dopiero po OTA).
 
 ## 8. Praca wielu agentów (lekcje z 2026-12-03)
 
-- **Jeden plik = jeden właściciel w danej chwili.** Dwa procesy edytujące `teklapelletcan-card.js` jednocześnie zgubiły blok metod (naprawa z HEAD). Przy równoległej pracy dziel zadania po plikach/katalogach (np. RE w `analiza/`, WWW lite w `ui/lite/`, karta w `www/`), a właściciela pliku karty wskaż jawnie.
+- **Jeden plik = jeden właściciel w danej chwili.** Dwa procesy edytujące `pelletcan-classic-card.js` jednocześnie zgubiły blok metod (naprawa z HEAD). Przy równoległej pracy dziel zadania po plikach/katalogach (np. RE w `analiza/`, WWW lite w `ui/lite/`, karta w `www/`), a właściciela pliku karty wskaż jawnie.
 - Po każdej edycji: `node --check`, sprawdź, że kluczowe metody są (`grep -c "^  _powerDialog(.*) {"` itd.).
 - Agenci nie wydają wersji i nie pushują na `main`; robi to koordynator po przeglądzie (CI + zrzuty).
 - Wynik agenta traktuj jako raport do weryfikacji, nie jako dowód: powtórz kluczowe sprawdzenie (zrzut, test, CI).

@@ -1,4 +1,4 @@
-"""Pobieranie diagnostyki z HA (Ustawienia -> Urzadzenia -> TeklaPelletCANv2 -> Pobierz diagnostykę): tozsamosc, /api/diag i dziennik modulu."""
+"""Pobieranie diagnostyki z HA (Ustawienia -> Urzadzenia -> PelletCAN -> Pobierz diagnostykę): tozsamosc, /api/diag i dziennik modulu."""
 from __future__ import annotations
 
 from typing import Any

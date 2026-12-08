@@ -28,6 +28,12 @@ def _entity_field(cur: list[str]) -> dict:
     return {vol.Optional(CONF_PIDS, default=[p for p in cur if p in valid]): SelectSelector(SelectSelectorConfig(options=opts, multiple=True, mode=SelectSelectorMode.DROPDOWN))}
 
 
+def _dev_name(ident: dict) -> str:
+    """Nazwa urzadzenia w HA (z niej powstaje entity_id: binary_sensor.pelletcan_...). Fabryczna nazwa modulu 'TeklaPellet' (starsze firmware) = 'PelletCAN'; nazwa nadana przez uzytkownika zostaje."""
+    n = (ident.get("name") or "").strip()
+    return "PelletCAN" if n in ("", "TeklaPellet") else n
+
+
 def _clean(pids) -> list[str]:
     return [p for p in (pids or []) if p in _CAT]
 
@@ -76,7 +82,7 @@ class TeklaFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self._abort_if_unique_id_configured(updates={"host": self._host})   # zmiana adresu IP = aktualizacja istniejacego wpisu
         if (err := await self._identify(self._host)) is not None:
             return self.async_abort(reason=err)
-        self.context["title_placeholders"] = {"name": self._ident.get("name", "TeklaPellet")}
+        self.context["title_placeholders"] = {"name": _dev_name(self._ident)}
         return await self.async_step_pair()
 
     async def async_step_pair(self, user_input=None):
@@ -96,16 +102,16 @@ class TeklaFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 if self._reauth is None and not self._rec:
                     self._pending = data
                     return await self.async_step_entities()
-                return self.async_create_entry(title=self._ident.get("name", "TeklaPellet"), data=data, options={CONF_PIDS: [], CONF_SCAN: DEFAULT_SCAN})
+                return self.async_create_entry(title=_dev_name(self._ident), data=data, options={CONF_PIDS: [], CONF_SCAN: DEFAULT_SCAN})
         dflt = "write" if self._reauth is not None and self._reauth.data.get(CONF_WRITE) else "read"   # ponowne parowanie nie obniza po cichu uprawnienia
         schema = vol.Schema({vol.Required("password"): PW, vol.Required("access", default=dflt): SelectSelector(SelectSelectorConfig(options=["read", "write"], mode=SelectSelectorMode.DROPDOWN, translation_key="access"))})
         return self.async_show_form(step_id="pair", data_schema=schema, errors=errors,
-                                    description_placeholders={"name": self._ident.get("name", "TeklaPellet"), "host": self._host})
+                                    description_placeholders={"name": _dev_name(self._ident), "host": self._host})
 
     async def async_step_entities(self, user_input=None):
         """Wybor encji przy dodawaniu modulu (mozna pominac i wybrac pozniej w Opcjach / Rekonfiguruj)."""
         if user_input is not None:
-            return self.async_create_entry(title=self._ident.get("name", "TeklaPellet"), data=self._pending, options={CONF_PIDS: _clean(user_input.get(CONF_PIDS)), CONF_SCAN: DEFAULT_SCAN})
+            return self.async_create_entry(title=_dev_name(self._ident), data=self._pending, options={CONF_PIDS: _clean(user_input.get(CONF_PIDS)), CONF_SCAN: DEFAULT_SCAN})
         return self.async_show_form(step_id="entities", data_schema=vol.Schema(_entity_field([])))
 
     async def async_step_reconfigure(self, user_input=None):

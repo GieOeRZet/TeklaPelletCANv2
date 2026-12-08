@@ -1,4 +1,4 @@
-# 00. Start: co to jest TeklaPelletCANv2
+# 00. Start: co to jest PelletCAN
 
 > Dokumentacja dla trzech grup czytelników: **UŻYTKOWNIK** (obsługa kotła z telefonu lub z Home Assistanta), **INSTALATOR/SERWIS** (montaż i uruchomienie modułu, aktualizacje, diagnostyka), **DEWELOPER** (kod, dane, wydania).
 > Spis wszystkich rozdziałów: [docs/README.md](../README.md#dokumentacja). Ten rozdział jest wstępem dla wszystkich.
@@ -7,7 +7,7 @@
 
 ## Co to jest
 
-TeklaPelletCANv2 to **dodatkowy moduł** (ESP32-C6 + kontroler CAN MCP2515) podłączany do magistrali CAN kotła na pellet ze sterownikiem **Estyma igneoTouch** (firmware panelu FW2213TK) oraz oprogramowanie, które pozwala podejrzeć i - jeśli właściciel na to pozwoli - zmieniać nastawy kotła:
+PelletCAN to **dodatkowy moduł** (ESP32-C6 + kontroler CAN MCP2515) podłączany do magistrali CAN kotła na pellet ze sterownikiem **Estyma igneoTouch** (firmware panelu FW2213TK) oraz oprogramowanie, które pozwala podejrzeć i - jeśli właściciel na to pozwoli - zmieniać nastawy kotła:
 
 - **moduł ESP** - most między magistralą CAN kotła a siecią domową (REST + WebSocket, mDNS, mała strona serwisowa);
 - **integracja Home Assistant** (instalacja przez HACS) z dwiema kartami interfejsu: **classic** (wierna kopia ekranów panelu Estyma, 480x272) i **modern** (ta sama zawartość w wyglądzie „Modern Glass”);
@@ -26,7 +26,7 @@ flowchart LR
     subgraph Modul["Moduł ESP32-C6 (XIAO)"]
         MCP <-- SPI --> ESP["Firmware: most CAN - API<br/>REST + WebSocket, mDNS, BLE (tylko konfiguracja)"]
     end
-    ESP <-- "Wi-Fi, HTTP port 80" --> HA["Home Assistant<br/>integracja teklapelletcanv2"]
+    ESP <-- "Wi-Fi, HTTP port 80" --> HA["Home Assistant<br/>integracja pelletcan"]
     ESP <-- "Wi-Fi, HTTP" --> AND["Aplikacja Android"]
     HA --> K1["Karta classic<br/>(1:1 z panelem)"]
     HA --> K2["Karta modern<br/>(Modern Glass)"]

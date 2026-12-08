@@ -23,7 +23,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
 
 class TeklaFirmwareUpdate(TeklaEntity, UpdateEntity):
     _attr_name = "Firmware modułu"
-    _attr_title = "TeklaPellet"
+    _attr_title = "PelletCAN"
     _attr_release_url = "https://github.com/GieOeRZet/TeklaPelletCANv2/releases/latest"
 
     def __init__(self, coordinator) -> None:

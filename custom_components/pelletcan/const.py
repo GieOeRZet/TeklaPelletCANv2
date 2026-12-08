@@ -1,7 +1,7 @@
-"""Stale integracji TeklaPelletCANv2."""
-DOMAIN = "teklapelletcanv2"
+"""Stale integracji PelletCAN."""
+DOMAIN = "pelletcan"
 VERSION = "0.5.46"
-URL_BASE = "/teklapelletcanv2"
+URL_BASE = "/pelletcan"
 CONF_TOKEN = "token"
 CONF_ID = "device_id"
 CONF_LEVEL = "level"
@@ -12,4 +12,4 @@ API_VERSION = 2
 EXTRA_EVERY = 6        # PID-y spoza zestawu "na zywo" odpytywane co N cykli
 CONF_WRITE = "write"
 CONF_OTA_PW = "ota_password"   # opcjonalne haslo urzadzenia do aktualizacji firmware z HA (przechowywane w opcjach wpisu)
-GITHUB_REPO = "GieOeRZet/TeklaPelletCANv2"
+GITHUB_REPO = "GieOeRZet/TeklaPelletCANv2"   # repo wydan firmware (nazwa repo zostaje; zmiana nazwy zrodla wydan - osobny etap)

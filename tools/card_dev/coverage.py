@@ -4,7 +4,7 @@ Uzycie: python3 coverage.py <katalog_z_coverage.js> [--md plik.md]. Nic nie zgad
 Werdykty: JEST | JEST(warunkowo: widoczny w scenariuszu 'warunki') | BRAK | ROZBIEZNY (karta rysuje cos, czego oryginal nie rysuje: osierocony widget lub ukryty w stanie zerowym) | OK(nie rysowany: osierocony) | LUKA(warunkowy, karta nie rysuje)."""
 import json, os, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
-WWW = os.path.join(ROOT, 'custom_components', 'teklapelletcanv2', 'www')
+WWW = os.path.join(ROOT, 'custom_components', 'pelletcan', 'www')
 D = os.path.join(ROOT, 'analiza', 'analiza_archiwum', 'FW2213TK-2026-11-22', 'data')
 cov = sys.argv[1]; L = json.load(open(os.path.join(WWW, 'layout.json'))); R = json.load(open(os.path.join(WWW, 'rules.json')))['screens']
 INV = {}

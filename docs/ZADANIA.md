@@ -5,7 +5,7 @@ Kolejność = rekomendowana. Każde zadanie: cel, gdzie, kryterium „zrobione�
 ## A. Weryfikacja na sprzęcie (blokuje ocenę reszty — z właścicielem)
 1. **Po OTA modułu ≥0.5.28 przetestuj zapisy po kolei, przy kotle:** Test wyjść (jedno wyjście A→ON→A, np. pompa), tryb CWU (Eko→Komfort), włącznik kotła 0x2005, „Podaj paliwo” (0x2259 = 2 — sprawdź, czy kocioł sam kończy podawanie), suwak paliwa 0x3601. Wynik wpisz do `STATUS.md` (✅/🟡) i `TEST_SPRZETOWY_*.md`. Komunikaty błędów (`verify_failed` z `sent`/`back`) zapisz — to dane do RE.
 2. Lista kontrolna sprzętowa z `TEST_SPRZETOWY_2026-11-26.md`: zmiana Wi‑Fi z cofnięciem, zmiana IP z potwierdzeniem, awaryjny AP, OTA z BETA.
-3. Odczyt „ukrytych” rejestrów: `teklapelletcanv2.probe` z `pids` (zrobione dla 9; reszta z `PARAMETRY_UKRYTE_DOMKNIECIE_2026_12_03.md` do uzupełnienia).
+3. Odczyt „ukrytych” rejestrów: `pelletcan.probe` z `pids` (zrobione dla 9; reszta z `PARAMETRY_UKRYTE_DOMKNIECIE_2026_12_03.md` do uzupełnienia).
 
 ## B. Integracja HA
 4. **Aktualizacja firmware modułu z HA** — zaimplementowana w 0.5.35 (HA pobiera z GitHub i wgrywa po LAN; wymaga hasła urządzenia w opcjach integracji). **Do sprawdzenia na żywym HA i module:** encja `update.teklapellet_firmware_modulu` pokazuje nowszą wersję, instalacja przechodzi bez Debiana.

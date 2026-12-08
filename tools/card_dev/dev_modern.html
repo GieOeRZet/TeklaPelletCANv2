@@ -1,12 +1,12 @@
-<!doctype html><meta charset=utf-8><title>TeklaPelletCAN modern card DEV</title>
+<!doctype html><meta charset=utf-8><title>PelletCAN modern-card DEV</title>
 <body style="margin:0;background:#111;width:calc(var(--w,480) * 1px)">
 <script>document.body.style.setProperty("--w", new URLSearchParams(location.search).get("w") || 480);</script>
-<script src="/teklapelletcanv2/teklapelletcan-modern-card.js"></script>
-<teklapelletcan-modern-card id=c></teklapelletcan-modern-card>
+<script src="/pelletcan/pelletcan-modern-card.js"></script>
+<pelletcan-modern-card id=c></pelletcan-modern-card>
 <script>
 // DEV karty modern (parametry: ?s=full&screen=cwu:nastawy&level=1&mirror=1&mode=dark|light&w=390|1000&real=1). Atrapa hass: wartosci z /scen/<s>.json (s=zero|owner|full), odczyt/zapis w pamieci
 (async () => {
-  const s = new URLSearchParams(location.search).get('s') || 'full', V = await (await fetch('/scen/' + s + '.json')).json(), el = document.getElementById('c'), MM = await (await fetch('/teklapelletcanv2/model.min.json')).json(), DEF = {}; Object.assign(DEF, { '0x0003': 0, '0x3506': 1, '0x3664': 2213 }); Object.values(MM.lists).forEach(rows => rows.forEach(r => { if (r.pid) DEF[r.pid] = r.default * (((MM.pids || {})[r.pid] || [])[5] || 1); }));
+  const s = new URLSearchParams(location.search).get('s') || 'full', V = await (await fetch('/scen/' + s + '.json')).json(), el = document.getElementById('c'), MM = await (await fetch('/pelletcan/model.min.json')).json(), DEF = {}; Object.assign(DEF, { '0x0003': 0, '0x3506': 1, '0x3664': 2213 }); Object.values(MM.lists).forEach(rows => rows.forEach(r => { if (r.pid) DEF[r.pid] = r.default * (((MM.pids || {})[r.pid] || [])[5] || 1); }));
   window.V = V; window.CALLS = [];
   const ALM = [{ n: 4, code: 110, active: true, acked: false, unconfirmed: true, ts: 975542400, text: 'Komunikacja z modułem BIG' }, { n: 3, code: 105, active: true, acked: false, unconfirmed: true, ts: 975542400, text: 'Komunikacja z modułem 5' }, { n: 2, code: 140, active: false, acked: true, unconfirmed: false, ts: 1795450440, text: 'Brak ognia/opału' }];
   // ?real=1: feed 'live' tylko z PID-ow zestawu live modulu (catalog.json live:true), reszta wylacznie przez 'read' - tak jak w prawdziwym HA; odczyt 'read' oddaje SUROWE liczby modulu (RAWK: dC / setne), jak /api/params (WE_NONE, skala 1.0)

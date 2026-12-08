@@ -1,4 +1,4 @@
-"""Klient REST modulu TeklaPellet (docs/API_ESP.md, api = 2)."""
+"""Klient REST modulu PelletCAN (docs/API_ESP.md, api = 2)."""
 from __future__ import annotations
 
 import asyncio

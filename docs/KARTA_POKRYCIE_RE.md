@@ -31,7 +31,7 @@ Pozostale ROZBIEZNY/BRAK to artefakty dopasowania lub scenariusza, nie bledy kar
 | Okna liczby/wyboru/tekstu | zrzuty `list_*_dialogs_sheet` | metryki num/radio w tabeli DEV (porownanie arkuszowe, nie 1:1 pikselowe) | JEST (kosmetyka OPEN) |
 | Okno Nazwa (CO1-4) | pomiar 2026-12-03 i 2026-12-07 (zrzut okna, uklad) | edytor tekstu + wartosc nazwy w wierszu (3 x u32 BE, modul >= 0.5.40) | JEST (INFERENCE: pelne zestawy znakow, wypelnienie biezaca nazwa) |
 | Edytor SSID/hasla (Internet, klawiatura rolkowa) | `internet_editor.json` | nie zrobione (pole tylko do odczytu) | OPEN |
-| Alarmy: lista + POTWIERDZ | `alarms.json`, ws `alarm_ack` | dziala; test prawdziwym klikiem myszy -> `teklapelletcanv2/alarm_ack n=4` | JEST |
+| Alarmy: lista + POTWIERDZ | `alarms.json`, ws `alarm_ack` | dziala; test prawdziwym klikiem myszy -> `pelletcan/alarm_ack n=4` | JEST |
 | Home, menu, PIN, Paliwo, Zasilanie, Auto, Czas/Data, PROGRAM, Test wyjsc, Statystyki, Siec, Internet, Info | przeglad 0.5.31-0.5.38 | metryki % rozniacych sie pikseli w `docs/zrzuty_karta_dev/` | JEST (Czas/Data tylko podglad) |
 
 ### Pomiar edytora tekstu (Nazwa CO1), emulator, MEASURED

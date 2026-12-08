@@ -1,6 +1,6 @@
 # Integracja HA — pokrycie encjami względem panelu Estyma (przegląd 2026-12-03, wersja 0.5.37)
 
-Źródło: `custom_components/teklapelletcanv2/catalog.json` (generowany `tools/gen_ha_catalog.py` z `ui/gen/model.min.json` + zestawu „na żywo” `esp/components/tekla_core/include/tekla/live.hpp`) i `data/device_model.json`. Encje powstają dla PID-ów wybranych w **Opcje → Parametry jako encje** (zapisywalne → `number`/`select`/`switch` przy tokenie z zapisem, pozostałe → `sensor`), plus stałe: połączenie, alarm, ostatni alarm, stan palnika, temperatury, diagnostyka, aktualizacja.
+Źródło: `custom_components/pelletcan/catalog.json` (generowany `tools/gen_ha_catalog.py` z `ui/gen/model.min.json` + zestawu „na żywo” `esp/components/tekla_core/include/tekla/live.hpp`) i `data/device_model.json`. Encje powstają dla PID-ów wybranych w **Opcje → Parametry jako encje** (zapisywalne → `number`/`select`/`switch` przy tokenie z zapisem, pozostałe → `sensor`), plus stałe: połączenie, alarm, ostatni alarm, stan palnika, temperatury, diagnostyka, aktualizacja.
 
 ## Wynik przeglądu
 

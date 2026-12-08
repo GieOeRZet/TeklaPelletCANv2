@@ -1,10 +1,10 @@
 // Test karty "modern" w Chromium z atrapa `hass` (bez prawdziwego HA): node tools/test/modern_card_shots.js <katalog_wyjsciowy> [dark|light]
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
-const ROOT = path.join(__dirname, '../../custom_components/teklapelletcanv2/www');
+const ROOT = path.join(__dirname, '../../custom_components/pelletcan/www');
 const OUT = process.argv[2] || '/tmp/modern_shots', MODE = process.argv[3] || 'dark';
 fs.mkdirSync(OUT, { recursive: true });
-const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.replace('/teklapelletcanv2/', '').split('?')[0]));
+const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.replace('/pelletcan/', '').split('?')[0]));
   if (q.url === '/') { r.setHeader('content-type', 'text/html'); return r.end(`<html><body style="margin:0;background:#222"><div id=w style="width:1000px"></div></body></html>`); }
   fs.readFile(f, (e, d) => { if (e) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', f.endsWith('.js') ? 'text/javascript; charset=utf-8' : f.endsWith('.json') ? 'application/json' : f.endsWith('.webp') ? 'image/webp' : 'image/png'); r.end(d); }); });
 srv.listen(0, async () => {
@@ -15,8 +15,8 @@ srv.listen(0, async () => {
   await pg.goto(`http://localhost:${port}/`);
   await pg.addScriptTag({ content: `window.__writes=[];window.__hass={themes:{darkMode:${MODE === 'dark'}},connection:{subscribeMessage(cb,m){setTimeout(()=>cb({values:${JSON.stringify(values)},connected:true,level:0}),10);return Promise.resolve(()=>{});}},
     callWS(m){ if(m.type.endsWith('/read')) return Promise.resolve(Object.fromEntries(m.pids.map(p=>[p,(${JSON.stringify(values)})[p]??21]))); if(m.type.endsWith('/write')){window.__writes.push(m);return Promise.resolve({value:m.value});} if(m.type.endsWith('/alarms')) return Promise.resolve({alarms:[{n:1,code:12,text:'Przykładowy alarm',active:false,acked:true}]}); return Promise.reject({code:'x'}); }};` });
-  await pg.addScriptTag({ url: `http://localhost:${port}/teklapelletcanv2/teklapelletcan-modern-card.js` });
-  await pg.evaluate(() => { const c = document.createElement('teklapelletcan-modern-card'); c.setConfig({ mode: 'auto' }); document.getElementById('w').append(c); c.hass = window.__hass; window.__c = c; });
+  await pg.addScriptTag({ url: `http://localhost:${port}/pelletcan/pelletcan-modern-card.js` });
+  await pg.evaluate(() => { const c = document.createElement('pelletcan-modern-card'); c.setConfig({ mode: 'auto' }); document.getElementById('w').append(c); c.hass = window.__hass; window.__c = c; });
   const shot = async n => { await pg.waitForTimeout(500); await pg.screenshot({ path: `${OUT}/${n}.png`, clip: { x: 0, y: 0, width: 1000, height: 580 } }); };
   const click = sel => pg.evaluate(s => { const e = window.__c.shadowRoot.querySelector(s); if (e) e.click(); return !!e; }, sel);
   await pg.waitForTimeout(800); await shot('01_home');

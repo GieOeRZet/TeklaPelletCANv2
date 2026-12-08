@@ -4,7 +4,7 @@
 
 **Spis treści:** [Wymagania](#wymagania) · [Instalacja przez HACS](#instalacja-przez-hacs) · [Dodanie modułu](#dodanie-modułu-konfiguracja-integracji) · [Uprawnienie zapisu](#uprawnienie-zapisu) · [Zeroconf](#wykrywanie-zeroconf-mdns) · [Encje](#encje) · [Usługi](#usługi) · [Opcje](#opcje-integracji) · [Aktualizacja modułu z HA](#aktualizacja-modułu-z-ha) · [Diagnostyka](#diagnostyka) · [Rozwiązywanie problemów](#rozwiązywanie-problemów)
 
-Domena integracji: `teklapelletcanv2` (katalog `custom_components/teklapelletcanv2/`). Integracja jest typu „urządzenie”, odpytuje moduł lokalnie (`local_polling`) i **nie wymaga chmury**. Do działania kart nie trzeba tworzyć żadnych encji.
+Domena integracji: `pelletcan` (katalog `custom_components/pelletcan/`). Integracja jest typu „urządzenie”, odpytuje moduł lokalnie (`local_polling`) i **nie wymaga chmury**. Do działania kart nie trzeba tworzyć żadnych encji.
 
 ## Wymagania
 
@@ -15,7 +15,7 @@ Domena integracji: `teklapelletcanv2` (katalog `custom_components/teklapelletcan
 ## Instalacja przez HACS
 
 1. W HACS: **⋮ → Własne repozytoria** → adres `https://github.com/GieOeRZet/teklapelletcanv2`, kategoria **Integracja**.
-2. Znajdź *TeklaPelletCANv2* w HACS i wybierz **Pobierz** (wersja z ostatniego wydania; wydania: [GitHub Releases](https://github.com/GieOeRZet/TeklaPelletCANv2/releases/latest)).
+2. Znajdź *PelletCAN* w HACS i wybierz **Pobierz** (wersja z ostatniego wydania; wydania: [GitHub Releases](https://github.com/GieOeRZet/TeklaPelletCANv2/releases/latest)).
 3. **Zrestartuj Home Assistanta** (integracja ładuje się dopiero po restarcie).
 4. Po aktualizacji integracji także zrestartuj HA, a w przeglądarce odśwież kartę (**Ctrl+F5**) - bez tego przeglądarka może trzymać starą wersję kart.
 
@@ -23,7 +23,7 @@ Integracja sama rejestruje pliki obu kart w interfejsie (nie trzeba ręcznie dod
 
 ## Dodanie modułu (konfiguracja integracji)
 
-*Ustawienia → Urządzenia i usługi → Dodaj integrację → TeklaPelletCANv2.*
+*Ustawienia → Urządzenia i usługi → Dodaj integrację → PelletCAN.*
 
 1. **Adres modułu** - IP lub nazwa (także przez VPN). Gdy moduł został wykryty automatycznie ([zeroconf](#wykrywanie-zeroconf-mdns)), ten krok pomijasz.
 2. **Parowanie** - podaj **hasło urządzenia** i wybierz **uprawnienie**: *Tylko odczyt* albo *Odczyt i zapis* ([niżej](#uprawnienie-zapisu)). HA zapamiętuje **token**, nie hasło.
@@ -86,14 +86,14 @@ Wartości są w jednostkach wyświetlanych (jak w panelu). Odświeżanie: domyś
 
 Dostępne w *Narzędzia deweloperskie → Usługi*:
 
-### `teklapelletcanv2.probe` - diagnostyka modułu (tylko odczyt)
+### `pelletcan.probe` - diagnostyka modułu (tylko odczyt)
 
 Odpytuje moduł i zwraca stan: wersje, czasy odpowiedzi każdego punktu API, stan koordynatora, dziennik modułu, ostatnie alarmy. **Niczego nie zapisuje do kotła.**
 
 - pole opcjonalne **`pids`** - lista rejestrów do odczytu (dla diagnostyki ukrytych/nietypowych parametrów); bez niego sprawdzany jest stały zestaw. Rejestry wskazuje się w zapisie szesnastkowym - zob. [docs/API_ESP.md](../API_ESP.md) (opis szczegółowy jest tam; ten dokument celowo nie wymienia adresów).
 - odpowiedź zawiera m.in. `fw`, `can`, `uptime`, wartości z koordynatora i wyniki testów punktów API. Pole „nie odpowiada” przy parametrze = kocioł nie obsługuje tego rejestru.
 
-### `teklapelletcanv2.confirm_alarm` - potwierdź alarm
+### `pelletcan.confirm_alarm` - potwierdź alarm
 
 Potwierdza alarm w kotle jak przycisk POTWIERDŹ w panelu. Pole opcjonalne `n` = numer wpisu historii (0-19); **bez numeru potwierdzany jest najnowszy niepotwierdzony**. Wymaga: uprawnienia zapisu w integracji i modułu w wersji **0.5.38 lub nowszej**. To jest zapis do kotła, wykonywany tylko na Twoje polecenie. *Niesprawdzone na kotle* (do próby po OTA modułu).
 

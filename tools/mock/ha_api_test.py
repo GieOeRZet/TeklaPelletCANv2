@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Test klienta REST integracji HA (custom_components/teklapelletcanv2/api.py) przeciw atrapie (bez Home Assistant; wymaga aiohttp).
+"""Test klienta REST integracji HA (custom_components/pelletcan/api.py) przeciw atrapie (bez Home Assistant; wymaga aiohttp).
 Uruchomienie: cd tools/mock && python3 ha_api_test.py   (sam startuje node server.js na wolnym porcie)."""
 import asyncio, importlib.util, os, random, subprocess, sys, time
 import aiohttp
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-spec = importlib.util.spec_from_file_location("tekla_api", os.path.join(ROOT, "custom_components", "teklapelletcanv2", "api.py")); api = importlib.util.module_from_spec(spec); spec.loader.exec_module(api)
+spec = importlib.util.spec_from_file_location("tekla_api", os.path.join(ROOT, "custom_components", "pelletcan", "api.py")); api = importlib.util.module_from_spec(spec); spec.loader.exec_module(api)
 fails = 0
 def ok(c, m):
     global fails

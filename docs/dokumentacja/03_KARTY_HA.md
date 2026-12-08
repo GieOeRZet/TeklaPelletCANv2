@@ -8,7 +8,7 @@
 
 | | **classic** | **modern** |
 |---|---|---|
-| Typ karty | `custom:teklapelletcan-card` | `custom:teklapelletcan-modern-card` |
+| Typ karty | `custom:pelletcan-classic-card` | `custom:pelletcan-modern-card` |
 | Wygląd | **1:1 z panelem Estyma igneoTouch** (bitmapy i układ panelu, scena 480x272 skalowana do szerokości karty) | „Modern Glass”: szklane kafle, motyw jasny/ciemny, akcent kolorystyczny jak w aplikacji Android, układ poziomy o proporcjach panelu |
 | Zawartość i logika | wg analizy panelu | **ta sama** (te same ekrany, menu, poziomy PIN, okna) |
 | Zapis | po **OK** w oknie edycji | po **OK** w oknie edycji |
@@ -25,13 +25,13 @@ Obie karty korzystają z tych samych danych, które integracja dostarcza przez W
 Integracja **sama ładuje** pliki obu kart do interfejsu HA (po restarcie HA nie trzeba ręcznie dodawać zasobu). Dodajesz tylko kartę na pulpicie:
 
 1. Otwórz pulpit → **Edytuj** → **Dodaj kartę**.
-2. Wyszukaj „TeklaPelletCAN” (są dwie: *panel 1:1* i *Modern Glass*) albo wybierz kartę **Ręczna** i wklej YAML z [przykładów](#przykłady-yaml).
+2. Wyszukaj „PelletCAN” (są dwie: *panel 1:1* i *Modern Glass*) albo wybierz kartę **Ręczna** i wklej YAML z [przykładów](#przykłady-yaml).
 3. Zapisz. Przy pierwszym użyciu po aktualizacji odśwież przeglądarkę **Ctrl+F5**.
 
 Jeśli karta pokazuje „Custom element doesn't exist”, zasób nie został załadowany. Sprawdź restart HA i Ctrl+F5; awaryjnie dodaj zasób ręcznie: *Ustawienia → Pulpity → ⋮ → Zasoby → Dodaj zasób*, typ **Moduł JavaScript**, adresy:
 
-- `/teklapelletcanv2/teklapelletcan-card.js`
-- `/teklapelletcanv2/teklapelletcan-modern-card.js`
+- `/pelletcan/pelletcan-classic-card.js`
+- `/pelletcan/pelletcan-modern-card.js`
 
 (Do adresu można dopisać `?v=<wersja>`, aby ominąć pamięć podręczną przeglądarki.) W aplikacji mobilnej HA wyczyść pamięć podręczną frontendu (ustawienia aplikacji) lub zrestartuj aplikację.
 
@@ -39,7 +39,7 @@ Jeśli karta pokazuje „Custom element doesn't exist”, zasób nie został za�
 
 | Opcja | Karta | Wartości | Znaczenie |
 |---|---|---|---|
-| `entry_id` | obie | tekst | identyfikator wpisu konfiguracji (config entry id) modułu; **tylko gdy masz kilka modułów** (bez tej opcji używany jest pierwszy). Gdzie go odczytać w interfejsie HA: niesprawdzone (zależy od wersji HA; integracja udostępnia kartom listę wpisów przez WebSocket `teklapelletcanv2/devices`) |
+| `entry_id` | obie | tekst | identyfikator wpisu konfiguracji (config entry id) modułu; **tylko gdy masz kilka modułów** (bez tej opcji używany jest pierwszy). Gdzie go odczytać w interfejsie HA: niesprawdzone (zależy od wersji HA; integracja udostępnia kartom listę wpisów przez WebSocket `pelletcan/devices`) |
 | `mode` | modern | `auto` (domyślnie, motyw HA) \| `dark` \| `light` | motyw karty |
 | `level` | obie | `0`-`3` | **na sztywno** ustawia poziom menu; bez tej opcji poziom ustawia PIN wpisany w menu (*Menu → Poziom menu (PIN)*), a po 5 minutach bezczynności wraca do poziomu 0 |
 | `screen` | obie | patrz [Ekrany](#ekrany) | ekran początkowy (np. `cwu`, `cwu:nastawy`, `alarmy`); bez opcji - ekran główny |
@@ -53,13 +53,13 @@ Jeśli karta pokazuje „Custom element doesn't exist”, zasób nie został za�
 Najprostsza karta classic (pierwszy moduł, ekran główny):
 
 ```yaml
-type: custom:teklapelletcan-card
+type: custom:pelletcan-classic-card
 ```
 
 Karta modern w motywie ciemnym, startująca na ekranie CWU z listą nastaw:
 
 ```yaml
-type: custom:teklapelletcan-modern-card
+type: custom:pelletcan-modern-card
 mode: dark
 screen: cwu:nastawy
 ```
@@ -67,7 +67,7 @@ screen: cwu:nastawy
 Dwa moduły (każda karta wskazuje swój wpis integracji) i poziom na sztywno:
 
 ```yaml
-type: custom:teklapelletcan-card
+type: custom:pelletcan-classic-card
 entry_id: 01ABCDEF2345GHIJKLMN      # przykładowy identyfikator wpisu - wstaw własny
 level: 1
 max_width: 720
@@ -76,14 +76,14 @@ max_width: 720
 Karta „tylko podgląd” (np. na tablecie w kuchni):
 
 ```yaml
-type: custom:teklapelletcan-modern-card
+type: custom:pelletcan-modern-card
 mirror: true
 ```
 
 Karta startująca od historii alarmów:
 
 ```yaml
-type: custom:teklapelletcan-card
+type: custom:pelletcan-classic-card
 screen: alarmy
 ```
 

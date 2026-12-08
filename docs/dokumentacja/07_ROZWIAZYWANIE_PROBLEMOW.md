@@ -8,7 +8,7 @@
 
 1. **Sprawdź wersję modułu** (`fw` w *Połączenie* → atrybuty, albo w aplikacji w ekranie modułu). Wiele poprawek działa dopiero po aktualizacji firmware modułu - po wydaniu nowej wersji integracji lub aplikacji **zaktualizuj też moduł** (zob. uwagi „Moduł ESP: OTA zalecane” w [CHANGELOG](../CHANGELOG.md)).
 2. Sprawdź dwa wskaźniki w HA: **Połączenie** (HA ↔ moduł) i **Kocioł (CAN)** (moduł ↔ kocioł). Pierwszy włączony i drugi wyłączony to inny problem niż oba wyłączone.
-3. Uruchom `teklapelletcanv2.probe` i obejrzyj wynik (czasy, błędy, dziennik).
+3. Uruchom `pelletcan.probe` i obejrzyj wynik (czasy, błędy, dziennik).
 
 ## Brak połączenia z modułem
 

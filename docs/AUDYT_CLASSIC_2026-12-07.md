@@ -1,6 +1,6 @@
 # Audyt karty classic wzgledem RE i oryginalnego panelu (2026-12-07)
 
-Zakres: `custom_components/teklapelletcanv2/www/teklapelletcan-card.js` (karta classic, 1:1 z panelem Estyma igneoTouch FW2213TK) + `layout.json`, `rules.json`, `app.json`, `model.min.json`. Poprzednie porownania byly w stanie ZEROWYM i na scenariuszach DEV; ten audyt sprawdza tez stany niezerowe, poziomy PIN 0-3, konfiguracje (0x2105..0x2108, 0x350C, 0x3525), instancje CO1-4 i zachowania (zapis po OK, bledy, dotyk). Etykiety dowodow: MEASURED / STRONG / INFERENCE / OPEN / REJECTED.
+Zakres: `custom_components/pelletcan/www/pelletcan-classic-card.js` (karta classic, 1:1 z panelem Estyma igneoTouch FW2213TK) + `layout.json`, `rules.json`, `app.json`, `model.min.json`. Poprzednie porownania byly w stanie ZEROWYM i na scenariuszach DEV; ten audyt sprawdza tez stany niezerowe, poziomy PIN 0-3, konfiguracje (0x2105..0x2108, 0x350C, 0x3525), instancje CO1-4 i zachowania (zapis po OK, bledy, dotyk). Etykiety dowodow: MEASURED / STRONG / INFERENCE / OPEN / REJECTED.
 
 Karta nie zmienila wersji (`VERSION`, manifest, `const.py` bez zmian). Nic nie wyslano do prawdziwego kotla; pomiary tylko w emulatorze panelu (`analiza/tools/`, firmware `analiza/FW2213TK_kopia.bin`).
 

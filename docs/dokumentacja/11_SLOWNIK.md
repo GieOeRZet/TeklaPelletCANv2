@@ -35,7 +35,7 @@
 | **Strona serwisowa** | mała strona HTML modułu (`http://<adres>/`) do konfiguracji; nie jest interfejsem kotła |
 | **Koordynator (HA)** | komponent integracji cyklicznie odpytujący moduł i rozsyłający dane encjom i kartom |
 | **Encja** | element HA (sensor, number, select, switch, update, binary_sensor) |
-| **Karta classic / modern** | karty Lovelace: `custom:teklapelletcan-card` (1:1 z panelem) i `custom:teklapelletcan-modern-card` (Modern Glass) |
+| **Karta classic / modern** | karty Lovelace: `custom:pelletcan-classic-card` (1:1 z panelem) i `custom:pelletcan-modern-card` (Modern Glass) |
 | **Modern Glass** | styl graficzny „szkła” (aplikacja Android i karta modern) |
 | **Scena 480x272** | układ współrzędnych oryginalnego panelu; karta classic skaluje ją do szerokości karty |
 | **`layout.json`, `rules.json`** | dane kart: położenie widgetów i bitmap oraz reguły widgetów warunkowych (generowane z analizy) |

@@ -1,5 +1,5 @@
 'use strict';
-// TeklaPellet WWW lite: jedna strona, czysty JS, zwijane sekcje. Dane modelu (D) wstawia tools/build_lite.py.
+// PelletCAN WWW lite: jedna strona, czysty JS, zwijane sekcje. Dane modelu (D) wstawia tools/build_lite.py.
 // Warstwa danych: api = realApi (REST wg docs/API_ESP.md) albo mockApi (atrapa w przegladarce).
 const Q = new URLSearchParams(location.search);
 const MOCK = Q.get('mock') === '1' || (Q.get('mock') !== '0' && (/github\.io$/.test(location.hostname) || location.protocol === 'file:'));
@@ -101,8 +101,8 @@ function mockApi() {
       await wait(120); const now = Math.floor(Date.now() / 1000), L = [{ n: 1, code: 3, active: true, acked: false, ts: now - 600 }, { n: 2, code: 1, active: false, acked: true, ts: now - 86400 * 2 }, { n: 3, code: 2, active: false, acked: true, ts: now - 86400 * 9 }];
       return { ok: true, pos: 3, count: L.length, alarms: L.slice(0, n) };
     },
-    async network() { await wait(100); return { ok: true, nodes: [{ node: 1, name: 'Kocioł (igneoTouch)', state: 'ok', age_s: 1 }, { node: 95, name: 'Moduł TeklaPellet', state: 'ok', age_s: 0 }] }; },
-    async info() { await wait(100); return { ok: true, id: 'tp-demo', name: 'TeklaPellet (demo)', fw: 'demo', api: 2, node: 95, can: true, uptime: Math.floor((Date.now() - t0) / 1000) + 86400, client: true, write: !RO }; },
+    async network() { await wait(100); return { ok: true, nodes: [{ node: 1, name: 'Kocioł (igneoTouch)', state: 'ok', age_s: 1 }, { node: 95, name: 'Moduł PelletCAN', state: 'ok', age_s: 0 }] }; },
+    async info() { await wait(100); return { ok: true, id: 'tp-demo', name: 'PelletCAN (demo)', fw: 'demo', api: 2, node: 95, can: true, uptime: Math.floor((Date.now() - t0) / 1000) + 86400, client: true, write: !RO }; },
     async pair() { return { token: 'demo' }; }, async login() { return { token: 'demo' }; }
   };
 }
@@ -368,7 +368,7 @@ function authEl() {
 function render() {
   const app = $('#app'), lv = level(), kids = [];
   const chip = MOCK ? h('span', { c: 'chip', t: 'demo' }) : h('span', { c: 'chip ' + (S.conn ? 'ok' : S.conn === false ? 'bad' : ''), t: S.conn ? 'połączono' : S.conn === false ? 'brak połączenia' : '…' });
-  kids.push(h('div', { c: 'top' }, [h('h1', { t: 'TeklaPellet' }), chip, h('button', { c: 'btn', type: 'button', t: lv ? 'Poziom ' + lv : 'PIN', onclick: pinDlg })]));
+  kids.push(h('div', { c: 'top' }, [h('h1', { t: 'PelletCAN' }), chip, h('button', { c: 'btn', type: 'button', t: lv ? 'Poziom ' + lv : 'PIN', onclick: pinDlg })]));
   if (MOCK) kids.push(h('div', { c: 'ban', t: 'Tryb demonstracyjny: dane i zapisy dotyczą atrapy w przeglądarce, nie prawdziwego kotła.' }));
   if (S.conn === false && !S.auth) kids.push(h('div', { c: 'ban bad', t: 'Brak połączenia z modułem: ' + S.err + '. Wyświetlane są ostatnie znane wartości.' }));
   if (S.info && S.info.write === false) kids.push(h('div', { c: 'ban', t: 'Ten klient ma uprawnienie tylko do odczytu: zapis do kotła zostanie odrzucony (403).' }));

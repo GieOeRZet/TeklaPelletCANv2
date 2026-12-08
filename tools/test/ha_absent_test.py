@@ -36,9 +36,9 @@ for mod, names in {"sensor": ["SensorEntity", "SensorStateClass", "SensorDeviceC
 sys.modules["homeassistant.const"].EntityCategory = _Any(); sys.modules["homeassistant.const"].UnitOfTime = _Any()
 sys.modules["homeassistant.components.binary_sensor"].BinarySensorEntity = Ent; sys.modules["homeassistant.components.binary_sensor"].BinarySensorDeviceClass = _Any()
 
-pkg = types.ModuleType("teklapelletcanv2"); pkg.__path__ = [os.path.join(ROOT, "custom_components", "teklapelletcanv2")]; sys.modules["teklapelletcanv2"] = pkg   # bez wykonywania __init__ (wymaga pelnego HA)
-T = importlib.import_module("teklapelletcanv2.api"); C = importlib.import_module("teklapelletcanv2.coordinator")
-E = importlib.import_module("teklapelletcanv2.entity")
+pkg = types.ModuleType("pelletcan"); pkg.__path__ = [os.path.join(ROOT, "custom_components", "pelletcan")]; sys.modules["pelletcan"] = pkg   # bez wykonywania __init__ (wymaga pelnego HA)
+T = importlib.import_module("pelletcan.api"); C = importlib.import_module("pelletcan.coordinator")
+E = importlib.import_module("pelletcan.entity")
 fails = 0
 def ok(c, m):
     global fails

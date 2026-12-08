@@ -1,6 +1,6 @@
-"""TeklaPelletCANv2: integracja modulu ESP (most CAN <-> API) z kotlem pelletowym Estyma igneoTouch.
+"""PelletCAN: integracja modulu ESP (most CAN <-> API) z kotlem pelletowym Estyma igneoTouch.
 
-Domyslnie tworzy tylko to, co niezbedne (czujnik polaczenia). Pozostale encje wybierasz w konfiguratorze (Opcje). Karta `custom:teklapelletcan-card`
+Domyslnie tworzy tylko to, co niezbedne (czujnik polaczenia). Pozostale encje wybierasz w konfiguratorze (Opcje). Karta `custom:pelletcan-classic-card`
 (panel 1:1) dziala na danych koordynatora i nie wymaga tworzenia encji."""
 from __future__ import annotations
 
@@ -48,8 +48,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     hass.data.setdefault(DOMAIN, {})
     www = Path(__file__).parent / "www"
     await hass.http.async_register_static_paths([StaticPathConfig(URL_BASE, str(www), False)])
-    add_extra_js_url(hass, f"{URL_BASE}/teklapelletcan-card.js?v={VERSION}")   # karta ladowana automatycznie (bez recznego dodawania zasobu)
-    add_extra_js_url(hass, f"{URL_BASE}/teklapelletcan-modern-card.js?v={VERSION}")   # karta "Modern Glass" (poziomo)
+    add_extra_js_url(hass, f"{URL_BASE}/pelletcan-classic-card.js?v={VERSION}")   # karta ladowana automatycznie (bez recznego dodawania zasobu)
+    add_extra_js_url(hass, f"{URL_BASE}/pelletcan-modern-card.js?v={VERSION}")   # karta "Modern Glass" (poziomo)
     websocket_api.async_register_command(hass, ws_subscribe)
     websocket_api.async_register_command(hass, ws_read)
     websocket_api.async_register_command(hass, ws_write)
@@ -191,7 +191,7 @@ async def ws_write(hass, connection, msg):
         connection.send_error(msg["id"], "not_found", "Brak skonfigurowanego modułu")
         return
     if not c.entry.data.get("write"):
-        connection.send_error(msg["id"], "read_only", "Zapis jest wyłączony w konfiguracji integracji (Ustawienia → Urządzenia → TeklaPellet → Rekonfiguruj → uprawnienie).")
+        connection.send_error(msg["id"], "read_only", "Zapis jest wyłączony w konfiguracji integracji (Ustawienia → Urządzenia → PelletCAN → Rekonfiguruj → uprawnienie).")
         return
     try:
         v = await c.async_write(msg["pid"], msg["value"])
@@ -247,7 +247,7 @@ async def ws_alarm_ack(hass, connection, msg):
         connection.send_error(msg["id"], "not_found", "Brak skonfigurowanego modułu")
         return
     if not c.entry.data.get("write"):
-        connection.send_error(msg["id"], "read_only", "Zapis jest wyłączony w konfiguracji integracji (Ustawienia → Urządzenia → TeklaPellet → Rekonfiguruj → uprawnienie).")
+        connection.send_error(msg["id"], "read_only", "Zapis jest wyłączony w konfiguracji integracji (Ustawienia → Urządzenia → PelletCAN → Rekonfiguruj → uprawnienie).")
         return
     try:
         j = await c.api.alarm_ack(msg["n"])
@@ -259,7 +259,7 @@ async def ws_alarm_ack(hass, connection, msg):
 
 
 async def _confirm_alarm(call: ServiceCall) -> dict:
-    """Usluga `teklapelletcanv2.confirm_alarm`: potwierdza alarm zdalnie (bez pola `n` - najnowszy niepotwierdzony). Wymaga zapisu w konfiguracji integracji i modulu >= 0.5.38."""
+    """Usluga `pelletcan.confirm_alarm`: potwierdza alarm zdalnie (bez pola `n` - najnowszy niepotwierdzony). Wymaga zapisu w konfiguracji integracji i modulu >= 0.5.38."""
     out: dict = {}
     for eid, c in call.hass.data.get(DOMAIN, {}).items():
         if not c.entry.data.get("write"):

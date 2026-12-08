@@ -1,6 +1,6 @@
-# Karta HA "Modern Glass" (`custom:teklapelletcan-modern-card`)
+# Karta HA "Modern Glass" (`custom:pelletcan-modern-card`)
 
-Stan: 2026-12-04 (niewydane; wersja integracji bez zmian). Plik: `custom_components/teklapelletcanv2/www/teklapelletcan-modern-card.js` (rejestracja w `__init__.py` bez zmian). Karta classic (`teklapelletcan-card.js`, `layout.json`, `rules.json`, `bm/`) pozostaje nietknieta; modern wczytuje te same pliki danych (`model.json`, `model.min.json`, `app.json`, `layout.json`, `rules.json`, `access_levels.json`, `bm/`, `img/`, `ic_t/`).
+Stan: 2026-12-04 (niewydane; wersja integracji bez zmian). Plik: `custom_components/pelletcan/www/pelletcan-modern-card.js` (rejestracja w `__init__.py` bez zmian). Karta classic (`pelletcan-classic-card.js`, `layout.json`, `rules.json`, `bm/`) pozostaje nietknieta; modern wczytuje te same pliki danych (`model.json`, `model.min.json`, `app.json`, `layout.json`, `rules.json`, `access_levels.json`, `bm/`, `img/`, `ic_t/`).
 
 ## Co to jest
 
@@ -17,7 +17,7 @@ Ta sama funkcjonalnosc, dane, zachowania i poziomy PIN co karta classic (1:1 z p
 ## Opcje konfiguracji
 
 ```yaml
-type: custom:teklapelletcan-modern-card
+type: custom:pelletcan-modern-card
 entry_id: abc          # gdy kilka modulow
 mode: auto             # auto (motyw HA) | dark | light
 level: 0               # 0..3, nadpisuje poziom z PIN

@@ -2,7 +2,7 @@ import sys, os
 sys.argv=[sys.argv[0]]+sys.argv[1:]
 from PIL import Image, ImageChops
 import importlib.util
-here='/home/user/teklapelletcanv2/tools/card_dev'
+here='/home/user/pelletcan/tools/card_dev'
 src=open(here+'/compare.py').read()
 ns={}
 # extract ORIG dict

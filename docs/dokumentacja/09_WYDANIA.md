@@ -7,7 +7,7 @@
 ## Wersjonowanie
 
 - Jeden numer `X.Y.Z` w pliku `VERSION` (korzeń repo). **patch** = poprawki, **minor** = nowe funkcje, **major** = zmiana kontraktu API.
-- Z `VERSION` biorą wersję: firmware ESP, aplikacja Android (`versionName`; `versionCode = X*10000 + Y*100 + Z`) oraz **integracja HA** - tu wersję trzeba podbić **ręcznie w trzech miejscach naraz**: `VERSION`, `custom_components/teklapelletcanv2/manifest.json` (`"version"`) i `custom_components/teklapelletcanv2/const.py` (`VERSION`). CI sprawdza zgodność tych trzech wartości.
+- Z `VERSION` biorą wersję: firmware ESP, aplikacja Android (`versionName`; `versionCode = X*10000 + Y*100 + Z`) oraz **integracja HA** - tu wersję trzeba podbić **ręcznie w trzech miejscach naraz**: `VERSION`, `custom_components/pelletcan/manifest.json` (`"version"`) i `custom_components/pelletcan/const.py` (`VERSION`). CI sprawdza zgodność tych trzech wartości.
 - Wpis w [docs/CHANGELOG.md](../CHANGELOG.md) pod nagłówkiem **`## X.Y.Z — krótki tytuł`** (format ma znaczenie: workflow wycina sekcję po numerze wersji jako opis wydania, a aplikacja/HA pokazują ją jako „Co nowego”). Dopisz, czy **moduł wymaga OTA** i czy po aktualizacji potrzebny jest restart HA.
 
 ## Przed wydaniem
@@ -45,7 +45,7 @@ Osobno: wydanie **`installer-latest`** (obraz dla web installera; publikuje je `
 ## HACS i integracja
 
 - HACS (własne repozytorium, kategoria *Integracja*; `hacs.json` w korzeniu) bierze kod z wydań/tagów repozytorium. Po wydaniu w HACS pojawia się aktualizacja; **po aktualizacji restart HA** (właściciel), a w przeglądarce Ctrl+F5.
-- Przy automatyzacji przez narzędzia HACS: `update_information`, potem `download` z numerem wersji. Wywołanie `download` bywa kończone timeoutem (60 s), choć instalacja zwykle przechodzi - **nie powtarzaj**, tylko sprawdź `custom_components/teklapelletcanv2/const.py` na HA.
+- Przy automatyzacji przez narzędzia HACS: `update_information`, potem `download` z numerem wersji. Wywołanie `download` bywa kończone timeoutem (60 s), choć instalacja zwykle przechodzi - **nie powtarzaj**, tylko sprawdź `custom_components/pelletcan/const.py` na HA.
 - Karty ładują się razem z integracją (zasób z parametrem `?v=<wersja>`).
 
 ## OTA modułu i aplikacja

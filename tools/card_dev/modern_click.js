@@ -4,7 +4,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fail++;
 (async () => { const b = await chromium.launch();
   const open = async (q, w = 1000) => { const p = await b.newPage({ viewport: { width: w, height: Math.round(w * 272 / 480) + 4 } }); p.on('pageerror', e => { console.log('PAGEERROR', e.message); fail++; }); await p.goto(`http://localhost:${port}/dev_modern.html?w=${w}&mode=dark` + (/[?&]s=/.test(q) ? '' : '&s=full') + q); await p.waitForTimeout(700); return p; };
   const writes = p => p.evaluate(() => CALLS.filter(c => c.type.endsWith('/write')).map(c => c.pid + '=' + c.value));
-  const T = (p, sel) => p.locator('teklapelletcan-modern-card ' + sel);
+  const T = (p, sel) => p.locator('pelletcan-modern-card ' + sel);
   const click = async (p, sel, o) => { await T(p, sel).first().click(o); await p.waitForTimeout(250); };
   let p = await open('');
   // 1. Pulpit -> CO 1 -> Nastawy -> edycja liczby (+ i OK), zapis dopiero po OK

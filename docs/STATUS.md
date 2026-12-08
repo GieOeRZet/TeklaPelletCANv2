@@ -27,12 +27,12 @@ Moduł wgrany przez właściciela, pracuje z prawdziwym kotłem (Estyma igneoTou
 
 Pamięć: firmware 1,43 MB w slocie 1,9 MB (zapas ok. 460 KB), partycja `storage` 256 KB nieużywana (nie aktualizuje się przez OTA).
 
-## Integracja Home Assistant (`custom_components/teklapelletcanv2/`) — ok. 85%
+## Integracja Home Assistant (`custom_components/pelletcan/`) — ok. 85%
 - ✅ encje (połączenie, alarm, ostatni alarm, temperatury, stan palnika), usługa `probe` (z polem `pids`), encje `update` (integracja przez HACS; moduł ⬜ patrz wyżej), tryb odczyt/zapis w konfiguracji (uprawnienie zapisu z konfiguracji integracji, bez wymagania administratora HA), PIN/poziomy **tylko w kartach**;
-- WebSocket dla kart: `teklapelletcanv2/{subscribe,read,write,alarms,devices,network}`; `alarms` przyjmuje `n` (1–8) i zwraca `text`;
+- WebSocket dla kart: `pelletcan/{subscribe,read,write,alarms,devices,network}`; `alarms` przyjmuje `n` (1–8) i zwraca `text`;
 - ✅ zeroconf w config flow (kod; 🟡 niesprawdzony w sieci IoT); 🟡 aktualizacja modułu z HA (0.5.35: pobranie z GitHub po stronie HA + wgranie po LAN; pole „Hasło urządzenia” w opcjach integracji); ⬜ pełne pokrycie encjami (przegląd); potwierdzanie alarmów (brak endpointu w module).
 
-## Karta HA „classic” (`www/teklapelletcan-card.js`) — ok. 80%
+## Karta HA „classic” (`www/pelletcan-classic-card.js`) — ok. 80%
 Dopasowanie do oryginału mierzone metryką `% pikseli o różnicy >40` (przed → po przeglądzie 2026-12-03): Paliwo 8,0 → 1,2 · PIN 7,0 → 1,5 · Zasilanie 8,8 → 2,4 · PROGRAM 13,3 → 2,9 · menu 4,3 → 3,0 · listy nastaw 5–7 → 5–6 · Home 2,3. Reszta różnic to głównie czcionka bitmapowa oryginału (Roboto Condensed zamiast niej, wysokość glifów ±1 px).
 - ✅ w DEV (atrapa): Home, Kocioł, Palnik, CO, CWU, Solary, Bufor, menu, listy (przewijanie, przełączniki, suwaki), edycja liczby/wyboru, okna Paliwo (suwak na zbiorniku + „Podaj paliwo”), Zasilanie, Auto, PIN, Czas/Data (podgląd), PROGRAM z oknem dnia i „Kopiuj”, Test wyjść, Statystyki, Sieć, Internet, Info, Alarmy; klikanie w oknach z Home (poprawka 0.5.33).
 - Luki: Kaskada/Magazyn (brak własnego inwentarza w RE), edytor tekstu w Internecie (kursor/kasowanie OPEN), POTWIERDŹ alarmu (tylko podgląd), zapis zegara, Info uboższe, T1–T3 w Buforze, okno „Nazwa”.
@@ -65,4 +65,4 @@ Domknięte 2026-12-03 (emulator, FACT-DYNAMIC): kody 1992/6666 i tabela 23 (kata
 Zapisy do kotła po 0.5.28 (Test wyjść, tryby, włącznik, paliwo); zachowanie kotła po `0x2259 = 2` (czy sam kończy podawanie); karty i aplikacja na żywo po ostatnich wydaniach; aktualizacja modułu z poziomu HA; 37 odblokowanych parametrów serwisowych palnika (brak dowodu, że zapis je zmienia).
 
 ## Jak sprawdzić stan samemu
-`sh esp/components/tekla_core/test/run.sh` · `python3 analiza/tools/validate_ui_model.py` · `cd tools/mock && npm i && node server.js` i `node e2e.js` · DEV karty: `cd tools/card_dev && node server.js` · CI (`.github/workflows/ci.yml`): kompilacja ESP, APK, zrzuty; na żywym module: usługa HA `teklapelletcanv2.probe`.
+`sh esp/components/tekla_core/test/run.sh` · `python3 analiza/tools/validate_ui_model.py` · `cd tools/mock && npm i && node server.js` i `node e2e.js` · DEV karty: `cd tools/card_dev && node server.js` · CI (`.github/workflows/ci.yml`): kompilacja ESP, APK, zrzuty; na żywym module: usługa HA `pelletcan.probe`.

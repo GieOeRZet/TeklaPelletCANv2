@@ -1,4 +1,4 @@
-# Dokumentacja TeklaPelletCANv2
+# Dokumentacja PelletCAN
 
 Aktualna wersja: plik `VERSION` w korzeniu repo (jedno źródło dla firmware ESP, aplikacji Android, integracji HA i wydań). Opis projektu, zrzuty i szybki start: [README.md](../README.md) w korzeniu repo.
 
@@ -40,6 +40,7 @@ Poniższe dokumenty są dla deweloperów i agentów (stan prac, kontrakt, histor
 | `PROMPT_DLA_AGENTA.md` | polecenie startowe dla agenta |
 | `ESP_API_V2.md` | **historyczny** szkic projektowy (nieaktualny w szczegółach; obowiązuje `API_ESP.md`) |
 | `KARTA_MIRROR.md` | opcja kart HA `mirror` (tryb lustra, tylko odczyt) |
+| `ZMIANA_NAZW_PELLETCAN.md` | zmiana nazw HA na PelletCAN: co sie zmienilo i co zrobic po aktualizacji |
 | `ENCJE_HA_POKRYCIE.md` | pokrycie encjami HA względem panelu (liczby, luki, decyzje) |
 | `WWW_LITE.md` | prototyp lekkiego interfejsu WWW (gdy gotowy) |
 | `zrzuty_karta_dev/` | porównania karty HA z oryginałem (DEV), tabela przed/po |

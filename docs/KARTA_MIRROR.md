@@ -1,13 +1,13 @@
 # Opcja karty `mirror: true` (tryb LUSTRA)
 
-Stan: 2026-12-07 (niewydane; wersja integracji bez zmian). Dotyczy obu kart: `custom:teklapelletcan-card` (classic) i `custom:teklapelletcan-modern-card` (modern). Decyzja wlasciciela 2026-12-07.
+Stan: 2026-12-07 (niewydane; wersja integracji bez zmian). Dotyczy obu kart: `custom:pelletcan-classic-card` (classic) i `custom:pelletcan-modern-card` (modern). Decyzja wlasciciela 2026-12-07.
 
 ## Do czego
 
 Karta-lustro to podglad panelu kotla **tylko do odczytu**, bezpieczny do pokazania w widoku wspolnym (domownicy, tablet na scianie): pokazuje wylacznie to, co ma uprawnienie poziomu 0, i **nigdy nic nie zapisuje do kotla**. Wyglad, ekrany, widgety, animacje i wskazniki sa te same co w zwyklej karcie (1:1).
 
 ```yaml
-type: custom:teklapelletcan-card          # albo custom:teklapelletcan-modern-card
+type: custom:pelletcan-classic-card          # albo custom:pelletcan-modern-card
 mirror: true                              # domyslnie false
 screen: cwu:nastawy                       # dziala razem z `screen` (lista nastaw CWU poziomu 0, tylko do odczytu)
 ```
@@ -22,7 +22,7 @@ screen: cwu:nastawy                       # dziala razem z `screen` (lista nasta
 - **Zostaje bez zmian:** odczyt, animacje, widgety warunkowe, wskazniki, nawigacja (Pulpit, MENU, belka dolna: menu/palnik/CO/CWU, kafle, przycisk Nastawy, Program), Alarmy (lista), Info, Konfiguracja (odczyt) - o ile ekran jest poziomu 0.
 - **Ostatnia linia obrony** (poza ukryciem w UI): w trybie mirror
   1. `_write()` zawsze zwraca blad ("Tryb lustra: zapis wyłączony") i nie wywoluje ws;
-  2. `hass.callWS` karty jest opakowany: przechodza tylko komendy odczytu `teklapelletcanv2/read|alarms|network` (modern dodatkowo `devices`), a `teklapelletcanv2/write`, `alarm_ack` i kazda inna komenda sa odrzucane (`{code: "mirror"}`) **bez** wywolania ws. `subscribe` (zywe dane) idzie osobna sciezka i dziala normalnie.
+  2. `hass.callWS` karty jest opakowany: przechodza tylko komendy odczytu `pelletcan/read|alarms|network` (modern dodatkowo `devices`), a `pelletcan/write`, `alarm_ack` i kazda inna komenda sa odrzucane (`{code: "mirror"}`) **bez** wywolania ws. `subscribe` (zywe dane) idzie osobna sciezka i dziala normalnie.
 
 Dla uzytkownika z tokenem tylko do odczytu zwykla karta zachowuje sie jak dotad - `mirror` to dodatkowa, jawna opcja konfiguracji karty; sama niczego nie zmienia dopoki nie ustawisz `mirror: true`.
 

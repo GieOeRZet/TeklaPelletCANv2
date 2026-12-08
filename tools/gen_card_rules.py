@@ -14,7 +14,7 @@ import json, os, re, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 D = os.path.join(ROOT, 'analiza', 'analiza_archiwum', 'FW2213TK-2026-11-22', 'data')
 P63 = os.path.join(D, 'pass63_pilot_kociol')
-WWW = os.path.join(ROOT, 'custom_components', 'teklapelletcanv2', 'www')
+WWW = os.path.join(ROOT, 'custom_components', 'pelletcan', 'www')
 J = lambda *a: json.load(open(os.path.join(*a), encoding='utf-8'))
 hx = lambda n: '0x%04X' % n
 INV = {}

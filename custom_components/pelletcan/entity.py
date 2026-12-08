@@ -14,7 +14,7 @@ class TeklaEntity(CoordinatorEntity[TeklaCoordinator]):
         super().__init__(coordinator)
         e = coordinator.entry
         self._dev = e.data[CONF_ID]
-        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, self._dev)}, name=e.title, manufacturer="TeklaPellet", model="Moduł CAN ESP32-C6 (Estyma igneoTouch)",
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, self._dev)}, name=e.title, manufacturer="PelletCAN", model="Moduł CAN ESP32-C6 (Estyma igneoTouch)",
                                             sw_version=(coordinator.info or {}).get("fw"), configuration_url=coordinator.api.base + "/")
 
 

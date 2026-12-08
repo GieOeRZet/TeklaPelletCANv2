@@ -1,3 +1,9 @@
+## Niewydane (HA: zmiana nazw na PelletCAN)
+Czysta zmiana nazw bez aliasow i bez zgodnosci wstecznej (decyzja wlasciciela 2026-12-08). **Po aktualizacji: usunac stara integracje, dodac nowa, poprawic dashboardy** - opis: `docs/ZMIANA_NAZW_PELLETCAN.md`. `VERSION`/manifest bez zmiany numeru.
+- **HA:** domena i katalog `teklapelletcanv2` -> `pelletcan` (URL statyczne, komendy ws `pelletcan/*`, uslugi `pelletcan.probe|confirm_alarm`), widoczne nazwy `TeklaPellet*` -> `PelletCAN`, nazwa urzadzenia `PelletCAN` (z niej `*_pelletcan_*` w entity_id).
+- **Karty:** typy `pelletcan-classic-card` i `pelletcan-modern-card` (pliki JS przemianowane; aliasy `teklapelletcan-*` usuniete).
+- **DEV/testy/docs:** sciezki i nazwy elementow w `tools/card_dev`, `tools/test`, `tools/mock/ha_api_test.py`, generatorach, `ui/lite` (tytul PelletCAN) i dokumentacji HA.
+
 ## Niewydane (HA i WWW: ukrywanie nieobecnych parametrow)
 Integracja HA i WWW lite (bez zmiany `VERSION`/manifestu; karty HA robi inny agent). Opis: `docs/HA_ABSENT.md`.
 - **HA:** `api.params_ex/state_ex` (zgodnosc wstecz), `coordinator.absent`, encje PID nieobecne w kotle = `unavailable` z atrybutem `powod` (wracaja po odpowiedzi), WS `read` dodaje `_absent`, diagnostyka ma `absent`. Test `tools/test/ha_absent_test.py`.

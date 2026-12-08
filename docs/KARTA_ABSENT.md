@@ -1,6 +1,6 @@
 # Karty HA: ukrywanie parametrow nieobecnych w kotle
 
-Stan: 2026-12-07 (niewydane; wersja integracji bez zmian). Dotyczy obu kart: `custom:teklapelletcan-card` (classic) i `custom:teklapelletcan-modern-card` (modern). Wymaganie wlasciciela 2026-12-07.
+Stan: 2026-12-07 (niewydane; wersja integracji bez zmian). Dotyczy obu kart: `custom:pelletcan-classic-card` (classic) i `custom:pelletcan-modern-card` (modern). Wymaganie wlasciciela 2026-12-07.
 
 ## Po co
 
@@ -8,7 +8,7 @@ Panel (RE) zna parametr, ale kociol (np. starszy firmware) go nie ma - np. "Temp
 
 ## Kontrakt (modul ESP i integracja HA)
 
-Ws `teklapelletcanv2/read` zwraca dotychczasowy plaski slownik `pid -> wartosc` **plus** klucz `_absent`: lista PID-ow (`["0x400C", ...]`), ktore modul uznal za nieobecne w kotle. Wartosci jeszcze nieodczytane (PENDING) **nie** sa w `_absent` i przez krotka chwile (do ok. 10-15 s) nadal pokazuja `...`; potem pojawia sie wartosc albo PID trafia do `_absent`.
+Ws `pelletcan/read` zwraca dotychczasowy plaski slownik `pid -> wartosc` **plus** klucz `_absent`: lista PID-ow (`["0x400C", ...]`), ktore modul uznal za nieobecne w kotle. Wartosci jeszcze nieodczytane (PENDING) **nie** sa w `_absent` i przez krotka chwile (do ok. 10-15 s) nadal pokazuja `...`; potem pojawia sie wartosc albo PID trafia do `_absent`.
 
 ## Zachowanie kart
 

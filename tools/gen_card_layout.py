@@ -5,7 +5,7 @@ typedtext_database.csv (font/wyrownanie tekstow), bitmaps/png (bitmapy). Pozycje
 import json, csv, os, shutil, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 D = os.path.join(ROOT, 'analiza', 'analiza_archiwum', 'FW2213TK-2026-11-22', 'data')
-WWW = os.path.join(ROOT, 'custom_components', 'teklapelletcanv2', 'www')
+WWW = os.path.join(ROOT, 'custom_components', 'pelletcan', 'www')
 
 def absolute(ws):
     by = {w['this']: w for w in ws}; out = []

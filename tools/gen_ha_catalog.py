@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generuje katalog PID-ow dla integracji Home Assistant (custom_components/teklapelletcanv2/catalog.json) z ui/gen/model.min.json i listy 'na zywo' z firmware.
+"""Generuje katalog PID-ow dla integracji Home Assistant (custom_components/pelletcan/catalog.json) z ui/gen/model.min.json i listy 'na zywo' z firmware.
 Uzycie: python3 tools/gen_ha_catalog.py   (po zmianie modelu danych)"""
 import json, re, pathlib
 R = pathlib.Path(__file__).resolve().parent.parent
@@ -39,9 +39,9 @@ for e in out.values():
     if (mm['pids'].get(e['pid']) or [0, 0, 'live'])[2] not in ('setting', 'command'): e['write'] = False
     e.setdefault('write', 'kind' in e)
 cat = sorted(out.values(), key=lambda e: e['pid'])
-dst = R / 'custom_components/teklapelletcanv2/catalog.json'; dst.parent.mkdir(parents=True, exist_ok=True)
+dst = R / 'custom_components/pelletcan/catalog.json'; dst.parent.mkdir(parents=True, exist_ok=True)
 json.dump({'note': 'Generowane przez tools/gen_ha_catalog.py; nazwy wg list panelu (PL).', 'pids': cat}, open(dst, 'w'), ensure_ascii=False, indent=0, separators=(',', ':'))
 print(len(cat), 'PID-ow ->', dst)
 # kody alarmow -> tekst panelu (PL) dla encji alarmu w integracji HA
 am = json.load(open(R / 'data/device_model.json', encoding='utf-8'))['alarms']['codes']
-json.dump({k: v['panel_text_pl'] for k, v in am.items()}, open(R / 'custom_components/teklapelletcanv2/alarm_codes.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0, sort_keys=True)
+json.dump({k: v['panel_text_pl'] for k, v in am.items()}, open(R / 'custom_components/pelletcan/alarm_codes.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0, sort_keys=True)

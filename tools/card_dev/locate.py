@@ -3,7 +3,7 @@
 import sys, os, numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.dirname(__file__)); import compare_map
-R = os.path.join(os.path.dirname(__file__), '..', '..', 'analiza', 'analiza_archiwum', 'FW2213TK-2026-11-22', 'data'); WWW = os.path.join(os.path.dirname(__file__), '..', '..', 'custom_components', 'teklapelletcanv2', 'www')
+R = os.path.join(os.path.dirname(__file__), '..', '..', 'analiza', 'analiza_archiwum', 'FW2213TK-2026-11-22', 'data'); WWW = os.path.join(os.path.dirname(__file__), '..', '..', 'custom_components', 'pelletcan', 'www')
 def load(a):
     f = os.path.join(WWW, 'ic', a + '.png') if a.isdigit() else os.path.join(WWW, 'img', a); return Image.open(f).convert('RGBA')
 def locate(img, t):
