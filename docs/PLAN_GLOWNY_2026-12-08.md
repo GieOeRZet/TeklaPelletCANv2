@@ -13,6 +13,8 @@ Jedno miejsce z pełną listą zadań, decyzji i ryzyk, żeby nic nie umknęło.
 - Kocioł zostaje na starym firmware do odwołania. Zapisy działają na prawdziwym kotle; test = zmiana w karcie i odczyt zwrotny.
 - **Nic nie wydajemy, dopóki nie zrobimy wszystkiego z tej listy** (decyzja 2026-12-08). Zmiany czekają na gałęzi roboczej.
 - RE: „brak danych” oznacza „jeszcze nie wyciągnięte”. Wymagane źródło dla każdej pozycji.
+- Edytor tekstu na ekranie Internet (SSID/hasło): zapis **raz po zatwierdzeniu**, nie po każdym znaku jak w panelu (decyzja właściciela 2026-12-08; świadoma różnica względem RE, bo bezpieczniejsza dla kotła i wygodniejsza).
+- Czas podajnika pod ikoną (0x226D) widoczny tylko, gdy podajnik pracuje (0x2251 != 0): obserwacja właściciela na prawdziwym panelu (RE mówi „ukryty gdy 0”, zmierzone w emulatorze); zmiana w karcie classic.
 - Po wynikach RE: pełna analiza binarki bit po bicie (patrz wątek A), w tym martwe i nieużywane elementy.
 
 ## 1. Stan zrobionych etapów
