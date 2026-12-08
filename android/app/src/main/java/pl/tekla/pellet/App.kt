@@ -285,6 +285,7 @@ fun Body(ui: Ui, screen: String) {
         screen == "network" -> NetworkView(ui)
         screen == "circuits" -> CircuitsView(ui)
         screen == "module" -> ModuleView(ui)
+        screen == "internet" -> InternetView(ui)
         screen == "log" -> LogView(ui)
         screen == "outtest" -> OutTestView(ui)
         screen.startsWith("set:") -> ListView(ui, screen.removePrefix("set:"))

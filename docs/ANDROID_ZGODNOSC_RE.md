@@ -32,7 +32,7 @@ Zasada: poziom 0 zawsze, po PIN-ie dochodza grupy "poziom N" (kolejnosc RE jest 
 Wartosc niedostepna z modulu w listach i Konfiguracji = "…". Na kaflach glownych brak odczytu = "--" (istniejaca konwencja, nie zmieniana).
 
 ## 3. Wiersz "Nazwa" (CO)
-MEASURED (emu_probe 2026-12-03): 3 czesci 0x2321/0x2325/0x2329 (+ instancja n-1), kazda u32 big-endian = 4 znaki, urwanie na pierwszym NUL, razem 12 znakow. Aplikacja: wartosc pokazana jako tekst (`CoName.decode`), brak czesci = "…"; dotkniecie otwiera okno z polem tekstowym (do 12 znakow, drukowalne ASCII 0x20-0x7E: pelny zestaw znakow edytora panelu = OPEN); zapis trzech u32 BE przez zwykly zapis (`PUT /api/param`), tylko po przycisku Zapisz, z odczytem zwrotnym po stronie modulu. Zapis wymaga modulu z kodowaniem WE_PLAIN dla 0x2321.. (>= 0.5.38; patrz CHANGELOG). Wczesniej wiersz pokazywal liczbe lub blednie opcje "A/ABC/abc".
+MEASURED (emu_probe 2026-12-03): 3 czesci 0x2321/0x2325/0x2329 (+ instancja n-1), kazda u32 big-endian = 4 znaki, urwanie na pierwszym NUL, razem 12 znakow. Aplikacja: wartosc pokazana jako tekst (`CoName.decode`), brak czesci = "…"; dotkniecie otwiera okno z polem tekstowym (do 12 znakow, drukowalne ASCII 0x20-0x7E: pelny zestaw znakow edytora panelu: patrz pkt 8); zapis trzech u32 BE przez zwykly zapis (`PUT /api/param`), tylko po przycisku Zapisz, z odczytem zwrotnym po stronie modulu. Zapis wymaga modulu z kodowaniem WE_PLAIN dla 0x2321.. (>= 0.5.38; patrz CHANGELOG). Wczesniej wiersz pokazywal liczbe lub blednie opcje "A/ABC/abc".
 
 ## 4. Ekrany (Kociol, CO, CWU, Bufor, Solary, Palnik, Magazyn, Kaskada)
 Kafel glowny bez zmian (uklad, motyw). Dane warunkowe wg RE, ktorych kafel nie pokazuje, sa pierwszymi wierszami karty Nastawy (`screenReadouts`):
@@ -71,4 +71,20 @@ Przelaczniki 0/1 w wierszach list (SwitchRow) zapisuja od razu po dotknieciu - w
 4. `app.json` `config` nie niesie pola `dialog` (radio/slider); aplikacja rozpoznaje przelacznik 0/1 po etykiecie opcji "Wylaczone".
 
 ## 7. Czego nie sprawdzono
-Kompilacja i dzialanie na telefonie; zapisy na prawdziwym kotle (nazwa CO, tryby, jezyk); zgodnosc indeksu jezyka 0x0003; zestaw znakow nazwy poza ASCII.
+Kompilacja (poza CI) i dzialanie na telefonie; zapisy na prawdziwym kotle (nazwa CO, tryby, jezyk); zgodnosc indeksu jezyka 0x0003; zestaw znakow nazwy poza ASCII.
+
+## 8. Wyniki RE: edytory tekstu, progi i wskazniki (2026-12-08)
+Zrodla: `docs/RE_UZUPELNIENIA_EDYTORY_PROGI_2026-12-08.md`, `uzupelnienia_edytory_progi.json`, `internet_editor.json`, `home_indicators.json`; kod: `Compat.kt` (`FuelRe`, `PanelCharsets`, `BoilerWifiText`, `wifiIconRe`), `InternetUi.kt`. Procedura: `docs/INDEKS_RE_GDZIE_SPRAWDZAC.md`.
+| Element | Aplikacja | Dowod / uwagi |
+|---|---|---|
+| Zasobnik: poziom i kropki | `px = floor(29*floor(100*kg/cap)/100)`, ikona = px/29, kropki wg progow px 3/7/11/17/22/25 (2/5/9/14/19/24) - wartosc `fuelDots` | MEASURED + STRONG; granice kropek +-1 px; odchylka f=70 (cap 200) do ponowienia |
+| Rezerwa ("E") | `0x3602 != 0` (kropki ukryte); gdy modul nie zwraca 0x3602 - stara regula `0x3603` | STRONG (setter 0x0802DA54). **OPEN/rozbieznosc**: `home_indicators.json` opisuje 'E' jako paliwo <= `0x3603` (MEASURED tylko w emulatorze), zrodlo flagi `0x3602` w kotle nieustalone |
+| Okno "Nazwa" CO | ASCII 0x20..0x7E, max 12, start od biezacej nazwy, zapis 3 x u32 BE (`0x2321/0x2325/0x2329` + instancja-1) dopiero po "Zapisz" | MEASURED. Zestawy panelu: ABC, abc, `123.0` = tylko 0-9 (bez kropki), `?!&` = 33 znaki od spacji; ich suma = caly ASCII. **Wybor**: systemowa klawiatura z filtrem znakow (nie-RE) - te same mozliwosci co rolka, szybsza; kolejnosc rolki nie wplywa na zapis |
+| Ekran Internet (SSID, haslo) | menu Internet -> nowy ekran; `0x3730..35` / `0x3736..3B`, 6 x u32 BE, 24 znaki, haslo jawne; edycja lokalna, zapis RAZ po "Zapisz" (tylko zmienione czesci) + odczyt zwrotny | MEASURED + STRONG. Roznica swiadoma (decyzja wlasciciela 2026-12-08): panel zapisuje po kazdym znaku. OPEN: klucz 0x13B (PID 0x373E, WiFi) w edytorze; czy modul przyjmuje zapis tych PID z danego tokenu (bledy pokazywane tekstem) - niezweryfikowane na sprzecie |
+| Pulpit: reset wymagany | ikona bm156 w naglowku gdy `0x3728 != 0` | MEASURED |
+| Pulpit: WiFi kotla | `0x373D`: 0 ukryta, 1 laczenie (bm155, przygaszona; panel animuje 153->155), 2 sygnal `0x373C`: <33 bm155, 33..65 bm154, >=66 bm153 | MEASURED + STRONG |
+| Pulpit: wiersz czujnika radiowego (0x3505 == 2) | **nie dodany**: aplikacja nie ma na Pulpicie elementu temperatury zewnetrznej | MEASURED w panelu; do decyzji, czy dodawac wlasny element |
+| Tryb kotla `0x2002` | znacznik zadanej: ikona panelu 0 = zegar A (bm133), 1 = zegar M (bm135), 2 = AUTO (bm122), 3 = MAN (bm128) + podpis AUTO/MAN; okno trybu juz uzywalo 133/135/122/128 | ikony MEASURED; **podpis tekstowy i nazwy "Harmonogram auto/reczny" nie pochodza z RE** (INFERENCE), zostaja jako opis dostepnosci |
+| Etykiety wierszy warunkowych (Pokojowa, Zadana pokojowa, T. maks., Gora/Dol zadana, Do czyszczenia rusztu, Styk) | wlasne etykiety aplikacji | **nie pochodza z RE**: w firmware ich nie ma (497 TypedText, zadnego takiego; widgety to gole liczby, styk = bm177/178) - REJECTED jako dane RE, zostaja jako decyzja wygladu |
+| Wiersz "Nazwa" CO - ukrywanie | bez zmian: znika tylko gdy brak pierwszej czesci (`Ui.rowGone`) | sprawdzone: kod nietkniety |
+| Potwierdzenia/ostrzezenia (np. wylaczenie kotla) | zostaja | panel ich nie ma (MEASURED negatywnie); nasza decyzja bezpieczenstwa |

@@ -2,6 +2,16 @@
 
 Od 0.5.47 kazdy komponent ma wlasna linie wersji i wlasny changelog: [firmware](CHANGELOG_FIRMWARE.md) (`versions/firmware`), [aplikacja Android](CHANGELOG_ANDROID.md) (`versions/android`), [integracja HA i karty](CHANGELOG_HA.md) (`versions/ha`). Nowe wpisy trafiaja TYLKO do tych trzech plikow; ten plik jest historia wspolna do 0.5.47 i nie jest juz uzupelniany (sekcja 0.5.47 ponizej zostaje jako zapis punktu rozdzielenia).
 
+## Niewydane (Android: wyniki RE edytory i progi)
+
+Zrodlo: `docs/RE_UZUPELNIENIA_EDYTORY_PROGI_2026-12-08.md` i `uzupelnienia_edytory_progi.json` (indeks: `docs/INDEKS_RE_GDZIE_SPRAWDZAC.md`). Szczegoly i tabela zgodnosci: `docs/ANDROID_ZGODNOSC_RE.md` pkt 8.
+- Zasobnik paliwa: `px = floor(29*floor(100*kg/cap)/100)`, poziom ikony = px/29, liczba kropek wg progow px 3/7/11/17/22/25 (`FuelRe`); rezerwa = PID `0x3602 != 0` (MEASURED + STRONG), awaryjnie stara regula `0x3603` (INFERENCE), gdy modul nie zwraca `0x3602`.
+- Okno "Nazwa" CO: filtr znakow z zestawow panelu (ASCII 0x20..0x7E, 12 znakow); systemowa klawiatura zamiast rolki (decyzja Androida, nie-RE); zapis po "Zapisz" bez zmian (MEASURED: 3 x u32 BE).
+- Nowy ekran Internet (menu, poziom 1): SSID i haslo Wi-Fi kotla (`0x3730..0x373B`, 6 x u32 BE, 24 znaki, haslo jawne); zapis RAZ po "Zapisz" z odczytem zwrotnym (decyzja wlasciciela 2026-12-08, roznica wzgledem panelu: MEASURED zapis po kazdym znaku). Dotychczasowy skrot menu "Internet" -> konfiguracja modulu ESP zostaje jako wiersz na tym ekranie.
+- Pulpit: ikona "reset wymagany" (`0x3728`, bm156) i ikona WiFi kotla (`0x373D`/`0x373C`, bm153-155) w naglowku (MEASURED + STRONG).
+- Znacznik trybu kotla (`0x2002`): ikony panelu 133/135/122/128 obok podpisu AUTO/MAN (podpis nasz, nie-RE).
+- Dokumentacja: etykiety wierszy warunkowych (Pokojowa, T. maks., Styk, Gora/Dol zadana...) sa nasze, nie z RE (REJECTED jako dane RE).
+
 ## 0.5.47 — PelletCAN: nowe nazwy i domena (bez zgodnosci wstecznej), wydania w osobnych repozytoriach, ukrywanie nieobecnych parametrow
 
 ### HA: zmiana nazw na PelletCAN

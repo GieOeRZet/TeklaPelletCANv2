@@ -203,7 +203,13 @@ fun GlassHomeHeader(ui: Ui, connected: Boolean) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) { ErgieLogo(Modifier.height(28.dp).aspectRatio(600f / 118f)) }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        // Wskazniki Pulpitu wg RE (home_indicators.json, uzupelnienia_edytory_progi.json; MEASURED + STRONG), stylem aplikacji (bitmapy panelu 156/153-155 jako male ikony):
+        // "reset wymagany" bm156 gdy 0x3728 != 0; WiFi kotla wg 0x373D (0 ukryta, 1 laczenie, 2 gotowa) i sygnalu 0x373C (<33 -> bm155, 33..65 -> bm154, >=66 -> bm153).
+        // Wiersz czujnika radiowego (0x3505 == 2, 0x3725/0x3724/0x3726) nie ma w aplikacji odpowiednika na Pulpicie (brak elementu "temperatura zewn."), nie dodawany.
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (!ui.gone("0x3728") && (ui.n("0x3728") ?: 0.0) != 0.0) Ic(156, 20.dp)
+            val wifiState = if (ui.gone("0x373D")) 0 else (ui.n("0x373D") ?: 0.0).toInt()
+            if (wifiState != 0) Ic(wifiIconRe(wifiState, (ui.n("0x373C") ?: 0.0).toInt()), 22.dp, Modifier.alpha(if (wifiState == 1) .55f else 1f))
             Box(Modifier.size(9.dp).clip(CircleShape).background(if (connected) t.activeGreen else t.alarm))
             Text(if (connected) "Połączono" else "Brak połączenia", color = t.textSecondary, fontSize = 12.sp, maxLines = 1, softWrap = false)
         }

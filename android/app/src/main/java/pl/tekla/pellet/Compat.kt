@@ -95,6 +95,10 @@ object FuelRe {
     fun level(fuel: Double, cap: Double, reserve: Boolean): Float = if (reserve) 0f else px(fuel, cap) / 29f
 }
 
+/** Ikona WiFi kotla na Pulpicie wg RE (home_indicators.json wifi_icon_0x373D_0x373C; MEASURED + STRONG, setter 0x0802DB54): stan 0x373D (1 = laczenie, 2 = polaczone), sygnal 0x373C: <33 -> bm155 (1 luk), 33..65 -> bm154, >=66 -> bm153.
+ *  W stanie 1 panel animuje 153->155; aplikacja pokazuje statycznie bm155 (nie-RE). */
+fun wifiIconRe(state: Int, signal: Int): Int = if (state != 2) 155 else if (signal >= 66) 153 else if (signal >= 33) 154 else 155
+
 /** Czynnik wyswietlania dla parametrow tylko do odczytu, ktorych skala w modelu aplikacji wynosi 1, a panel pokazuje wartosc z jednym miejscem po przecinku.
  *  MEASURED (list_scales.json 0x11: raw 92 -> " 9.2", 255 -> "25.5"; card_bindings/TEST_WYJSC.json): Statystyki - sredni tlen dla mocy 30/50/70/90 % (0x3613..0x3616).
  *  Dziala tylko gdy model nie ma juz wlasnej skali (scale == 1); po poprawce modelu przestaje obowiazywac. */

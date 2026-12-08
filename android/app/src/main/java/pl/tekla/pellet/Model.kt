@@ -95,6 +95,6 @@ class AppModel(ctx: Context) {
     fun routeOf(m: MenuRow): String? = when (m.target) {
         "KOCIOL" -> "kociol"; "PALNIK" -> "palnik"; "OGRZEWANIE" -> "co" + m.title.last(); "CWU" -> "cwu"; "SOLARY" -> "solary"; "BUFOR" -> "bufor"
         "KASKADA" -> "kaskada"; "MAGAZYN" -> "magazyn"; "ALARMY" -> "alarms"; "INFO" -> "info"; "KONFIGURACJA" -> "config"; "TEST_WYJSC" -> "outtest"
-        "STATYSTYKI" -> "stats"; "SIEC" -> "network"; "INTERNET" -> "module"; else -> null
+        "STATYSTYKI" -> "stats"; "SIEC" -> "network"; "INTERNET" -> "internet"; else -> null
     }
 }
