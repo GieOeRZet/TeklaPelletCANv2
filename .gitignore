@@ -13,3 +13,4 @@ managed_components/
 ui/ui_pack.bin
 __pycache__/
 *.pyc
+tools/card_dev/out/
