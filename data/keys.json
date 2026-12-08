@@ -21,6 +21,116 @@
   "system"
  ],
  "count": 655,
+ "catalog": {
+  "version": 1,
+  "frozen_on": "2026-12-08",
+  "hash": "90f9ed1f4f0c39b0",
+  "frozen_hash": "90f9ed1f4f0c39b0",
+  "keys": 655,
+  "keys_frozen": 655,
+  "keys_added_since_freeze": 0,
+  "note": "hash = SHA-256(klucz=PID, posortowane po kluczu), 16 znakow; frozen_hash i version z data/keys_freeze.json (zamrozony katalog, patrz docs/KLUCZE_ZAMIAST_PID.md sekcja 7)"
+ },
+ "re_renames": {
+  "bufor.required_source_temperature": "system.unnamed_01",
+  "bufor.source_temperature_increase": "bufor.unnamed_02",
+  "system.wifi_connection_state": "system.unnamed_12",
+  "system.wifi_signal_strength": "system.unnamed_11"
+ },
+ "re_pending": {
+  "bufor.t1_measured_temperature": {
+   "div": 10,
+   "unit": "°C",
+   "ev": "MEASURED+STRONG: setter panelu '%d.%d' = v/10 . v%10 + 'C' (zapamietane 549 -> 55.0), 24 pomiary bufora",
+   "blocked_by": "esp/components/tekla_core/test/test_core.cpp (lista 'dalej niepotwierdzone' zawiera 0x3171) + RE_SCALES_ACTIVE w tools/gen_keys.py"
+  },
+  "bufor.t2_measured_temperature": {
+   "div": 10,
+   "unit": "°C",
+   "ev": "MEASURED+STRONG: jak 0x3171",
+   "blocked_by": "esp/components/tekla_core/test/test_core.cpp (lista 'dalej niepotwierdzone' zawiera 0x3171) + RE_SCALES_ACTIVE w tools/gen_keys.py"
+  },
+  "bufor.t3_measured_temperature": {
+   "div": 10,
+   "unit": "°C",
+   "ev": "MEASURED+STRONG: jak 0x3171",
+   "blocked_by": "esp/components/tekla_core/test/test_core.cpp (lista 'dalej niepotwierdzone' zawiera 0x3171) + RE_SCALES_ACTIVE w tools/gen_keys.py"
+  }
+ },
+ "re_notes": {
+  "system.parameters_set_number": {
+   "ev": "MEASURED+STRONG",
+   "note": "numer zestawu parametrow = numer modelu kotla: INFO linia 2 pokazuje nazwe z tabeli model_names (23 numery)"
+  },
+  "system.default_settings_request": {
+   "ev": "MEASURED",
+   "note": "gdy 1, nazwa modelu w INFO jest czerwona (zadanie ustawien domyslnych); niezapisywalny przez API"
+  },
+  "system.next_service_date_timestamp": {
+   "ev": "MEASURED+STRONG",
+   "note": "Unix UTC (s), INFO 'Nastepny serwis d.m.rrrr' (bez zer wiodacych, bez strefy); 0 = linia ukryta"
+  },
+  "system.soft_version": {
+   "ev": "STRONG+MEASURED",
+   "note": "wersja sterownika; INFO linia 1: v<2100 '%d.%d%d' = v/100.(v/10)%10 v%10, v>=2100 '%d.%d%d%d' = v/1000..; sufiks 'TE' jest stala panelu"
+  },
+  "bufor.t1_measured_temperature": {
+   "ev": "MEASURED+STRONG",
+   "note": "Bufor T1 (modul CAN IO): dC (skala 0.1, jednostka degC); 20022 = brak danych; widocznosc na ekranie 'zatrzasnieta przy wejsciu'"
+  },
+  "bufor.t2_measured_temperature": {
+   "ev": "MEASURED+STRONG",
+   "note": "Bufor T2: jak T1"
+  },
+  "bufor.t3_measured_temperature": {
+   "ev": "MEASURED+STRONG",
+   "note": "Bufor T3: jak T1"
+  },
+  "bufor.internal_energy": {
+   "ev": "MEASURED",
+   "note": "'%' Bufora liczy sam panel: floor(clamp(100*srednia_5((T-Tmin)/(Tmax-Tmin)),0,100)); T = 0x2112,0x2113,0x3171..3 (degC), Tmin = 0x2281, Tmax = 0x2115; tylko poziom >= 1"
+  },
+  "bufor.required_source_temperature": {
+   "ev": "INFERENCE",
+   "note": "'N degC' w rogu Bufora (tylko poziom >= 1); wartosc = 0x2115 + 0x299B; warunek przejscia 85<->7 OPEN"
+  },
+  "kaskada.remote_boiler_1_temp": {
+   "ev": "MEASURED+STRONG",
+   "note": "Kaskada SLAVE 1: dC; 20022 = brak danych (panel: '---' czerwone, migajace)"
+  },
+  "kaskada.remote_boiler_2_temp": {
+   "ev": "MEASURED+STRONG",
+   "note": "Kaskada SLAVE 2: jak SLAVE 1"
+  },
+  "kaskada.remote_boiler_3_temp": {
+   "ev": "MEASURED+STRONG",
+   "note": "Kaskada SLAVE 3: jak SLAVE 1"
+  },
+  "magazyn.motor_1_state": {
+   "ev": "FACT-STATIC",
+   "note": "Magazyn: stan silnika podajnika 1 (bm36, klatki 36-38); !=0 widoczny, 0 ukryty (setter 0x0805684C)"
+  },
+  "magazyn.motor_2_state": {
+   "ev": "FACT-STATIC",
+   "note": "Magazyn: stan silnika podajnika 2 (bm42, klatki 40-42); !=0 widoczny, 0 ukryty"
+  },
+  "magazyn.level_sens_state": {
+   "ev": "FACT-STATIC",
+   "note": "Magazyn: stan czujnika poziomu: 0 -> bm29 (szara kropka), !=0 -> bm30 (zielona) w (170,106) (setter 0x08056894)"
+  },
+  "system.is_reset_required": {
+   "ev": "MEASURED",
+   "note": "Pulpit: ikona bm156 'wymagany reset' w (400,143) gdy !=0"
+  },
+  "system.wifi_connection_state": {
+   "ev": "STRONG+MEASURED",
+   "note": "Pulpit: ikona WiFi (75,4): 0 ukryta, 1 animacja 153->155, 2 wg sily"
+  },
+  "system.wifi_signal_strength": {
+   "ev": "STRONG+MEASURED",
+   "note": "Pulpit: sila sygnalu WiFi (stan 2): <33 bm155, 33..65 bm154, >=66 bm153"
+  }
+ },
  "scale_unconfirmed": [
   "co1.room_measured_temp",
   "co2.room_measured_temp",
@@ -193,7 +303,7 @@
   "kociol.schedule_saturday": {"pid": "0x220E", "instance": 0, "type": "u32", "mode": "setting", "unit": null, "div": 1, "min": 0.0, "max": 16777215.0, "step": 1.0, "dec": "typed", "kind": "number", "level_min": 3, "writable": true, "stream": false, "scale_unconfirmed": false},
   "kociol.schedule_sunday": {"pid": "0x220F", "instance": 0, "type": "u32", "mode": "setting", "unit": null, "div": 1, "min": 0.0, "max": 16777215.0, "step": 1.0, "dec": "typed", "kind": "number", "level_min": 3, "writable": true, "stream": false, "scale_unconfirmed": false},
   "cwu.heat_now": {"pid": "0x2210", "instance": 0, "type": "u8", "mode": "setting", "unit": null, "div": 1, "min": 0.0, "max": 1.0, "step": 1.0, "dec": "typed", "kind": "switch", "level_min": 0, "writable": true, "stream": false, "scale_unconfirmed": false},
-  "system.unnamed_01": {"pid": "0x2211", "instance": 0, "type": "u16", "mode": "live", "unit": null, "div": 1, "min": 0.0, "max": 150.0, "step": 1.0, "dec": "typed", "kind": "number", "level_min": 3, "writable": false, "stream": false, "scale_unconfirmed": false},
+  "bufor.required_source_temperature": {"pid": "0x2211", "instance": 0, "type": "u16", "mode": "live", "unit": "°C", "div": 1, "min": 0.0, "max": 150.0, "step": 1.0, "dec": "typed", "kind": "number", "level_min": 3, "writable": false, "stream": false, "scale_unconfirmed": false},
   "cwu.histeresis": {"pid": "0x2212", "instance": 0, "type": "u16", "mode": "setting", "unit": "°C", "div": 1, "min": 5.0, "max": 30.0, "step": 1.0, "dec": "typed", "kind": "number", "level_min": 0, "writable": true, "stream": false, "scale_unconfirmed": false},
   "cwu.source": {"pid": "0x2214", "instance": 0, "type": "u8", "mode": "setting", "unit": null, "div": 1, "min": 0.0, "max": 1.0, "step": 1.0, "dec": "typed", "kind": "switch", "level_min": 1, "writable": true, "stream": false, "scale_unconfirmed": false},
   "cwu.delta_source": {"pid": "0x2216", "instance": 0, "type": "u8", "mode": "setting", "unit": "°C", "div": 1, "min": 2.0, "max": 30.0, "step": 1.0, "dec": "typed", "kind": "number", "level_min": 1, "writable": true, "stream": false, "scale_unconfirmed": false},
@@ -393,7 +503,7 @@
   "co4.circuit_name_part3": {"pid": "0x232C", "instance": 4, "type": "u32", "mode": "setting", "unit": null, "div": 1, "min": 0.0, "max": 4294967295.0, "step": 1.0, "dec": "typed", "kind": "number", "level_min": 3, "writable": true, "stream": false, "scale_unconfirmed": false},
   "palnik.max_continuous_work_time": {"pid": "0x2999", "instance": 0, "type": "u16", "mode": "setting", "unit": "h", "div": 1, "min": 1.0, "max": 12.0, "step": 1.0, "dec": "typed", "kind": "number", "level_min": 1, "writable": true, "stream": false, "scale_unconfirmed": false},
   "palnik.incandenscing_fuel": {"pid": "0x299A", "instance": 0, "type": "u8", "mode": "setting", "unit": "%", "div": 1, "min": 20.0, "max": 50.0, "step": 1.0, "dec": "typed", "kind": "number", "level_min": 1, "writable": true, "stream": false, "scale_unconfirmed": false},
-  "bufor.unnamed_02": {"pid": "0x299B", "instance": 0, "type": "u8", "mode": "setting", "unit": "°C", "div": 1, "min": 3.0, "max": 30.0, "step": 1.0, "dec": "typed", "kind": "number", "level_min": 1, "writable": true, "stream": false, "scale_unconfirmed": false},
+  "bufor.source_temperature_increase": {"pid": "0x299B", "instance": 0, "type": "u8", "mode": "setting", "unit": "°C", "div": 1, "min": 3.0, "max": 30.0, "step": 1.0, "dec": "typed", "kind": "number", "level_min": 1, "writable": true, "stream": false, "scale_unconfirmed": false},
   "palnik.blower_rpm": {"pid": "0x299C", "instance": 0, "type": "u16", "mode": "live", "unit": null, "div": 1, "min": 0.0, "max": 65535.0, "step": 1.0, "dec": "typed", "kind": "number", "level_min": 3, "writable": false, "stream": true, "scale_unconfirmed": false},
   "konfiguracja.hall_activated": {"pid": "0x299D", "instance": 0, "type": "u8", "mode": "setting", "unit": null, "div": 1, "min": 0.0, "max": 1.0, "step": 1.0, "dec": "typed", "kind": "switch", "level_min": 2, "writable": true, "stream": false, "scale_unconfirmed": false},
   "konfiguracja.boiler_pump_work_mode": {"pid": "0x299E", "instance": 0, "type": "u8", "mode": "setting", "unit": null, "div": 1, "min": 0.0, "max": 2.0, "step": 1.0, "dec": "typed", "kind": "enum", "level_min": 1, "writable": true, "stream": false, "scale_unconfirmed": false},
@@ -611,8 +721,8 @@
   "system.key_part_4": {"pid": "0x3739", "instance": 0, "type": "u32", "mode": "setting", "unit": null, "div": 1, "min": 0.0, "max": 4294967295.0, "step": 1.0, "dec": "typed", "kind": "number", "level_min": 3, "writable": true, "stream": false, "scale_unconfirmed": false},
   "system.key_part_5": {"pid": "0x373A", "instance": 0, "type": "u32", "mode": "setting", "unit": null, "div": 1, "min": 0.0, "max": 4294967295.0, "step": 1.0, "dec": "typed", "kind": "number", "level_min": 3, "writable": true, "stream": false, "scale_unconfirmed": false},
   "system.key_part_6": {"pid": "0x373B", "instance": 0, "type": "u32", "mode": "setting", "unit": null, "div": 1, "min": 0.0, "max": 4294967295.0, "step": 1.0, "dec": "typed", "kind": "number", "level_min": 3, "writable": true, "stream": false, "scale_unconfirmed": false},
-  "system.unnamed_11": {"pid": "0x373C", "instance": 0, "type": "u8", "mode": "live", "unit": null, "div": 1, "min": 0.0, "max": 255.0, "step": 1.0, "dec": "typed", "kind": "number", "level_min": 3, "writable": false, "stream": false, "scale_unconfirmed": false},
-  "system.unnamed_12": {"pid": "0x373D", "instance": 0, "type": "u8", "mode": "live", "unit": null, "div": 1, "min": 0.0, "max": 255.0, "step": 1.0, "dec": "typed", "kind": "number", "level_min": 3, "writable": false, "stream": false, "scale_unconfirmed": false},
+  "system.wifi_signal_strength": {"pid": "0x373C", "instance": 0, "type": "u8", "mode": "live", "unit": null, "div": 1, "min": 0.0, "max": 255.0, "step": 1.0, "dec": "typed", "kind": "number", "level_min": 3, "writable": false, "stream": false, "scale_unconfirmed": false},
+  "system.wifi_connection_state": {"pid": "0x373D", "instance": 0, "type": "u8", "mode": "live", "unit": null, "div": 1, "min": 0.0, "max": 255.0, "step": 1.0, "dec": "typed", "kind": "number", "level_min": 3, "writable": false, "stream": false, "scale_unconfirmed": false},
   "system.unnamed_13": {"pid": "0x373E", "instance": 0, "type": "u8", "mode": "setting", "unit": null, "div": 1, "min": 0.0, "max": 255.0, "step": 1.0, "dec": "typed", "kind": "number", "level_min": 3, "writable": true, "stream": false, "scale_unconfirmed": false},
   "system.unnamed_14": {"pid": "0x373F", "instance": 0, "type": "u32", "mode": "live", "unit": null, "div": 1, "min": 0.0, "max": 4294967295.0, "step": 1.0, "dec": "typed", "kind": "number", "level_min": 3, "writable": false, "stream": false, "scale_unconfirmed": false},
   "system.unnamed_15": {"pid": "0x3740", "instance": 0, "type": "u32", "mode": "live", "unit": null, "div": 1, "min": 0.0, "max": 4294967295.0, "step": 1.0, "dec": "typed", "kind": "number", "level_min": 3, "writable": false, "stream": false, "scale_unconfirmed": false},
