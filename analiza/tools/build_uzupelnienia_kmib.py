@@ -84,7 +84,7 @@ NEW = {
   "bitmaps": "bm29 = szara kropka, bm30 = zolto-zielona swiecaca kropka (bitmaps_29_30_*.png); bm36/42 = ikony podajnikow '1' i '2'",
   "settings_list_visibility": "L0: 4 wiersze (0..3), L>=1: 7 wierszy; niezalezne od 0x3529 (0/1); wiersz 'Czujnik rezerwy' = przelacznik (slot 5, separator-klucz w slocie 4)", "evidence_settings": "MEASURED (magazyn_settings_*.json)"},
 }
-out = dict(schema_version="1.0", date="2026-12-08", evidence_labels="MEASURED (emulator FW2213TK, dowody w uzupelnienia_kmib/) / STRONG (kod ARM z BIN) / FACT-STATIC / INFERENCE / OPEN / REJECTED",
+out = dict(schema_version="1.0", date="2026-12-08", evidence="MEASURED + STRONG (emulator FW2213TK i kod ARM z BIN; etykiety INFERENCE/OPEN/FACT-STATIC przy pozycjach, patrz evidence_labels)", evidence_labels="MEASURED (emulator FW2213TK, dowody w uzupelnienia_kmib/) / STRONG (kod ARM z BIN) / FACT-STATIC / INFERENCE / OPEN / REJECTED",
   address_convention="RUNTIME = adres w emulatorze/tools/disasm_thumb.py; RAW = RUNTIME-0x08010000; PROJECT = RUNTIME-0x10000",
   evidence_dir="analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/uzupelnienia_kmib/", firmware_sha256=paths.FIRMWARE_SHA256,
   info=dict(menu_row=menu(12), screen=screen("INFO"), existing_info_screen_json="info_screen.json (linia 1 + stala + real_panel_2026_11_25)", **NEW["info"]),

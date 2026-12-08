@@ -11,3 +11,5 @@ Consumers should use menu_tree for navigation/context, screen files for controls
 Known gaps remain in NewEstyma/OPEN_POD_MUREM.md and individual open fields. This stage does not alter another agent's measured data.
 
 Validation: python3 tools/validate_ui_model.py
+
+2026-12-08 (A1/A2/A4): `uzupelnienia_kaskada_magazyn_info_bufor.json` i `uzupelnienia_edytory_progi.json` = surowe ustalenia RE (Info, Bufor, Kaskada, Magazyn, edytory tekstu, progi); `model_uzupelnienia_re.json` = ich postac konsumowalna dla modelu produktowego (tablica nazw modeli, formaty PID, nazwy kluczy, bloki ekranow, edytory), budowana przez `tools/build_model_uzupelnienia_re.py` i wczytywana przez `tools/build_device_model.py` (sekcja `uzupelnienia_re` w device_model.json). Dalej: kopia do `data/device_model.json` i generatory w `tools/` (patrz `docs/DANE_MODEL_ZMIANY_2026-12-08.md`).

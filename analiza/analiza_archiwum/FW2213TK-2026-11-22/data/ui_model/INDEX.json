@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-11-26T06:09:13.451892+00:00",
+  "generated_at": "2026-12-08T10:15:26.989362+00:00",
   "root": "analiza_archiwum/FW2213TK-2026-11-22/data/ui_model",
   "files": [
     {
@@ -431,14 +431,17 @@
       "file": "device_model.json",
       "schema": "schema/device_model.schema.json",
       "schema_version": "1.0",
-      "records": 18,
-      "date": "2026-11-26T06:09:13.099027+00:00",
+      "records": 19,
+      "date": "2026-12-08T10:15:05.377312+00:00",
       "evidence_paths": [
+        "MEASURED (bitmaps_29_30_*.png)",
         "MEASURED (zrzut dialog_shots/home_dlg_paliwo.png; nakladka na HOME, wyzwalacz kafel 103,234)",
         "MEASURED (zrzut home_dlg_auto.png; wyzwalacz kafel 415,76)",
         "MEASURED (zrzut home_dlg_czas.png; nakladka na HOME, wyzwalacz zegar 42,19)",
         "MEASURED (zrzut home_dlg_data.png; nakladka na HOME, wyzwalacz 240,19)",
-        "MEASURED (zrzut home_dlg_zasilanie.png; wyzwalacz kafel 448,234)"
+        "MEASURED (zrzut home_dlg_zasilanie.png; wyzwalacz kafel 448,234)",
+        "MEASURED (zrzut kaskada_L1_slaves3_default.png) + STRONG (setter 0x08056BFA, miganie 0x08056CD0)",
+        "firmware dopasowuje szerokosc widgetu do tresci; wszystkie linie INFO sa wyrownane do lewej od x=40 (zrzuty info_L1_*.png); layout.json ma dla linii 2 i 3 szerokosc 148/125 i wyrownanie do prawej z tabeli TypedText 492 - generator nadpisuje je polami w/al"
       ]
     },
     {
@@ -972,6 +975,166 @@
       "evidence_paths": []
     },
     {
+      "file": "kody_specjalne/alarm52_test.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 4,
+      "date": "2026-12-03T07:10:50.663257+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "kody_specjalne/pin_flag_timer_runs.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 3,
+      "date": "2026-12-03T07:10:50.664059+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "kody_specjalne/pin_probe_runs.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 7,
+      "date": "2026-12-03T07:10:50.662794+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "kody_specjalne_tabela23.json",
+      "schema": null,
+      "schema_version": "1.0",
+      "records": 15,
+      "date": "2026-12-03T07:41:41.929912+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "level3/compare_L2_L3.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 42,
+      "date": "2026-12-03T07:26:20.982573+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "level3/control_repeat_L2_vs_L2.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 5,
+      "date": "2026-12-03T07:32:27.323254+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "level3/control_repeat_L3_vs_L3.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 16,
+      "date": "2026-12-03T07:32:27.321739+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "level3/debug_screen/A0_enter.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 3,
+      "date": "2026-12-03T07:26:21.187701+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "level3/debug_screen/A2_enter.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 3,
+      "date": "2026-12-03T07:26:21.187791+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "level3/debug_screen/A3_bind.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 4,
+      "date": "2026-12-03T07:26:21.187900+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "level3/debug_screen/A3_enter.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 3,
+      "date": "2026-12-03T07:26:21.187859+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "level3/debug_screen/debug_view_0x808EE4C.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 8,
+      "date": "2026-12-03T07:26:21.190928+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "level3/debug_screen/gesture_attempts_L3.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 12,
+      "date": "2026-12-03T07:26:21.190649+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "level3/debug_screen/gesture_window.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 14,
+      "date": "2026-12-03T07:26:21.188843+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "level3/hidden_pids_check.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 9,
+      "date": "2026-12-03T07:26:21.060122+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "level3/home_L0_free.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 5,
+      "date": "2026-12-03T07:26:21.060277+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "level3/home_L2_free.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 5,
+      "date": "2026-12-03T07:26:21.060336+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "level3/home_L3_free.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 5,
+      "date": "2026-12-03T07:26:21.060376+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "level3/home_pid2006_by_tick.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 3,
+      "date": "2026-12-03T07:26:21.138425+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "level3/pin_runs.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 4,
+      "date": "2026-12-03T07:26:21.139514+00:00",
+      "evidence_paths": []
+    },
+    {
       "file": "list_dialogs.json",
       "schema": "schema/list_dialogs.schema.json",
       "schema_version": "1.0",
@@ -1039,6 +1202,18 @@
         "MEASURED (zrzut home_dlg_czas.png; nakladka na HOME, wyzwalacz zegar 42,19)",
         "MEASURED (zrzut home_dlg_data.png; nakladka na HOME, wyzwalacz 240,19)",
         "MEASURED (zrzut home_dlg_zasilanie.png; wyzwalacz kafel 448,234)"
+      ]
+    },
+    {
+      "file": "model_uzupelnienia_re.json",
+      "schema": "schema/model_uzupelnienia_re.schema.json",
+      "schema_version": "1.0",
+      "records": 16,
+      "date": "2026-12-08T10:14:17.323059+00:00",
+      "evidence_paths": [
+        "MEASURED (bitmaps_29_30_*.png)",
+        "MEASURED (zrzut kaskada_L1_slaves3_default.png) + STRONG (setter 0x08056BFA, miganie 0x08056CD0)",
+        "firmware dopasowuje szerokosc widgetu do tresci; wszystkie linie INFO sa wyrownane do lewej od x=40 (zrzuty info_L1_*.png); layout.json ma dla linii 2 i 3 szerokosc 148/125 i wyrownanie do prawej z tabeli TypedText 492 - generator nadpisuje je polami w/al"
       ]
     },
     {
@@ -1320,6 +1495,14 @@
       "evidence_paths": []
     },
     {
+      "file": "schema/model_uzupelnienia_re.schema.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 3,
+      "date": "2026-12-08T10:14:35.248290+00:00",
+      "evidence_paths": []
+    },
+    {
       "file": "schema/outputs_test.schema.json",
       "schema": null,
       "schema_version": null,
@@ -1392,6 +1575,22 @@
       "evidence_paths": []
     },
     {
+      "file": "schema/uzupelnienia_edytory_progi.schema.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 3,
+      "date": "2026-12-08T10:14:35.250186+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "schema/uzupelnienia_kaskada_magazyn_info_bufor.schema.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 3,
+      "date": "2026-12-08T10:14:35.252447+00:00",
+      "evidence_paths": []
+    },
+    {
       "file": "schema/vendor_sdo_scada.schema.json",
       "schema": null,
       "schema_version": null,
@@ -1453,6 +1652,161 @@
       "schema_version": null,
       "records": 1,
       "date": "2026-11-24T13:31:05.559324+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "uzupelnienia_edytory_progi.json",
+      "schema": "schema/uzupelnienia_edytory_progi.schema.json",
+      "schema_version": "1.0",
+      "records": 15,
+      "date": "2026-12-08T10:14:28.304944+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "uzupelnienia_kaskada_magazyn_info_bufor.json",
+      "schema": "schema/uzupelnienia_kaskada_magazyn_info_bufor.schema.json",
+      "schema_version": "1.0",
+      "records": 11,
+      "date": "2026-12-08T10:14:28.304180+00:00",
+      "evidence_paths": [
+        "SLAVE1-3 bez danych: '---' czerwone, migajace (kas_scr_2.png; SLAVE2 w momencie zrzutu w fazie ukrytej); MASTER 0.0° (0x2001=0 jest wartoscia wazna)",
+        "bm29 = szara kropka, bm30 = zolto-zielona swiecaca kropka (bitmaps_29_30_*.png); bm36/42 = ikony podajnikow '1' i '2'"
+      ]
+    },
+    {
+      "file": "uzupelnienia_kmib/bufor_L1_default_no_data.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 4,
+      "date": "2026-12-08T10:02:07.674023+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "uzupelnienia_kmib/bufor_L1_live_after_entry.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 6,
+      "date": "2026-12-08T10:02:07.829916+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "uzupelnienia_kmib/bufor_L1_live_before_entry.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 6,
+      "date": "2026-12-08T10:02:07.678835+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "uzupelnienia_kmib/bufor_energy_fit_all.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 9,
+      "date": "2026-12-08T10:02:08.018406+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "uzupelnienia_kmib/info_L1_param0004_1220_service_date.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 4,
+      "date": "2026-12-08T10:02:07.514165+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "uzupelnienia_kmib/info_L1_param0004_180.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 4,
+      "date": "2026-12-08T10:02:07.449586+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "uzupelnienia_kmib/info_L1_param0004_5_unknown.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 4,
+      "date": "2026-12-08T10:02:07.454660+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "uzupelnienia_kmib/info_L1_ram_pin1234_flag1.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 6,
+      "date": "2026-12-08T10:02:07.671984+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "uzupelnienia_kmib/info_L1_ver2118_param0004_999.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 4,
+      "date": "2026-12-08T10:02:07.516035+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "uzupelnienia_kmib/info_model_names_ram.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 23,
+      "date": "2026-12-08T10:02:07.987915+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "uzupelnienia_kmib/kaskada_L1_slaves3_default.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 6,
+      "date": "2026-12-08T10:02:07.834372+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "uzupelnienia_kmib/kaskada_settings_slaves1.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 5,
+      "date": "2026-12-08T10:02:07.836379+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "uzupelnienia_kmib/kaskada_settings_slaves2.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 5,
+      "date": "2026-12-08T10:02:07.961266+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "uzupelnienia_kmib/kaskada_settings_slaves3.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 5,
+      "date": "2026-12-08T10:02:07.971409+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "uzupelnienia_kmib/magazyn_settings_L0.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 5,
+      "date": "2026-12-08T10:02:07.980202+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "uzupelnienia_kmib/magazyn_settings_L1_3529_0.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 5,
+      "date": "2026-12-08T10:02:07.975706+00:00",
+      "evidence_paths": []
+    },
+    {
+      "file": "uzupelnienia_kmib/magazyn_settings_L1_3529_1.json",
+      "schema": null,
+      "schema_version": null,
+      "records": 5,
+      "date": "2026-12-08T10:02:07.978218+00:00",
       "evidence_paths": []
     },
     {

@@ -53,7 +53,15 @@ model = {"schema_version": "1.0", "firmware_sha256": mt["meta"].get("firmware_sh
          "statuses": vendor and {"evidence": vendor["evidence"], "burner_state_codes": vendor["burner_state_codes"], "boiler_work_mode_codes": vendor["boiler_work_mode_codes"]},
          "alarms": {"evidence": (alv or {}).get("evidence", "STRONG (vendor_sdo_scada)"), "ring": vendor and vendor["alarms"]["registers"], "register_bits": vendor and vendor["alarms"]["alarm_register_bits"], "codes": (alv or {}).get("codes") or (vendor and vendor["alarms"]["codes"])},
          "modules": {"evidence": live["evidence"] if isinstance(live.get("evidence"), str) else "MEASURED", "transport": live["transport"], "items": live["modules"], "network_table": J("siec_modules")},
-         "program": {"evidence": prog["evidence"], "encoding": prog["encoding"], "pids_by_circuit": (J("program_pids") or {}).get("pids") or prog["pids_read_on_open"], "day_dialog": prog["day_dialog"], "opens_from": prog["opens_from"]}, "outputs_test": {"evidence": outs["evidence"], "rows": outs["rows"]}, "info_screen": J("info_screen"), "internet_screen": J("internet_screen"), "home_indicators": J("home_indicators"), "real_panel_screens": J("real_panel_screens"), "presenter_widget_map": J("presenter_widget_map"), "firmware_row_table": J("firmware_row_table")}
+         "program": {"evidence": prog["evidence"], "encoding": prog["encoding"], "pids_by_circuit": (J("program_pids") or {}).get("pids") or prog["pids_read_on_open"], "day_dialog": prog["day_dialog"], "opens_from": prog["opens_from"]}, "outputs_test": {"evidence": outs["evidence"], "rows": outs["rows"]}, "info_screen": J("info_screen"), "internet_screen": J("internet_screen"), "home_indicators": J("home_indicators"), "real_panel_screens": J("real_panel_screens"), "presenter_widget_map": J("presenter_widget_map"), "firmware_row_table": J("firmware_row_table"), "uzupelnienia_re": J("model_uzupelnienia_re")}
+# Ustalenia RE z 2026-12-08 (model_uzupelnienia_re.json, budowany przez build_model_uzupelnienia_re.py): formaty (skala/jednostka) PID-ow poza listami panelu
+# i wskazanie, ze info_screen.json (stan 2026-11-25) jest uzupelniony - patrz sekcja `uzupelnienia_re`.
+_ure = model.get("uzupelnienia_re")
+if _ure:
+    for _p, _f in _ure["pid_formats"].items():
+        if _p in pids and not pids[_p].get("format"): pids[_p]["format"] = {"scale": _f["scale"], "decimals": _f["decimals"], "display": "number", "leading_space": False, "unit": _f["unit"], "evidence": _f["ev"]}
+    if model.get("info_screen"):
+        model["info_screen"] = dict(model["info_screen"], updated_2026_12_08="linia 2 = nazwa modelu z tabeli model_names wg PID 0x0004, liczba w rogu = flaga CRC (na sprawnym panelu 1), 'Nastepny serwis' z PID 0x3718, 'videRoom PIN' pomijany (egzemplarz panelu); szczegoly w sekcji uzupelnienia_re.info")
 # Kodowanie zapisu dla PID-ow bez zmierzonej ramki (ta sama ramka 42 idx 01 u32LE; roznica tylko w przeliczeniu wartosci): evidence zawsze jawne
 def _add_pw(pid, enc, ev):
     if pid in pids and "panel_write" not in pids[pid]: pids[pid]["panel_write"] = {"encoding": enc, "cmd": "0x42", "raw": None, "frame_hex": None, "evidence": ev}
@@ -68,4 +76,6 @@ for key, rows in list_out.items():
         if e.get("dialog") == "slider": _add_pw(pid, "plain" if sc == 1 else "raw = wyswietlana / scale (scale=%s)" % sc, "INFERENCE (suwak: kodowanie jak dla zmierzonych suwakow; krok dialogu 1 raw MEASURED)")
         elif e.get("dialog") == "radio": _add_pw(pid, "indeks opcji", "INFERENCE (lista wyboru: indeks opcji jak dla zmierzonych)")
         elif e.get("kind") == "switch": _add_pw(pid, "przelacznik 0/1 (stuk w wartosc, bez dialogu)", "INFERENCE (przelacznik 0/1 jak dla zmierzonych)")
+# 0x3601 (licznik paliwa): kodowanie zapisu dopisane recznie w device_model.json 2026-12-01 (commit bf7856dc, zgoda wlasciciela); odtworzone tu, zeby budowa modelu byla powtarzalna (2026-12-08)
+if "0x3601" in pids and "panel_write" not in pids["0x3601"]: pids["0x3601"]["panel_write"] = {'encoding': 'plain', 'cmd': '0x42', 'raw': 181, 'frame_hex': '42013601b5000000', 'evidence': 'INFERENCE (kodowanie jak sasiednie 0x3600/0x3603: u16, zwykle, komenda 0x42; poprzedni projekt ustawial ten licznik na prawdziwym kotle i odczytywal zwrotnie 2026-11-25; zgoda wlasciciela 2026-12-01; zapis zawsze z odczytem zwrotnym)'}
 out = paths.UI_MODEL / "device_model.json"; out.write_text(json.dumps(model, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"); print("OK", out.stat().st_size // 1024, "KB; PID:", len(pids), "wierszy list:", rows_total, "rejestry konfiguracji:", len(cfg_regs))

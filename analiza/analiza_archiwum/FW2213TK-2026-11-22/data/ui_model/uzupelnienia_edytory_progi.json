@@ -1,6 +1,7 @@
 {
  "schema_version": "1.0",
  "date": "2026-12-08",
+ "evidence": "MEASURED + STRONG (emulator FW2213TK i kod ARM z BIN; etykiety INFERENCE/OPEN/FACT-STATIC przy pozycjach, patrz evidence_labels)",
  "evidence_labels": "MEASURED (emulator, firmware FW2213TK, dowod w skryptach/ logach sesji) / STRONG (kod ARM z BIN, adresy PROJECT = RAW+0x08000000) / INFERENCE / OPEN / REJECTED",
  "text_editor_widget": {
   "evidence": "MEASURED + STRONG",
