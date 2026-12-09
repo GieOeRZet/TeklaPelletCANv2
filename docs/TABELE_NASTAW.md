@@ -19,3 +19,9 @@ Czas ≈ K / wydajność, czyli iloczyn `czas × kg/h` jest w wierszu w przybli�
 
 ## Odstępstwa w tabelach producenta (przepisane wiernie, oznaczone polem `uwagi`)
 Generator wypisuje wiersze, w których `czas × kg/h` odbiega od mediany o > 8 %. Część wygląda na błędy druku w PDF-ie (np. „13” przy 6 kg/h w Draco Bio Compact 12 — z zależności wychodzi ≈ 6,5), ale **nie poprawiamy danych producenta po cichu**: Komfort 12 (26 i 28 kg/h), Komfort 18 (28 kg/h), Compact FII GP 23 (10 kg/h), Draco Bio Compact 12 (6 kg/h), Draco Bio Compact FII 18 (6, 8, 10 kg/h), Draco Bio Compact FII 23 (20 kg/h), Draco D Bio 30 (26 kg/h). Warto zapytać producenta o potwierdzenie.
+
+## Wybór modelu z kotła (INFERENCE nazw)
+Rejestr `0x0004` („Parameters set Number”, u16, tylko odczyt) to kod typu kotła z katalogu 23 modeli panelu (RE: `uzupelnienia_kaskada_magazyn_info_bufor.json`, `info.line2.model_names`). `tools/gen_tabele_nastaw.py` (`KODY`) mapuje kody na modele z tabel (np. 1220 „Draco Bio Lux 22kW” → Draco D Bio 22 / Lux 22; „FBII” w katalogu = „FII” w tabelach – wniosek z nazw). Brak pewnego odpowiednika (Bio Compact 10kW, Draco Bio 75kW, Draco Duo Eco, Komfort, Classico, Compact FII GP – ich nie ma w katalogu) = model wybiera się ręcznie.
+
+## Kolumna wyniku
+Wynik testu równy kolumnie tabeli (±0,05 kg/h) podświetla tę kolumnę; inny wynik wstawia dodatkową kolumnę we właściwym miejscu z czasem interpolowanym liniowo między sąsiadami (poza zakresem tabeli: wartość skrajna + ostrzeżenie).

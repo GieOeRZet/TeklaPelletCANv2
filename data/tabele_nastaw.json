@@ -1,6 +1,100 @@
 {
  "zrodlo": "Tekla, 'Tabele nastaw kotlow serii BIO', 02/2025, str. 6-14 (PDF teklakotly.pl; przepisane recznie, sprawdzone iloczynem czas*kg/h)",
  "procedura": "Wazenie paliwa przy kotle OFF: podawanie 600 s (10 min), zwazyc paliwo [kg] i pomnozyc x6 = test wydajnosci [kg/h]; z tabeli odczytac 'Wyliczony czas podawania' [s] i wpisac w Podawanie max (kociol: Palnik/Serwis/Podawanie max, rejestr 0x2257, zapis w 0.1 s). Tabele przyjeto dla peletu 6 mm.",
+ "kody_kotla": {
+  "10": {
+   "nazwa": "Bio Compact 10kW",
+   "model": null
+  },
+  "18": {
+   "nazwa": "Bio Compact 18kW",
+   "model": "Draco Bio Compact 18"
+  },
+  "120": {
+   "nazwa": "Draco Bio Compact FBII 12kW",
+   "model": "Draco Bio Compact FII 12"
+  },
+  "180": {
+   "nazwa": "Draco Bio Compact FBII 18kW",
+   "model": "Draco Bio Compact FII 18"
+  },
+  "230": {
+   "nazwa": "Draco Bio Compact FII 23kW",
+   "model": "Draco Bio Compact FII 23"
+  },
+  "12": {
+   "nazwa": "Draco Bio 12kW",
+   "model": "Draco Bio 12"
+  },
+  "15": {
+   "nazwa": "Draco Bio 15kW",
+   "model": "Draco Bio 15"
+  },
+  "25": {
+   "nazwa": "Draco Bio 25kW",
+   "model": "Draco Bio 25"
+  },
+  "35": {
+   "nazwa": "Draco Bio 35kW",
+   "model": "Draco Bio 35"
+  },
+  "50": {
+   "nazwa": "Draco Bio 50kW",
+   "model": "Draco Bio 50"
+  },
+  "75": {
+   "nazwa": "Draco Bio 75kW",
+   "model": null
+  },
+  "2000": {
+   "nazwa": "Tytan Bio 20kW",
+   "model": "Tytan Bio 20"
+  },
+  "2500": {
+   "nazwa": "Tytan Bio 25kW",
+   "model": "Tytan Bio 25"
+  },
+  "3000": {
+   "nazwa": "Tytan Bio 30kW",
+   "model": "Tytan Bio 30"
+  },
+  "16": {
+   "nazwa": "Draco Duo Eco 16kW",
+   "model": null
+  },
+  "30": {
+   "nazwa": "Draco Duo Eco 30kW",
+   "model": null
+  },
+  "150": {
+   "nazwa": "Draco Bio D 15kW",
+   "model": "Draco D Bio 15"
+  },
+  "220": {
+   "nazwa": "Draco Bio D 22kW",
+   "model": "Draco D Bio 22"
+  },
+  "300": {
+   "nazwa": "Draco Bio D 30kW",
+   "model": "Draco D Bio 30"
+  },
+  "500": {
+   "nazwa": "Draco Bio D 50kW",
+   "model": "Draco D Bio 50"
+  },
+  "1550": {
+   "nazwa": "Draco Bio Lux 15kW",
+   "model": "Draco D Bio 15"
+  },
+  "1220": {
+   "nazwa": "Draco Bio Lux 22kW",
+   "model": "Draco D Bio 22"
+  },
+  "1300": {
+   "nazwa": "Draco Bio Lux 30kW",
+   "model": "Draco D Bio 30"
+  }
+ },
  "grupy": [
   {
    "grupa": "KOMFORT",

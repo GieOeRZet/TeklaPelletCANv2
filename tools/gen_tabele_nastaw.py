@@ -43,10 +43,17 @@ G = [
   M("Draco Bio 35", 14, KG14, [6.3,5.5,4.9,4.4,4,3.7,3.4], ("35","50-60"), 5.5, (50,100), 15),
   M("Draco Bio 50", 14, KG14, [8,7,6.2,5.6,5.1,4.7,4.3], ("55","75-90"), 4.5, (50,100), 15)]),
 ]
+# Kody typu kotla z rejestru 0x0004 ("Parameters set Number", katalog 23 modeli z RE: uzupelnienia_kaskada_magazyn_info_bufor.json info.line2.model_names) -> model z tabel nastaw.
+# Dopasowanie nazw katalog<->tabele to INFERENCE (np. "FBII" = "FII"); modele bez pewnego odpowiednika maja null (aplikacja nie wybiera modelu sama).
+KODY = {"10": ("Bio Compact 10kW", None), "18": ("Bio Compact 18kW", "Draco Bio Compact 18"), "120": ("Draco Bio Compact FBII 12kW", "Draco Bio Compact FII 12"), "180": ("Draco Bio Compact FBII 18kW", "Draco Bio Compact FII 18"),
+  "230": ("Draco Bio Compact FII 23kW", "Draco Bio Compact FII 23"), "12": ("Draco Bio 12kW", "Draco Bio 12"), "15": ("Draco Bio 15kW", "Draco Bio 15"), "25": ("Draco Bio 25kW", "Draco Bio 25"), "35": ("Draco Bio 35kW", "Draco Bio 35"),
+  "50": ("Draco Bio 50kW", "Draco Bio 50"), "75": ("Draco Bio 75kW", None), "2000": ("Tytan Bio 20kW", "Tytan Bio 20"), "2500": ("Tytan Bio 25kW", "Tytan Bio 25"), "3000": ("Tytan Bio 30kW", "Tytan Bio 30"),
+  "16": ("Draco Duo Eco 16kW", None), "30": ("Draco Duo Eco 30kW", None), "150": ("Draco Bio D 15kW", "Draco D Bio 15"), "220": ("Draco Bio D 22kW", "Draco D Bio 22"), "300": ("Draco Bio D 30kW", "Draco D Bio 30"),
+  "500": ("Draco Bio D 50kW", "Draco D Bio 50"), "1550": ("Draco Bio Lux 15kW", "Draco D Bio 15"), "1220": ("Draco Bio Lux 22kW", "Draco D Bio 22"), "1300": ("Draco Bio Lux 30kW", "Draco D Bio 30")}
 def build():
     out = dict(zrodlo="Tekla, 'Tabele nastaw kotlow serii BIO', 02/2025, str. 6-14 (PDF teklakotly.pl; przepisane recznie, sprawdzone iloczynem czas*kg/h)",
                procedura="Wazenie paliwa przy kotle OFF: podawanie 600 s (10 min), zwazyc paliwo [kg] i pomnozyc x6 = test wydajnosci [kg/h]; z tabeli odczytac 'Wyliczony czas podawania' [s] i wpisac w Podawanie max (kociol: Palnik/Serwis/Podawanie max, rejestr 0x2257, zapis w 0.1 s). Tabele przyjeto dla peletu 6 mm.",
-               grupy=[])
+               kody_kotla={k: dict(nazwa=v[0], model=v[1]) for k, v in KODY.items()}, grupy=[])
     warn = []
     for gname, ms in G:
         for m in ms:
@@ -56,6 +63,9 @@ def build():
             if bad:
                 m["uwagi"] = "w tabeli producenta odstepstwo od zaleznosci czas*kg/h=const (K=%s) dla: %s" % (kmed, "; ".join("%s kg/h -> %s s" % x for x in bad)); warn.append((m["model"], m["uwagi"]))
         out["grupy"].append(dict(grupa=gname, modele=ms))
+    names = {m["model"] for _, ms in G for m in ms}
+    for k, (_, mod) in KODY.items():
+        if mod is not None and mod not in names: raise SystemExit("kody_kotla: nieznany model " + mod)
     return out, warn
 if __name__ == "__main__":
     o, w = build(); txt = json.dumps(o, ensure_ascii=False, indent=1) + "\n"

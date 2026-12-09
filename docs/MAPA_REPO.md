@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3378 (dokumentów: 590, pozostałych: 2788).
+Pliki: 3383 (dokumentów: 591, pozostałych: 2792).
 
 ## Dokumenty (.md, .txt)
 
@@ -732,7 +732,7 @@ Pliki: 3378 (dokumentów: 590, pozostałych: 2788).
 | `AUDYT_CLASSIC_2026-12-07.md` | Audyt karty classic wzgledem RE i oryginalnego panelu (2026-12-07) | 18 KB |
 | `AUDYT_HA_ESP_2026-12-07.md` | Audyt integracji HA i modułu ESP — 2026-12-07 | 14 KB |
 | `CHANGELOG.md` | Changelog - indeks i historia wspolna (do 0.5.47) | 75 KB |
-| `CHANGELOG_ANDROID.md` | Changelog - aplikacja Android (TeklaPelletDROIDv2) | 3 KB |
+| `CHANGELOG_ANDROID.md` | Changelog - aplikacja Android (TeklaPelletDROIDv2) | 4 KB |
 | `CHANGELOG_FIRMWARE.md` | Changelog - firmware modulu (TeklaPelletCANv2_flash) | 3 KB |
 | `CHANGELOG_HA.md` | Changelog - integracja HA i karty (TeklaPelletHA_v2) | 4 KB |
 | `DANE_MODEL_ZMIANY_2026-12-08.md` | Dane modelu: zmiany z RE 2026-12-08 i specyfikacja dla kart oraz Androida | 10 KB |
@@ -765,6 +765,7 @@ Pliki: 3378 (dokumentów: 590, pozostałych: 2788).
 | `RE_UZUPELNIENIA_EDYTORY_PROGI_2026-12-08.md` | RE: edytory tekstu, progi i reguly (uzupelnienie 2026-12-08) | 9 KB |
 | `RE_UZUPELNIENIA_KASKADA_MAGAZYN_INFO_BUFOR_2026-12-08.md` | RE: Kaskada, Magazyn, Info (linie 2-3), Bufor T1-T3 (uzupelnienie 2026-12-08) | 11 KB |
 | `STATUS.md` | Status prac (aktualizacja: 2026-12-03, wersja 0.5.34) | 8 KB |
+| `TABELE_NASTAW.md` | Tabele nastaw kotłów Tekla i kalkulator czasu podawania (aplikacja Android) | 4 KB |
 | `TEST_SPRZETOWY_2026-11-26.md` | Test sprzętowy ESP32-C6 + Android — 2026-11-26 | 3 KB |
 | `UI_ZASADY.md` | Zasady interfejsu (WWW i Android) | 1 KB |
 | `WEB_INSTALLER.md` | Web Installer — TeklaPelletCANv2 | 5 KB |
@@ -903,7 +904,7 @@ Pliki: 3378 (dokumentów: 590, pozostałych: 2788).
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
-| `android/app` | 197 | 1010 KB | .png ×166, .kt ×17, .xml ×4, .json ×4 |
+| `android/app` | 199 | 1036 KB | .png ×166, .kt ×18, .json ×5, .xml ×4 |
 | `archiwum_v1` | 2 | 2 KB | (bez) ×1, .json ×1 |
 | `archiwum_v1/PelletCAN_esphome` | 1 | 2 KB | (bez) ×1 |
 | `archiwum_v1/PelletCAN_esphome/docs` | 28 | 2868 KB | .png ×25, .html ×3 |
@@ -928,7 +929,7 @@ Pliki: 3378 (dokumentów: 590, pozostałych: 2788).
 | `archiwum_v1/web/js` | 7 | 123 KB | .js ×7 |
 | `archiwum_v1/web/test` | 8 | 71 KB | .js ×5, .html ×1, .py ×1, .json ×1 |
 | `custom_components/pelletcan` | 442 | 2090 KB | .png ×394, .json ×26, .py ×15, .woff2 ×2 |
-| `data` | 5 | 673 KB | .json ×5 |
+| `data` | 6 | 689 KB | .json ×6 |
 | `docs` | 1 | 822 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
 | `docs/ikona` | 1 | 1640 KB | .png ×1 |
@@ -945,7 +946,7 @@ Pliki: 3378 (dokumentów: 590, pozostałych: 2788).
 | `esp` | 2 | 1 KB | .csv ×1, .defaults ×1 |
 | `esp/components` | 20 | 175 KB | .hpp ×13, .inc ×4, .cpp ×2, .sh ×1 |
 | `esp/main` | 18 | 119 KB | .hpp ×9, .cpp ×8, .yml ×1 |
-| `tools` | 21 | 125 KB | .py ×17, .sh ×3, .yml ×1 |
+| `tools` | 22 | 132 KB | .py ×18, .sh ×3, .yml ×1 |
 | `tools/bg_base` | 3 | 31 KB | .webp ×2, .png ×1 |
 | `tools/card_dev` | 52 | 149 KB | .json ×22, .js ×17, .py ×11, .html ×2 |
 | `tools/mock` | 6 | 52 KB | .js ×2, .json ×2, (bez) ×1, .py ×1 |

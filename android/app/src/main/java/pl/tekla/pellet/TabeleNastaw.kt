@@ -25,12 +25,13 @@ class TabModel(val name: String, val alt: List<String>, val page: Int, val kgh: 
     val title: String get() = name + (if (alt.isNotEmpty()) " / " + alt.joinToString(" / ") else "")
 }
 class TabGroup(val name: String, val models: List<TabModel>)
+class TabData(val groups: List<TabGroup>, val codes: Map<String, Pair<String, String?>>)   // codes: kod z rejestru 0x0004 -> (nazwa z katalogu panelu, model z tabel albo null)
 
-fun loadTabele(ctx: android.content.Context): List<TabGroup> {
+fun loadTabele(ctx: android.content.Context): TabData {
     val j = JSONObject(ctx.assets.open("tabele_nastaw.json").bufferedReader().use { it.readText() })
     fun nums(a: JSONArray) = (0 until a.length()).map { a.getDouble(it) }
     fun fmt(x: Double) = if (x % 1.0 == 0.0) x.toInt().toString() else x.toString().replace('.', ',')
-    return j.getJSONArray("grupy").objs().map { g ->
+    val groups = j.getJSONArray("grupy").objs().map { g ->
         TabGroup(g.getString("grupa"), g.getJSONArray("modele").objs().map { m ->
             TabModel(m.getString("model"), m.getJSONArray("alt_models").strs(), m.getInt("strona"), nums(m.getJSONArray("test_kgh")), nums(m.getJSONArray("czas_s")),
                 listOf("Powietrze min." to m.getString("powietrze_min"), "Powietrze max" to m.getString("powietrze_max"), "Podawanie fabryczne [s]" to fmt(m.getDouble("podawanie_fabryczne_s")),
@@ -38,6 +39,8 @@ fun loadTabele(ctx: android.content.Context): List<TabGroup> {
                 m.str("uwagi"))
         })
     }
+    val kk = j.getJSONObject("kody_kotla"); val codes = kk.keys().asSequence().associateWith { k -> kk.getJSONObject(k).let { it.getString("nazwa") to it.str("model") } }
+    return TabData(groups, codes)
 }
 
 /** Czas podawania [s] dla wyniku testu [kg/h]: wartosc z tabeli, a miedzy kolumnami interpolacja liniowa; poza zakresem tabeli = skrajna kolumna (flaga "poza"); trzeci element = indeks najblizszej kolumny. */
@@ -67,15 +70,25 @@ private fun PickerRow(label: String, value: String, items: List<String>, onPick:
 @Composable
 fun TabeleNastawView(ui: Ui) {
     val ctx = LocalContext.current
-    val groups = remember { loadTabele(ctx) }
+    val data = remember { loadTabele(ctx) }; val groups = data.groups
     var gi by rememberSaveable { mutableIntStateOf(0) }; var mi by rememberSaveable { mutableIntStateOf(0) }
     val g = groups[gi.coerceIn(0, groups.lastIndex)]; val m = g.models[mi.coerceIn(0, g.models.lastIndex)]
     var kg by rememberSaveable { mutableStateOf("") }; var kgh by rememberSaveable { mutableStateOf("") }   // dwa pola: waga z 10 min [kg] (x6) i wynik [kg/h]; zmiana jednego przelicza drugie
     val x = parseNum(kgh)
+    // Typ kotla z rejestru 0x0004 ("Parameters set Number", katalog 23 modeli panelu): gdy da sie dopasowac do tabel, model wybiera sie sam (mozna zmienic recznie)
+    var detected by rememberSaveable { mutableStateOf<String?>(null) }; var autoDone by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (autoDone) return@LaunchedEffect
+        val v = try { ui.src.read(listOf("0x0004"))["0x0004"] } catch (e: Exception) { null }; autoDone = true
+        val code = v?.let { Math.round(it).toInt().toString() }; val e = code?.let { data.codes[it] } ?: return@LaunchedEffect
+        detected = e.first + (if (e.second == null) " (brak odpowiednika w tabelach – wybierz model ręcznie)" else "")
+        if (e.second != null) groups.forEachIndexed { a, gr -> gr.models.forEachIndexed { b, mo -> if (mo.name == e.second) { gi = a; mi = b } } }
+    }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Card("KOCIOŁ") {
             PickerRow("Typ kotła", g.name, groups.map { it.name }) { gi = it; mi = 0 }
             PickerRow("Model", m.title, g.models.map { it.title }) { mi = it }
+            if (detected != null) Text("Z kotła (rejestr 0x0004): " + detected, color = Mut, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp, bottom = 6.dp))
         }
         Card("KALKULATOR CZASU PODAWANIA") {
             Text("Kocioł wyłączony (OFF): podawanie z zasobnika 600 s (10 min), zważ paliwo i wpisz poniżej.", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(bottom = 6.dp))
@@ -93,20 +106,26 @@ fun TabeleNastawView(ui: Ui) {
             }
         }
         Card("TABELA NASTAW – ${m.name}") {
-            val near = if (x != null && x > 0) feedTime(m, x).third else -1
+            // trafienie w kolumne tabeli = ta kolumna podswietlona; wynik nietypowy = wlasna kolumna wstawiona w odpowiednim miejscu (interpolowany czas)
+            val hit = if (x != null && x > 0) m.kgh.indexOfFirst { Math.abs(it - x) < 0.05 } else -1
+            val own = x != null && x > 0 && hit < 0
+            val cols = m.kgh.indices.map { Triple(m.kgh[it], m.czas[it], if (it == hit) 1 else 0) }.toMutableList()
+            if (own) cols.add(m.kgh.indexOfFirst { it > x!! }.let { if (it < 0) cols.size else it }, Triple(x!!, feedTime(m, x).first, 2))
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Column(Modifier.width(120.dp)) {
                     Text("Test [kg/h]", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(vertical = 8.dp))
                     Text("Czas podawania [s]", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(vertical = 8.dp))
                 }
-                for (i in m.kgh.indices) {
-                    val sel = i == near
-                    Column(Modifier.then(if (sel) Modifier.background(Acc.copy(alpha = .30f), RoundedCornerShape(8.dp)).border(1.dp, Acc, RoundedCornerShape(8.dp)) else Modifier), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(r1(m.kgh[i]), color = Txt, fontSize = 15.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
-                        Text(r1(m.czas[i]), color = if (sel) Acc else Txt, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
+                for ((kx, tx, kind) in cols) {
+                    val sel = kind != 0
+                    Column(Modifier.then(if (sel) Modifier.background(Acc.copy(alpha = if (kind == 2) .45f else .30f), RoundedCornerShape(8.dp)).border(if (kind == 2) 2.dp else 1.dp, Acc, RoundedCornerShape(8.dp)) else Modifier), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(r1(kx), color = Txt, fontSize = 15.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
+                        Text(r1(tx), color = if (sel) Acc else Txt, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
                     }
                 }
             }
+            if (own) Text("Podświetlona kolumna to Twój wynik – nie ma go w tabeli producenta, czas jest wyliczony między sąsiednimi kolumnami.", color = Mut, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+            else if (hit >= 0) Text("Twój wynik trafia dokładnie w kolumnę tabeli producenta.", color = Mut, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
             HorizontalDivider(color = Line, modifier = Modifier.padding(top = 4.dp))
             for ((l, v) in m.rows) RowItem(l, v)
             if (m.note != null) Text("Uwaga: " + m.note, color = Warn, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
