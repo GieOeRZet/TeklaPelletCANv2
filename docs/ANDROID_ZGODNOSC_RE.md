@@ -25,7 +25,7 @@ Zasada: poziom 0 zawsze, po PIN-ie dochodza grupy "poziom N" (kolejnosc RE jest 
 | Ogrzewanie 1-4 (23) | wszystkie | Tryb pracy = radio (reczny/pogodowy), Zrodlo = radio, Czujnik pokojowy = radio 6 opcji, 8 przelacznikow w wierszu (0/1) | **Nazwa**: patrz pkt 3 |
 | CWU (12), Solary (7), Bufor (7), Magazyn (7) | wszystkie | slider/przelaczniki/radio Zrodlo | brak warunkow widocznosci wierszy w RE (screens_config) |
 | Kaskada (9) | wszystkie | w RE suwak z liczbami (enum "slider") | POPRAWIONO: dotad okno radio, teraz suwak (`enumSlider`); dotyczy tez Palnik "Czas wygaszania", "Liczba czyszczen rusztu" |
-| Palnik (28) | wszystkie, poziomy 0/1/2 | slider; 0x2254 "nie_otwarto" (OPEN) | |
+| Palnik (28) | wszystkie, poziomy 0/1/2 | slider; wiersz "Moc dmuchawy modulacja" (0x2254, PM_LIVE) = okno charakterystyki 5 punktow 0x2261..0x2265 (2026-12-09, `ChartDialog.kt`; jak Kociol "Wentylator wspomagajacy" 0x2268/0x226E/0x226F/0x2275/0x227A) | |
 | Konfiguracja (26, 25 z etykieta) | 0x299D bez etykiety (L2) pominiety (OPEN) | przelaczniki w wierszu; 0x3500 BIG/STD i 0x3502 STD/MINI = radio | POPRAWIONO: byly przelacznikami; 0x3747 (kalibracja czujnika zew., skala 0.1) mial okno 5-25 z krokiem 1 i wartosc w calkach: teraz skala x0.1, -3.0..3.0 |
 | Statystyki (13, tylko odczyt) | wszystkie | - | POPRAWIONO: "Sredni tlen 30/50/70/90 %" (0x3613..16) panel pokazuje raw/10 z 1 miejscem (MEASURED list_scales), model aplikacji ma skale 1 -> `DISPLAY_FACTOR` w `Compat.kt` (wygasa, gdy model dostanie skale) |
 

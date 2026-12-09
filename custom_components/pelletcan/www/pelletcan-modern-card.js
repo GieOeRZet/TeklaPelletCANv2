@@ -17,6 +17,8 @@ const KMUL = { "0x2016": .1, "0x2017": .1, "0x2018": .1, "0x2019": .1, "0x200A":
 const LANGS = ["PL", "EN", "LT", "SK", "CZ", "ES", "RO", "EST"];
 const KMODE = { 0: "H-AUTO", 1: "H-RĘCZ", 2: "AUTO", 3: "MAN" };   // tryb kotla: WLASNE etykiety modern, NIE z RE (decyzja wygladu). RE (uzupelnienia_edytory_progi.json mode_labels_home, MEASURED): panel pokazuje IKONY bm133/135/122/128 dla 0x2002 = 0..3, a nazwy tekstowe H-AUTO/H-RECZ to INFERENCE (REJECTED jako dane RE); classic uzywa ikon
 const KMODE_L = { 0: "Harmonogram auto", 1: "Harmonogram ręczny", 2: "Auto", 3: "Ręczny" };
+// Wiersze-wykresy list NASTAW (RE; jak classic CHART_ROWS): Kociol idx 3 "Wentylator wspomagajacy [%]" (exh. fan char. 1..5) i Palnik idx 5 "Moc dmuchawy modulacja [%]" (blower char. 1..5 = krzywa modulacji dmuchawy, HARD: MULTIPASS-15 A2; w emulatorze panelu okno sie nie otwiera, wlaczone decyzja wlasciciela 2026-12-09); 5 punktow przy mocy kotla 20/40/60/80/100 %.
+const CHART_ROWS = { "0x00|KOCIOL|inst1": { 3: { label: "Wentylator wspomagający [%]", level: 1, pids: ["0x2268", "0x226E", "0x226F", "0x2275", "0x227A"] } }, "0x0A|PALNIK|inst1": { 5: { label: "Moc dmuchawy modulacja [%]", level: 1, pids: ["0x2261", "0x2262", "0x2263", "0x2264", "0x2265"] } } };
 const CMODE = { 0: "Wył.", 1: "Eko", 2: "Harm.", 3: "Komfort" };
 /* Etykiety wierszy widgetow warunkowych ponizej sa WLASNE, NIE z RE: w firmware ich nie ma (497 TypedText bez takich napisow; widgety to gole liczby, styk = bm177/178) - uzupelnienia_edytory_progi.json conditional_row_labels: MEASURED (skan) / REJECTED jako dane RE; zostawione swiadomie jako decyzja wygladu modern (classic ich nie rysuje). */
 const POS_LABEL = { "235,52": "Pokojowa", "357,60": "Zadana pokojowa", "71,80": "T. maks.", "145,200": "Do czyszczenia rusztu", "320,58": "Góra zadana", "320,143": "Dół zadana", "0,80": "T1", "0,120": "T2", "0,160": "T3", "75,118": "Energia", "416,195": "Wymagana temp." };   // etykiety widgetow warunkowych bez szablonu tekstu (INFERENCE)
@@ -459,17 +461,18 @@ class PelletCANModernCard extends HTMLElement {
     if (!this._d.MM) return null; const [k, id] = cur.split(":");
     if (k === "CFG") return (this._d.A.config || []).filter(r => (r.level_min || 0) <= this.level).map(r => this._norm(r));
     if (k === "STAT") return (this._d.MM.lists["0x11|STATYSTYKI|inst1"] || []).filter(r => r.pid).map(r => this._norm(r));
-    const key = this._d.A.screens[id].list, rows = (this._d.MM.lists[key] || []).filter(r => r.pid && (r.level_min || 0) <= this.level).filter(r => r.kind !== "chart_or_special").map(r => { const n = this._norm(r); if (r.pid === "0x2321") n.text = 1; return n; });   // wiersz Nazwa CO (0x2321): tekst z 3 rejestrow, nie lista opcji
+    const key = this._d.A.screens[id].list, CR = CHART_ROWS[key] || {}, rows = []; (this._d.MM.lists[key] || []).forEach((r, i) => { const c = CR[i]; if (c) { if ((c.level || 0) <= this.level) rows.push({ pid: "", label: c.label, level: c.level || 0, chart: 1, pids: c.pids }); return; }   // wiersz-wykres (okno charakterystyki 5 punktow)
+      if (!r.pid || (r.level_min || 0) > this.level || r.kind === "chart_or_special") return; const n = this._norm(r); if (r.pid === "0x2321") n.text = 1; rows.push(n); });   // wiersz Nazwa CO (0x2321): tekst z 3 rejestrow, nie lista opcji
     const inst = key.split("|")[1] === "OGRZEWANIE" ? parseInt(key.split("|")[0], 16) - 1 : 0;   // obwody CO2..CO4: PID instancji = baza + n - 1
-    if (inst > 0) rows.forEach(r => { r.pid = hx(parseInt(r.pid, 16) + inst); }); return rows;
+    if (inst > 0) rows.forEach(r => { if (r.pid) r.pid = hx(parseInt(r.pid, 16) + inst); }); return rows;
   }
-  _listLoad(cur) { this._mm().then(() => { if (this._cur() !== cur) return; const rows = this._listRows(cur) || []; this._poll([].concat(...rows.map(r => r.text ? [r.pid, hx(parseInt(r.pid, 16) + 4), hx(parseInt(r.pid, 16) + 8)] : [r.pid])), 6); this._build(true); }); }
+  _listLoad(cur) { this._mm().then(() => { if (this._cur() !== cur) return; const rows = this._listRows(cur) || []; this._poll([].concat(...rows.map(r => r.chart ? r.pids : r.text ? [r.pid, hx(parseInt(r.pid, 16) + 4), hx(parseInt(r.pid, 16) + 8)] : [r.pid])), 6); this._build(true); }); }
   _fmtRow(n, v) { if (v === undefined) return "…"; if (n.opts && n.opts[R(v)] !== undefined) return n.opts[R(v)]; if (n.kind === "switch") return v ? "Włączone" : "Wyłączone"; return n.sc < 1 || n.step < 1 ? (+v).toFixed(1) : String(R(v)); }
   _listHtml(cur) {
     const rows = this._listRows(cur), ro = cur === "STAT"; if (!rows) { this._mm().then(() => this._build(true)); return `<div class="ph">Ładowanie…</div>`; }
     this._rowsCur = rows; let html = "";
     [0, 1, 2, 3].forEach(lv => { const g = rows.map((n, i) => [n, i]).filter(([n]) => (n.level || 0) === lv && !this._rowAbsent(n)); if (!g.length) return; if (lv > 0) html += `<div class="sp">${svg("key")}poziom ${lv}</div>`;
-      g.forEach(([n, i]) => { const v = this._read[n.pid] ?? this._live[n.pid], sw = n.kind === "switch" && !(n.opts && n.dialog === "radio"); html += `<div class="it${ro ? " ro" : ""}" ${ro ? "" : `data-a="edit" data-i="${i}"`}><span>${esc(n.label)}</span>${sw ? `<span class="sw${v ? " on" : ""}"></span>` : `<span class="vl">${esc(n.text ? this._nameText(n.pid) : this._fmtRow(n, v))}</span>`}</div>`; }); });
+      g.forEach(([n, i]) => { const v = this._read[n.pid] ?? this._live[n.pid], sw = n.kind === "switch" && !(n.opts && n.dialog === "radio"); html += `<div class="it${ro ? " ro" : ""}" ${ro ? "" : `data-a="edit" data-i="${i}"`}><span>${esc(n.label)}</span>${sw ? `<span class="sw${v ? " on" : ""}"></span>` : `<span class="vl">${esc(n.chart ? "›" : n.text ? this._nameText(n.pid) : this._fmtRow(n, v))}</span>`}</div>`; }); });
     return `<div class="sc g" style="left:8px;top:48px;width:464px;height:178px"><div class="lst">${html || '<div class="ph" style="position:static;padding:30px">Brak pozycji</div>'}</div></div>`;
   }
   /* ---------- okna (zapis do kotla dopiero po OK; zamkniecie poza oknem = anulowanie) ---------- */
@@ -484,6 +487,7 @@ class PelletCANModernCard extends HTMLElement {
     if (this.mirror) return;   // LUSTRO
     if (!n) return; if (this.level < n.level) { this._pinDlg(); return; }
     const after = () => this._build(true);
+    if (n.chart) return this._chartDlg(n, after);
     if (n.text) return this._nameDlg(n, after);
     if (n.kind === "switch" && !(n.opts && n.dialog === "radio")) { const cur = this._read[n.pid] ?? this._live[n.pid] ?? 0; this._write(n.pid, cur ? 0 : 1).then(e => { if (e) this._err(e); else after(); }); return; }
     if (n.opts) return this._optDlg(n, after); return this._numDlg(n, after);
@@ -533,6 +537,19 @@ class PelletCANModernCard extends HTMLElement {
     const set = x => { v = Math.min(n.max, Math.max(n.min, Math.round(x / q) * q)); v = Math.round(v * 1000) / 1000; val.textContent = f(v); inp.value = v; body.querySelector(".er").textContent = ""; };
     inp.addEventListener("input", () => set(+inp.value)); body.querySelectorAll("[data-d]").forEach(b => { b.onclick = () => set(v + (+b.dataset.d) * q); });
     const d = this._modal(n.label, body, [["Anuluj"], ["OK", () => { if (v === cur0) return true; this._write(n.pid, v).then(e => { if (e) body.querySelector(".er").textContent = e; else { d._close(); after(); } }); return false; }, 1]]);
+  }
+  _chartDlg(n, after) {   // okno charakterystyki: 5 punktow (moc kotla 20/40/60/80/100 %), wybor punktu dotknieciem, +/- zmienia o 1 (0..100), zapis zmienionych PID-ow dopiero po OK
+    const pids = n.pids, pv = p => this._read[p] ?? this._live[p], v0 = pids.map(pv), v = v0.slice(); let sel = 0;
+    const body = document.createElement("div"); body.innerHTML = `<svg viewBox="0 0 335 118" style="width:100%;height:auto;display:block"></svg><div class="rg"><div class="btn g clk" data-d="-1" style="font-size:20px">−</div><div class="btn g clk" data-d="1" style="font-size:20px">+</div></div><div class="er"></div>`;
+    const sv = body.querySelector("svg"), er = body.querySelector(".er"), X = i => 35 + 66 * i, Y = x => 92 - 0.75 * x;
+    const paint = () => { let h = `<line x1="14" y1="92" x2="321" y2="92" stroke="var(--line)"/><line x1="14" y1="17" x2="321" y2="17" stroke="var(--line)" stroke-dasharray="3 4"/>`;
+      if (v.every(x => x !== undefined)) h += `<polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${v.map((x, i) => X(i) + "," + Y(x)).join(" ")}"/>`;
+      pids.forEach((_, i) => { h += `<text x="${X(i)}" y="111" text-anchor="middle" font-size="11" fill="var(--mut)">${20 * (i + 1)} %</text>`; if (v[i] !== undefined) h += `<circle cx="${X(i)}" cy="${Y(v[i])}" r="${i === sel ? 7 : 5}" fill="${i === sel ? "var(--acc)" : "var(--dlg)"}" stroke="var(--acc)" stroke-width="2"/><text x="${X(i)}" y="${Y(v[i]) - 12}" text-anchor="middle" font-size="12" font-weight="${i === sel ? 700 : 400}" fill="var(--tx)">${Math.round(v[i])}</text>`; h += `<rect data-i="${i}" x="${X(i) - 33}" y="6" width="66" height="90" fill="transparent" style="cursor:pointer"/>`; });
+      sv.innerHTML = h; if (v.some(x => x === undefined)) er.textContent = "Odczyt z kotła…"; else if (er.textContent === "Odczyt z kotła…") er.textContent = ""; };
+    sv.addEventListener("click", e => { const t = e.target.closest("[data-i]"); if (t) { sel = +t.dataset.i; paint(); } });
+    body.querySelectorAll("[data-d]").forEach(b => { b.onclick = () => { if (v[sel] === undefined) return; er.textContent = ""; v[sel] = Math.max(0, Math.min(100, Math.round(v[sel]) + (+b.dataset.d))); paint(); }; });
+    paint(); const d = this._modal(n.label, body, [["Anuluj"], ["OK", () => { er.textContent = ""; (async () => { for (let i = 0; i < pids.length; i++) { if (v[i] === undefined || v[i] === v0[i]) continue; const e = await this._write(pids[i], v[i]); if (e) { er.textContent = pids[i] + ": " + e; return; } } d._close(); after(); })(); return false; }, 1]]);
+    if (v.some(x => x === undefined)) { this._poll(pids, 3); const t = setInterval(() => { if (!d.isConnected) { clearInterval(t); return; } let ch = false; pids.forEach((p, i) => { const x = pv(p); if (v[i] === undefined && x !== undefined) { v[i] = x; v0[i] = x; ch = true; } }); if (ch) paint(); }, 800); }
   }
   _modeBtns(icons, labels, sel) { return icons.map((ic, i) => `<div class="mb${i === sel ? " sel" : ""}" data-v="${i}"><i class="led" style="--m:url(${this._bm(ic)})"></i>${labels[i]}</div>`).join(""); }
   _modeDlg(id) {

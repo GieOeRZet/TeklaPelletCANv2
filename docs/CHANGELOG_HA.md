@@ -2,6 +2,12 @@
 
 Osobna linia wersji (plik `versions/ha`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.50 — okno charakterystyki: Moc dmuchawy modulacja (Palnik) i Wentylator wspomagający (Kocioł)
+
+- Karta classic: wiersz „Moc dmuchawy modulacja [%]” w Nastawach Palnika otwiera okno charakterystyki (5 punktów przy mocy kotła 20/40/60/80/100 %, rejestry `0x2261`–`0x2265` = krzywa modulacji dmuchawy; zapis zmienionych punktów po OK). Wcześniej wiersz był tylko ikoną i krzywej nie dało się ustawić.
+- Karta modern: wiersze-wykresy (Palnik „Moc dmuchawy modulacja”, Kocioł „Wentylator wspomagający”) z oknem 5 punktów (wybór punktu, − / +, zapis po OK); wcześniej Palnik pokazywał błędny edytor liczby (rejestr `0x2254` tylko do odczytu), a wiersz Kotła był ukryty.
+- Test: `tools/card_dev/chart_click.js` (obie karty, prawdziwa mysz, atrapa modułu).
+
 ## 0.5.49 — silnik reguł RE: Info, Bufor, Kaskada, Magazyn
 
 - Karty classic i modern: ekrany Info (model, wersja, data serwisu), Bufor (T1–T3, „%”, „N°C”, zatrzask braku czujnika), Kaskada („---” czerwone, migające) i Magazyn (silniki, czujnik poziomu, rezerwa) wg reguł RE; ikona WiFi i kropki paliwa przez wspólny silnik klauzul.

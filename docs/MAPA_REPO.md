@@ -729,12 +729,12 @@ Pliki: 3383 (dokumentów: 591, pozostałych: 2792).
 | `ANDROID_MODERN_GLASS.md` | Android — Modern Glass / Home | 5 KB |
 | `ANDROID_ZGODNOSC_RE.md` | Aplikacja Android: zgodnosc z panelem Estyma FW2213TK (RE) | 16 KB |
 | `API_ESP.md` | API modułu ESP (REST + WebSocket) - referencja zgodna z kodem | 27 KB |
-| `AUDYT_CLASSIC_2026-12-07.md` | Audyt karty classic wzgledem RE i oryginalnego panelu (2026-12-07) | 18 KB |
+| `AUDYT_CLASSIC_2026-12-07.md` | Audyt karty classic wzgledem RE i oryginalnego panelu (2026-12-07) | 19 KB |
 | `AUDYT_HA_ESP_2026-12-07.md` | Audyt integracji HA i modułu ESP — 2026-12-07 | 14 KB |
 | `CHANGELOG.md` | Changelog - indeks i historia wspolna (do 0.5.47) | 75 KB |
 | `CHANGELOG_ANDROID.md` | Changelog - aplikacja Android (TeklaPelletDROIDv2) | 4 KB |
 | `CHANGELOG_FIRMWARE.md` | Changelog - firmware modulu (TeklaPelletCANv2_flash) | 3 KB |
-| `CHANGELOG_HA.md` | Changelog - integracja HA i karty (TeklaPelletHA_v2) | 4 KB |
+| `CHANGELOG_HA.md` | Changelog - integracja HA i karty (TeklaPelletHA_v2) | 5 KB |
 | `DANE_MODEL_ZMIANY_2026-12-08.md` | Dane modelu: zmiany z RE 2026-12-08 i specyfikacja dla kart oraz Androida | 10 KB |
 | `ENCJE_HA_POKRYCIE.md` | Integracja HA — pokrycie encjami względem panelu Estyma (przegląd 2026-12-03, wersja 0.5.37) | 3 KB |
 | `ESP_API_V2.md` | ESP_API_V2 - specyfikacja (WERSJA ROBOCZA do akceptacji przez wlasciciela) | 15 KB |
@@ -928,7 +928,7 @@ Pliki: 3383 (dokumentów: 591, pozostałych: 2792).
 | `archiwum_v1/web/img` | 194 | 1038 KB | .png ×190, .webp ×3, .svg ×1 |
 | `archiwum_v1/web/js` | 7 | 123 KB | .js ×7 |
 | `archiwum_v1/web/test` | 8 | 71 KB | .js ×5, .html ×1, .py ×1, .json ×1 |
-| `custom_components/pelletcan` | 442 | 2090 KB | .png ×394, .json ×26, .py ×15, .woff2 ×2 |
+| `custom_components/pelletcan` | 442 | 2094 KB | .png ×394, .json ×26, .py ×15, .woff2 ×2 |
 | `data` | 6 | 689 KB | .json ×6 |
 | `docs` | 1 | 822 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |

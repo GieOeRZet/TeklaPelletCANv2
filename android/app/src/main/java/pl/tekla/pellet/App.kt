@@ -54,6 +54,7 @@ sealed class Dlg {
     object Pin : Dlg()
     object Mode : Dlg()
     object Fuel : Dlg()
+    class Chart(val label: String, val pids: List<String>) : Dlg()   // okno charakterystyki 5 punktow (ChartDialog.kt)
     object Power : Dlg()
     class EditRow(val row: SetRow, val cur: Double?, val done: (Double) -> Unit) : Dlg()
     class EditCfg(val row: CfgRow) : Dlg()
@@ -760,8 +761,9 @@ fun ListView(ui: Ui, key: String, readOnly: Boolean = false, top: (@Composable C
     val rows = ui.m.lists[key] ?: emptyList(); var lv by remember { mutableStateOf<Map<String, Double>>(emptyMap()) }
     // wartosci nastaw: modul podaje je z pamieci podrecznej (odczyt w tle) - brakujace dociagamy co ~1,2 s (do 8 razy), potem odswiezamy co 10 s
     // PID nieobecne w kotle (ui.absent, z odpowiedzi /api/params) nie liczą się jako brakujące (koniec szybkiego odpytywania) i wiersz jest ukryty całkowicie
-    LaunchedEffect(key) { val pids = rows.flatMap { r -> if (r.text && r.pid != null) CoName.partPids(r.pid) else listOfNotNull(r.pid) }; var tries = 0; while (true) { lv = lv + ui.src.read(pids); val ab = ui.src.absent.value; val missing = pids.any { lv[it] == null && it !in ab }; delay(if (missing && tries < 8) 1200L else 10000L); tries++ } }
-    val visible = rows.filter { it.pid != null && it.label.isNotBlank() && !ui.rowGone(it) }
+    val chartDefs = CHART_ROWS[key].orEmpty()   // wiersze-wykresy (Kociol idx 3, Palnik idx 5): okno charakterystyki 5 punktow zamiast edytora liczby
+    LaunchedEffect(key) { val pids = rows.flatMap { r -> if (r.text && r.pid != null) CoName.partPids(r.pid) else listOfNotNull(r.pid) } + chartDefs.values.flatMap { it.pids }; var tries = 0; while (true) { lv = lv + ui.src.read(pids); val ab = ui.src.absent.value; val missing = pids.any { lv[it] == null && it !in ab }; delay(if (missing && tries < 8) 1200L else 10000L); tries++ } }
+    val visible = rows.mapIndexedNotNull { i, r -> chartDefs[i]?.let { c -> SetRow("chart$i", c.label, c.level, 0.0, 100.0, 1.0, 0.0, null, "chart") } ?: r.takeIf { it.pid != null && it.label.isNotBlank() && !ui.rowGone(it) } }
     // Jak w panelu: nastawy poziomu 0 zawsze; po wpisaniu PIN poziomu N dochodzi odciecie "Poziom 1..N" z nastawami danego poziomu
     for (level in 0..3) {
         if (level > ui.level) break
@@ -770,6 +772,7 @@ fun ListView(ui: Ui, key: String, readOnly: Boolean = false, top: (@Composable C
         Card(if (level == 0) "Nastawy" else "Nastawy - poziom $level") {
             if (level == 0 && top != null) top()
             for (r in grp) {
+                if (r.kind == "chart") { val cd = chartDefs.values.first { it.label == r.label }; RowItem(r.label, "›", false, if (readOnly) null else { { ui.open(Dlg.Chart(cd.label, cd.pids)) } }); continue }
                 val pid = r.pid ?: continue
                 val cur = lv[pid]
                 val fac = ui.m.dispFactor(pid)
@@ -1004,6 +1007,7 @@ fun Dialogs(ui: Ui, d: Dlg, close: () -> Unit) {
         is Dlg.Pin -> { var pin by remember { mutableStateOf("") }
             AlertDialog(onDismissRequest = close, title = { Text("PIN poziomu") }, text = { Column { OutlinedTextField(pin, { pin = it }, singleLine = true, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)); if (err.isNotEmpty()) Text(err, color = Bad, fontSize = 13.sp) } },
                 confirmButton = { TextButton({ scope.launch { val level = BoilerAccess.unlock(pin); ui.toast(when { level > 0 -> "Poziom $level"; level == -1 -> "Opcje deweloperskie włączone"; level == -2 -> "Zbyt wiele prób - spróbuj za minutę"; else -> "Błędny PIN" }); if (level != 0 && level != -2) close() } }) { Text("OK") } }, dismissButton = { TextButton(close) { Text("Anuluj") } }) }
+        is Dlg.Chart -> ChartDialog(ui, d, close)
         is Dlg.Fuel -> { val fuelLive = ui.n("0x3601") ?: 0.0; var shown by remember { mutableStateOf<Double?>(null) }
             val cap = (ui.n("0x3600") ?: 0.0).let { if (it > 0.0) it else 135.0 }; val res = ui.n("0x3603") ?: 0.0
             val fuel = shown ?: fuelLive; val empty = FuelRe.reserve(if (shown == null) ui.n("0x3602") else null, fuel, res); val level = FuelRe.level(fuel, cap, empty)   // RE: ikona = px/29 (FuelRe); w oknie po lokalnej zmianie flaga 0x3602 jest nieaktualna, wiec liczymy starsza regula
