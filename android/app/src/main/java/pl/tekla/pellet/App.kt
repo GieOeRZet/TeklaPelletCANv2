@@ -1021,6 +1021,13 @@ fun Dialogs(ui: Ui, d: Dlg, close: () -> Unit) {
                         for ((lbl, dv) in listOf("−15" to -15.0, "−1" to -1.0, "+1" to 1.0, "+15" to 15.0)) OutlinedButton({ commit(fuel + dv) }, Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 2.dp)) { Text(lbl, fontSize = 16.sp, maxLines = 1, softWrap = false) }
                     }
                     Text("rezerwa " + f1(res, 0) + " kg (z konfiguracji kotła)", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
+                    // "Podaj paliwo" jak w panelu i na karcie HA (widget 0x2001adf8, MEASURED): dotkniecie ustawia 0x2259 = 2 (test podajnika zasobnika), dalej steruje kociol; licznik 0x2267 = czas podawania, ktory pozostal [s], odczyt co 1 s
+                    var feeding by remember { mutableStateOf(false) }; var feedLeft by remember { mutableStateOf<Int?>(null) }
+                    LaunchedEffect(feeding) { if (feeding) { val t0 = System.currentTimeMillis(); var seen = 0; while (true) { val n = ui.src.read(listOf("0x2267"))["0x2267"]; if (n != null) { feedLeft = Math.round(n).toInt(); if (n > seen) seen = Math.round(n).toInt() }
+                        val el = (System.currentTimeMillis() - t0) / 1000; if ((seen > 0 && n != null && n <= 0.0) || el > maxOf(seen, 30) + 10) break; delay(1000) }; feeding = false } }
+                    OutlinedButton({ if (!ui.full) ui.toast("Sterowanie wymaga tokenu z uprawnieniem zapisu") else scope.launch { val e = ui.src.write("0x2259", 2.0); if (e != null) ui.toast(e) else feeding = true } }, Modifier.fillMaxWidth().padding(top = 10.dp), enabled = !feeding) {
+                        Text(if (feeding) "Podawanie…" + (feedLeft?.let { " ${it}s" } ?: "") else "Podaj paliwo", fontSize = 15.sp, maxLines = 1)
+                    }
                 }
             }, confirmButton = { TextButton({ val nv = shown; if (nv == null) close() else scope.launch { val e = ui.src.write("0x3601", nv); if (e == null) { ui.toast("Zapisano"); close() } else ui.toast(e) } }) { Text("OK") } }, dismissButton = { TextButton(close) { Text("Anuluj") } }) }
         is Dlg.Power -> { // okno Zasilanie jak w panelu: Kociol (przelacznik wl./wyl., wylaczenie z potwierdzeniem) + po wierszu trybow na kazdy obwod (CO 1..n: 0x2064.., CWU: 0x2014)

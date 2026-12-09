@@ -107,7 +107,7 @@ static void send_absent(httpd_req_t* r, const uint16_t* ab, size_t na, bool keys
 }
 static bool read_cached(uint16_t pid, uint32_t* raw, int& blocking) {
   if (bus::pid_absent(pid)) return false;   // nie ma w kotle (ABSENT): bez blokujacych odczytow, ponowne proby robi zadanie w tle (co 120 s)
-  if (bus::is_live_pid(pid)) return bus::read(pid, raw);
+  if (bus::is_live_pid(pid) || pid == 0x2267) return bus::read(pid, raw);   // 0x2267 = licznik podawania paliwa [s] (karta/aplikacja odpytuja co 1 s): zawsze swiezy odczyt z CAN, nie z pamieci podrecznej (ta odswieza sie najwyzej co 3 s)
   if (bus::cache_get(pid, raw)) return true;
   if (bus::cache_unreachable(pid)) return false;   // kociol nie odpowiada na ten PID: bez blokujacych odczytow (300 ms kazdy), ponowienia robi zadanie w tle
   if (blocking > 0) { blocking--; if (bus::read(pid, raw)) { bus::cache_put(pid, *raw); return true; } bus::cache_mark_fail(pid); }
