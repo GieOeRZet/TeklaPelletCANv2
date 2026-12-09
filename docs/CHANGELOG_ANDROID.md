@@ -2,6 +2,13 @@
 
 Osobna linia wersji (plik `versions/android`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.50 — kafelek trybu na ekranach, przycisk „Podaj paliwo”
+
+- Ekrany Kocioł, CO 1–4 i CWU: ten sam kafelek zadanej z ikoną i nazwą trybu pracy; **dotknięcie otwiera wybór trybu** (jak dawny wiersz „Tryb pracy”). Z Pulpitu zniknął znacznik trybu na dużym kaflu kotła.
+- Usunięty pierwszy wiersz „Tryb pracy” (wył./eko/harmonogram/komfort) z list Nastaw; wiersz „Tryb pracy: ręczny/pogodowy” obwodu CO (z panelu) zostaje. Wiersz „Harmonogram” nadal tylko przy trybie harmonogram.
+- Usunięty podwójny nagłówek „NASTAWY” w kartach nastaw.
+- Okno Paliwo: przycisk „Podaj paliwo” (0x2259 = 2) z odliczaniem 0x2267, jak w karcie HA classic.
+
 ## 0.5.49 — wyniki RE: Info, Bufor, Kaskada, Magazyn
 
 - Dane RE w ekranach Info, Bufor, Kaskada, Magazyn (`FuelRe`, `PanelCharsets`, `RowItemV`), edytor Internet, ikony Pulpitu.

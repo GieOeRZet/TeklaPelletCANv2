@@ -2,6 +2,10 @@
 
 Osobna linia wersji (plik `versions/firmware`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.50 — licznik podawania paliwa na żywo
+
+- Odczyt `0x2267` (czas podawania paliwa, który pozostał [s]) przez `/api/params` zawsze świeży z CAN (wcześniej z pamięci podręcznej, odświeżanej najwyżej co 3 s), dzięki czemu odliczanie w kartach i aplikacji jest płynne. Poza tym bez zmian w API.
+
 ## 0.5.49 — odbiór CAN z przerwaniem INT, diagnostyka magistrali
 
 - Odbiór CAN z przerwaniem INT układu MCP2515 (GPIO16 / D6 na nakładce Seeed) z **bezpiecznym fallbackiem na odpytywanie**: gdy INT jest wyłączony, niepodłączony albo niesprawny, zachowanie jest takie jak dotąd. Rzadsze gubienie ramek w seriach panelu (rolowanie bufora BUKT było już włączone; odczyt wielu ramek naraz).

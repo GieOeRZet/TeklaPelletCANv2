@@ -685,8 +685,8 @@ fun ScreenTile(ui: Ui, s: ScreenDef) {
                     }
                 }
                 val pillRow: @Composable () -> Unit = {
-                    if (s.pill != null && boilerSet(ui.v, s.pill) != null) { val (mp, mm, mc) = screenModes(ui, s); val cm = mm.firstOrNull { it.v == mc }; val mrow = screenModeRow(mp, mm)
-                        SetBadge(boilerSet(ui.v, s.pill)!!, cm?.icon, if (s.id == "kociol") (if (mc == 1 || mc == 3) "MAN" else "AUTO") else cm?.label, if (mrow != null) { { ui.open(Dlg.EditRow(mrow, mc?.toDouble()) { }) } } else null) }
+                    if (s.pill != null && (boilerSet(ui.v, s.pill) != null || s.mode != null)) { val (mp, mm, mc) = screenModes(ui, s); val cm = mm.firstOrNull { it.v == mc }; val mrow = screenModeRow(mp, mm)
+                        SetBadge(boilerSet(ui.v, s.pill) ?: Double.NaN, cm?.icon, if (s.id == "kociol") (if (mc == 1 || mc == 3) "MAN" else "AUTO") else cm?.label, if (mrow != null) { { ui.open(Dlg.EditRow(mrow, mc?.toDouble()) { }) } } else null) }
                 }
                 if (kvMode) pillRow() else Box(Modifier.fillMaxWidth().height(36.dp), contentAlignment = Alignment.CenterStart) { pillRow() }
                 if (kvMode) for (k in s.kv.filter { kvVisible(ui, s, it) }.take(5)) KvLine(ui, k)
@@ -713,18 +713,16 @@ private val BoilerModes = listOf(ProgramMode(0, "Harmonogram auto", 133), Progra
 
 @Composable
 fun ScreenSettings(ui: Ui, s: ScreenDef) {
-    // Nastawy: pierwsza pozycja "Tryb pracy" (na koncu wiersza aktualny tryb; dotkniecie = zmiana); gdy tryb zwiazany z harmonogramem (kociol: zawsze) - ponizej wiersz "Harmonogram"
-    val (modePid, modes, curMode) = screenModes(ui, s)   // 0x2002 = "Boiler program" (u16 0..3) - program kotla
+    // Nastawy: tryb pracy zmienia kafelek zadanej na gorze ekranu (nie wiersz); gdy tryb zwiazany z harmonogramem (kociol: zawsze) - ponizej wiersz "Harmonogram"
+    val (_, _, curMode) = screenModes(ui, s)   // 0x2002 = "Boiler program" (u16 0..3) - program kotla
     // Kociol ma wlasna tabele trybow (MEASURED, ikony panelu 133/135/122/128): 0 harmonogram auto, 1 harmonogram reczny, 2 AUTO, 3 MAN; obwody CO/CWU: Wylaczony/Eko/Harmonogram/Komfort
     val showSched = s.sched != null && (if (s.id == "kociol") curMode == 0 || curMode == 1 else curMode == 2)
-    val modeLabel = "Tryb pracy"   // jednolicie na Kotle, CO i CWU (wlasciciel 2026-12-03); lista CO ma dodatkowo wlasny wiersz "Tryb pracy" (reczny/pogodowy) z modelu
     AbsentProbe(ui, readoutPids(s))
-    val modeRow = screenModeRow(modePid, modes)
     ListView(ui, s.list, top = {
         // Wskazniki wg RE, ktorych kafel nie pokazuje (Kociol/CO/CWU/Bufor: wszystkie; Palnik i inne: od 6. oraz warunkowe Tlen/Spaliny/Tmax/Termostat); brak odczytu = "…"
         val ro = screenReadouts(ui, s, s.big == null || s.state != null)
         if (ro.isNotEmpty()) { for (r in ro) if (r.nodata) NoDataRow(r.label, r.value, ui.m.noDataBlinkMs) else RowItem(r.label, r.value) }   // wiersze same rysuja kreske; karta ma juz naglowek "Nastawy", wiec bez drugiego separatora "NASTAWY" (byl dubel)
-        if (modeRow != null) { val cur = ui.n(modePid); RowItem(modeLabel, modes.firstOrNull { it.v == cur?.toInt() }?.label ?: "…") { ui.open(Dlg.EditRow(modeRow, cur) { }) } }
+        // Wiersza "Tryb pracy" (wyl./eko/harmonogram/komfort, kociol: harmonogram/AUTO/MAN) tu NIE MA: tryb zmienia sie z klikanego kafelka zadanej na gorze (wlasciciel 2026-12-09); wiersz "Tryb pracy" reczny/pogodowy (0x2142) jest z modelu panelu i zostaje
         if (showSched) RowItem("Harmonogram", "›") { ui.go("sched:" + s.sched) }
     })
 }
