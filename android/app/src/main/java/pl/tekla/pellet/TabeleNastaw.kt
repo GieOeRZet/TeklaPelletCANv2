@@ -1,0 +1,116 @@
+package pl.tekla.pellet
+
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import org.json.JSONArray
+import org.json.JSONObject
+
+// Tabele nastaw kotlow Tekla (instrukcja "Tabele nastaw kotlow serii BIO", 02/2025, str. 6-14) + kalkulator czasu podawania.
+// Dane: assets/tabele_nastaw.json (= data/tabele_nastaw.json, generator tools/gen_tabele_nastaw.py). Ekran tylko do odczytu: NIC nie jest zapisywane do kotla.
+// Procedura producenta (str. 6): kociol OFF, podawanie 600 s (10 min), zwazyc paliwo [kg] x 6 = test wydajnosci [kg/h]; z tabeli czas podawania [s] -> Palnik / Serwis / Podawanie max.
+
+class TabModel(val name: String, val alt: List<String>, val page: Int, val kgh: List<Double>, val czas: List<Double>, val rows: List<Pair<String, String>>, val note: String?) {
+    val title: String get() = name + (if (alt.isNotEmpty()) " / " + alt.joinToString(" / ") else "")
+}
+class TabGroup(val name: String, val models: List<TabModel>)
+
+fun loadTabele(ctx: android.content.Context): List<TabGroup> {
+    val j = JSONObject(ctx.assets.open("tabele_nastaw.json").bufferedReader().use { it.readText() })
+    fun nums(a: JSONArray) = (0 until a.length()).map { a.getDouble(it) }
+    fun fmt(x: Double) = if (x % 1.0 == 0.0) x.toInt().toString() else x.toString().replace('.', ',')
+    return j.getJSONArray("grupy").objs().map { g ->
+        TabGroup(g.getString("grupa"), g.getJSONArray("modele").objs().map { m ->
+            TabModel(m.getString("model"), m.getJSONArray("alt_models").strs(), m.getInt("strona"), nums(m.getJSONArray("test_kgh")), nums(m.getJSONArray("czas_s")),
+                listOf("Powietrze min." to m.getString("powietrze_min"), "Powietrze max" to m.getString("powietrze_max"), "Podawanie fabryczne [s]" to fmt(m.getDouble("podawanie_fabryczne_s")),
+                    "Moc min." to m.get("moc_min").toString(), "Moc max" to m.get("moc_max").toString(), "Próg foto" to m.get("prog_foto").toString(), "Dawka startowa paliwa" to m.get("dawka_startowa").toString()),
+                m.str("uwagi"))
+        })
+    }
+}
+
+/** Czas podawania [s] dla wyniku testu [kg/h]: wartosc z tabeli, a miedzy kolumnami interpolacja liniowa; poza zakresem tabeli = skrajna kolumna (flaga "poza"); trzeci element = indeks najblizszej kolumny. */
+fun feedTime(m: TabModel, x: Double): Triple<Double, Boolean, Int> {
+    val k = m.kgh; val t = m.czas
+    val near = k.indices.minByOrNull { Math.abs(k[it] - x) } ?: 0
+    if (x <= k.first()) return Triple(t.first(), x < k.first(), near)
+    if (x >= k.last()) return Triple(t.last(), x > k.last(), near)
+    val i = k.indices.first { k[it + 1] >= x }
+    val f = (x - k[i]) / (k[i + 1] - k[i])
+    return Triple(t[i] + (t[i + 1] - t[i]) * f, false, near)
+}
+
+private fun parseNum(s: String): Double? = s.trim().replace(',', '.').toDoubleOrNull()
+private fun r1(x: Double): String = (Math.round(x * 10.0) / 10.0).let { if (it % 1.0 == 0.0) it.toInt().toString() else it.toString().replace('.', ',') }
+private fun r1dot(x: Double): String = r1(x).replace(',', '.')
+
+@Composable
+private fun PickerRow(label: String, value: String, items: List<String>, onPick: (Int) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        RowItem(label, "$value  ▾") { open = true }
+        DropdownMenu(open, { open = false }) { items.forEachIndexed { i, s -> DropdownMenuItem(text = { Text(s) }, onClick = { open = false; onPick(i) }) } }
+    }
+}
+
+@Composable
+fun TabeleNastawView(ui: Ui) {
+    val ctx = LocalContext.current
+    val groups = remember { loadTabele(ctx) }
+    var gi by rememberSaveable { mutableIntStateOf(0) }; var mi by rememberSaveable { mutableIntStateOf(0) }
+    val g = groups[gi.coerceIn(0, groups.lastIndex)]; val m = g.models[mi.coerceIn(0, g.models.lastIndex)]
+    var kg by rememberSaveable { mutableStateOf("") }; var kgh by rememberSaveable { mutableStateOf("") }   // dwa pola: waga z 10 min [kg] (x6) i wynik [kg/h]; zmiana jednego przelicza drugie
+    val x = parseNum(kgh)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Card("KOCIOŁ") {
+            PickerRow("Typ kotła", g.name, groups.map { it.name }) { gi = it; mi = 0 }
+            PickerRow("Model", m.title, g.models.map { it.title }) { mi = it }
+        }
+        Card("KALKULATOR CZASU PODAWANIA") {
+            Text("Kocioł wyłączony (OFF): podawanie z zasobnika 600 s (10 min), zważ paliwo i wpisz poniżej.", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(bottom = 6.dp))
+            OutlinedTextField(kg, { kg = it; val v = parseNum(it); kgh = if (v == null) "" else r1dot(v * 6) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Waga paliwa z 10 min [kg]") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(kgh, { kgh = it; val v = parseNum(it); kg = if (v == null) "" else r1dot(v / 6) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Test wydajności podajnika [kg/h] (waga x 6)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+            if (x != null && x > 0) {
+                val (t, outside, _) = feedTime(m, x)
+                Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Wyliczony czas podawania", color = Txt, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                    Text(r1(t) + " s", color = Acc, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
+                }
+                if (outside) Text("Wynik poza zakresem tabeli (${r1(m.kgh.first())}–${r1(m.kgh.last())} kg/h): pokazano skrajną wartość z tabeli, sprawdź ważenie.", color = Warn, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+                Text("Wpisz w sterowniku: Palnik → Serwis → Podawanie max.", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+            }
+        }
+        Card("TABELA NASTAW – ${m.name}") {
+            val near = if (x != null && x > 0) feedTime(m, x).third else -1
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(Modifier.width(120.dp)) {
+                    Text("Test [kg/h]", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(vertical = 8.dp))
+                    Text("Czas podawania [s]", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(vertical = 8.dp))
+                }
+                for (i in m.kgh.indices) {
+                    val sel = i == near
+                    Column(Modifier.then(if (sel) Modifier.background(Acc.copy(alpha = .30f), RoundedCornerShape(8.dp)).border(1.dp, Acc, RoundedCornerShape(8.dp)) else Modifier), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(r1(m.kgh[i]), color = Txt, fontSize = 15.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
+                        Text(r1(m.czas[i]), color = if (sel) Acc else Txt, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
+                    }
+                }
+            }
+            HorizontalDivider(color = Line, modifier = Modifier.padding(top = 4.dp))
+            for ((l, v) in m.rows) RowItem(l, v)
+            if (m.note != null) Text("Uwaga: " + m.note, color = Warn, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+            Text("Źródło: Tekla, Tabele nastaw kotłów serii BIO (02/2025), str. ${m.page}. Nastawy przyjęto dla peletu 6 mm. Ekran tylko do odczytu – nic nie jest zapisywane do kotła.", color = Mut, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
+        }
+    }
+}

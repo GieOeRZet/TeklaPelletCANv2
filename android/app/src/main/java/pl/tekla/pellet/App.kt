@@ -222,6 +222,7 @@ fun TopBar(ui: Ui, screen: String, conn: Boolean, demo: Boolean) {
         screen == "module" -> "Moduł ESP"
         screen == "log" -> "Dziennik"
         screen == "appset" -> "Ustawienia aplikacji"
+        screen == "tabele" -> "Tabele nastaw"
         screen.startsWith("set:") -> "Nastawy"
         screen.startsWith("sched:") -> "Harmonogram"
         else -> fixCoTitle(ui.m.screens[screen]?.title ?: ui.m.menu.firstOrNull { ui.m.routeOf(it) == screen }?.title ?: screen, ui.v)
@@ -304,6 +305,7 @@ fun Body(ui: Ui, screen: String) {
         screen == "home" -> GlassHome(ui, Ctl.source?.connected?.value ?: false)
         screen == "more" -> MoreView(ui)
         screen == "appset" -> AppSettings(ui)
+        screen == "tabele" -> TabeleNastawView(ui)
         screen == "config" -> ConfigView(ui)
         screen == "alarms" -> AlarmsView(ui)
         screen == "info" -> InfoView(ui)
@@ -984,6 +986,9 @@ fun MoreView(ui: Ui) {
                     else -> BeepRow(ui)
                 }
             }
+        }
+        Card("NARZĘDZIA") {
+            Row(Modifier.fillMaxWidth().heightIn(min=52.dp).clickable{ui.go("tabele")}.padding(horizontal=4.dp),verticalAlignment=Alignment.CenterVertically){Text("Tabele nastaw i czas podawania",color=Txt,fontSize=15.sp,modifier=Modifier.weight(1f));Text("›",color=Mut,fontSize=22.sp)}
         }
         Card("USTAWIENIA APLIKACJI I MODUŁU") {
             Row(Modifier.fillMaxWidth().heightIn(min=52.dp).clickable{ui.go("appset")}.padding(horizontal=4.dp),verticalAlignment=Alignment.CenterVertically){Text("Dodaj / przełącz moduł",color=Txt,fontSize=15.sp,modifier=Modifier.weight(1f));Text("›",color=Mut,fontSize=22.sp)}

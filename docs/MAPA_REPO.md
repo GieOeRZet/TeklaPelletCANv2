@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3350 (dokumentów: 590, pozostałych: 2760).
+Pliki: 3378 (dokumentów: 590, pozostałych: 2788).
 
 ## Dokumenty (.md, .txt)
 
@@ -727,12 +727,12 @@ Pliki: 3350 (dokumentów: 590, pozostałych: 2760).
 | `ANDROID_ABSENT.md` | Android: ukrywanie parametrów nieobecnych w kotle | 4 KB |
 | `ANDROID_HOME_BASELINE.md` | Stan wyjściowy Pulpitu Androida (Modern Glass) — 2026-11-29 | 1 KB |
 | `ANDROID_MODERN_GLASS.md` | Android — Modern Glass / Home | 5 KB |
-| `ANDROID_ZGODNOSC_RE.md` | Aplikacja Android: zgodnosc z panelem Estyma FW2213TK (RE) | 12 KB |
+| `ANDROID_ZGODNOSC_RE.md` | Aplikacja Android: zgodnosc z panelem Estyma FW2213TK (RE) | 16 KB |
 | `API_ESP.md` | API modułu ESP (REST + WebSocket) - referencja zgodna z kodem | 27 KB |
-| `AUDYT_CLASSIC_2026-12-07.md` | Audyt karty classic wzgledem RE i oryginalnego panelu (2026-12-07) | 17 KB |
+| `AUDYT_CLASSIC_2026-12-07.md` | Audyt karty classic wzgledem RE i oryginalnego panelu (2026-12-07) | 18 KB |
 | `AUDYT_HA_ESP_2026-12-07.md` | Audyt integracji HA i modułu ESP — 2026-12-07 | 14 KB |
 | `CHANGELOG.md` | Changelog - indeks i historia wspolna (do 0.5.47) | 75 KB |
-| `CHANGELOG_ANDROID.md` | Changelog - aplikacja Android (TeklaPelletDROIDv2) | 2 KB |
+| `CHANGELOG_ANDROID.md` | Changelog - aplikacja Android (TeklaPelletDROIDv2) | 3 KB |
 | `CHANGELOG_FIRMWARE.md` | Changelog - firmware modulu (TeklaPelletCANv2_flash) | 3 KB |
 | `CHANGELOG_HA.md` | Changelog - integracja HA i karty (TeklaPelletHA_v2) | 4 KB |
 | `DANE_MODEL_ZMIANY_2026-12-08.md` | Dane modelu: zmiany z RE 2026-12-08 i specyfikacja dla kart oraz Androida | 10 KB |
@@ -742,10 +742,10 @@ Pliki: 3350 (dokumentów: 590, pozostałych: 2760).
 | `HA_ABSENT.md` | Ukrywanie nieobecnych parametrow: Home Assistant i WWW lite | 2 KB |
 | `INDEKS_RE_GDZIE_SPRAWDZAC.md` | Indeks RE: gdzie sprawdzać, zanim zmienimy zachowanie | 6 KB |
 | `INSTRUKCJA_BUDOWY_NIEZALEZNEJ.md` | Instrukcja: jak złożyć własną aplikację / oprogramowanie z zasobów tego repozytorium | 10 KB |
-| `KARTA_ABSENT.md` | Karty HA: ukrywanie parametrow nieobecnych w kotle | 4 KB |
+| `KARTA_ABSENT.md` | Karty HA: ukrywanie parametrow nieobecnych w kotle | 5 KB |
 | `KARTA_MIRROR.md` | Opcja karty `mirror: true` (tryb LUSTRA) | 4 KB |
 | `KARTA_MODERN.md` | Karta HA "Modern Glass" (`custom:pelletcan-modern-card`) | 7 KB |
-| `KARTA_MODERN_ZGODNOSC.md` | Karta modern: tabela zgodnosci z RE / karta classic | 12 KB |
+| `KARTA_MODERN_ZGODNOSC.md` | Karta modern: tabela zgodnosci z RE / karta classic | 15 KB |
 | `KARTA_POKRYCIE_RE.md` | Karta classic: pokrycie danych RE (element z inwentarza -> jest / brak / rozbiezny) | 31 KB |
 | `KLUCZE_ZAMIAST_PID.md` | Klucze zamiast PID-ów (decyzja właściciela 2026-12-07) | 14 KB |
 | `MAPA_REPO.md` | Mapa repozytorium (generowana: `python3 tools/gen_repo_map.py`) | (ta mapa) |
@@ -858,7 +858,7 @@ Pliki: 3350 (dokumentów: 590, pozostałych: 2760).
 
 | plik | tytuł | rozmiar |
 |---|---|---|
-| `README.md` | tools/card_dev — karta HA (classic) lokalnie, 1:1 z oryginalem | 4 KB |
+| `README.md` | tools/card_dev — karta HA (classic) lokalnie, 1:1 z oryginalem | 5 KB |
 
 ### `tools/mock/`
 
@@ -903,7 +903,7 @@ Pliki: 3350 (dokumentów: 590, pozostałych: 2760).
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
-| `android/app` | 197 | 996 KB | .png ×166, .kt ×17, .xml ×4, .json ×4 |
+| `android/app` | 197 | 1010 KB | .png ×166, .kt ×17, .xml ×4, .json ×4 |
 | `archiwum_v1` | 2 | 2 KB | (bez) ×1, .json ×1 |
 | `archiwum_v1/PelletCAN_esphome` | 1 | 2 KB | (bez) ×1 |
 | `archiwum_v1/PelletCAN_esphome/docs` | 28 | 2868 KB | .png ×25, .html ×3 |
@@ -927,7 +927,7 @@ Pliki: 3350 (dokumentów: 590, pozostałych: 2760).
 | `archiwum_v1/web/img` | 194 | 1038 KB | .png ×190, .webp ×3, .svg ×1 |
 | `archiwum_v1/web/js` | 7 | 123 KB | .js ×7 |
 | `archiwum_v1/web/test` | 8 | 71 KB | .js ×5, .html ×1, .py ×1, .json ×1 |
-| `custom_components/pelletcan` | 442 | 2077 KB | .png ×394, .json ×26, .py ×15, .woff2 ×2 |
+| `custom_components/pelletcan` | 442 | 2090 KB | .png ×394, .json ×26, .py ×15, .woff2 ×2 |
 | `data` | 5 | 673 KB | .json ×5 |
 | `docs` | 1 | 822 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
@@ -938,6 +938,7 @@ Pliki: 3350 (dokumentów: 590, pozostałych: 2760).
 | `docs/zrzuty_karta_dev/menu_dane` | 4 | 679 KB | .png ×4 |
 | `docs/zrzuty_karta_dev/przeglad_1do1` | 8 | 2112 KB | .png ×8 |
 | `docs/zrzuty_karta_dev/re_edytory_2026-12-08` | 20 | 1372 KB | .png ×20 |
+| `docs/zrzuty_karta_dev/re_info_bufor_2026-12-08` | 18 | 2523 KB | .png ×18 |
 | `docs/zrzuty_karta_dev/warunkowe_widgety` | 17 | 793 KB | .png ×17 |
 | `docs/zrzuty_karta_modern` | 52 | 3224 KB | .png ×52 |
 | `docs/zrzuty_www_lite` | 16 | 9548 KB | .png ×16 |
@@ -946,7 +947,7 @@ Pliki: 3350 (dokumentów: 590, pozostałych: 2760).
 | `esp/main` | 18 | 119 KB | .hpp ×9, .cpp ×8, .yml ×1 |
 | `tools` | 21 | 125 KB | .py ×17, .sh ×3, .yml ×1 |
 | `tools/bg_base` | 3 | 31 KB | .webp ×2, .png ×1 |
-| `tools/card_dev` | 42 | 115 KB | .js ×15, .json ×14, .py ×11, .html ×2 |
+| `tools/card_dev` | 52 | 149 KB | .json ×22, .js ×17, .py ×11, .html ×2 |
 | `tools/mock` | 6 | 52 KB | .js ×2, .json ×2, (bez) ×1, .py ×1 |
 | `tools/test` | 3 | 15 KB | .py ×2, .js ×1 |
 | `ui/assets` | 156 | 259 KB | .png ×156 |
