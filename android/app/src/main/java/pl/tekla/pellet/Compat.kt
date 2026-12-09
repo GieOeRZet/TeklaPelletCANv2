@@ -200,7 +200,7 @@ fun kvVisible(ui: Ui, s: ScreenDef, k: Kv): Boolean {
     }
     if (k.pid == "0x352A") return (ui.rn("0x3529") ?: 0.0) != 0.0   // Magazyn: kropka rezerwy tylko gdy czujnik rezerwy wlaczony (0x3529 != 0; MEASURED)
     if (k.pid == "0x299C") return (ui.rn("0x299D") ?: 0.0) != 0.0
-    if (k.pid == "0x3628") return (ui.rn("0x3628") ?: 0.0) != 0.0
+    if (k.pid == "0x3628") return (ui.rn("0x3629") ?: 0.0) != 0.0   // Energia: wg typu licznika 0x3629 != 0 (MEASURED w emulatorze 2026-12-09), nie wg wartosci 0x3628
     if (s.id.startsWith("co") && k.cond != null && k.pid.startsWith("0x201")) return (ui.rn(k.cond)?.toInt() ?: 0) in intArrayOf(1, 2, 3, 5)
     return k.cond == null || (ui.rn(k.cond) ?: 0.0) != 0.0
 }
@@ -260,6 +260,7 @@ fun readoutPids(s: ScreenDef): List<String> {
         s.id == "bufor" -> listOf("0x2211", "0x2281", "0x2115", "0x2112", "0x2113", "0x3171", "0x3172", "0x3173", "0x3174")   // do "%" i "N°C" (RE) - wartosci spoza zestawu na zywo
         s.id == "kaskada" -> listOf("0x351A", "0x200A", "0x200B", "0x200C")
         s.id == "magazyn" -> listOf("0x3529")
+        s.id == "kociol" -> listOf("0x3629")   // typ licznika energii: warunek widocznosci wiersza "Energia"
         else -> emptyList()
     }
     return (s.kv.map { it.pid } + extra).distinct()

@@ -2,6 +2,10 @@
 
 Osobna linia wersji (plik `versions/android`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.54 — Energia na Kotle wg typu licznika
+
+- Wskaźnik „Energia” na ekranie Kotła widoczny wg typu licznika energii (`0x3629` ≠ 0), jak w panelu (MEASURED w emulatorze), a nie wg wartości energii `0x3628`.
+
 ## 0.5.53 — okno charakterystyki: Moc dmuchawy modulacja i Wentylator wspomagający
 
 - Nastawy Palnika: wiersz „Moc dmuchawy modulacja [%]” otwiera okno krzywej modulacji dmuchawy (5 punktów przy mocy kotła 20/40/60/80/100 %, rejestry `0x2261`–`0x2265`): wybór punktu dotknięciem, − / +, zapis zmienionych punktów po OK (wymaga tokenu z zapisem). Nastawy Kotła: analogicznie „Wentylator wspomagający [%]” (`0x2268`, `0x226E`, `0x226F`, `0x2275`, `0x227A`).

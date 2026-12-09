@@ -320,7 +320,7 @@ class PelletCANModernCard extends HTMLElement {
     const d = (this._d.A.screens[id].bar || []).slice(); if (id === "cwu") return d.filter(b => b.p !== "0x3749"); if (id === "magazyn") return d.concat([{ k: "sens" }, { k: "sens2" }]); return d;
   }
   _screenPids(id) {
-    const RS = this._d.RU && this._d.RU.screens[ID2NODE[id]], base = { solary: ["0x2101", "0x2102", "0x2103", "0x2109", "0x3120"], co1: [], palnik: ["0x3007"], bufor: [], cwu: ["0x2278"] }[id] || [];
+    const RS = this._d.RU && this._d.RU.screens[ID2NODE[id]], base = { solary: ["0x2101", "0x2102", "0x2103", "0x2109", "0x3120"], co1: [], palnik: ["0x3007"], bufor: [], cwu: ["0x2278"], kociol: ["0x3629"] }[id] || [];
     return (RS ? RS.pids : []).concat(base);
   }
   /* ---------- widgety warunkowe wg rules.json ---------- */
@@ -403,7 +403,7 @@ class PelletCANModernCard extends HTMLElement {
     if (id === "kociol") { const r4 = v("0x2004"), r3 = v("0x2003"), sv = r4 !== undefined && r4 >= 60 ? r4 : r3; pillHtml = `<div class="pill" data-a="mode" data-id="kociol">${sv === undefined ? "…" : R(sv)} °C<b>${KMODE[prog] || "…"}</b></div>`; }
     else if (modePid) { const sv = def.pill ? v(def.pill) : undefined; pillHtml = `<div class="pill" data-a="mode" data-id="${id}">${id === "cwu" ? fx(sv, 0) + " °C" : ""}<b>${CMODE[prog] || "…"}</b></div>`; }   // CO: w oryginale sama ikona trybu (bez liczby); CWU: liczba 0x201A + ikona
     // wiersze
-    if (id === "kociol") { if (on("0x350A") && v("0x4000") !== undefined) lines.push(this._kvt(341, fx(v("0x4000")))); if (on("0x350D") && v("0x3333") !== undefined) lines.push(this._kvt(339, fx(v("0x3333"), 0))); if (v("0x3628")) lines.push(this._kvt(340, fx(v("0x3628"), 0))); }   // etykiety i warunki jak classic (tid 341/339/340)
+    if (id === "kociol") { if (on("0x350A") && v("0x4000") !== undefined) lines.push(this._kvt(341, fx(v("0x4000")))); if (on("0x350D") && v("0x3333") !== undefined) lines.push(this._kvt(339, fx(v("0x3333"), 0))); if (v("0x3629") && v("0x3628") !== undefined) lines.push(this._kvt(340, fx(v("0x3628"), 0))); }   // etykiety i warunki jak classic (tid 341/339/340); Energia (340) widoczna wg typu licznika 0x3629 != 0 (MEASURED w emulatorze 2026-12-09: 0x3629=2 i 0x3628=0 -> "=0" widoczne; 0x3629=0 i 0x3628=12345 -> ukryte)
     else if (id === "palnik") [[345, "0x3710", 1], [343, "0x3706", 1], [344, "0x4005", 0], [336, "0x2250", 0], [338, "0x226C", 0]].forEach(([t, p, d]) => lines.push(this._kvt(t, fx(v(p), d))));
     else if (id === "solary") [["Temp. 2", "0x2102", 1, "°C"], ["Temp. 3", "0x2103", 1, "°C"], ["Moc", "0x2101", 0, "W"]].forEach(([l, p, d, u]) => lines.push(`<div class="kv">${l}: <b>${fx(v(p), d)} ${u}</b></div>`));
     lines = lines.concat(this._kvLines(id));

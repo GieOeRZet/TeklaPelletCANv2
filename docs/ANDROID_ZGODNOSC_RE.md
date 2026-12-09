@@ -67,7 +67,7 @@ Przelaczniki 0/1 w wierszach list (SwitchRow) zapisuja od razu po dotknieciu - w
 ## 6. Dane zrodlowe do poprawy (poza android/**)
 1. **ESP / generator**: `tools/gen_esp_tables.py` bierze skale tylko z `panel_write.encoding`; dla CO3/CO4 `panel_write` jest puste, wiec 0x2034, 0x2035, 0x204A, 0x204B, 0x22BF, 0x22C0, 0x22C3, 0x22C4 dostaja `WE_PLAIN, 1.0` (w `esp/.../gen/model_pids.inc`), a model aplikacji i RE (list_scales MEASURED, `format.scale` = 0.1) maja 0.1. Skutek: modul oddaje/przyjmuje dla CO3/CO4 liczby 10x wieksze niz aplikacja zaklada (komfort, eko, histereza, kalibracja). Poprawka: gdy brak `panel_write`, uzyc `format.scale` (WE_SCALED) - po stronie generatora/ESP.
 2. `data/device_model.json` -> `format` dla 0x3613..0x3616: `scale: null, decimals: 1`; ratios RE 0.1. Najlepiej nadac `scale: 0.1` w analizie (wtedy `DISPLAY_FACTOR` w aplikacji przestaje dzialac automatycznie).
-3. `app.json`: kv Kociola "Energia" ma PID 0x3628, a RE card_bindings wiaze etykiete z 0x3629 (typ pomiaru energii); karta classic uzywa 0x3628 != 0. Do rozstrzygniecia (OPEN).
+3. `app.json`: kv Kociola "Energia" ma PID 0x3628, a RE card_bindings wiaze etykiete z 0x3629 (typ pomiaru energii); karta classic uzywa 0x3628 != 0. ZAMKNIETE 2026-12-09 (MEASURED w emulatorze: wiersz "Energia lacznie [kWh]" jest widoczny wg typu licznika `0x3629` != 0, a nie wg wartosci `0x3628`; `0x3629=2` i `0x3628=0` -> "=0" widoczne, `0x3629=0` i `0x3628=12345` -> ukryte): karty i aplikacja warunkuja po 0x3629, wartosc z 0x3628; test `tools/card_dev/energia_click.js`.
 4. `app.json` `config` nie niesie pola `dialog` (radio/slider); aplikacja rozpoznaje przelacznik 0/1 po etykiecie opcji "Wylaczone".
 
 ## 7. Czego nie sprawdzono

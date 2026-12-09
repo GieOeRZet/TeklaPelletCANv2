@@ -2,6 +2,10 @@
 
 Osobna linia wersji (plik `versions/ha`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.51 — Energia na Kotle wg typu licznika
+
+- Karty classic i modern: wiersz „Energia łącznie [kWh]” na ekranie Kotła pokazuje się wg typu licznika energii (`0x3629` ≠ 0), a nie wg wartości energii `0x3628` (MEASURED w emulatorze panelu): przy typie licznika 2 i energii 0 panel pokazuje „=0”, a przy typie 0 ukrywa wiersz nawet gdy energia jest niezerowa. Test: `tools/card_dev/energia_click.js`.
+
 ## 0.5.50 — okno charakterystyki: Moc dmuchawy modulacja (Palnik) i Wentylator wspomagający (Kocioł)
 
 - Karta classic: wiersz „Moc dmuchawy modulacja [%]” w Nastawach Palnika otwiera okno charakterystyki (5 punktów przy mocy kotła 20/40/60/80/100 %, rejestry `0x2261`–`0x2265` = krzywa modulacji dmuchawy; zapis zmienionych punktów po OK). Wcześniej wiersz był tylko ikoną i krzywej nie dało się ustawić.
