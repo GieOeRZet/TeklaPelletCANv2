@@ -81,7 +81,7 @@ fun TabeleNastawView(ui: Ui) {
             Text("Kocioł wyłączony (OFF): podawanie z zasobnika 600 s (10 min), zważ paliwo i wpisz poniżej.", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(bottom = 6.dp))
             OutlinedTextField(kg, { kg = it; val v = parseNum(it); kgh = if (v == null) "" else r1dot(v * 6) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Waga paliwa z 10 min [kg]") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
             Spacer(Modifier.height(6.dp))
-            OutlinedTextField(kgh, { kgh = it; val v = parseNum(it); kg = if (v == null) "" else r1dot(v / 6) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Test wydajności podajnika [kg/h] (waga x 6)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+            OutlinedTextField(kgh, { kgh = it; val v = parseNum(it); kg = if (v == null) "" else r1dot(v / 6) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Wydajność [kg/h] (= waga x 6)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
             if (x != null && x > 0) {
                 val (t, outside, _) = feedTime(m, x)
                 Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
