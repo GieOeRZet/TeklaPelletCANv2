@@ -21,7 +21,7 @@ Zasada: poziom 0 zawsze, po PIN-ie dochodza grupy "poziom N" (kolejnosc RE jest 
 
 | Lista | Wiersze | Edytory | Uwagi |
 |---|---|---|---|
-| Kociol (13) | 12 + idx 3 `chart_or_special` (L1) | slider, ciesnienie skala 0.1 | idx 3 pominiety: RE nie podaje tresci (OPEN) |
+| Kociol (13) | 12 + idx 3 `chart_or_special` (L1) | slider, ciesnienie skala 0.1 | idx 3 "Wentylator wspomagajacy" = okno charakterystyki 5 punktow 0x2268/0x226E/0x226F/0x2275/0x227A (2026-12-09, `ChartDialog.kt`; MEASURED w emulatorze) |
 | Ogrzewanie 1-4 (23) | wszystkie | Tryb pracy = radio (reczny/pogodowy), Zrodlo = radio, Czujnik pokojowy = radio 6 opcji, 8 przelacznikow w wierszu (0/1) | **Nazwa**: patrz pkt 3 |
 | CWU (12), Solary (7), Bufor (7), Magazyn (7) | wszystkie | slider/przelaczniki/radio Zrodlo | brak warunkow widocznosci wierszy w RE (screens_config) |
 | Kaskada (9) | wszystkie | w RE suwak z liczbami (enum "slider") | POPRAWIONO: dotad okno radio, teraz suwak (`enumSlider`); dotyczy tez Palnik "Czas wygaszania", "Liczba czyszczen rusztu" |

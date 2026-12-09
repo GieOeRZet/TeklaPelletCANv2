@@ -130,7 +130,7 @@ Wyjatki zgodne z pomiarem (nie bledy): etykieta 0x404E = "Wyczysc alarmy" (MEASU
 - ~~Home: ikona WiFi / "reset wymagany" / czujnik radiowy~~ - ZAMKNIETE 2026-12-08 (MEASURED + STRONG). **0x3607** (czujnik rezerwy) i pora roku 0x3729 (bm180/181 w pomiarze) - OPEN.
 - **Alarmy L0** - polozenie naglowka (x=80) i strzalek: dane niespojne.
 - **Zasilanie / Home dla obwodow 3-4** - panel nie ma dla nich kafla ani wiersza (MEASURED); sterowanie CO3/CO4 tylko z ekranow obwodow.
-- **Wykres Kociola: kolumna dotyku szersza od punktu, brak zaznaczenia na starcie** - INFERENCE (patrz komentarze w kodzie). **Wiersz-wykres Palnika** - okno nie otwiera sie w emulatorze; czy otwiera sie na kotle/innych warunkach: OPEN.
+- **Wykres Kociola: kolumna dotyku szersza od punktu, brak zaznaczenia na starcie** - INFERENCE (patrz komentarze w kodzie). **Wiersz-wykres Palnika** - ZAMKNIETE 2026-12-09 (decyzja wlasciciela + HARD z binarki: MULTIPASS-15 A2, 0x2261..0x2265; emulator okna nie otwiera - roznica swiadoma, do potwierdzenia na prawdziwym panelu).
 - ~~Edytor Nazwa: pelne zestawy znakow, wstepne wypelnienie~~ - ZAMKNIETE 2026-12-08 (MEASURED + STRONG: 123.0 = tylko cyfry, ?!& = 33 znaki, bez zawijania, max 12, pole od biezacej nazwy). OPEN: czy panel ma anulowanie (w emulatorze brak).
 - **Test wyjsc: odczyt stanu** - czy kotol oddaje stan pola testowego przy odczycie SDO (dolny bajt 0/1/2) - niesprawdzone na kotle (brak odpowiedzi = zostaje "A").
 - **Czas/Data: zapis** - BY DESIGN.
