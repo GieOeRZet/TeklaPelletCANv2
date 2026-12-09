@@ -73,17 +73,27 @@ fun coCount(v: Map<String, Double>): Int = (v["0x2105"] ?: 1.0).toInt().coerceIn
 fun coLabel(i: Int, v: Map<String, Double>): String = if (coCount(v) <= 1) "CO" else "CO $i"
 fun fixCoTitle(t: String, v: Map<String, Double>): String { val m = Regex("^Ogrzewanie (\\d)$").matchEntire(t) ?: return t; return if (coCount(v) <= 1) "Ogrzewanie" else "Ogrzewanie - obwód ${m.groupValues[1]}" }
 
-/** Kafelek zadanej jak w panelu Estyma (Home): liczba + ikona trybu kotla wg RE (0x2002: 0 = zegar A bm133, 1 = zegar M bm135, 2 = AUTO bm122, 3 = MAN bm128; MEASURED, uzupelnienia_edytory_progi.json mode_labels_home).
- *  Podpis AUTO/MAN obok ikony jest NASZ (nie-RE; panel ma tylko ikony): sluzy jako opis dostepnosci i zostaje. */
+/** Kafelek zadanej jak w panelu Estyma (Home): liczba + ikona trybu wg RE (kociol 0x2002: 0 = zegar A bm133, 1 = zegar M bm135, 2 = AUTO bm122, 3 = MAN bm128; MEASURED, uzupelnienia_edytory_progi.json mode_labels_home; CO/CWU: ikona i nazwa trybu z program_modes).
+ *  Podpis (AUTO/MAN dla kotla, nazwa trybu dla CO/CWU) jest NASZ (nie-RE; panel ma tylko ikony): sluzy jako opis dostepnosci i zostaje.
+ *  Ten sam kafelek na wszystkich ekranach podrzednych; dotkniecie = to samo co wiersz "Tryb pracy" ponizej (okno wyboru trybu). */
 @Composable
-fun SetBadge(value: Double, program: Int?) {
+fun SetBadge(value: Double, icon: Int?, caption: String?, onClick: (() -> Unit)? = null) {
     val t = LocalTeklaGlassTheme.current
-    Row(Modifier.clip(RoundedCornerShape(8.dp)).background(t.text.copy(alpha = 0.10f)).border(1.dp, t.text.copy(alpha = 0.20f), RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(f1(value, 0), color = t.text, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
-        if (program != null && program in 0..3) Ic(PROGICON[program], 20.dp)   // ikona panelu (RE)
-        if (program != null) Text(if (program == 1 || program == 3) "MAN" else "AUTO", color = t.textSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+    val shape = RoundedCornerShape(8.dp)
+    Row(Modifier.clip(shape).background(t.text.copy(alpha = 0.06f)).border(1.dp, t.text.copy(alpha = 0.14f), shape).then(if (onClick != null) Modifier.clickable { onClick() } else Modifier).padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(if (value % 1.0 == 0.0) f1(value, 0) else f1(value, 1), color = t.text, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+        if (icon != null) Ic(icon, 20.dp)   // ikona panelu (RE)
+        if (!caption.isNullOrBlank()) Text(caption, color = t.textSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
     }
 }
+
+/** Tryb pracy ekranu: PID, tabela trybow i aktualny tryb (kociol: 0x2002 z wlasna tabela ikon panelu; CO/CWU: s.mode i program_modes). Wspolne dla kafelka zadanej i wiersza "Tryb pracy". */
+fun screenModes(ui: Ui, s: ScreenDef): Triple<String?, List<ProgramMode>, Int?> {
+    val pid = s.mode ?: if (s.id == "kociol") "0x2002" else null
+    val modes = if (s.id == "kociol") BoilerModes else ui.m.programModes
+    return Triple(pid, modes, pid?.let { ui.n(it)?.toInt() })
+}
+fun screenModeRow(pid: String?, modes: List<ProgramMode>): SetRow? = pid?.let { SetRow(it, "Tryb pracy", 0, 0.0, 3.0, 1.0, 0.0, modes.map { m -> Opt(m.v, m.label) }) }
 
 /** Zadana kotla przy strzalce: wynikowa 0x2004 (zakres 60..150), a gdy kociol zwraca wartosc spoza zakresu (postoj: 7) - zadana reczna 0x2003 (decyzja wlasciciela). */
 fun boilerSet(v: Map<String, Double>, pid: String?): Double? { val x = v[pid ?: return null]; return if (pid == "0x2004" && (x == null || x < 60.0)) v["0x2003"] else x }
@@ -675,7 +685,8 @@ fun ScreenTile(ui: Ui, s: ScreenDef) {
                     }
                 }
                 val pillRow: @Composable () -> Unit = {
-                    if (s.pill != null && boilerSet(ui.v, s.pill) != null) { if (s.pill == "0x2004") SetBadge(boilerSet(ui.v, s.pill)!!, ui.n("0x2002")?.toInt()) else Text("→ ${f1(boilerSet(ui.v, s.pill), 1)} °C", color = Acc, fontSize = 18.sp, fontWeight = FontWeight.Medium) }
+                    if (s.pill != null && boilerSet(ui.v, s.pill) != null) { val (mp, mm, mc) = screenModes(ui, s); val cm = mm.firstOrNull { it.v == mc }; val mrow = screenModeRow(mp, mm)
+                        SetBadge(boilerSet(ui.v, s.pill)!!, cm?.icon, if (s.id == "kociol") (if (mc == 1 || mc == 3) "MAN" else "AUTO") else cm?.label, if (mrow != null) { { ui.open(Dlg.EditRow(mrow, mc?.toDouble()) { }) } } else null) }
                 }
                 if (kvMode) pillRow() else Box(Modifier.fillMaxWidth().height(36.dp), contentAlignment = Alignment.CenterStart) { pillRow() }
                 if (kvMode) for (k in s.kv.filter { kvVisible(ui, s, it) }.take(5)) KvLine(ui, k)
@@ -703,18 +714,16 @@ private val BoilerModes = listOf(ProgramMode(0, "Harmonogram auto", 133), Progra
 @Composable
 fun ScreenSettings(ui: Ui, s: ScreenDef) {
     // Nastawy: pierwsza pozycja "Tryb pracy" (na koncu wiersza aktualny tryb; dotkniecie = zmiana); gdy tryb zwiazany z harmonogramem (kociol: zawsze) - ponizej wiersz "Harmonogram"
-    val modePid = s.mode ?: if (s.id == "kociol") "0x2002" else null   // 0x2002 = "Boiler program" (u16 0..3) - program kotla
+    val (modePid, modes, curMode) = screenModes(ui, s)   // 0x2002 = "Boiler program" (u16 0..3) - program kotla
     // Kociol ma wlasna tabele trybow (MEASURED, ikony panelu 133/135/122/128): 0 harmonogram auto, 1 harmonogram reczny, 2 AUTO, 3 MAN; obwody CO/CWU: Wylaczony/Eko/Harmonogram/Komfort
-    val modes = if (s.id == "kociol") BoilerModes else ui.m.programModes
-    val curMode = ui.n(modePid)?.toInt()
     val showSched = s.sched != null && (if (s.id == "kociol") curMode == 0 || curMode == 1 else curMode == 2)
     val modeLabel = "Tryb pracy"   // jednolicie na Kotle, CO i CWU (wlasciciel 2026-12-03); lista CO ma dodatkowo wlasny wiersz "Tryb pracy" (reczny/pogodowy) z modelu
     AbsentProbe(ui, readoutPids(s))
-    val modeRow = modePid?.let { SetRow(it, modeLabel, 0, 0.0, 3.0, 1.0, 0.0, modes.map { m -> Opt(m.v, m.label) }) }
+    val modeRow = screenModeRow(modePid, modes)
     ListView(ui, s.list, top = {
         // Wskazniki wg RE, ktorych kafel nie pokazuje (Kociol/CO/CWU/Bufor: wszystkie; Palnik i inne: od 6. oraz warunkowe Tlen/Spaliny/Tmax/Termostat); brak odczytu = "…"
         val ro = screenReadouts(ui, s, s.big == null || s.state != null)
-        if (ro.isNotEmpty()) { for (r in ro) if (r.nodata) NoDataRow(r.label, r.value, ui.m.noDataBlinkMs) else RowItem(r.label, r.value); LevelSep("NASTAWY") }
+        if (ro.isNotEmpty()) { for (r in ro) if (r.nodata) NoDataRow(r.label, r.value, ui.m.noDataBlinkMs) else RowItem(r.label, r.value) }   // wiersze same rysuja kreske; karta ma juz naglowek "Nastawy", wiec bez drugiego separatora "NASTAWY" (byl dubel)
         if (modeRow != null) { val cur = ui.n(modePid); RowItem(modeLabel, modes.firstOrNull { it.v == cur?.toInt() }?.label ?: "…") { ui.open(Dlg.EditRow(modeRow, cur) { }) } }
         if (showSched) RowItem("Harmonogram", "›") { ui.go("sched:" + s.sched) }
     })

@@ -350,7 +350,6 @@ private fun GlassHomeModuleGrid(
 private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
     val t = LocalTeklaGlassTheme.current
     val temp = ui.n("0x2001")
-    val set = boilerSet(ui.v, "0x2004")
     val state = ui.n("0x2007")?.toInt() ?: 0
     val running = state in 1..8
     val kw = ui.n("0x3706") ?: 0.0   // moc palnika [kW] (panel: moc[kW] = 0x3706); wczesniej blednie 0x4005 w %
@@ -376,7 +375,6 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                         Text("${f1(kw, 1)} kW · ${f1(burn, 1)} kg/h", color = t.textSecondary, fontSize = 13.sp, maxLines = 1, softWrap = false, modifier = Modifier.padding(top = 2.dp))   // moc palnika 0x3706, zuzycie 0x3710
                     }
                 }
-                if (set != null) Box(Modifier.align(Alignment.TopEnd)) { SetBadge(set, ui.n("0x2002")?.toInt()) }
             }
 
             val cells = (ui.m.screens["palnik"]?.bar ?: emptyList()).filter { IndicatorMemory.visible(ui, it) }   // pod kaflem Kociol: stany PALNIKA (dmuchawa, podajniki, zapalarka, ruszt), nie pompa/mieszacz kotla
