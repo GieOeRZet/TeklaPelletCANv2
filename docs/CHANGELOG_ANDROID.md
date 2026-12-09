@@ -2,6 +2,10 @@
 
 Osobna linia wersji (plik `versions/android`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.52 — tabele nastaw: aktualne nastawy z kotła
+
+- Ekran Tabele nastaw pokazuje przy kalkulatorze aktualne wartości z kotła (tylko odczyt): „Podawanie max” (`0x2257`) i „Test wydajności” (`0x2272`), żeby porównać je z wyliczonym czasem.
+
 ## 0.5.51 — tabele nastaw kotłów i kalkulator czasu podawania
 
 - Nowy ekran **Menu → Narzędzia → Tabele nastaw i czas podawania**: wybór typu kotła i modelu (26 modeli z instrukcji Tekla „Tabele nastaw kotłów serii BIO”, 02/2025), tabela nastaw modelu (czas podawania wg testu wydajności, powietrze min/max, podawanie fabryczne, moc, próg foto, dawka startowa).

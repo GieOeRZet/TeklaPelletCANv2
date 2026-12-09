@@ -765,7 +765,7 @@ Pliki: 3383 (dokumentów: 591, pozostałych: 2792).
 | `RE_UZUPELNIENIA_EDYTORY_PROGI_2026-12-08.md` | RE: edytory tekstu, progi i reguly (uzupelnienie 2026-12-08) | 9 KB |
 | `RE_UZUPELNIENIA_KASKADA_MAGAZYN_INFO_BUFOR_2026-12-08.md` | RE: Kaskada, Magazyn, Info (linie 2-3), Bufor T1-T3 (uzupelnienie 2026-12-08) | 11 KB |
 | `STATUS.md` | Status prac (aktualizacja: 2026-12-03, wersja 0.5.34) | 8 KB |
-| `TABELE_NASTAW.md` | Tabele nastaw kotłów Tekla i kalkulator czasu podawania (aplikacja Android) | 4 KB |
+| `TABELE_NASTAW.md` | Tabele nastaw kotłów Tekla i kalkulator czasu podawania (aplikacja Android) | 5 KB |
 | `TEST_SPRZETOWY_2026-11-26.md` | Test sprzętowy ESP32-C6 + Android — 2026-11-26 | 3 KB |
 | `UI_ZASADY.md` | Zasady interfejsu (WWW i Android) | 1 KB |
 | `WEB_INSTALLER.md` | Web Installer — TeklaPelletCANv2 | 5 KB |
@@ -904,7 +904,7 @@ Pliki: 3383 (dokumentów: 591, pozostałych: 2792).
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
-| `android/app` | 199 | 1036 KB | .png ×166, .kt ×18, .json ×5, .xml ×4 |
+| `android/app` | 199 | 1037 KB | .png ×166, .kt ×18, .json ×5, .xml ×4 |
 | `archiwum_v1` | 2 | 2 KB | (bez) ×1, .json ×1 |
 | `archiwum_v1/PelletCAN_esphome` | 1 | 2 KB | (bez) ×1 |
 | `archiwum_v1/PelletCAN_esphome/docs` | 28 | 2868 KB | .png ×25, .html ×3 |

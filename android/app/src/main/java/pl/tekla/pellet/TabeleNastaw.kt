@@ -84,6 +84,9 @@ fun TabeleNastawView(ui: Ui) {
         detected = e.first + (if (e.second == null) " (brak odpowiednika w tabelach – wybierz model ręcznie)" else "")
         if (e.second != null) groups.forEachIndexed { a, gr -> gr.models.forEachIndexed { b, mo -> if (mo.name == e.second) { gi = a; mi = b } } }
     }
+    // Aktualne nastawy w kotle (tylko odczyt): "Podawanie max" 0x2257 [s] i "Test wydajnosci" 0x2272 [kg/h] - skale 0,1 z modelu (RE: presety "Max Feeding [s]" w 0,1 s, "Feeder rate [dkg/h]")
+    var boilerFeed by remember { mutableStateOf<Double?>(null) }; var boilerRate by remember { mutableStateOf<Double?>(null) }
+    LaunchedEffect(Unit) { val r = try { ui.src.read(listOf("0x2257", "0x2272")) } catch (e: Exception) { emptyMap() }; boilerFeed = r["0x2257"]; boilerRate = r["0x2272"] }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Card("KOCIOŁ") {
             PickerRow("Typ kotła", g.name, groups.map { it.name }) { gi = it; mi = 0 }
@@ -92,6 +95,8 @@ fun TabeleNastawView(ui: Ui) {
         }
         Card("KALKULATOR CZASU PODAWANIA") {
             Text("Kocioł wyłączony (OFF): podawanie z zasobnika 600 s (10 min), zważ paliwo i wpisz poniżej.", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(bottom = 6.dp))
+            boilerFeed?.let { RowItem("W kotle teraz: Podawanie max", r1(it) + " s") }
+            boilerRate?.let { RowItem("W kotle teraz: test wydajności", r1(it) + " kg/h") }
             OutlinedTextField(kg, { kg = it; val v = parseNum(it); kgh = if (v == null) "" else r1dot(v * 6) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Waga paliwa z 10 min [kg]") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
             Spacer(Modifier.height(6.dp))
             OutlinedTextField(kgh, { kgh = it; val v = parseNum(it); kg = if (v == null) "" else r1dot(v / 6) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Wydajność [kg/h] (= waga x 6)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
