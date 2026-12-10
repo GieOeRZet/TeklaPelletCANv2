@@ -13,7 +13,8 @@ def run(mode, val, wait):
     ws = C.widget_table(s, t)
     if mode == "inject": s.inject_param(0x3729, val, 3, 60)
     s.wait(wait); ex = X.extract(s, ws)
-    return {k: v for k, v in ex.items() if v.get("bmp") in (180, 181)}
+    a = 0x20016638   # HOME[7] (360,7) 38x21: ikona pory roku; id bitmapy = [+0x26] (jak home_indicators_probe)
+    return {hex(a): {"bmp": s.b.rd(a + 0x26, 2), "hidden": ex.get(hex(a), {}).get("hidden")}}
 for mode in ("local", "inject"):
     for val in (0, 1, 2):
         for wait in (900, 2400):
