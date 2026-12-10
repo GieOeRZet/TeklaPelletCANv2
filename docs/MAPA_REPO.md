@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3400 (dokumentów: 591, pozostałych: 2809).
+Pliki: 3367 (dokumentów: 591, pozostałych: 2776).
 
 ## Dokumenty (.md, .txt)
 
@@ -738,7 +738,7 @@ Pliki: 3400 (dokumentów: 591, pozostałych: 2809).
 | `DANE_MODEL_ZMIANY_2026-12-08.md` | Dane modelu: zmiany z RE 2026-12-08 i specyfikacja dla kart oraz Androida | 10 KB |
 | `ENCJE_HA_POKRYCIE.md` | Integracja HA — pokrycie encjami względem panelu Estyma (przegląd 2026-12-03, wersja 0.5.37) | 3 KB |
 | `ESP_API_V2.md` | ESP_API_V2 - specyfikacja (WERSJA ROBOCZA do akceptacji przez wlasciciela) | 15 KB |
-| `HANDOFF_2026-12-10.md` | Przekazanie sesji (2026-12-10) | 16 KB |
+| `HANDOFF_2026-12-10.md` | Przekazanie sesji (2026-12-10) | 17 KB |
 | `HA_ABSENT.md` | Ukrywanie nieobecnych parametrow: Home Assistant i WWW lite | 2 KB |
 | `INDEKS_RE_GDZIE_SPRAWDZAC.md` | Indeks RE: gdzie sprawdzać, zanim zmienimy zachowanie | 8 KB |
 | `INSTRUKCJA_BUDOWY_NIEZALEZNEJ.md` | Instrukcja: jak złożyć własną aplikację / oprogramowanie z zasobów tego repozytorium | 10 KB |
@@ -885,7 +885,7 @@ Pliki: 3400 (dokumentów: 591, pozostałych: 2809).
 | `analiza/NewEstyma` | 1 | 47 KB | .json ×1 |
 | `analiza/NewEstyma/porzadek` | 4 | 198 KB | .csv ×4 |
 | `analiza/NewEstyma/porzadek_lokalny` | 3 | 219 KB | .csv ×3 |
-| `analiza/analiza_archiwum/FW2213TK-2026-11-22` | 789 | 49613 KB | .png ×410, .json ×283, .csv ×87, .bin ×6 |
+| `analiza/analiza_archiwum/FW2213TK-2026-11-22` | 789 | 49615 KB | .png ×410, .json ×283, .csv ×87, .bin ×6 |
 | `analiza/analiza_archiwum/FW2213TK-2026-11-24` | 6 | 356 KB | .json ×6 |
 | `analiza/docs/img` | 4 | 810 KB | .png ×4 |
 | `analiza/docs/install` | 2 | 4 KB | .html ×1, .json ×1 |
@@ -933,7 +933,6 @@ Pliki: 3400 (dokumentów: 591, pozostałych: 2809).
 | `docs` | 1 | 822 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
 | `docs/ikona` | 1 | 1640 KB | .png ×1 |
-| `docs/zrzuty_android` | 34 | 18410 KB | .png ×33, .log ×1 |
 | `docs/zrzuty_karta_dev` | 5 | 1368 KB | .png ×5 |
 | `docs/zrzuty_karta_dev/audyt_2026-12-07` | 7 | 558 KB | .png ×7 |
 | `docs/zrzuty_karta_dev/menu_dane` | 4 | 679 KB | .png ×4 |
@@ -946,7 +945,7 @@ Pliki: 3400 (dokumentów: 591, pozostałych: 2809).
 | `esp` | 2 | 1 KB | .csv ×1, .defaults ×1 |
 | `esp/components` | 20 | 175 KB | .hpp ×13, .inc ×4, .cpp ×2, .sh ×1 |
 | `esp/main` | 18 | 119 KB | .hpp ×9, .cpp ×8, .yml ×1 |
-| `tools` | 22 | 132 KB | .py ×18, .sh ×3, .yml ×1 |
+| `tools` | 23 | 133 KB | .py ×18, .sh ×4, .yml ×1 |
 | `tools/bg_base` | 3 | 31 KB | .webp ×2, .png ×1 |
 | `tools/card_dev` | 62 | 170 KB | .json ×28, .js ×21, .py ×11, .html ×2 |
 | `tools/mock` | 6 | 52 KB | .js ×2, .json ×2, (bez) ×1, .py ×1 |

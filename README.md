@@ -31,7 +31,7 @@ Zrzuty pochodzą z trybu demo/DEV (dane przykładowe), nie z prawdziwego kotła.
 
 | Android: Pulpit | Android: Kocioł | Android: Alarmy |
 |---|---|---|
-| ![Android Pulpit](docs/zrzuty_android/home.png) | ![Android Kocioł](docs/zrzuty_android/kociol.png) | ![Android Alarmy](docs/zrzuty_android/alarms.png) |
+| ![Android Pulpit](https://raw.githubusercontent.com/GieOeRZet/teklapelletcanv2/screenshots/home.png) | ![Android Kocioł](https://raw.githubusercontent.com/GieOeRZet/teklapelletcanv2/screenshots/kociol.png) | ![Android Alarmy](https://raw.githubusercontent.com/GieOeRZet/teklapelletcanv2/screenshots/alarms.png) |
 
 | Karta modern: Pulpit | Karta modern: Menu | Karta modern: Nastawy kotła |
 |---|---|---|
@@ -41,7 +41,7 @@ Karta classic (po lewej karta, po prawej oryginalny panel, dalej różnica):
 
 ![Karta classic kontra oryginał](docs/zrzuty_karta_dev/porownanie_0.png)
 
-Więcej: [zrzuty Androida](docs/zrzuty_android/), [karta modern](docs/zrzuty_karta_modern/), [porównania karty classic](docs/zrzuty_karta_dev/przeglad_1do1/README.md).
+Więcej: [zrzuty Androida](https://github.com/GieOeRZet/teklapelletcanv2/tree/screenshots), [karta modern](docs/zrzuty_karta_modern/), [porównania karty classic](docs/zrzuty_karta_dev/przeglad_1do1/README.md).
 
 ## Szybki start
 
