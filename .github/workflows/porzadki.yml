@@ -1,0 +1,70 @@
+name: Porzadki repozytorium (reczne)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "true = tylko podglad (nic nie usuwa), false = usuwa naprawde"
+        default: "true"
+      keep:
+        description: "Ile ostatnich wydan zostawic"
+        default: "5"
+      keep_tags:
+        description: "Dodatkowe tagi do zachowania (spacja)"
+        default: "installer-latest baseline-android-home-2026-11-29"
+      branches:
+        description: "Galezie do usuniecia (spacja); main, ccr-be8a1bcb-5t76j0 i screenshots zostaja"
+        default: "baseline/android-home-2026-11-29 chatgpt/ci-enable-pr-check chatgpt/emulator-check-20261129 chatgpt/modern-glass-check chatgpt/modern-glass-final-check chatgpt/render-current chatgpt/render-user-bg-20261129 chatgpt/reverse-ui-build proof/android-emulator-20261126 ui/redesign-20261127"
+
+permissions:
+  contents: write
+
+jobs:
+  porzadki:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wydania i tagi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+          KEEP: ${{ inputs.keep }}
+          DRY: ${{ inputs.dry_run }}
+          KEEP_TAGS: ${{ inputs.keep_tags }}
+        run: |
+          set -u
+          gh api "repos/$R/releases?per_page=100" --paginate --jq '.[] | select(.draft | not) | "\(.created_at) \(.id) \(.tag_name)"' | sort -r > releases.txt
+          : > keep.txt
+          for t in $KEEP_TAGS; do echo "$t" >> keep.txt; done
+          N=0
+          while read -r _ ID TAG; do
+            [ -n "${TAG:-}" ] || continue
+            if grep -qx "$TAG" keep.txt; then continue; fi
+            N=$((N + 1))
+            if [ "$N" -le "$KEEP" ]; then echo "zostaje wydanie: $TAG"; echo "$TAG" >> keep.txt; continue; fi
+            if [ "$DRY" = "true" ]; then echo "[PODGLAD] usunieto by wydanie $TAG"; continue; fi
+            echo "usuwam wydanie $TAG"
+            gh api -X DELETE "repos/$R/releases/$ID" > /dev/null || echo "  (nie udalo sie)"
+          done < releases.txt
+          echo "--- tagi ---"
+          gh api "repos/$R/git/matching-refs/tags" --paginate --jq '.[].ref' | sed 's#refs/tags/##' > tags.txt
+          while read -r T; do
+            [ -n "$T" ] || continue
+            if grep -qx "$T" keep.txt; then echo "zostaje tag: $T"; continue; fi
+            if [ "$DRY" = "true" ]; then echo "[PODGLAD] usunieto by tag $T"; continue; fi
+            echo "usuwam tag $T"
+            gh api -X DELETE "repos/$R/git/refs/tags/$T" > /dev/null || echo "  (nie udalo sie)"
+          done < tags.txt
+      - name: Galezie
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+          DRY: ${{ inputs.dry_run }}
+          BRANCHES: ${{ inputs.branches }}
+        run: |
+          set -u
+          for B in $BRANCHES; do
+            case "$B" in main|ccr-be8a1bcb-5t76j0|screenshots) echo "pomijam chroniona galez: $B"; continue;; esac
+            if [ "$DRY" = "true" ]; then echo "[PODGLAD] usunieto by galaz $B"; continue; fi
+            echo "usuwam galaz $B"
+            gh api -X DELETE "repos/$R/git/refs/heads/$B" > /dev/null || echo "  (nie udalo sie)"
+          done
