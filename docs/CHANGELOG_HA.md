@@ -2,6 +2,10 @@
 
 Osobna linia wersji (plik `versions/ha`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.54 — szybsze ładowanie kart
+
+- Dane i grafiki kart (classic i modern) są pobierane z adresu wersjonowanego `/pelletcan/v<wersja>/` z nagłówkami cache (wcześniej `cache_headers=False`: wszystko pobierane od nowa przy każdym wejściu). Każde wydanie to nowy adres, więc po aktualizacji nie zostają stare pliki. Gdy karta nie ustali wersji, używa dotychczasowego adresu bez cache. Pomiar: `tools/card_dev/measure_load.js`.
+
 ## 0.5.53 — rezerwa paliwa jak w panelu
 
 - Karty classic i modern: gdy moduł nie zwraca flagi `0x3602`, ikona „E” (rezerwa) pojawia się, gdy paliwo `0x3601` jest **mniejsze** od rezerwy `0x3603` (wcześniej: mniejsze lub równe). MEASURED w emulatorze: panel liczy flagę ściśle (`<`), a rezerwa 0 nie włącza jej nigdy. Test: `tools/card_dev/reserve_click.js`.
