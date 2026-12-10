@@ -47,7 +47,10 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     hass.data.setdefault(DOMAIN, {})
     www = Path(__file__).parent / "www"
-    await hass.http.async_register_static_paths([StaticPathConfig(URL_BASE, str(www), False)])
+    await hass.http.async_register_static_paths([
+        StaticPathConfig(URL_BASE, str(www), False),
+        StaticPathConfig(f"{URL_BASE}/v{VERSION}", str(www), True),   # adres wersjonowany: dane i grafiki kart z naglowkami cache (kazde wydanie = nowy adres)
+    ])
     add_extra_js_url(hass, f"{URL_BASE}/pelletcan-classic-card.js?v={VERSION}")   # karta ladowana automatycznie (bez recznego dodawania zasobu)
     add_extra_js_url(hass, f"{URL_BASE}/pelletcan-modern-card.js?v={VERSION}")   # karta "Modern Glass" (poziomo)
     websocket_api.async_register_command(hass, ws_subscribe)

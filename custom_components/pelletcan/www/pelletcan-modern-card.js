@@ -5,7 +5,8 @@
    Opcje: entry_id, mode: auto|dark|light, mirror (true = LUSTRO: poziom 0 na stale, calkowicie bez zapisu, `level` i PIN ignorowane; domyslnie false), level (0..3, nadpisuje PIN), screen (home|menu|config|kociol|palnik|co1..co4|cwu|bufor|solary|kaskada|magazyn|alarmy|info|test_wyjsc|statystyki|siec|internet|program; po dwukropku ":nastawy" = lista nastaw).
    Dane: websocket integracji pelletcan/{subscribe,read,write,alarms,devices,network,alarm_ack}; pliki z /pelletcan/ (model.json, model.min.json, app.json, layout.json, rules.json, access_levels.json, bm/, img/, ic_t/). Zapis do kotla wylacznie po akcji uzytkownika. */
 (() => {
-const BASE = "/pelletcan/", W = 480, H = 272;
+const __V = (() => { try { const e = performance.getEntriesByType("resource").find(x => /pelletcan-(classic|modern)-card\.js\?v=/.test(x.name)); const m = e && /[?&]v=([\w.\-]+)/.exec(e.name); return m ? m[1] : ""; } catch (_) { return ""; } })();   // wersja z adresu skryptu karty (?v=) -> dane i grafiki z adresu wersjonowanego (cache 31 dni, wydanie = nowy adres); brak wersji = adres bez cache jak dotad
+const BASE = __V ? "/pelletcan/v" + __V + "/" : "/pelletcan/", W = 480, H = 272;
 const KEYED = new Set([105, 59, 8, 9, 10, 34, 35, 36, 37, 38, 40, 41, 42, 65, 66, 67]);   // wskazniki: wersje przezroczyste (ic_t) uzywane jako maska LED
 const SCREEN_BY_ROW = { 0: "KOCIOL", 1: "PALNIK", 2: "OGRZEWANIE1", 3: "OGRZEWANIE2", 4: "OGRZEWANIE3", 5: "OGRZEWANIE4", 6: "CWU", 7: "SOLARY", 8: "BUFOR", 9: "KASKADA", 10: "MAGAZYN", 11: "ALARMY", 12: "INFO", 17: "TEST_WYJSC", 18: "STATYSTYKI", 19: "SIEC", 20: "INTERNET" };
 const NODE2ID = { KOCIOL: "kociol", PALNIK: "palnik", OGRZEWANIE1: "co1", OGRZEWANIE2: "co2", OGRZEWANIE3: "co3", OGRZEWANIE4: "co4", CWU: "cwu", SOLARY: "solary", BUFOR: "bufor", KASKADA: "kaskada", MAGAZYN: "magazyn" };
