@@ -265,7 +265,7 @@ class PelletCANModernCard extends HTMLElement {
     const k = this._v("0x3601"), cap = this._v("0x3600"); if (k === undefined || !(cap > 0)) return 0; return Math.max(0, Math.min(29, Math.floor(29 * Math.floor(100 * R(k) / R(cap)) / 100)));
   }
   _fuelRes() {   // REZERWA wg RE (fuel_dots.reserve, STRONG): flaga 0x3602 ('Is fuel reserve'; raw 256 = 0 => maska 0xFF) != 0 => ikona 'E' (bm53), kg w kolorze ostrzegawczym, kropki ukryte. Bez 0x3602 w odczycie (starszy modul/kociol): poprzednia regula INFERENCE (0x3603 > 0 i 0x3601 <= 0x3603)
-    const f = this._v("0x3602"); if (f !== undefined) return (R(f) & 255) !== 0; const res = this._v("0x3603") ?? 0, kg = this._v("0x3601"); return res > 0 && kg !== undefined && kg <= res;
+    const f = this._v("0x3602"); if (f !== undefined) return (R(f) & 255) !== 0; const res = this._v("0x3603") ?? 0, kg = this._v("0x3601"); return res > 0 && kg !== undefined && kg < res;   // MEASURED 2026-12-10: panel liczy 0x3602 = (0x3601 < 0x3603), scisle
   }
   _navHtml(cur) {   // dolna belka = belka oryginalu (Home, classic _home): 7 pol menu | paliwo (kg) | palnik | CO1 | CO2 | CWU | zasilanie; LED wg home_indicators.json (RE); pola nieskonfigurowane (CO wg 0x2105, CWU wg 0x2106) puste i nieaktywne
     const v = p => this._v(p), on = p => (v(p) ?? 0) !== 0, co = this._coCount(), cwu = this._cwuOn(), st = R(v("0x2007") ?? 0), ic = n => `<i class="ic2" style="--m:url(${this._bm(n)})"></i>`;

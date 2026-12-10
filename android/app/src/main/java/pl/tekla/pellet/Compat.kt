@@ -92,7 +92,7 @@ object FuelRe {
     fun px(fuel: Double, cap: Double): Int = (29 * pct(fuel, cap) / 100).coerceIn(0, 29)
     fun dots(px: Int): Int = when { px >= 25 -> 24; px >= 22 -> 19; px >= 17 -> 14; px >= 11 -> 9; px >= 7 -> 5; px >= 3 -> 2; else -> 0 }
     fun reserve(flag: Double?, fuel: Double, legacyReserveKg: Double?): Boolean =
-        if (flag != null) flag != 0.0 else (legacyReserveKg ?: 0.0) > 0.0 && fuel <= (legacyReserveKg ?: 0.0)
+        if (flag != null) flag != 0.0 else (legacyReserveKg ?: 0.0) > 0.0 && fuel < (legacyReserveKg ?: 0.0)   // MEASURED 2026-12-10 (reserve_rule_probe.py): panel liczy flage 0x3602 = (paliwo 0x3601 < rezerwa 0x3603), scisle
     /** Poziom ikony zasobnika 0..1 (= px/29, kwantyzacja jak w panelu); w rezerwie 0 (brak kropek). */
     fun level(fuel: Double, cap: Double, reserve: Boolean): Float = if (reserve) 0f else px(fuel, cap) / 29f
 }

@@ -1,0 +1,1666 @@
+{
+ "0x2001": {
+  "name": "Boiler temp[dC]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x2004": {
+  "name": "Boiler set result temp[C]",
+  "ustawiono": 60,
+  "przed": 7,
+  "po_zapisie": 60,
+  "po_czekaniu": 7,
+  "wynik": "nadpisane"
+ },
+ "0x2006": {
+  "name": "Burner external permission",
+  "ustawiono": 1,
+  "przed": 1,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x2007": {
+  "name": "Burner state",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x200A": {
+  "name": "Remote boiler 1 temp[dC]",
+  "ustawiono": 1,
+  "przed": 19990,
+  "po_zapisie": 1,
+  "po_czekaniu": 19990,
+  "wynik": "nadpisane"
+ },
+ "0x200B": {
+  "name": "Remote boiler 2 temp[dC]",
+  "ustawiono": 1,
+  "przed": 19990,
+  "po_zapisie": 1,
+  "po_czekaniu": 19990,
+  "wynik": "nadpisane"
+ },
+ "0x200C": {
+  "name": "Remote boiler 3 temp[dC]",
+  "ustawiono": 1,
+  "przed": 19990,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x200D": {
+  "name": "Remote boiler 1 requested temp[C]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x200E": {
+  "name": "Remote boiler 2 requested temp[C]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x200F": {
+  "name": "Remote boiler 3 requested temp[C]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x2016": {
+  "name": "Room measured temp",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x2017": {
+  "name": "Room measured temp",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x2018": {
+  "name": "Room measured temp",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x2019": {
+  "name": "Room measured temp",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x201A": {
+  "name": "Hot water 1 result temperature",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x2101": {
+  "name": "Solar power [W]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x2102": {
+  "name": "Solar temperature 2 [C]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x2103": {
+  "name": "Solar temperature 3 [C]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x2104": {
+  "name": "Solar temperature 4 [C]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x2109": {
+  "name": "Solar temperature 1 [C]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x2110": {
+  "name": "Hot water 1 measured temperature",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x2111": {
+  "name": "Hot water 1 needed temp. [C]",
+  "ustawiono": 1,
+  "przed": 7,
+  "po_zapisie": 1,
+  "po_czekaniu": 7,
+  "wynik": "nadpisane"
+ },
+ "0x2112": {
+  "name": "Buffer top measured temperature",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x2113": {
+  "name": "Buffer bottom measured temperature",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x2119": {
+  "name": "Exhaust gas temperature (2) [C]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x2120": {
+  "name": "Lambda oxygen [%]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x2122": {
+  "name": "Compatibility igneo solar pump state",
+  "ustawiono": 1,
+  "przed": 524303,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x2125": {
+  "name": "Device type",
+  "ustawiono": 1,
+  "przed": 1000070001,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x215F": {
+  "name": "Outside temperature",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x216A": {
+  "name": "Exchanger cleaning request",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x216F": {
+  "name": "CH mixer state",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x2170": {
+  "name": "VideRoom PIN",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x2211": {
+  "name": "",
+  "ustawiono": 1,
+  "przed": 7,
+  "po_zapisie": 1,
+  "po_czekaniu": 7,
+  "wynik": "nadpisane"
+ },
+ "0x2250": {
+  "name": "Burner brightness",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x2251": {
+  "name": "Burner storage feeder",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x2252": {
+  "name": "Burner burner feeder",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x2253": {
+  "name": "Burner igniter",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x2254": {
+  "name": "Burner blower",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x2260": {
+  "name": "Burner storage feeder work time during refuling [s]",
+  "ustawiono": 1,
+  "przed": 30,
+  "po_zapisie": 1,
+  "po_czekaniu": 30,
+  "wynik": "nadpisane"
+ },
+ "0x2267": {
+  "name": "Burner storage feeder left time during refuling [s]",
+  "ustawiono": 1,
+  "przed": 30,
+  "po_zapisie": 1,
+  "po_czekaniu": 30,
+  "wynik": "nadpisane"
+ },
+ "0x226C": {
+  "name": "Burner feeder temperature [dC]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x226D": {
+  "name": "Burner storage feeding time [dS]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x2276": {
+  "name": "Grate move indicator",
+  "ustawiono": 1,
+  "przed": 1,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x2277": {
+  "name": "Boiler pump state",
+  "ustawiono": 1,
+  "przed": 1,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x2278": {
+  "name": "Hot water pump state",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x2280": {
+  "name": "Buffer top set temperature",
+  "ustawiono": 25,
+  "przed": 0,
+  "po_zapisie": 25,
+  "po_czekaniu": 25,
+  "wynik": "trzyma"
+ },
+ "0x228C": {
+  "name": "Exhaust fan power",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x2299": {
+  "name": "CH pump state",
+  "ustawiono": 1,
+  "przed": 1,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x229A": {
+  "name": "CH pump state",
+  "ustawiono": 1,
+  "przed": 1,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x229B": {
+  "name": "CH pump state",
+  "ustawiono": 1,
+  "przed": 1,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x229C": {
+  "name": "CH pump state",
+  "ustawiono": 1,
+  "przed": 1,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x22AD": {
+  "name": "CH temp calc",
+  "ustawiono": 10,
+  "przed": 70,
+  "po_zapisie": 10,
+  "po_czekaniu": 70,
+  "wynik": "nadpisane"
+ },
+ "0x22AE": {
+  "name": "CH temp calc",
+  "ustawiono": 10,
+  "przed": 70,
+  "po_zapisie": 10,
+  "po_czekaniu": 70,
+  "wynik": "nadpisane"
+ },
+ "0x22AF": {
+  "name": "CH temp calc",
+  "ustawiono": 10,
+  "przed": 70,
+  "po_zapisie": 10,
+  "po_czekaniu": 70,
+  "wynik": "nadpisane"
+ },
+ "0x22B0": {
+  "name": "CH temp calc",
+  "ustawiono": 10,
+  "przed": 70,
+  "po_zapisie": 10,
+  "po_czekaniu": 70,
+  "wynik": "nadpisane"
+ },
+ "0x22B9": {
+  "name": "CH mixer state",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x22BA": {
+  "name": "CH mixer state",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x22BB": {
+  "name": "CH mixer state",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x22BC": {
+  "name": "CH mixer state",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x22F5": {
+  "name": "CH needed temp. [C]",
+  "ustawiono": 1,
+  "przed": 7,
+  "po_zapisie": 1,
+  "po_czekaniu": 7,
+  "wynik": "nadpisane"
+ },
+ "0x22F6": {
+  "name": "CH needed temp. [C]",
+  "ustawiono": 1,
+  "przed": 7,
+  "po_zapisie": 1,
+  "po_czekaniu": 7,
+  "wynik": "nadpisane"
+ },
+ "0x22F7": {
+  "name": "CH needed temp. [C]",
+  "ustawiono": 1,
+  "przed": 7,
+  "po_zapisie": 1,
+  "po_czekaniu": 7,
+  "wynik": "nadpisane"
+ },
+ "0x22F8": {
+  "name": "CH needed temp. [C]",
+  "ustawiono": 1,
+  "przed": 7,
+  "po_zapisie": 1,
+  "po_czekaniu": 7,
+  "wynik": "nadpisane"
+ },
+ "0x22FD": {
+  "name": "CH status",
+  "ustawiono": 1,
+  "przed": 5,
+  "po_zapisie": 1,
+  "po_czekaniu": 5,
+  "wynik": "nadpisane"
+ },
+ "0x22FE": {
+  "name": "CH status",
+  "ustawiono": 1,
+  "przed": 5,
+  "po_zapisie": 1,
+  "po_czekaniu": 5,
+  "wynik": "nadpisane"
+ },
+ "0x22FF": {
+  "name": "CH status",
+  "ustawiono": 1,
+  "przed": 5,
+  "po_zapisie": 1,
+  "po_czekaniu": 5,
+  "wynik": "nadpisane"
+ },
+ "0x2300": {
+  "name": "CH status",
+  "ustawiono": 1,
+  "przed": 5,
+  "po_zapisie": 1,
+  "po_czekaniu": 5,
+  "wynik": "nadpisane"
+ },
+ "0x2301": {
+  "name": "CH thermostat state",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x2302": {
+  "name": "CH thermostat state",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x2303": {
+  "name": "CH thermostat state",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x2304": {
+  "name": "CH thermostat state",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x2309": {
+  "name": "Room temp. radio sensor batt. volt [mV]",
+  "ustawiono": 1,
+  "przed": 5678,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x230A": {
+  "name": "Room temp. radio sensor batt. volt [mV]",
+  "ustawiono": 1,
+  "przed": 5678,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x230B": {
+  "name": "Room temp. radio sensor batt. volt [mV]",
+  "ustawiono": 1,
+  "przed": 5678,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x230C": {
+  "name": "Room temp. radio sensor batt. volt [mV]",
+  "ustawiono": 1,
+  "przed": 5678,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x230D": {
+  "name": "Room temp. radio sensor signal [%]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x230E": {
+  "name": "Room temp. radio sensor signal [%]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x230F": {
+  "name": "Room temp. radio sensor signal [%]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x2310": {
+  "name": "Room temp. radio sensor signal [%]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x2311": {
+  "name": "Room temp. radio sensor time since lasr rec.",
+  "ustawiono": 1,
+  "przed": 5742,
+  "po_zapisie": 1,
+  "po_czekaniu": 2,
+  "wynik": "nadpisane"
+ },
+ "0x2312": {
+  "name": "Room temp. radio sensor time since lasr rec.",
+  "ustawiono": 1,
+  "przed": 5743,
+  "po_zapisie": 1,
+  "po_czekaniu": 2,
+  "wynik": "nadpisane"
+ },
+ "0x2313": {
+  "name": "Room temp. radio sensor time since lasr rec.",
+  "ustawiono": 1,
+  "przed": 5744,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x2314": {
+  "name": "Room temp. radio sensor time since lasr rec.",
+  "ustawiono": 1,
+  "przed": 5744,
+  "po_zapisie": 1,
+  "po_czekaniu": 2,
+  "wynik": "nadpisane"
+ },
+ "0x2319": {
+  "name": "Room temp. radio sensor soft. ver. before dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x231A": {
+  "name": "Room temp. radio sensor soft. ver. before dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x231B": {
+  "name": "Room temp. radio sensor soft. ver. before dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x231C": {
+  "name": "Room temp. radio sensor soft. ver. before dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x231D": {
+  "name": "Room temp. radio sensor soft. ver. after dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x231E": {
+  "name": "Room temp. radio sensor soft. ver. after dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x231F": {
+  "name": "Room temp. radio sensor soft. ver. after dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x2320": {
+  "name": "Room temp. radio sensor soft. ver. after dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x299C": {
+  "name": "Burner blower RPM",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x300A": {
+  "name": "Sec. air mixer position [%]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x311C": {
+  "name": "Solar pump state",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x3120": {
+  "name": "Solar status",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x3127": {
+  "name": "Clean burner monit period [kg]",
+  "ustawiono": 1,
+  "przed": 300,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3128": {
+  "name": "Clean exchanger monit period [kg]",
+  "ustawiono": 1,
+  "przed": 1500,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3171": {
+  "name": "Buffer T1 measured temperature",
+  "ustawiono": 1,
+  "przed": 19990,
+  "po_zapisie": 1,
+  "po_czekaniu": 19990,
+  "wynik": "nadpisane"
+ },
+ "0x3172": {
+  "name": "Buffer T2 measured temperature",
+  "ustawiono": 1,
+  "przed": 19990,
+  "po_zapisie": 1,
+  "po_czekaniu": 19990,
+  "wynik": "nadpisane"
+ },
+ "0x3173": {
+  "name": "Buffer T3 measured temperature",
+  "ustawiono": 1,
+  "przed": 19990,
+  "po_zapisie": 1,
+  "po_czekaniu": 19990,
+  "wynik": "nadpisane"
+ },
+ "0x3174": {
+  "name": "Buffer internal energy [%]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x3333": {
+  "name": "Boiler pressure[mbar]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3519": {
+  "name": "Cascade current power lvel",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x351B": {
+  "name": "Cascade timer to inc power lvel [s]",
+  "ustawiono": 1,
+  "przed": 5678,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x351C": {
+  "name": "Cascade timer to dec power lvel [s]",
+  "ustawiono": 1,
+  "przed": 5678,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3522": {
+  "name": "External fuel storage motor 1 state",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x3523": {
+  "name": "External fuel storage motor 2 state",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x3524": {
+  "name": "External fuel storage level sens. state",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x352A": {
+  "name": "Ext. fuel stor. reserve sens. state",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3602": {
+  "name": "Is fuel reserve",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x3607": {
+  "name": "Reserve sensor state",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x3608": {
+  "name": "Statistics - Ignition cnt",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3609": {
+  "name": "Statistics - Avg ignition time [s]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3610": {
+  "name": "Statistics - Avg burner power [%]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3611": {
+  "name": "Feeder 1 total work time [h]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x3612": {
+  "name": "Feeder 2 total work time [h]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x3613": {
+  "name": "Average oxygen for 30% pwr [%]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3614": {
+  "name": "Average oxygen for 50% pwr [%]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3615": {
+  "name": "Average oxygen for 70% pwr [%]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3616": {
+  "name": "Average oxygen for 90% pwr [%]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3617": {
+  "name": "Statistics - Grate cleaning count",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3618": {
+  "name": "Statistics - Exchanger cleaning count",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3619": {
+  "name": "Statistics - Boiler overheat count",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3620": {
+  "name": "Inside temp [C] CAN IO 5",
+  "ustawiono": 1,
+  "przed": 5678,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3621": {
+  "name": "Inside temp [C] CAN IO 6",
+  "ustawiono": 1,
+  "przed": 5678,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3622": {
+  "name": "Inside temp [C] CAN IO 7",
+  "ustawiono": 1,
+  "przed": 5678,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3623": {
+  "name": "Inside temp [C] CAN IO 4",
+  "ustawiono": 1,
+  "przed": 5678,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3624": {
+  "name": "Inside temp [C] CAN IO 3",
+  "ustawiono": 1,
+  "przed": 5678,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3625": {
+  "name": "Inside temp [C] CAN IO 2",
+  "ustawiono": 1,
+  "przed": 5678,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3626": {
+  "name": "Inside temp [C] CAN IO 1",
+  "ustawiono": 1,
+  "przed": 5678,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3627": {
+  "name": "Inside temp [C] CAN IO 0",
+  "ustawiono": 1,
+  "przed": 5678,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3628": {
+  "name": "Statistics - total energy produced [kWh]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x362A": {
+  "name": "Statistics - reset count",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x362C": {
+  "name": "Total grate unblock try count",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3630": {
+  "name": "CAN IO 0 sw. ver. before dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3631": {
+  "name": "CAN IO 1 sw. ver. before dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3632": {
+  "name": "CAN IO 2 sw. ver. before dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3633": {
+  "name": "CAN IO 3 sw. ver. before dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3634": {
+  "name": "CAN IO 4 sw. ver. before dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3635": {
+  "name": "CAN IO 5 sw. ver. before dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3636": {
+  "name": "CAN IO 6 sw. ver. before dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3637": {
+  "name": "CAN IO 7 sw. ver. before dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3638": {
+  "name": "CAN IO 0 sw. ver. after dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3639": {
+  "name": "CAN IO 1 sw. ver. after dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x363A": {
+  "name": "CAN IO 2 sw. ver. after dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x363B": {
+  "name": "CAN IO 3 sw. ver. after dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x363C": {
+  "name": "CAN IO 4 sw. ver. after dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x363D": {
+  "name": "CAN IO 5 sw. ver. after dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x363E": {
+  "name": "CAN IO 6 sw. ver. after dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x363F": {
+  "name": "CAN IO 7 sw. ver. after dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3640": {
+  "name": "Inside temp [C] CAN IO Mini 0",
+  "ustawiono": 1,
+  "przed": 5678,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3648": {
+  "name": "CAN IO Mini 0 sw. ver. before dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3650": {
+  "name": "CAN IO Mini 0 sw. ver. after dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3658": {
+  "name": "CAN IO Big sw. ver. before dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3659": {
+  "name": "CAN IO Big sw. ver. after dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x365A": {
+  "name": "Lambda module sw. ver. before dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x365B": {
+  "name": "Lambda module sw. ver. after dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x365C": {
+  "name": "Vide room 1 sw. ver. before dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x365D": {
+  "name": "Vide room 2 sw. ver. before dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x365E": {
+  "name": "Vide room 3 sw. ver. before dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x365F": {
+  "name": "Vide room 4 sw. ver. before dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3660": {
+  "name": "Vide room 1 sw. ver. after dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3661": {
+  "name": "Vide room 2 sw. ver. after dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3662": {
+  "name": "Vide room 3 sw. ver. after dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3663": {
+  "name": "Vide room 4 sw. ver. after dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3664": {
+  "name": "soft. version",
+  "ustawiono": 1,
+  "przed": 2213,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3665": {
+  "name": "igneTouch boiler short name",
+  "ustawiono": 1,
+  "przed": 5678,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3666": {
+  "name": "Airflowmeter 1 sw. ver. before dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3667": {
+  "name": "Airflowmeter 1 sw. ver. after dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x366A": {
+  "name": "RadioGateway sw. ver. before dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x366B": {
+  "name": "RadioGateway sw. ver. after dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3706": {
+  "name": "Current burner power [dkW]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x3710": {
+  "name": "Fuel consumption [Dkg/h]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3711": {
+  "name": "Time to grate cleaning [min]",
+  "ustawiono": 1,
+  "przed": 180,
+  "po_zapisie": 1,
+  "po_czekaniu": 180,
+  "wynik": "nadpisane"
+ },
+ "0x371A": {
+  "name": "Airflowmeter 1 flow",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 52476,
+  "wynik": "nadpisane"
+ },
+ "0x371C": {
+  "name": "Boiler efficiency [d%]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x371D": {
+  "name": "Oxygen target [0.1%]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x371E": {
+  "name": "Airflowmeter 2 flow",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 52476,
+  "wynik": "nadpisane"
+ },
+ "0x371F": {
+  "name": "Lambda oxygen averaged [%]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 65535,
+  "wynik": "nadpisane"
+ },
+ "0x3721": {
+  "name": "Outside temperature averaged",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3724": {
+  "name": "Out temp. radio sensor batt. volt [mV]",
+  "ustawiono": 1,
+  "przed": 5678,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3725": {
+  "name": "Out temp. radio sensor signal [%]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3726": {
+  "name": "Out temp. radio sensor time since lasr rec.",
+  "ustawiono": 1,
+  "przed": 5824,
+  "po_zapisie": 1,
+  "po_czekaniu": 2,
+  "wynik": "nadpisane"
+ },
+ "0x3728": {
+  "name": "Is reset required",
+  "ustawiono": 1,
+  "przed": 1,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3729": {
+  "name": "Is summer time",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x372B": {
+  "name": "Out temp. radio sensor sw. ver. before dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x372C": {
+  "name": "Out temp. radio sensor sw. ver. after dot",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x372D": {
+  "name": "",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x372E": {
+  "name": "[m%]",
+  "ustawiono": 70000,
+  "przed": 100000,
+  "po_zapisie": 70000,
+  "po_czekaniu": 70000,
+  "wynik": "trzyma"
+ },
+ "0x373C": {
+  "name": "",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x373D": {
+  "name": "",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x373F": {
+  "name": "",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x3740": {
+  "name": "",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x3744": {
+  "name": "",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x3745": {
+  "name": "",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x3746": {
+  "name": "",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x3749": {
+  "name": "Hot water circular pump state",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x4000": {
+  "name": "Boiler return temp [dC]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x4001": {
+  "name": "CH temp measured",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x4002": {
+  "name": "CH temp measured",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x4003": {
+  "name": "CH temp measured",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x4004": {
+  "name": "CH temp measured",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x4005": {
+  "name": "Burner power [%]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x4006": {
+  "name": "Power regulator [%]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 1,
+  "wynik": "trzyma"
+ },
+ "0x4007": {
+  "name": "Blower power [%]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x4008": {
+  "name": "Burning type active",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x4009": {
+  "name": "Exhaust gas temperature (2) [C]",
+  "ustawiono": 1,
+  "przed": 0,
+  "po_zapisie": 1,
+  "po_czekaniu": 0,
+  "wynik": "nadpisane"
+ },
+ "0x404D": {
+  "name": "Number of alarms",
+  "ustawiono": 1,
+  "przed": 3,
+  "po_zapisie": 1,
+  "po_czekaniu": 3,
+  "wynik": "nadpisane"
+ }
+}

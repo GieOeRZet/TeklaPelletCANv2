@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3393 (dokumentów: 591, pozostałych: 2802).
+Pliki: 3397 (dokumentów: 591, pozostałych: 2806).
 
 ## Dokumenty (.md, .txt)
 
@@ -762,7 +762,7 @@ Pliki: 3393 (dokumentów: 591, pozostałych: 2802).
 | `RE_BINARKA_PELNA_POKRYCIE.md` | RE binarki pelnej: MAPA POKRYCIA (etap 1) | 11 KB |
 | `RE_BINARKA_PELNA_ROZNICE.md` | RE binarki pelnej: ROZNICE binarka vs model produktowy (etap 3) | 4 KB |
 | `RE_CAN_PANEL_PARAMETRY_2026-12-08.md` | RE: ustawienia CAN panelu Estyma (FW2213TK) a nasz modul (2026-12-08) | 15 KB |
-| `RE_UZUPELNIENIA_EDYTORY_PROGI_2026-12-08.md` | RE: edytory tekstu, progi i reguly (uzupelnienie 2026-12-08) | 10 KB |
+| `RE_UZUPELNIENIA_EDYTORY_PROGI_2026-12-08.md` | RE: edytory tekstu, progi i reguly (uzupelnienie 2026-12-08) | 12 KB |
 | `RE_UZUPELNIENIA_KASKADA_MAGAZYN_INFO_BUFOR_2026-12-08.md` | RE: Kaskada, Magazyn, Info (linie 2-3), Bufor T1-T3 (uzupelnienie 2026-12-08) | 11 KB |
 | `STATUS.md` | Status prac (aktualizacja: 2026-12-03, wersja 0.5.34) | 8 KB |
 | `TABELE_NASTAW.md` | Tabele nastaw kotłów Tekla i kalkulator czasu podawania (aplikacja Android) | 5 KB |
@@ -900,7 +900,7 @@ Pliki: 3393 (dokumentów: 591, pozostałych: 2802).
 | `analiza/rejestry/archiwum` | 1 | 130 KB | .csv ×1 |
 | `analiza/software/model` | 1 | 4 KB | .py ×1 |
 | `analiza/software/re_harness` | 8 | 8 KB | .py ×8 |
-| `analiza/tools` | 258 | 795 KB | .py ×254, .sh ×3, .js ×1 |
+| `analiza/tools` | 260 | 798 KB | .py ×256, .sh ×3, .js ×1 |
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
@@ -948,7 +948,7 @@ Pliki: 3393 (dokumentów: 591, pozostałych: 2802).
 | `esp/main` | 18 | 119 KB | .hpp ×9, .cpp ×8, .yml ×1 |
 | `tools` | 22 | 132 KB | .py ×18, .sh ×3, .yml ×1 |
 | `tools/bg_base` | 3 | 31 KB | .webp ×2, .png ×1 |
-| `tools/card_dev` | 59 | 164 KB | .json ×27, .js ×19, .py ×11, .html ×2 |
+| `tools/card_dev` | 61 | 168 KB | .json ×28, .js ×20, .py ×11, .html ×2 |
 | `tools/mock` | 6 | 52 KB | .js ×2, .json ×2, (bez) ×1, .py ×1 |
 | `tools/test` | 3 | 15 KB | .py ×2, .js ×1 |
 | `ui/assets` | 156 | 259 KB | .png ×156 |

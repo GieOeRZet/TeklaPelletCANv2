@@ -2,6 +2,10 @@
 
 Osobna linia wersji (plik `versions/ha`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.53 — rezerwa paliwa jak w panelu
+
+- Karty classic i modern: gdy moduł nie zwraca flagi `0x3602`, ikona „E” (rezerwa) pojawia się, gdy paliwo `0x3601` jest **mniejsze** od rezerwy `0x3603` (wcześniej: mniejsze lub równe). MEASURED w emulatorze: panel liczy flagę ściśle (`<`), a rezerwa 0 nie włącza jej nigdy. Test: `tools/card_dev/reserve_click.js`.
+
 ## 0.5.52 — pora roku na Pulpicie liczona jak w panelu
 
 - Karty classic i modern: ikona lato/zima w nagłówku Pulpitu liczona lokalnie tak jak w panelu (MEASURED w emulatorze): z uśrednionej temperatury zewnętrznej `0x3721` z histerezą 2 °C wokół progu `0x372A` (domyślnie 18 °C): lato od ≥ progu, zima od ≤ progu − 2 °C. Flaga `0x3729` z kotła jest ignorowana (panel nie przyjmuje jej z CAN). Wcześniej na kotłach bez `0x3729` ikona zawsze pokazywała zimę. Test: `tools/card_dev/season_click.js`.

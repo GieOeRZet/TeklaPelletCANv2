@@ -2,6 +2,10 @@
 
 Osobna linia wersji (plik `versions/android`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.55 — rezerwa paliwa jak w panelu
+
+- Zasobnik paliwa: „rezerwa” gdy paliwo jest **mniejsze** od rezerwy `0x3603` (bez flagi `0x3602` z modułu; wcześniej mniejsze lub równe), zgodnie z pomiarem w emulatorze panelu.
+
 ## 0.5.54 — Energia na Kotle wg typu licznika
 
 - Wskaźnik „Energia” na ekranie Kotła widoczny wg typu licznika energii (`0x3629` ≠ 0), jak w panelu (MEASURED w emulatorze), a nie wg wartości energii `0x3628`.
