@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3397 (dokumentów: 591, pozostałych: 2806).
+Pliki: 3400 (dokumentów: 591, pozostałych: 2809).
 
 ## Dokumenty (.md, .txt)
 
@@ -738,9 +738,9 @@ Pliki: 3397 (dokumentów: 591, pozostałych: 2806).
 | `DANE_MODEL_ZMIANY_2026-12-08.md` | Dane modelu: zmiany z RE 2026-12-08 i specyfikacja dla kart oraz Androida | 10 KB |
 | `ENCJE_HA_POKRYCIE.md` | Integracja HA — pokrycie encjami względem panelu Estyma (przegląd 2026-12-03, wersja 0.5.37) | 3 KB |
 | `ESP_API_V2.md` | ESP_API_V2 - specyfikacja (WERSJA ROBOCZA do akceptacji przez wlasciciela) | 15 KB |
-| `HANDOFF_2026-12-08.md` | Przekazanie sesji (2026-12-08) | 14 KB |
+| `HANDOFF_2026-12-10.md` | Przekazanie sesji (2026-12-10) | 16 KB |
 | `HA_ABSENT.md` | Ukrywanie nieobecnych parametrow: Home Assistant i WWW lite | 2 KB |
-| `INDEKS_RE_GDZIE_SPRAWDZAC.md` | Indeks RE: gdzie sprawdzać, zanim zmienimy zachowanie | 6 KB |
+| `INDEKS_RE_GDZIE_SPRAWDZAC.md` | Indeks RE: gdzie sprawdzać, zanim zmienimy zachowanie | 8 KB |
 | `INSTRUKCJA_BUDOWY_NIEZALEZNEJ.md` | Instrukcja: jak złożyć własną aplikację / oprogramowanie z zasobów tego repozytorium | 10 KB |
 | `KARTA_ABSENT.md` | Karty HA: ukrywanie parametrow nieobecnych w kotle | 5 KB |
 | `KARTA_MIRROR.md` | Opcja karty `mirror: true` (tryb LUSTRA) | 4 KB |
@@ -879,13 +879,13 @@ Pliki: 3397 (dokumentów: 591, pozostałych: 2806).
 |---|---|---|---|
 | `(korzeń)` | 2 | 322 B | (bez) ×1, .json ×1 |
 | `.claude` | 1 | 144 B | .json ×1 |
-| `.github/workflows` | 5 | 22 KB | .yml ×5 |
+| `.github/workflows` | 5 | 23 KB | .yml ×5 |
 | `analiza` | 3 | 1986 KB | (bez) ×2, .bin ×1 |
 | `analiza/DOKUMENTACJA` | 1 | 3 KB | .tsv ×1 |
 | `analiza/NewEstyma` | 1 | 47 KB | .json ×1 |
 | `analiza/NewEstyma/porzadek` | 4 | 198 KB | .csv ×4 |
 | `analiza/NewEstyma/porzadek_lokalny` | 3 | 219 KB | .csv ×3 |
-| `analiza/analiza_archiwum/FW2213TK-2026-11-22` | 788 | 49583 KB | .png ×410, .json ×282, .csv ×87, .bin ×6 |
+| `analiza/analiza_archiwum/FW2213TK-2026-11-22` | 789 | 49613 KB | .png ×410, .json ×283, .csv ×87, .bin ×6 |
 | `analiza/analiza_archiwum/FW2213TK-2026-11-24` | 6 | 356 KB | .json ×6 |
 | `analiza/docs/img` | 4 | 810 KB | .png ×4 |
 | `analiza/docs/install` | 2 | 4 KB | .html ×1, .json ×1 |
@@ -900,7 +900,7 @@ Pliki: 3397 (dokumentów: 591, pozostałych: 2806).
 | `analiza/rejestry/archiwum` | 1 | 130 KB | .csv ×1 |
 | `analiza/software/model` | 1 | 4 KB | .py ×1 |
 | `analiza/software/re_harness` | 8 | 8 KB | .py ×8 |
-| `analiza/tools` | 260 | 798 KB | .py ×256, .sh ×3, .js ×1 |
+| `analiza/tools` | 261 | 800 KB | .py ×257, .sh ×3, .js ×1 |
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
@@ -948,7 +948,7 @@ Pliki: 3397 (dokumentów: 591, pozostałych: 2806).
 | `esp/main` | 18 | 119 KB | .hpp ×9, .cpp ×8, .yml ×1 |
 | `tools` | 22 | 132 KB | .py ×18, .sh ×3, .yml ×1 |
 | `tools/bg_base` | 3 | 31 KB | .webp ×2, .png ×1 |
-| `tools/card_dev` | 61 | 168 KB | .json ×28, .js ×20, .py ×11, .html ×2 |
+| `tools/card_dev` | 62 | 170 KB | .json ×28, .js ×21, .py ×11, .html ×2 |
 | `tools/mock` | 6 | 52 KB | .js ×2, .json ×2, (bez) ×1, .py ×1 |
 | `tools/test` | 3 | 15 KB | .py ×2, .js ×1 |
 | `ui/assets` | 156 | 259 KB | .png ×156 |
