@@ -91,3 +91,7 @@ Brak sprzecznosci (przy sprzecznosci wygrywa binarka). **Czego brakuje w `vendor
 2. Okres pollera i wywolujacy skan tozsamosci `0x801F8CA` (jedyne dane: emulacja, PASS 43).
 3. Rzeczywisty kwarc HSE (8 MHz wg stalej; nie sprawdzono na plytce) i rzeczywiste opoznienie transceivera.
 4. Pomiar na prawdziwej magistrali: czas odpowiedzi kotla, `EFLG`/`REC` naszego MCP2515, `RX0OVR` w seriach panelu.
+
+## Uzupelnienie 2026-12-10: rola panelu i modulu "BIG" (pomiar przez HA na kotle wlasciciela)
+- Konfiguracja kotla wlasciciela: `0x3500` ("Glowny modul IO") = **0 = BIG**, `0x3501` (Autokonfiguracja) = 0, `0x350A` (czujnik powrotu) = 1, `0x3606` = 0; `0x3502` (modul rozszerzajacy CO) i `0x372A`/`0x372F`/`0x3747` nie sa zwracane (starszy firmware). Temperatura powrotu `0x4000` jest dostarczana z kanalu 5 wezla **0x56 (CAN IO BIG)** przez PDO (RE `live_sources.json`) - BIG to osobny wezel czujnikowo-wykonawczy; logike (menu, nastawy, alarmy 50/51, presety modeli) trzyma panel z FW2213TK (wezel 4), czyli binarka, ktora mamy. Wlasciciel: panel = glowny sterownik, BIG = IO (zgodne z RE).
+- Nieustalone nadal: **kto** nadaje do panelu flagi "z zewnatrz" (np. `0x3729` Is summer time, `0x3628`/`0x3333`); brak odwolan do rekordu `0x3729` w kodzie panelu (`bin_pid_users.py`) wskazuje, ze zapisuje ja handler RX CAN `0x08072B22`, a nie logika panelu. `/api/network` modulu pokazuje dzis tylko "Kociol (4)" i modul ESP - lista widzianych wezlow (hb 0x7xx) wymagalaby rozszerzenia firmware modulu.

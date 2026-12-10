@@ -761,8 +761,8 @@ Pliki: 3392 (dokumentów: 591, pozostałych: 2801).
 | `RE_BINARKA_PELNA_PODSUMOWANIE.md` | RE binarki pelnej: PODSUMOWANIE (etap 6) | 4 KB |
 | `RE_BINARKA_PELNA_POKRYCIE.md` | RE binarki pelnej: MAPA POKRYCIA (etap 1) | 11 KB |
 | `RE_BINARKA_PELNA_ROZNICE.md` | RE binarki pelnej: ROZNICE binarka vs model produktowy (etap 3) | 4 KB |
-| `RE_CAN_PANEL_PARAMETRY_2026-12-08.md` | RE: ustawienia CAN panelu Estyma (FW2213TK) a nasz modul (2026-12-08) | 14 KB |
-| `RE_UZUPELNIENIA_EDYTORY_PROGI_2026-12-08.md` | RE: edytory tekstu, progi i reguly (uzupelnienie 2026-12-08) | 9 KB |
+| `RE_CAN_PANEL_PARAMETRY_2026-12-08.md` | RE: ustawienia CAN panelu Estyma (FW2213TK) a nasz modul (2026-12-08) | 15 KB |
+| `RE_UZUPELNIENIA_EDYTORY_PROGI_2026-12-08.md` | RE: edytory tekstu, progi i reguly (uzupelnienie 2026-12-08) | 10 KB |
 | `RE_UZUPELNIENIA_KASKADA_MAGAZYN_INFO_BUFOR_2026-12-08.md` | RE: Kaskada, Magazyn, Info (linie 2-3), Bufor T1-T3 (uzupelnienie 2026-12-08) | 11 KB |
 | `STATUS.md` | Status prac (aktualizacja: 2026-12-03, wersja 0.5.34) | 8 KB |
 | `TABELE_NASTAW.md` | Tabele nastaw kotłów Tekla i kalkulator czasu podawania (aplikacja Android) | 5 KB |
