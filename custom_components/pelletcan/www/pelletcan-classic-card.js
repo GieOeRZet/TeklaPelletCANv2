@@ -139,7 +139,7 @@ class PelletCANClassicCard extends HTMLElement {
     const day = this._rt(box, [55, 5, 370, 25], 1, 1); [[clock, "czas", 0, 90], [day, "data", 160, 160]].forEach(([e, k, x, wd]) => { if (this.mirror) return; const h = this._el("div", "", { position: "absolute", left: x + "px", top: "0px", width: wd + "px", height: "45px", cursor: "pointer" }); h.onclick = () => this._timeDialog(k); box.append(h); });   // klik: czas (x<90) / data (160..320) jak w panelu (okna Ustaw czas / Ustaw date)
      U(day, "t", () => ["Niedziela", "Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota"][new Date().getDay()]);
     // pogoda (prawy gorny rog): widoczna gdy 0x3505 != 0; ikona pory roku 180 (lato, 0x3729==1) / 181; linie: 0x215F i srednia 0x3721
-    const wv = () => (pv("0x3505") ?? 1) !== 0 && pv("0x215F") !== undefined, wi = pic(181, 360, 7); U(wi, "img", () => wv() ? this._bm(pv("0x3729") === 1 ? 180 : 181) : "");
+    const wv = () => (pv("0x3505") ?? 1) !== 0 && pv("0x215F") !== undefined, wi = pic(181, 360, 7); U(wi, "img", () => wv() ? this._bm(this._season() ? 180 : 181) : "");
     const w1 = this._rt(box, [403, 6, 100, 25], 1, 0), w2 = this._rt(box, [403, 28, 100, 25], 1, 0); U(w1, "t", () => wv() ? pv("0x215F").toFixed(1) : ""); U(w2, "t", () => wv() && pv("0x3721") !== undefined ? pv("0x3721").toFixed(1) : "");
     // znacznik alarmu (widget 0x2001b29c, przycisk bm 2 = pomaranczowe kolo z "!", 27x27 w (433,143), domyslnie ukryty): widoczny, gdy w historii jest alarm AKTYWNY (bit 16) lub NIEPOTWIERDZONY (bit 17) - funkcja panelu 0x080472B0 (RE PASS 53); dotkniecie otwiera historie alarmow (INFERENCE: przycisk dotykowy, akcja nie zmierzona)
     const am = pic(2, 433, 143); am.style.cursor = "pointer"; am.style.pointerEvents = "auto"; U(am, "disp", () => !!this._almAny); am.onclick = () => this._go(this._stack.concat(["SCR:ALARMY:Historia alarmow:ALARMY:11"]));
@@ -412,6 +412,10 @@ class PelletCANClassicCard extends HTMLElement {
     }
     this._ruleLayer(box, node, items, id, RS, pv);
     s.append(box); this._fit();
+  }
+  _season() {   // pora roku jak w panelu (MEASURED w emulatorze 2026-12-10, docs/RE_UZUPELNIENIA_EDYTORY_PROGI): flage "Is summer time" 0x3729 LICZY PANEL (nie przyjmuje jej z CAN) ze sredniej temp. zewn. 0x3721 (nie 0x215F) z histereza 2 C wokol progu T = 0x372A (domyslnie 18): lato od >= T, zima od <= T-2, pomiedzy zostaje poprzedni stan (start: zima)
+    const x = this._live["0x3721"]; if (typeof x !== "number") return !!this._summer; const T = this._live["0x372A"] ?? this._read["0x372A"] ?? 18;
+    if (x >= T) this._summer = true; else if (x <= T - 2) this._summer = false; return !!this._summer;
   }
   _rulePoll(pids) {   // PID-y regul spoza zestawu live: odczyt ws 'pelletcan/read' (porcje po 12), cache w this._read, odswiezanie co 5 s
     if (!this._hass || !pids || !pids.length) return; const miss = pids.filter(p => this._live[p] === undefined); if (!miss.length || (this._rpAt && Date.now() - this._rpAt < 5000)) return; this._rpAt = Date.now();

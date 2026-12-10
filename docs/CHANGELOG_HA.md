@@ -2,6 +2,10 @@
 
 Osobna linia wersji (plik `versions/ha`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.52 — pora roku na Pulpicie liczona jak w panelu
+
+- Karty classic i modern: ikona lato/zima w nagłówku Pulpitu liczona lokalnie tak jak w panelu (MEASURED w emulatorze): z uśrednionej temperatury zewnętrznej `0x3721` z histerezą 2 °C wokół progu `0x372A` (domyślnie 18 °C): lato od ≥ progu, zima od ≤ progu − 2 °C. Flaga `0x3729` z kotła jest ignorowana (panel nie przyjmuje jej z CAN). Wcześniej na kotłach bez `0x3729` ikona zawsze pokazywała zimę. Test: `tools/card_dev/season_click.js`.
+
 ## 0.5.51 — Energia na Kotle wg typu licznika
 
 - Karty classic i modern: wiersz „Energia łącznie [kWh]” na ekranie Kotła pokazuje się wg typu licznika energii (`0x3629` ≠ 0), a nie wg wartości energii `0x3628` (MEASURED w emulatorze panelu): przy typie licznika 2 i energii 0 panel pokazuje „=0”, a przy typie 0 ukrywa wiersz nawet gdy energia jest niezerowa. Test: `tools/card_dev/energia_click.js`.

@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3392 (dokumentów: 591, pozostałych: 2801).
+Pliki: 3393 (dokumentów: 591, pozostałych: 2802).
 
 ## Dokumenty (.md, .txt)
 
@@ -900,7 +900,7 @@ Pliki: 3392 (dokumentów: 591, pozostałych: 2801).
 | `analiza/rejestry/archiwum` | 1 | 130 KB | .csv ×1 |
 | `analiza/software/model` | 1 | 4 KB | .py ×1 |
 | `analiza/software/re_harness` | 8 | 8 KB | .py ×8 |
-| `analiza/tools` | 257 | 793 KB | .py ×253, .sh ×3, .js ×1 |
+| `analiza/tools` | 258 | 795 KB | .py ×254, .sh ×3, .js ×1 |
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
@@ -928,7 +928,7 @@ Pliki: 3392 (dokumentów: 591, pozostałych: 2801).
 | `archiwum_v1/web/img` | 194 | 1038 KB | .png ×190, .webp ×3, .svg ×1 |
 | `archiwum_v1/web/js` | 7 | 123 KB | .js ×7 |
 | `archiwum_v1/web/test` | 8 | 71 KB | .js ×5, .html ×1, .py ×1, .json ×1 |
-| `custom_components/pelletcan` | 442 | 2095 KB | .png ×394, .json ×26, .py ×15, .woff2 ×2 |
+| `custom_components/pelletcan` | 442 | 2096 KB | .png ×394, .json ×26, .py ×15, .woff2 ×2 |
 | `data` | 6 | 689 KB | .json ×6 |
 | `docs` | 1 | 822 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |

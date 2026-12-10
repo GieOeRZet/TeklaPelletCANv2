@@ -210,6 +210,10 @@ class PelletCANModernCard extends HTMLElement {
     if (Array.isArray(v._absent)) { this._absSeen = true; v._absent.forEach(p => { p = this._pidN(p); if (typeof p === "string" && p.startsWith("0x") && !this._absent.has(p) && v[p] === undefined) { this._absent.add(p); delete this._read[p]; } }); }
   }
   _isAbsent(p) { p = this._pidN(p); return !!p && this._absent.has(p) && this._live[p] === undefined; }   // parametr nieobecny w kotle (wg _absent) i bez wartosci z feedu live
+  _season() {   // pora roku jak w panelu (MEASURED w emulatorze 2026-12-10): flaga "Is summer time" 0x3729 liczona w PANELU ze sredniej temp. zewn. 0x3721 z histereza 2 C wokol progu T = 0x372A (domyslnie 18): lato od >= T, zima od <= T-2, pomiedzy poprzedni stan (start: zima)
+    const x = this._v("0x3721"); if (typeof x !== "number") return !!this._summer; const T = this._v("0x372A") ?? 18;
+    if (x >= T) this._summer = true; else if (x <= T - 2) this._summer = false; return !!this._summer;
+  }
   _rowAbsent(n) { return !!n.pid && this._isAbsent(n.pid); }
   _poll(pids, times) {   // kilka odczytow co 1,5 s (wartosci ustawiane w kotle przez inne klienty; modul czyta w tle)
     if (!this._hass || !pids.length) return; const cur = this._cur(), chunks = []; for (let i = 0; i < pids.length; i += 12) chunks.push(pids.slice(i, i + 12));
@@ -246,7 +250,7 @@ class PelletCANModernCard extends HTMLElement {
     const f0 = frames[0]; return `<div class="slot"><i class="led${on ? " on" : ""}" style="--m:url(${ledImg(f0)})" data-fr="${frames.join(",")}" data-per="${per}" ${on ? 'data-an="1"' : ""}></i>${extra || ""}<span class="lb">${esc(label || "")}</span></div>`;
   }
   _hdHtml(title, sub) {
-    const home = title === null, conn = this._conn === true, lv = this.level, w1 = this._v("0x215F"), w2 = this._v("0x3721"), wx = home && (this._v("0x3505") ?? 1) !== 0 && w1 !== undefined ? `<span style="margin-right:12px">${this._v("0x3729") === 1 ? "☀" : "❄"} ${fx(w1)}°C${w2 !== undefined ? " · śr. " + fx(w2) + "°C" : ""}</span>` : "";   // pogoda (jak Home panelu): 0x215F, srednia 0x3721, pora roku 0x3729
+    const home = title === null, conn = this._conn === true, lv = this.level, w1 = this._v("0x215F"), w2 = this._v("0x3721"), wx = home && (this._v("0x3505") ?? 1) !== 0 && w1 !== undefined ? `<span style="margin-right:12px">${this._season() ? "☀" : "❄"} ${fx(w1)}°C${w2 !== undefined ? " · śr. " + fx(w2) + "°C" : ""}</span>` : "";   // pogoda (jak Home panelu): 0x215F, srednia 0x3721, pora roku 0x3729
     // WSKAZNIKI HOME wg RE (home_indicators.json: reset_wymagany_0x3728, wifi_0x373D_0x373C, czujnik_radiowy_zewn; uzupelnienia_edytory_progi.json home_indicators): (a) 0x3728 != 0 -> ikona bm156 'reset wymagany' (MEASURED); (b) WiFi: 0x373D 0 ukryta, 1 animacja laczenia bm153..155 (tempo INFERENCE), 2 wg sily 0x373C: <33 bm155, 33..65 bm154, >=66 bm153 (MEASURED + STRONG); (c) przy 0x3505 == 2 wiersz czujnika radiowego: 0x3725 %, 0x3724 mV, 0x3726 s, wersja 0x372B.0x372C (MEASURED). Uklad modern wlasny (naglowek), dane z RE.
     const ind = [], icn = (bm, extra, col) => `<i class="led on" ${extra || ""} style="${col ? "background:" + col + ";" : ""}--m:url(${ledImg(bm)});display:inline-block;width:16px;height:16px;margin:0 8px 0 0;vertical-align:middle"></i>`;
     if (home) { if ((this._v("0x3728") ?? 0) !== 0) ind.push(icn(156, 'title="Reset wymagany"', "var(--bad)"));

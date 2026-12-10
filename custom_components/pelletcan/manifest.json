@@ -1,7 +1,7 @@
 {
   "domain": "pelletcan",
   "name": "PelletCAN",
-  "version": "0.5.51",
+  "version": "0.5.52",
   "documentation": "https://github.com/GieOeRZet/TeklaPelletHA_v2",
   "issue_tracker": "https://github.com/GieOeRZet/TeklaPelletHA_v2/issues",
   "codeowners": [
