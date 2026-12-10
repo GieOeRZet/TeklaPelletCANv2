@@ -60,3 +60,14 @@ Katalog `analiza/NewEstyma/`:
 
 ## Przykład z błędu (żeby nie powtórzyć)
 Czas podajnika (PID `0x226D`) w karcie classic był pokazywany, gdy sama wartość ≠ 0. Źródła: `RAPORT_POSTEPU.md` („widoczność komórki = wartość PID ≠ 0”), `real_panel_screens.json` (PALNIK: liczba `0x226D` jako `number_above` komórki podajnika `0x2251`) i `REJESTRY.md` v1 (`0x226D` = 0, gdy podajnik nie pracuje). Wszystkie trzy wskazywały, że liczba znika z komórką. Poprawka dopiero po obserwacji właściciela; sprawdzenie w RE powinno być pierwsze.
+
+## Ustalenia 2026-12-10 (gdzie szukać)
+| Temat | Źródło |
+|---|---|
+| Rola panelu (węzeł 4, główny sterownik) i modułu „CAN IO BIG” (węzeł `0x56`), pomiar `0x3500` | `RE_CAN_PANEL_PARAMETRY_2026-12-08.md` (uzupełnienie 2026-12-10), `analiza/NewEstyma/AUDIT_SIEC_INFO_INTERNET_2026-11-24.md` |
+| Pora roku `0x3729` (liczy panel z `0x3721` i `0x372A`, histereza 2 °C) | `RE_UZUPELNIENIA_EDYTORY_PROGI_2026-12-08.md` (wiersz „Pora roku”), `analiza/tools/season_rule_probe.py`, test `tools/card_dev/season_click.js` |
+| Rezerwa paliwa `0x3602` (= paliwo `0x3601` < rezerwa `0x3603`, bajt wysoki = poniżej `0x3604`) i przegląd rejestrów „live” | ta sama sekcja „Dodatek 2026-12-10”, `analiza/tools/reserve_rule_probe.py`, `live_overwrite_probe.py`, dane `live_overwrite_probe.json` |
+| Krzywa modulacji dmuchawy `0x2261..0x2265` (Palnik) i „Wentylator wspomagający” (Kocioł) | `analiza/analiza_archiwum/FW2213TK-2026-11-20/MULTIPASS-15-GRAPH-056-057-2261-227A-HARD-TRACE-2026-11-20.md` (HARD), `AUDYT_CLASSIC_2026-12-07.md`, test `chart_click.js` |
+| „Energia” na Kotle (widoczna wg `0x3629`) | `ANDROID_ZGODNOSC_RE.md`, test `energia_click.js` |
+| Tabele nastaw Tekla, presety modeli, katalog `0x0004` | `TABELE_NASTAW.md`, `analiza/NewEstyma/KODY_SPECJALNE_I_TABELA23_2026-12-03.md`, `tabela23_presety_pid.csv` |
+| Kto zapisuje który rekord PID w kodzie panelu | `analiza/tools/bin_pid_users.py` (brak odwołań ≠ brak zapisu: dostęp bywa przez ogólne API rekordów) |

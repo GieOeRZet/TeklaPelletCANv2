@@ -125,6 +125,29 @@ jobs:
           git init -q -b screenshots; git config user.name "ci"; git config user.email "ci@users.noreply.github.com"
           git add -f .; git commit -qm "Zrzuty ekranow Androida z CI (${GITHUB_SHA::7}) [skip ci]"
           git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" screenshots
+  card-tests:
+    # Testy kart HA (classic i modern) prawdziwa mysza na atrapie modulu (tools/card_dev, README tam): chroni 1:1 z RE przed regresami. Niezalezny od pozostalych jobow.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Playwright (Chromium)
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.63.0 >/dev/null && npx playwright install --with-deps chromium
+          echo "NODE_PATH=/tmp/pw/node_modules" >> "$GITHUB_ENV"
+      - name: Serwery atrap
+        run: |
+          cd tools/card_dev
+          nohup node server.js 8130 > /tmp/srv_classic.log 2>&1 &
+          nohup node modern_server.js 8131 > /tmp/srv_modern.log 2>&1 &
+          sleep 3; curl -sf -o /dev/null http://localhost:8130/dev.html && curl -sf -o /dev/null http://localhost:8131/dev_modern.html
+      - name: Testy kart
+        working-directory: tools/card_dev
+        run: |
+          set -e
+          for t in "energia_click.js" "chart_click.js" "season_click.js" "reserve_click.js" "modern_click.js" "absent_click.js" "re_editors_click.js classic" "re_editors_click.js modern"; do echo "== $t"; node $t; done
   android-build:
     runs-on: ubuntu-latest
     steps:

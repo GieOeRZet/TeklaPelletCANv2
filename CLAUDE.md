@@ -4,7 +4,7 @@
 
 Właściciel musiał wielokrotnie upominać, żeby najpierw sprawdzać dokumentację i dane RE, zamiast zgadywać. Dlatego:
 
-A. **Przeczytaj w całości, w tej kolejności:** `docs/HANDOFF_2026-12-08.md` (stan i w toku), `docs/PLAN_GLOWNY_2026-12-08.md` (zadania i decyzje), `docs/INDEKS_RE_GDZIE_SPRAWDZAC.md` (gdzie szukać reguł RE), `docs/PRZEWODNIK_PRACY.md`. Gałąź robocza: `ccr-be8a1bcb-5t76j0` (`git fetch origin ccr-be8a1bcb-5t76j0`); wydania idą z `main` po decyzji właściciela.
+A. **Przeczytaj w całości, w tej kolejności:** `docs/HANDOFF_2026-12-10.md` (stan i w toku), `docs/PLAN_GLOWNY_2026-12-08.md` (zadania i decyzje), `docs/INDEKS_RE_GDZIE_SPRAWDZAC.md` (gdzie szukać reguł RE), `docs/PRZEWODNIK_PRACY.md`. Gałąź robocza: `ccr-be8a1bcb-5t76j0` (`git fetch origin ccr-be8a1bcb-5t76j0`); wydania idą z `main` po decyzji właściciela.
 B. **Mapa repozytorium:** `docs/MAPA_REPO.md` (generowana: `python3 tools/gen_repo_map.py`; po dodaniu lub zmianie nazwy dokumentu uruchom ją ponownie) wymienia KAŻDY dokument z tytułem. Przejrzyj ją na starcie.
 C. **Przed każdą zmianą zachowania i przed każdym twierdzeniem o stanie lub o tym, co jest w RE:** znajdź w mapie i przez `git grep -il <temat>` WSZYSTKIE dokumenty i dane dotyczące tematu (docs/, analiza/, archiwum_v1/rejestry/) i **przeczytaj je w całości, nie tylko nagłówki**. W raporcie wypisz, co przeczytano. „Brak danych w RE” wolno napisać tylko z listą przeszukanych źródeł; domyślnie znaczy „jeszcze nie wyciągnięte”.
 D. **Nie zgaduj i nie polegaj na pamięci rozmowy:** stan wydań, wersje, CI, HA, moduł sprawdzaj w repo, w `gh api`, w usłudze `pelletcan.probe` itd. Nowe ustalenie dopisz do właściwego dokumentu (żeby następnym razem było znalezione).
