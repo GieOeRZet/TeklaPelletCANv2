@@ -19,5 +19,5 @@ for pid, v in sorted(live):
     before = rd(r[0], n); s.set_local(pid, val); now = rd(r[0], n); s.wait(WAIT); after = rd(r[0], n)
     res["0x%04X" % pid] = {"name": v[0], "ustawiono": val, "przed": before, "po_zapisie": now, "po_czekaniu": after, "wynik": "trzyma" if after == val else ("nadpisane" if now == val else "zapis_nieudany")}
     print("0x%04X" % pid, v[0][:40], val, before, now, after, res["0x%04X" % pid]["wynik"], flush=True)
-    json.dump(res, open(out, "w"), ensure_ascii=False, indent=1)
+    json.dump({"schema_version": "1.0", "evidence": "MEASURED w emulatorze (live_overwrite_probe.py); interpretacja: docs/RE_UZUPELNIENIA_EDYTORY_PROGI_2026-12-08.md", "pids": res}, open(out, "w"), ensure_ascii=False, indent=1)
 print("DONE", sum(1 for x in res.values() if x["wynik"] == "nadpisane"), "nadpisanych z", len(res))
