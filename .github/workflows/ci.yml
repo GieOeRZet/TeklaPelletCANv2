@@ -10,6 +10,22 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  changes:
+    # Oszczednosc: kompilacja Androida i zrzuty z emulatora tylko gdy zmiana dotyczy Androida albo jego danych (reczny start i brak punktu odniesienia = zawsze).
+    runs-on: ubuntu-latest
+    outputs:
+      android: ${{ steps.f.outputs.android }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: f
+        env:
+          BEFORE: ${{ github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          REF="${BASE:-$BEFORE}"
+          if [ -z "$REF" ] || [ "$REF" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$REF^{commit}" 2>/dev/null; then echo "android=true" >> "$GITHUB_OUTPUT"; echo "brak punktu odniesienia: Android sprawdzany"; exit 0; fi
+          if git diff --name-only "$REF" "$GITHUB_SHA" | grep -Eq '^(android/|ui/|data/|versions/android|\.github/workflows/ci\.yml|tools/(android|app_spec|gen_))'; then echo "android=true" >> "$GITHUB_OUTPUT"; else echo "android=false" >> "$GITHUB_OUTPUT"; echo "zmiana nie dotyczy Androida: kompilacja i zrzuty pominiete"; fi
   host-tests:
     runs-on: ubuntu-latest
     steps:
@@ -87,7 +103,8 @@ jobs:
           gh release delete beta --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
           gh release create beta tekla_pellet_beta.bin beta.json --repo "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" --title "BETA $V" --notes "Automatyczne wydanie kanalu BETA (OTA z konta DEV)."
   android-shots:
-    needs: android-build
+    needs: [android-build, changes]
+    if: needs.changes.outputs.android == 'true'
     runs-on: ubuntu-latest
     permissions: { contents: write }   # tylko do wypchniecia galezi 'screenshots'
     steps:
@@ -149,6 +166,8 @@ jobs:
           set -e
           for t in "energia_click.js" "chart_click.js" "season_click.js" "reserve_click.js" "modern_click.js" "absent_click.js" "re_editors_click.js classic" "re_editors_click.js modern"; do echo "== $t"; node $t; done
   android-build:
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
