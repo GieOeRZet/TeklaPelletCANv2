@@ -62,6 +62,15 @@ class TeklaFirmwareUpdate(TeklaEntity, UpdateEntity):
         except Exception:  # noqa: BLE001 - brak internetu w HA: zostaje sciezka przez modul
             return None
         best = None
+        if getattr(self.coordinator, "fw_channel", "stabilny") == "beta":   # kanal BETA: przedwydanie 'beta' (workflow "Kanal BETA (reczne)"), wersja z tytulu "BETA <wersja>"
+            for x in rels if isinstance(rels, list) else []:
+                if str(x.get("tag_name", "")) == "beta" and x.get("prerelease") and not x.get("draft"):
+                    url = next((u.get("browser_download_url") for u in x.get("assets", []) if u.get("name") == "tekla_pellet_beta.bin"), None)
+                    ver = str(x.get("name") or "").removeprefix("BETA ").strip()
+                    if url and ver:
+                        self._notes = str(x.get("body") or "")[:250] or None
+                        return ver, url
+            return None
         for x in rels if isinstance(rels, list) else []:
             tag = str(x.get("tag_name", ""))
             if re.fullmatch(r"v\d+\.\d+\.\d+", tag) and not x.get("draft") and not x.get("prerelease"):
@@ -78,6 +87,9 @@ class TeklaFirmwareUpdate(TeklaEntity, UpdateEntity):
         gh = await self._github_latest()
         if gh:
             self._latest, self._url = gh
+            return
+        if getattr(self.coordinator, "fw_channel", "stabilny") == "beta":   # BETA: bez zapasowej sciezki przez modul (ta sprawdza tylko wydania stabilne)
+            self._latest = self.installed_version
             return
         try:   # zapasowo: modul sam pyta GitHub (wymaga internetu w sieci modulu)
             j = await self.coordinator.api.update_info()

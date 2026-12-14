@@ -18,13 +18,33 @@ object Updates {
     private val http = OkHttpClient.Builder().connectTimeout(8, TimeUnit.SECONDS).readTimeout(10, TimeUnit.SECONDS).build()
     private val dl = OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build()
 
+    /** Kanal BETA firmware: przedwydanie 'beta' w repo flash (workflow "Kanal BETA (reczne)"); wersja z tytulu "BETA <wersja>". null = brak przedwydania albo brak sieci. */
+    const val BETA_URL = "https://github.com/$FW_REPO/releases/download/beta/tekla_pellet_beta.bin"
+    suspend fun betaFirmware(): Release? = withContext(Dispatchers.IO) {
+        runCatching {
+            http.newCall(Request.Builder().url("https://api.github.com/repos/$FW_REPO/releases?per_page=30").header("Accept", "application/vnd.github+json").build()).execute().use { resp ->
+                if (!resp.isSuccessful) null else {
+                    val arr = org.json.JSONArray(resp.body?.string() ?: "[]"); var out: Release? = null
+                    for (k in 0 until arr.length()) {
+                        val j = arr.getJSONObject(k)
+                        if (j.optString("tag_name") == "beta" && j.optBoolean("prerelease") && !j.optBoolean("draft")) {
+                            val ver = j.optString("name").removePrefix("BETA ").trim()
+                            if (ver.isNotEmpty()) out = Release(ver, null, j.optString("html_url", RELEASES_PAGE), j.optString("body").replace("**", "").replace("`", "").trim()); break
+                        }
+                    }
+                    out
+                }
+            }
+        }.getOrNull()
+    }
+
     /** Adres pliku firmware modulu w wydaniu GitHub (wersja bez przedrostka v). */
     fun firmwareUrl(version: String) = "https://github.com/$FW_REPO/releases/download/v${version.removePrefix("v")}/tekla_pellet.bin"
 
     /** Pobranie firmware na telefon (do wgrania do modulu). Zwraca (bajty, null) albo (null, komunikat bledu). Sprawdza rozmiar i naglowek obrazu ESP (0xE9). */
-    suspend fun downloadFirmware(version: String, onProgress: (Int) -> Unit): Pair<ByteArray?, String?> = withContext(Dispatchers.IO) {
+    suspend fun downloadFirmware(version: String, url: String = firmwareUrl(version), onProgress: (Int) -> Unit): Pair<ByteArray?, String?> = withContext(Dispatchers.IO) {
         try {
-            dl.newCall(Request.Builder().url(firmwareUrl(version)).build()).execute().use { r ->
+            dl.newCall(Request.Builder().url(url).build()).execute().use { r ->
                 if (!r.isSuccessful) return@use Pair<ByteArray?, String?>(null, "Nie znaleziono pliku firmware $version (HTTP ${r.code})")
                 val body = r.body ?: return@use Pair<ByteArray?, String?>(null, "Pusta odpowiedź serwera")
                 val total = body.contentLength()

@@ -804,7 +804,7 @@ Pliki: 3373 (dokumentów: 593, pozostałych: 2780).
 | `06_BEZPIECZENSTWO.md` | 06. Bezpieczeństwo | 8 KB |
 | `07_ROZWIAZYWANIE_PROBLEMOW.md` | 07. Rozwiązywanie problemów (FAQ) | 9 KB |
 | `08_ARCHITEKTURA.md` | 08. Architektura (dla dewelopera) | 13 KB |
-| `09_WYDANIA.md` | 09. Procedura wydania | 12 KB |
+| `09_WYDANIA.md` | 09. Procedura wydania | 13 KB |
 | `10_RE_PANELU.md` | 10. Skąd dane: analiza panelu Estyma (RE) | 5 KB |
 | `11_SLOWNIK.md` | 11. Słownik pojęć | 6 KB |
 
@@ -906,7 +906,7 @@ Pliki: 3373 (dokumentów: 593, pozostałych: 2780).
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
-| `android/app` | 200 | 1042 KB | .png ×166, .kt ×19, .json ×5, .xml ×4 |
+| `android/app` | 200 | 1045 KB | .png ×166, .kt ×19, .json ×5, .xml ×4 |
 | `archiwum_v1` | 2 | 2 KB | (bez) ×1, .json ×1 |
 | `archiwum_v1/PelletCAN_esphome` | 1 | 2 KB | (bez) ×1 |
 | `archiwum_v1/PelletCAN_esphome/docs` | 28 | 2868 KB | .png ×25, .html ×3 |
@@ -930,7 +930,7 @@ Pliki: 3373 (dokumentów: 593, pozostałych: 2780).
 | `archiwum_v1/web/img` | 194 | 1038 KB | .png ×190, .webp ×3, .svg ×1 |
 | `archiwum_v1/web/js` | 7 | 123 KB | .js ×7 |
 | `archiwum_v1/web/test` | 8 | 71 KB | .js ×5, .html ×1, .py ×1, .json ×1 |
-| `custom_components/pelletcan` | 442 | 2097 KB | .png ×394, .json ×26, .py ×15, .woff2 ×2 |
+| `custom_components/pelletcan` | 442 | 2100 KB | .png ×394, .json ×26, .py ×15, .woff2 ×2 |
 | `data` | 6 | 689 KB | .json ×6 |
 | `docs` | 1 | 822 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |

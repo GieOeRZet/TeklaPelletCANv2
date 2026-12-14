@@ -87,7 +87,9 @@ Powiadom właściciela, **co musi zrobić po swojej stronie** (restart HA, OTA m
 
 ## Kanał BETA
 
-Push na gałąź **`beta`** uruchamia w CI (`ci.yml`) job `publish-beta` (zostaje bez zmian; nie jest częścią wydań per komponent): tworzy/aktualizuje wydanie `beta` (przedwydanie) z plikiem `tekla_pellet_beta.bin`. Moduł z odblokowanym kontem DEV może pobrać go po HTTPS ([API_ESP.md, pkt 10](../API_ESP.md)). Służy do testów firmware na module z kontem DEV bez wydania stabilnego. Funkcja deweloperska, niesprawdzona na sprzęcie. Działa tylko, dopóki repo główne jest publiczne (moduł pobiera z `TeklaPelletCANv2`); po przejściu repo na prywatne wymaga innego miejsca (do decyzji, plan D7).
+Od 2026-12-14 BETA to przedwydanie `beta` w publicznym repo **`TeklaPelletCANv2_flash`** (pliki `tekla_pellet_beta.bin`, `beta.json`), tworzone **ręcznie** workflowem `.github/workflows/beta.yml` („Kanał BETA (ręczne)”: Actions → Run workflow, w polu „Use workflow from” wybierasz gałąź do zbudowania). Wersja BETA to `<versions/firmware>-beta.<sha7>`; moduł zgłasza ją w `/api/info`, więc klienci widzą, że BETA jest zainstalowana. Job `publish-beta` w `ci.yml` (push na gałąź `beta`, wydanie w repo głównym) jest stary i nieużywany; adres BETA w module (`kBetaBaseUrl`) wskazuje już na repo flash (wymaga wydania firmware, żeby weszło do modułu).
+
+Wybór kanału: integracja HA ma encję `select` „Kanał aktualizacji firmware” (stabilny/beta; zapamiętywana po restarcie) i encja `update` sprawdza wtedy przedwydanie `beta` zamiast wydań `vX.Y.Z`; aplikacja Android ma przełącznik „Kanał BETA firmware” w oknie aktualizacji (widoczny po odblokowaniu trybu deweloperskiego). W obu przypadkach klient sam pobiera plik z GitHuba i wgrywa go do modułu, więc moduł nie potrzebuje internetu. Kanał nie zmienia wydań stabilnych.
 
 ## Pułapki
 
