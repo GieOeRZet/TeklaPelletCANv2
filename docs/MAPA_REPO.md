@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3367 (dokumentów: 591, pozostałych: 2776).
+Pliki: 3369 (dokumentów: 591, pozostałych: 2778).
 
 ## Dokumenty (.md, .txt)
 
@@ -734,11 +734,11 @@ Pliki: 3367 (dokumentów: 591, pozostałych: 2776).
 | `CHANGELOG.md` | Changelog - indeks i historia wspolna (do 0.5.47) | 75 KB |
 | `CHANGELOG_ANDROID.md` | Changelog - aplikacja Android (TeklaPelletDROIDv2) | 5 KB |
 | `CHANGELOG_FIRMWARE.md` | Changelog - firmware modulu (TeklaPelletCANv2_flash) | 3 KB |
-| `CHANGELOG_HA.md` | Changelog - integracja HA i karty (TeklaPelletHA_v2) | 6 KB |
+| `CHANGELOG_HA.md` | Changelog - integracja HA i karty (TeklaPelletHA_v2) | 7 KB |
 | `DANE_MODEL_ZMIANY_2026-12-08.md` | Dane modelu: zmiany z RE 2026-12-08 i specyfikacja dla kart oraz Androida | 10 KB |
 | `ENCJE_HA_POKRYCIE.md` | Integracja HA — pokrycie encjami względem panelu Estyma (przegląd 2026-12-03, wersja 0.5.37) | 3 KB |
 | `ESP_API_V2.md` | ESP_API_V2 - specyfikacja (WERSJA ROBOCZA do akceptacji przez wlasciciela) | 15 KB |
-| `HANDOFF_2026-12-10.md` | Przekazanie sesji (2026-12-10) | 17 KB |
+| `HANDOFF_2026-12-10.md` | Przekazanie sesji (2026-12-10) | 19 KB |
 | `HA_ABSENT.md` | Ukrywanie nieobecnych parametrow: Home Assistant i WWW lite | 2 KB |
 | `INDEKS_RE_GDZIE_SPRAWDZAC.md` | Indeks RE: gdzie sprawdzać, zanim zmienimy zachowanie | 8 KB |
 | `INSTRUKCJA_BUDOWY_NIEZALEZNEJ.md` | Instrukcja: jak złożyć własną aplikację / oprogramowanie z zasobów tego repozytorium | 10 KB |
@@ -879,7 +879,7 @@ Pliki: 3367 (dokumentów: 591, pozostałych: 2776).
 |---|---|---|---|
 | `(korzeń)` | 2 | 322 B | (bez) ×1, .json ×1 |
 | `.claude` | 1 | 144 B | .json ×1 |
-| `.github/workflows` | 5 | 23 KB | .yml ×5 |
+| `.github/workflows` | 6 | 28 KB | .yml ×6 |
 | `analiza` | 3 | 1986 KB | (bez) ×2, .bin ×1 |
 | `analiza/DOKUMENTACJA` | 1 | 3 KB | .tsv ×1 |
 | `analiza/NewEstyma` | 1 | 47 KB | .json ×1 |
@@ -928,7 +928,7 @@ Pliki: 3367 (dokumentów: 591, pozostałych: 2776).
 | `archiwum_v1/web/img` | 194 | 1038 KB | .png ×190, .webp ×3, .svg ×1 |
 | `archiwum_v1/web/js` | 7 | 123 KB | .js ×7 |
 | `archiwum_v1/web/test` | 8 | 71 KB | .js ×5, .html ×1, .py ×1, .json ×1 |
-| `custom_components/pelletcan` | 442 | 2096 KB | .png ×394, .json ×26, .py ×15, .woff2 ×2 |
+| `custom_components/pelletcan` | 442 | 2097 KB | .png ×394, .json ×26, .py ×15, .woff2 ×2 |
 | `data` | 6 | 689 KB | .json ×6 |
 | `docs` | 1 | 822 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
@@ -947,7 +947,7 @@ Pliki: 3367 (dokumentów: 591, pozostałych: 2776).
 | `esp/main` | 18 | 119 KB | .hpp ×9, .cpp ×8, .yml ×1 |
 | `tools` | 23 | 133 KB | .py ×18, .sh ×4, .yml ×1 |
 | `tools/bg_base` | 3 | 31 KB | .webp ×2, .png ×1 |
-| `tools/card_dev` | 62 | 170 KB | .json ×28, .js ×21, .py ×11, .html ×2 |
+| `tools/card_dev` | 63 | 172 KB | .json ×28, .js ×22, .py ×11, .html ×2 |
 | `tools/mock` | 6 | 52 KB | .js ×2, .json ×2, (bez) ×1, .py ×1 |
 | `tools/test` | 3 | 15 KB | .py ×2, .js ×1 |
 | `ui/assets` | 156 | 259 KB | .png ×156 |
