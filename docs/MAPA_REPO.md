@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3376 (dokumentów: 594, pozostałych: 2782).
+Pliki: 3378 (dokumentów: 594, pozostałych: 2784).
 
 ## Dokumenty (.md, .txt)
 
@@ -932,7 +932,7 @@ Pliki: 3376 (dokumentów: 594, pozostałych: 2782).
 | `archiwum_v1/web/js` | 7 | 123 KB | .js ×7 |
 | `archiwum_v1/web/test` | 8 | 71 KB | .js ×5, .html ×1, .py ×1, .json ×1 |
 | `custom_components/pelletcan` | 442 | 2100 KB | .png ×394, .json ×26, .py ×15, .woff2 ×2 |
-| `data` | 6 | 689 KB | .json ×6 |
+| `data` | 7 | 702 KB | .json ×7 |
 | `docs` | 1 | 822 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
 | `docs/ikona` | 1 | 1640 KB | .png ×1 |
@@ -948,7 +948,7 @@ Pliki: 3376 (dokumentów: 594, pozostałych: 2782).
 | `esp` | 2 | 1 KB | .csv ×1, .defaults ×1 |
 | `esp/components` | 20 | 175 KB | .hpp ×13, .inc ×4, .cpp ×2, .sh ×1 |
 | `esp/main` | 18 | 122 KB | .hpp ×9, .cpp ×8, .yml ×1 |
-| `tools` | 23 | 133 KB | .py ×18, .sh ×4, .yml ×1 |
+| `tools` | 24 | 134 KB | .py ×19, .sh ×4, .yml ×1 |
 | `tools/bg_base` | 3 | 31 KB | .webp ×2, .png ×1 |
 | `tools/card_dev` | 63 | 172 KB | .json ×28, .js ×22, .py ×11, .html ×2 |
 | `tools/mock` | 6 | 52 KB | .js ×2, .json ×2, (bez) ×1, .py ×1 |
