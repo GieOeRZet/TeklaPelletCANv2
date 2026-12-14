@@ -1076,7 +1076,8 @@ fun Dialogs(ui: Ui, d: Dlg, close: () -> Unit) {
             val enumSlider = r.dialog == "slider" && r.options != null && r.options.isNotEmpty() && r.options.all { it.label == it.v.toString() }   // w panelu suwak z liczbami (np. Kaskada, Palnik), nie lista radio
             if (r.options != null && !enumSlider) ChooseDialog(r.label, r.options, d.cur?.let { Math.round(it).toInt() }, err, close) { v -> scope.launch { val e = ui.src.write(pid, v.toDouble()); if (e == null) { d.done(v.toDouble()); ui.toast("Zapisano"); close() } else err = e } }
             else if (enumSlider) NumberDialog(r.label, r.options!!.first().v.toDouble(), r.options.last().v.toDouble(), 1.0, d.cur ?: r.options.first().v.toDouble(), err, close) { v -> scope.launch { val e = ui.src.write(pid, v); if (e == null) { d.done(v); ui.toast("Zapisano"); close() } else err = e } }
-            else NumberDialog(r.label, r.min * sc, r.max * sc, (r.step * sc).let { if (it <= 0.0) 1.0 else it }, d.cur ?: (r.def * sc), err, close) { v -> scope.launch { val e = ui.src.write(pid, v); if (e == null) { d.done(v); ui.toast("Zapisano"); close() } else err = e } } }
+            else { val hint by produceState<String?>(null, pid) { value = Presets.hint(ui.src, pid, sc) }
+                NumberDialog(r.label, r.min * sc, r.max * sc, (r.step * sc).let { if (it <= 0.0) 1.0 else it }, d.cur ?: (r.def * sc), err, close, hint) { v -> scope.launch { val e = ui.src.write(pid, v); if (e == null) { d.done(v); ui.toast("Zapisano"); close() } else err = e } } } }
         is Dlg.EditCfg -> { val r = d.row; val cur = ui.n(r.pid) ?: CfgCache.m[r.pid]
             if (r.options != null) ChooseDialog(r.label, r.options, cur?.let { Math.round(it).toInt() }, err, close) { v -> scope.launch { val e = ui.src.write(r.pid, v.toDouble()); if (e == null) { ui.toast("Zapisano"); close() } else err = e } }
             else { val sc = ui.m.scale(r.pid); NumberDialog(r.label, r.min * sc, r.max * sc, if (sc > 0.0) sc else 1.0, cur ?: (r.def * sc), err, close) { v -> scope.launch { val e = ui.src.write(r.pid, v); if (e == null) { ui.toast("Zapisano"); close() } else err = e } } } }
@@ -1100,7 +1101,7 @@ fun ChooseDialog(title: String, opts: List<Opt>, cur: Int?, err: String, close: 
 }
 
 @Composable
-fun NumberDialog(title: String, lo: Double, hi: Double, step: Double, cur: Double, err: String, close: () -> Unit, save: (Double) -> Unit) {
+fun NumberDialog(title: String, lo: Double, hi: Double, step: Double, cur: Double, err: String, close: () -> Unit, hint: String? = null, save: (Double) -> Unit) {
     var v by remember { mutableFloatStateOf(min(max(cur, lo), hi).toFloat()) }
     val steps = if (step > 0) max(0, Math.round((hi - lo) / step).toInt() - 1) else 0
     AlertDialog(onDismissRequest = close, title = { Text(title) }, text = { Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -1113,6 +1114,7 @@ fun NumberDialog(title: String, lo: Double, hi: Double, step: Double, cur: Doubl
         }
         Slider(v, { v = it }, valueRange = lo.toFloat()..max(hi, lo + 0.001).toFloat(), steps = steps)
         Row(Modifier.fillMaxWidth()) { Text(f1(lo, if (step < 1.0) 1 else 0), color = Mut, fontSize = 12.sp, modifier = Modifier.weight(1f)); Text(f1(hi, if (step < 1.0) 1 else 0), color = Mut, fontSize = 12.sp) }
+        if (hint != null) Text(hint, color = Mut, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
         if (err.isNotEmpty()) Text(err, color = Bad, fontSize = 13.sp) } },
         confirmButton = { TextButton({ save(Math.round((lo + Math.round((v - lo) / step) * step) * 10000.0) / 10000.0) }) { Text("Zapisz") } }, dismissButton = { TextButton(close) { Text("Anuluj") } })
 }
