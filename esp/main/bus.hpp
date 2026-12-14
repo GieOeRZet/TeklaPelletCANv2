@@ -22,4 +22,7 @@ size_t changes(tekla::LiveItem* out, size_t cap);          // zmiany od ostatnie
 size_t snapshot(tekla::LiveItem* out, size_t cap);         // wszystkie znane wartosci live
 tekla::CanStats can_stats();                               // liczniki diagnostyczne CAN/MCP2515 (/api/diag)
 bool can_ok(); uint32_t last_reply_age_ms();
+struct NodeSeen { uint8_t node; uint32_t age_s; uint32_t frames; };
+size_t nodes(NodeSeen* out, size_t cap);                   // wezly widziane na magistrali (heartbeat 0x700+n, odpowiedzi SDO 0x580+n); pasywnie
+const char* node_name(uint8_t node);                       // nazwa wg tablicy panelu (UNKNOWN gdy brak)
 }

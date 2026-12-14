@@ -21,9 +21,15 @@ static bool g_can_ok; static int64_t g_last_reply_us; static volatile uint8_t g_
 static volatile int64_t g_rest_until; static uint8_t eff_mask(int64_t now) { return g_mask | (now < g_rest_until ? 0xFE : 0); }
 static double g_val[kLiveCount]; static bool g_known[kLiveCount], g_dirty[kLiveCount]; static int64_t g_next_us[kLiveCount]; static uint8_t g_fail[kLiveCount]; static SemaphoreHandle_t g_mu;   // g_fail: kolejne nieudane odczyty PID-u przy zywej magistrali (backoff)
 static tekla::BusLiveness g_bl; static tekla::Availability g_av[kLiveCount]; static volatile uint32_t g_av_ver; static tekla::SdoOutcome g_out; static bool g_out_valid;   // dostepnosc PID-ow (ABSENT/PENDING, tekla/absent.hpp); g_bl/g_out/g_out_valid tylko w zadaniu magistrali; g_av i CEnt::av pod g_mu
+// Widziane wezly CAN (pasywnie, bez nadawania): heartbeat 0x700+n i odpowiedzi SDO 0x580+n kazdego odebranego pakietu; tylko zadanie magistrali zapisuje, /api/network czyta (liczby 32-bit, odczyt atomowy)
+static uint32_t g_node_ms[128], g_node_n[128];
+static void note_node(const CanFrame& f) {
+  uint32_t id = f.id; int n = -1; if (id >= 0x701u && id <= 0x77Fu) n = (int)(id - 0x700u); else if (id >= 0x581u && id <= 0x5FFu) n = (int)(id - 0x580u);
+  if (n <= 0 || n == cfg::kNodeId) return; g_node_ms[n] = (uint32_t)(esp_timer_get_time() / 1000) | 1u; g_node_n[n]++;
+}
 static bool transact(const CanFrame& tx, uint16_t pid, uint32_t* raw) {                // wyslij, czekaj na 0x580+node z tym samym indeksem; wynik rozrozniony w g_out (OK / brak odpowiedzi / SDO abort)
   g_out_valid = false; if (!mcp::send(tx, 50)) return false; int64_t end = esp_timer_get_time() + (int64_t)cfg::kSdoTimeoutMs * 1000;
-  while (esp_timer_get_time() < end) { CanFrame f; if (mcp::recv(&f)) { if (f.id == 0x600u + cfg::kNodeId) { CanFrame o; if (g_ident.handle(f, &o)) mcp::send(o, 20); continue; } SdoReply r = sdo_parse_reply(cfg::kBoilerNode, f); if (r.ok && r.index == pid) { g_last_reply_us = esp_timer_get_time(); g_can_ok = true; g_bl.on_reply(pid, g_last_reply_us); g_out = SO_OK; g_out_valid = true; if (raw) *raw = r.value; return true; } if (r.abort && r.index == pid) { g_last_reply_us = esp_timer_get_time(); g_can_ok = true; g_bl.on_reply(pid, g_last_reply_us); g_out = sdo_outcome_from_abort(r.value); g_out_valid = true; return false; } } else mcp::wait_rx(1); }   // z INT: budzi ramka (min. 1 tick); bez INT: vTaskDelay(1) jak dawniej
+  while (esp_timer_get_time() < end) { CanFrame f; if (mcp::recv(&f)) { note_node(f); if (f.id == 0x600u + cfg::kNodeId) { CanFrame o; if (g_ident.handle(f, &o)) mcp::send(o, 20); continue; } SdoReply r = sdo_parse_reply(cfg::kBoilerNode, f); if (r.ok && r.index == pid) { g_last_reply_us = esp_timer_get_time(); g_can_ok = true; g_bl.on_reply(pid, g_last_reply_us); g_out = SO_OK; g_out_valid = true; if (raw) *raw = r.value; return true; } if (r.abort && r.index == pid) { g_last_reply_us = esp_timer_get_time(); g_can_ok = true; g_bl.on_reply(pid, g_last_reply_us); g_out = sdo_outcome_from_abort(r.value); g_out_valid = true; return false; } } else mcp::wait_rx(1); }   // z INT: budzi ramka (min. 1 tick); bez INT: vTaskDelay(1) jak dawniej
   mcp::abort_tx();   // timeout: niech MCP2515 nie powtarza zapytania do ACK (R5)
   g_can_ok = esp_timer_get_time() - g_last_reply_us < 5000000; g_out = SO_TIMEOUT; g_out_valid = true; return false;
 }
@@ -37,7 +43,7 @@ static CanFrame std_write_frame(uint16_t pid, uint32_t raw, uint8_t size) {   //
   for (uint8_t i = 0; i < size; i++) f.data[4 + i] = (raw >> (8 * i)) & 0xFF; return f;
 }
 static void service() {                                      // tozsamosc wezla: odpowiedzi SDO na zapytania panelu + boot-up/heartbeat NMT
-  CanFrame f, o; for (int i = 0; i < 32 && mcp::recv(&f); i++) if (f.id == 0x600u + cfg::kNodeId && g_ident.handle(f, &o)) mcp::send(o, 20);   // limit iteracji: serie ramek panelu nie zablokuja watku
+  CanFrame f, o; for (int i = 0; i < 32 && mcp::recv(&f); i++) { note_node(f); if (f.id == 0x600u + cfg::kNodeId && g_ident.handle(f, &o)) mcp::send(o, 20); }   // limit iteracji: serie ramek panelu nie zablokuja watku
   mcp::poll_errors();
   int64_t now = esp_timer_get_time(); if (now - g_hb_us >= (int64_t)cfg::kHeartbeatMs * 1000) { g_hb_us = now; mcp::send(g_booted ? tekla::nmt_heartbeat_frame(cfg::kNodeId) : tekla::nmt_bootup_frame(cfg::kNodeId), 20); g_booted = true; }
 }
@@ -147,5 +153,22 @@ void rest_all_sets(uint32_t ttl_ms) { g_rest_until = esp_timer_get_time() + (int
 size_t changes(LiveItem* out, size_t cap) { size_t n = 0; xSemaphoreTake(g_mu, portMAX_DELAY); for (size_t i = 0; i < kLiveCount && n < cap; i++) if (g_dirty[i]) { out[n++] = {kLive[i].pid, g_val[i]}; g_dirty[i] = false; } xSemaphoreGive(g_mu); return n; }
 size_t snapshot(LiveItem* out, size_t cap) { size_t n = 0; xSemaphoreTake(g_mu, portMAX_DELAY); for (size_t i = 0; i < kLiveCount && n < cap; i++) if (g_known[i]) out[n++] = {kLive[i].pid, g_val[i]}; xSemaphoreGive(g_mu); return n; }
 tekla::CanStats can_stats() { return mcp::stats(); }
+size_t nodes(NodeSeen* out, size_t cap) {
+  size_t k = 0; uint32_t now = (uint32_t)(esp_timer_get_time() / 1000);
+  for (int n = 1; n < 128 && k < cap; n++) if (g_node_ms[n]) { out[k].node = (uint8_t)n; out[k].age_s = (now - g_node_ms[n]) / 1000u; out[k].frames = g_node_n[n]; k++; }
+  return k;
+}
+const char* node_name(uint8_t n) {   // nazwy wg tablicy panelu (can_node_names.csv, FW2213TK): wezel -> nazwa na ekranie Siec
+  static const char* const io[] = {"CAN IO 0", "CAN IO 1", "CAN IO 2", "CAN IO 3", "CAN IO 4", "CAN IO 5", "CAN IO 6", "CAN IO 7"};
+  static const char* const vr[] = {"VIDE ROOM 1", "VIDE ROOM 2", "VIDE ROOM 3", "VIDE ROOM 4"};
+  static const char* const gw[] = {"CAN GATEWAY 0", "CAN GATEWAY 1", "CAN GATEWAY 2", "CAN GATEWAY 3", "CAN GATEWAY 4", "CAN GATEWAY 5", "CAN GATEWAY 6", "CAN GATEWAY 7"};
+  static const char* const mi[] = {"CAN IO MINI 0", "CAN IO MINI 1", "CAN IO MINI 2", "CAN IO MINI 3", "CAN IO MINI 4", "CAN IO MINI 5", "CAN IO MINI 6", "CAN IO MINI 7"};
+  if (n >= 5 && n <= 7) return n == 5 ? "SLAVE 1" : n == 6 ? "SLAVE 2" : "SLAVE 3";
+  if (n == 8) return "RADIO GATEWAY"; if (n == 0x56 || n == 0x57) return "CAN IO BIG"; if (n >= 0x40 && n <= 0x47) return io[n - 0x40];
+  if (n == 0x50) return "MODUL LAMBDA"; if (n == 0x51) return "IO BOARD PRO"; if (n == 0x54) return "FLOWMETER 1"; if (n == 0x55) return "FLOWMETER 2";
+  if (n == 0x5A) return "VIDE GSM"; if (n == 0x5B) return "VIDE NET WIFI"; if (n == 0x5C) return "VIDE NET"; if (n >= 0x64 && n <= 0x67) return vr[n - 0x64];
+  if (n >= 0x6E && n <= 0x75) return gw[n - 0x6E]; if (n >= 0x78 && n <= 0x7F) return mi[n - 0x78];
+  return "UNKNOWN";
+}
 bool can_ok() { return g_can_ok; } uint32_t last_reply_age_ms() { return g_last_reply_us ? (uint32_t)((esp_timer_get_time() - g_last_reply_us) / 1000) : 0xFFFFFFFFu; }
 }  // namespace bus
