@@ -74,3 +74,6 @@ Funkcje stanów są małymi funkcjami wywoływanymi co tik schedulera (ok. 100 m
 ## Podajnik i paliwo w pętli (dezasemblacja `0x80540de`, `0x8054104`; HARD z kodu, nazwy pól INFERENCE)
 - `FUN_080540de` liczy **wypełnienie podajnika w promilach**: `1000 * czas_pracy / (czas_pracy + czas_pauzy)` (pola `u16` `+0xa` i `+0xe`; 0, gdy suma < 1); zwraca 0, gdy podajnik jest wyłączony (`+0x1a` = 0 i `+7` = 0). Wynik trafia do obliczenia przepływu paliwa w pętli nadzorczej (mnożenie przez stałą `0x83126e98`, przesunięcie o 9 bitów).
 - `FUN_08054104` (obiekt paliwa) działa co tik, a co 10. wywołanie (ok. 1 s) wykonuje porównania rezerwy paliwa `FUN_08054162` (alarmy 50/51) oraz `0x80541ac`; to znaczy, że flagi rezerwy `0x3602` są przeliczane **co ok. 1 s**, nie na bieżąco.
+
+## Flaga „palnik gorący/aktywny” (`FUN_0801649c`, dezasemblacja; HARD z kodu, znaczenie INFERENCE)
+- Gdy bajt stanu (`+0x11c`) ∈ {1, 2, 5, 6, 7, 8}: ustawia bajt `+0xb` obiektu odbiorcy (`[+0x78]`) = 1 i zeruje licznik `u16` `+0x1cc`. W pozostałych stanach (0, 3, 4, 9, 10) licznik rośnie co tik do `0xe10` = **3600** tików (ok. 6 min), po czym flaga jest zerowana. Czyli flaga „aktywny” utrzymuje się ok. 6 min po zakończeniu pracy w tych stanach (np. dla pompy/wybiegu). Którą funkcję realizuje obiekt `[+0x78]`: OPEN.
