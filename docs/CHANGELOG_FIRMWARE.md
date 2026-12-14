@@ -2,6 +2,11 @@
 
 Osobna linia wersji (plik `versions/firmware`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.51 — lista węzłów CAN i adres kanału BETA
+
+- `GET /api/network`: oprócz kotła i modułu zwraca węzły widziane pasywnie na magistrali (heartbeat `0x700+n`, odpowiedzi SDO `0x580+n`) z nazwami wg tablicy panelu i polami `state`, `age_s`, `frames`; moduł niczego nie nadaje przy zbieraniu listy. Dotychczasowe pola bez zmian.
+- Domyślny adres kanału BETA wskazuje wydanie `beta` w repo `TeklaPelletCANv2_flash`.
+
 ## 0.5.50 — licznik podawania paliwa na żywo
 
 - Odczyt `0x2267` (czas podawania paliwa, który pozostał [s]) przez `/api/params` zawsze świeży z CAN (wcześniej z pamięci podręcznej, odświeżanej najwyżej co 3 s), dzięki czemu odliczanie w kartach i aplikacji jest płynne. Poza tym bez zmian w API.

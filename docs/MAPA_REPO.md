@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3373 (dokumentów: 593, pozostałych: 2780).
+Pliki: 3374 (dokumentów: 593, pozostałych: 2781).
 
 ## Dokumenty (.md, .txt)
 
@@ -733,7 +733,7 @@ Pliki: 3373 (dokumentów: 593, pozostałych: 2780).
 | `AUDYT_HA_ESP_2026-12-07.md` | Audyt integracji HA i modułu ESP — 2026-12-07 | 14 KB |
 | `CHANGELOG.md` | Changelog - indeks i historia wspolna (do 0.5.47) | 75 KB |
 | `CHANGELOG_ANDROID.md` | Changelog - aplikacja Android (TeklaPelletDROIDv2) | 5 KB |
-| `CHANGELOG_FIRMWARE.md` | Changelog - firmware modulu (TeklaPelletCANv2_flash) | 3 KB |
+| `CHANGELOG_FIRMWARE.md` | Changelog - firmware modulu (TeklaPelletCANv2_flash) | 4 KB |
 | `CHANGELOG_HA.md` | Changelog - integracja HA i karty (TeklaPelletHA_v2) | 7 KB |
 | `DANE_MODEL_ZMIANY_2026-12-08.md` | Dane modelu: zmiany z RE 2026-12-08 i specyfikacja dla kart oraz Androida | 10 KB |
 | `ENCJE_HA_POKRYCIE.md` | Integracja HA — pokrycie encjami względem panelu Estyma (przegląd 2026-12-03, wersja 0.5.37) | 3 KB |
@@ -881,7 +881,7 @@ Pliki: 3373 (dokumentów: 593, pozostałych: 2780).
 |---|---|---|---|
 | `(korzeń)` | 2 | 322 B | (bez) ×1, .json ×1 |
 | `.claude` | 1 | 144 B | .json ×1 |
-| `.github/workflows` | 6 | 28 KB | .yml ×6 |
+| `.github/workflows` | 7 | 30 KB | .yml ×7 |
 | `analiza` | 3 | 1986 KB | (bez) ×2, .bin ×1 |
 | `analiza/DOKUMENTACJA` | 1 | 3 KB | .tsv ×1 |
 | `analiza/NewEstyma` | 1 | 47 KB | .json ×1 |
@@ -946,7 +946,7 @@ Pliki: 3373 (dokumentów: 593, pozostałych: 2780).
 | `docs/zrzuty_www_lite` | 16 | 9548 KB | .png ×16 |
 | `esp` | 2 | 1 KB | .csv ×1, .defaults ×1 |
 | `esp/components` | 20 | 175 KB | .hpp ×13, .inc ×4, .cpp ×2, .sh ×1 |
-| `esp/main` | 18 | 119 KB | .hpp ×9, .cpp ×8, .yml ×1 |
+| `esp/main` | 18 | 122 KB | .hpp ×9, .cpp ×8, .yml ×1 |
 | `tools` | 23 | 133 KB | .py ×18, .sh ×4, .yml ×1 |
 | `tools/bg_base` | 3 | 31 KB | .webp ×2, .png ×1 |
 | `tools/card_dev` | 63 | 172 KB | .json ×28, .js ×22, .py ×11, .html ×2 |

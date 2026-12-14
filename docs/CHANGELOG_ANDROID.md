@@ -2,6 +2,10 @@
 
 Osobna linia wersji (plik `versions/android`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.56 — kanał BETA firmware
+
+- Okno aktualizacji: przełącznik „Kanał BETA firmware” (widoczny po odblokowaniu trybu deweloperskiego). Telefon pobiera przedwydanie `beta` z repo `TeklaPelletCANv2_flash` i wgrywa je do modułu (moduł nie potrzebuje internetu). Wydania stabilne bez zmian.
+
 ## 0.5.55 — rezerwa paliwa jak w panelu
 
 - Zasobnik paliwa: „rezerwa” gdy paliwo jest **mniejsze** od rezerwy `0x3603` (bez flagi `0x3602` z modułu; wcześniej mniejsze lub równe), zgodnie z pomiarem w emulatorze panelu.

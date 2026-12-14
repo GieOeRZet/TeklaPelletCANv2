@@ -2,6 +2,10 @@
 
 Osobna linia wersji (plik `versions/ha`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.55 — kanał BETA firmware
+
+- Nowa encja „Kanał aktualizacji firmware” (stabilny / beta; wybór zapamiętywany po restarcie). Encja aktualizacji „Firmware modułu” przy kanale beta sprawdza przedwydanie `beta` w repo `TeklaPelletCANv2_flash` (wersja z tytułu „BETA <wersja>”) i wgrywa je do modułu jak wydanie stabilne (hasło urządzenia w opcjach integracji). Kanał stabilny działa jak dotąd.
+
 ## 0.5.54 — szybsze ładowanie kart
 
 - Dane i grafiki kart (classic i modern) są pobierane z adresu wersjonowanego `/pelletcan/v<wersja>/` z nagłówkami cache (wcześniej `cache_headers=False`: wszystko pobierane od nowa przy każdym wejściu). Każde wydanie to nowy adres, więc po aktualizacji nie zostają stare pliki. Gdy karta nie ustali wersji, używa dotychczasowego adresu bez cache. Pomiar: `tools/card_dev/measure_load.js`.
