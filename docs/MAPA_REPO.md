@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3374 (dokumentów: 593, pozostałych: 2781).
+Pliki: 3375 (dokumentów: 593, pozostałych: 2782).
 
 ## Dokumenty (.md, .txt)
 
@@ -755,7 +755,7 @@ Pliki: 3374 (dokumentów: 593, pozostałych: 2781).
 | `PROMPT_DLA_AGENTA.md` | Polecenie startowe dla agenta (do wklejenia) | 3 KB |
 | `PRZEWODNIK_PRACY.md` | Przewodnik pracy — jak ruszyć, jak szukać, jak sprawdzać, jak wydawać | 15 KB |
 | `README.md` | Dokumentacja PelletCAN | 4 KB |
-| `RE_ALARMY_WARUNKI_2026-12-14.md` | RE: warunki wyzwalania alarmów (z kodu binarki FW2213TK) | 10 KB |
+| `RE_ALARMY_WARUNKI_2026-12-14.md` | RE: warunki wyzwalania alarmów (z kodu binarki FW2213TK) | 12 KB |
 | `RE_BINARKA_PELNA_FUNKCJE.md` | RE binarki pelnej: KATALOG FUNKCJI (etap 2) | 5 KB |
 | `RE_BINARKA_PELNA_MARTWE.md` | RE binarki pelnej: MARTWE I NIEUZYWANE (etap 4) | 10 KB |
 | `RE_BINARKA_PELNA_ODKRYCIA.md` | RE binarki pelnej: ODKRYCIA ZNACZACE (etap 5) | 6 KB |
@@ -902,7 +902,7 @@ Pliki: 3374 (dokumentów: 593, pozostałych: 2781).
 | `analiza/rejestry/archiwum` | 1 | 130 KB | .csv ×1 |
 | `analiza/software/model` | 1 | 4 KB | .py ×1 |
 | `analiza/software/re_harness` | 8 | 8 KB | .py ×8 |
-| `analiza/tools` | 263 | 803 KB | .py ×259, .sh ×3, .js ×1 |
+| `analiza/tools` | 264 | 805 KB | .py ×260, .sh ×3, .js ×1 |
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
