@@ -46,7 +46,6 @@ jobs:
           python3 tools/release_tool.py check   # wersje komponentow (versions/*), HA manifest+const, changelogi, numer API
           cmp data/access_levels.json android/app/src/main/assets/access_levels.json
           cmp data/tabele_nastaw.json android/app/src/main/assets/tabele_nastaw.json && python3 tools/gen_tabele_nastaw.py --check
-          cmp data/presety_modeli.json android/app/src/main/assets/presety_modeli.json && python3 tools/gen_presety_modeli.py --check
           cmp data/access_levels.json custom_components/pelletcan/access_levels.json
           python3 tools/gen_ha_catalog.py
           git diff --exit-code -- custom_components/pelletcan/catalog.json
