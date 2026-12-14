@@ -1,0 +1,38 @@
+# RE: warunki wyzwalania alarmów (z kodu binarki FW2213TK)
+
+Źródło: `analiza/firmware/FW2213TK-ghidra/decompiled.c` (dekompilacja Ghidry) i `analiza/FW2213TK_kopia.bin`. Zamyka część punktu „predykaty alarmów OPEN” z `AUTONOMOUS-PASS-100-ALARM-CATALOG-SITES-2026-11-23.md`. Etykiety: HARD = odczytane wprost z kodu, MEASURED = potwierdzone w emulatorze lub na kotle, INFERENCE = wniosek z kodu, OPEN = nierozstrzygnięte.
+
+## Klucz do adresów (ważne, bo to myli)
+- Adresy `site_runtime` w `analiza_archiwum/FW2213TK-2026-11-22/data/alarm_raise_clear_sites.csv` są adresami runtime = adres w `decompiled.c` + `0x10000`. Przykład: miejsce alarmu 50 `0x8064186` leży w funkcji `FUN_08054162`.
+- `FUN_08015198(obiekt, kod)` = zgłoś alarm (raise), `FUN_08015104(obiekt, kod)` = skasuj (clear), `FUN_08015134` = czy aktywny, `FUN_0801516c` = czy niepotwierdzony.
+- `functions.txt` z Ghidry ma błędne rozmiary funkcji (np. `FUN_08065dd6` = 32 B, a miejsca alarmów rozciągają się na kilka KB) i pomija ok. 520 KB między funkcjami; nie używać go do oceny pokrycia kodu. Kod bez funkcji można dezasemblować przez `capstone` (Thumb-2, `CS_MODE_THUMB|CS_MODE_MCLASS`, offset pliku = adres − `0x8000000`).
+
+## Alarmy paliwa (wcześniej OPEN: „progi alarmów paliwa 0x32/0x33”) — HARD
+Funkcja `FUN_08054162`, wywoływana okresowo:
+```
+flaga22 = (paliwo[+0x12] <  prog1[+0x1e])   // młodszy bajt rejestru 0x3602
+flaga23 = (paliwo[+0x12] <  prog2[+0x20])   // starszy bajt rejestru 0x3602
+flaga22 == 0 ? skasuj alarm 0x32 (50)  : zgłoś alarm 0x32 (50)   // „Rezerwa paliwa”
+flaga23 == 0 ? skasuj alarm 0x33 (51)  : zgłoś alarm 0x33 (51)   // „Brak paliwa”
+```
+- Porównania są ścisłe i bez znaku (16 bit): `<`, nie `<=`. Przy progu 0 alarm nigdy się nie włącza.
+- Pola odpowiadają PID-om: paliwo `0x3601` (+0x12), próg rezerwy `0x3603` (+0x1e), próg „brak paliwa” `0x3604` (+0x20); flagi `0x3602` (+0x22/+0x23). Mapowanie pól na PID: zgodne z pomiarem w emulatorze (flaga `0x3602` = `0x3601 < 0x3603`, bajt wysoki `< 0x3604`) i potwierdzone przez właściciela na kotle: ikona „E” i alarm włączają się, gdy poziom spada poniżej ustawionej wartości.
+- Alarm jest poziomowy (zależy od aktualnych flag, bez histerezy): skasowany od razu, gdy paliwo ≥ próg.
+
+## Alarmy czujników palnika/podajnika — `FUN_08052e76` (HARD, pola struktury INFERENCE)
+- Alarm 4 (uszkodzenie czujnika palnika/podajnika): zgłaszany, gdy odczyt czujnika zwraca status 1 lub 2; kasowany, gdy status 0 albo brak czujnika.
+- Alarm 6 (przegrzanie palnika/podajnika): zgłaszany, gdy temperatura (w dziesiątych °C, `short` w +0x112) `> limit*10 + 700`, czyli limit + 70 °C; kasowany, gdy `< limit*10 + 0x2a8` (= limit + 68 °C). Histereza 2 °C. `limit` to bajt konfiguracji (+0x284).
+- Gdy ustawiona jest flaga obejścia (+0x17d = 1 i +0x1c4 ≠ 0): kasowane alarmy 6, 4 i 7 (przerwanie obwodu bezpieczeństwa).
+
+## Alarm 52 „Zalecany coroczny przegląd” — `FUN_08018768` (HARD, znaczenie pól INFERENCE)
+- Zgłaszany, gdy zapisany termin serwisu (+0x24, ≠ 0) jest mniejszy od bieżącego licznika czasu i bieżący czas przekroczył punkt odniesienia (+0x28) o `0x127500` s (= 14 dni). Termin 0 kasuje alarm. Odniesienie jest ograniczane do bieżącego czasu. Które PID-y to pola +0x24/+0x28: OPEN (kandydat: „Następny serwis”, tekst 84).
+
+## Alarm 36 „Uszkodzenie czujnika temp. zewnętrznej” i 250 „Słaba bateria w czujniku zewnętrznym” — `FUN_080186ae` (HARD, szczegóły INFERENCE)
+- Zgłaszany po odliczeniu licznika zwłoki (ok. 10 prób, potem długa zwłoka `0x2a30` = 10 800 tików), zależnie od trybu czujnika (+0xd: 0/1/2) i statusu odczytu; alarm 250 kasowany razem ze zgłoszeniem 36. Dokładne mapowanie trybów na typ czujnika (przewodowy/radiowy): OPEN.
+
+## Alarmy magazynu paliwa 150/151 — `FUN_0806423c` (HARD)
+- 151 „Rezerwa paliwa” (magazyn zewnętrzny): przy włączonym wejściu (+0x38 = 1) wejście cyfrowe (+0x4a) = 0 zgłasza alarm 0x97 (151), = 1 kasuje.
+- 150 „Brak paliwa/czujnik max”: zgłaszany po wykonaniu zadanej liczby cykli silnika magazynu (licznik +0x20 ≥ +0x4b) bez zadziałania czujnika max.
+
+## Pozostałe stałe kody w kodzie (niezanalizowane)
+31/32 (czujniki bufora góra/dół) w `FUN_080166b8`; 131, 139, 140 (błąd wygaszania, nieudane rozpalanie, brak ognia) w `FUN_08053240` (20 KB, największa funkcja), `FUN_08053690` i `FUN_08053026`; 201 (dmuchawa) w `FUN_08052b0c`; 203 (poziom tlenu) w `FUN_08052db2`. Kody 0–3, 5, 7, 30, 40–43, 53, 110, 115, 123, 160, 161 są zgłaszane przez kod z tabelą (kod nie jest stałą w wywołaniu) — do wyśledzenia przez dezasemblację.
