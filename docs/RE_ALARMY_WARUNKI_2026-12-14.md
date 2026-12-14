@@ -5,6 +5,7 @@
 ## Klucz do adresów (ważne, bo to myli)
 - Adresy `site_runtime` w `analiza_archiwum/FW2213TK-2026-11-22/data/alarm_raise_clear_sites.csv` są adresami runtime = adres w `decompiled.c` + `0x10000`. Przykład: miejsce alarmu 50 `0x8064186` leży w funkcji `FUN_08054162`.
 - `FUN_08015198(obiekt, kod)` = zgłoś alarm (raise), `FUN_08015104(obiekt, kod)` = skasuj (clear), `FUN_08015134` = czy aktywny, `FUN_0801516c` = czy niepotwierdzony.
+- Narzędzia (bez Ghidry, sam capstone): `analiza/tools/bin_alarm_sites.py` (wszystkie wywołania raise/clear z kodem alarmu, 67 wywołań, 30 kodów; zgodne z CSV po poprawce `+0x10000`) i `analiza/tools/bin_arm_dump.py` (dezasembler z rozwiązywaniem literałów).
 - `functions.txt` z Ghidry ma błędne rozmiary funkcji (np. `FUN_08065dd6` = 32 B, a miejsca alarmów rozciągają się na kilka KB) i pomija ok. 520 KB między funkcjami; nie używać go do oceny pokrycia kodu. Kod bez funkcji można dezasemblować przez `capstone` (Thumb-2, `CS_MODE_THUMB|CS_MODE_MCLASS`, offset pliku = adres − `0x8000000`).
 
 ## Alarmy paliwa (wcześniej OPEN: „progi alarmów paliwa 0x32/0x33”) — HARD
@@ -36,3 +37,10 @@ flaga23 == 0 ? skasuj alarm 0x33 (51)  : zgłoś alarm 0x33 (51)   // „Brak pa
 
 ## Pozostałe stałe kody w kodzie (niezanalizowane)
 31/32 (czujniki bufora góra/dół) w `FUN_080166b8`; 131, 139, 140 (błąd wygaszania, nieudane rozpalanie, brak ognia) w `FUN_08053240` (20 KB, największa funkcja), `FUN_08053690` i `FUN_08053026`; 201 (dmuchawa) w `FUN_08052b0c`; 203 (poziom tlenu) w `FUN_08052db2`. Kody 0–3, 5, 7, 30, 40–43, 53, 110, 115, 123, 160, 161 są zgłaszane przez kod z tabelą (kod nie jest stałą w wywołaniu) — do wyśledzenia przez dezasemblację.
+
+## Dezasemblacja (bez Ghidry): kolejne alarmy — HARD z kodu, nazwy pól i PID INFERENCE
+- **Alarm 2 „Przegrzanie kotła”** (`0x8058e4a`..): temperatura kotła (dziesiąte °C, `short`) `> 0x384` = 90,0 °C zgłasza, `< 0x370` = 88,0 °C kasuje (histereza 2 °C). Progi są stałymi w kodzie, nie ustawieniem.
+- **Alarmy 1, 3 „Uszkodzenie czujnika kotła/powrotu”** (`0x8058fe0`..): odczyt obiektu czujnika zwraca status; 0 = kasuj alarm, 1 lub 2 = zgłoś. Alarm 3 działa tylko, gdy czujnik powrotu jest włączony w konfiguracji (bajt +0x15 ≠ 0), inaczej jest kasowany.
+- **Alarm 5 „STB”**: zgłaszany, gdy wejście STB (bajt +6 obiektu wejścia) ≠ 0 i obejście (+7) = 0; w przeciwnym razie kasowany.
+- **Alarm 53 „Ciśnienie kotła”** (`0x8058e6e`..): działa, gdy czujnik ciśnienia jest włączony. Ciśnienie (mbar) poza zakresem `min*100`..`max*100` (min/max = bajty konfiguracji, w 0,1 bar: kandydaci `0x3129`/`0x312A`) zwiększa licznik; po **300** kolejnych przebiegach alarm zostaje zgłoszony. Powrót do zakresu zawężonego o 2 (`min+2`..`max-2`, tj. 0,2 bar histerezy) zeruje licznik i kasuje alarm. Okres jednego przebiegu: OPEN.
+- **Alarmy 160 „Wyczyść wymiennik” i 161 „Wyczyść palnik”** (`0x8058ac0`..): liczone po masie spalonego paliwa: gdy włączone i `suma_paliwa >= ostatnie_czyszczenie + okres`, zapamiętuje bieżącą sumę i zgłasza alarm. Okresy to wartości z ustawień „Clean exchanger/burner monit period [kg]” (`0x3128` = 1500 kg dla wymiennika, `0x3127` = 300 kg dla palnika na kotle właściciela; zgodność wartości i nazw: INFERENCE).
