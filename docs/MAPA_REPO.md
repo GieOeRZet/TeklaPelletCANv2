@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3384 (dokumentów: 599, pozostałych: 2785).
+Pliki: 3386 (dokumentów: 601, pozostałych: 2785).
 
 ## Dokumenty (.md, .txt)
 
@@ -765,10 +765,12 @@ Pliki: 3384 (dokumentów: 599, pozostałych: 2785).
 | `RE_BINARKA_PELNA_ROZNICE.md` | RE binarki pelnej: ROZNICE binarka vs model produktowy (etap 3) | 4 KB |
 | `RE_BUFOR_Z_KODU_2026-12-16.md` | Bufor ciepła — odczyt z kodu FW2213TK (2026-12-16) | 4 KB |
 | `RE_CAN_PANEL_PARAMETRY_2026-12-08.md` | RE: ustawienia CAN panelu Estyma (FW2213TK) a nasz modul (2026-12-08) | 15 KB |
-| `RE_CWU_Z_KODU_2026-12-16.md` | CWU (ciepła woda użytkowa) — odczyt z kodu FW2213TK (2026-12-16) | 4 KB |
+| `RE_CWU_Z_KODU_2026-12-16.md` | CWU (ciepła woda użytkowa) — odczyt z kodu FW2213TK (2026-12-16) | 5 KB |
 | `RE_CYKL_PALNIKA_POMIAR_2026-12-16.md` | Pomiar pełnego cyklu palnika na prawdziwym kotle (2026-12-16) | 3 KB |
 | `RE_OBIEG_CO_Z_KODU_2026-12-16.md` | Obieg CO: krzywa grzewcza i zapotrzebowanie dla kotła — z kodu FW2213TK (2026-12-16) | 3 KB |
 | `RE_PALNIK_Z_KODU_2026-12-16.md` | Palnik i decyzja kotła — odczyt wprost z kodu FW2213TK (2026-12-16) | 8 KB |
+| `RE_REGULATOR_MOCY_Z_KODU_2026-12-16.md` | Regulator mocy palnika (PID) — odczyt z kodu FW2213TK (2026-12-16) | 3 KB |
+| `RE_SEZON_I_TEMP_ZEWN_Z_KODU_2026-12-16.md` | Temperatura zewnętrzna i sezon lato/zima — odczyt z kodu FW2213TK (2026-12-16) | 2 KB |
 | `RE_UZUPELNIENIA_EDYTORY_PROGI_2026-12-08.md` | RE: edytory tekstu, progi i reguly (uzupelnienie 2026-12-08) | 12 KB |
 | `RE_UZUPELNIENIA_KASKADA_MAGAZYN_INFO_BUFOR_2026-12-08.md` | RE: Kaskada, Magazyn, Info (linie 2-3), Bufor T1-T3 (uzupelnienie 2026-12-08) | 11 KB |
 | `STATUS.md` | Status prac (aktualizacja: 2026-12-03, wersja 0.5.34) | 8 KB |

@@ -23,7 +23,7 @@ Pomiar M = `0x2110` [dC], wynikowa W = `0x201A`:
 - ładowanie aktywne i flaga gotowości źródła (this+0xC): pompa ON, gdy S ≥ M + Δ (i zeruje licznik dobiegu); OFF, gdy S ≤ M + Δ − 10 (1 °C histerezy); pomiędzy bez zmian;
 - inaczej dobieg: licznik this+0x69 rośnie do 10, po 10 → pompa OFF; flaga wymuszenia this+0xD = 1 → pompa ON;
 - zrzut ciepła (flaga this+0xF): ON, gdy S > M + Δ, OFF, gdy S ≤ M + Δ − 10;
-- przegrzanie źródła (`0x806EAF0` = prawda), program ≠ 0, `0x2214` = 0, brak wymuszenia i S ≥ M + Δ: pompa ON na czas do 18000 (`0x4650`) wywołań z limitem serii 1800 (`0x708`); po limicie przerwa;
+- **lato** (`0x0806EAF0` = flaga `0x3729` „Is summer time” ≠ 0; obiekt temperatury zewnętrznej, wskaźnik this+0x20), program ≠ 0, `0x2214` = 0, brak wymuszenia i S ≥ M + Δ: pompa ON, licznik wywołań `[this+0x8E]` < 18000 (`0x4650`); serie do 1800 (`0x708`) wywołań (`[this+0x90]`), po serii flaga przerwy this+0x92; zerowanie licznika przy wymuszeniu (this+0x13) [cel: podgrzewanie CWU z kotła w lecie, INFERENCE];
 - `M > 10·0x201C` → pompa OFF zawsze i ładowanie := 0.
 
 ## 5. Cyrkulacja (`0x08072004`)
@@ -37,5 +37,5 @@ Start flagi (this+0x5A := 1) gdy dzień tygodnia z RTC (reszta z dzielenia przez
 
 ## 8. Otwarte
 - Źródło S (this+0x10) i flaga gotowości (this+0xC): skąd obiekt bierze temperaturę źródła (kocioł/bufor wg `0x2214`).
-- `0x806EAF0` (przegrzanie źródła) — wspólny predykat obiegów i CWU.
+- ~~`0x806EAF0` jako przegrzanie źródła~~ — **poprawka 2026-12-16:** to predykat lata (`RE_SEZON_I_TEMP_ZEWN_Z_KODU_2026-12-16.md`); wcześniejsza wersja tego dokumentu (i opis w `estyma_re`) zakładała przegrzanie.
 - Krok 3 z §1 (licznik `[0x200248DC]`): odmierza 1 s — założenie z częstotliwości ticka palnika.
