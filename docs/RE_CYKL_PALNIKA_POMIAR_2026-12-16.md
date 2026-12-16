@@ -18,7 +18,7 @@ Nastawy użytkownika istotne dla cyklu: `0x2208`=15, `0x2291`=5, `0x2290`=2 min,
 | 23:04:09 | 0 Postój | dmuchawa 0 % |
 
 ## Co potwierdza (wyniki zmierzone na prawdziwym kotle)
-1. **5 → 6 bez stanu 8** przy `0x3715` = 0: wyjście z modulacji, gdy T ≥ zadana + `0x2291` (60 + 5 = 65,0 °C). Stan 8 nie wystąpił.
+1. **5 → 6 bez stanu 8** przy `0x3715` = 0: wyjście z modulacji, gdy T > zadana + `0x2291` (60 + 5 = 65,0 °C; próg ostry, kod `0x08068F78`, `RE_PALNIK_Z_KODU_2026-12-16.md` §1). Stan 8 nie wystąpił.
 2. **Stan 2 = `0x2290` min** (120 s).
 3. **Wygaszanie:** po utracie płomienia 65 s do dmuchawy 100 % (próg 60 s bez płomienia) i 185 s do stanu 0 (`0x226B` = 3 min). Całe wygaszanie 6 min 35 s (395 s); pierwsze ok. 120 s od wejścia w stan 6 to okno bez oceny płomienia, a płomień utrzymywał się jeszcze do 23:01.
 4. **Dmuchawa w stanach:** 1 = `0x2289` (46), 2 = `0x3704` (50), 6 = `0x300C` (60). `0x4005` w stanach 1/2 = 30 %.

@@ -1,0 +1,80 @@
+# Palnik i decyzja kotła — odczyt wprost z kodu FW2213TK (2026-12-16)
+
+Źródło: binarka `analiza/FW2213TK_kopia.bin`, narzędzie `analiza/tools/bin_arm_dump.py` (adresy runtime, nazwy pól z `runtime_param_table_655.csv`; test `test_bin_arm_dump.py`). Każde twierdzenie ma adres instrukcji. Etykieta: **STRONG** (odczyt kodu), chyba że zaznaczono inaczej. Pomiar na kotle: `RE_CYKL_PALNIKA_POMIAR_2026-12-16.md`.
+
+Obiekty: palnik BO = `0x20020C4C` (tablica metod `0x080A1BB0`: tick `0x08062B0C`, SetPower `0x08063E48`, `0x08063F88`), kocioł = `0x20020ED4` (tick `0x08068A68`, pole `+0x8C` = wskaźnik na palnik).
+
+## 1. Tryb `mode` dla palnika (liczy kocioł, `0x08068EE0..0x08068FAE`)
+Kocioł zapisuje tryb w swoim polu `+0x99`; jedyny zapis do palnika: `0x08068C72 strb.w r0,[palnik,#0xf2]` (BO+0xF2). Palnik sam tylko zeruje BO+0xF2 (`0x08062BEE`, gdy `[[BO+0x18C]+0x23] ≠ 0`, znaczenie pola OPEN).
+
+Kolejność (ostatni zapis wygrywa):
+1. **mode 0** i kocioł `+0x88 = 1`, gdy: kocioł `+0x84 = 0` albo alarm 2 aktywny albo kocioł `+0x86 = 0` albo alarm 5 aktywny (`0x08068EE0..0x08068F0A`). Pola `+0x84`/`+0x86`/`+0x88`: OPEN (wg kontekstu: stan czujnika / zezwolenie / wymuszenie pomp).
+2. **mode 0**, gdy test `0x08025134` (bit „potwierdzony” wpisu alarmu) daje prawdę dla alarmu 5 lub 2, albo alarm 53 aktywny (`0x08068F20..0x08068F40`).
+3. Tryb kominiarza `0x3750` = 1 → **mode 3** (`0x08068F44`).
+4. Inaczej, Z = `0x2004`, T = `0x2001` [dC]:
+   - `T < 10·(Z − 0x2208)` → **mode 3** (grzej), próg ostry (`0x08068F62`);
+   - inaczej `T > 10·(Z + 0x2291)` albo `T ≥ 851` (85,1 °C) → **mode 2** (gaś) (`0x08068F78`, `0x08068F80`), próg ostry;
+   - pomiędzy: tryb bez zmian (histereza).
+5. **mode 1**, gdy `0x2005` (Boiler on/off) = 0 albo `0x2006` (Burner external permission) = 0 albo Z = 7 (brak zapotrzebowania) (`0x08068F88..0x08068F9C`).
+6. **Ochrona przed zamarzaniem:** Z = 7 i `T < 70` (7,0 °C) → **mode 3** (`0x08068F9E..0x08068FAE`).
+7. Na końcu `0x2007` (Burner state) = BO+0x11C (`0x08068FD4`): `0x2007` w SDO to kopia stanu palnika robiona przez kocioł.
+
+Pomiar 2026-12-16 zgadza się z progami ostrymi: przejście 5→6 przy 65,1 °C (Z = 60, `0x2291` = 5).
+
+## 2. Tick palnika `0x08062B0C` (pellet/drewno, liczniki, paliwo)
+- **Rodzaj spalania** (`0x08062B7E..0x08062BB6`): `0x299F` = 2 i flaga błędu BO+0x15A = 1 → `0x299F := 0` (drewno→pellet). Typ 0 → `0x4008 := 0`, BO+0x1C6 := 0, wywołanie selektora pelletu `0x08063240`. Typ 1/2 → BO+0x1C6 := 1 (tryb drewna); przy stanie 0 → `0x4008 := 1` i obsługa drewna `0x08062F20`.
+- **Co 10 tików** (BO+0x234 mod 10): blokady → **stan 10** (`0x08063840`), gdy aktywny alarm 4, 6, 201, 51 lub 200 (`0x08062BF6..0x08062C2A`); zużycie `0x3710` = f(`0x080640DE`) · `0x2272` / 1000; BO+0x285 := (`0x3003` ≠ 0).
+- **Maks. ciągła praca** (tylko pellet, `0x08062C5A..0x08062CBA`): licznik minut BO+0x13E rośnie co 600 tików w stanie 5, zeruje się w stanie 0 i 9. BO+0x140 := (licznik > `60·0x2999`). `0x3711` „Time to grate cleaning [min]” := `60·0x2999 − licznik`.
+- **Moc `0x4005`** liczona co BO+0x274 tików, gdzie BO+0x274 = `30·0x2153` (Burner inertia [min]) (`0x08062CD8..0x08062D10`).
+- **Podaj paliwo** (`0x08062D12..0x08062D70`): `0x2266` = 1 → test podajnika zasobnika `0x2259` := 2 (wymuś ZAŁ) przez `0x2260` s; `0x2267` = pozostałe s; na końcu `0x2266 := 0`. `0x2266` = 0 → `0x2259 := 0`.
+- **Księgowanie paliwa** (`0x08062D72..0x08062D9A`): gdy podajnik zasobnika pracuje (BO+0xF), licznik BO+0x26C++; po przekroczeniu `360000 / 0x2272` tików → `0x08064146(paliwo, 1)` (1 hg; zgodne z jednostką `0x2124` [hg]).
+
+## 3. Selektor stanów pelletu `0x08063240`
+Wejście: m = BO+0xF2 (mode), s = BO+0x11C (stan). Gdy m = 0 i s ≠ 10 → handler stanu 0. Inaczej `tbb` po stanie (`0x0806325C`).
+
+Handlery (potwierdzone zapisem wartości stanu do BO+0x11C): 0 = `0x08063690`, 1 = `0x080634FE`, 2 = `0x08063C04`, 5 = `0x0806391C`, 6 = `0x080636D2`, 7 = `0x080633C6`, 8 = `0x08063B42`, 10 = `0x08063840`. Stany 3, 4, 9: brak obsługi (powrót).
+
+| stan | warunek (kolejno) | → |
+|---|---|---|
+| 0 | m = 3 i BO+0x1C6 = 0 | 7 |
+|  | inaczej | 0 |
+| 7 | BO+0x1C6 = 1 (drewno) | 6 |
+|  | BO+0x1D4 = 1 (koniec czyszczenia) | 1 |
+|  | m ∈ {1, 2} | 0 |
+|  | BO+0x1D5 ≠ 0 | 10 |
+|  | BO+0x1D6 = 1 (płomień przy czyszczeniu) | 6 |
+|  | inaczej | 7 |
+| 1 | BO+0x1C6 = 1 | 6 |
+|  | BO+0x1DB = 1 (próba nieudana) i BO+0x268 (licznik prób) ≥ 3 | alarm 139 (`0x080632E4`), 10 |
+|  | BO+0x1DB = 1 i prób < 3 | 7 |
+|  | BO+0x1DA = 1 (płomień) | 2 |
+|  | inaczej | 1 |
+| 2 | BO+0x1C6 = 1 | 6 |
+|  | BO+0x1EE = 1 | 5 |
+|  | inaczej | 2 |
+| 5 | BO+0x1C6 = 1, albo m = 1, albo BO+0x140 = 1 (maks. czas pracy) | 6 |
+|  | m = 2 | 8 |
+|  | BO+0x15A = 1 (brak płomienia) i BO+0x1E4 = 1 | 1 (ponowne rozpalanie) |
+|  | BO+0x15A = 1 i BO+0x1E4 ≠ 1 | 10 |
+|  | inaczej | 5 |
+| 8 | BO+0x1C6 = 1, albo m = 1, albo BO+0x140 = 1 | 6 |
+|  | m = 3 | 5 (bez rozpalania) |
+|  | BO+0x1F2 = 1 (koniec pauzy) | 6 |
+|  | inaczej | 8 |
+| 6 | BO+0x1F6 ≠ 0 (wygaszone) | 0 |
+|  | BO+0x1F7 = 0 | 6 |
+|  | inaczej | 10 |
+| 10 | BO+0x1FC = 1 | 10 |
+|  | inaczej | 0 |
+
+Zapisy flag (kto ustawia): BO+0x1D4/0x1D5/0x1D6 — handler 7 (`0x080633F2..0x080634F2`); BO+0x1DA/0x1DB/0x268 — handler 1 (`0x08063532..0x08063670`) i `0x080631C6`; BO+0x1EE — handler 2 (`0x08063C2A`) i `0x08063026` (drewno); BO+0x15A/0x1E4 — handler 5 (`0x08063954..0x08063AC4`); BO+0x1F2 — handler 8; BO+0x1F6/0x1F7 — handler 6; BO+0x1FC — handler 10.
+
+## 4. Pozostałe ustalenia
+- **Dmuchawa w modulacji** `0x08063F24`: `0x4007` = f(`0x4005`) + `0x2273` + BO+0x156, obcięte do 1..100 (szczegóły i pomiar: `RE_CYKL_PALNIKA_POMIAR_2026-12-16.md`).
+- **SetPower** `0x08063E48`: BO+0x276 = clamp(r1, r2, r3).
+- `0x08063ED4`: moc cieplna z `0x2292`·`0x2272`·`0x2257`·`0x4005`·900 / (BO+0x270·10000) / BO+0x134.
+
+## 5. Otwarte (do przeczytania w kodzie)
+- Warunki wewnątrz handlerów (czasy, progi): 7, 1, 2, 5, 6, 8, 10 — do kolejnych odczytów.
+- Znaczenie pól kotła `+0x84`, `+0x86`, `+0x88` i palnika `[[BO+0x18C]+0x23]`, BO+0x156.
+- Obliczenie zadanej `0x2004` (kod kotła poza tym zakresem).
