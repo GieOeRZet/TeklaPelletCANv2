@@ -739,7 +739,7 @@ Pliki: 3378 (dokumentów: 594, pozostałych: 2784).
 | `DANE_MODEL_ZMIANY_2026-12-08.md` | Dane modelu: zmiany z RE 2026-12-08 i specyfikacja dla kart oraz Androida | 10 KB |
 | `ENCJE_HA_POKRYCIE.md` | Integracja HA — pokrycie encjami względem panelu Estyma (przegląd 2026-12-03, wersja 0.5.37) | 3 KB |
 | `ESP_API_V2.md` | ESP_API_V2 - specyfikacja (WERSJA ROBOCZA do akceptacji przez wlasciciela) | 15 KB |
-| `HANDOFF_2026-12-10.md` | Przekazanie sesji (2026-12-10) | 20 KB |
+| `HANDOFF_2026-12-10.md` | Przekazanie sesji (2026-12-10) | 21 KB |
 | `HA_ABSENT.md` | Ukrywanie nieobecnych parametrow: Home Assistant i WWW lite | 2 KB |
 | `INDEKS_RE_GDZIE_SPRAWDZAC.md` | Indeks RE: gdzie sprawdzać, zanim zmienimy zachowanie | 8 KB |
 | `INSTRUKCJA_BUDOWY_NIEZALEZNEJ.md` | Instrukcja: jak złożyć własną aplikację / oprogramowanie z zasobów tego repozytorium | 10 KB |
@@ -756,7 +756,7 @@ Pliki: 3378 (dokumentów: 594, pozostałych: 2784).
 | `PROMPT_DLA_AGENTA.md` | Polecenie startowe dla agenta (do wklejenia) | 3 KB |
 | `PRZEWODNIK_PRACY.md` | Przewodnik pracy — jak ruszyć, jak szukać, jak sprawdzać, jak wydawać | 15 KB |
 | `README.md` | Dokumentacja PelletCAN | 4 KB |
-| `RE_ALARMY_WARUNKI_2026-12-14.md` | RE: warunki wyzwalania alarmów (z kodu binarki FW2213TK) | 13 KB |
+| `RE_ALARMY_WARUNKI_2026-12-14.md` | RE: warunki wyzwalania alarmów (z kodu binarki FW2213TK) | 14 KB |
 | `RE_BINARKA_PELNA_FUNKCJE.md` | RE binarki pelnej: KATALOG FUNKCJI (etap 2) | 5 KB |
 | `RE_BINARKA_PELNA_MARTWE.md` | RE binarki pelnej: MARTWE I NIEUZYWANE (etap 4) | 10 KB |
 | `RE_BINARKA_PELNA_ODKRYCIA.md` | RE binarki pelnej: ODKRYCIA ZNACZACE (etap 5) | 6 KB |
