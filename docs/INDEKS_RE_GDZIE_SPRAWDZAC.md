@@ -72,6 +72,7 @@ Czas podajnika (PID `0x226D`) w karcie classic był pokazywany, gdy sama wartoś
 | Tabele nastaw Tekla, presety modeli, katalog `0x0004` | `TABELE_NASTAW.md`, `analiza/NewEstyma/KODY_SPECJALNE_I_TABELA23_2026-12-03.md`, `tabela23_presety_pid.csv` |
 | Pomiar pełnego cyklu palnika na prawdziwym kotle (stany, czasy, dmuchawa, wygaszanie) | `RE_CYKL_PALNIKA_POMIAR_2026-12-16.md` |
 | Palnik i decyzja kotła z kodu: `mode` (progi ostre, mode 1, ochrona 7 °C), selektor stanów, tick (maks. czas pracy `0x2999`, podaj paliwo, księgowanie paliwa) | `RE_PALNIK_Z_KODU_2026-12-16.md` |
+| Obieg CO z kodu: krzywa grzewcza (punkty −20/−10/0/+10 °C, `0x22CD` = +10 °C), `0x22AD`, zapotrzebowanie `0x22F5`; zadana `0x2004` i agregator | `RE_OBIEG_CO_Z_KODU_2026-12-16.md`, `RE_PALNIK_Z_KODU_2026-12-16.md` §6 |
 | Kto zapisuje który rekord PID w kodzie panelu | `analiza/tools/bin_pid_users.py` (brak odwołań ≠ brak zapisu: dostęp bywa przez ogólne API rekordów) |
 | Warunki wyzwalania alarmów (paliwo 50/51, czujniki palnika 4/6, serwis 52, magazyn 150/151) i klucz do adresów (`site_runtime` = adres w `decompiled.c` + `0x10000`) | `RE_ALARMY_WARUNKI_2026-12-14.md` |
 | Plan pełnej specyfikacji sterownika (warstwy, stan RE, kolejność prac; cel: ewentualny sterownik zastępczy) | `STEROWNIK_ZASTEPCZY_PLAN_RE.md` |

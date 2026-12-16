@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3380 (dokumentów: 595, pozostałych: 2785).
+Pliki: 3381 (dokumentów: 596, pozostałych: 2785).
 
 ## Dokumenty (.md, .txt)
 
@@ -741,7 +741,7 @@ Pliki: 3380 (dokumentów: 595, pozostałych: 2785).
 | `ESP_API_V2.md` | ESP_API_V2 - specyfikacja (WERSJA ROBOCZA do akceptacji przez wlasciciela) | 15 KB |
 | `HANDOFF_2026-12-10.md` | Przekazanie sesji (2026-12-10) | 21 KB |
 | `HA_ABSENT.md` | Ukrywanie nieobecnych parametrow: Home Assistant i WWW lite | 2 KB |
-| `INDEKS_RE_GDZIE_SPRAWDZAC.md` | Indeks RE: gdzie sprawdzać, zanim zmienimy zachowanie | 8 KB |
+| `INDEKS_RE_GDZIE_SPRAWDZAC.md` | Indeks RE: gdzie sprawdzać, zanim zmienimy zachowanie | 9 KB |
 | `INSTRUKCJA_BUDOWY_NIEZALEZNEJ.md` | Instrukcja: jak złożyć własną aplikację / oprogramowanie z zasobów tego repozytorium | 10 KB |
 | `KARTA_ABSENT.md` | Karty HA: ukrywanie parametrow nieobecnych w kotle | 5 KB |
 | `KARTA_MIRROR.md` | Opcja karty `mirror: true` (tryb LUSTRA) | 4 KB |
@@ -756,7 +756,7 @@ Pliki: 3380 (dokumentów: 595, pozostałych: 2785).
 | `PROMPT_DLA_AGENTA.md` | Polecenie startowe dla agenta (do wklejenia) | 3 KB |
 | `PRZEWODNIK_PRACY.md` | Przewodnik pracy — jak ruszyć, jak szukać, jak sprawdzać, jak wydawać | 15 KB |
 | `README.md` | Dokumentacja PelletCAN | 4 KB |
-| `RE_ALARMY_WARUNKI_2026-12-14.md` | RE: warunki wyzwalania alarmów (z kodu binarki FW2213TK) | 14 KB |
+| `RE_ALARMY_WARUNKI_2026-12-14.md` | RE: warunki wyzwalania alarmów (z kodu binarki FW2213TK) | 15 KB |
 | `RE_BINARKA_PELNA_FUNKCJE.md` | RE binarki pelnej: KATALOG FUNKCJI (etap 2) | 5 KB |
 | `RE_BINARKA_PELNA_MARTWE.md` | RE binarki pelnej: MARTWE I NIEUZYWANE (etap 4) | 10 KB |
 | `RE_BINARKA_PELNA_ODKRYCIA.md` | RE binarki pelnej: ODKRYCIA ZNACZACE (etap 5) | 6 KB |
@@ -765,10 +765,11 @@ Pliki: 3380 (dokumentów: 595, pozostałych: 2785).
 | `RE_BINARKA_PELNA_ROZNICE.md` | RE binarki pelnej: ROZNICE binarka vs model produktowy (etap 3) | 4 KB |
 | `RE_CAN_PANEL_PARAMETRY_2026-12-08.md` | RE: ustawienia CAN panelu Estyma (FW2213TK) a nasz modul (2026-12-08) | 15 KB |
 | `RE_CYKL_PALNIKA_POMIAR_2026-12-16.md` | Pomiar pełnego cyklu palnika na prawdziwym kotle (2026-12-16) | 3 KB |
+| `RE_PALNIK_Z_KODU_2026-12-16.md` | Palnik i decyzja kotła — odczyt wprost z kodu FW2213TK (2026-12-16) | 8 KB |
 | `RE_UZUPELNIENIA_EDYTORY_PROGI_2026-12-08.md` | RE: edytory tekstu, progi i reguly (uzupelnienie 2026-12-08) | 12 KB |
 | `RE_UZUPELNIENIA_KASKADA_MAGAZYN_INFO_BUFOR_2026-12-08.md` | RE: Kaskada, Magazyn, Info (linie 2-3), Bufor T1-T3 (uzupelnienie 2026-12-08) | 11 KB |
 | `STATUS.md` | Status prac (aktualizacja: 2026-12-03, wersja 0.5.34) | 8 KB |
-| `STEROWNIK_ZASTEPCZY_PLAN_RE.md` | Plan RE: pełna specyfikacja sterownika Estyma igneoTouch (FW2213TK) pod ewentualny sterownik zastępczy | 8 KB |
+| `STEROWNIK_ZASTEPCZY_PLAN_RE.md` | Plan RE: pełna specyfikacja sterownika Estyma igneoTouch (FW2213TK) pod ewentualny sterownik zastępczy | 9 KB |
 | `TABELE_NASTAW.md` | Tabele nastaw kotłów Tekla i kalkulator czasu podawania (aplikacja Android) | 5 KB |
 | `TEST_SPRZETOWY_2026-11-26.md` | Test sprzętowy ESP32-C6 + Android — 2026-11-26 | 3 KB |
 | `UI_ZASADY.md` | Zasady interfejsu (WWW i Android) | 1 KB |

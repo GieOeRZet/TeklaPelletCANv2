@@ -64,6 +64,7 @@ Między etapami klucze się nie zmieniają (`gen_keys.py` zachowuje istniejące)
 
 ## 6. Uwagi i OPEN
 - **OPEN:** nazwa `0x22CD` w modelu to `CH temp for -20C [C]` - duplikat nazwy `0x22C5` (prawdopodobnie błąd w `name_en`; klucz `co1.temp_for_m20c_alt`). Po poprawce nazwy w `analiza/` zmienia się tylko nowo nadawany klucz, istniejący zostaje.
+  - **ZAMKNIĘTE 2026-12-16 (kod `0x0806E50C`):** `0x22CD` to punkt **+10 °C** krzywej grzewczej (`RE_OBIEG_CO_Z_KODU_2026-12-16.md`). Klucz `co1.temp_for_m20c_alt` bez zmian (zmiana klucza = zmiana API/encji, decyzja właściciela).
 - **OPEN:** `system.ssid_part_N` / `system.key_part_N` (0x3730-0x373B, SSID/klucz Wi‑Fi panelu) są zwykłymi kluczami odczytu/zapisu jak wcześniej PID-y; decyzja, czy ukryć je przed API (sekret panelu), należy do właściciela.
 - **OPEN:** grupy dla PID-ów spoza list panelu (np. `palnik.*` z `Pwr reg`, `system.*` z wersjami modułów) przydzielono regułami po nazwie (`NAME_RULES` w `tools/gen_keys.py`); przydział nie wpływa na działanie, a klucze są stabilne; ewentualne poprawki robimy ręcznie w `data/keys.json` (generator je zachowuje).
 - `/api/keys` jest strumieniowane (ok. 100 KB bez filtra); klient pobiera je raz (albo per `group`) i buforuje.
