@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3381 (dokumentów: 596, pozostałych: 2785).
+Pliki: 3382 (dokumentów: 597, pozostałych: 2785).
 
 ## Dokumenty (.md, .txt)
 
@@ -765,6 +765,7 @@ Pliki: 3381 (dokumentów: 596, pozostałych: 2785).
 | `RE_BINARKA_PELNA_ROZNICE.md` | RE binarki pelnej: ROZNICE binarka vs model produktowy (etap 3) | 4 KB |
 | `RE_CAN_PANEL_PARAMETRY_2026-12-08.md` | RE: ustawienia CAN panelu Estyma (FW2213TK) a nasz modul (2026-12-08) | 15 KB |
 | `RE_CYKL_PALNIKA_POMIAR_2026-12-16.md` | Pomiar pełnego cyklu palnika na prawdziwym kotle (2026-12-16) | 3 KB |
+| `RE_OBIEG_CO_Z_KODU_2026-12-16.md` | Obieg CO: krzywa grzewcza i zapotrzebowanie dla kotła — z kodu FW2213TK (2026-12-16) | 3 KB |
 | `RE_PALNIK_Z_KODU_2026-12-16.md` | Palnik i decyzja kotła — odczyt wprost z kodu FW2213TK (2026-12-16) | 8 KB |
 | `RE_UZUPELNIENIA_EDYTORY_PROGI_2026-12-08.md` | RE: edytory tekstu, progi i reguly (uzupelnienie 2026-12-08) | 12 KB |
 | `RE_UZUPELNIENIA_KASKADA_MAGAZYN_INFO_BUFOR_2026-12-08.md` | RE: Kaskada, Magazyn, Info (linie 2-3), Bufor T1-T3 (uzupelnienie 2026-12-08) | 11 KB |
