@@ -17,7 +17,7 @@ Zadanie: otwórz i samodzielnie przeanalizuj firmware w pliku `analiza/FW2213TK_
 - albo w Pythonie z capstone: `Cs(CS_ARCH_ARM, CS_MODE_THUMB | CS_MODE_MCLASS)`, `skipdata = True`, adres pierwszej instrukcji = baza obrazu
 
 ## Narzędzia w repo (opcjonalne)
-- `python3 -I analiza/tools/bin_arm_dump.py <od> <do> [--this r0=0xADRES] [--project]`: dezasembler Thumb-2, adresy w pamięci (`0x08010000`); literały z nazwami PID; z `--this` nazywa pola obiektu (mapa RAM → PID z `runtime_param_table_655.csv`). `--project`: stara baza `0x08000000` (adres w pamięci − `0x10000`)
+- `python3 -I analiza/tools/bin_arm_dump.py <od> <do> [--this r0=0xADRES] [--project]`: dezasembler Thumb-2, adresy w pamięci (`0x08010000`); literały z nazwami PID; z `--this` nazywa pola obiektu (mapa RAM → PID z `runtime_param_table_655.csv`). `--project`: stara baza `0x08000000` (adres w pamięci − `0x10000`); rozwija tabele skoków `tbb`/`tbh` (cele wpisów). Test regresji: `python3 -I analiza/tools/test_bin_arm_dump.py`
 - Uwaga: `functions.json` w `binarka_pelna/` ma zawyżone rozmiary części funkcji (nakładają się); koniec funkcji = początek następnej. Etykiety podsystemów są przybliżone.
 
 ## Zasady

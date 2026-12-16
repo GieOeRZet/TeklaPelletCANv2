@@ -82,67 +82,94 @@ def main():
                 return '%s+0x%x' % ('this' if len(origin) == 1 else r0, a - b)
         return None
 
-    for ins in md.disasm(data[lo - RT_BASE:hi - RT_BASE], lo):
-        notes = []
-        mn, ops = ins.mnemonic, (ins.operands if ins.id else [])
-        written = []
-        if ins.id:
-            try:
-                written = [ins.reg_name(r) for r in ins.regs_access()[1]]
-            except Exception:
-                written = []
-        new = {}
-        # literal pc-relative
-        if mn.startswith('ldr') and len(ops) == 2 and ops[1].type == ARM_OP_MEM and ins.reg_name(ops[1].mem.base) == 'pc':
-            la = ((ins.address + 4) & ~3) + ops[1].mem.disp
-            if 0 <= la - RT_BASE <= len(data) - 4:
-                v = struct.unpack_from('<I', data, la - RT_BASE)[0]
-                t = '=0x%x' % v
-                if v in params:
-                    t += ' [%s]' % params[v]
-                elif RT_BASE <= v < RT_BASE + len(data):
-                    s = ascii_at(data, v - RT_BASE)
-                    if s:
-                        t += ' "%s"' % s
-                    elif (v & ~1) in KNOWN:
-                        t += ' <%s>' % KNOWN[v & ~1]
-                notes.append(t)
-                new[ins.reg_name(ops[0].reg)] = v
-        # sledzenie rejestrow: mov rd, rs / add rd, rs, #imm / add rd, #imm
-        elif mn in ('mov', 'movs', 'mov.w') and len(ops) == 2 and ops[1].type == ARM_OP_REG:
-            s = ins.reg_name(ops[1].reg)
-            if s in regs:
-                new[ins.reg_name(ops[0].reg)] = regs[s]
-        elif mn in ('mov', 'movs', 'mov.w', 'movw') and len(ops) == 2 and ops[1].type == ARM_OP_IMM:
-            new[ins.reg_name(ops[0].reg)] = ops[1].imm          # stala (np. offset pola liczony przez rejestr)
-        elif mn in ('add', 'adds', 'add.w', 'addw') and ops and ops[-1].type == ARM_OP_IMM:
-            d = ins.reg_name(ops[0].reg)
-            s = ins.reg_name(ops[1].reg) if len(ops) == 3 else d
-            if s in regs:
-                new[d] = regs[s] + ops[-1].imm
-        elif mn in ('add', 'adds', 'add.w') and ops and all(o.type == ARM_OP_REG for o in ops) and len(ops) in (2, 3):
-            d = ins.reg_name(ops[0].reg)
-            a, b = (d, ins.reg_name(ops[1].reg)) if len(ops) == 2 else (ins.reg_name(ops[1].reg), ins.reg_name(ops[2].reg))
-            if a in regs and b in regs:
-                new[d] = regs[a] + regs[b]
-        # dostep do pamieci przez sledzony rejestr
-        for op in ops:
-            if op.type == ARM_OP_MEM and not op.mem.index:
-                b = ins.reg_name(op.mem.base)
-                if b in regs:
-                    n = name_addr(regs[b] + op.mem.disp)
-                    if n:
-                        notes.append('~' + n)
-        if mn in ('bl', 'blx') and ops and ops[0].type == ARM_OP_IMM:
-            tgt = ops[0].imm & ~1
-            if tgt in KNOWN:
-                notes.append('<%s>' % KNOWN[tgt])
-            for r in CALLER_SAVED:
+    last_cmp = {}   # rejestr -> stala z ostatniego cmp (granica tabeli tbb/tbh)
+    addr = lo
+    while addr < hi:
+        restart = None
+        # dezasemblacja strumieniowa (capstone pamieta blok IT miedzy instrukcjami); przerywana tylko za tabela tbb/tbh
+        for ins in md.disasm(data[addr - RT_BASE:hi - RT_BASE], addr):
+            # tablica skokow po tbb/tbh: bajty/polslowa offsetow za instrukcja (cel = adres_tbb + 4 + 2*wpis)
+            if ins.mnemonic in ('tbb', 'tbh') and ins.id:
+                idx = ins.reg_name(ins.operands[0].mem.index)
+                n = last_cmp.get(idx)
+                print('%08x  %-8s %s%s' % (ins.address - shift, ins.mnemonic, ins.op_str, '   ; tabela %d wpisow' % (n + 1) if n is not None else '   ; granica tabeli nieznana'))
+                if n is not None:
+                    w = 1 if ins.mnemonic == 'tbb' else 2
+                    tab = ins.address + 4
+                    for k in range(n + 1):
+                        o = tab - RT_BASE + k * w
+                        e = data[o] if w == 1 else struct.unpack_from('<H', data, o)[0]
+                        print('          %s[%d] -> %08x' % (ins.mnemonic, k, tab + 2 * e - shift))
+                    restart = tab + (n + 1) * w
+                    restart += restart & 1
+                if restart:
+                    break  # rejestry bez zmian: wszystkie cele tabeli startuja z tego samego stanu
+                continue
+            notes = []
+            mn, ops = ins.mnemonic, (ins.operands if ins.id else [])
+            if mn in ('cmp', 'cmp.w') and len(ops) == 2 and ops[0].type == ARM_OP_REG and ops[1].type == ARM_OP_IMM:
+                last_cmp[ins.reg_name(ops[0].reg)] = ops[1].imm
+            written = []
+            if ins.id:
+                try:
+                    written = [ins.reg_name(r) for r in ins.regs_access()[1]]
+                except Exception:
+                    written = []
+            new = {}
+            # literal pc-relative
+            if mn.startswith('ldr') and len(ops) == 2 and ops[1].type == ARM_OP_MEM and ins.reg_name(ops[1].mem.base) == 'pc':
+                la = ((ins.address + 4) & ~3) + ops[1].mem.disp
+                if 0 <= la - RT_BASE <= len(data) - 4:
+                    v = struct.unpack_from('<I', data, la - RT_BASE)[0]
+                    t = '=0x%x' % v
+                    if v in params:
+                        t += ' [%s]' % params[v]
+                    elif RT_BASE <= v < RT_BASE + len(data):
+                        s = ascii_at(data, v - RT_BASE)
+                        if s:
+                            t += ' "%s"' % s
+                        elif (v & ~1) in KNOWN:
+                            t += ' <%s>' % KNOWN[v & ~1]
+                    notes.append(t)
+                    new[ins.reg_name(ops[0].reg)] = v
+            # sledzenie rejestrow: mov rd, rs / add rd, rs, #imm / add rd, #imm
+            elif mn in ('mov', 'movs', 'mov.w') and len(ops) == 2 and ops[1].type == ARM_OP_REG:
+                s = ins.reg_name(ops[1].reg)
+                if s in regs:
+                    new[ins.reg_name(ops[0].reg)] = regs[s]
+            elif mn in ('mov', 'movs', 'mov.w', 'movw') and len(ops) == 2 and ops[1].type == ARM_OP_IMM:
+                new[ins.reg_name(ops[0].reg)] = ops[1].imm          # stala (np. offset pola liczony przez rejestr)
+            elif mn in ('add', 'adds', 'add.w', 'addw') and ops and ops[-1].type == ARM_OP_IMM:
+                d = ins.reg_name(ops[0].reg)
+                s = ins.reg_name(ops[1].reg) if len(ops) == 3 else d
+                if s in regs:
+                    new[d] = regs[s] + ops[-1].imm
+            elif mn in ('add', 'adds', 'add.w') and ops and all(o.type == ARM_OP_REG for o in ops) and len(ops) in (2, 3):
+                d = ins.reg_name(ops[0].reg)
+                a, b = (d, ins.reg_name(ops[1].reg)) if len(ops) == 2 else (ins.reg_name(ops[1].reg), ins.reg_name(ops[2].reg))
+                if a in regs and b in regs:
+                    new[d] = regs[a] + regs[b]
+            # dostep do pamieci przez sledzony rejestr
+            for op in ops:
+                if op.type == ARM_OP_MEM and not op.mem.index:
+                    b = ins.reg_name(op.mem.base)
+                    if b in regs:
+                        n = name_addr(regs[b] + op.mem.disp)
+                        if n:
+                            notes.append('~' + n)
+            if mn in ('bl', 'blx') and ops and ops[0].type == ARM_OP_IMM:
+                tgt = ops[0].imm & ~1
+                if tgt in KNOWN:
+                    notes.append('<%s>' % KNOWN[tgt])
+                for r in CALLER_SAVED:
+                    regs.pop(r, None)
+            for r in written:
                 regs.pop(r, None)
-        for r in written:
-            regs.pop(r, None)
-        regs.update(new)
-        print('%08x  %-8s %s%s' % (ins.address - shift, mn, ins.op_str, ('   ; ' + '  '.join(notes)) if notes else ''))
+            regs.update(new)
+            print('%08x  %-8s %s%s' % (ins.address - shift, mn, ins.op_str, ('   ; ' + '  '.join(notes)) if notes else ''))
+        if restart is None:
+            break
+        addr = restart
 
 
 if __name__ == '__main__':
