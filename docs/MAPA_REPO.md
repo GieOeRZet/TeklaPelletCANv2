@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3378 (dokumentów: 594, pozostałych: 2784).
+Pliki: 3379 (dokumentów: 595, pozostałych: 2784).
 
 ## Dokumenty (.md, .txt)
 
@@ -731,7 +731,7 @@ Pliki: 3378 (dokumentów: 594, pozostałych: 2784).
 | `API_ESP.md` | API modułu ESP (REST + WebSocket) - referencja zgodna z kodem | 27 KB |
 | `AUDYT_CLASSIC_2026-12-07.md` | Audyt karty classic wzgledem RE i oryginalnego panelu (2026-12-07) | 19 KB |
 | `AUDYT_HA_ESP_2026-12-07.md` | Audyt integracji HA i modułu ESP — 2026-12-07 | 14 KB |
-| `BINARKA_JAK_OTWORZYC.md` | Binarka FW2213TK: jak ją otworzyć (instrukcja minimalna dla agenta) | 1 KB |
+| `BINARKA_JAK_OTWORZYC.md` | Binarka FW2213TK: jak ją otworzyć (instrukcja minimalna dla agenta) | 2 KB |
 | `CHANGELOG.md` | Changelog - indeks i historia wspolna (do 0.5.47) | 75 KB |
 | `CHANGELOG_ANDROID.md` | Changelog - aplikacja Android (TeklaPelletDROIDv2) | 5 KB |
 | `CHANGELOG_FIRMWARE.md` | Changelog - firmware modulu (TeklaPelletCANv2_flash) | 4 KB |
@@ -764,6 +764,7 @@ Pliki: 3378 (dokumentów: 594, pozostałych: 2784).
 | `RE_BINARKA_PELNA_POKRYCIE.md` | RE binarki pelnej: MAPA POKRYCIA (etap 1) | 11 KB |
 | `RE_BINARKA_PELNA_ROZNICE.md` | RE binarki pelnej: ROZNICE binarka vs model produktowy (etap 3) | 4 KB |
 | `RE_CAN_PANEL_PARAMETRY_2026-12-08.md` | RE: ustawienia CAN panelu Estyma (FW2213TK) a nasz modul (2026-12-08) | 15 KB |
+| `RE_CYKL_PALNIKA_POMIAR_2026-12-16.md` | Pomiar pełnego cyklu palnika na prawdziwym kotle (2026-12-16) | 3 KB |
 | `RE_UZUPELNIENIA_EDYTORY_PROGI_2026-12-08.md` | RE: edytory tekstu, progi i reguly (uzupelnienie 2026-12-08) | 12 KB |
 | `RE_UZUPELNIENIA_KASKADA_MAGAZYN_INFO_BUFOR_2026-12-08.md` | RE: Kaskada, Magazyn, Info (linie 2-3), Bufor T1-T3 (uzupelnienie 2026-12-08) | 11 KB |
 | `STATUS.md` | Status prac (aktualizacja: 2026-12-03, wersja 0.5.34) | 8 KB |
@@ -903,7 +904,7 @@ Pliki: 3378 (dokumentów: 594, pozostałych: 2784).
 | `analiza/rejestry/archiwum` | 1 | 130 KB | .csv ×1 |
 | `analiza/software/model` | 1 | 4 KB | .py ×1 |
 | `analiza/software/re_harness` | 8 | 8 KB | .py ×8 |
-| `analiza/tools` | 264 | 805 KB | .py ×260, .sh ×3, .js ×1 |
+| `analiza/tools` | 264 | 810 KB | .py ×260, .sh ×3, .js ×1 |
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Maszyna stanow palnika FW2213TK z dezasemblera (capstone, bez Ghidry): funkcje wejscia do stanow (zapis bajtu stanu +0x11c obiektu sterownika),
-stale czasowe/progi i wywolania alarmow w kazdej funkcji. Uzycie: python3 -I analiza/tools/bin_burner_states.py [od] [do]  (domyslnie 0x8052b00 0x8054200)."""
+stale czasowe/progi i wywolania alarmow w kazdej funkcji. Uzycie: python3 -I analiza/tools/bin_burner_states.py [od] [do]  (domyslnie 0x8052b00 0x8054200).
+UWAGA: adresy w bazie PROJEKTU 0x08000000 (= runtime - 0x10000); do nowych analiz uzywac bin_arm_dump.py (runtime)."""
 import re, struct, sys, os
 from capstone import Cs, CS_ARCH_ARM, CS_MODE_THUMB, CS_MODE_MCLASS
 d = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'FW2213TK_kopia.bin'), 'rb').read()
