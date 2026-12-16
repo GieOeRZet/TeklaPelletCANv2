@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3387 (dokumentów: 602, pozostałych: 2785).
+Pliki: 3388 (dokumentów: 603, pozostałych: 2785).
 
 ## Dokumenty (.md, .txt)
 
@@ -741,7 +741,7 @@ Pliki: 3387 (dokumentów: 602, pozostałych: 2785).
 | `ESP_API_V2.md` | ESP_API_V2 - specyfikacja (WERSJA ROBOCZA do akceptacji przez wlasciciela) | 15 KB |
 | `HANDOFF_2026-12-10.md` | Przekazanie sesji (2026-12-10) | 21 KB |
 | `HA_ABSENT.md` | Ukrywanie nieobecnych parametrow: Home Assistant i WWW lite | 2 KB |
-| `INDEKS_RE_GDZIE_SPRAWDZAC.md` | Indeks RE: gdzie sprawdzać, zanim zmienimy zachowanie | 9 KB |
+| `INDEKS_RE_GDZIE_SPRAWDZAC.md` | Indeks RE: gdzie sprawdzać, zanim zmienimy zachowanie | 10 KB |
 | `INSTRUKCJA_BUDOWY_NIEZALEZNEJ.md` | Instrukcja: jak złożyć własną aplikację / oprogramowanie z zasobów tego repozytorium | 10 KB |
 | `KARTA_ABSENT.md` | Karty HA: ukrywanie parametrow nieobecnych w kotle | 5 KB |
 | `KARTA_MIRROR.md` | Opcja karty `mirror: true` (tryb LUSTRA) | 4 KB |
@@ -772,6 +772,7 @@ Pliki: 3387 (dokumentów: 602, pozostałych: 2785).
 | `RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md` | Sterowniki generyczne: pompa i mieszacz — odczyt z kodu FW2213TK (2026-12-16) | 4 KB |
 | `RE_REGULATOR_MOCY_Z_KODU_2026-12-16.md` | Regulator mocy palnika (PID) — odczyt z kodu FW2213TK (2026-12-16) | 3 KB |
 | `RE_SEZON_I_TEMP_ZEWN_Z_KODU_2026-12-16.md` | Temperatura zewnętrzna i sezon lato/zima — odczyt z kodu FW2213TK (2026-12-16) | 2 KB |
+| `RE_SOLAR_Z_KODU_2026-12-16.md` | Solar — odczyt z kodu FW2213TK (2026-12-16) | 2 KB |
 | `RE_UZUPELNIENIA_EDYTORY_PROGI_2026-12-08.md` | RE: edytory tekstu, progi i reguly (uzupelnienie 2026-12-08) | 12 KB |
 | `RE_UZUPELNIENIA_KASKADA_MAGAZYN_INFO_BUFOR_2026-12-08.md` | RE: Kaskada, Magazyn, Info (linie 2-3), Bufor T1-T3 (uzupelnienie 2026-12-08) | 11 KB |
 | `STATUS.md` | Status prac (aktualizacja: 2026-12-03, wersja 0.5.34) | 8 KB |
