@@ -97,7 +97,28 @@ Po upływie czasu BO+0x1EE := 1 (selektor → stan 5). Zmierzone: stan 2 trwał 
 - BO+0x1F4 ≥ **36001** → BO+0x1F7 := 1 i alarm **131** (→ stan 10 w selektorze).
 Zmierzone: po utracie płomienia (jasność < `0x226A` o 23:01:04) dmuchawa 100 % po 65 s i stan 0 po 185 s (`0x226B` = 3 min = 1800 ticków) — zgodne z kodem (próbkowanie 5 s).
 
+## 8. Stan 7 Czyszczenie (`0x080633C6`) — odczyt z kodu (2026-12-16)
+Pola: BO+0x1D2 licznik ticków stanu, BO+0x1CE liczba wykonanych ruchów rusztu, BO+0x1D0 licznik bezczynności rusztu, BO+0x1D4 flaga końca (→ selektor: stan 1), BO+0x1D6 flaga płomienia (→ stan 6), BO+0x268 licznik prób rozpalania, BO+0x285 = (`0x3003` ≥ 1) (`0x08062C4C..0x08062C56`).
+- Wejście (stan ≠ 7): stan := 7, liczniki i flagi := 0, `0x08063CCA` (zatrzymanie wyjść), przy `0x3003` = 0, `0x218A` = 1 i ruszcie pracującym — zatrzymanie ruchu (`0x0806441E`).
+- **Dmuchawa:** 100 %, gdy BO+0x268 = 0 i BO+0x269 = 0 (pierwsza próba); inaczej min(`0x2289`, 100) (ponowna próba).
+- **Płomień** (detektor, metoda +4 = 1) przy BO+0x268 = 0 → BO+0x1D6 := 1 (→ stan 6).
+- **1. tik stanu:** podajnik palnika (obiekt BO+0x30): jednorazowy impuls **300 ticków (30 s)** [znaczenie: opróżnienie palnika, INFERENCE].
+- **Gdy `0x3003` = 0** (BO+0x285 = 0): od 101. tiku ruch rusztu (`0x08064232`) powtarzany, aż BO+0x1CE ≥ `0x2258` (warunki startu ruchu: ruszt nie pracuje, BO+0x268 = 0, nie w oknie ciszy `0x2151`); po wykonaniu ruchów licznik bezczynności BO+0x1D0 rośnie, gdy ruszt stoi; **koniec** (BO+0x1D4 := 1), gdy BO+0x1D0 > **300** (30 s postoju łącznie).
+- **Gdy `0x3003` ≥ 1** (BO+0x285 = 1, w tym kocioł właściciela: `0x3003` = 200): **brak ruchów rusztu w stanie 7; koniec już po 101 tikach (ok. 10 s)** (`0x080634EA..0x080634F2`). Ruch rusztu odbywa się wtedy okresowo w modulacji.
+- **Skutek dla zgodności z wcześniejszymi opisami:** czas ok. 380 s (3 ruchy + 30 s postoju) dotyczy ustawienia `0x3003` = 0 (wartości domyślne zestawu 10 i emulatora); dla presetów z `0x3003` ≥ 1 (np. 180: 50) i kotła właściciela czyszczenie trwa ok. 10 s.
+
+## 9. Stan 1 Rozpalanie (`0x080634FE`) — odczyt z kodu (2026-12-16)
+Pola: BO+0x1D8 licznik ticków stanu, BO+0x1DA flaga płomienia (→ stan 2), BO+0x1DB flaga nieudanej próby, BO+0x268 numer próby, BO+0x269 flaga „po próbie”.
+- **Wejście** (stan ≠ 1): stan := 1, licznik ticków := 0, flagi 0x1DA/0x1DB := 0, **BO+0x268++** (numer próby), `0x3706` := 0, `0x08063CCA` (zatrzymanie wyjść).
+- **Tik 0:** podajnik zasobnika: ON = `0x2256`·10 ticków w 1. próbie, **połowa** w 2., **trzecia część** w 3., 0 w kolejnych; `0x226D` := ta wartość.
+- **Tik 5:** zapalarka ON (`0x2253` := 1, `0x08020640`).
+- **Dmuchawa** = min(`0x2289`, 100): w 1. próbie od tiku `0x370D`·10 (podgrzew zapalarki), w kolejnych od tiku 10.
+- **Tik 20:** podajnik palnika: ON = `0x2256`·10 + 200 ticków.
+- **Płomień:** gdy licznik > **`0x370C`·600** ticków (min. czas rozpalania) i detektor (BO+0x1AC, metoda +4) = 1 → BO+0x1DA := 1 (→ stan 2), zapis czasu rozpalania do statystyki (`0x080270A`: tik/10 + (próba − 1)·600 s → źródło `0x3609` średni czas rozpalania), BO+0x268 := 0.
+- **Nieudana próba:** po **6001 tikach** BO+0x1DB := 1, BO+0x269 := 0 → selektor: próba < 3 → stan 7, próba ≥ 3 → alarm **139** i stan 10 (§3).
+Dane kotła właściciela: `0x3608` = 54 rozpalenia, `0x3609` = 486 s średniego czasu rozpalania (backup 2026-12-16) — wartość liczona wg wzoru powyżej (czas do wykrycia płomienia razem z poprzednimi próbami).
+
 ## 5. Otwarte (do przeczytania w kodzie)
-- Warunki wewnątrz handlerów (czasy, progi): 7, 1, 5, 8, 10 — do kolejnych odczytów (2 i 6 w §7).
+- Warunki wewnątrz handlerów (czasy, progi): 5, 8, 10 — do kolejnych odczytów (1 w §9, 2 i 6 w §7, 7 w §8).
 - Znaczenie pól kotła `+0x84`, `+0x86`, `+0x88` i palnika `[[BO+0x18C]+0x23]`, BO+0x156.
 - Kto i jak wypełnia rekordy odbiorników (CO `0x22F5..F8`, CWU `0x2111`, bufor `0x2211`) — do weryfikacji w kodzie obiegów.
