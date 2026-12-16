@@ -78,6 +78,7 @@ Czas podajnika (PID `0x226D`) w karcie classic był pokazywany, gdy sama wartoś
 | Regulator mocy PID z kodu: okres 60 s, rampa zadanej, wybór nastaw, wzór przyrostowy, anty-windup | `RE_REGULATOR_MOCY_Z_KODU_2026-12-16.md` |
 | Temperatura zewnętrzna i sezon lato/zima z kodu (`0x215F`, `0x3721`, `0x3729`, `0x372A`, histereza 2 °C, predykat `0x0806EAF0`) | `RE_SEZON_I_TEMP_ZEWN_Z_KODU_2026-12-16.md` |
 | Sterowniki generyczne: pompa (tryby, ćwiczenie 432001/51), mieszacz 3-drogowy (krok co 31, martwa strefa ±1 °C) | `RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md` |
+| Solar z kodu: reguły pompy i statusu `0x3120` (1/0/5/7/3/4), moc `0x2101`, alarmy 40–42 | `RE_SOLAR_Z_KODU_2026-12-16.md` |
 | Kto zapisuje który rekord PID w kodzie panelu | `analiza/tools/bin_pid_users.py` (brak odwołań ≠ brak zapisu: dostęp bywa przez ogólne API rekordów) |
 | Warunki wyzwalania alarmów (paliwo 50/51, czujniki palnika 4/6, serwis 52, magazyn 150/151) i klucz do adresów (`site_runtime` = adres w `decompiled.c` + `0x10000`) | `RE_ALARMY_WARUNKI_2026-12-14.md` |
 | Plan pełnej specyfikacji sterownika (warstwy, stan RE, kolejność prac; cel: ewentualny sterownik zastępczy) | `STEROWNIK_ZASTEPCZY_PLAN_RE.md` |
