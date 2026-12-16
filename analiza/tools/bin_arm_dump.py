@@ -83,6 +83,7 @@ def main():
         return None
 
     last_cmp = {}   # rejestr -> stala z ostatniego cmp (granica tabeli tbb/tbh)
+    stable = None   # stan rejestrow w chwili tbb/tbh: kazdy cel tabeli zaczyna od niego
     addr = lo
     while addr < hi:
         restart = None
@@ -101,6 +102,7 @@ def main():
                         e = data[o] if w == 1 else struct.unpack_from('<H', data, o)[0]
                         print('          %s[%d] -> %08x' % (ins.mnemonic, k, tab + 2 * e - shift))
                     restart = tab + (n + 1) * w
+                    stable = dict(regs)
                     restart += restart & 1
                 if restart:
                     break  # rejestry bez zmian: wszystkie cele tabeli startuja z tego samego stanu
@@ -167,6 +169,10 @@ def main():
                 regs.pop(r, None)
             regs.update(new)
             print('%08x  %-8s %s%s' % (ins.address - shift, mn, ins.op_str, ('   ; ' + '  '.join(notes)) if notes else ''))
+            # koniec bloku bez powrotu do nastepnej instrukcji: kolejny kod to inny cel tabeli -> stan z chwili tbb
+            if stable is not None and (mn in ('b', 'b.w', 'bx') or (mn.startswith('pop') and 'pc' in ins.op_str)):
+                regs.clear()
+                regs.update(stable)
         if restart is None:
             break
         addr = restart

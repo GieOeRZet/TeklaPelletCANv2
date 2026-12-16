@@ -25,6 +25,7 @@ CASES = [
     ('tabela tbb selektora stanow: stan 7', ('0x08063240', '0x08063280', '--this', BO), 'tbb[7] -> 0806327c'),
     ('tabela tbb selektora stanow: stan 5', ('0x08063240', '0x08063280', '--this', BO), 'tbb[5] -> 08063314'),
     ('po tabeli dalej kod z warunkiem IT', ('0x08063240', '0x08063280', '--this', BO), '08063270  ldrbeq.w r0, [r4, #0x1c6]'),
+    ('cel tabeli po skoku ogonowym: this odtworzony', ('0x08063240', '0x080633C6', '--this', BO), '0806331a  ldrb     r2, [r1]   ; ~this+0x1c6'),
     ('--project = runtime - 0x10000', ('0x08053F24', '0x08053F2C', '--project'), '08053f28  add.w    r5, r4, #0xf0'),
 ]
 
