@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3383 (dokumentów: 598, pozostałych: 2785).
+Pliki: 3384 (dokumentów: 599, pozostałych: 2785).
 
 ## Dokumenty (.md, .txt)
 
@@ -763,6 +763,7 @@ Pliki: 3383 (dokumentów: 598, pozostałych: 2785).
 | `RE_BINARKA_PELNA_PODSUMOWANIE.md` | RE binarki pelnej: PODSUMOWANIE (etap 6) | 4 KB |
 | `RE_BINARKA_PELNA_POKRYCIE.md` | RE binarki pelnej: MAPA POKRYCIA (etap 1) | 11 KB |
 | `RE_BINARKA_PELNA_ROZNICE.md` | RE binarki pelnej: ROZNICE binarka vs model produktowy (etap 3) | 4 KB |
+| `RE_BUFOR_Z_KODU_2026-12-16.md` | Bufor ciepła — odczyt z kodu FW2213TK (2026-12-16) | 4 KB |
 | `RE_CAN_PANEL_PARAMETRY_2026-12-08.md` | RE: ustawienia CAN panelu Estyma (FW2213TK) a nasz modul (2026-12-08) | 15 KB |
 | `RE_CWU_Z_KODU_2026-12-16.md` | CWU (ciepła woda użytkowa) — odczyt z kodu FW2213TK (2026-12-16) | 4 KB |
 | `RE_CYKL_PALNIKA_POMIAR_2026-12-16.md` | Pomiar pełnego cyklu palnika na prawdziwym kotle (2026-12-16) | 3 KB |
