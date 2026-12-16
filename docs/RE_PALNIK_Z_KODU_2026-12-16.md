@@ -82,7 +82,22 @@ Zweryfikowane w naszej binarce 2026-12-16 (wskazówka adresu: `estyma_re` LOGIKA
 - **Poprawka do „brak zapotrzebowania → 60”:** brak aktywnych odbiorników daje **7**; 60 to zapotrzebowanie niższe od 60 (np. obieg CO 32 °C) podniesione do dolnej granicy. Zgodne z kotłem właściciela: `0x2002` = 2, `0x2004` = 60 i palnik pracuje (gdyby było 7, kocioł dałby mode 1 — §1).
 - **Agregator** `0x08020CD2(wynik, lista)`: lista wskaźników na rekordy odbiorników, liczba w lista+0x50; rekord {u8 aktywny, u16 temp @+2, u8 moc @+5}. Wynik: aktywny = OR, temp = maks. z aktywnych (start 0), moc = suma (każda ≤ 100, suma ≤ 100). Kocioł używa listy kocioł+8.
 
+## 7. Handlery stanów 2 i 6 odczytane z kodu (2026-12-16)
+**Stan 2 Rozżarzanie** (`0x08063C04`): wejście (stan ≠ 2): BO+0x11C := 2, liczniki BO+0x269, BO+0x1EC, BO+0x1EE := 0, dmuchawa `0x4007` := min(`0x3704`, 100). Co tik: dopóki licznik BO+0x1EC < **`0x2290`·600** ticków:
+- dmuchawa = min(`0x3704`, 100);
+- podajnik zasobnika: ON1 = `0x299A`·`0x2257`/100 [ticki 0,1 s], OFF1 = cykl BO+0x270 − ON1 (0, gdy ON1 ≥ cykl); `0x226D` := ON1;
+- podajnik palnika: ON2 = ON1·`0x370B`/100, OFF2 = cykl − ON2 (**bez obcięcia**: gdy ON2 > cykl, OFF2 przekręca się w liczbę ujemną; wartości właściciela i presetów tego nie wywołują — np. 9·150/100 = 13 ≪ 200);
+- licznik BO+0x1EC++.
+Po upływie czasu BO+0x1EE := 1 (selektor → stan 5). Zmierzone: stan 2 trwał dokładnie 120 s przy `0x2290` = 2 (`RE_CYKL_PALNIKA_POMIAR_2026-12-16.md`).
+
+**Stan 6 Wygaszanie** (`0x080636D2`): wejście: BO+0x11C := 6, zerowanie liczników BO+0x1F4 (łączny), BO+0x1F8 (bez płomienia), flag BO+0x1F6/0x1F7/0x1FB, `0x3706` := 0, jednorazowy podajnik palnika ON = **`0x370F`·10** ticków. Co tik: dmuchawa = min(`0x300C`, 100); BO+0x1F4++.
+- Po **1200 ticków** (120 s, `0x080636D2+0x72 cmp #0x4B0`) ocena płomienia detektorem (`[BO+0x1AC]` metoda +4): płomień → BO+0x1F8 := 0; brak płomienia → jednorazowo ruch rusztu (gdy `0x3003` ≠ 0: `0x08064232`; inaczej, gdy `0x218A` = 1 i ruszt pracuje: `0x0806441E`), BO+0x1F8++.
+- BO+0x1F8 > **600** ticków (60 s) → dmuchawa := 100 %.
+- BO+0x1F8 > **`0x226B`·600** ticków i (`0x218A` ≠ 1 albo ruszt nie pracuje) → BO+0x1F6 := 1 (wygaszone → selektor: stan 0).
+- BO+0x1F4 ≥ **36001** → BO+0x1F7 := 1 i alarm **131** (→ stan 10 w selektorze).
+Zmierzone: po utracie płomienia (jasność < `0x226A` o 23:01:04) dmuchawa 100 % po 65 s i stan 0 po 185 s (`0x226B` = 3 min = 1800 ticków) — zgodne z kodem (próbkowanie 5 s).
+
 ## 5. Otwarte (do przeczytania w kodzie)
-- Warunki wewnątrz handlerów (czasy, progi): 7, 1, 2, 5, 6, 8, 10 — do kolejnych odczytów.
+- Warunki wewnątrz handlerów (czasy, progi): 7, 1, 5, 8, 10 — do kolejnych odczytów (2 i 6 w §7).
 - Znaczenie pól kotła `+0x84`, `+0x86`, `+0x88` i palnika `[[BO+0x18C]+0x23]`, BO+0x156.
 - Kto i jak wypełnia rekordy odbiorników (CO `0x22F5..F8`, CWU `0x2111`, bufor `0x2211`) — do weryfikacji w kodzie obiegów.
