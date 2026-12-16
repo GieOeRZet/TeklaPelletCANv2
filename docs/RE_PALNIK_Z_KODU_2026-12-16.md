@@ -74,7 +74,15 @@ Zapisy flag (kto ustawia): BO+0x1D4/0x1D5/0x1D6 — handler 7 (`0x080633F2..0x08
 - **SetPower** `0x08063E48`: BO+0x276 = clamp(r1, r2, r3).
 - `0x08063ED4`: moc cieplna z `0x2292`·`0x2272`·`0x2257`·`0x4005`·900 / (BO+0x270·10000) / BO+0x134.
 
+## 6. Zadana kotła `0x2004` (`0x080690BA`) i agregator zapotrzebowania (`0x08020CD2`)
+Zweryfikowane w naszej binarce 2026-12-16 (wskazówka adresu: `estyma_re` LOGIKA r.11; opis tam zgodny, z jedną poprawką niżej).
+- Program `0x2002` (kocioł+0x1E4): **3** → `0x2003`; **1** → `0x2003`, gdy aktywny harmonogram kotła (`0x08069714`, maski `0x2209..0x220F` = kocioł+0x1E8), inaczej 7; **2** → wynik agregatora (flaga + temperatura), brak aktywnych odbiorników → 7; **0** → jak 2, ale tylko przy aktywnym harmonogramie.
+- `0x2005` = 0 lub `0x2006` = 0 → **7**.
+- Wynik ≠ 7 podnoszony do kocioł+0x1E0 i ograniczany do kocioł+0x1DE (`0x08069144..0x08069152`). Oba pola leżą bezpośrednio przed wartością `0x2003` (kocioł+0x1E2) i nie mają zapisu w kodzie; to najpewniej limity `0x2003` (min 60 / maks. 80, jak w `device_model.json`) [INFERENCE].
+- **Poprawka do „brak zapotrzebowania → 60”:** brak aktywnych odbiorników daje **7**; 60 to zapotrzebowanie niższe od 60 (np. obieg CO 32 °C) podniesione do dolnej granicy. Zgodne z kotłem właściciela: `0x2002` = 2, `0x2004` = 60 i palnik pracuje (gdyby było 7, kocioł dałby mode 1 — §1).
+- **Agregator** `0x08020CD2(wynik, lista)`: lista wskaźników na rekordy odbiorników, liczba w lista+0x50; rekord {u8 aktywny, u16 temp @+2, u8 moc @+5}. Wynik: aktywny = OR, temp = maks. z aktywnych (start 0), moc = suma (każda ≤ 100, suma ≤ 100). Kocioł używa listy kocioł+8.
+
 ## 5. Otwarte (do przeczytania w kodzie)
 - Warunki wewnątrz handlerów (czasy, progi): 7, 1, 2, 5, 6, 8, 10 — do kolejnych odczytów.
 - Znaczenie pól kotła `+0x84`, `+0x86`, `+0x88` i palnika `[[BO+0x18C]+0x23]`, BO+0x156.
-- Obliczenie zadanej `0x2004` (kod kotła poza tym zakresem).
+- Kto i jak wypełnia rekordy odbiorników (CO `0x22F5..F8`, CWU `0x2111`, bufor `0x2211`) — do weryfikacji w kodzie obiegów.

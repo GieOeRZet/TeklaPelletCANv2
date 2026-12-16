@@ -77,3 +77,10 @@ Funkcje stanów są małymi funkcjami wywoływanymi co tik schedulera (ok. 100 m
 
 ## Flaga „palnik gorący/aktywny” (`FUN_0801649c`, dezasemblacja; HARD z kodu, znaczenie INFERENCE)
 - Gdy bajt stanu (`+0x11c`) ∈ {1, 2, 5, 6, 7, 8}: ustawia bajt `+0xb` obiektu odbiorcy (`[+0x78]`) = 1 i zeruje licznik `u16` `+0x1cc`. W pozostałych stanach (0, 3, 4, 9, 10) licznik rośnie co tik do `0xe10` = **3600** tików (ok. 6 min), po czym flaga jest zerowana. Czyli flaga „aktywny” utrzymuje się ok. 6 min po zakończeniu pracy w tych stanach (np. dla pompy/wybiegu). Którą funkcję realizuje obiekt `[+0x78]`: OPEN.
+
+
+## Kody bez zgłoszenia w FW2213TK (sprawdzone 2026-12-16 naszym `alarm_raise_clear_sites.csv`)
+- Tylko kasowanie, brak zgłoszenia stałym kodem: **7** (obwód bezpieczeństwa), **43** (solar T4), **115** (lambda).
+- Brak miejsc zgłoszenia i kasowania stałym kodem: **8** (czujnik spalin), **124** (przepływomierz 1), **130** (błąd czyszczenia), **200** (ruszt; jest tylko w teście blokady pętli palnika), **202** (drzwi).
+- Zastrzeżenie: 5 miejsc zgłaszania ma kod liczony w rejestrze (np. 100 + nr modułu), więc dla kodów modułów (115, 124) „brak zgłoszenia” nie jest pewny [INFERENCE].
+- Zgodne z tabelą zbiorczą `estyma_re` (ALARMY.md, runda 82). Kody ze zgłoszeniem, ale bez opisu warunków u nas: 30, 110, 123, 150, 151 — do opisania z kodu.
