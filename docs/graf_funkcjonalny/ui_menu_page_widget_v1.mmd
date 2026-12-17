@@ -7,7 +7,7 @@ flowchart TD
   SELECT --> CLASS["Runtime class table\n0x20005EF0[index]"]
   CLASS --> DISPATCH["Class dispatcher\n0x0803C064 · TBB 0..20"]
   CONFIG["Install capability PIDs\n0x2105 / 0x2106 / 0x2108 / 0x2107"] --> CAP["Capability resolver\n0x0803C178"]
-  DISPATCH --> CAP
+  ROWS --> CAP
   CAP --> ELIG["Eligible / visible state"]
   DISPATCH --> DEST["First-level page destination"]
   DEST --> PAGE["Page instance / context"]
