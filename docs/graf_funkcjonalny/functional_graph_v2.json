@@ -706,8 +706,8 @@
       "instance_count": 228,
       "class_count": 54,
       "slot0_target_count": 54,
-      "known_role_instances": 125,
-      "unassigned_instances": 103,
+      "known_role_instances": 146,
+      "unassigned_instances": 82,
       "reload_distribution": {
         "1": 228
       },
@@ -716,8 +716,8 @@
         "208": 1
       },
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz; docs/graf_funkcjonalny/scheduler_instances_v2.csv; docs/graf_funkcjonalny/scheduler_classes_v2.csv",
-      "known_role_classes": 18,
-      "unassigned_role_classes": 36
+      "known_role_classes": 21,
+      "unassigned_role_classes": 33
     },
     {
       "id": "provider_state_writer",
@@ -934,6 +934,96 @@
         "0x24"
       ],
       "evidence": "Raw vtable dispatch sites in FUN_0800DABA/FUN_0800F184/FUN_0800F1A6/FUN_0800EBC4 and provider vtable 0x080A31F0"
+    },
+    {
+      "id": "alarm_state_monitor",
+      "label": "Alarm state/counter monitor · 7 instances · tick 0x0800DE44",
+      "layer": "safety",
+      "vptr_runtime": "0x0808B810",
+      "tick_entry_project": "0x0800DE44",
+      "tick_entry_runtime": "0x0801DE44",
+      "instance_count": 7,
+      "runtime_instance_addresses": [
+        "0x20024170",
+        "0x2000FF08",
+        "0x2000FF80",
+        "0x2000FFF8",
+        "0x20010070",
+        "0x200100E8",
+        "0x20010160"
+      ],
+      "state_flag_offset": "0x0A",
+      "counter_base_offset": "0x58",
+      "counter_limit_offset": "0x74",
+      "counter_value_offset": "0x76",
+      "status_code_range": "0x78..0x7F",
+      "helper_calls_project": [
+        "0x08015104",
+        "0x08015198",
+        "0x08015260"
+      ],
+      "subsystem_classification": "alarmy",
+      "evidence": "functions.json: subsystem alarmy, executed=true; raw Thumb disassembly of slot0 0x0800DE44"
+    },
+    {
+      "id": "can_module_watchdog",
+      "label": "CAN module watchdog · 9 instances · tick 0x0800E878",
+      "layer": "input",
+      "vptr_runtime": "0x0808B7A0",
+      "tick_entry_project": "0x0800E878",
+      "tick_entry_runtime": "0x0801E878",
+      "instance_count": 9,
+      "runtime_instance_addresses": [
+        "0x20021310",
+        "0x20021480",
+        "0x200215F0",
+        "0x20021760",
+        "0x200218D0",
+        "0x20021A40",
+        "0x20021BB0",
+        "0x20021D20",
+        "0x20023F54"
+      ],
+      "watchdog_counter_offset": "0x168",
+      "watchdog_counter_type": "u16",
+      "watchdog_threshold": 300,
+      "offline_flag_offset": "0x0A",
+      "subsystem_classification": "CAN/CANopen",
+      "evidence": "AUTONOMOUS-PASS-64-LIVE-SOURCE-CAN-IO-MODULES-2026-11-23.md; functions.json; slot0 0x0800E878"
+    },
+    {
+      "id": "can_input_value_tracker",
+      "label": "CAN input value tracker · 5 instances · tick 0x0800F06A",
+      "layer": "input",
+      "vptr_runtime": "0x080A1C00",
+      "tick_entry_project": "0x0800F06A",
+      "tick_entry_runtime": "0x0801F06A",
+      "constructor_project": "0x0800EFEC",
+      "constructor_runtime": "0x0801EFEC",
+      "slot1_entry_project": "0x0800F042",
+      "slot2_entry_project": "0x0800F056",
+      "instance_count": 5,
+      "runtime_instance_addresses": [
+        "0x20022288",
+        "0x20010B48",
+        "0x20010B8C",
+        "0x20010BD0",
+        "0x20010C14"
+      ],
+      "source_value_pointer_offsets": [
+        "0x38",
+        "0x3C"
+      ],
+      "cache_offsets": [
+        "0x08",
+        "0x0A",
+        "0x1A"
+      ],
+      "status_offset": "0x1E",
+      "status_getter_offset": "0x2C",
+      "rate_helper_project": "0x08015704",
+      "scheduler_timer_offset": "0x20",
+      "evidence": "Raw Thumb disassembly of FUN_0800EFEC/FUN_0800F06A and helper 0x08025704; functions.json subsystem CAN/CANopen"
     }
   ],
   "edges": [
@@ -2514,6 +2604,36 @@
       "evidence": "Provider object 0x20008D64; vtable 0x080A31F0; provider slot dispatches recovered in the writer/cache classes",
       "condition": "Concrete provider object implements the virtual methods at the listed vtable offsets.",
       "notes": "The provider pointer stored inside each of the 61/48 scheduler instances has not yet been read from their RAM fields; do not assume every instance points to 0x20008D64 until cross-checked."
+    },
+    {
+      "from": "scheduler_loop",
+      "to": "alarm_state_monitor",
+      "relation": "DISPATCHES_SCHEDULER_SLOT0",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "scheduler_instances_v2.csv; scheduler_classes_v2.csv; ram_after_boot.bin.gz",
+      "condition": "7 live objects; vptr 0x0808B810; slot0 0x0800DE44",
+      "notes": "Runtime membership in one deterministic emulator snapshot; class behavior grounded separately by static code/disassembly."
+    },
+    {
+      "from": "scheduler_loop",
+      "to": "can_module_watchdog",
+      "relation": "DISPATCHES_SCHEDULER_SLOT0",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "scheduler_instances_v2.csv; scheduler_classes_v2.csv; ram_after_boot.bin.gz",
+      "condition": "9 live objects; vptr 0x0808B7A0; slot0 0x0800E878",
+      "notes": "Runtime membership in one deterministic emulator snapshot; class behavior grounded separately by static code/disassembly."
+    },
+    {
+      "from": "scheduler_loop",
+      "to": "can_input_value_tracker",
+      "relation": "DISPATCHES_SCHEDULER_SLOT0",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "scheduler_instances_v2.csv; scheduler_classes_v2.csv; ram_after_boot.bin.gz",
+      "condition": "5 live objects; vptr 0x080A1C00; slot0 0x0800F06A",
+      "notes": "Runtime membership in one deterministic emulator snapshot; class behavior grounded separately by static code/disassembly."
     }
   ],
   "known_gaps": [
