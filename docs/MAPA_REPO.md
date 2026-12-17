@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3424 (dokumentów: 622, pozostałych: 2802).
+Pliki: 3426 (dokumentów: 623, pozostałych: 2803).
 
 ## Dokumenty (.md, .txt)
 
@@ -840,7 +840,8 @@ Pliki: 3424 (dokumentów: 622, pozostałych: 2802).
 | `13_TX_PUBLISHER_CONFLICT_RECONCILIATION.md` | 13 — Reconciliacja sprzeczności publishera 0x0584/0x42 i adaptera TX | 4 KB |
 | `14_SERVICE_RESET_AND_PROFILE_AUDIT.md` | 14 — Reset, odzyskiwanie ustawień i profil sprzętowy | 5 KB |
 | `15_GRAPH_CONSISTENCY_AUDIT.md` | 15 — Audyt spójności grafu v2 i eksportów | 6 KB |
-| `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 11 KB |
+| `16_AUDYT_NIEZALEZNY_2026-12-17.md` | Niezależny audyt grafu funkcjonalnego (2026-12-17) | 5 KB |
+| `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 12 KB |
 
 ### `docs/zrzuty_karta_dev/przeglad_1do1/`
 
@@ -936,7 +937,7 @@ Pliki: 3424 (dokumentów: 622, pozostałych: 2802).
 | `analiza/rejestry/archiwum` | 1 | 130 KB | .csv ×1 |
 | `analiza/software/model` | 1 | 4 KB | .py ×1 |
 | `analiza/software/re_harness` | 8 | 8 KB | .py ×8 |
-| `analiza/tools` | 268 | 829 KB | .py ×264, .sh ×3, .js ×1 |
+| `analiza/tools` | 269 | 835 KB | .py ×265, .sh ×3, .js ×1 |
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |

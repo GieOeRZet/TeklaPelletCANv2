@@ -101,3 +101,11 @@ Grafu nie uznajemy za zakończony, dopóki poniższe obszary nie zostaną rozstr
 - Węzły PID, catalog_idx, runtime key, runtime record, storage pointer, provider, publisher, SDO i RPDO są różnymi pojęciami.
 - PID-y testów wyjść (np. `0x2295`, `0x2283`, `0x229D`, `0x2296`, `0x214A..0x214D`) nie są automatycznie roboczymi wartościami wyjściowymi.
 
+
+## Pelny inwentarz schedulera (2026-12-17, MEASURED na emulatorze)
+
+`scheduler_instances_v2.csv` (228 instancji) i `scheduler_classes_v2.csv` (54 klasy) — z migawki RAM po starcie
+(`data/ui_model/graf/ram_after_boot.bin.gz`, generuje `analiza/tools/fwgraph_snapshot.py`, deterministyczna;
+tabela: `analiza/tools/fwgraph_inventory.py`). Wszystkie `reload`=1; adresy RUNTIME i PROJECT podane jawnie.
+Zamyka OPEN „this -> RAM” dla 13 wierszy `scheduler_objects_v1.csv` (zgodne: palnik, kociol, CWU, CO1..4).
+Ograniczenie: kolumna `known_role` wypelniona tylko dla instancji znanych z RE; reszta = do analizy statycznej (etap 2).
