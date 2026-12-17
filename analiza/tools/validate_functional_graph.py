@@ -163,6 +163,46 @@ def main() -> None:
         if class_by_vptr.get(vptr, {}).get("role_hint") != role:
             fail(f"{vptr}: class role_hint does not match {role}")
 
+    semantic_fields, semantic_rows = read_csv(GRAPH / "scheduler_semantic_fields_v2.csv", 44)
+    expected_semantic_fields = [
+        "idx", "this_runtime", "vptr_runtime", "tick_runtime", "known_role", "field_profile",
+        "provider_pointer", "selector_raw", "selector_u8", "state", "previous_state",
+        "default_value", "applied_value", "counter", "threshold",
+        "conversion_mode", "status", "cache_primary", "cache_secondary", "scaled_value",
+        "callback_pointer", "callback_id", "callback_counter", "callback_argument", "buffer_hex",
+        "watchdog_counter", "offline_flag",
+        "alarm_state_flag", "alarm_counter_a", "alarm_counter_b", "alarm_counter_limit", "alarm_counter_value",
+        "source_pointer_a", "source_pointer_b", "source_initial_a", "source_initial_b",
+        "source_cache_a", "source_cache_b", "source_status_a", "source_status_b", "source_status_gate",
+        "rate_accumulator", "rate_sample_count", "rate_result",
+    ]
+    if semantic_fields != expected_semantic_fields:
+        fail("scheduler_semantic_fields_v2.csv header mismatch")
+    if len(semantic_rows) != len(instance_rows):
+        fail("scheduler_semantic_fields_v2.csv row count differs from runtime inventory")
+    semantic_by_this = {row["this_runtime"].upper(): row for row in semantic_rows}
+    if set(semantic_by_this) != set(this_values):
+        fail("scheduler_semantic_fields_v2.csv this_runtime set differs from runtime inventory")
+    for row in semantic_rows:
+        source = next(item for item in instance_rows if item["this_runtime"].upper() == row["this_runtime"].upper())
+        if row["vptr_runtime"].upper() != source["vptr_runtime"].upper() or row["known_role"] != source["known_role"]:
+            fail(f"{row['this_runtime']}: semantic fields class identity differs from runtime inventory")
+    profile_counts = Counter(row["field_profile"] for row in semantic_rows if row["field_profile"])
+    expected_profiles = {
+        "provider_state_writer": 61,
+        "provider_parameter_cache": 48,
+        "periodic_callback_dispatcher": 1,
+        "alarm_state_monitor": 7,
+        "can_module_watchdog": 9,
+        "can_input_value_tracker": 5,
+    }
+    if profile_counts != Counter(expected_profiles):
+        fail(f"scheduler semantic field profiles mismatch: {dict(profile_counts)}")
+    for role in ("provider_state_writer", "provider_parameter_cache"):
+        members = [row for row in semantic_rows if row["field_profile"] == role]
+        if any(not row["provider_pointer"] or not row["selector_u8"] for row in members):
+            fail(f"{role}: provider pointer/selector field is missing")
+
     for filename, columns, expected_rows in (
         ("scheduler_base_ctor_xrefs.csv", 15, 54),
         ("scheduler_vtable_candidates.csv", 17, 69),
