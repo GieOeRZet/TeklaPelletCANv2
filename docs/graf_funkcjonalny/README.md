@@ -9,8 +9,8 @@
 ## Aktualny model v2
 
 - **81 węzłów, 112 relacji.**
-- Confidence: **62 STRONG, 23 MEASURED, 3 INFERENCE, 13 OPEN**.
-- Validation: **78 STATIC, 21 EMULATED, 2 REAL_DEVICE**.
+- Confidence: **69 STRONG, 22 MEASURED, 3 INFERENCE, 18 OPEN**.
+- Validation: **90 STATIC, 20 EMULATED, 2 REAL_DEVICE**.
 - 0 dangling edges; brak zduplikowanych ID węzłów.
 - Graf zachowuje rozróżnienie pomiędzy dowodem statycznym, pomiarem emulatorowym i pomiarem na prawdziwym kotle.
 
@@ -22,7 +22,7 @@ Pliki bieżącego modelu:
 
 ## Co zostało rozszerzone w v2
 
-1. **Runtime scheduler:** globalna lista `0x200246E8`, pętla `0x080147C8`, parameter manager `0x20008D84`, RTC `0x20008D1C`, provider `0x20008D64`, publication sink `0x20008D60`. Manager i RTC mają statycznie potwierdzony łańcuch rejestracji; CAN poller `0x2002466C` ma potwierdzony vptr/slot0 i emulacyjny dowód udziału w schedulerze, ale jego dokładny base-ctor chain oraz interpretacja okresu/countdown pozostają OPEN.
+1. **Runtime scheduler:** globalna lista `0x200246E8`, pętla `0x080147C8`, parameter manager `0x20008D84`, RTC `0x20008D1C`, provider `0x20008D64`, publication sink `0x20008D60`. Manager, RTC i CAN poller mają statycznie potwierdzone łańcuchy rejestracji; CAN poller przekazuje r1=30, a base ctor zapisuje +4=1 reload i +5=30 countdown. Cztery dalsze klasy z executed ctor path: generic pump, mixer, power PID i fuel-store monitor. Pięć klas z orphan/unexecuted parent (CO/CWU/bufor/solar/fuel monitor) pozostaje OPEN.
 2. **Kaskada:** obiekt `0x2002435C`, wejście ze stanu/energii bufora i wyliczanie zapotrzebowania master/slave. PASS 70 mierzy SDO do slave node 5/6/7: request `0x605..0x607`, response `0x585..0x587`, odczyt PID `0x200A/B/C` i zapis obiektu `0x3004:01`. Korelacja wyliczonego zapotrzebowania z wartością SDO pozostaje OPEN.
 3. **Warstwa wyjść:** osobne kanały pompy, mieszacza, podajnika i dmuchawy. Krawędzie do dispatcher/encoder RPDO są jawnie OPEN, ponieważ mapa testów pochodzi z emulatora (20/22 pozycji ma bezpośrednią różnicę, 2 są baseline-only), a nie z normalnej ścieżki automatyki.
 4. **Temperatura zewnętrzna/sezon:** rozdzielone źródło pomiaru, obiekt sezonu i odbiorniki, które używają predykatu lato.
