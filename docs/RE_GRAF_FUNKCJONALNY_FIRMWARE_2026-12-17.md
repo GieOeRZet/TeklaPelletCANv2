@@ -252,7 +252,9 @@ Four CO-class instances share vptr 0x080A4460. Only 0x200208EC is currently name
 The measured vptr set has 54 classes; 48 intersect the 64 unique vptrs in the 69-row static candidate scan. Six measured vptrs are absent from that static scan (0x0808B810, 0x0808B7A0, 0x080A440C, 0x080A1BB0, 0x080A1BC4, 0x08099488); 16 static candidates are not instantiated in this snapshot. These differences are explicit analysis targets, not automatic errors.
 
 Largest unresolved classes:
-- vptr 0x080A1CA0: 61 instances, slot0 0x0800DABA; candidate constructor FUN_0800F1DC writes this vptr, but slot0 is not a named function in functions.txt and sits at the end boundary of FUN_0800D9EE.
-- vptr 0x080A1BD8: 48 instances, slot0 FUN_0800EBC4; its body performs provider GET via object+0x20 and selector +0x24, but the complete constructor/field crosswalk is still OPEN.
+- vptr 0x080A1CA0: 61 instances, slot0 0x0800DABA; constructor FUN_0800F150 sets this vptr, provider pointer +0x10 and selector +0x14. Tick is a timed state/value writer; slot1/slot2 call provider virtual methods. Exact selector/PID mapping remains OPEN.
+- vptr 0x080A1BD8: 48 instances, slot0 FUN_0800EBC4; constructor FUN_0800EB68 sets provider pointer +0x20, selector +0x24 and conversion mode +0x0E. Tick reads and converts provider values; slot1/slot2 expose cached values/status. Exact selector/PID mapping remains OPEN.
+- vptr 0x080A1C78: one instance at 0x200111E0; constructor FUN_0800F1DC, tick FUN_0800F224, callback dispatched every 10 scheduler ticks.
+- vptr 0x080A1BC4: one instance at 0x2002110C; slot0 FUN_0800F3DC and shared parameter-cache interface entries in vtable slots 5–7; semantic role remains OPEN.
 
 The machine graph now represents the measured snapshot as a distinct evidence node and upgrades runtime membership edges to MEASURED/EMULATED. It does not convert emulator evidence into REAL_DEVICE validation and does not infer missing semantic labels.
