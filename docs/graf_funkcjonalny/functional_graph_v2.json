@@ -1479,37 +1479,37 @@
     {
       "from": "scheduler_loop",
       "to": "cwu1",
-      "relation": "POSSIBLE_SCHEDULER_CLASS_INSTANCE",
-      "confidence": "OPEN",
+      "relation": "DISPATCHES_SCHEDULER_SLOT0",
+      "confidence": "STRONG",
       "validation": "STATIC",
       "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
-      "condition": "base scheduler ctor callsite 0x0801FDA6; vptr 0x080A44B4; slot0 0x08061D38; exact this→RAM identity cross-referenced to 0x20022148 remains to be confirmed; containing constructor function is unexecuted/orphan in functions.csv (CO1 pointer-only/transitive; CWU/buffer/solar/fuel monitor in orphan dead-strict range); active instance registration not established",
+      "condition": "base scheduler ctor callsite 0x0801FDA6; vptr 0x080A44B4; slot0 0x08061D38; exact this→RAM identity cross-referenced to 0x20022148 remains to be confirmed; smallest containing constructor function is marked executed=1 in functions.csv; exact this→RAM identity remains to be confirmed",
       "ram": "0x20022148",
       "firmware_address": "0x08061D38",
-      "notes": "vtable slot0 and base-ctor raw callsite are static candidates, but no executed constructor path or this→RAM identity proof."
+      "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open."
     },
     {
       "from": "scheduler_loop",
       "to": "buffer",
-      "relation": "POSSIBLE_SCHEDULER_CLASS_INSTANCE",
-      "confidence": "OPEN",
+      "relation": "DISPATCHES_SCHEDULER_SLOT0",
+      "confidence": "STRONG",
       "validation": "STATIC",
       "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
-      "condition": "base scheduler ctor callsite 0x0801FE00; vptr 0x080A4418; slot0 0x080164F4; exact this→RAM identity cross-referenced to 0x20022090 remains to be confirmed; containing constructor function is unexecuted/orphan in functions.csv (CO1 pointer-only/transitive; CWU/buffer/solar/fuel monitor in orphan dead-strict range); active instance registration not established",
+      "condition": "base scheduler ctor callsite 0x0801FE00; vptr 0x080A4418; slot0 0x080164F4; exact this→RAM identity cross-referenced to 0x20022090 remains to be confirmed; smallest containing constructor function is marked executed=1 in functions.csv; exact this→RAM identity remains to be confirmed",
       "ram": "0x20022090",
       "firmware_address": "0x080164F4",
-      "notes": "vtable slot0 and base-ctor raw callsite are static candidates, but no executed constructor path or this→RAM identity proof."
+      "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open."
     },
     {
       "from": "scheduler_loop",
       "to": "solar",
-      "relation": "POSSIBLE_SCHEDULER_CLASS_INSTANCE",
-      "confidence": "OPEN",
+      "relation": "DISPATCHES_SCHEDULER_SLOT0",
+      "confidence": "STRONG",
       "validation": "STATIC",
       "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
-      "condition": "base scheduler ctor callsite 0x0801FD7E; vptr 0x080A4574; slot0 0x08063798; exact this→RAM identity and instance RAM remains to be confirmed; containing constructor function is unexecuted/orphan in functions.csv (CO1 pointer-only/transitive; CWU/buffer/solar/fuel monitor in orphan dead-strict range); active instance registration not established",
+      "condition": "base scheduler ctor callsite 0x0801FD7E; vptr 0x080A4574; slot0 0x08063798; exact this→RAM identity and instance RAM remains to be confirmed; smallest containing constructor function is marked executed=1 in functions.csv; exact this→RAM identity remains to be confirmed",
       "firmware_address": "0x08063798",
-      "notes": "vtable slot0 and base-ctor raw callsite are static candidates, but no executed constructor path or this→RAM identity proof."
+      "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open."
     },
     {
       "from": "scheduler_loop",
@@ -1529,7 +1529,8 @@
       "validation": "STATIC",
       "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
       "condition": "base scheduler ctor callsite 0x080257C0; vptr 0x080A44CC; slot0 0x08059428; exact this→RAM identity and instance RAM remains to be confirmed",
-      "firmware_address": "0x08059428"
+      "firmware_address": "0x08059428",
+      "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open."
     },
     {
       "from": "scheduler_loop",
@@ -1540,18 +1541,19 @@
       "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
       "condition": "base scheduler ctor callsite 0x080257E2; vptr 0x080A44FC; slot0 0x0805926C; exact this→RAM identity cross-referenced to 0x20020FEC remains to be confirmed",
       "ram": "0x20020FEC",
-      "firmware_address": "0x0805926C"
+      "firmware_address": "0x0805926C",
+      "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open."
     },
     {
       "from": "scheduler_loop",
       "to": "fuel_monitor",
-      "relation": "POSSIBLE_SCHEDULER_CLASS_INSTANCE",
-      "confidence": "OPEN",
+      "relation": "DISPATCHES_SCHEDULER_SLOT0",
+      "confidence": "STRONG",
       "validation": "STATIC",
       "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
-      "condition": "base scheduler ctor callsite 0x0801FE56; vptr 0x080A44A8; slot0 0x08054104; exact this→RAM identity and instance RAM remains to be confirmed; containing constructor function is unexecuted/orphan in functions.csv (CO1 pointer-only/transitive; CWU/buffer/solar/fuel monitor in orphan dead-strict range); active instance registration not established",
+      "condition": "base scheduler ctor callsite 0x0801FE56; vptr 0x080A44A8; slot0 0x08054104; exact this→RAM identity and instance RAM remains to be confirmed; smallest containing constructor function is marked executed=1 in functions.csv; exact this→RAM identity remains to be confirmed",
       "firmware_address": "0x08054104",
-      "notes": "vtable slot0 and base-ctor raw callsite are static candidates, but no executed constructor path or this→RAM identity proof."
+      "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open."
     },
     {
       "from": "fuel_monitor",
@@ -1601,7 +1603,7 @@
     "Direct TX queue callers 0x08056A1C and 0x08056A44 are confirmed but their message producer semantics are unknown; do not merge them into the parameter publication path.",
     "Scheduler-derived classes CO1/CWU/buffer/solar/pump/mixer/power PID/fuel monitor are identified by base-ctor callsite and vtable slot0; exact this-pointer→RAM binding and countdown argument for each non-core instance remain OPEN.",
     "Fuel-store monitor slot0 0x0806423C is scheduler-derived and produces alarms 150/151; exact object RAM and configured I/O channel pointer remain OPEN.",
-    "The constructor callsites/vtables for CO1, CWU1, buffer, solar and fuel monitor are found in functions.csv ranges marked unexecuted/orphan (CO1 pointer-only/transitive; others dead-strict). Their scheduler registration must remain OPEN until an active indirect caller or runtime list membership is proven."
+    "Of 54 raw base-ctor BL/B.W callsites in 54 smallest function ranges, 52 containing functions are marked executed=1 and two executed=0 (CO1 candidate and one NVM method). 69 vptr-store candidates map to 51 unique slot0 targets; 67 candidate rows are in executed=1 functions. Exact this→RAM mapping and semantic labels for the remaining slot0 methods are still OPEN."
   ],
   "graph_revision": 2,
   "updated_from_commit": "edf47ccd4b5ba4d42e5214d64bab61631e6c2df2"
