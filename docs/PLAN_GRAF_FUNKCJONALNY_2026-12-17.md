@@ -12,7 +12,7 @@ Decyzja kierunkowa 2026-12-17 (pomysł właściciela). Cel: jeden graf z dowodam
 - Narzędzie z nazwami pól: `bin_arm_dump.py --this` (śledzi `obiekt+offset` → PID).
 
 ## 2. Czego brakuje
-1. Zbiór obiektów logiki (planista `0x080247C8`; liczba obiektów **niezweryfikowana** — „ok. 227” pochodzi z zewnętrznego opisu, inwentarz `docs/graf_funkcjonalny/` ma 13 potwierdzonych pozycji) jako **jawna lista**: obiekt RAM, klasa (vtable), funkcja `tick`.
+1. Zbiór obiektów logiki (planista `0x080247C8`): **228 instancji i 54 klasy** zmierzone w jednej deterministycznej migawce RAM emulatora; 13 pozycji `scheduler_objects_v1.csv` pozostaje statycznym crosswalkiem konstruktorów, nie liczbą instancji. Dla każdej instancji utrzymywać jawny rekord: obiekt RAM, klasa (vtable), funkcja `tick`, reload/countdown i dowód.
 2. Dla każdego ticka i jego callee: **zbiór odczytów i zapisów PID** (pola obiektu → storage → PID), wywołania alarmów, producenci ramek CAN.
 3. Warstwa publikacji: `param_push_changed` `0x0802117C` (co panel wysyła do klientów jako `0x584/0x42`).
 4. Pamięć nieulotna: zapis/odzyskiwanie ustawień (`0x3722/0x3723`, strony `0x08008000/0x0800C000`) jako węzły grafu.
