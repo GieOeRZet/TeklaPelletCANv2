@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3426 (dokumentów: 623, pozostałych: 2803).
+Pliki: 3431 (dokumentów: 623, pozostałych: 2808).
 
 ## Dokumenty (.md, .txt)
 
@@ -753,7 +753,7 @@ Pliki: 3426 (dokumentów: 623, pozostałych: 2803).
 | `OBSLUGA_INT_MCP2515.md` | Obsluga przerwania INT i diagnostyki MCP2515 (firmware ESP) | 6 KB |
 | `PARAMETRY_NIEOBECNE.md` | Parametry nieobecne w kotle (ABSENT) - opis dla klientów | 6 KB |
 | `PLAN_GLOWNY_2026-12-08.md` | Plan główny (stan 2026-12-08) | 11 KB |
-| `PLAN_GRAF_FUNKCJONALNY_2026-12-17.md` | Plan: pełny graf funkcjonalny FW2213TK (wejście CAN → logika → wyjścia i parametry publikowane) | 4 KB |
+| `PLAN_GRAF_FUNKCJONALNY_2026-12-17.md` | Plan: pełny graf funkcjonalny FW2213TK (wejście CAN → logika → wyjścia i parametry publikowane) | 6 KB |
 | `PROMPT_DLA_AGENTA.md` | Polecenie startowe dla agenta (do wklejenia) | 3 KB |
 | `PRZEWODNIK_PRACY.md` | Przewodnik pracy — jak ruszyć, jak szukać, jak sprawdzać, jak wydawać | 15 KB |
 | `README.md` | Dokumentacja PelletCAN | 4 KB |
@@ -768,7 +768,7 @@ Pliki: 3426 (dokumentów: 623, pozostałych: 2803).
 | `RE_CAN_PANEL_PARAMETRY_2026-12-08.md` | RE: ustawienia CAN panelu Estyma (FW2213TK) a nasz modul (2026-12-08) | 15 KB |
 | `RE_CWU_Z_KODU_2026-12-16.md` | CWU (ciepła woda użytkowa) — odczyt z kodu FW2213TK (2026-12-16) | 5 KB |
 | `RE_CYKL_PALNIKA_POMIAR_2026-12-16.md` | Pomiar pełnego cyklu palnika na prawdziwym kotle (2026-12-16) | 6 KB |
-| `RE_GRAF_FUNKCJONALNY_FIRMWARE_2026-12-17.md` | Graf funkcjonalny firmware Estyma FW2213TK — integracja warstw (2026-12-17) | 18 KB |
+| `RE_GRAF_FUNKCJONALNY_FIRMWARE_2026-12-17.md` | Graf funkcjonalny firmware Estyma FW2213TK — integracja warstw (2026-12-17) | 21 KB |
 | `RE_KASKADA_Z_KODU_2026-12-16.md` | Kaskada kotłów — odczyt z kodu FW2213TK (2026-12-16) | 4 KB |
 | `RE_OBIEG_CO_Z_KODU_2026-12-16.md` | Obieg CO: krzywa grzewcza i zapotrzebowanie dla kotła — z kodu FW2213TK (2026-12-16) | 4 KB |
 | `RE_PALNIK_Z_KODU_2026-12-16.md` | Palnik i decyzja kotła — odczyt wprost z kodu FW2213TK (2026-12-16) | 22 KB |
@@ -832,14 +832,14 @@ Pliki: 3426 (dokumentów: 623, pozostałych: 2803).
 | `05_TX_CALLER_TRACE_PROCEDURE.md` | Następny eksperyment: trace callerów publikacji TX | 3 KB |
 | `06_UI_MENU_PAGE_WIDGET_GRAPH.md` | Graf funkcjonalny — przebieg 6: MenuTree → capability → page/widget → PID | 6 KB |
 | `07_PROVIDER_SLOT4.md` | Graf funkcjonalny — przebieg 7: provider vtable slot +0x10 | 4 KB |
-| `08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md` | 08 — Audyt inwentarza obiektów runtime i schedulera | 19 KB |
+| `08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md` | 08 — Audyt inwentarza obiektów runtime i schedulera | 26 KB |
 | `09_PID_RUNTIME_MATRIX_AUDIT.md` | 09 — Audyt macierzy PID/runtime 655 | 4 KB |
 | `10_RPDO_TEST_COVERAGE_REAUDIT.md` | 10 — Ponowny audyt pokrycia mapy testów wyjść RPDO | 2 KB |
 | `11_CAN_IO_AND_CASCADE_SDO_AUDIT.md` | 11 — CAN IO i SDO kaskady: domknięcie mapowania źródeł i slave | 4 KB |
 | `12_ALARM_SUPERVISION_GRAPH_AUDIT.md` | 12 — Alarmy i nadzór bezpieczeństwa: włączenie do grafu funkcjonalnego | 6 KB |
 | `13_TX_PUBLISHER_CONFLICT_RECONCILIATION.md` | 13 — Reconciliacja sprzeczności publishera 0x0584/0x42 i adaptera TX | 4 KB |
 | `14_SERVICE_RESET_AND_PROFILE_AUDIT.md` | 14 — Reset, odzyskiwanie ustawień i profil sprzętowy | 5 KB |
-| `15_GRAPH_CONSISTENCY_AUDIT.md` | 15 — Audyt spójności grafu v2 i eksportów | 6 KB |
+| `15_GRAPH_CONSISTENCY_AUDIT.md` | 15 — Audyt spójności grafu v2 i eksportów | 9 KB |
 | `16_AUDYT_NIEZALEZNY_2026-12-17.md` | Niezależny audyt grafu funkcjonalnego (2026-12-17) | 5 KB |
 | `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 12 KB |
 
@@ -916,13 +916,13 @@ Pliki: 3426 (dokumentów: 623, pozostałych: 2803).
 |---|---|---|---|
 | `(korzeń)` | 2 | 322 B | (bez) ×1, .json ×1 |
 | `.claude` | 1 | 144 B | .json ×1 |
-| `.github/workflows` | 8 | 31 KB | .yml ×8 |
+| `.github/workflows` | 8 | 32 KB | .yml ×8 |
 | `analiza` | 3 | 1986 KB | (bez) ×2, .bin ×1 |
 | `analiza/DOKUMENTACJA` | 1 | 3 KB | .tsv ×1 |
 | `analiza/NewEstyma` | 1 | 47 KB | .json ×1 |
 | `analiza/NewEstyma/porzadek` | 4 | 198 KB | .csv ×4 |
 | `analiza/NewEstyma/porzadek_lokalny` | 3 | 219 KB | .csv ×3 |
-| `analiza/analiza_archiwum/FW2213TK-2026-11-22` | 790 | 49621 KB | .png ×410, .json ×284, .csv ×87, .bin ×6 |
+| `analiza/analiza_archiwum/FW2213TK-2026-11-22` | 791 | 49641 KB | .png ×410, .json ×284, .csv ×87, .bin ×6 |
 | `analiza/analiza_archiwum/FW2213TK-2026-11-24` | 6 | 356 KB | .json ×6 |
 | `analiza/docs/img` | 4 | 810 KB | .png ×4 |
 | `analiza/docs/install` | 2 | 4 KB | .html ×1, .json ×1 |
@@ -937,7 +937,7 @@ Pliki: 3426 (dokumentów: 623, pozostałych: 2803).
 | `analiza/rejestry/archiwum` | 1 | 130 KB | .csv ×1 |
 | `analiza/software/model` | 1 | 4 KB | .py ×1 |
 | `analiza/software/re_harness` | 8 | 8 KB | .py ×8 |
-| `analiza/tools` | 269 | 835 KB | .py ×265, .sh ×3, .js ×1 |
+| `analiza/tools` | 271 | 857 KB | .py ×267, .sh ×3, .js ×1 |
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
@@ -969,7 +969,7 @@ Pliki: 3426 (dokumentów: 623, pozostałych: 2803).
 | `data` | 7 | 702 KB | .json ×7 |
 | `docs` | 1 | 822 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
-| `docs/graf_funkcjonalny` | 12 | 190 KB | .csv ×6, .mmd ×4, .json ×2 |
+| `docs/graf_funkcjonalny` | 14 | 234 KB | .csv ×8, .mmd ×4, .json ×2 |
 | `docs/ikona` | 1 | 1640 KB | .png ×1 |
 | `docs/zrzuty_karta_dev` | 5 | 1368 KB | .png ×5 |
 | `docs/zrzuty_karta_dev/audyt_2026-12-07` | 7 | 558 KB | .png ×7 |
