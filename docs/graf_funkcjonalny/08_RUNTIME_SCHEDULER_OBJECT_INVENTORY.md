@@ -6,7 +6,7 @@
 
 ## 1. Wynik audytu
 
-Trzy obiekty mają bezpośrednio potwierdzony łańcuch instancji: parameter manager `0x20008D84`, RTC `0x20008D1C` i CAN poller `0x2002466C`. Dodatkowo osiem klas scheduler-derived (CWU1, bufor, solar, generic pump, generic mixer, power PID, fuel monitor, fuel-store monitor) ma callsite base ctor i vtable slot0 w funkcjach oznaczonych `executed=1`. CO1 pozostaje jedynym znanym kandydatem z constructor function `executed=0`/dead=przechodnio; jego aktywna rejestracja jest OPEN.
+Trzy obiekty mają bezpośrednio potwierdzony pełny łańcuch instancji RAM: parameter manager `0x20008D84`, RTC `0x20008D1C` i CAN poller `0x2002466C`. Dodatkowo potwierdzono klasę schedulowaną kotła: konstruktor `FUN_0800F288` jest wywołany ze startupu, wywołuje base ctor i ustawia vptr, którego slot0 wskazuje tick kotła `0x08068A68`; dokładne `this→RAM 0x20020ED4` pozostaje OPEN. Osiem pozostałych klas scheduler-derived (CWU1, bufor, solar, generic pump, generic mixer, power PID, fuel monitor, fuel-store monitor) ma callsite base ctor i vtable slot0 w funkcjach oznaczonych `executed=1`. CO1 pozostaje kandydatem z constructor function `executed=0`/dead=przechodnio; jego aktywna rejestracja jest OPEN.
 
 Nie ma obecnie podstaw, by publikować kompletną liczbę obiektów planisty jako 227. Ta liczba pozostaje wcześniejszym szacunkiem/zakresem pracy, a nie zweryfikowanym wynikiem enumeracji. Nie wolno wyprowadzać liczby instancji z liczby funkcji, klas, rekordów parametrów ani liczby obiektów widocznych w mapie RAM.
 
@@ -37,6 +37,7 @@ Pełny skan canonical BIN pod kątem bezpośrednich instrukcji Thumb-2 `BL` i `B
 | SCHED-001 Parameter manager | `0x20008D84` | `0x0800DDC0` | `0x080A44F0` | `0x08010FCE` | przez base ctor `0x08014824` | PASS 17 |
 | SCHED-002 RTC object | `0x20008D1C` | `0x0801044C` | `0x080A446C` | `0x08062638` | przez base ctor `0x08014824` | PASS 76 |
 | SCHED-003 CAN poller | `0x2002466C` | `0x080103EC` | `0x080A4568` | `0x080629FC` | BL z `0x080103F6` do base ctor `0x08014824`, r1=30; base ctor rejestruje przez `0x0801478C` | PASS 08/09/43 + raw xref scan |
+| Boiler parent | `0x20020ED4`* | `0x0800F288` | `0x080A440C` | `0x08068A68` | startup BL `0x08000CA6`; base ctor callsite `0x0800F29C`, r1=30; exact this→RAM OPEN | decompiled.c + raw vtable slot0 |
 
 ### SCHED-001 — parameter manager
 
@@ -125,13 +126,23 @@ Wniosek do grafu: zachowuję istniejącą krawędź pompa → abstrakcyjny kana�
 
 **Dowód:** ciała `FUN_080157A0` i `FUN_080157B8` w `decompiled.c`; kompozycja CO1 i callsite'y pozostają opisane wyżej w tym dokumencie.
 
+### Boiler — potwierdzenie konstruktora schedulowanego i kompozycji subobiektów
+
+- Konstruktor parent: PROJECT `0x0800F288` (`FUN_0800F288`); bezpośredni caller ze startupu: PROJECT `0x08000CA6`.
+- Konstruktor wywołuje `FUN_08014824(param_1, 0x1e)`; raw BL callsite: PROJECT `0x0800F29C`. Base ctor rejestruje obiekt w globalnym schedulerze.
+- Końcowy vptr parenta pochodzi z literal `DAT_0800F30C = 0x080A440C`. Vtable slot0 zawiera Thumb pointer `0x08068A69`, czyli entry `0x08068A68` — tick kotła.
+- Ten zgodny zestaw: startup caller → parent constructor → base scheduler ctor → vptr slot0 → boiler tick, potwierdza klasę schedulowaną kotła.
+- Parent tworzy subobiekty: pump `this+0xD0` przez `FUN_080157A0` (callsite `0x0800F2BE`), mixer `this+0xE8` przez `FUN_080157B8` (callsite `0x0800F2CA`) i power PID `this+0x118` przez `FUN_080157D8`.
+- **Granica dowodu:** parent `this` nie został jeszcze jednoznacznie przypisany do RAM `0x20020ED4`. Względne offsety subobiektów i ich typy są STRONG/STATIC; absolutne RAM parenta pozostaje OPEN.
+
+
 ## 4. Obiekty funkcjonalne bez potwierdzonego scheduler registration
 
 Poniższe obiekty mają rozpoznane ticki i RAM, ale nie mają dowodu, że ich cykl życia używa globalnego schedulera. Ich tick może być wywoływany z innego managera lub przez ścieżkę bezpośrednią:
 
 | Obiekt | RAM | Tick/metoda | Stan |
 |---|---:|---:|---|
-| Kocioł | `0x20020ED4` | `0x08068A68` | OPEN — brak potwierdzonego base ctor / vtable slot0 / wpisu do listy |
+
 | Palnik | `0x20020C4C` | `0x08062B0C` | OPEN — tick sterowany z logiki kotła; scheduler registration niepotwierdzona |
 
 CO1 jest ujęty w tabeli klas z §3: slot0/vtable i raw constructor callsite są widoczne, ale constructor function ma executed=0 i dead=przechodnio. Z tego powodu pozostaje OPEN, a nie potwierdzoną scheduler instance.
