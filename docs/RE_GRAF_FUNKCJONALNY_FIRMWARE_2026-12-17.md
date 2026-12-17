@@ -18,7 +18,7 @@ Firmware: `analiza/FW2213TK_kopia.bin`, SHA-256 `1d679d6810cfb44a4c1d862d67552b7
 
 ```mermaid
 flowchart TD
-  CANRX["CAN2 RX / FIFO0 / kolejka"] --> RXTASK["CanRxTask"]
+  SCHED["Global scheduler 0x200246E8 / 0x080147C8"] --> MGR["Parameter manager 0x20008D84: slot0 0x08010FCE"]\n  SCHED --> CH["CO1 0x0806E3C4 (slot0 po konstruktorze)"]\n  CANRX["CAN2 RX / FIFO0 / kolejka"] --> RXTASK["CanRxTask"]
   RXTASK --> DISPATCH["Dispatcher 0x08073B80"]
   DISPATCH --> MODS["Obiekty odbiorcze CAN (~30)"]
   MODS --> PARAMS["Rekordy / wartości PID w RAM"]
@@ -60,8 +60,8 @@ flowchart TD
 
 - Base constructor `FUN_08014824` ustawia bazowy vptr, pola okresu/licznika `object+0x04/+0x05`, inicjalizuje scheduler state i rejestruje obiekt przez `FUN_0801478C`. **HARD/STATIC**.
 - `FUN_0801478C` wstawia obiekt do dynamicznej listy schedulera (helpery `FUN_08017DCE`, `FUN_08017DD8`, `FUN_08017DE8`). Scheduler state: `0x200246E8`, pola listy +0x04/+0x08/+0x0C. **HARD/STATIC**.
-- `FUN_080147C8` iteruje listę, dekrementuje licznik obiektu, a po osiągnięciu zera pobiera `object->vptr[0]` i wykonuje `BLX`; następnie odnawia licznik z `object+0x04`. **HARD/STATIC**.
-- Potwierdzony przykład: konstruktor CO1 `0x080802DC` wywołuje base scheduler constructor `0x08014824` z `r1=30`, a slot 0 jego vtable wskazuje tick CO1 `0x0806E3C4`; analogiczne subobiekty pompy i mieszacza mają własne schedulowane konstruktory. **HARD/STATIC** dla konstruktorów i vptr.
+- `FUN_080147C8` iteruje listę, dekrementuje licznik obiektu, a po osiągnięciu zera pobiera `object->vptr[0]` i wykonuje `BLX`; następnie odnawia licznik z `object+0x04`. **HARD/STATIC**. Dla parameter managera slot0 = `FUN_08010FCE`; dla CO1 slot0 = `0x0806E3C4`.
+- Potwierdzone przykłady instancji: (a) parameter manager `0x20008D84` powstaje przez startup `0x0800DDC0`, wywołuje base scheduler constructor `0x08014824`, rejestruje się w `0x200246E8`, a vtable `0x080A44F0` slot 0 wskazuje `FUN_08010FCE`; (b) konstruktor CO1 `0x080802DC` wywołuje base scheduler constructor `0x08014824` z `r1=30`, a slot 0 jego vtable wskazuje tick CO1 `0x0806E3C4`; subobiekty pompy i mieszacza mają własne schedulowane konstruktory. **HARD/STATIC** dla konstruktorów, rejestracji i vptr.
 - **OPEN:** kto/który task wywołuje `FUN_080147C8`, z jaką częstotliwością, i pełna lista aktywnych obiektów z ich okresami. Nie wolno przeliczać `r1=30` na sekundy bez potwierdzenia częstotliwości nadrzędnego dispatchera.
 
 ## 4. CAN i warstwa danych
