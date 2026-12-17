@@ -90,6 +90,8 @@ Raw scan 54 callsite'ów base ctor i vptr stores pozwala powiązać kolejne klas
 
 Dla monitora paliwa slot0 `0x08054104` odpowiada analizie alarmów 50/51; jego constructor function jest oznaczona `executed=1`. Dla regulatora mocy slot0 `0x0805926C` odpowiada funkcji kroku PID, a constructor function również ma `executed=1`. Wszystkie pozycje w tabeli poza CO1 mają executed=1; dokładne this→RAM dla klas bez znanego adresu nadal OPEN.
 
+**Korekta SCHED-010:** konstruktor pochodny regulatora mocy to `FUN_080157D8` (PROJECT; RUNTIME `0x080257D8`), nie `0x08014850`. Dekompilacja `FUN_080157D8` bezpośrednio wywołuje `FUN_08014824(param_1, 30)`, po czym ustawia vptr `0x080A44FC`; raw candidate row wskazuje callsite base ctor `0x080157E2`. Pola bazowe: reload `+0x04=1`, initial countdown `+0x05=30`. Tożsamość `this` z RAM `0x20020FEC` pozostaje OPEN.
+
 **Ograniczenie:** base ctor rejestruje obiekt, ale obecna tabela nie dowodzi jeszcze, że RAM pointer z backupu/RE jest dokładnie tym samym `this` przekazanym w danym callsite. Nie należy traktować nieznanego RAM jako braku obiektu; to brak pełnego startup pointer trace.
 
 
