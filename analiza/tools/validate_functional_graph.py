@@ -157,6 +157,9 @@ def main() -> None:
         "0x080A1C00": ("can_input_value_tracker", 5),
     }
     for vptr, (role, expected_count) in semantic_role_groups.items():
+        # instance_rows and class_by_vptr are normalized to uppercase above.
+        # Normalize the expected literal too (0x -> 0X), otherwise no role group can match.
+        vptr = vptr.upper()
         members = [row for row in instance_rows if row["vptr_runtime"].upper() == vptr]
         if len(members) != expected_count or any(row["known_role"] != role for row in members):
             fail(f"{vptr}: expected {expected_count} instances labelled {role}")
