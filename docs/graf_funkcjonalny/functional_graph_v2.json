@@ -3445,5 +3445,5 @@
   "graph_revision": 2,
   "updated_from_commit": "3ce76e2a5ccb6f7c0fb94f188adba03cd8343c0e",
   "updated_at": "2026-12-17",
-  "update_summary": "Reconciled stale known_gaps against the 2026-12-17 RAM snapshot and TX-adapter gate audit; no graph edges changed."
+  "update_summary": "Reconciled stale known_gaps against the 2026-12-17 RAM snapshot and TX-adapter gate audit; clarified 54 runtime tick targets versus 51 static slot0 candidates; no graph edges changed."
 }
