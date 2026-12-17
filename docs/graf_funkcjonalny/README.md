@@ -8,9 +8,9 @@
 
 ## Aktualny model v2
 
-- **78 węzłów, 100 relacji.**
-- Confidence: **61 STRONG, 23 MEASURED, 3 INFERENCE, 13 OPEN**.
-- Validation: **77 STATIC, 21 EMULATED, 2 REAL_DEVICE**.
+- **79 węzłów, 101 relacji.**
+- Confidence: **62 STRONG, 23 MEASURED, 3 INFERENCE, 13 OPEN**.
+- Validation: **78 STATIC, 21 EMULATED, 2 REAL_DEVICE**.
 - 0 dangling edges; brak zduplikowanych ID węzłów.
 - Graf zachowuje rozróżnienie pomiędzy dowodem statycznym, pomiarem emulatorowym i pomiarem na prawdziwym kotle.
 
@@ -52,7 +52,7 @@ Pliki bieżącego modelu:
 - `10_RPDO_TEST_COVERAGE_REAUDIT.md` — 22 wpisy testowe, 20 różnic ramek, 2 pozycje baseline-only.
 - `11_CAN_IO_AND_CASCADE_SDO_AUDIT.md` — mapa wejść PDO dla CAN IO 0x56/0x45/0x50/0x54/0x55 oraz SDO slave kaskady.
 - `12_ALARM_SUPERVISION_GRAPH_AUDIT.md` — wspólny rejestr alarmów, 20-slot history ring, presenter/ACK, interlock palnika i blokady mode kotła; reset PID 0x404E pozostaje OPEN.
-- `13_TX_PUBLISHER_CONFLICT_RECONCILIATION.md` — rozdzielenie ramki 0x0584/0x42, sinka, adaptera 0x0604 i nieznanego callera queue.
+- `13_TX_PUBLISHER_CONFLICT_RECONCILIATION.md` — rozdzielenie ramki 0x0584/0x42, sinka, adaptera 0x0604 i nieznanego callera queue; dodatkowi callerzy 0x08056A1C/0x08056A44 pozostają osobnymi producentami bez semantyki.
 - `14_SERVICE_RESET_AND_PROFILE_AUDIT.md` — 0x0005/factory reset, 0x3722/0x3723 settings recovery, 0x3728 indicator i konflikt interpretacji profilu sprzętowego.
 
 Dokumenty źródłowe podsystemów:
@@ -79,7 +79,7 @@ Grafu nie uznajemy za zakończony, dopóki poniższe obszary nie zostaną rozstr
 6. **NVM:** provider GET/SET → serializacja → flash pages 0x08008000/0x0800C000, w tym PID 0x3722/0x3723.
 7. **Warstwy wejściowe:** pełna semantyka konfiguracji/typów czujników, RAM/vtable modułów 0x50/0x54/0x55 oraz walidacja wszystkich statusów błędów/timeoutów.
 8. **Alarmy:** pełny katalog producerów, alarmów dynamicznych, RTC w emulatorze i powiązań historii z widgetami UI; reset 0x404E pozostaje OPEN.
-9. **Publikacja:** rozstrzygający trace PC/LR publisher → queue, aby ustalić caller ramki 0x0584/0x42.
+9. **Publikacja:** rozstrzygający trace PC/LR publisher → queue, aby ustalić caller ramki 0x0584/0x42; osobno sklasyfikować producentów 0x08056A1C/0x08056A44.
 10. **Reset/profile:** pełny skutek PID 0x0005, lokalne odzyskiwanie 0x3722/0x3723 i wybór wariantu 1..7 dla 0x3500/0x3502/0x350B.
 
 ## Semantyka
