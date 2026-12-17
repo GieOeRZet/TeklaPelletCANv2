@@ -2,7 +2,7 @@ flowchart TD
   START["Startup 0x080001AC"] --> CTOR["Manager constructor 0x0800DDC0"]
   CTOR --> MGR["Parameter manager\nRAM 0x20008D84\nvptr 0x080A44F0"]
   CTOR --> PROV["Provider object\nRAM 0x20008D64\nvptr runtime 0x080A31F0"]
-  CTOR --> SINK["Publication sink\nRAM 0x20008D60\nvptr runtime 0x080A4544"]
+  CTOR --> SINK["Publication sink object\nRAM 0x20008D60\nvptr runtime 0x080A4544"]
   MGR --> REG["Scheduler registration\n0x0801478C"]
   REG --> LOOP["Scheduler loop\n0x080147C8"]
   LOOP --> CB["Manager slot 0\n0x08010FCE"]
@@ -12,10 +12,14 @@ flowchart TD
   PROV --> SET["slot 1 SET\n0x0800DB78"]
   GET --> FLASH["Persistent flash backend\n0x08008000 / 0x0800C000"]
   SET --> FLASH
-  SYNC --> SINK
-  SINK --> TXAD["TX adapter\n0x0806E59C"]
-  TXAD --> QUEUE["TX queue\n0x200244EC"]
-  QUEUE --> TASK["CanTxTask / CAN2"]
+  SINK --> TXREAD["slot 0 / READ adapter\n0x0806E59C"]
+  POLLER["Poller 0x080629FC"] --> BUILDER["READ frame builder\n0x08062AE4 · 0x0604/0x40"]
+  BUILDER --> TXREAD
+  TXREAD --> QUEUE["TX queue\n0x200244EC / 0x08057224"]
+  SYNC --> PUBLISH["Frame 0x0584/0x42\nlocal-change publisher"]
+  PUBLISH -. "queue insertion measured; exact caller OPEN" .-> QUEUE
+  QUEUE --> TASK["CanTxTask 0x080654A8"]
+  TASK --> HW["CAN2 TX 0x08061734"]
   RX["CAN2 FIFO0 RX"] --> SER["RX serializer\n0x080617DC"]
   SER --> DISPATCH["Dispatcher\n0x08063B80"]
   DISPATCH --> PARSER["Parameter parser\n0x08062A90"]
@@ -24,5 +28,5 @@ flowchart TD
   V4["Provider slot +0x10\n0x080617FF → 0x080617FE"] -. "function entry proven; semantics OPEN" .-> PROV
   classDef hard stroke:#16803c,stroke-width:2px;
   classDef open stroke:#d97706,stroke-dasharray:5 4;
-  class MGR,PROV,SINK,REG,LOOP,CB,GET,SET,FLASH,TXAD,QUEUE,TASK,SER,DISPATCH,PARSER,COMMIT hard;
-  class V4 open;
+  class MGR,PROV,SINK,REG,LOOP,CB,GET,SET,FLASH,TXREAD,POLLER,BUILDER,QUEUE,TASK,HW,SER,DISPATCH,PARSER,COMMIT hard;
+  class V4,PUBLISH open;
