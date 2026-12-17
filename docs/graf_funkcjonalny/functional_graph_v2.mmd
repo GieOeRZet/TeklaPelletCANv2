@@ -1,6 +1,6 @@
 flowchart TD
   subgraph INPUTS["WEJŚCIA / CZAS"]
-    CAN["CAN2 · PDO/SDO"] --> IO["CAN IO · 0x56 / 0x45"]
+    CAN["CAN2 · PDO/SDO"] --> IO["CAN IO · 0x40 / 0x45 / 0x46 / 0x56–57 / 0x78 / 0x7A–0x7D"]
     IO --> PIDS["PID wejściowe"]
     IO --> LAMBDA["Lambda node 0x50"] --> PIDS
     IO --> AF1["Airflowmeter node 0x54"] --> PIDS
@@ -65,7 +65,7 @@ flowchart TD
     LOOP --> CAS
     LOOP --> SEASON
     LOOP --> PW["Provider state writer · 61 · vptr 0x080A1CA0"]
-    PW -->|"provider vtable +0x18/+0x24 and +0x20/+0x1C"| PROVIDER_IF
+    PW -->|"slot1/2 → provider methods +0x20/+0x1C and +0x18/+0x24"| PROVIDER_IF
     LOOP --> PCACHE["Provider parameter cache · 48 · vptr 0x080A1BD8"]
     PCACHE -->|"provider GET +0x08/+0x0C"| PROVIDER_IF
     LOOP --> CALLBACK["Periodic callback dispatcher · 1 · every 10 ticks"]
@@ -73,6 +73,10 @@ flowchart TD
     LOOP --> ALMON["Alarm state monitor · 7 · vptr 0x0808B810"]
     LOOP --> CANWD["CAN module watchdog · 9 · vptr 0x0808B7A0"]
     LOOP --> CANIN["CAN input value tracker · 5 · vptr 0x080A1C00"]
+    PW -->|"61 pointer groups → 9 CAN IO objects + 3 unresolved class targets"| IO
+    PCACHE -->|"48 samplers → 9 CAN IO objects"| IO
+    ALMON -->|"same RAM objects: 0x78, 0x7A–0x7D"| IO
+    CANWD -->|"same RAM objects: 0x40, 0x45, 0x46, 0x56/57"| IO
     LOOP --> FUELMON["Fuel monitor · 0x08054104 · RAM 0x20022300"]
     LOOP --> FUELSTORE["Fuel store monitor · 0x0806423C · RAM 0x20022238"]
     FUELSTORE --> API

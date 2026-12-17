@@ -32,12 +32,23 @@
     {
       "id": "io56",
       "label": "CAN IO BIG node 0x56",
-      "ram": "0x20023F54"
+      "ram": "0x20023F54",
+      "scheduler_vptr": "0x0808B7A0",
+      "scheduler_role": "can_module_watchdog",
+      "scheduler_this": "0x20023F54",
+      "can_node_ids": [
+        "0x56",
+        "0x57"
+      ],
+      "object_identity_note": "Jeden obiekt RAM jest używany dla CAN IO BIG node 0x56/0x57 i jest członkiem klasy schedulerowej vptr 0x0808B7A0."
     },
     {
       "id": "io45",
       "label": "CAN IO 5 node 0x45",
-      "ram": "0x20021A40"
+      "ram": "0x20021A40",
+      "scheduler_vptr": "0x0808B7A0",
+      "scheduler_role": "can_module_watchdog",
+      "scheduler_this": "0x20021A40"
     },
     {
       "id": "pid_inputs",
@@ -804,7 +815,161 @@
       "applied_value_offset": "0x0A",
       "counter_offset": "0x0C",
       "threshold_offset": "0x0E",
-      "evidence": "FUN_0800F150 constructor; raw Thumb disassembly of slot0 0x0800DABA and vtable entries 0x0800F1A6/0x0800F184"
+      "evidence": "FUN_0800F150 constructor; raw Thumb disassembly of slot0 0x0800DABA and vtable entries 0x0800F1A6/0x0800F184",
+      "provider_pointer_groups": [
+        {
+          "pointer": "0x20024170",
+          "instances": 3,
+          "selectors": [
+            "0x00",
+            "0x01",
+            "0x20"
+          ],
+          "module": "io78"
+        },
+        {
+          "pointer": "0x2000FF08",
+          "instances": 3,
+          "selectors": [
+            "0x00",
+            "0x01",
+            "0x20"
+          ],
+          "module": "io7a"
+        },
+        {
+          "pointer": "0x2000FF80",
+          "instances": 3,
+          "selectors": [
+            "0x00",
+            "0x01",
+            "0x20"
+          ],
+          "module": "io7b"
+        },
+        {
+          "pointer": "0x2000FFF8",
+          "instances": 3,
+          "selectors": [
+            "0x00",
+            "0x01",
+            "0x20"
+          ],
+          "module": "io7c"
+        },
+        {
+          "pointer": "0x200100E8",
+          "instances": 3,
+          "selectors": [
+            "0x00",
+            "0x01",
+            "0x20"
+          ],
+          "class": "alarm_state_monitor"
+        },
+        {
+          "pointer": "0x20010160",
+          "instances": 3,
+          "selectors": [
+            "0x00",
+            "0x01",
+            "0x20"
+          ],
+          "class": "alarm_state_monitor"
+        },
+        {
+          "pointer": "0x20010070",
+          "instances": 3,
+          "selectors": [
+            "0x00",
+            "0x01",
+            "0x20"
+          ],
+          "module": "io7d"
+        },
+        {
+          "pointer": "0x20023F54",
+          "instances": 16,
+          "selectors": [
+            "0x00",
+            "0x01",
+            "0x02",
+            "0x03",
+            "0x04",
+            "0x05",
+            "0x06",
+            "0x07",
+            "0x08",
+            "0x09",
+            "0x0A",
+            "0x20",
+            "0x21",
+            "0x22",
+            "0x23",
+            "0x28"
+          ],
+          "module": "io56"
+        },
+        {
+          "pointer": "0x20021310",
+          "instances": 9,
+          "selectors": [
+            "0x00",
+            "0x01",
+            "0x02",
+            "0x03",
+            "0x04",
+            "0x05",
+            "0x20",
+            "0x21",
+            "0x22"
+          ],
+          "module": "io40"
+        },
+        {
+          "pointer": "0x20021A40",
+          "instances": 4,
+          "selectors": [
+            "0x21",
+            "0x23",
+            "0x00",
+            "0x01"
+          ],
+          "module": "io45"
+        },
+        {
+          "pointer": "0x20021BB0",
+          "instances": 10,
+          "selectors": [
+            "0x00",
+            "0x01",
+            "0x02",
+            "0x03",
+            "0x04",
+            "0x05",
+            "0x20",
+            "0x21",
+            "0x22",
+            "0x23"
+          ],
+          "module": "io46"
+        },
+        {
+          "pointer": "0x20021D20",
+          "instances": 1,
+          "selectors": [
+            "0x20"
+          ],
+          "class": "can_module_watchdog"
+        }
+      ],
+      "pointer_crosswalk_source": "scheduler_semantic_fields_v2.csv (all 61 rows)",
+      "unresolved_provider_targets": [
+        "0x200100E8",
+        "0x20010160",
+        "0x20021D20"
+      ],
+      "semantics_note": "Selector to operation mapping is provider-vtable specific; selectors are not PID numbers or direct channel indices. Slot1 target 0x0800F1A6 dispatches provider offsets +0x20/+0x1C; slot2 target 0x0800F184 dispatches +0x18/+0x24."
     },
     {
       "id": "provider_parameter_cache",
@@ -877,7 +1042,126 @@
       "cache_primary_offset": "0x08",
       "cache_secondary_offset": "0x0C",
       "scaled_value_offset": "0x0A",
-      "evidence": "FUN_0800EB68 constructor; FUN_0800EBC4 tick; raw Thumb disassembly of accessor entries 0x0800EBA0/0x0800EBB2"
+      "evidence": "FUN_0800EB68 constructor; FUN_0800EBC4 tick; raw Thumb disassembly of accessor entries 0x0800EBA0/0x0800EBB2",
+      "provider_pointer_groups": [
+        {
+          "pointer": "0x20024170",
+          "instances": 2,
+          "selectors": [
+            "0x00",
+            "0x02"
+          ],
+          "module": "io78"
+        },
+        {
+          "pointer": "0x2000FF08",
+          "instances": 2,
+          "selectors": [
+            "0x00",
+            "0x01"
+          ],
+          "module": "io7a"
+        },
+        {
+          "pointer": "0x2000FF80",
+          "instances": 2,
+          "selectors": [
+            "0x00",
+            "0x01"
+          ],
+          "module": "io7b"
+        },
+        {
+          "pointer": "0x2000FFF8",
+          "instances": 2,
+          "selectors": [
+            "0x00",
+            "0x01"
+          ],
+          "module": "io7c"
+        },
+        {
+          "pointer": "0x20010070",
+          "instances": 3,
+          "selectors": [
+            "0x00",
+            "0x01",
+            "0x02"
+          ],
+          "module": "io7d"
+        },
+        {
+          "pointer": "0x20023F54",
+          "instances": 12,
+          "selectors": [
+            "0x00",
+            "0x01",
+            "0x02",
+            "0x03",
+            "0x04",
+            "0x05",
+            "0x06",
+            "0x07",
+            "0x08",
+            "0x09",
+            "0x0A",
+            "0x10"
+          ],
+          "module": "io56"
+        },
+        {
+          "pointer": "0x20021310",
+          "instances": 6,
+          "selectors": [
+            "0x00",
+            "0x01",
+            "0x02",
+            "0x03",
+            "0x04",
+            "0x05"
+          ],
+          "module": "io40"
+        },
+        {
+          "pointer": "0x20021A40",
+          "instances": 10,
+          "selectors": [
+            "0x00",
+            "0x01",
+            "0x02",
+            "0x03",
+            "0x04",
+            "0x05",
+            "0x06",
+            "0x07",
+            "0x08",
+            "0x09"
+          ],
+          "module": "io45"
+        },
+        {
+          "pointer": "0x20021BB0",
+          "instances": 9,
+          "selectors": [
+            "0x00",
+            "0x01",
+            "0x02",
+            "0x03",
+            "0x04",
+            "0x05",
+            "0x06",
+            "0x09",
+            "0x0A"
+          ],
+          "module": "io46"
+        }
+      ],
+      "pointer_crosswalk_source": "scheduler_semantic_fields_v2.csv (all 48 rows)",
+      "pid_mapping_status": {
+        "io56": "selectors 0,3,4,5,6 mapped to PID 0x2001,0x215F,0x2110,0x4000 (conditional 0x350A=1),0x226C; remaining selectors not mapped",
+        "io45": "selectors 0,1,2,4,5,6,7,8,9 mapped to PID 0x3171,0x2112,0x2113,0x3172,0x2109,0x2102,0x2103,0x2104,0x3173; selector 3 has no primary PID mapping in live_sources",
+        "other_modules": "provider pointers and selector sets measured; selector-to-PID/channel mapping remains OPEN"
+      }
     },
     {
       "id": "periodic_callback_dispatcher",
@@ -963,7 +1247,34 @@
         "0x08015260"
       ],
       "subsystem_classification": "alarmy",
-      "evidence": "functions.json: subsystem alarmy, executed=true; raw Thumb disassembly of slot0 0x0800DE44"
+      "evidence": "functions.json: subsystem alarmy, executed=true; raw Thumb disassembly of slot0 0x0800DE44",
+      "shared_can_module_objects": [
+        {
+          "ram": "0x20024170",
+          "node": "0x78"
+        },
+        {
+          "ram": "0x2000FF08",
+          "node": "0x7A"
+        },
+        {
+          "ram": "0x2000FF80",
+          "node": "0x7B"
+        },
+        {
+          "ram": "0x2000FFF8",
+          "node": "0x7C"
+        },
+        {
+          "ram": "0x20010070",
+          "node": "0x7D"
+        }
+      ],
+      "unresolved_scheduler_instances": [
+        "0x200100E8",
+        "0x20010160"
+      ],
+      "identity_note": "Pięć z siedmiu instancji klasy alarm_state_monitor jest jednocześnie zidentyfikowanych w PASS 64 jako obiekty CAN IO; dwa pozostałe adresy nie mają przypisanego node ID."
     },
     {
       "id": "can_module_watchdog",
@@ -989,7 +1300,36 @@
       "watchdog_threshold": 300,
       "offline_flag_offset": "0x0A",
       "subsystem_classification": "CAN/CANopen",
-      "evidence": "AUTONOMOUS-PASS-64-LIVE-SOURCE-CAN-IO-MODULES-2026-11-23.md; functions.json; slot0 0x0800E878"
+      "evidence": "AUTONOMOUS-PASS-64-LIVE-SOURCE-CAN-IO-MODULES-2026-11-23.md; functions.json; slot0 0x0800E878",
+      "crosswalked_can_module_objects": [
+        {
+          "ram": "0x20021310",
+          "node": "0x40"
+        },
+        {
+          "ram": "0x20021A40",
+          "node": "0x45"
+        },
+        {
+          "ram": "0x20021BB0",
+          "node": "0x46"
+        },
+        {
+          "ram": "0x20023F54",
+          "nodes": [
+            "0x56",
+            "0x57"
+          ]
+        }
+      ],
+      "unresolved_scheduler_instances": [
+        "0x20021480",
+        "0x200215F0",
+        "0x20021760",
+        "0x200218D0",
+        "0x20021D20"
+      ],
+      "identity_note": "Cztery z dziewięciu instancji watchdog klasy są jednoznacznie powiązane z obiektami CAN IO; pozostałych pięciu nie przypisuję do node ID."
     },
     {
       "id": "can_input_value_tracker",
@@ -1031,6 +1371,76 @@
       "rate_accumulator_offset": "0x10",
       "rate_sample_count_offset": "0x14",
       "rate_result_offset": "0x0C"
+    },
+    {
+      "id": "io40",
+      "label": "CAN IO node 0x40",
+      "layer": "input",
+      "ram": "0x20021310",
+      "scheduler_vptr": "0x0808B7A0",
+      "scheduler_role": "can_module_watchdog",
+      "scheduler_this": "0x20021310",
+      "evidence": "PASS 64 CAN IO object crosswalk + measured scheduler RAM snapshot"
+    },
+    {
+      "id": "io46",
+      "label": "CAN IO node 0x46",
+      "layer": "input",
+      "ram": "0x20021BB0",
+      "scheduler_vptr": "0x0808B7A0",
+      "scheduler_role": "can_module_watchdog",
+      "scheduler_this": "0x20021BB0",
+      "evidence": "PASS 64 CAN IO object crosswalk + measured scheduler RAM snapshot"
+    },
+    {
+      "id": "io78",
+      "label": "CAN IO node 0x78 · obiekt klasy alarm-state monitor",
+      "layer": "input",
+      "ram": "0x20024170",
+      "scheduler_vptr": "0x0808B810",
+      "scheduler_role": "alarm_state_monitor",
+      "scheduler_this": "0x20024170",
+      "evidence": "PASS 64 CAN IO object crosswalk + measured scheduler RAM snapshot"
+    },
+    {
+      "id": "io7a",
+      "label": "CAN IO node 0x7A · obiekt klasy alarm-state monitor",
+      "layer": "input",
+      "ram": "0x2000FF08",
+      "scheduler_vptr": "0x0808B810",
+      "scheduler_role": "alarm_state_monitor",
+      "scheduler_this": "0x2000FF08",
+      "evidence": "PASS 64 CAN IO object crosswalk + measured scheduler RAM snapshot"
+    },
+    {
+      "id": "io7b",
+      "label": "CAN IO node 0x7B · obiekt klasy alarm-state monitor",
+      "layer": "input",
+      "ram": "0x2000FF80",
+      "scheduler_vptr": "0x0808B810",
+      "scheduler_role": "alarm_state_monitor",
+      "scheduler_this": "0x2000FF80",
+      "evidence": "PASS 64 CAN IO object crosswalk + measured scheduler RAM snapshot"
+    },
+    {
+      "id": "io7c",
+      "label": "CAN IO node 0x7C · obiekt klasy alarm-state monitor",
+      "layer": "input",
+      "ram": "0x2000FFF8",
+      "scheduler_vptr": "0x0808B810",
+      "scheduler_role": "alarm_state_monitor",
+      "scheduler_this": "0x2000FFF8",
+      "evidence": "PASS 64 CAN IO object crosswalk + measured scheduler RAM snapshot"
+    },
+    {
+      "id": "io7d",
+      "label": "CAN IO node 0x7D · obiekt klasy alarm-state monitor",
+      "layer": "input",
+      "ram": "0x20010070",
+      "scheduler_vptr": "0x0808B810",
+      "scheduler_role": "alarm_state_monitor",
+      "scheduler_this": "0x20010070",
+      "evidence": "PASS 64 CAN IO object crosswalk + measured scheduler RAM snapshot"
     }
   ],
   "edges": [
@@ -1069,9 +1479,10 @@
       "confidence": "MEASURED",
       "validation": "EMULATED",
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json",
-      "condition": "slots 0/3/4/6; slot5→PID 0x4000 only when 0x350A=1 (PASS 70); online effects also update derived 0x201A, 0x2278, 0x350A, 0x3607 and alarm register.",
+      "condition": "slots 0/3/4/6; slot5→PID 0x4000 only when 0x350A=1 (PASS 70); online effects also update derived 0x201A, 0x2278, 0x350A, 0x3607 and alarm register. Sampler crosswalk from RAM: 0x200103F8(sel0→0x2001), 0x20010470(sel3→0x215F), 0x20010498(sel4→0x2110), 0x200104C0(sel5→0x4000 only if 0x350A=1), 0x200104E8(sel6→0x226C).",
       "ram": "0x20023F54",
-      "pid": "0x2001,0x215F,0x2110,0x226C,0x4000"
+      "pid": "0x2001,0x215F,0x2110,0x226C,0x4000",
+      "notes": "Provider pointer 0x20023F54 is the CAN IO BIG object; sampler instances and selectors come from scheduler_semantic_fields_v2.csv. Selector-to-PID mapping is independently corroborated by live_sources.json/PASS 70. Selector 0x10 and channels without PID evidence remain unmapped."
     },
     {
       "from": "io45",
@@ -1080,9 +1491,10 @@
       "confidence": "MEASURED",
       "validation": "EMULATED",
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json",
-      "condition": "slot0→0x3171; slot1→0x2112; slot2→0x2113; slot4→0x3172; slot5→0x2109; slot6→0x2102; slot7→0x2103; slot8→0x2104; slot9→0x3173.",
+      "condition": "slot0→0x3171; slot1→0x2112; slot2→0x2113; slot4→0x3172; slot5→0x2109; slot6→0x2102; slot7→0x2103; slot8→0x2104; slot9→0x3173. Sampler crosswalk from RAM: 0x200108D8(sel0→0x3171), 0x200107C0(sel1→0x2112), 0x200107E8(sel2→0x2113), 0x20010900(sel4→0x3172), 0x20010838(sel5→0x2109), 0x20010860(sel6→0x2102), 0x20010888(sel7→0x2103), 0x200108B0(sel8→0x2104), 0x20010928(sel9→0x3173).",
       "ram": "0x20021A40",
-      "pid": "0x3171,0x2112,0x2113,0x3172,0x2109,0x2102,0x2103,0x2104,0x3173"
+      "pid": "0x3171,0x2112,0x2113,0x3172,0x2109,0x2102,0x2103,0x2104,0x3173",
+      "notes": "Provider pointer 0x20021A40 is CAN IO node 0x45. Selector 3 has a sampler instance but no primary PID mapping in live_sources.json; do not infer one. Remaining selector-to-PID links are corroborated by PASS 67/live_sources.json."
     },
     {
       "from": "pid_inputs",
@@ -2590,7 +3002,7 @@
       "validation": "STATIC",
       "evidence": "Raw Thumb disassembly: tick 0x0800DABA -> slot2 0x0800F184; slot1 0x0800F1A6; constructor FUN_0800F150",
       "condition": "Provider pointer at object+0x10; selector byte at +0x14. Slot1 invokes provider vtable offsets +0x20/+0x1C; slot2 invokes +0x18/+0x24.",
-      "notes": "Exact provider instance pointer and per-instance selector/PID values have not yet been extracted from RAM."
+      "notes": "Provider pointer +0x10 and selector +0x14 are now read for all 61 instances from the RAM snapshot. Slot1 target 0x0800F1A6 dispatches provider offsets +0x20/+0x1C; slot2 target 0x0800F184 dispatches +0x18/+0x24. Provider object identities are crosswalked above; per-selector business meaning remains partially OPEN."
     },
     {
       "from": "provider_parameter_cache",
@@ -2600,7 +3012,7 @@
       "validation": "STATIC",
       "evidence": "FUN_0800EB68 constructor; FUN_0800EBC4 tick; raw Thumb disassembly of 0x0800EBA0/0x0800EBB2",
       "condition": "Provider pointer at object+0x20; selector byte +0x24; tick invokes provider vtable offsets +0x08/+0x0C; conversion mode +0x0E.",
-      "notes": "Exact provider instance pointer and 48 selector-to-PID mappings remain OPEN."
+      "notes": "Provider pointer +0x20 and selector +0x24 are now read for all 48 instances. Nine provider object pointers are identified; channel-to-PID is closed only for documented node 0x56 and node 0x45 mappings. Other module selector semantics remain OPEN."
     },
     {
       "from": "provider",
@@ -2610,7 +3022,7 @@
       "validation": "STATIC",
       "evidence": "Provider object 0x20008D64; vtable 0x080A31F0; provider slot dispatches recovered in the writer/cache classes",
       "condition": "Concrete provider object implements the virtual methods at the listed vtable offsets.",
-      "notes": "The provider pointer stored inside each of the 61/48 scheduler instances has not yet been read from their RAM fields; do not assume every instance points to 0x20008D64 until cross-checked."
+      "notes": "This node is the dedicated persistent provider at 0x20008D64 (vtable 0x080A31F0). The 61 timed writers and 48 samplers point to separate module/provider objects listed on their own crosswalk edges; do not assume those instances use 0x20008D64."
     },
     {
       "from": "scheduler_loop",
@@ -2641,6 +3053,323 @@
       "evidence": "scheduler_instances_v2.csv; scheduler_classes_v2.csv; ram_after_boot.bin.gz",
       "condition": "5 live objects; vptr 0x080A1C00; slot0 0x0800F06A",
       "notes": "Runtime membership in one deterministic emulator snapshot; class behavior grounded separately by static code/disassembly."
+    },
+    {
+      "from": "provider_state_writer",
+      "to": "io78",
+      "relation": "USES_PROVIDER_OBJECT",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz; raw Thumb vtable dispatch 0x0800DABA/0x0800F184/0x0800F1A6",
+      "condition": "3 writer instances store provider pointer 0x20024170 at this+0x10; selector(s): 0x00, 0x01, 0x20. Provider methods are dispatched via class-specific vtable offsets; selector semantics are not PID IDs.",
+      "ram": "0x20024170",
+      "notes": "Provider pointer and selectors are directly read from the emulator RAM snapshot; this edge does not imply a one-to-one selector→PID mapping."
+    },
+    {
+      "from": "provider_state_writer",
+      "to": "io7a",
+      "relation": "USES_PROVIDER_OBJECT",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz; raw Thumb vtable dispatch 0x0800DABA/0x0800F184/0x0800F1A6",
+      "condition": "3 writer instances store provider pointer 0x2000FF08 at this+0x10; selector(s): 0x00, 0x01, 0x20. Provider methods are dispatched via class-specific vtable offsets; selector semantics are not PID IDs.",
+      "ram": "0x2000FF08",
+      "notes": "Provider pointer and selectors are directly read from the emulator RAM snapshot; this edge does not imply a one-to-one selector→PID mapping."
+    },
+    {
+      "from": "provider_state_writer",
+      "to": "io7b",
+      "relation": "USES_PROVIDER_OBJECT",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz; raw Thumb vtable dispatch 0x0800DABA/0x0800F184/0x0800F1A6",
+      "condition": "3 writer instances store provider pointer 0x2000FF80 at this+0x10; selector(s): 0x00, 0x01, 0x20. Provider methods are dispatched via class-specific vtable offsets; selector semantics are not PID IDs.",
+      "ram": "0x2000FF80",
+      "notes": "Provider pointer and selectors are directly read from the emulator RAM snapshot; this edge does not imply a one-to-one selector→PID mapping."
+    },
+    {
+      "from": "provider_state_writer",
+      "to": "io7c",
+      "relation": "USES_PROVIDER_OBJECT",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz; raw Thumb vtable dispatch 0x0800DABA/0x0800F184/0x0800F1A6",
+      "condition": "3 writer instances store provider pointer 0x2000FFF8 at this+0x10; selector(s): 0x00, 0x01, 0x20. Provider methods are dispatched via class-specific vtable offsets; selector semantics are not PID IDs.",
+      "ram": "0x2000FFF8",
+      "notes": "Provider pointer and selectors are directly read from the emulator RAM snapshot; this edge does not imply a one-to-one selector→PID mapping."
+    },
+    {
+      "from": "provider_state_writer",
+      "to": "io7d",
+      "relation": "USES_PROVIDER_OBJECT",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz; raw Thumb vtable dispatch 0x0800DABA/0x0800F184/0x0800F1A6",
+      "condition": "3 writer instances store provider pointer 0x20010070 at this+0x10; selector(s): 0x00, 0x01, 0x20. Provider methods are dispatched via class-specific vtable offsets; selector semantics are not PID IDs.",
+      "ram": "0x20010070",
+      "notes": "Provider pointer and selectors are directly read from the emulator RAM snapshot; this edge does not imply a one-to-one selector→PID mapping."
+    },
+    {
+      "from": "provider_state_writer",
+      "to": "io56",
+      "relation": "USES_PROVIDER_OBJECT",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz; raw Thumb vtable dispatch 0x0800DABA/0x0800F184/0x0800F1A6",
+      "condition": "16 writer instances store provider pointer 0x20023F54 at this+0x10; selector(s): 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x20, 0x21, 0x22, 0x23, 0x28. Provider methods are dispatched via class-specific vtable offsets; selector semantics are not PID IDs.",
+      "ram": "0x20023F54",
+      "notes": "Provider pointer and selectors are directly read from the emulator RAM snapshot; this edge does not imply a one-to-one selector→PID mapping."
+    },
+    {
+      "from": "provider_state_writer",
+      "to": "io40",
+      "relation": "USES_PROVIDER_OBJECT",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz; raw Thumb vtable dispatch 0x0800DABA/0x0800F184/0x0800F1A6",
+      "condition": "9 writer instances store provider pointer 0x20021310 at this+0x10; selector(s): 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x20, 0x21, 0x22. Provider methods are dispatched via class-specific vtable offsets; selector semantics are not PID IDs.",
+      "ram": "0x20021310",
+      "notes": "Provider pointer and selectors are directly read from the emulator RAM snapshot; this edge does not imply a one-to-one selector→PID mapping."
+    },
+    {
+      "from": "provider_state_writer",
+      "to": "io45",
+      "relation": "USES_PROVIDER_OBJECT",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz; raw Thumb vtable dispatch 0x0800DABA/0x0800F184/0x0800F1A6",
+      "condition": "4 writer instances store provider pointer 0x20021A40 at this+0x10; selector(s): 0x21, 0x23, 0x00, 0x01. Provider methods are dispatched via class-specific vtable offsets; selector semantics are not PID IDs.",
+      "ram": "0x20021A40",
+      "notes": "Provider pointer and selectors are directly read from the emulator RAM snapshot; this edge does not imply a one-to-one selector→PID mapping."
+    },
+    {
+      "from": "provider_state_writer",
+      "to": "io46",
+      "relation": "USES_PROVIDER_OBJECT",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz; raw Thumb vtable dispatch 0x0800DABA/0x0800F184/0x0800F1A6",
+      "condition": "10 writer instances store provider pointer 0x20021BB0 at this+0x10; selector(s): 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x20, 0x21, 0x22, 0x23. Provider methods are dispatched via class-specific vtable offsets; selector semantics are not PID IDs.",
+      "ram": "0x20021BB0",
+      "notes": "Provider pointer and selectors are directly read from the emulator RAM snapshot; this edge does not imply a one-to-one selector→PID mapping."
+    },
+    {
+      "from": "provider_state_writer",
+      "to": "alarm_state_monitor",
+      "relation": "USES_PROVIDER_OBJECT_CLASS",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz; scheduler_semantic_fields_v2.csv",
+      "condition": "6 writer instances point to objects of scheduler class alarm_state_monitor: 0x200100E8 [0x00, 0x01, 0x20]; 0x20010160 [0x00, 0x01, 0x20]. These targets have no confirmed CAN node ID.",
+      "notes": "Class identity is measured from the scheduler RAM snapshot; provider pointer values are measured in writer fields."
+    },
+    {
+      "from": "provider_state_writer",
+      "to": "can_module_watchdog",
+      "relation": "USES_PROVIDER_OBJECT_CLASS",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz; scheduler_semantic_fields_v2.csv",
+      "condition": "1 writer instances point to objects of scheduler class can_module_watchdog: 0x20021D20 [0x20]. These targets have no confirmed CAN node ID.",
+      "notes": "Class identity is measured from the scheduler RAM snapshot; provider pointer values are measured in writer fields."
+    },
+    {
+      "from": "provider_parameter_cache",
+      "to": "io78",
+      "relation": "READS_FROM_PROVIDER_OBJECT",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json; docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; AUTONOMOUS-PASS-67-LIVE-SOURCES-CAN-IO-SIMULATOR-2026-11-23.md; FUN_0800EBC4",
+      "condition": "2 sampler instances store provider pointer 0x20024170 at this+0x20; selector(s): 0x00, 0x02. Tick 0x0800EBC4 reads provider vtable offsets +0x08/+0x0C; PID mapping is only asserted where live_sources independently identifies the channel.",
+      "ram": "0x20024170",
+      "notes": "The selector byte is a provider operation/channel selector, not itself a PID. The cache tick validates raw range, applies conversion_mode and updates the local cache."
+    },
+    {
+      "from": "provider_parameter_cache",
+      "to": "io7a",
+      "relation": "READS_FROM_PROVIDER_OBJECT",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json; docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; AUTONOMOUS-PASS-67-LIVE-SOURCES-CAN-IO-SIMULATOR-2026-11-23.md; FUN_0800EBC4",
+      "condition": "2 sampler instances store provider pointer 0x2000FF08 at this+0x20; selector(s): 0x00, 0x01. Tick 0x0800EBC4 reads provider vtable offsets +0x08/+0x0C; PID mapping is only asserted where live_sources independently identifies the channel.",
+      "ram": "0x2000FF08",
+      "notes": "The selector byte is a provider operation/channel selector, not itself a PID. The cache tick validates raw range, applies conversion_mode and updates the local cache."
+    },
+    {
+      "from": "provider_parameter_cache",
+      "to": "io7b",
+      "relation": "READS_FROM_PROVIDER_OBJECT",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json; docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; AUTONOMOUS-PASS-67-LIVE-SOURCES-CAN-IO-SIMULATOR-2026-11-23.md; FUN_0800EBC4",
+      "condition": "2 sampler instances store provider pointer 0x2000FF80 at this+0x20; selector(s): 0x00, 0x01. Tick 0x0800EBC4 reads provider vtable offsets +0x08/+0x0C; PID mapping is only asserted where live_sources independently identifies the channel.",
+      "ram": "0x2000FF80",
+      "notes": "The selector byte is a provider operation/channel selector, not itself a PID. The cache tick validates raw range, applies conversion_mode and updates the local cache."
+    },
+    {
+      "from": "provider_parameter_cache",
+      "to": "io7c",
+      "relation": "READS_FROM_PROVIDER_OBJECT",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json; docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; AUTONOMOUS-PASS-67-LIVE-SOURCES-CAN-IO-SIMULATOR-2026-11-23.md; FUN_0800EBC4",
+      "condition": "2 sampler instances store provider pointer 0x2000FFF8 at this+0x20; selector(s): 0x00, 0x01. Tick 0x0800EBC4 reads provider vtable offsets +0x08/+0x0C; PID mapping is only asserted where live_sources independently identifies the channel.",
+      "ram": "0x2000FFF8",
+      "notes": "The selector byte is a provider operation/channel selector, not itself a PID. The cache tick validates raw range, applies conversion_mode and updates the local cache."
+    },
+    {
+      "from": "provider_parameter_cache",
+      "to": "io7d",
+      "relation": "READS_FROM_PROVIDER_OBJECT",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json; docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; AUTONOMOUS-PASS-67-LIVE-SOURCES-CAN-IO-SIMULATOR-2026-11-23.md; FUN_0800EBC4",
+      "condition": "3 sampler instances store provider pointer 0x20010070 at this+0x20; selector(s): 0x00, 0x01, 0x02. Tick 0x0800EBC4 reads provider vtable offsets +0x08/+0x0C; PID mapping is only asserted where live_sources independently identifies the channel.",
+      "ram": "0x20010070",
+      "notes": "The selector byte is a provider operation/channel selector, not itself a PID. The cache tick validates raw range, applies conversion_mode and updates the local cache."
+    },
+    {
+      "from": "provider_parameter_cache",
+      "to": "io56",
+      "relation": "READS_FROM_PROVIDER_OBJECT",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json; docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; AUTONOMOUS-PASS-67-LIVE-SOURCES-CAN-IO-SIMULATOR-2026-11-23.md; FUN_0800EBC4",
+      "condition": "12 sampler instances store provider pointer 0x20023F54 at this+0x20; selector(s): 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x10. Tick 0x0800EBC4 reads provider vtable offsets +0x08/+0x0C; PID mapping is only asserted where live_sources independently identifies the channel.",
+      "ram": "0x20023F54",
+      "notes": "The selector byte is a provider operation/channel selector, not itself a PID. The cache tick validates raw range, applies conversion_mode and updates the local cache."
+    },
+    {
+      "from": "provider_parameter_cache",
+      "to": "io40",
+      "relation": "READS_FROM_PROVIDER_OBJECT",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json; docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; AUTONOMOUS-PASS-67-LIVE-SOURCES-CAN-IO-SIMULATOR-2026-11-23.md; FUN_0800EBC4",
+      "condition": "6 sampler instances store provider pointer 0x20021310 at this+0x20; selector(s): 0x00, 0x01, 0x02, 0x03, 0x04, 0x05. Tick 0x0800EBC4 reads provider vtable offsets +0x08/+0x0C; PID mapping is only asserted where live_sources independently identifies the channel.",
+      "ram": "0x20021310",
+      "notes": "The selector byte is a provider operation/channel selector, not itself a PID. The cache tick validates raw range, applies conversion_mode and updates the local cache."
+    },
+    {
+      "from": "provider_parameter_cache",
+      "to": "io45",
+      "relation": "READS_FROM_PROVIDER_OBJECT",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json; docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; AUTONOMOUS-PASS-67-LIVE-SOURCES-CAN-IO-SIMULATOR-2026-11-23.md; FUN_0800EBC4",
+      "condition": "10 sampler instances store provider pointer 0x20021A40 at this+0x20; selector(s): 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09. Tick 0x0800EBC4 reads provider vtable offsets +0x08/+0x0C; PID mapping is only asserted where live_sources independently identifies the channel.",
+      "ram": "0x20021A40",
+      "notes": "The selector byte is a provider operation/channel selector, not itself a PID. The cache tick validates raw range, applies conversion_mode and updates the local cache."
+    },
+    {
+      "from": "provider_parameter_cache",
+      "to": "io46",
+      "relation": "READS_FROM_PROVIDER_OBJECT",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json; docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; AUTONOMOUS-PASS-67-LIVE-SOURCES-CAN-IO-SIMULATOR-2026-11-23.md; FUN_0800EBC4",
+      "condition": "9 sampler instances store provider pointer 0x20021BB0 at this+0x20; selector(s): 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x09, 0x0A. Tick 0x0800EBC4 reads provider vtable offsets +0x08/+0x0C; PID mapping is only asserted where live_sources independently identifies the channel.",
+      "ram": "0x20021BB0",
+      "notes": "The selector byte is a provider operation/channel selector, not itself a PID. The cache tick validates raw range, applies conversion_mode and updates the local cache."
+    },
+    {
+      "from": "can_module_watchdog",
+      "to": "io40",
+      "relation": "SAME_RUNTIME_OBJECT_AS_CAN_IO_MODULE",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-64-LIVE-SOURCE-CAN-IO-MODULES-2026-11-23.md; docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; scheduler_semantic_fields_v2.csv",
+      "condition": "scheduler this=0x20021310, vptr=0x0808B7A0; PASS 64 independently maps the same RAM object to CAN IO node 0x40.",
+      "ram": "0x20021310",
+      "notes": "Tożsamość obiektu wynika z identycznego adresu RAM; nie jest to alias dwóch niezależnych instancji."
+    },
+    {
+      "from": "can_module_watchdog",
+      "to": "io45",
+      "relation": "SAME_RUNTIME_OBJECT_AS_CAN_IO_MODULE",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-64-LIVE-SOURCE-CAN-IO-MODULES-2026-11-23.md; docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; scheduler_semantic_fields_v2.csv",
+      "condition": "scheduler this=0x20021A40, vptr=0x0808B7A0; PASS 64 independently maps the same RAM object to CAN IO 5 node 0x45.",
+      "ram": "0x20021A40",
+      "notes": "Tożsamość obiektu wynika z identycznego adresu RAM; nie jest to alias dwóch niezależnych instancji."
+    },
+    {
+      "from": "can_module_watchdog",
+      "to": "io46",
+      "relation": "SAME_RUNTIME_OBJECT_AS_CAN_IO_MODULE",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-64-LIVE-SOURCE-CAN-IO-MODULES-2026-11-23.md; docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; scheduler_semantic_fields_v2.csv",
+      "condition": "scheduler this=0x20021BB0, vptr=0x0808B7A0; PASS 64 independently maps the same RAM object to CAN IO node 0x46.",
+      "ram": "0x20021BB0",
+      "notes": "Tożsamość obiektu wynika z identycznego adresu RAM; nie jest to alias dwóch niezależnych instancji."
+    },
+    {
+      "from": "can_module_watchdog",
+      "to": "io56",
+      "relation": "SAME_RUNTIME_OBJECT_AS_CAN_IO_MODULE",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-64-LIVE-SOURCE-CAN-IO-MODULES-2026-11-23.md; docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; scheduler_semantic_fields_v2.csv",
+      "condition": "scheduler this=0x20023F54, vptr=0x0808B7A0; PASS 64 independently maps the same RAM object to CAN IO BIG node 0x56.",
+      "ram": "0x20023F54",
+      "notes": "Tożsamość obiektu wynika z identycznego adresu RAM; nie jest to alias dwóch niezależnych instancji."
+    },
+    {
+      "from": "alarm_state_monitor",
+      "to": "io78",
+      "relation": "SAME_RUNTIME_OBJECT_AS_CAN_IO_MODULE",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-64-LIVE-SOURCE-CAN-IO-MODULES-2026-11-23.md; docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; scheduler_semantic_fields_v2.csv",
+      "condition": "scheduler this=0x20024170, vptr=0x0808B810; PASS 64 independently maps the same RAM object to CAN IO node 0x78 · obiekt klasy alarm-state monitor.",
+      "ram": "0x20024170",
+      "notes": "Tożsamość obiektu wynika z identycznego adresu RAM; nie jest to alias dwóch niezależnych instancji."
+    },
+    {
+      "from": "alarm_state_monitor",
+      "to": "io7a",
+      "relation": "SAME_RUNTIME_OBJECT_AS_CAN_IO_MODULE",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-64-LIVE-SOURCE-CAN-IO-MODULES-2026-11-23.md; docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; scheduler_semantic_fields_v2.csv",
+      "condition": "scheduler this=0x2000FF08, vptr=0x0808B810; PASS 64 independently maps the same RAM object to CAN IO node 0x7A · obiekt klasy alarm-state monitor.",
+      "ram": "0x2000FF08",
+      "notes": "Tożsamość obiektu wynika z identycznego adresu RAM; nie jest to alias dwóch niezależnych instancji."
+    },
+    {
+      "from": "alarm_state_monitor",
+      "to": "io7b",
+      "relation": "SAME_RUNTIME_OBJECT_AS_CAN_IO_MODULE",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-64-LIVE-SOURCE-CAN-IO-MODULES-2026-11-23.md; docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; scheduler_semantic_fields_v2.csv",
+      "condition": "scheduler this=0x2000FF80, vptr=0x0808B810; PASS 64 independently maps the same RAM object to CAN IO node 0x7B · obiekt klasy alarm-state monitor.",
+      "ram": "0x2000FF80",
+      "notes": "Tożsamość obiektu wynika z identycznego adresu RAM; nie jest to alias dwóch niezależnych instancji."
+    },
+    {
+      "from": "alarm_state_monitor",
+      "to": "io7c",
+      "relation": "SAME_RUNTIME_OBJECT_AS_CAN_IO_MODULE",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-64-LIVE-SOURCE-CAN-IO-MODULES-2026-11-23.md; docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; scheduler_semantic_fields_v2.csv",
+      "condition": "scheduler this=0x2000FFF8, vptr=0x0808B810; PASS 64 independently maps the same RAM object to CAN IO node 0x7C · obiekt klasy alarm-state monitor.",
+      "ram": "0x2000FFF8",
+      "notes": "Tożsamość obiektu wynika z identycznego adresu RAM; nie jest to alias dwóch niezależnych instancji."
+    },
+    {
+      "from": "alarm_state_monitor",
+      "to": "io7d",
+      "relation": "SAME_RUNTIME_OBJECT_AS_CAN_IO_MODULE",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-64-LIVE-SOURCE-CAN-IO-MODULES-2026-11-23.md; docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv; scheduler_instances_v2.csv; scheduler_semantic_fields_v2.csv",
+      "condition": "scheduler this=0x20010070, vptr=0x0808B810; PASS 64 independently maps the same RAM object to CAN IO node 0x7D · obiekt klasy alarm-state monitor.",
+      "ram": "0x20010070",
+      "notes": "Tożsamość obiektu wynika z identycznego adresu RAM; nie jest to alias dwóch niezależnych instancji."
     }
   ],
   "known_gaps": [
@@ -2665,8 +3394,11 @@
     "Settings recovery: PID 0x3722 storage 0x20024674/UI key T2:0x0133 and PID 0x3723 storage 0x20024672/UI key T2:0x0134 are STRONG/STATIC; 0x3723 presenter setter 0x0803D4A4 is known. Actual command handler, count writer and flash restore sequence remain OPEN.",
     "CO1 class composition is now STRONG/STATIC: embedded pump at +0x30 and mixer at +0x48 (measurement pointer +0x2A). Remaining OPEN is constructor this→live RAM 0x200208EC and exact active instance registration.",
     "SCHED-010 constructor correction: derived power PID constructor is PROJECT 0x080157D8 (RUNTIME 0x080257D8), not 0x08014850; it directly calls base ctor 0x08014824 with r1=30 at callsite 0x080157E2. Exact this→RAM 0x20020FEC remains OPEN.",
-    "Outer invocation of FUN_080147C8 remains OPEN: full canonical BIN scan found no direct Thumb-2 BL or B.W target to 0x080147C8. The scheduler increments global pass counter 0x200248DC once per call; power PID gates on counter % 600, but wall-clock cadence cannot be inferred until the outer caller/dispatch rate is identified."
+    "Outer invocation of FUN_080147C8 remains OPEN: full canonical BIN scan found no direct Thumb-2 BL or B.W target to 0x080147C8. The scheduler increments global pass counter 0x200248DC once per call; power PID gates on counter % 600, but wall-clock cadence cannot be inferred until the outer caller/dispatch rate is identified.",
+    "Provider-backed scheduler crosswalk (2026-12-17): 61 timed writers and 48 parameter caches now have measured provider-pointer/selector groups. Nine provider objects are mapped to CAN IO nodes 0x40, 0x45, 0x46, 0x56/0x57, 0x78, 0x7A–0x7D. Cache selector→PID mappings are independently closed only for node 0x56 and node 0x45 (node 0x45 selector 3 remains unmapped); other module selector→PID mappings and exact business semantics of writer operations remain OPEN. Writer targets 0x200100E8/0x20010160 and 0x20021D20 are class-identified but not mapped to CAN node IDs."
   ],
   "graph_revision": 2,
-  "updated_from_commit": "3ce76e2a5ccb6f7c0fb94f188adba03cd8343c0e"
+  "updated_from_commit": "3ce76e2a5ccb6f7c0fb94f188adba03cd8343c0e",
+  "updated_at": "2026-12-17",
+  "update_summary": "Provider/module RAM crosswalk: 61 writers, 48 caches, nine CAN IO provider objects; class/object identity edges added."
 }
