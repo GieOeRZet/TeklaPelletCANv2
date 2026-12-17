@@ -95,7 +95,7 @@ Raw scan 54 callsite'ów base ctor i vptr stores pozwala powiązać kolejne klas
 | Monitor paliwa | `0x20022300` | `0x0800FE56` | `0x080A44A8` | `0x08054104` | MEASURED/EMULATED: live this w wektorze; constructor parent `0x0800FE50` executed=1 |
 | Monitor zasobnika paliwa | `0x20022238` | `0x0800DD32` | `0x080A43B8` | `0x0806423C` | MEASURED/EMULATED: live this w wektorze; przypisanie kanału wejściowego nadal OPEN |
 
-Dla monitora paliwa slot0 `0x08054104` odpowiada analizie alarmów 50/51; jego constructor function jest oznaczona `executed=1`. Dla regulatora mocy slot0 `0x0805926C` odpowiada funkcji kroku PID, a constructor function również ma `executed=1`. Wszystkie pozycje w tabeli poza CO1 mają executed=1; dokładne this→RAM dla klas bez znanego adresu nadal OPEN.
+Dla monitora paliwa slot0 `0x08054104` odpowiada analizie alarmów 50/51; jego constructor function jest oznaczona `executed=1`. Dla regulatora mocy slot0 `0x0805926C` odpowiada funkcji kroku PID, a constructor function również ma `executed=1`. Wszystkie statyczne pozycje w tabeli poza klasą CO mają executed=1. Migawka runtime dostarcza live this dla 13 statycznych pozycji/klas, ale bezpośredni argument this w części callsite'ów konstruktorów pozostaje OPEN.
 
 **Korekta SCHED-010:** konstruktor pochodny regulatora mocy to `FUN_080157D8` (PROJECT; RUNTIME `0x080257D8`), nie `0x08014850`. Dekompilacja `FUN_080157D8` bezpośrednio wywołuje `FUN_08014824(param_1, 30)`, po czym ustawia vptr `0x080A44FC`; raw candidate row wskazuje callsite base ctor `0x080157E2`. Pola bazowe: reload `+0x04=1`, initial countdown `+0x05=30`. Tożsamość `this` z RAM `0x20020FEC` pozostaje OPEN.
 
@@ -112,7 +112,7 @@ The active constructor bodies provide exact relative placement for generic pump 
 - CWU1 constructor runtime `0x0801FD98` (PROJECT `0x0800FD98`) constructs two generic pumps at `this+0x24` and `this+0x3C`, via callsites PROJECT `0x0800FDB2` and `0x0800FDBA`.
 - Each child calls the generic pump constructor (runtime `0x080257A0`, PROJECT `0x080157A0`), which sets vtable `0x080A4508`; slot0 is runtime `0x0806967D` / PROJECT `0x0805967C`.
 
-This confirms the **relative object composition**. It does not yet prove the absolute RAM address of each parent `this), nor which concrete channel pointer is later stored in each pump object's `+0x08` field.
+This confirms the **relative object composition**. The later RAM snapshot now maps four CO parents and all corresponding pump/mixer children to exact absolute addresses. It still does not identify which concrete channel pointer is later stored in each pump object's `+0x08` field.
 
 ### Korekta konstruktorów generycznych pompy i mieszacza — granica inicjalizacji kanału (2026-12-17)
 
@@ -196,7 +196,7 @@ CO1's scheduler vtable is `0x080A4460`, slot0 RUNTIME `0x0806E3C4` (PROJECT `0x0
 - generic pump at `this+0x30` (RUNTIME callsite `0x080802F6`, constructor `0x080257A0`);
 - generic mixer at `this+0x48` (RUNTIME callsite `0x08080302`, constructor `0x080257B8`), passing `this+0x2A` as its second argument.
 
-Both generic child constructors call base scheduler constructor with interval argument 30; base fields are reload=1 and initial countdown=30. This closes **class composition** for CO1. The CO1 constructor cluster has no direct BL xref to its entry and the constructor `this) is not mapped conclusively to RAM `0x200208EC`; therefore SCHED-004 remains OPEN for exact instance registration/absolute child RAM, not for the relative layout.
+Both generic child constructors call base scheduler constructor with interval argument 30; base fields are reload=1 and initial countdown=30. The RAM snapshot now confirms four live objects of the CO class at 0x200208EC, 0x200209C4, 0x20020A9C and 0x20020B74, plus their absolute pump/mixer children. The static CO1 constructor cluster still has no direct BL xref to its entry and its constructor argument trace remains OPEN; SCHED-004 is no longer OPEN for runtime membership or absolute child RAM.
 
 
 ## 7. Reconciliacja z pełną migawką RAM schedulera (2026-12-17)
