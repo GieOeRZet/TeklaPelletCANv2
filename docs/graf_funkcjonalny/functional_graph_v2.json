@@ -3701,10 +3701,11 @@
     },
     {
       "id": "G02",
-      "status": "PARTIAL",
-      "summary": "CZĘŚCIOWO ZAMKNIĘTE (2026-12-17, doc 18): fwgraph.py daje mapę tick→PID R/W dla 228 instancji z testem prawdy; OPEN: wejścia spoza schedulera (CAN/UI/NVM), dostęp przez wartości zwracane z funkcji.",
+      "status": "CLOSED",
+      "summary": "ZAMKNIĘTE (2026-12-17, doc 18+31): mapa PID R/W z kodu dla ticków (228 instancji) i dla całej binarki (2242 funkcje jako korzenie): 565/655 PID z dostępem, 82 PID to rodziny adresowane indeksem (harmonogramy, alarmy, nazwy obwodów), 8 bez odwołań. Ograniczenie: dostęp przez wskaźnik zwrócony z funkcji i przez indeks.",
       "docs": [
-        "18"
+        "18",
+        "31"
       ]
     },
     {

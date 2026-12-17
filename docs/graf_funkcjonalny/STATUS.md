@@ -18,12 +18,12 @@ Generuje `analiza/tools/graph_export.py` z `functional_graph_v2.json` i CSV. W r
 ## Wyjscia
 - kanaly: 61 (cyfrowe 39, analogowe 22)
 
-## Rejestr luk (16): CLOSED=9, PARTIAL=7
+## Rejestr luk (16): CLOSED=10, PARTIAL=6
 
 | ID | status | skrot | dokumenty |
 |---|---|---|---|
 | G01 | PARTIAL | Scheduler: 228 instancji, 54 klasy (MEASURED, jedna migawka emulatora). Role klas: 21 z RE, 20 wnioskowanych z odcisku PID (scheduler_class_roles_v2.c | 08, 18, scheduler_class_roles_v2.csv |
-| G02 | PARTIAL | CZĘŚCIOWO ZAMKNIĘTE (2026-12-17, doc 18): fwgraph.py daje mapę tick→PID R/W dla 228 instancji z testem prawdy; OPEN: wejścia spoza schedulera (CAN/UI/ | 18 |
+| G02 | CLOSED | ZAMKNIĘTE (2026-12-17, doc 18+31): mapa PID R/W z kodu dla ticków (228 instancji) i dla całej binarki (2242 funkcje jako korzenie): 565/655 PID z dost | 18, 31 |
 | G03 | PARTIAL | ZAMKNIĘTE W CZĘŚCI (2026-12-17, doc 19): kanał(vptr 0x080A1CA0, setter 0x0801F184)→moduł(vtable 0x18/0x24)→bufor ramki +0x100→nadawca przy zmianie; zg | 19 |
 | G04 | CLOSED | ZAMKNIĘTE (2026-12-17, doc 28): lista odbiorników agregatora = boiler+8 (0x20020EDC), 7 elementów: CWU, CO1-4, bufor (rekord 0x200220F8, PID 0x2211, p | 28 |
 | G05 | PARTIAL | ZAMKNIĘTE W CZĘŚCI (2026-12-17, doc 21): payload SDO 0x3004:01 do slave'a N = dolny bajt PID 0x2211 (bufor+0x6A) gdy 0x3519 >= poziom slave (0x3512..1 | 21 |
@@ -39,4 +39,4 @@ Generuje `analiza/tools/graph_export.py` z `functional_graph_v2.json` i CSV. W r
 | G15 | CLOSED | ZAMKNIĘTE (2026-12-17, doc 29): regulator mocy this=0x20020FEC <- konstruktor 0x080257D8 (project 0x080157D8), LR 0x080257E6. | 29, 08 |
 | G16 | PARTIAL | CZĘŚCIOWO ZAMKNIĘTE (2026-12-17, doc 30): 61 writerów = kanały wyjściowe (doc 19), 48 cache = kanały wejściowe (moduł, selektor, tryb konwersji, filtr | 30, 19, 08 |
 
-## Dokumenty numerowane: 29 (02 .. 30)
+## Dokumenty numerowane: 30 (02 .. 31)

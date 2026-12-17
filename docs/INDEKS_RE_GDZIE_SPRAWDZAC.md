@@ -101,3 +101,4 @@ Czas podajnika (PID `0x226D`) w karcie classic był pokazywany, gdy sama wartoś
 | **Agregator zadanej kotła: lista 7 odbiorników (CWU, CO1-4, bufor, wirtualny), struktura rekordu** | `graf_funkcjonalny/28_AGREGATOR_LISTA_ODBIORNIKOW_2026-12-17.md` |
 | **Konstruktory schedulera: this→funkcja-konstruktor dla 228 instancji (trace startu)** | `graf_funkcjonalny/29_KONSTRUKTORY_SCHEDULERA_TRACE_2026-12-17.md`, `scheduler_ctor_trace_v2.csv` |
 | **Kanały wejściowe modułów CAN (48: moduł, selektor, konwersja, węzeł) i wyjściowe (61)** | `graf_funkcjonalny/30_PROVIDERY_WEJSCIA_I_WYJSCIA_MODULOW_2026-12-17.md`, `input_channels_v2.csv` |
+| **Użycie każdego z 655 PID w całej binarce (funkcje, podsystemy), rodziny indeksowane** | `graf_funkcjonalny/31_UZYCIE_PID_W_CALEJ_BINARCE_2026-12-17.md`, `pid_usage_all_v2.csv` |
