@@ -70,7 +70,7 @@ Surowy listing canonical BIN (RUNTIME addresses, PROJECT = RUNTIME − 0x10000):
 - Przed BL konstruktor ustawia `r1=30`; base constructor zapisuje `object+0x05 = 30` (initial countdown) oraz `object+0x04 = 1` (reload period), ustawia base vptr i rejestruje obiekt przez `0x0801478C`.
 - Pochodny konstruktor ustawia vptr `0x080A4568`; slot0 = `0x080629FC`.
 - **Korekta RAW PACKET 7:** `0x1E` jest wartością początkowego countdown, a nie okresem reload. PASS 43 rozdzielił te pola poprawnie; odczyt instrukcji base constructor potwierdza +4=1 i +5=30.
-- Base constructor ma **54** surowe odwołania BL/B.W w canonical BIN do RUNTIME `0x08024824`, przypisane do **54 najmniejszych zakresów funkcji** z `functions.csv`; 52 mają `executed=1`, dwa `executed=0` (CO1 i NVM). Pełna lista callsite'ów: `scheduler_base_ctor_xrefs.csv`. Raw scan nie jest liczbą obiektów.
+- Base constructor ma **54** surowe odwołania BL/B.W w canonical BIN do RUNTIME `0x08024824`, przypisane do **54 najmniejszych zakresów funkcji** z `functions.csv`; 52 mają `executed=1`, dwa `executed=0` (CO1 i NVM). Pełna lista callsite'ów: `scheduler_base_ctor_xrefs.csv`. Raw scan nie jest liczbą obiektów. Łącznie 69 vptr-store candidates daje 51 unikalnych slot0 targetów; 67 wierszy znajduje się w funkcjach executed=1, 2 w executed=0. Szczegółowa agregacja: `scheduler_slot0_inventory.csv`. Szczególnie 16 vptr candidates (13 vtables) współdzieli slot0 `0x08095B38`; jego semantyka pozostaje OPEN.
 
 ### Dodatkowe klasy scheduler-derived zidentyfikowane przez vtable slot0
 
@@ -129,7 +129,7 @@ Wynik ma być zapisany jako tabela maszynowa CSV/JSON z polami: `object_id, ram,
 ## 7. Źródła wewnętrzne
 
 - `docs/graf_funkcjonalny/scheduler_base_ctor_xrefs.csv` — 54 raw BL/B.W references to the scheduler base constructor, with containing function ranges.
-- `docs/graf_funkcjonalny/scheduler_vtable_candidates.csv` — 69 candidate vptr stores/slot0 pointers associated with those callsites; 67 są w funkcjach executed=1; 51 unikalnych slot0 targetów; to nie jest liczba obiektów.
+- `docs/graf_funkcjonalny/scheduler_vtable_candidates.csv` — 69 candidate vptr stores/slot0 pointers associated with those callsites; 67 są w funkcjach executed=1; to nie jest liczba obiektów.\n- `docs/graf_funkcjonalny/scheduler_slot0_inventory.csv` — 51 unikalnych slot0 targetów, agregacja po vtable/callsite i statusie wykonania.
 - `docs/graf_funkcjonalny/scheduler_objects_v1.csv` — 12 pozycji: 11 STRONG/STATIC i 1 OPEN/STATIC.
 
 - `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-17-PARAMETER-MANAGER-SCHEDULER-CLOSURE-2026-11-22.md`
