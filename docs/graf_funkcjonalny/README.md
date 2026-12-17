@@ -120,6 +120,17 @@ Grafu nie uznajemy za zakończony, dopóki poniższe obszary nie zostaną rozstr
 - PID-y testów wyjść (np. `0x2295`, `0x2283`, `0x229D`, `0x2296`, `0x214A..0x214D`) nie są automatycznie roboczymi wartościami wyjściowymi.
 
 
+## Reconciliacja istniejących dowodów — 2026-12-17
+
+Przegląd istniejących raportów podsystemów i audytów 02–16 doprowadził do uporządkowania rejestru luk w `functional_graph_v2.json`: **21 → 17 pozycji**. Usunięto wyłącznie wpisy będące zakresem grafu CALLS, negatywną klasyfikacją dodatkowych callerów albo duplikatami luk wyjść i settings recovery. Nie usunięto nierozstrzygniętej zależności funkcjonalnej.
+
+Macierz `17_EVIDENCE_CLOSURE_MATRIX_2026-12-17.md` rozdziela:
+- zamknięte fragmenty: provider GET/SET → flash, logikę CO/CWU/bufora/solaru, algorytm kaskady, abstrakcyjny setter pompy, okres schedulera 0,1 s, historię/ACK alarmów i udokumentowaną warstwę UI;
+- częściowo zamknięte ścieżki, których nie wolno rozszerzać poza dostępny dowód;
+- 17 rzeczywistych luk wymagających nowego trace'u, mapowania lub analizy binarki.
+
+**Model nie otrzymał nowych krawędzi ani wyższych confidence.** Istniejące dokumenty nie zamykają normalnej ścieżki automatycznych wyjść ani pozostałych 17 luk. Szczegóły i minimalne dowody wymagane do ich zamknięcia: `17_EVIDENCE_CLOSURE_MATRIX_2026-12-17.md`.
+
 ## Pelny inwentarz schedulera (2026-12-17, MEASURED na emulatorze)
 
 `scheduler_instances_v2.csv` (228 instancji) i `scheduler_classes_v2.csv` (54 klasy) — z migawki RAM po starcie
