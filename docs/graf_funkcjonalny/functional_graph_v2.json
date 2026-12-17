@@ -575,6 +575,14 @@
       "synced": false,
       "presenter_setter": "0x0803D4A4",
       "notes": "Home presenter mapping is known; setter effect on recovery flow OPEN."
+    },
+    {
+      "id": "scheduler_tick_counter",
+      "label": "Global scheduler tick counter",
+      "layer": "runtime",
+      "ram": "0x200248DC",
+      "source_literal_project": "0x08014820",
+      "semantics": "u32 incremented once at end of FUN_080147C8; global pass counter, not wall-clock time"
     }
   ],
   "edges": [
@@ -1949,6 +1957,28 @@
       "validation": "STATIC",
       "evidence": "docs/graf_funkcjonalny/14_SERVICE_RESET_AND_PROFILE_AUDIT.md §1.3; docs/graf_funkcjonalny/02_PARAMETER_MANAGER_CAN_GRAPH.md §8",
       "condition": "provider flash backend is known, but settings recovery source and its use of this backend are not proven"
+    },
+    {
+      "from": "scheduler_loop",
+      "to": "scheduler_tick_counter",
+      "relation": "INCREMENTS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "firmware_address": "0x080147C8",
+      "ram": "0x200248DC",
+      "condition": "increment once after processing scheduler list",
+      "evidence": "analiza/firmware/FW2213TK-ghidra/decompiled.c FUN_080147C8; canonical BIN literal at PROJECT 0x08014820 resolves to RAM 0x200248DC"
+    },
+    {
+      "from": "scheduler_tick_counter",
+      "to": "power_pid",
+      "relation": "GATES",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "firmware_address": "0x0805926C",
+      "ram": "0x200248DC",
+      "condition": "FUN_0805926C returns unless counter modulo 600 equals 0; this is 600 scheduler passes, not a confirmed wall-clock interval",
+      "evidence": "analiza/firmware/FW2213TK-ghidra/decompiled.c FUN_0805926C; canonical BIN LDR at 0x08059270 resolves literal 0x08059424 to RAM 0x200248DC"
     }
   ],
   "known_gaps": [
@@ -1972,7 +2002,8 @@
     "The local publication probe observed a 0x0584/0x42 record at generic queue-send 0x08067224 but did not capture R0; association with CAN queue 0x200244EC remains OPEN. The trace probe is prepared but not executed.",
     "Settings recovery: PID 0x3722 storage 0x20024674/UI key T2:0x0133 and PID 0x3723 storage 0x20024672/UI key T2:0x0134 are STRONG/STATIC; 0x3723 presenter setter 0x0803D4A4 is known. Actual command handler, count writer and flash restore sequence remain OPEN.",
     "CO1 class composition is now STRONG/STATIC: embedded pump at +0x30 and mixer at +0x48 (measurement pointer +0x2A). Remaining OPEN is constructor this→live RAM 0x200208EC and exact active instance registration.",
-    "SCHED-010 constructor correction: derived power PID constructor is PROJECT 0x080157D8 (RUNTIME 0x080257D8), not 0x08014850; it directly calls base ctor 0x08014824 with r1=30 at callsite 0x080157E2. Exact this→RAM 0x20020FEC remains OPEN."
+    "SCHED-010 constructor correction: derived power PID constructor is PROJECT 0x080157D8 (RUNTIME 0x080257D8), not 0x08014850; it directly calls base ctor 0x08014824 with r1=30 at callsite 0x080157E2. Exact this→RAM 0x20020FEC remains OPEN.",
+    "Outer invocation of FUN_080147C8 remains OPEN: full canonical BIN scan found no direct Thumb-2 BL or B.W target to 0x080147C8. The scheduler increments global pass counter 0x200248DC once per call; power PID gates on counter % 600, but wall-clock cadence cannot be inferred until the outer caller/dispatch rate is identified."
   ],
   "graph_revision": 2,
   "updated_from_commit": "3ce76e2a5ccb6f7c0fb94f188adba03cd8343c0e"
