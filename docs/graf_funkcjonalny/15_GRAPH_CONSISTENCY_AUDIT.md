@@ -96,3 +96,15 @@ Runtime membership of the burner is now MEASURED/EMULATED (this 0x20020C4C, vptr
 Four CO-class parents and their embedded pump/mixer children now reconcile exactly by absolute RAM address. The 8 generic pumps and 5 generic mixers are all accounted for by four CO-class parents, boiler, CWU and solar. This closes live composition for this snapshot but not output-channel assignment or the labels CO2–CO4.
 
 The two largest unresolved vptr groups are 0x080A1CA0 (61 instances; slot0 0x0800DABA, not a named function in functions.txt) and 0x080A1BD8 (48 instances; slot0 FUN_0800EBC4, provider GET behavior visible but full class semantics not yet established). The graph remains incomplete; outer caller, class semantics, PID caller matrix, normal RPDO path and cascade-demand correlation remain open.
+
+
+### 7.1. Slot0/vtable follow-up — provider-backed classes
+
+A subsequent raw Thumb disassembly and constructor/vtable crosswalk resolves two of the largest groups:
+
+- vptr 0x080A1CA0, 61 instances: constructor FUN_0800F150; provider pointer +0x10; selector +0x14; timed state/counter logic in slot0 0x0800DABA; provider write operations through virtual slots 1/2 (entries 0x0800F1A6/0x0800F184).
+- vptr 0x080A1BD8, 48 instances: constructor FUN_0800EB68; provider pointer +0x20; selector +0x24; conversion mode +0x0E; status +0x1E; cached values +0x08/+0x0A; provider GET in tick 0x0800EBC4 and cached-value accessors in 0x0800EBA0/0x0800EBB2.
+- vptr 0x080A1C78, one instance at 0x200111E0: constructor FUN_0800F1DC, tick 0x0800F224, callback every 10 scheduler ticks.
+- vptr 0x080A1BC4, one instance at 0x2002110C: slot0 0x0800F3DC; vtable slots 5–7 share the provider-cache interface entries, but the primary class role is OPEN.
+
+Correction: FUN_0800F1DC does **not** construct the 61-instance vptr 0x080A1CA0 group. That group is constructed by FUN_0800F150. FUN_0800F1DC sets vptr 0x080A1C78 and accounts for the separate single instance above.
