@@ -25,7 +25,7 @@ flowchart TD
   DISPATCH --> PARSER["Parameter parser\n0x08062A90"]
   PARSER --> COMMIT["Record update\n0x08062B22 → 0x08011812"]
   COMMIT --> MGR
-  V4["Provider slot +0x10\n0x080617FF → 0x080617FE"] -. "function entry proven; semantics OPEN" .-> PROV
+  V4["Provider slot +0x10\n0x080617FE · init/reset-like"] -. "function entry proven; semantics OPEN" .-> PROV
   classDef hard stroke:#16803c,stroke-width:2px;
   classDef open stroke:#d97706,stroke-dasharray:5 4;
   class MGR,PROV,SINK,REG,LOOP,CB,GET,SET,FLASH,TXREAD,POLLER,BUILDER,QUEUE,TASK,HW,SER,DISPATCH,PARSER,COMMIT hard;
