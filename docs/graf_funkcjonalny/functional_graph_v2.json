@@ -445,8 +445,9 @@
     },
     {
       "id": "extra_tx_callers",
-      "label": "Additional TX queue callers · 0x08056A1C / 0x08056A44",
-      "layer": "transport"
+      "label": "TouchGFX / generic RTOS queue callers (not CAN-proven)",
+      "layer": "transport",
+      "notes": "Direct callers of generic queue-send: 0x08056A1C (TouchGFX OSWrappers) and 0x08056A44 (generic stub/helper); they are not evidence of producers to CanMessagesToTransmit."
     },
     {
       "id": "fuel_monitor",
@@ -463,6 +464,14 @@
       "firmware_address": "0x0806423C",
       "scheduler_vtable": "0x080A43B8",
       "scheduler_slot0_project": "0x0806423C"
+    },
+    {
+      "id": "generic_queue_send",
+      "label": "Generic RTOS queue-send · 0x08057224",
+      "layer": "transport",
+      "firmware_address": "0x08057224",
+      "runtime_address": "0x08067224",
+      "notes": "Queue handle is R0; caller determines which queue is used."
     }
   ],
   "edges": [
@@ -1265,19 +1274,10 @@
       "relation": "ENQUEUES_IF",
       "confidence": "STRONG",
       "validation": "STATIC",
-      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/CAN-WRITE-ATTACK-01-2026-11-22.md",
-      "condition": "adapter accepts input StdId=0x0604; copies 20B record and sends via queue",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/CAN-WRITE-ATTACK-01-2026-11-22.md; docs/graf_funkcjonalny/04_TX_PUBLICATION_PATH_AUDIT.md §8",
+      "condition": "adapter accepts input StdId=0x0604; loads queue handle 0x200244EC at RUNTIME 0x0807E5FA and calls generic queue-send at RUNTIME 0x0807E604",
       "ram": "0x200244EC",
       "firmware_address": "0x0806E59C"
-    },
-    {
-      "from": "local_publish_frame",
-      "to": "tx_queue",
-      "relation": "OBSERVED_IN_QUEUE_AFTER_CHANGE",
-      "confidence": "MEASURED",
-      "validation": "EMULATED",
-      "evidence": "analiza/tools/publish_probe.py; docs/graf_funkcjonalny/04_TX_PUBLICATION_PATH_AUDIT.md; docs/graf_funkcjonalny/13_TX_PUBLISHER_CONFLICT_RECONCILIATION.md",
-      "condition": "one 0x0584/0x42 frame observed after Language storage 0→7; queue hook did not capture PC/LR"
     },
     {
       "from": "local_publish_frame",
@@ -1469,17 +1469,6 @@
       "pid": "0x350C"
     },
     {
-      "from": "extra_tx_callers",
-      "to": "tx_queue",
-      "relation": "DIRECT_CALLERS",
-      "confidence": "STRONG",
-      "validation": "STATIC",
-      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-125-EXTRA-TX-CALLERS-NEGATIVE-CLOSURE-2026-11-23.md",
-      "condition": "0x08056A1C BL 0x08057224; 0x08056A44 B.W 0x08057224; outside established CAN-region path; PID/StdId/command semantics remain OPEN",
-      "firmware_address": "0x08056A1C,0x08056A44",
-      "ram": "0x200244EC"
-    },
-    {
       "from": "scheduler_loop",
       "to": "co1",
       "relation": "POSSIBLE_SCHEDULER_CLASS_INSTANCE",
@@ -1619,6 +1608,37 @@
       "evidence": "docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md; raw constructor 0x0800FD78/0x0800FD8A",
       "condition": "solar constructor creates generic pump subobject at this+0x24; exact absolute RAM and channel pointer remain OPEN",
       "firmware_address": "0x0800FD8A"
+    },
+    {
+      "from": "local_publish_frame",
+      "to": "generic_queue_send",
+      "relation": "OBSERVED_AT_GENERIC_QUEUE_SEND",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/tools/publish_probe.py; docs/graf_funkcjonalny/04_TX_PUBLICATION_PATH_AUDIT.md §8",
+      "condition": "one 20B record with StdId 0x0584/command 0x42 observed at generic queue-send after Language 0→7; hook did not capture/filter R0 queue handle",
+      "firmware_address": "0x08057224"
+    },
+    {
+      "from": "generic_queue_send",
+      "to": "tx_queue",
+      "relation": "QUEUE_IDENTITY_UNPROVEN",
+      "confidence": "OPEN",
+      "validation": "STATIC",
+      "evidence": "docs/graf_funkcjonalny/04_TX_PUBLICATION_PATH_AUDIT.md §8",
+      "condition": "publish_probe did not record R0; only literal reference to 0x200244EC is in adapter 0x0807E59C",
+      "firmware_address": "0x08057224",
+      "ram": "0x200244EC"
+    },
+    {
+      "from": "extra_tx_callers",
+      "to": "generic_queue_send",
+      "relation": "DIRECT_CALLERS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-125-EXTRA-TX-CALLERS-NEGATIVE-CLOSURE-2026-11-23.md; functions.csv; docs/graf_funkcjonalny/04_TX_PUBLICATION_PATH_AUDIT.md §8",
+      "condition": "0x08056A1C in TouchGFX OSWrappers; 0x08056A44 in generic helper; neither is proven to use queue 0x200244EC",
+      "firmware_address": "0x08056A1C,0x08056A44"
     }
   ],
   "known_gaps": [
@@ -1639,7 +1659,8 @@
     "Scheduler-derived classes CO1/CWU/buffer/solar/pump/mixer/power PID/fuel monitor are identified by base-ctor callsite and vtable slot0; exact this-pointer→RAM binding and countdown argument for each non-core instance remain OPEN.",
     "Fuel-store monitor slot0 0x0806423C is scheduler-derived and produces alarms 150/151; exact object RAM and configured I/O channel pointer remain OPEN.",
     "Of 54 raw base-ctor BL/B.W callsites in 54 smallest function ranges, 52 containing functions are marked executed=1 and two executed=0 (CO1 candidate and one NVM method). 69 vptr-store candidates map to 51 unique slot0 targets; 67 candidate rows are in executed=1 functions. Exact this→RAM mapping and semantic labels for the remaining slot0 methods are still OPEN.",
-    "Pump channel virtual setter is now statically located at FUN_080696B6 (vtable slot 2), but the concrete channel vtable/slot2 target and its mapping into output dispatcher/RPDO are not yet traced."
+    "Pump channel virtual setter is now statically located at FUN_080696B6 (vtable slot 2), but the concrete channel vtable/slot2 target and its mapping into output dispatcher/RPDO are not yet traced.",
+    "The local publication probe observed a 0x0584/0x42 record at generic queue-send 0x08067224 but did not capture R0; association with CAN queue 0x200244EC remains OPEN. The trace probe is prepared but not executed."
   ],
   "graph_revision": 2,
   "updated_from_commit": "edf47ccd4b5ba4d42e5214d64bab61631e6c2df2"
