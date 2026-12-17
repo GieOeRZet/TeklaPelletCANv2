@@ -132,7 +132,7 @@ Wniosek do grafu: zachowuję istniejącą krawędź pompa → abstrakcyjny kana�
 - Konstruktor wywołuje `FUN_08014824(param_1, 0x1e)`; raw BL callsite: PROJECT `0x0800F29C`. Base ctor rejestruje obiekt w globalnym schedulerze.
 - Końcowy vptr parenta pochodzi z literal `DAT_0800F30C = 0x080A440C`. Vtable slot0 zawiera Thumb pointer `0x08068A69`, czyli entry `0x08068A68` — tick kotła.
 - Ten zgodny zestaw: startup caller → parent constructor → base scheduler ctor → vptr slot0 → boiler tick, potwierdza klasę schedulowaną kotła.
-- Parent tworzy subobiekty: pump `this+0xD0` przez `FUN_080157A0` (callsite `0x0800F2BE`), mixer `this+0xE8` przez `FUN_080157B8` (callsite `0x0800F2CA`) i power PID `this+0x118` przez `FUN_080157D8`.
+- Parent tworzy subobiekty: pump `this+0xD0` przez `FUN_080157A0` (callsite `0x0800F2BE`), mixer `this+0xE8` przez `FUN_080157B8` (callsite `0x0800F2CA`) i power PID `this+0x118` przez `FUN_080157D8` (callsite `0x0800F2DC`).
 - **Granica dowodu:** parent `this` nie został jeszcze jednoznacznie przypisany do RAM `0x20020ED4`. Względne offsety subobiektów i ich typy są STRONG/STATIC; absolutne RAM parenta pozostaje OPEN.
 
 
