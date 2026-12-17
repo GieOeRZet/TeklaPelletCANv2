@@ -3420,7 +3420,7 @@
     }
   ],
   "known_gaps": [
-    "Scheduler: runtime membership is now MEASURED/EMULATED for one deterministic post-boot snapshot: 228 unique instances, 54 vptr classes and 51 unique slot0 targets; 146 instances have a known role and 82 remain unlabeled. This is not a maximum across all hardware configurations. Static constructor inventory remains separate: 54 raw BL/B.W references in 54 smallest function ranges (52 executed=1, 2 executed=0), 69 vptr-store candidates and 51 unique slot0 targets. Constructor argument this→RAM and semantic roles remain OPEN for a subset of classes; outer caller of FUN_080147C8 is also OPEN.",
+    "Scheduler: runtime membership is MEASURED/EMULATED for one deterministic post-boot snapshot: 228 unique instances, 54 vptr classes and 54 unique runtime tick targets; 146 instances have a known role and 82 remain unlabeled. This is not a maximum across all hardware configurations. Separately, the static constructor/vtable candidate inventory contains 54 raw BL/B.W references in 54 smallest function ranges (52 executed=1, 2 executed=0), 69 vptr-store candidates and 51 unique static slot0 targets. Constructor argument this→RAM and semantic roles remain OPEN for a subset of classes; outer caller of FUN_080147C8 is also OPEN.",
     "Brak automatycznego R/W PID dla wszystkich ticków i ich callee; macierz 655 nie jest mapą callerów.",
     "Normalna ścieżka kanał wyjściowy → dispatcher/encoder → bajty RPDO pozostaje OPEN; mapa testowa zawiera 22 pozycje, z czego 20 ma bezpośrednią różnicę ramek, a 2 są baseline-only.",
     "Integracja bufora jako instancji listy agregatora kotła pozostaje INFERENCE, mimo że kaskada jawnie czyta stan i energię bufora.",
