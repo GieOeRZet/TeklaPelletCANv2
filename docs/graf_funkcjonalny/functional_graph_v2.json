@@ -542,7 +542,7 @@
       "confidence": "MEASURED",
       "validation": "EMULATED",
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json",
-      "condition": "PDO2/3/4; node 0x56"
+      "condition": "PDO1=0x180+n; PDO2=0x280+n; PDO3=0x380+n; PDO4=0x480+n. PDO2–4 carry 4×u16 LE; per-slot values use 8-sample averaging, about 12 ticks between frames; ~300-cycle watchdog invalidates source offline."
     },
     {
       "from": "pdo_rx",
@@ -551,7 +551,7 @@
       "confidence": "MEASURED",
       "validation": "EMULATED",
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json",
-      "condition": "PDO2/3/4; node 0x45"
+      "condition": "PDO1=0x180+n; PDO2=0x280+n; PDO3=0x380+n; PDO4=0x480+n. PDO2–4 carry 4×u16 LE; per-slot values use 8-sample averaging, about 12 ticks between frames; ~300-cycle watchdog invalidates source offline."
     },
     {
       "from": "io56",
@@ -560,7 +560,7 @@
       "confidence": "MEASURED",
       "validation": "EMULATED",
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json",
-      "condition": "slots 0/3/4/6; slot5 → PID 0x4000 only when 0x350A=1 (PASS 70)",
+      "condition": "slots 0/3/4/6; slot5→PID 0x4000 only when 0x350A=1 (PASS 70); online effects also update derived 0x201A, 0x2278, 0x350A, 0x3607 and alarm register.",
       "ram": "0x20023F54",
       "pid": "0x2001,0x215F,0x2110,0x226C,0x4000"
     },
@@ -571,7 +571,7 @@
       "confidence": "MEASURED",
       "validation": "EMULATED",
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json",
-      "condition": "slot0→0x3171; 1→0x2112; 2→0x2113; 5→0x2109; 6→0x2102; 7→0x2103; 8→0x2104; 9→0x3173",
+      "condition": "slot0→0x3171; slot1→0x2112; slot2→0x2113; slot4→0x3172; slot5→0x2109; slot6→0x2102; slot7→0x2103; slot8→0x2104; slot9→0x3173.",
       "ram": "0x20021A40",
       "pid": "0x3171,0x2112,0x2113,0x3172,0x2109,0x2102,0x2103,0x2104,0x3173"
     },
