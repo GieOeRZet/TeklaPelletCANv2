@@ -119,3 +119,59 @@ The same RAM snapshot plus slot0/function metadata resolves three further class 
 - vptr 0x080A1C00: 5 CAN input value trackers; constructor FUN_0800EFEC, tick 0x0800F06A, helper 0x08025704. Constructor stores two source pointers at +0x38/+0x3C; cached values are +0x08/+0x0C, with status bytes +0x16/+0x12 and gate +0x2C. Exact source-to-PID/channel mapping remains OPEN.
 
 The runtime role crosswalk now labels 146/228 instances and 21/54 classes; 82 instances and 33 class groups remain without a known role label.
+
+
+
+## 8. Re-audyt aktualnego grafu v2 — 2026-12-17
+
+**Zakres:** stan gałęzi po aktualizacji grafu do rewizji 2; wyłącznie odczyt modelu, eksportów i inwentarzy. Nie zmieniano firmware, źródeł, narzędzi ani workflow.
+
+### 8.1. Stan modelu i eksportów
+
+Kontrola bieżących plików na gałęzi `ccr-be8a1bcb-5t76j0`:
+
+| Artefakt / kontrola | Wynik |
+|---|---:|
+| `functional_graph_v2.json` — węzły | 106 |
+| `functional_graph_v2.json` — relacje | 189 |
+| Confidence | 97 STRONG / 77 MEASURED / 1 INFERENCE / 14 OPEN |
+| Validation | 112 STATIC / 74 EMULATED / 3 REAL_DEVICE |
+| Zduplikowane ID węzłów | 0 |
+| Zduplikowane relacje (from/to/relation) | 0 |
+| Krawędzie wskazujące na nieistniejące węzły | 0 |
+| `edges_v2.csv` | 189 rekordów, 12 kolumn |
+| `functional_graph_v2.mmd` | reprezentuje wszystkie 189 relacji |
+| `scheduler_instances_v2.csv` | 228 rekordów, 10 kolumn |
+| `scheduler_classes_v2.csv` | 54 rekordy, 7 kolumn |
+| `scheduler_objects_v1.csv` | 13 rekordów, 13 kolumn |
+
+Wszystkie powyższe liczniki zostały ponownie odczytane z plików repozytorium. Eksport CSV i diagram Mermaid są zgodne liczbowo z aktualnym modelem JSON.
+
+### 8.2. Reconciliacja inwentarza schedulera
+
+Migawka RAM emulatora potwierdza **228 unikalnych instancji, 54 klasy vptr i 51 unikalnych celów slot0**. 146 instancji ma przypisaną rolę, 82 pozostają bez etykiety; role_hint jest wypełnione dla 21 z 54 klas.
+
+To wynik jednej deterministycznej konfiguracji emulatora — nie maksymalna liczba obiektów dla wszystkich wariantów sprzętu. Nie wolno mieszać tej liczby z 54 statycznymi odwołaniami BL/B.W do konstruktora bazowego ani z 69 kandydatami zapisu vptr. Te zbiory opisują różne poziomy dowodu.
+
+### 8.3. Korekta rejestru OPEN
+
+W `functional_graph_v2.json` skorygowano nieaktualne lub powielone wpisy `known_gaps`:
+
+1. **Scheduler:** usunięto historyczne sformułowanie, że szacunek ~227 jest niezweryfikowaną liczbą instancji. Zastąpiono je wynikiem pomiaru 228 obiektów dla jednej migawki oraz zachowano OPEN dla części ścieżek konstruktorów, etykiet semantycznych i outer callera.
+2. **Publisher TX:** scalono powielone opisy. Aktualny stan statyczny: publisher → sink → adapter jest spójny; adapter dopuszcza StdId 0x0584 przy warunku `poller[+0x09]==0 && poller[+0x0A]==1`, a następnie używa uchwytu z globalnego slotu 0x200244EC. Nadal OPEN pozostaje przypisanie konkretnego zdarzenia z `publish_probe` do adaptera (brak PC/LR/R0 i wartości flag w chwili zdarzenia) oraz adres wewnętrznego obiektu kolejki RTOS.
+3. **CO1:** doprecyzowano, że live członkostwo czterech obiektów klasy CO oraz absolutne adresy dzieci pompa/mieszacz są potwierdzone snapshotem. Nie zamknięto natomiast statycznego śladu pośredniego wywołania konstruktora CO1 i argumentu `this`; pomiar członkostwa nie zastępuje call-trace konstruktora.
+
+Nie zmieniono krawędzi grafu — powyższe korekty dotyczą wyłącznie aktualności i precyzji rejestru luk. Nie podniesiono żadnego confidence.
+
+### 8.4. Następny etap analizy
+
+Priorytet pozostaje bez zmian:
+
+1. odnaleźć konkretną implementację slotu 2 vtable kanału wyjściowego pompy;
+2. znaleźć writer(y) przypisujące wskaźnik kanału do `pump+0x08` oraz odpowiednik dla mieszacza;
+3. prześledzić od obiektu kanału do dispatchera, serializatora i bufora CAN TX;
+4. dopiero po odtworzeniu normalnego call-chain przypisać automatyczne bity RPDO do pomp, kierunków mieszaczy, podajników i dmuchawy.
+
+Testy PID wyjść pozostają dowodem wyłącznie dla ścieżki testowej. Nie są podstawą do zamknięcia automatycznej ścieżki wyjściowej.
+
+**Zakres zapisu:** wyłącznie `docs/graf_funkcjonalny/functional_graph_v2.json` i niniejsza dokumentacja grafu. Brak zmian poza katalogiem `docs/graf_funkcjonalny/`.
