@@ -441,6 +441,14 @@
       "firmware_address": "0x08054104",
       "scheduler_vtable": "0x080A44A8",
       "scheduler_slot0_project": "0x08054104"
+    },
+    {
+      "id": "fuel_store_monitor",
+      "label": "Fuel store monitor · alarms 150/151",
+      "layer": "safety",
+      "firmware_address": "0x0806423C",
+      "scheduler_vtable": "0x080A43B8",
+      "scheduler_slot0_project": "0x0806423C"
     }
   ],
   "edges": [
@@ -1549,6 +1557,26 @@
       "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md",
       "condition": "FUN_08054104 runs every tick; every 10th call invokes FUN_08054162 for alarm 50/51",
       "firmware_address": "0x08054162"
+    },
+    {
+      "from": "scheduler_loop",
+      "to": "fuel_store_monitor",
+      "relation": "DISPATCHES_SCHEDULER_SLOT0",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/RE_ALARMY_WARUNKI_2026-12-14.md",
+      "condition": "base ctor callsite 0x0801DD32; vptr 0x080A43B8; slot0 0x0806423C",
+      "firmware_address": "0x0806423C"
+    },
+    {
+      "from": "fuel_store_monitor",
+      "to": "alarm_api",
+      "relation": "RAISES_OR_CLEARS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md",
+      "condition": "alarm 151 from digital input; alarm 150 after commanded motor cycles without max sensor",
+      "firmware_address": "0x0806423C"
     }
   ],
   "known_gaps": [
@@ -1566,7 +1594,8 @@
     "Alarm history ring/presenter/ACK are closed, but PID 0x404E reset implementation, source-of-truth for next/count in all paths and exact RTC object pointer binding remain OPEN.",
     "Factory reset request 0x0005 is triggered by PIN 6666 and a 23-code table, but the complete reset side effects are not traced; do not test on a live boiler. Local settings recovery 0x3722/0x3723 and hardware profile variant selection remain OPEN/CONFLICT.",
     "Direct TX queue callers 0x08056A1C and 0x08056A44 are confirmed but their message producer semantics are unknown; do not merge them into the parameter publication path.",
-    "Scheduler-derived classes CO1/CWU/buffer/solar/pump/mixer/power PID/fuel monitor are identified by base-ctor callsite and vtable slot0; exact this-pointer→RAM binding and countdown argument for each non-core instance remain OPEN."
+    "Scheduler-derived classes CO1/CWU/buffer/solar/pump/mixer/power PID/fuel monitor are identified by base-ctor callsite and vtable slot0; exact this-pointer→RAM binding and countdown argument for each non-core instance remain OPEN.",
+    "Fuel-store monitor slot0 0x0806423C is scheduler-derived and produces alarms 150/151; exact object RAM and configured I/O channel pointer remain OPEN."
   ],
   "graph_revision": 2,
   "updated_from_commit": "edf47ccd4b5ba4d42e5214d64bab61631e6c2df2"
