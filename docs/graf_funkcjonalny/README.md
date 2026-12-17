@@ -48,8 +48,8 @@ Pliki bieżącego modelu:
 - `06_UI_MENU_PAGE_WIDGET_GRAPH.md` i `ui_menu_page_widget_v1.mmd` — osobny graf UI.
 - `07_PROVIDER_SLOT4.md` — slot providera +0x10; callback target pozostaje OPEN.
 - `08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md` — audyt inwentarza schedulerowego: manager, RTC i CAN poller z bezpośrednio potwierdzonymi instancjami; pump/mixer/power PID/fuel-store monitor z executed ctor path; CO/CWU/buffer/solar/fuel monitor pozostają OPEN (orphan/dead code).
-- `scheduler_objects_v1.csv` — potwierdzone obiekty i okresy schedulera.
-- `scheduler_base_ctor_xrefs.csv` — 54 raw BL/B.W references do base constructor w 47 zakresach funkcji.
+- `scheduler_objects_v1.csv` — 12 pozycji schedulerowych: 11 STRONG/STATIC i 1 OPEN/STATIC; okresy reload/countdown rozdzielone.
+- `scheduler_base_ctor_xrefs.csv` — 54 raw BL/B.W references do base constructor w 54 najmniejszych zakresach funkcji (52 executed=1, 2 executed=0).
 - `scheduler_vtable_candidates.csv` — 69 kandydatów vptr/slot0 powiązanych z callsite'ami; 67 w funkcjach executed=1.
 - `scheduler_slot0_inventory.csv` — 51 unikalnych slot0 targetów, grupowanie po vtable i callsite.
 - `09_PID_RUNTIME_MATRIX_AUDIT.md` — ponowne zliczenie macierzy 655 PID/runtime.
