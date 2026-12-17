@@ -1,6 +1,6 @@
 # 08 — Audyt inwentarza obiektów runtime i schedulera
 
-**Stan:** częściowy audyt statyczny uzupełniony o pełny inwentarz 228 instancji z jednej migawki RAM emulatora; semantyka 39 klas pozostaje otwarta.
+**Stan:** częściowy audyt statyczny uzupełniony o pełny inwentarz 228 instancji z jednej migawki RAM emulatora; 18 z 54 klas ma już role_hint; 36 grup nadal wymaga analizy semantycznej.
 **Firmware:** `FW2213TK_kopia.bin`, SHA-256 `1d679d6810cfb44a4c1d862d67552b7220f3edeb3a2807f3067d46185d0c5071`.
 **Zakres:** tylko rejestracja do globalnego schedulera i obiekty, których cykl życia można powiązać z konkretnym konstruktorem, adresem RAM, vtable i metodą slot 0.
 
@@ -225,9 +225,9 @@ Adresy struktury zostały uzgodnione z kodem:
 | Unikalne wskaźniki this w wektorze | 228 |
 | Klasy vptr | 54 |
 | Unikalne cele slot0 | 51 |
-| Instancje z przypisaną rolą | 15 |
-| Instancje bez przypisanej roli | 213 |
-| Klasy bez role_hint | 39 |
+| Instancje z przypisaną rolą/klasą | 125 |
+| Instancje bez przypisanej roli | 103 |
+| Klasy bez role_hint | 36 |
 | reload = 1 | 228 |
 | countdown snapshot = 1 | 227 |
 | countdown snapshot = 208 | 1 |
