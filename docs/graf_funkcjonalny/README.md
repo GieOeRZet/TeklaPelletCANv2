@@ -19,6 +19,8 @@ Pliki bieżącego modelu:
 - `functional_graph_v2.mmd` — diagram Mermaid.
 - `edges_v2.csv` — relacje do filtrowania.
 - `functional_graph_v1.json`, `functional_graph_v1.mmd`, `edges_v1.csv` — poprzedni, zachowany baseline v1.
+- `scheduler_instances_v2.csv` i `scheduler_classes_v2.csv` — live instancje i agregacja 54 klas z RAM snapshot.
+- `scheduler_semantic_fields_v2.csv` — field-level crosswalk sześciu rozpoznanych klas; generowany i commitowany automatycznie przez workflow inventory.
 
 ## Co zostało rozszerzone w v2
 
