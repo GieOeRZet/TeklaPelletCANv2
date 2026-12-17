@@ -444,7 +444,7 @@
     },
     {
       "id": "extra_tx_callers",
-      "label": "TouchGFX / generic RTOS queue callers (not CAN-proven)",
+      "label": "Additional queue-send callsites · 0x08056A1C/0x08056A44 (producer unclassified)",
       "layer": "transport",
       "notes": "Direct callers of generic queue-send: 0x08056A1C (TouchGFX OSWrappers) and 0x08056A44 (generic stub/helper); they are not evidence of producers to CanMessagesToTransmit."
     },
@@ -1698,7 +1698,7 @@
       "confidence": "STRONG",
       "validation": "STATIC",
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-125-EXTRA-TX-CALLERS-NEGATIVE-CLOSURE-2026-11-23.md; functions.csv; docs/graf_funkcjonalny/04_TX_PUBLICATION_PATH_AUDIT.md §8",
-      "condition": "0x08056A1C in TouchGFX OSWrappers; 0x08056A44 in generic helper; neither is proven to use queue 0x200244EC",
+      "condition": "0x08056A1C is in FUN_08056A04: creates a queue handle and calls with NULL data; no CAN frame fields observed. 0x08056A44 is an unclassified B.W transfer with no recovered function body. Neither is assigned CAN producer semantics.",
       "firmware_address": "0x08056A1C,0x08056A44"
     },
     {
@@ -1929,7 +1929,7 @@
     "Local-change publisher FUN_0801117C builds 0x0584/0x42 and the frame is observed in TX queue, but the queue hook lacks PC/LR. Sink slot0 points to FUN_0806E59C, whose input filter requires 0x0604; acceptance/enqueue of the 0x0584 frame through this adapter is CONFLICT/OPEN.",
     "Alarm history ring/presenter/ACK are closed, but PID 0x404E reset implementation, source-of-truth for next/count in all paths and exact RTC object pointer binding remain OPEN.",
     "Factory reset request 0x0005 is triggered by PIN 6666 and a 23-code table, but the complete reset side effects are not traced; do not test on a live boiler. Local settings recovery 0x3722/0x3723 and hardware profile variant selection remain OPEN/CONFLICT.",
-    "Direct TX queue callers 0x08056A1C and 0x08056A44 are confirmed but their message producer semantics are unknown; do not merge them into the parameter publication path.",
+    "Additional queue callers: 0x08056A1C is in FUN_08056A04 and sends a NULL data pointer after queue setup; 0x08056A44 is an unclassified B.W with no recovered body. Neither has proven CAN/PID/StdId semantics.",
     "Scheduler-derived classes CO1/CWU/buffer/solar/pump/mixer/power PID/fuel monitor are identified by base-ctor callsite and vtable slot0; exact this-pointer→RAM binding and countdown argument for each non-core instance remain OPEN.",
     "Fuel-store monitor slot0 0x0806423C is scheduler-derived and produces alarms 150/151; exact object RAM and configured I/O channel pointer remain OPEN.",
     "Of 54 raw base-ctor BL/B.W callsites in 54 smallest function ranges, 52 containing functions are marked executed=1 and two executed=0 (CO1 candidate and one NVM method). 69 vptr-store candidates map to 51 unique slot0 targets; 67 candidate rows are in executed=1 functions. Exact this→RAM mapping and semantic labels for the remaining slot0 methods are still OPEN.",
@@ -1938,5 +1938,5 @@
     "Settings recovery: PID 0x3722 storage 0x20024674/UI key T2:0x0133 and PID 0x3723 storage 0x20024672/UI key T2:0x0134 are STRONG/STATIC; 0x3723 presenter setter 0x0803D4A4 is known. Actual command handler, count writer and flash restore sequence remain OPEN."
   ],
   "graph_revision": 2,
-  "updated_from_commit": "568325c961aaba10ec98b0134d1d4cfec23482f6"
+  "updated_from_commit": "3ce76e2a5ccb6f7c0fb94f188adba03cd8343c0e"
 }

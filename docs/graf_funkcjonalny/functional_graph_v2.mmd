@@ -67,7 +67,7 @@ flowchart TD
     LF -. "record observed; queue handle unknown" .-> GQ["Generic RTOS queue-send · 0x08057224"]
     GQ -. "R0 not captured by publish_probe" .-> Q
     LF -. "0x0584 does not satisfy 0x0604 gate" .-> ADAPT
-    EXTRA["TouchGFX / generic queue callers · 0x08056A1C / 0x08056A44"] --> GQ
+    EXTRA["Extra queue callsites · 0x08056A1C / 0x08056A44 (producer unclassified)"] --> GQ
     Q --> TXTASK["CanTxTask · 0x080654A8"] --> CAN
   end
   subgraph SAFETY["ALARMY / NADZÓR"]

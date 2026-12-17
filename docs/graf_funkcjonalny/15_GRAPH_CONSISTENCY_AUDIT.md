@@ -24,7 +24,7 @@ Usunięto jedną relację, której opis sugerował potwierdzony kierunek funkcjo
 
 ### edges_v2.csv
 
-- 132 rekordy danych;
+- 136 rekordów danych w aktualnym eksporcie (pierwotny eksport po korekcie miał 132, przed dodaniem crosswalk settings recovery);
 - 12 pól w nagłówku i w każdym rekordzie;
 - eksport odtworzony z `functional_graph_v2.json`, z prawidłowym quotingiem CSV.
 
@@ -73,4 +73,4 @@ Wniosek: dodatkowe callsite'y nie są producentami CAN potwierdzonymi dowodowo. 
 
 ## 6. Wynik
 
-Graf v2 i eksporty są strukturalnie spójne po korekcie. Nie oznacza to ukończenia funkcjonalnego modelu. Największe otwarte ścieżki pozostają: pełna macierz caller→PID, automatyczne wyjścia RPDO, korelacja demand kaskady z SDO, lokalne save/restore, dokładny caller publikacji 0x0584 oraz pełna enumeracja instancji schedulera.
+Graf v2 i eksporty mają aktualnie 89/136 węzłów/relacji; po uruchomieniu workflow walidacyjnego będzie również automatyczna kontrola tej spójności przy kolejnych zmianach. Nie oznacza to ukończenia funkcjonalnego modelu. Największe otwarte ścieżki pozostają: pełna macierz caller→PID, automatyczne wyjścia RPDO, korelacja demand kaskady z SDO, lokalne save/restore, dokładny caller publikacji 0x0584 oraz pełna enumeracja instancji schedulera.

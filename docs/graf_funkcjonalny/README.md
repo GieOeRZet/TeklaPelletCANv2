@@ -8,9 +8,9 @@
 
 ## Aktualny model v2
 
-- **87 węzłów, 132 relacje.**
-- Confidence: **93 STRONG, 22 MEASURED, 3 INFERENCE, 14 OPEN**.
-- Validation: **110 STATIC, 20 EMULATED, 2 REAL_DEVICE**.
+- **89 węzłów, 136 relacji.**
+- Confidence: **94 STRONG, 22 MEASURED, 3 INFERENCE, 17 OPEN**.
+- Validation: **114 STATIC, 20 EMULATED, 2 REAL_DEVICE**.
 - 0 dangling edges; brak zduplikowanych ID węzłów.
 - Graf zachowuje rozróżnienie pomiędzy dowodem statycznym, pomiarem emulatorowym i pomiarem na prawdziwym kotle.
 
@@ -29,7 +29,7 @@ Pliki bieżącego modelu:
 5. **Alarmy:** centralny rejestr (active bit16 / pending-ack bit17) połączony statycznie z palnikiem, kotłem, CWU, buforem, solarem, monitorami paliwa i temperaturą zewnętrzną; ACK i blokady mode są rozdzielone.
 6. **Publikacja TX:** publisher 0x0801117C buduje rekord 0x0584/0x42, widoczny przy generycznym queue-send 0x08067224. Hook nie zapisał R0, więc tożsamość kolejki CAN 0x200244EC pozostaje OPEN; adapter 0x0806E59C ma gate wejściowego StdId 0x0604.
 7. **Provider persistence:** slot0 GET i slot1 SET providera `0x20008D64` prowadzą do flash lookup/write/commit w `0x08008000/0x0800C000` (PASS 84, STRONG/STATIC); to lokalny backend, odrębny od CAN.
-8. **Granice dowodowe:** bufor → agregator nadal INFERENCE; nie przenosimy pewności z tego, że kaskada czyta bufor, na niezależną listę odbiorników kotła.
+8. **Granice dowodowe:** bufor → agregator nadal INFERENCE; nie przenosimy pewności z tego, że kaskada czyta bufor, na niezależną listę odbiorników kotła.\n9. **Settings recovery:** PID 0x3722/0x3723 mają potwierdzone UI keys T2:0x0133/0x0134 i storage 0x20024674/0x20024672; command handler, count writer i źródło danych/flash restore pozostają OPEN.
 
 ## Główne funkcjonalne ścieżki
 
@@ -59,7 +59,7 @@ Pliki bieżącego modelu:
 - `11_CAN_IO_AND_CASCADE_SDO_AUDIT.md` — mapa wejść PDO dla CAN IO 0x56/0x45/0x50/0x54/0x55 oraz SDO slave kaskady.
 - `12_ALARM_SUPERVISION_GRAPH_AUDIT.md` — wspólny rejestr alarmów, 20-slot history ring, presenter/ACK, interlock palnika i blokady mode kotła; reset PID 0x404E pozostaje OPEN.
 - `13_TX_PUBLISHER_CONFLICT_RECONCILIATION.md` — rozdzielenie ramki 0x0584/0x42, sinka, adaptera 0x0604 i generycznego queue-send; callerzy 0x08056A1C/0x08056A44 nie są dowodem producentów CAN.
-- `14_SERVICE_RESET_AND_PROFILE_AUDIT.md` — 0x0005/factory reset, 0x3722/0x3723 settings recovery, 0x3728 indicator i konflikt interpretacji profilu sprzętowego.
+- `14_SERVICE_RESET_AND_PROFILE_AUDIT.md` — 0x0005/factory reset, 0x3722/0x3723 settings recovery, 0x3728 indicator i konflikt interpretacji profilu sprzętowego.\n- `15_GRAPH_CONSISTENCY_AUDIT.md` — audyt spójności grafu i CSV, korekta nieudowodnionej relacji boiler→NVM oraz klasyfikacja dodatkowych callerów kolejki.\n- `analiza/tools/validate_functional_graph.py` — walidator JSON/CSV/README/scheduler inventory; uruchamia go `.github/workflows/graph-audit.yml` przy zmianach grafu.
 
 Dokumenty źródłowe podsystemów:
 - `docs/RE_PALNIK_Z_KODU_2026-12-16.md`
@@ -82,7 +82,7 @@ Grafu nie uznajemy za zakończony, dopóki poniższe obszary nie zostaną rozstr
 3. **Wyjścia:** normalny call-chain kanał → dispatcher/encoder → CAN TX/RPDO i mapowanie bitów dla pracy automatycznej.
 4. **Kaskada:** korelacja poziomów i per-boiler demand z wartością SDO `0x3004:01`, wykorzystanie temperatur `0x200A/B/C` w algorytmie oraz zachowanie offline slave node 5/6/7.
 5. **Publikacja panelu:** dokładny caller publishera 0x0584, warunki shadow/local-change, adapter i queue-send; konflikt nie może być pominięty.
-6. **NVM:** provider GET/SET → flash table 0x08008000/0x0800C000 jest STRONG/STATIC (PASS 84). OPEN: mapowanie PID/catalog/runtime key do rekordów flash oraz relacja PID 0x3722/0x3723 do user-facing save/restore.
+6. **NVM:** provider GET/SET → flash table 0x08008000/0x0800C000 jest STRONG/STATIC (PASS 84). PID 0x3722/0x3723 mają już crosswalk UI/storage; OPEN: ich action handler, count writer, źródło odzyskiwanych danych oraz mapowanie PID/catalog/runtime key do rekordów flash.
 7. **Warstwy wejściowe:** pełna semantyka konfiguracji/typów czujników, RAM/vtable modułów 0x50/0x54/0x55 oraz walidacja wszystkich statusów błędów/timeoutów.
 8. **Alarmy:** pełny katalog producerów, alarmów dynamicznych, RTC w emulatorze i powiązań historii z widgetami UI; reset 0x404E pozostaje OPEN.
 9. **Publikacja:** rozstrzygający trace PC/LR publisher → queue, aby ustalić caller ramki 0x0584/0x42; osobno sklasyfikować producentów 0x08056A1C/0x08056A44.
