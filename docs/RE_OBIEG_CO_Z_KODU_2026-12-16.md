@@ -22,6 +22,13 @@
 
 **Weryfikacja na kotle:** `0x22AD` = 27, `0x22B1` = 5 → `0x22F5` = **32** (odczyt 32); program kotła `0x2002` = 2 → zadana `0x2004` = maks.(32) podniesione do 60 = odczyt **60**.
 
-## 3. Otwarte
-- Korekta pokojowa i obniżenia (wiersze `0x0806E59E..0x0806E66A`), warunek aktywności rekordu (obiekt+6) i pompa/mieszacz obiegu.
+## 3. Korekta pokojowa, obniżenie, lato (`0x0806E59E..0x0806E662`) — odczyt z kodu (2026-12-17)
+- **Korekta pokojowa** (tylko gdy typ czujnika `0x22A1` ∉ {0, 4}, czyli czujnik pokojowy jest): T = `0x2016` (zmierzona), R = `0x2166` (zadana pokojowa, dC). Gdy T > R: calc −= (T − R)·`0x22D9`/10; gdy T < R: calc += (R − T)·`0x22D9`/10 (dzielenie całkowite; 1 °C różnicy = `0x22D9`/… °C zasilania). Typ 0 lub 4 (u właściciela `0x22A1` = 4) — brak korekty.
+- **Obniżenie** `0x22E5`: calc −= `0x22E5`, gdy program `0x2064` = 2 i harmonogram (`0x08069714`, maski this+0xBC) nieaktywny, albo gdy dla czujnika/termostatu flaga obiektu (+0x9E) wymaga obniżenia; program 3 (komfort) obniża tylko przez flagę termostatu; pełny układ gałęzi `0x0806E5EE..0x0806E62A` — częściowo [INFERENCE co do flagi +0x9E].
+- **Wyłączenie obiegu:** R = 70 (7,0 °C; program 0) → calc := 7; **lato** (predykat `0x0806EAF0`, `RE_SEZON_I_TEMP_ZEWN_Z_KODU_2026-12-16.md`) przy włączonej funkcji (flaga obiektu +0xD = 1 i obiekt konfiguracji obecny) → calc := 7 i flaga wyjścia (this+0xBA) := 1.
+- **Tryb oszczędzania** (flaga +0xC = 1; co 600 wywołań): licznik +0xA rośnie do 20 przy warunku, calc zmniejszany o ten licznik (nie poniżej `0x22E9`), potem obcięcie do `0x22D5`; zeruje się przy wyłączeniu (`0x08069554`).
+- U właściciela (1 obieg CO, pogodowy, bez czujnika pokojowego): `calc` = krzywa (§1) − obniżenie wg programu/harmonogramu; w odczycie program `0x2064` = 3 i `0x2065` = 2.
+
+## 4. Otwarte
+- Dokładny układ gałęzi obniżenia i znaczenie flagi obiektu +0x9E; warunek aktywności rekordu (obiekt+6) oraz pompa/mieszacz obiegu (sterowniki generyczne: `RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md`).
 - CWU (`0x2111`) i bufor (`0x2211`) jako odbiorniki agregatora — do weryfikacji w ich kodzie.
