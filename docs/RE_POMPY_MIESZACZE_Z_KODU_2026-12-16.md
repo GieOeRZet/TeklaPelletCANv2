@@ -27,3 +27,16 @@ Kocioł właściciela: `0x22B5` (czas otwarcia mieszacza CO1) = 120 s, `0x22A5` 
 ## 4. Otwarte
 - Obiekty wyjść: kiedy `[kanał+8]` (tryb testu) jest ustawiany — powiązanie z PID „… test” (22 wyjścia, `outputs_test.json`).
 - Przypisanie kierunków mieszacza do bitów ramek RPDO.
+
+
+## 3. Pump → kanał wyjściowy: dokładny virtual setter (odczyt statyczny 2026-12-17)
+
+Dodatkowy odczyt instrukcji `FUN_0806967C` (RUNTIME; PROJECT `0x0805967C`) domyka interfejs wywołania z obiektu pompy do obiektu kanału:
+
+- `[this+0x08]` jest wskaźnikiem na obiekt kanału; NULL kończy metodę bez wywołania.
+- Kanał ma bajt trybu testowego pod `channel+0x08`.
+- Metoda oblicza wartość kanału, zapisuje pole 16-bitowe pod `channel+0x0A` i pole pomocnicze pod `channel+0x06`.
+- Następnie ładuje `channel->vptr`, pobiera metodę z `vtable+0x08` (slot 2) i wykonuje `BLX r2` pod `0x080696B6`.
+- Wywołanie dostaje `r0=channel`, `r1=wartość`; konkretna implementacja slotu 2 zależy od vtable obiektu kanału.
+
+To jest **STRONG/STATIC** dla relacji pompa → abstrakcyjny kanał → virtual setter. Nie jest to dowód zapisu do RPDO: konkretna vtable kanału, metoda slot 2, dalszy dispatcher i bajty RPDO nadal wymagają osobnego trace'u. Nie utożsamiam testowych PID-ów wyjść z normalną automatyką.
