@@ -1,85 +1,114 @@
 # Graf funkcjonalny — przebieg 2: parameter manager, scheduler i granica CAN TX
 
-**Baza:** firmware `FW2213TK_kopia.bin`, SHA-256 `1d679d6810cfb44a4c1d862d67552b7220f3edeb3a2807f3067d46185d0c5071`.  
-**Źródła pierwotne:** `AUTONOMOUS-PASS-17-PARAMETER-MANAGER-SCHEDULER-CLOSURE-2026-11-22.md`, `AUTONOMOUS-PASS-18-PROVIDER-VTABLE-GET-CLOSURE-2026-11-22.md`, `AUTONOMOUS-10-PASS-08-CAN-OBJECT-GRAPH-2026-11-22.md`.  
-**Status:** rekonstrukcja architektury statycznej; brak pełnego trace'u wszystkich wywołań runtime.
+**Firmware:** `FW2213TK_kopia.bin`; SHA-256 `1d679d6810cfb44a4c1d862d67552b7220f3edeb3a2807f3067d46185d0c5071`.  
+**Źródła:** PASS 17, PASS 18, PASS 19, PASS 124, PASS 126, PASS 131 oraz CAN OBJECT GRAPH PASS 08.  
+**Status:** architektura statyczna; nie wszystkie ścieżki mają niezależny trace runtime.
 
-## 1. Potwierdzony łańcuch parameter managera
+## 1. Parameter manager i scheduler — STRONG
 
-Konstruktor PROJECT `0x0800DDC0` dostaje argumenty:
+Konstruktor PROJECT `0x0800DDC0` dostaje:
 - `this = 0x20008D84` — parameter manager;
 - `provider = 0x20008D64`;
 - `publication_sink = 0x20008D60`.
 
-Wykonuje bazowy konstruktor scheduler `0x08014824`, instaluje vptr managera `0x080A44F0`, zapisuje provider pod `this+0x7178` i sink pod `this+0x7180`.
+Wywołuje bazowy konstruktor scheduler `0x08014824`, instaluje vptr managera `0x080A44F0`, zapisuje provider pod `this+0x7178` i sink pod `this+0x7180`.
 
-Startup `0x080001AC` wywołuje konstruktor managera z powyższymi obiektami. Scheduler rejestruje obiekt przez `0x0801478C` w managerze `0x200246E8`; pętla scheduler `0x080147C8` iteruje zarejestrowane obiekty i wywołuje virtual slot 0 po upływie interwału.
+Startup `0x080001AC` uruchamia konstruktor z tymi obiektami. Scheduler rejestruje manager przez `0x0801478C` w `0x200246E8`; pętla `0x080147C8` iteruje zarejestrowane obiekty i po expiry wywołuje virtual slot 0. Vtable managera: runtime `0x080A44F0`, slot 0 → `0x08010FCE`.
 
-Vtable managera `0x080A44F0`, slot 0 → `0x08010FCE`. Funkcja ta prowadzi do obsługi wartości i publikacji (m.in. `0x08011368`, `0x0801117C` według PASS 17). To potwierdza architektoniczną drogę scheduler → manager → obsługa parametrów, ale niezależny trace pojedynczego expiry/ticka pozostaje dodatkową walidacją.
+Architektoniczny łańcuch:
+`0x080001AC → 0x0800DDC0 → 0x08014824 → 0x0801478C → 0x080147C8 → vtable[0] → 0x08010FCE`.
 
-## 2. Provider: obiekt znany, implementacje GET/SET nadal OPEN
+## 2. Krytyczna korekta provider vtable — PASS 19 supersedes PASS 18
 
-Obiekt provider `0x20008D64` jest konstruowany przez `0x0800DB08`; konstruktor zapisuje vptr `0x080A31F0`. Funkcja `0x0801143C` wykonuje pośrednie wywołanie przez interfejs providera.
+W repo występują sprzeczne historyczne raporty. PASS 18 błędnie odczytał runtime vptr `0x080A31F0` jako adres PROJECT i dlatego sprawdzał RAW `0xA31F0` (obszar FF). PASS 19 jawnie koryguje ten błąd.
 
-**Ważna korekta źródeł:** PASS 18 jawnie wycofuje wcześniejsze przypisanie slotów vtable providera do `0x0801DB31` i `0x0801DB79`. RAW pod `0x0A31F0` zawiera bajty `0xFF`, a wskazane targety nie są potwierdzonymi wejściami funkcji w obrazie. Mogą być materializowane runtime, ale nie ma na to w tym dowodzie wystarczającego potwierdzenia.
+Prawidłowa translacja:
+- RUNTIME = PROJECT + `0x10000`;
+- PROJECT = RUNTIME − `0x10000`;
+- RAW = RUNTIME − `0x08010000`.
 
-Wniosek:
-- provider object i jego vptr: STRONG/HARD;
-- konkretne sloty GET/SET i ich implementacje: OPEN;
-- skaner vtable jest narzędziem do generowania kandydatów, nie do automatycznego awansowania ich do faktów.
+Dla providera:
+- obiekt: `0x20008D64`;
+- vptr runtime: `0x080A31F0`;
+- adres PROJECT tabeli: `0x080931F0`;
+- RAW tabeli: `0x931F0`.
 
-Stary wpis w `functions.csv` opisujący `0x0801DB31/0x0801DB79` jako potwierdzone GET/SET jest sprzeczny z korektą PASS 18. W dalszym grafie pierwszeństwo ma jawna korekta PASS 18; wpis CSV wymaga oznaczenia jako historyczny/stale.
+RAW `0x931F0` zawiera wpisy:
+`31 db 01 08 / 79 db 01 08 / 00 00 00 00 / 00 00 00 00 / ff 17 06 08`.
 
-## 3. Publication sink i transport CAN TX
+Wynik PASS 19 i późniejszego PASS 124:
+- slot 0 → Thumb runtime `0x0801DB31`, implementacja zaczyna się w RAW `0xDB30`: provider GET(PID, output) — HARD;
+- slot +0x04 → Thumb runtime `0x0801DB79`, implementacja zaczyna się w RAW `0xDB78`: provider SET(PID, value, type) — HARD;
+- slot +0x08 = NULL;
+- slot +0x0C = NULL;
+- slot +0x10 = Thumb pointer `0x080617FF`.
 
-Obiekt sink `0x20008D60` ma vptr `0x080A4544`; slot 0 → `0x0806E59C`. Ta funkcja:
-1. przyjmuje ramkę o identyfikatorze `0x0604`;
-2. kopiuje ramkę do lokalnego bufora `0x14` bajtów;
-3. korzysta z kolejki TX `0x200244EC`;
-4. wysyła przez prymityw kolejki `0x08057224` do ścieżki CanTxTask/CAN2.
+PASS 18 jest więc **superseded** przez PASS 19; nie należy powtarzać jego retraction jako aktualnego stanu.
 
-Niezależny raport CAN object graph potwierdza także:
-- `0x08062AE4` konstruuje ramkę READ DLC=8, command `0x40`, StdId `0x0604`;
-- wywołuje adapter pośrednio przez `[object+0x14]`, a nie bezpośrednim BL do `0x0806E59C`;
-- tabela dispatch `0x08094508` ma slot 5 → `0x0806E59C`, slot 8 → `0x080629FC`;
-- `0x0806E59C` przekazuje ramkę do kolejki TX.
+### Granica semantyki providera
 
-Nie wolno scalać producenta ramki, obiektu adaptera i transportu kolejki w jeden węzeł. To osobne granice architektoniczne.
+GET/SET jako kontrakty interfejsu są zamknięte. Głębsza semantyka persistence/flash/EEPROM nie jest przez to automatycznie zamknięta. Źródło `analiza/NewEstyma/COORDINATION.md` opisuje slot 0 jako odczyt dwóch połówek 16-bitowych przez `0x08014BBA`, związany z backendem flash i strukturami statusowymi `0x200247D4/0x200248D8`; to osobna warstwa do dalszego rozpracowania.
 
-## 4. RX write path — odrębna od READ TX
+### Slot +0x10 — aktualny status po PASS 126 i PASS 131
 
-Dla gałęzi odpowiedzi `0x0584` z warunkiem `data[3] >> 5 == 2` raport wskazuje:
-`0x08062A90 → 0x08062B22 → 0x08011812`.
+- PASS 126 przypisał `0x080617FF` do wnętrza innej funkcji.
+- PASS 131 sprawdził granicę funkcji w RAW `0x517FE`: `0x080617FE` zaczyna się od poprawnego prologu Thumb `0xB510`, a funkcja ma 38 bajtów.
+- Aktualny fakt: slot +0x10 → `0x080617FF` → znormalizowany start `0x080617FE`, osobna funkcja 38 B.
+- Semantyka i kontrakt tej funkcji pozostają OPEN. Nie nazywać jej metodą reset/init bez dalszego dowodu.
 
-Jest to ścieżka przyjęcia odpowiedzi/zapisu parametru, niezależna od producenta ramki READ `0x08062AE4`. Nie utożsamiać:
-- `0x0604` — żądanie READ wychodzące;
-- `0x0584` — odpowiedź/publikacja przychodząca do panelu;
-- RPDO modułów — osobna warstwa sterowania wyjściami.
+## 3. Publication sink i CAN TX — osobna granica
 
-## 5. Otwarte prace
+Sink:
+- obiekt `0x20008D60`;
+- vptr runtime `0x080A4544` / PROJECT `0x08094544`;
+- slot 0 → runtime `0x0807E59D`, implementacja `FUN_0806E59C`.
 
-1. Odtworzyć runtime zawartość provider vtable `0x080A31F0` i rzeczywiste targety pośredniego wywołania `0x0801143C`.
-2. Zmierzyć scheduler expiry → `0x08010FCE` w emulatorze i skorelować z trace.
-3. Ustalić pełną listę PID wybieranych przez `0x0801117C` i reguły publikacji.
-4. Prześledzić pełny RX `0x0584` od dispatcher'a do update parametru.
-5. Oznaczyć historyczny wpis `functions.csv` jako superseded/retracted, bez kasowania surowego źródła.
+`FUN_0806E59C` jest adapterem TX:
+1. przyjmuje ramkę READ o StdId `0x0604`;
+2. kopiuje ramkę do lokalnego bufora 0x14 B;
+3. korzysta z kolejki `0x200244EC`;
+4. przekazuje do prymitywu kolejki `0x08057224` → CanTxTask → CAN2.
 
-## 6. Relacje do dopisania do grafu
+Nie scalać producenta ramki, sinka, kolejki i kontrolera CAN w jeden węzeł.
 
-| From | Relation | To | Confidence | Validation |
-|---|---|---|---|---|
-| Startup `0x080001AC` | CONSTRUCTS | Manager `0x20008D84` | STRONG | STATIC |
-| Manager `0x20008D84` | SCHEDULED_BY | Scheduler `0x200246E8` | STRONG | STATIC |
-| Scheduler loop `0x080147C8` | DISPATCHES_SLOT0 | Manager vtable `0x080A44F0` → `0x08010FCE` | STRONG | STATIC |
-| Manager | REFERENCES_PROVIDER | `0x20008D64` | STRONG | STATIC |
-| Provider | HAS_VPTR | `0x080A31F0` | STRONG | STATIC |
-| Provider | GET/SET_SLOT_TARGET | UNKNOWN | OPEN | — |
-| Manager | REFERENCES_PUBLICATION_SINK | `0x20008D60` | STRONG | STATIC |
-| Sink | VIRTUAL_SLOT0 | `0x0806E59C` | STRONG | STATIC |
-| `0x0806E59C` | QUEUES_TX | `0x200244EC` → `0x08057224` | STRONG | STATIC |
-| READ builder `0x08062AE4` | INDIRECT_CALL | `[object+0x14]` | STRONG | STATIC |
-| RX handler `0x08062A90` | CALLS | `0x08062B22` → `0x08011812` | STRONG | STATIC |
+## 4. READ TX oraz RX write — niezależne ścieżki
 
-## Zasada utrzymania
+READ:
+- poller `0x080629FC`;
+- builder `0x08062AE4` konstruuje DLC=8, command `0x40`, StdId `0x0604`;
+- builder wywołuje adapter pośrednio przez `[object+0x14]`, nie przez bezpośredni BL do `0x0806E59C`;
+- tablica dispatch PROJECT `0x08094508`: slot 5 → `0x0806E59C`, slot 8 → `0x080629FC`.
 
-Każdy wpis musi zachować osobno: obiekt, vptr, slot, target, wywołanie pośrednie, kolejkę i kontroler CAN. Kandydat z wyszukania wskaźników nie staje się potwierdzonym slotem bez konstruktora, runtime vptr-store lub obserwacji rzeczywistego indirect call.
+RX:
+- hardware RX serializer `0x080617DC` czyta mailbox CAN2 FIFO0 i buduje 20-bajtowy rekord;
+- dispatcher `0x08063B80` wywołuje parser `0x08062A90`;
+- odpowiedź StdId `0x0584`, gałąź `data[3] >> 5 == 2`: `0x08062A90 → 0x08062B22 → 0x08011812`.
+
+Rozdzielić:
+- `0x0604`: żądanie READ wychodzące;
+- `0x0584`: odpowiedź/publikacja przychodząca do panelu;
+- RPDO modułów: odrębna warstwa sterowania wyjściami.
+
+## 5. Katalogi i przestrzenie indeksów — nie utożsamiać
+
+PASS 124 rozdziela:
+- 260 slotów katalogu parametrów;
+- 568 pozycji mappera;
+- 660 pozycji zakresu wyszukiwania runtime.
+
+660 to granica/zakres wyszukiwania, a nie dowód, że 660 rekordów jest zapełnionych. W modelu runtime rekord ma stride `0x2C`; `0x080115F6` wykonuje lookup w tablicy runtime, a nie jest sam w sobie resolverem PID katalogu 260.
+
+PASS 17/33 wskazują manager `0x20008D84`, provider `0x20008D64`, sink `0x20008D60`; `0x0801143C` rejestruje rekordy runtime. Pełne mapowanie katalog 260 → rekord runtime → provider → CAN/UI nadal wymaga domknięcia.
+
+## 6. Otwarte prace
+
+1. Slot +0x10: rozkodować 38-bajtową funkcję `0x080617FE`, jej argumenty, callerów i kontrakt.
+2. Zweryfikować scheduler expiry → `0x08010FCE` trace'em emulatora.
+3. Dokończyć listę PID wybieranych przez `0x0801117C` i timing publikacji/shadow semantics.
+4. Domknąć 260 katalog → 568 mapper → 660 runtime bez mieszania indeksów.
+5. Oddzielnie prześledzić persistence GET/SET i NVM.
+6. Zbudować pełny RX handler map oraz rozdzielić lokalne write od publikacji `0x0584/0x42`.
+
+## 7. Dowody i hierarchia
+
+PASS 19 supersedes PASS 18 w kwestii address-base i GET/SET. PASS 124 reconciles provider + publication. PASS 126 jest superseded przez PASS 131 wyłącznie w klasyfikacji slot +0x10 jako interior entry; PASS 131 potwierdza osobny start funkcji, ale nie jej semantykę. W razie konfliktu pierwszeństwo ma późniejsza korekta oparta na canonical BIN i poprawnym przeliczeniu RUNTIME/PROJECT/RAW.
