@@ -13,7 +13,7 @@ Przed korektą model v2 miał:
 - 0 zduplikowanych krawędzi o tym samym from/to/relation;
 - każda relacja miała confidence, validation i evidence.
 
-Po korekcie usuwającej nieudowodnione `boiler → nvm` model miał **87 węzłów i 132 relacje** (93 STRONG, 22 MEASURED, 3 INFERENCE, 14 OPEN; 110 STATIC, 20 EMULATED, 2 REAL_DEVICE). Następnie dodano crosswalk settings recovery oraz powiązane relacje; dlatego aktualny stan v2 opisany w `README.md` i eksportach wynosił **89 węzłów i 136 relacji** przed dodaniem licznika schedulera; bieżący stan po tej zmianie to **90 węzłów i 138 relacji**. W obu etapach: 0 dangling edges i brak zduplikowanych ID/krawędzi.
+Po korekcie usuwającej nieudowodnione `boiler → nvm` model miał **87 węzłów i 132 relacje** (93 STRONG, 22 MEASURED, 3 INFERENCE, 14 OPEN; 110 STATIC, 20 EMULATED, 2 REAL_DEVICE). Następnie dodano crosswalk settings recovery oraz powiązane relacje; dlatego aktualny stan v2 opisany w `README.md` i eksportach wynosił **89 węzłów i 136 relacji** przed dodaniem licznika schedulera; bieżący stan po dodaniu licznika schedulera to **90 węzłów i 138 relacji**. Po potwierdzeniu konstruktora schedulowanego kotła oraz jego trzech subobiektów aktualny stan wynosi **90 węzłów i 142 relacje** (102 STRONG, 22 MEASURED, 1 INFERENCE, 17 OPEN; 120 STATIC, 20 EMULATED, 2 REAL_DEVICE). W obu etapach: 0 dangling edges i brak zduplikowanych ID/krawędzi.
 
 Usunięto jedną relację, której opis sugerował potwierdzony kierunek funkcjonalny, mimo że była tylko hipotezą z planu: `boiler → nvm (PERSISTS_TO)`. Węzeł `nvm` opisywał PID-y lokalnego odzyskiwania ustawień 0x3722/0x3723, a nie backend flash providera. Nie ma dowodu, że kocioł jako obiekt zapisuje dane do tej procedury. Backend provider GET/SET → flash jest osobną, zamkniętą ścieżką PASS 84. Lokalne odzyskiwanie pozostaje osobnym węzłem `settings_recovery` z relacją OPEN do managera.
 
@@ -21,7 +21,7 @@ Usunięto jedną relację, której opis sugerował potwierdzony kierunek funkcjo
 
 ### edges_v2.csv
 
-- 136 rekordów danych w aktualnym eksporcie (pierwotny eksport po korekcie miał 132, przed dodaniem crosswalk settings recovery);
+- 142 rekordy danych w aktualnym eksporcie (138 przed potwierdzeniem parent constructor kotła);
 - 12 pól w nagłówku i w każdym rekordzie;
 - eksport odtworzony z `functional_graph_v2.json`, z prawidłowym quotingiem CSV.
 
