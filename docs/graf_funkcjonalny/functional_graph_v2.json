@@ -988,10 +988,10 @@
       "from": "scheduler_loop",
       "to": "can_poller",
       "relation": "SCHEDULES",
-      "confidence": "MEASURED",
-      "validation": "EMULATED",
-      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-43-CAN-BOOT-TRAFFIC-NODE-TABLE-2026-11-23.md; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
-      "condition": "PASS 43: +4=1 reload, +5=30 initial countdown; first traffic after ~3.3 s; exact constructor/base-ctor chain and period interpretation remain OPEN",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "raw Thumb xref scan canonical BIN; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md §SCHED-003; PASS 43",
+      "condition": "constructor 0x080103EC calls base scheduler constructor at 0x08014824 from 0x080103F6 with r1=30; base ctor stores +4=1 reload, +5=30 countdown and registers via 0x0801478C; slot0 0x080629FC",
       "ram": "0x2002466C",
       "firmware_address": "0x080147C8"
     },
@@ -1436,7 +1436,7 @@
     }
   ],
   "known_gaps": [
-    "Pełny inwentarz obiektów schedulera nadal OPEN: parameter manager i RTC mają statycznie potwierdzony łańcuch rejestracji; CAN poller 0x2002466C ma potwierdzony vptr/slot0 i emulacyjny dowód udziału, ale dokładny base-ctor chain oraz okres/countdown są częściowo OPEN. Wcześniejszy szacunek ~227 nie jest zweryfikowaną liczbą.",
+    "Pełny inwentarz schedulera nadal OPEN: manager, RTC i CAN poller mają statycznie potwierdzone łańcuchy; 54 raw BL/B.W xrefs do base constructor w 47 funkcjach czekają na klasyfikację callsite→instancja. Wcześniejszy szacunek ~227 nie jest zweryfikowaną liczbą.",
     "Brak automatycznego R/W PID dla wszystkich ticków i ich callee; macierz 655 nie jest mapą callerów.",
     "Normalna ścieżka kanał wyjściowy → dispatcher/encoder → bajty RPDO pozostaje OPEN; mapa 22/22 dotyczy testów wyjść w emulatorze.",
     "Integracja bufora jako instancji listy agregatora kotła pozostaje INFERENCE, mimo że kaskada jawnie czyta stan i energię bufora.",
