@@ -149,7 +149,7 @@ Wszystkie powyższe liczniki zostały ponownie odczytane z plików repozytorium.
 
 ### 8.2. Reconciliacja inwentarza schedulera
 
-Migawka RAM emulatora potwierdza **228 unikalnych instancji, 54 klasy vptr i 51 unikalnych celów slot0**. 146 instancji ma przypisaną rolę, 82 pozostają bez etykiety; role_hint jest wypełnione dla 21 z 54 klas.
+Migawka RAM emulatora potwierdza **228 unikalnych instancji, 54 klasy vptr i 54 unikalne runtime tick targets**. 146 instancji ma przypisaną rolę, 82 pozostają bez etykiety; role_hint jest wypełnione dla 21 z 54 klas. Osobny statyczny `scheduler_slot0_inventory.csv` zawiera 51 unikalnych kandydatów slot0.
 
 To wynik jednej deterministycznej konfiguracji emulatora — nie maksymalna liczba obiektów dla wszystkich wariantów sprzętu. Nie wolno mieszać tej liczby z 54 statycznymi odwołaniami BL/B.W do konstruktora bazowego ani z 69 kandydatami zapisu vptr. Te zbiory opisują różne poziomy dowodu.
 
