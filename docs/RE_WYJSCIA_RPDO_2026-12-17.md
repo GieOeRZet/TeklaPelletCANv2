@@ -1,13 +1,13 @@
 # Mapa wyjść testowych → ramki RPDO (pomiar na naszym emulatorze, 2026-12-17)
 
-Źródło: nasz emulator `UiSession` (Unicorn, FW2213TK), skrypt `analiza/tools/outtest_rpdo_map.py`, dane `analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/outputs_rpdo_map.json` (22/22). Metoda: rozruch, heartbeat modułów `0x56/0x57`, baza ramek TX po 6500 tikach, wymuszenie PID testu = 2 (ZAŁ) przez RX `0x584`, 6500 tików, różnica ramek względem bazy (ramki `0x584/0x6xx` pominięte). Etykieta: **MEASURED (emulator)**. Wynik zgodny we wszystkich 22 pozycjach z mapą z `estyma_re` (`PROTOKOL_CAN.md` §7c), którą potraktowałem jako hipotezę do sprawdzenia; nic nie zapisano do prawdziwego kotła ani modułów.
+Źródło: nasz emulator `UiSession` (Unicorn, FW2213TK), skrypt `analiza/tools/outtest_rpdo_map.py`, dane `analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/outputs_rpdo_map.json` (22 pozycji; 20 z bezpośrednią różnicą ramki, 2 bez różnicy). Metoda: rozruch, heartbeat modułów `0x56/0x57`, baza ramek TX po 6500 tikach, wymuszenie PID testu = 2 (ZAŁ) przez RX `0x584`, 6500 tików, różnica ramek względem bazy (ramki `0x584/0x6xx` pominięte). Etykieta: **MEASURED (emulator)** dla 20 pozycji, w których wymuszenie spowodowało różnicę ramek (łącznie 28 różnic ramek). Dwie pozycje — pompa CO1 (`0x229D`) i pompa kotłowa (`0x2286`) — nie zmieniły ramki, ponieważ odpowiadające im bity były już aktywne w bazie. Ich mapowanie nie zostało w tym przebiegu niezależnie wyizolowane; nie zaliczam ich do 20 bezpośrednio zmierzonych mapowań. Wynik dla pozostałych pozycji jest zgodny z mapą z `estyma_re` (`PROTOKOL_CAN.md` §7c), którą potraktowałem jako hipotezę do sprawdzenia. Nic nie zapisano do prawdziwego kotła ani modułów.
 
 ## Mapa (wartość testu 2 = wymuszone ZAŁ)
 Baza `0x256` = `22 08 20 00` (pompa CO1 `B0 0x02` i pompa kotła `B0 0x20` są ZAŁ w bazie — dlatego test = 2 nie zmienia ramki; ich bit gaśnie przy teście = 1).
 
 | wyjście (PID testu) | ramka | bajt.bit / wartość |
 |---|---|---|
-| Pompa CO1 (`0x229D`) | `0x256` | B0 0x02 (w bazie ZAŁ) |
+| Pompa CO1 (`0x229D`) | `0x256` | B0 0x02 (w bazie ZAŁ; **brak różnicy — mapowanie nieizolowane**) |
 | Mieszacz CO1 (`0x214A`) | `0x256` | B0 0x04 (kierunek 2; `22`→`26`) |
 | Pompa CWU (`0x2296`) | `0x256` | B0 0x10 (`22`→`32`) |
 | Pompa kotła (`0x2286`) | `0x256` | B0 0x20 (w bazie ZAŁ) |
@@ -37,3 +37,10 @@ Baza `0x256` = `22 08 20 00` (pompa CO1 `B0 0x02` i pompa kotła `B0 0x20` są Z
 - Podajniki w prawdziwym panelu są impulsowe (test podajnika zasobnika kasuje się po ok. 1 s w `0x08063F88`); w emulatorze bit pojawił się po wymuszeniu w oknie 6500 tików.
 - Wartość testu = 1 (wymuś WYŁ) nie była tu mierzona.
 - Kodu, który składa te ramki z logiki (`0x08063F88` i klasy wyjść) nie czytałem — mapa jest empiryczna. Dla sterownika zastępczego wystarcza: komenda wyjścia = bity powyżej w ramkach RPDO modułu o danym węźle.
+
+
+## Korekta pokrycia testu (audyt 2026-12-17)
+
+Ponowne zliczenie pliku JSON potwierdza 22 wpisy testowe, ale tylko **20 wpisów ma co najmniej jedną różnicę ramki**. Łącznie zapisano 28 różnic ramek. Dwa wpisy bez różnicy to pompa kotłowa (PID testu 0x2286) i pompa CO1 (PID testu 0x229D). W obu przypadkach odpowiednie bity są już ustawione w ramce bazowej 0x256 = 22 08 20 00. Wartość testu 2 nie wywołała więc obserwowalnej zmiany. Nie jest to dowód, że PID nie działa; jest to brak izolującego eksperymentu dla tych dwóch wyjść.
+
+W konsekwencji określenie „22/22 mapowane” należy czytać wyłącznie jako 22 pozycje opisane w tabeli, a nie 22 niezależnie zmierzone różnice. W grafie v2 krawędź testowa ma warunek: 20/22 bezpośrednio zaobserwowanych, 2/22 nierozstrzygnięte przez różnicę bazową. Do domknięcia tych dwóch przypadków potrzebna jest zmiana bazowego stanu wyjścia albo test wartości 1 (wymuś WYŁ), przy zachowaniu tego samego pomiaru różnicowego.
