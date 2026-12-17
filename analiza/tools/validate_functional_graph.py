@@ -163,7 +163,7 @@ def main() -> None:
         if class_by_vptr.get(vptr, {}).get("role_hint") != role:
             fail(f"{vptr}: class role_hint does not match {role}")
 
-    semantic_fields, semantic_rows = read_csv(GRAPH / "scheduler_semantic_fields_v2.csv", 44)
+    semantic_fields, semantic_rows = read_csv(GRAPH / "scheduler_semantic_fields_v2.csv", 42)
     expected_semantic_fields = [
         "idx", "this_runtime", "vptr_runtime", "tick_runtime", "known_role", "field_profile",
         "provider_pointer", "selector_raw", "selector_u8", "state", "previous_state",
