@@ -84,7 +84,7 @@ The earlier conclusion in §3 that the complete scheduler instance count was unk
 Measured result for this single emulator configuration:
 - 228 unique object pointers in the vector at 0x200246F0;
 - 54 vptr classes and 51 unique slot0 targets;
-- 15 known-role instances, 213 unassigned;
+- 125 known-role/class-labeled instances, 103 unassigned;
 - reload=1 for all 228; countdown snapshot 227×1 and 1×208.
 
 The snapshot vector is grounded in FUN_08014764/FUN_0801478C/FUN_080147C8: scheduler state 0x200246E8, vector base +8, begin/end fields 0x200246F4/0x200246F8. It is not inferred from constructor xref count.
