@@ -846,7 +846,7 @@
     }
   ],
   "known_gaps": [
-    "Pełny inwentarz obiektów schedulera nadal OPEN: potwierdzone są manager 0x20008D84 i RTC 0x20008D1C; wcześniejszy szacunek ~227 nie jest zweryfikowaną liczbą.",
+    "Pełny inwentarz obiektów schedulera nadal OPEN: parameter manager i RTC mają statycznie potwierdzony łańcuch rejestracji; CAN poller 0x2002466C ma potwierdzony vptr/slot0 i emulacyjny dowód udziału, ale dokładny base-ctor chain oraz okres/countdown są częściowo OPEN. Wcześniejszy szacunek ~227 nie jest zweryfikowaną liczbą.",
     "Brak automatycznego R/W PID dla wszystkich ticków i ich callee; macierz 655 nie jest mapą callerów.",
     "Normalna ścieżka kanał wyjściowy → dispatcher/encoder → bajty RPDO pozostaje OPEN; mapa 22/22 dotyczy testów wyjść w emulatorze.",
     "Integracja bufora jako instancji listy agregatora kotła pozostaje INFERENCE, mimo że kaskada jawnie czyta stan i energię bufora.",
