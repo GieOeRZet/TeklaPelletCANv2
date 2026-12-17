@@ -66,9 +66,9 @@ def status():
 
 out = {'functional_graph_v2_full.mmd': mmd(), 'STATUS.md': status(), 'edges_v2.csv': edges_csv()}
 if '--check' in sys.argv:
-    bad = [n for n, t in out.items() if not os.path.exists(os.path.join(G, n)) or open(os.path.join(G, n)).read() != t]
+    bad = [n for n, t in out.items() if not os.path.exists(os.path.join(G, n)) or open(os.path.join(G, n), newline='').read() != t]
     print('NIEAKTUALNE:' if bad else 'OK: pliki wygenerowane sa aktualne', *bad)
     sys.exit(1 if bad else 0)
 for n, t in out.items():
-    open(os.path.join(G, n), 'w').write(t)
+    open(os.path.join(G, n), 'w', newline='').write(t)
 print('zapisano', *out)
