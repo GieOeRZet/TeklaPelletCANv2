@@ -26,7 +26,7 @@ Pętla pobiera obiekt z listy, obsługuje licznik okresu w bazowej części obie
 
 ### Globalny licznik przebiegów i otwarty outer caller
 
-`FUN_080147C8` kończy każdy przebieg inkrementacją `*DAT_08014820`. W canonical BIN literal pool pod PROJECT `0x08014820` zawiera wskaźnik RAM `0x200248DC`; odczyt Thumb LDR w `FUN_080147C64`/kodzie schedulera wskazuje na ten sam globalny licznik. Niezależny odczyt w `FUN_0805926C` (power PID; LDR pod `0x08059270`, literal `0x08059424`) używa RAM `0x200248DC` i zwraca bez kroku, gdy `counter % 600 != 0`. Zatem próg 600 oznacza 600 przebiegów globalnego schedulera, a nie potwierdzone 600 sekund.
+`FUN_080147C8` kończy każdy przebieg inkrementacją `*DAT_08014820`. W canonical BIN literal pool pod PROJECT `0x08014820` zawiera wskaźnik RAM `0x200248DC`; odczyt Thumb LDR wewnątrz `FUN_080147C8` wskazuje na ten sam globalny licznik. Niezależny odczyt w `FUN_0805926C` (power PID; LDR pod `0x08059270`, literal `0x08059424`) używa RAM `0x200248DC` i zwraca bez kroku, gdy `counter % 600 != 0`. Zatem próg 600 oznacza 600 przebiegów globalnego schedulera, a nie potwierdzone 600 sekund.
 
 Pełny skan canonical BIN pod kątem bezpośrednich instrukcji Thumb-2 `BL` i `B.W` kierujących do `0x080147C8` nie zwrócił żadnego trafienia. Nie znaleziono też bezpośredniego słowa wskaźnikowego `0x080147C9` w obrazie. To nie wyklucza wywołania przez mechanizm pośredni, callback/RTOS albo adres obliczany w runtime. **Outer caller i częstotliwość dispatchu pozostają OPEN**; nie przypisujemy okresu zegarowego na podstawie samego progu 600.
 
