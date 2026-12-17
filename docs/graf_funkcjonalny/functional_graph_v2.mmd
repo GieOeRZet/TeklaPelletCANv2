@@ -70,6 +70,9 @@ flowchart TD
     PCACHE -->|"provider GET +0x08/+0x0C"| PROVIDER_IF
     LOOP --> CALLBACK["Periodic callback dispatcher · 1 · every 10 ticks"]
     LOOP --> AUXCLS["Auxiliary scheduler class · 1 · role OPEN"]
+    LOOP --> ALMON["Alarm state monitor · 7 · vptr 0x0808B810"]
+    LOOP --> CANWD["CAN module watchdog · 9 · vptr 0x0808B7A0"]
+    LOOP --> CANIN["CAN input value tracker · 5 · vptr 0x080A1C00"]
     LOOP --> FUELMON["Fuel monitor · 0x08054104 · RAM 0x20022300"]
     LOOP --> FUELSTORE["Fuel store monitor · 0x0806423C · RAM 0x20022238"]
     FUELSTORE --> API
