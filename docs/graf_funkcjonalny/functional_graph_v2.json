@@ -154,7 +154,7 @@
     },
     {
       "id": "rpdo_test",
-      "label": "Mapa testów wyjść 22/22 (emulator)"
+      "label": "Mapa testów wyjść: 22 pozycji, 20 z różnicą ramki, 2 baseline-only"
     },
     {
       "id": "rpdo",
@@ -607,8 +607,8 @@
       "relation": "MAPS_TO",
       "confidence": "MEASURED",
       "validation": "EMULATED",
-      "evidence": "docs/RE_WYJSCIA_RPDO_2026-12-17.md",
-      "condition": "test mapping 22/22; not full automatic path",
+      "evidence": "docs/RE_WYJSCIA_RPDO_2026-12-17.md; audyt ponownego zliczenia outputs_rpdo_map.json 2026-12-17",
+      "condition": "20/22 wpisów ma bezpośrednią różnicę ramek (28 różnic); pompa CO1 0x229D i pompa kotłowa 0x2286 bez różnicy, bo bity były aktywne w bazie; nie jest to normalna ścieżka automatyki",
       "can": "0x256,0x356,0x456,0x201,0x556"
     },
     {
