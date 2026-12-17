@@ -56,7 +56,7 @@ flowchart TD
 
 **Uwaga:** linia od wirtualnego settera kanału do konkretnych ramek RPDO jest celowo przerywana. Znamy abstrakcyjny interfejs i osobno mamy pomiar testowy ramek; nie mamy jeszcze dowodu łączącego konkretną instancję kanału, jej vtable slot 2 i kod składający normalne RPDO. Nie wolno scalać tych dwóch źródeł w jedną krawędź HARD.
 
-## 3. CAN i warstwa danych
+## 3. Scheduler obiektów — domknięty mechanizm, otwarty nadrzędny caller\n\n- Base constructor `FUN_08014824` ustawia bazowy vptr, pola okresu/licznika `object+0x04/+0x05`, inicjalizuje scheduler state i rejestruje obiekt przez `FUN_0801478C`. **HARD/STATIC**.\n- `FUN_0801478C` wstawia obiekt do dynamicznej listy schedulera (helpery `FUN_08017DCE`, `FUN_08017DD8`, `FUN_08017DE8`). Scheduler state: `0x200246E8`, pola listy +0x04/+0x08/+0x0C. **HARD/STATIC**.\n- `FUN_080147C8` iteruje listę, dekrementuje licznik obiektu, a po osiągnięciu zera pobiera `object->vptr[0]` i wykonuje `BLX`; następnie odnawia licznik z `object+0x04`. **HARD/STATIC**.\n- Potwierdzony przykład: konstruktor CO1 `0x080802DC` wywołuje base scheduler constructor `0x08014824` z `r1=30`, a slot 0 jego vtable wskazuje tick CO1 `0x0806E3C4`; analogiczne subobiekty pompy i mieszacza mają własne schedulowane konstruktory. **HARD/STATIC** dla konstruktorów i vptr.\n- **OPEN:** kto/który task wywołuje `FUN_080147C8`, z jaką częstotliwością, i pełna lista aktywnych obiektów z ich okresami. Nie wolno przeliczać `r1=30` na sekundy bez potwierdzenia częstotliwości nadrzędnego dispatchera.\n\n## 4. CAN i warstwa danych
 
 ### 3.1 Odbiór
 
@@ -73,7 +73,7 @@ flowchart TD
 - Lokalny zapis parametru: `FUN_08011812` waliduje i zapisuje wartość rekordu; `FUN_0801117C` wykrywa różnicę local/shadow i buduje publikację `0x0584`; +0x7180 prowadzi do sink `0x20008D60`, slot 0 sinka do `FUN_0806E59C`; TX queue/CAN2. **HARD/STATIC — zamknięty most maszynowy**.
 - To jest ścieżka zapisu parametru/publikacji, a nie dowód na tor wyjść fizycznych (RPDO). Tych dwóch mechanizmów nie łączyć.
 
-## 4. Zapotrzebowanie cieplne — główny tor sterowania kotłem
+## 5. Zapotrzebowanie cieplne — główny tor sterowania kotłem
 
 ### 4.1 Obieg CO1
 
@@ -112,7 +112,7 @@ flowchart TD
 - `0x2005=0` lub `0x2006=0` wymusza 7. Wynik ≠7 jest ograniczany przez dolny/górny limit obiektu. Dokładne znaczenie pól limitów jest **INFERENCE**.
 - Korekta istotna: brak odbiorników = 7, nie 60. 60 może wynikać z dolnego limitu dla aktywnego żądania o niższej temperaturze.
 
-## 5. Kocioł i palnik
+## 6. Kocioł i palnik
 
 ### 5.1 Decyzja trybu
 
@@ -134,7 +134,7 @@ flowchart TD
 - Tor dmuchawy w modulacji: krzywa `0x2261..0x2265` od mocy BO+0xF0 + korekta `0x2273` + korekta tlenu BO+0x156, clamp 1..100; zapis BO+0x4E. Pomiar cyklu zgodny z wyliczeniem.
 - Kto dokładnie wywołuje krok regulatora w cyklu schedulerowym i źródło zadanej `[PID object+0x1C]` nadal **OPEN**.
 
-## 6. Pompy, mieszacze, solar i kaskada
+## 7. Pompy, mieszacze, solar i kaskada
 
 ### 6.1 Sterowniki generyczne
 
@@ -155,24 +155,24 @@ flowchart TD
 - Wyjście poziomu wybiera żądanie `0x2211` bufora dla master/slave lub 7. CANopen SDO do slave node 5/6/7 jest zmierzone w emulatorze; dokładna korelacja wartości poziomu z wartością zapisywaną do `0x3004:01` pozostaje **OPEN**.
 - U właściciela kaskada wyłączona; brak live potwierdzenia dynamiki.
 
-## 7. Alarmy — sprzężenie z logiką
+## 8. Alarmy — sprzężenie z logiką
 
 - API alarmowe: raise `FUN_08015198(obiekt,kod)`, clear `FUN_08015104(obiekt,kod)`, active bit 16 `FUN_0801516C`, unacknowledged bit 17 `FUN_08015134`. Poprzednie pomylenie active/unacknowledged jest **REJECTED**.
 - Alarmy są wyzwalane w podsystemach źródłowych (np. kocioł, palnik, CWU, bufor, solar, paliwo, magazyn) i część z nich wpływa z powrotem na decyzję trybu palnika.
 - Przykłady HARD: alarm 2 kocioł >90 °C / clear <88 °C; alarm 5 wejście STB; alarmy 4/6 czujnik/przegrzanie palnika; 30 CWU; 31/32 bufor; 40–42 solar; 50/51 progi paliwa; 139/140/131 cykl palnika.
 - Nie ma jeszcze pełnej macierzy: alarm -> wszystkie callsite'y -> wpływ na obiekt nadrzędny -> zachowanie palnika/wyjść. Nie zamykać całej warstwy alarmów.
 
-## 8. Wyjścia fizyczne — rozdzielenie dwóch dowodów
+## 9. Wyjścia fizyczne — rozdzielenie dwóch dowodów
 
 1. **Normalny tor automatyki:** pompa/mieszacz -> kanał wyjściowy -> virtual setter slot 2. Dalsza implementacja kanału, dispatcher i serializacja normalnych RPDO **OPEN**.
 2. **Tor testu wyjść:** pomiar emulatora wymusił 22 PID testowe; 20 pozycji spowodowało obserwowalną różnicę w 28 ramkach, dwie (pompa kotła `0x2286`, pompa CO1 `0x229D`) nie miały różnicy, bo bity były już aktywne w bazie. To **MEASURED/EMULATOR**, nie pełne 22/22 niezależne mapowania.
 3. Mapa testowa nie jest dowodem, że normalna automatyka używa dokładnie tego samego call path, choć wynikowe kanały mogą być wspólne.
 
-## 9. Główne luki blokujące zamknięcie grafu
+## 10. Główne luki blokujące zamknięcie grafu
 
 | ID | Luka | Dlaczego blokuje | Następny dowód wymagany |
 |---|---|---|---|
-| G01 | Scheduler globalny: kto woła ticki obiektów i w jakiej kolejności | Bez tego nie ma rzeczywistego grafu wykonania/czasu | od dispatcher tasków/FreeRTOS i list schedulerowych do slot0 vtable dla każdej instancji |
+| G01 | Nadrzędny caller `FUN_080147C8`, częstotliwość dispatchu i komplet instancji schedulera | Mechanizm listy i slot0 jest znany, ale nie znamy zegara nadrzędnego ani pełnego runtime membership | znaleźć caller `FUN_080147C8`, jego task/timer i odtworzyć listę obiektów z okresami |
 | G02 | Wyjściowy kanał: vtable slot2 implementacje | Nie znamy krawędzi automatyka -> konkretne RPDO | odzyskać wszystkie vtable kanałów, konstruktorów i BLX targetów |
 | G03 | Mapowanie instancji pomp/mieszaczy na kanały i PID | Nie da się połączyć logiki CO/CWU/bufora z fizycznym wyjściem | śledzenie konstruktorów i wskaźników dla każdej instancji |
 | G04 | CAN RX -> konkretne rekordy PID dla wszystkich węzłów/ramek | Niepełna ścieżka wejść do regulatorów | mapa dispatcher->handler->offset->PID dla wszystkich obiektów |
@@ -185,16 +185,16 @@ flowchart TD
 | G11 | Obiekty bufora i źródła ciepła CWU | Źródła S i flagi ready niezamknięte | śledzenie writerów wskaźników/pól w konstruktorach i tickach |
 | G12 | CO2..CO4 i wszystkie warianty kotła | CO1 nie dowodzi identyczności wszystkich instancji | konstruktory, parametry i mapowanie slotów dla każdej instancji |
 
-## 10. Priorytet dalszej analizy (kolejność prac)
+## 11. Priorytet dalszej analizy (kolejność prac)
 
-1. **G01 + G02 + G03** — domknąć scheduler oraz virtual dispatch kanału wyjściowego; to klucz do grafu wykonawczego end-to-end.
+1. **G01 + G02 + G03** — znaleźć nadrzędny caller schedulera i domknąć virtual dispatch kanału wyjściowego; to klucz do grafu wykonawczego end-to-end.
 2. **G06** — zamknąć caller PID i źródło setpoint.
 3. **G04 + G07** — pełne wejścia CAN i wszystkie rekordy agregatora.
 4. **G05 + G11 + G12** — pola warunków kotła, źródła ciepła, instancje CO2..4.
 5. **G09** — korelacja kaskady i SDO.
 6. **G10** — domknięcie alarmów i ich wpływu.
 
-## 11. Źródła szczegółowe
+## 12. Źródła szczegółowe
 
 - `docs/RE_CAN_PANEL_PARAMETRY_2026-12-08.md`
 - `docs/RE_PALNIK_Z_KODU_2026-12-16.md`
@@ -210,10 +210,10 @@ flowchart TD
 - `docs/RE_WYJSCIA_RPDO_2026-12-17.md`
 - `docs/RE_BINARKA_PELNA_PODSUMOWANIE.md`
 
-## 12. Kryterium zamknięcia
+## 13. Kryterium zamknięcia
 
 Graf można oznaczyć jako **CLOSED** dopiero po:
-- odzyskaniu call path scheduler -> każda aktywna instancja -> tick;
+- odzyskaniu nadrzędnego call path do schedulera oraz listy aktywnych instancji -> slot0/tick z ich rzeczywistymi okresami;
 - odzyskaniu virtual dispatch kanałów i połączeniu go z konkretnymi ramkami RPDO;
 - przypisaniu wszystkich istotnych wejść CAN i rekordów PID;
 - zamknięciu źródeł zadanych/temperatur i list odbiorników;
