@@ -49,6 +49,15 @@ flowchart TD
     PM --> PROVIDER["Provider GET/SET"]
     PM --> SINK["Publication sink"]
   end
+  subgraph SAFETY["ALARMY / NADZÓR"]
+    API["Alarm API · raise/clear/active/ack"] --> ALR["Rejestr alarmów · bit16/bit17"]
+    FUEL["Paliwo · alarmy 50/51"] --> API
+    WX --> API
+    BLA["Warunki alarmów kotła · 2/5/53"] --> API
+    ALR --> SUP["Nadzorca palnika · alarmy 4/6/51/200/201"]
+    SUP --> STATES
+    ALR --> MODE
+  end
   subgraph OUTPUTS["WYJŚCIA / GRANICA DOWODU"]
     CO --> PUMP["Sterownik pompy"]
     CO --> MIX["Sterownik mieszacza"]
