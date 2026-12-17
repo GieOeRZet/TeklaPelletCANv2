@@ -198,7 +198,7 @@
     },
     {
       "id": "nvm",
-      "label": "NVM PID 0x3722/0x3723; flash 0x08008000/0x0800C000"
+      "label": "User-facing save/restore PID 0x3722/0x3723 (separate from provider flash backend)"
     },
     {
       "id": "solar_state",
@@ -242,7 +242,10 @@
       "id": "provider",
       "label": "Provider GET/SET",
       "layer": "runtime",
-      "ram": "0x20008D64"
+      "ram": "0x20008D64",
+      "vtable_runtime": "0x080A31F0",
+      "vtable_project": "0x080931F0",
+      "backend": "local nonvolatile flash persistence"
     },
     {
       "id": "publication_sink",
@@ -472,6 +475,53 @@
       "firmware_address": "0x08057224",
       "runtime_address": "0x08067224",
       "notes": "Queue handle is R0; caller determines which queue is used."
+    },
+    {
+      "id": "provider_get",
+      "label": "Persistent provider GET · slot0 · 0x0800DB30",
+      "layer": "persistence",
+      "firmware_address": "0x0800DB30",
+      "vtable_runtime": "0x080A31F0",
+      "slot": 0,
+      "notes": "Reads two u16 halves through flash lookup; returns combined u32 and lookup status."
+    },
+    {
+      "id": "provider_set",
+      "label": "Persistent provider SET · slot1 · 0x0800DB78",
+      "layer": "persistence",
+      "firmware_address": "0x0800DB78",
+      "vtable_runtime": "0x080A31F0",
+      "slot": 1,
+      "notes": "Typed write selectors 1..5; passes validated encoded value to flash write path."
+    },
+    {
+      "id": "flash_lookup",
+      "label": "Flash record lookup · 0x08014BBA",
+      "layer": "persistence",
+      "firmware_address": "0x08014BBA",
+      "notes": "Searches persistent flash table; handles sentinel 0xEEEE and status 0xAB."
+    },
+    {
+      "id": "flash_update",
+      "label": "Flash typed write · 0x08014C14 → 0x08014CC0",
+      "layer": "persistence",
+      "firmware_address": "0x08014C14",
+      "notes": "Provider SET storage path after type encoding and validation."
+    },
+    {
+      "id": "flash_state",
+      "label": "Flash validation/commit · 0x08014C58 / 0x08014888",
+      "layer": "persistence",
+      "firmware_address": "0x08014888",
+      "notes": "Validates flash area and performs flash-state transition/commit."
+    },
+    {
+      "id": "provider_flash_store",
+      "label": "Persistent parameter table · 0x08008000 / 0x0800C000",
+      "layer": "persistence",
+      "flash_base": "0x08008000",
+      "secondary_flash_base": "0x0800C000",
+      "ram_bookkeeping": "0x200247D4,0x200248D8"
     }
   ],
   "edges": [
@@ -1739,6 +1789,80 @@
       "evidence": "docs/RE_SEZON_I_TEMP_ZEWN_Z_KODU_2026-12-16.md; docs/RE_ALARMY_WARUNKI_2026-12-14.md",
       "condition": "external temperature input validity conditions include alarm 36/250; seasonal predicate is separate from sensor alarm state",
       "firmware_address": "0x080286AE"
+    },
+    {
+      "from": "provider",
+      "to": "provider_get",
+      "relation": "VTABLE_SLOT0",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "AUTONOMOUS-PASS-84-PROVIDER-FLASH-PERSISTENCE-2026-11-23.md",
+      "condition": "provider vtable runtime 0x080A31F0 slot0 -> 0x0801DB31 / PROJECT implementation 0x0800DB30"
+    },
+    {
+      "from": "provider",
+      "to": "provider_set",
+      "relation": "VTABLE_SLOT1",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "AUTONOMOUS-PASS-84-PROVIDER-FLASH-PERSISTENCE-2026-11-23.md",
+      "condition": "provider vtable runtime 0x080A31F0 slot1 -> 0x0801DB79 / PROJECT implementation 0x0800DB78"
+    },
+    {
+      "from": "provider_get",
+      "to": "flash_lookup",
+      "relation": "CALLS_TWICE",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "AUTONOMOUS-PASS-84-PROVIDER-FLASH-PERSISTENCE-2026-11-23.md",
+      "condition": "two 16-bit flash lookups are combined into one 32-bit value; sentinel 0xEEEE and status 0xAB handled",
+      "firmware_address": "0x08014BBA"
+    },
+    {
+      "from": "flash_lookup",
+      "to": "provider_flash_store",
+      "relation": "LOOKS_UP_RECORD",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "AUTONOMOUS-PASS-84-PROVIDER-FLASH-PERSISTENCE-2026-11-23.md",
+      "condition": "primary flash 0x08008000; secondary region 0x0800C000; bookkeeping 0x200247D4/0x200248D8"
+    },
+    {
+      "from": "provider_set",
+      "to": "flash_update",
+      "relation": "CALLS_TYPED_WRITE_PATH",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "AUTONOMOUS-PASS-84-PROVIDER-FLASH-PERSISTENCE-2026-11-23.md",
+      "condition": "type selectors 1..5; typed encoding; FUN_08014C14 -> FUN_08014CC0",
+      "firmware_address": "0x08014C14"
+    },
+    {
+      "from": "flash_update",
+      "to": "flash_state",
+      "relation": "VALIDATES_AND_COMMITS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "AUTONOMOUS-PASS-84-PROVIDER-FLASH-PERSISTENCE-2026-11-23.md",
+      "condition": "FUN_08014C58 validates flash area; FUN_08014888 performs flash-state transition/commit"
+    },
+    {
+      "from": "flash_state",
+      "to": "provider_flash_store",
+      "relation": "COMMITS_TO",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "AUTONOMOUS-PASS-84-PROVIDER-FLASH-PERSISTENCE-2026-11-23.md",
+      "condition": "persistent parameter records in flash regions 0x08008000 and 0x0800C000"
+    },
+    {
+      "from": "provider",
+      "to": "flash_state",
+      "relation": "INITIALIZES_FLASH_STATE",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "AUTONOMOUS-PASS-84-PROVIDER-FLASH-PERSISTENCE-2026-11-23.md",
+      "condition": "provider constructor PROJECT 0x0800DB08 calls FUN_08014870 and FUN_08014A70, then clears a flash-state flag; exact recovery semantics remain open"
     }
   ],
   "known_gaps": [
@@ -1760,7 +1884,8 @@
     "Fuel-store monitor slot0 0x0806423C is scheduler-derived and produces alarms 150/151; exact object RAM and configured I/O channel pointer remain OPEN.",
     "Of 54 raw base-ctor BL/B.W callsites in 54 smallest function ranges, 52 containing functions are marked executed=1 and two executed=0 (CO1 candidate and one NVM method). 69 vptr-store candidates map to 51 unique slot0 targets; 67 candidate rows are in executed=1 functions. Exact this→RAM mapping and semantic labels for the remaining slot0 methods are still OPEN.",
     "Pump channel virtual setter is now statically located at FUN_080696B6 (vtable slot 2), but the concrete channel vtable/slot2 target and its mapping into output dispatcher/RPDO are not yet traced.",
-    "The local publication probe observed a 0x0584/0x42 record at generic queue-send 0x08067224 but did not capture R0; association with CAN queue 0x200244EC remains OPEN. The trace probe is prepared but not executed."
+    "The local publication probe observed a 0x0584/0x42 record at generic queue-send 0x08067224 but did not capture R0; association with CAN queue 0x200244EC remains OPEN. The trace probe is prepared but not executed.",
+    "Provider GET/SET → flash persistence is now STRONG/STATIC from PASS84. Remaining persistence gaps: full PID/catalog/runtime-key to flash-record mapping, slot +0x10 semantics, and user-facing PID 0x3722/0x3723 save/restore linkage."
   ],
   "graph_revision": 2,
   "updated_from_commit": "edf47ccd4b5ba4d42e5214d64bab61631e6c2df2"
