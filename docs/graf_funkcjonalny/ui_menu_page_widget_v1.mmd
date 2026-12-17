@@ -1,0 +1,27 @@
+flowchart TD
+  ROOT["Root MenuTree table\n0x08042348 · 21×6 B"] --> BUILD["Row builder\n0x0804BB42"]
+  BUILD --> ROWS["MenuRow array\nobject+0x42C · stride 0x274"]
+  ACCESS["Access/PIN level"] --> GATE["Access construction gate\nrows 0..14 always; 15..20 if access != 0"]
+  GATE --> ROWS
+  ROWS --> SELECT["Selection resolver\n0x0807EB00"]
+  SELECT --> CLASS["Runtime class table\n0x20005EF0[index]"]
+  CLASS --> DISPATCH["Class dispatcher\n0x0803C064 · TBB 0..20"]
+  CONFIG["Install capability PIDs\n0x2105 / 0x2106 / 0x2108 / 0x2107"] --> CAP["Capability resolver\n0x0803C178"]
+  DISPATCH --> CAP
+  CAP --> ELIG["Eligible / visible state"]
+  DISPATCH --> DEST["First-level page destination"]
+  DEST --> PAGE["Page instance / context"]
+  PAGE --> PIDLIST["Page parameter list\n0x0803E714"]
+  PIDLIST --> LOOKUP["Instance-aware lookup\n0x08036FF2"]
+  LOOKUP --> WREC["Widget record\nbase+0x42C+index*0x338"]
+  RES["Resource registry\n188 × 16 B · base 0x0804866C"] --> FACTORY["Resource dispatcher\n0x080480C0"]
+  FACTORY --> WREC
+  WREC --> VALUE["Value update / refresh\n0x0804E5BC → 0x08032316"]
+  VALUE --> PID["Parameter / live PID binding"]
+  PID -. "CAN binding is a separate graph layer" .-> CAN["CAN / parameter engine"]
+  SIB["Sibling/state callback\n0x0807EB36"] --> SIBD["0x0803EC18"]
+  CLASS -. "root selector != runtime class" .-> NOTE["Separate mutable runtime state"]
+  classDef hard stroke:#16803c,stroke-width:2px;
+  classDef open stroke:#d97706,stroke-dasharray:5 4;
+  class ROOT,BUILD,ROWS,SELECT,CLASS,DISPATCH,CAP,DEST,PAGE,PIDLIST,LOOKUP,WREC,RES,FACTORY,VALUE,PID hard;
+  class SIB,SIBD,NOTE open;
