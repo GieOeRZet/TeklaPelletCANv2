@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3461 (dokumentów: 634, pozostałych: 2827).
+Pliki: 3462 (dokumentów: 635, pozostałych: 2827).
 
 ## Dokumenty (.md, .txt)
 
@@ -851,6 +851,7 @@ Pliki: 3461 (dokumentów: 634, pozostałych: 2827).
 | `24_ALARMY_RESET_PAMIECI_RTC_2026-12-17.md` | 24. Menedżer alarmów: reset pamięci (PID 0x404E), źródło next/count, wskaźnik RTC (G10) — 2026-12-17 | 3 KB |
 | `25_KATALOG_PRODUCENTOW_ALARMOW_2026-12-17.md` | 25. Katalog producentów alarmów (G09) — 2026-12-17 | 2 KB |
 | `26_KONFIGURACJA_PROFIL_RESET_KODY_2026-12-17.md` | 26. Konfiguracja panelu: profil/moduły CAN, żądanie ustawień domyślnych, kody (G11) — 2026-12-17 | 4 KB |
+| `27_MAGAZYN_PALIWA_MONITOR_WEJSCIA_2026-12-17.md` | 27. Monitor magazynu paliwa zewnętrznego: obiekt RAM i wskaźniki kanałów (G12) — 2026-12-17 | 2 KB |
 | `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 20 KB |
 | `STATUS.md` | STATUS grafu funkcjonalnego FW2213TK (GENEROWANY - nie edytowac) | 4 KB |
 
