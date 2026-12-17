@@ -233,3 +233,26 @@ Graf można oznaczyć jako **CLOSED** dopiero po:
 - uruchomieniu testu regresyjnego spójności grafu z adresami/offsetami w dokumentach źródłowych.
 
 Do czasu spełnienia tych kryteriów status pozostaje **WORK IN PROGRESS**.
+
+
+## Addendum 2026-12-17 — runtime scheduler inventory (branch ccr-be8a1bcb-5t76j0)
+
+A deterministic emulator RAM snapshot now closes the instance-count gap for one startup configuration:
+- 228 unique object pointers in the scheduler vector;
+- 54 vptr classes and 51 unique slot0 targets;
+- 15 instances with a known role, 213 without a role assignment;
+- all 228 objects have reload=1; snapshot countdown distribution is 227×1 and 1×208.
+
+The vector address is grounded in the scheduler implementation: scheduler state 0x200246E8, vector at +8 (0x200246F0), begin/end at 0x200246F4/0x200246F8. FUN_08014764 initializes the vector, FUN_0801478C inserts, and FUN_080147C8 iterates and dispatches slot0. The pass period remains measured on the real boiler at 0.1 s; the outer caller of FUN_080147C8 remains OPEN.
+
+The snapshot confirms runtime scheduler membership for the burner at 0x20020C4C (vptr 0x080A1BB0, slot0 0x08062B0C), boiler at 0x20020ED4, alarm manager, cascade, external-temperature/season object, and the previously catalogued manager/RTC/CAN poller/CO/CWU/buffer/solar/pump/mixer/power-PID/fuel-monitor classes. Burner registration is therefore no longer OPEN for this snapshot; its exact constructor/registration path remains OPEN.
+
+Four CO-class instances share vptr 0x080A4460. Only 0x200208EC is currently named CO1; the other three are not assigned CO2–CO4 without configuration evidence. Their embedded pump (+0x30) and mixer (+0x48) addresses exactly match four of eight generic-pump instances and four of five generic-mixer instances. Boiler (+0xD0 pump, +0xE8 mixer, +0x118 power PID), CWU (+0x24/+0x3C pumps), and solar (+0x24 pump) account for the remaining instances. This closes the live parent/child RAM composition for the captured state, not the output-channel mapping.
+
+The measured vptr set has 54 classes; 48 intersect the 64 unique vptrs in the 69-row static candidate scan. Six measured vptrs are absent from that static scan (0x0808B810, 0x0808B7A0, 0x080A440C, 0x080A1BB0, 0x080A1BC4, 0x08099488); 16 static candidates are not instantiated in this snapshot. These differences are explicit analysis targets, not automatic errors.
+
+Largest unresolved classes:
+- vptr 0x080A1CA0: 61 instances, slot0 0x0800DABA; candidate constructor FUN_0800F1DC writes this vptr, but slot0 is not a named function in functions.txt and sits at the end boundary of FUN_0800D9EE.
+- vptr 0x080A1BD8: 48 instances, slot0 FUN_0800EBC4; its body performs provider GET via object+0x20 and selector +0x24, but the complete constructor/field crosswalk is still OPEN.
+
+The machine graph now represents the measured snapshot as a distinct evidence node and upgrades runtime membership edges to MEASURED/EMULATED. It does not convert emulator evidence into REAL_DEVICE validation and does not infer missing semantic labels.
