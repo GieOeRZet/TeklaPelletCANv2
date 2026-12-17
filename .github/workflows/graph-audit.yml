@@ -11,6 +11,7 @@ on:
       - "analiza/tools/graph_export.py"
       - "analiza/tools/fwgraph_roles.py"
       - "analiza/tools/fwgraph_outputs.py"
+      - "analiza/tools/fwgraph_catalog.py"
       - "analiza/tools/test_fwgraph.py"
       - "tools/gen_repo_map.py"
       - "analiza/firmware/FW2213TK-ghidra/decompiled.c"
@@ -24,6 +25,7 @@ on:
       - "analiza/tools/graph_export.py"
       - "analiza/tools/fwgraph_roles.py"
       - "analiza/tools/fwgraph_outputs.py"
+      - "analiza/tools/fwgraph_catalog.py"
       - "analiza/tools/test_fwgraph.py"
       - "tools/gen_repo_map.py"
       - "analiza/firmware/FW2213TK-ghidra/decompiled.c"
@@ -94,4 +96,5 @@ jobs:
           python3 analiza/tools/fwgraph.py
           python3 analiza/tools/fwgraph_roles.py
           python3 analiza/tools/fwgraph_outputs.py
-          git diff --exit-code -- docs/graf_funkcjonalny/pid_rw_by_class_v2.csv docs/graf_funkcjonalny/pid_readers_writers_v2.csv docs/graf_funkcjonalny/scheduler_class_roles_v2.csv docs/graf_funkcjonalny/output_channels_v2.csv
+          python3 analiza/tools/fwgraph_catalog.py
+          git diff --exit-code -- docs/graf_funkcjonalny/pid_rw_by_class_v2.csv docs/graf_funkcjonalny/pid_readers_writers_v2.csv docs/graf_funkcjonalny/scheduler_class_roles_v2.csv docs/graf_funkcjonalny/output_channels_v2.csv docs/graf_funkcjonalny/pid_catalog_runtime_v2.csv

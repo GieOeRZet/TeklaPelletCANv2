@@ -160,3 +160,6 @@ Każdy węzeł/krawędź z `firmware_address` ma teraz `address_base` (`runtime`
 
 ## Publikacja lokalna (G06, 2026-12-17)
 `22_PUBLIKACJA_LOKALNA_TRACE_2026-12-17.md` — trace adaptera TX i bramka (RPDO aktywne => brak 0x584).
+
+## Katalog PID i klasy (G08, 2026-12-17)
+`23_KATALOG_PID_RUNTIME_KLASY_2026-12-17.md`, `pid_catalog_runtime_v2.csv` — klasa sidecar = guard zapisu.
