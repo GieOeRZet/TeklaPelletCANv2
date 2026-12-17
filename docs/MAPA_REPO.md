@@ -832,7 +832,7 @@ Pliki: 3431 (dokumentów: 623, pozostałych: 2808).
 | `05_TX_CALLER_TRACE_PROCEDURE.md` | Następny eksperyment: trace callerów publikacji TX | 3 KB |
 | `06_UI_MENU_PAGE_WIDGET_GRAPH.md` | Graf funkcjonalny — przebieg 6: MenuTree → capability → page/widget → PID | 6 KB |
 | `07_PROVIDER_SLOT4.md` | Graf funkcjonalny — przebieg 7: provider vtable slot +0x10 | 4 KB |
-| `08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md` | 08 — Audyt inwentarza obiektów runtime i schedulera | 26 KB |
+| `08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md` | 08 — Audyt inwentarza obiektów runtime i schedulera | 27 KB |
 | `09_PID_RUNTIME_MATRIX_AUDIT.md` | 09 — Audyt macierzy PID/runtime 655 | 4 KB |
 | `10_RPDO_TEST_COVERAGE_REAUDIT.md` | 10 — Ponowny audyt pokrycia mapy testów wyjść RPDO | 2 KB |
 | `11_CAN_IO_AND_CASCADE_SDO_AUDIT.md` | 11 — CAN IO i SDO kaskady: domknięcie mapowania źródeł i slave | 4 KB |
@@ -841,7 +841,7 @@ Pliki: 3431 (dokumentów: 623, pozostałych: 2808).
 | `14_SERVICE_RESET_AND_PROFILE_AUDIT.md` | 14 — Reset, odzyskiwanie ustawień i profil sprzętowy | 5 KB |
 | `15_GRAPH_CONSISTENCY_AUDIT.md` | 15 — Audyt spójności grafu v2 i eksportów | 9 KB |
 | `16_AUDYT_NIEZALEZNY_2026-12-17.md` | Niezależny audyt grafu funkcjonalnego (2026-12-17) | 5 KB |
-| `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 12 KB |
+| `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 13 KB |
 
 ### `docs/zrzuty_karta_dev/przeglad_1do1/`
 
@@ -937,7 +937,7 @@ Pliki: 3431 (dokumentów: 623, pozostałych: 2808).
 | `analiza/rejestry/archiwum` | 1 | 130 KB | .csv ×1 |
 | `analiza/software/model` | 1 | 4 KB | .py ×1 |
 | `analiza/software/re_harness` | 8 | 8 KB | .py ×8 |
-| `analiza/tools` | 271 | 857 KB | .py ×267, .sh ×3, .js ×1 |
+| `analiza/tools` | 271 | 858 KB | .py ×267, .sh ×3, .js ×1 |
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
@@ -969,7 +969,7 @@ Pliki: 3431 (dokumentów: 623, pozostałych: 2808).
 | `data` | 7 | 702 KB | .json ×7 |
 | `docs` | 1 | 822 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
-| `docs/graf_funkcjonalny` | 14 | 234 KB | .csv ×8, .mmd ×4, .json ×2 |
+| `docs/graf_funkcjonalny` | 14 | 250 KB | .csv ×8, .mmd ×4, .json ×2 |
 | `docs/ikona` | 1 | 1640 KB | .png ×1 |
 | `docs/zrzuty_karta_dev` | 5 | 1368 KB | .png ×5 |
 | `docs/zrzuty_karta_dev/audyt_2026-12-07` | 7 | 558 KB | .png ×7 |
