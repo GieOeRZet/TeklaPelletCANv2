@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Validate the evidence graph and its checked-in exports (stdlib only).
+
+Run from any working directory:
+    python3 analiza/tools/validate_functional_graph.py
+"""
+from __future__ import annotations
+
+import csv
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+GRAPH = ROOT / "docs" / "graf_funkcjonalny"
+CONFIDENCE = {"STRONG", "MEASURED", "INFERENCE", "OPEN"}
+VALIDATION = {"STATIC", "EMULATED", "REAL_DEVICE"}
+EDGE_FIELDS = [
+    "from", "to", "relation", "confidence", "validation",
+    "firmware_address", "ram", "pid", "can", "condition", "evidence", "notes",
+]
+
+
+def fail(message: str) -> None:
+    print(f"ERROR: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+
+def read_csv(path: Path, expected_columns: int) -> tuple[list[str], list[dict[str, str]]]:
+    try:
+        with path.open("r", encoding="utf-8-sig", newline="") as handle:
+            reader = csv.DictReader(handle)
+            fields = reader.fieldnames or []
+            rows = list(reader)
+    except (OSError, csv.Error) as exc:
+        fail(f"{path.relative_to(ROOT)}: {exc}")
+    if len(fields) != expected_columns:
+        fail(f"{path.relative_to(ROOT)}: expected {expected_columns} columns, got {len(fields)}")
+    for number, row in enumerate(rows, start=2):
+        if None in row or any(value is None for value in row.values()):
+            fail(f"{path.relative_to(ROOT)}:{number}: malformed CSV row / field count")
+    return fields, rows
+
+
+def main() -> None:
+    graph_path = GRAPH / "functional_graph_v2.json"
+    try:
+        graph = json.loads(graph_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        fail(f"cannot read graph JSON: {exc}")
+
+    nodes = graph.get("nodes")
+    edges = graph.get("edges")
+    if not isinstance(nodes, list) or not isinstance(edges, list):
+        fail("graph must contain nodes[] and edges[]")
+
+    node_ids = [node.get("id") for node in nodes]
+    if len(node_ids) != len(set(node_ids)):
+        fail("duplicate node IDs")
+    node_set = set(node_ids)
+    if any(not isinstance(node.get("label"), str) or not node["label"] for node in nodes):
+        fail("every node must have a non-empty label")
+
+    edge_keys = set()
+    for index, edge in enumerate(edges):
+        for key in ("from", "to", "relation", "confidence", "validation", "evidence"):
+            if not edge.get(key):
+                fail(f"edge {index} is missing required field {key}")
+        if edge["from"] not in node_set or edge["to"] not in node_set:
+            fail(f"dangling edge {index}: {edge['from']} -> {edge['to']}")
+        if edge["confidence"] not in CONFIDENCE:
+            fail(f"edge {index} has invalid confidence {edge['confidence']}")
+        if edge["validation"] not in VALIDATION:
+            fail(f"edge {index} has invalid validation {edge['validation']}")
+        key = (edge["from"], edge["to"], edge["relation"])
+        if key in edge_keys:
+            fail(f"duplicate edge {key}")
+        edge_keys.add(key)
+
+    edge_fields, edge_rows = read_csv(GRAPH / "edges_v2.csv", len(EDGE_FIELDS))
+    if edge_fields != EDGE_FIELDS:
+        fail(f"edges_v2.csv header mismatch: {edge_fields}")
+    if len(edge_rows) != len(edges):
+        fail(f"edges_v2.csv has {len(edge_rows)} rows; JSON has {len(edges)} edges")
+    for index, (edge, row) in enumerate(zip(edges, edge_rows)):
+        for field in EDGE_FIELDS:
+            expected = "" if edge.get(field) is None else str(edge.get(field, ""))
+            if row.get(field, "") != expected:
+                fail(f"edges_v2.csv row {index + 2}, field {field}: {row.get(field)!r} != {expected!r}")
+
+    scheduler_fields, scheduler_rows = read_csv(GRAPH / "scheduler_objects_v1.csv", 13)
+    if scheduler_fields != [
+        "object_id", "ram", "constructor", "vptr", "slot0", "base_ctor",
+        "base_ctor_arg", "period_reload", "initial_countdown",
+        "registration_confidence", "validation", "notes", "evidence",
+    ]:
+        fail("scheduler_objects_v1.csv header mismatch")
+    if len(scheduler_rows) != 12:
+        fail(f"scheduler_objects_v1.csv expected 12 records, got {len(scheduler_rows)}")
+    if len({row["object_id"] for row in scheduler_rows}) != len(scheduler_rows):
+        fail("duplicate scheduler object_id")
+
+    for filename, columns, expected_rows in (
+        ("scheduler_base_ctor_xrefs.csv", 15, 54),
+        ("scheduler_vtable_candidates.csv", 17, 69),
+        ("scheduler_slot0_inventory.csv", 8, 51),
+    ):
+        _, rows = read_csv(GRAPH / filename, columns)
+        if len(rows) != expected_rows:
+            fail(f"{filename}: expected {expected_rows} records, got {len(rows)}")
+
+    confidence_counts = Counter(edge["confidence"] for edge in edges)
+    validation_counts = Counter(edge["validation"] for edge in edges)
+    readme = (GRAPH / "README.md").read_text(encoding="utf-8")
+    node_match = re.search(r"\*\*(\d+) węzłów, (\d+) relacje\.\*\*", readme)
+    if not node_match or tuple(map(int, node_match.groups())) != (len(nodes), len(edges)):
+        fail("README graph node/edge totals do not match JSON")
+    conf_match = re.search(r"Confidence: \*\*(.*?)\*\*", readme)
+    val_match = re.search(r"Validation: \*\*(.*?)\*\*", readme)
+    if not conf_match or not val_match:
+        fail("README confidence/validation totals are missing")
+    for key, count in confidence_counts.items():
+        if f"{count} {key}" not in conf_match.group(1):
+            fail(f"README confidence count for {key} is stale")
+    for key, count in validation_counts.items():
+        if f"{count} {key}" not in val_match.group(1):
+            fail(f"README validation count for {key} is stale")
+
+    mermaid = GRAPH / "functional_graph_v2.mmd"
+    if not mermaid.is_file() or mermaid.stat().st_size == 0:
+        fail("functional_graph_v2.mmd is missing or empty")
+    if any(node_id == "nvm" for node_id in node_set):
+        fail("obsolete ambiguous nvm node remains; use settings_recovery and provider_flash_store separately")
+
+    print(
+        "OK: graph=%d nodes/%d edges; confidence=%s; validation=%s; "
+        "scheduler=%d objects, 54 ctor xrefs, 69 vptr candidates, 51 slot0 targets"
+        % (
+            len(nodes), len(edges), dict(confidence_counts), dict(validation_counts),
+            len(scheduler_rows),
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()
