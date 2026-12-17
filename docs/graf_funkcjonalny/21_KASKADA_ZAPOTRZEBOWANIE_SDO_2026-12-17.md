@@ -14,5 +14,7 @@ STATIC (disasembler + snapshot RAM; adresy runtime), spójne z pomiarem SDO node
 5. Błąd/offline: gdy temperatura nieprawidłowa (`t−0x33 ≥ 0xF6D`) pole `+0xC` = `0x4E16` (znacznik „brak odczytu”), a przed użyciem po 10 próbach `+0xE=1` (offline).
 
 ## Wniosek (G05)
-Korelacja **zamknięta (STATIC)**: wartość w payloadzie SDO `0x3004:01` do slave'a N = dolny bajt PID `0x2211` (bufor+0x6A), gdy `0x3519 ≥ poziom slave N` (`0x3512..0x3514`), a w przeciwnym razie `7`; nadawane co 1 s (przebieg ≡ 2 mod 10). Test emulatorowy porównujący bajt payloadu SDO z `0x2211` w kilku stanach — nadal do wykonania (wymaga uruchomienia emulatora w trybie master `0x350C=1`); zachowanie offline slave: tylko znacznik `0x4E16`, brak wstrzymania nadawania (z kodu — brak gałęzi pomijającej wysyłkę).
-Nazwa PID `0x2211` w katalogu pusta; w RE kaskady występuje jako wartość wskazywana przez bufor/zadaną — interpretację biznesową (zadana mocy/temperatury dla slave'ów) oznaczam jako INFERENCE.
+Korelacja **STATIC zamknięta**: wartość w payloadzie SDO `0x3004:01` do slave'a N = dolny bajt PID `0x2211`, gdy `0x3519 ≥ poziom slave N` (`0x3512..0x3514`), inaczej `7`; nadawane co 1 s (przebieg ≡ 2 mod 10).
+
+**Test emulatorowy** (`analiza/tools/fwgraph_cascade_test.py`, MEASURED, tylko emulator): ramki `0x605..0x607` mają dokładnie postać `20 04 30 01 V 00 00 00`; przy `0x350C=0` V=0 (slave+4 niezainicjalizowane), przy `0x350C=1` V=7 (= `0x2211` bez zapotrzebowania), `V` w ramkach = `slave+4` = `cascade+0x12`. **Nierozstrzygnięte testem:** zależność od poziomu i od wartości `0x2211` — tick bufora przepisuje `0x2211` w każdym przebiegu przed tickiem kaskady, więc wymuszenie (55) nie wygrywa (V pozostaje 7); rozróżnienie wymaga symulacji rzeczywistego zapotrzebowania bufora. Zachowanie offline slave: tylko znacznik `0x4E16` (brak gałęzi pomijającej wysyłkę — z kodu).
+Nazwa PID `0x2211` w katalogu pusta; interpretację biznesową (zadana dla slave'ów) oznaczam jako INFERENCE.
