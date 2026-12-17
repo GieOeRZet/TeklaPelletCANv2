@@ -741,7 +741,7 @@ Pliki: 3440 (dokumentów: 625, pozostałych: 2815).
 | `ESP_API_V2.md` | ESP_API_V2 - specyfikacja (WERSJA ROBOCZA do akceptacji przez wlasciciela) | 15 KB |
 | `HANDOFF_2026-12-10.md` | Przekazanie sesji (2026-12-10) | 22 KB |
 | `HA_ABSENT.md` | Ukrywanie nieobecnych parametrow: Home Assistant i WWW lite | 2 KB |
-| `INDEKS_RE_GDZIE_SPRAWDZAC.md` | Indeks RE: gdzie sprawdzać, zanim zmienimy zachowanie | 10 KB |
+| `INDEKS_RE_GDZIE_SPRAWDZAC.md` | Indeks RE: gdzie sprawdzać, zanim zmienimy zachowanie | 11 KB |
 | `INSTRUKCJA_BUDOWY_NIEZALEZNEJ.md` | Instrukcja: jak złożyć własną aplikację / oprogramowanie z zasobów tego repozytorium | 10 KB |
 | `KARTA_ABSENT.md` | Karty HA: ukrywanie parametrow nieobecnych w kotle | 5 KB |
 | `KARTA_MIRROR.md` | Opcja karty `mirror: true` (tryb LUSTRA) | 4 KB |
@@ -843,7 +843,7 @@ Pliki: 3440 (dokumentów: 625, pozostałych: 2815).
 | `16_AUDYT_NIEZALEZNY_2026-12-17.md` | Niezależny audyt grafu funkcjonalnego (2026-12-17) | 5 KB |
 | `17_EVIDENCE_CLOSURE_MATRIX_2026-12-17.md` | Reconciliacja dowodów i rejestru luk grafu funkcjonalnego — 2026-12-17 | 13 KB |
 | `18_ANALIZATOR_PID_RW_2026-12-17.md` | 18. Automatyczna mapa odczytów/zapisów PID z kodu (fwgraph.py) — 2026-12-17 | 4 KB |
-| `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 17 KB |
+| `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 18 KB |
 
 ### `docs/zrzuty_karta_dev/przeglad_1do1/`
 

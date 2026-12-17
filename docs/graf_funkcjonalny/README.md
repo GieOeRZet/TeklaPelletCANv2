@@ -144,3 +144,6 @@ Runtime inventory: **228 instancji / 54 klasy / 54 slot0 targetów**. Ograniczen
 
 ## Baza adresów (D1 zamknięte, 2026-12-17)
 Każdy węzeł/krawędź z `firmware_address` ma teraz `address_base` (`runtime` = adres w urządzeniu, `project` = runtime − 0x10000, `mixed`, `unresolved`) i `address_base_evidence` (AUTO_STATIC_EVIDENCE = jednoznaczna granica instrukcji / początek funkcji lub ticku; MANUAL_RE_DOC = rozstrzygnięte wg moich dokumentów RE). Stan: 72 project, 53 runtime, 1 unresolved (`home_ui` 0x08041CC9, OPEN). `verify_functional_graph.py` wymaga pola i sprawdza granicę instrukcji w deklarowanej bazie.
+
+## Ścieżka wyjść (G03, 2026-12-17)
+`19_SCIEZKA_WYJSC_KANALY_2026-12-17.md`, `output_channels_v2.csv` (61 kanałów: moduł, id, bajt/bit ramki) — generuje `analiza/tools/fwgraph_outputs.py`; zgodność z pomiarem emulatora 8/10 (kanały cyfrowe).
