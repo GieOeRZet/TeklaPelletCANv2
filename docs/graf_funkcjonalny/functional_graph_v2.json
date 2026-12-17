@@ -55,7 +55,18 @@
       "label": "CO1 tick 0x0806E3C4",
       "ram": "0x200208EC",
       "scheduler_vtable": "0x080A4460",
-      "scheduler_slot0_project": "0x0805E3C4"
+      "scheduler_slot0_project": "0x0805E3C4",
+      "constructor_project": "0x080702DC",
+      "constructor_runtime": "0x080802DC",
+      "constructor_cluster_project": "0x080702CC",
+      "base_ctor_project": "0x08014824",
+      "base_ctor_arg": 30,
+      "period_reload": 1,
+      "initial_countdown": 30,
+      "embedded_pump_offset": "0x30",
+      "embedded_mixer_offset": "0x48",
+      "mixer_measurement_pointer_offset": "0x2A",
+      "constructor_this_to_ram": "OPEN"
     },
     {
       "id": "cwu1",
@@ -157,13 +168,25 @@
       "id": "pump_generic",
       "label": "Sterownik pompy 0x0806967C",
       "scheduler_vtable": "0x080A4508",
-      "scheduler_slot0_project": "0x0805967C"
+      "scheduler_slot0_project": "0x0805967C",
+      "constructor_project": "0x080157A0",
+      "constructor_runtime": "0x080257A0",
+      "base_ctor_project": "0x08014824",
+      "base_ctor_arg": 30,
+      "period_reload": 1,
+      "initial_countdown": 30
     },
     {
       "id": "mixer_generic",
       "label": "Sterownik mieszacza 0x08069428",
       "scheduler_vtable": "0x080A44CC",
-      "scheduler_slot0_project": "0x08059428"
+      "scheduler_slot0_project": "0x08059428",
+      "constructor_project": "0x080157B8",
+      "constructor_runtime": "0x080257B8",
+      "base_ctor_project": "0x08014824",
+      "base_ctor_arg": 30,
+      "period_reload": 1,
+      "initial_countdown": 30
     },
     {
       "id": "pump_channel",
@@ -872,10 +895,12 @@
     {
       "from": "co1",
       "to": "pump_generic",
-      "relation": "USES",
-      "confidence": "INFERENCE",
+      "relation": "EMBEDS_SCHEDULER_OBJECT",
+      "confidence": "STRONG",
       "validation": "STATIC",
-      "evidence": "docs/RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md §1; docs/RE_OBIEG_CO_Z_KODU_2026-12-16.md §4"
+      "evidence": "docs/RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md §5; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
+      "firmware_address": "0x080702F6",
+      "condition": "CO1 constructor code PROJECT 0x080702DC calls generic pump ctor PROJECT 0x080157A0 with r0=this+0x30; parent this→live RAM 0x200208EC remains OPEN."
     },
     {
       "from": "pump_generic",
@@ -890,10 +915,12 @@
     {
       "from": "co1",
       "to": "mixer_generic",
-      "relation": "USES",
-      "confidence": "INFERENCE",
+      "relation": "EMBEDS_SCHEDULER_OBJECT",
+      "confidence": "STRONG",
       "validation": "STATIC",
-      "evidence": "docs/RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md §2"
+      "evidence": "docs/RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md §5; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
+      "firmware_address": "0x08070302",
+      "condition": "CO1 constructor code PROJECT 0x080702DC calls generic mixer ctor PROJECT 0x080157B8 with r0=this+0x48 and r1=this+0x2A; parent this→live RAM 0x200208EC remains OPEN."
     },
     {
       "from": "mixer_generic",
@@ -1930,12 +1957,12 @@
     "Alarm history ring/presenter/ACK are closed, but PID 0x404E reset implementation, source-of-truth for next/count in all paths and exact RTC object pointer binding remain OPEN.",
     "Factory reset request 0x0005 is triggered by PIN 6666 and a 23-code table, but the complete reset side effects are not traced; do not test on a live boiler. Local settings recovery 0x3722/0x3723 and hardware profile variant selection remain OPEN/CONFLICT.",
     "Additional queue callers: 0x08056A1C is in FUN_08056A04 and sends a NULL data pointer after queue setup; 0x08056A44 is an unclassified B.W with no recovered body. Neither has proven CAN/PID/StdId semantics.",
-    "Scheduler-derived classes CO1/CWU/buffer/solar/pump/mixer/power PID/fuel monitor are identified by base-ctor callsite and vtable slot0; exact this-pointer→RAM binding and countdown argument for each non-core instance remain OPEN.",
     "Fuel-store monitor slot0 0x0806423C is scheduler-derived and produces alarms 150/151; exact object RAM and configured I/O channel pointer remain OPEN.",
     "Of 54 raw base-ctor BL/B.W callsites in 54 smallest function ranges, 52 containing functions are marked executed=1 and two executed=0 (CO1 candidate and one NVM method). 69 vptr-store candidates map to 51 unique slot0 targets; 67 candidate rows are in executed=1 functions. Exact this→RAM mapping and semantic labels for the remaining slot0 methods are still OPEN.",
     "Pump channel virtual setter is now statically located at FUN_080696B6 (vtable slot 2), but the concrete channel vtable/slot2 target and its mapping into output dispatcher/RPDO are not yet traced.",
     "The local publication probe observed a 0x0584/0x42 record at generic queue-send 0x08067224 but did not capture R0; association with CAN queue 0x200244EC remains OPEN. The trace probe is prepared but not executed.",
-    "Settings recovery: PID 0x3722 storage 0x20024674/UI key T2:0x0133 and PID 0x3723 storage 0x20024672/UI key T2:0x0134 are STRONG/STATIC; 0x3723 presenter setter 0x0803D4A4 is known. Actual command handler, count writer and flash restore sequence remain OPEN."
+    "Settings recovery: PID 0x3722 storage 0x20024674/UI key T2:0x0133 and PID 0x3723 storage 0x20024672/UI key T2:0x0134 are STRONG/STATIC; 0x3723 presenter setter 0x0803D4A4 is known. Actual command handler, count writer and flash restore sequence remain OPEN.",
+    "CO1 class composition is now STRONG/STATIC: embedded pump at +0x30 and mixer at +0x48 (measurement pointer +0x2A). Remaining OPEN is constructor this→live RAM 0x200208EC and exact active instance registration."
   ],
   "graph_revision": 2,
   "updated_from_commit": "3ce76e2a5ccb6f7c0fb94f188adba03cd8343c0e"
