@@ -17,7 +17,7 @@ pid_inputs,solar,READS,STRONG,STATIC,0x080737A8,,"0x2109,0x2102,0x2103",,,docs/R
 solar,solar_state,WRITES,STRONG,STATIC,0x080737A8,,"0x311C,0x3120",,,docs/RE_SOLAR_Z_KODU_2026-12-16.md §2,
 co_demand,aggregate,READS,STRONG,STATIC,0x08020CD2,,0x22F5,,,docs/RE_PALNIK_Z_KODU_2026-12-16.md §6,
 cwu_demand,aggregate,READS,STRONG,STATIC,0x08020CD2,,0x2111,,,docs/RE_PALNIK_Z_KODU_2026-12-16.md §6; docs/RE_CWU_Z_KODU_2026-12-16.md §3,
-buffer_demand,aggregate,READS,INFERENCE,STATIC,0x08020CD2,,0x2211,,rekord bufora; spięcie konkretnej instancji z listą agregatora wymaga dalszej weryfikacji,docs/RE_PALNIK_Z_KODU_2026-12-16.md §6; docs/RE_BUFOR_Z_KODU_2026-12-16.md §3,"Bufor publikuje żądanie 0x2211, a agregator czyta listę odbiorników; przynależność konkretnej instancji bufora do listy używanej przez kocioł nie została jeszcze potwierdzona."
+buffer_demand,aggregate,READS,STRONG,EMULATED,0x08020CD2,,0x2211,,rekord bufora; spięcie konkretnej instancji z listą agregatora wymaga dalszej weryfikacji,28_AGREGATOR_LISTA_ODBIORNIKOW: migawka RAM list@boiler+8 (licznik +0x50=7) zawiera rekord bufora 0x200220F8 (PID 0x2211),Zamkniete 2026-12-17 (G04).
 aggregate,boiler,COMPUTES_INPUT_FOR,STRONG,STATIC,0x080690BA,,,,program kotła 0/2 używa agregatu,docs/RE_PALNIK_Z_KODU_2026-12-16.md §6,
 boiler,boiler_setpoint,WRITES,STRONG,STATIC,0x080690BA,,0x2004,,program 0..3; brak aktywnych odbiorników → 7; limity min/max,docs/RE_PALNIK_Z_KODU_2026-12-16.md §6,
 boiler_setpoint,boiler,READS,STRONG,STATIC,,,0x2004,,,docs/RE_PALNIK_Z_KODU_2026-12-16.md §1,

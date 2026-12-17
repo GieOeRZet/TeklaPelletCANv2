@@ -11,8 +11,8 @@
 ## Aktualny model v2
 
 - **106 węzłów, 189 relacji.**
-- Confidence: **106 STRONG, 77 MEASURED, 1 INFERENCE, 5 OPEN**.
-- Validation: **107 STATIC, 79 EMULATED, 3 REAL_DEVICE**.
+- Confidence: **107 STRONG, 77 MEASURED, 5 OPEN**.
+- Validation: **106 STATIC, 80 EMULATED, 3 REAL_DEVICE**.
 - 0 dangling edges; brak zduplikowanych ID węzłów.
 - Graf zachowuje rozróżnienie pomiędzy dowodem statycznym, pomiarem emulatorowym i pomiarem na prawdziwym kotle.
 
@@ -175,3 +175,6 @@ Każdy węzeł/krawędź z `firmware_address` ma teraz `address_base` (`runtime`
 
 ## Magazyn paliwa i wejścia modułów (G12, 2026-12-17)
 `27_MAGAZYN_PALIWA_MONITOR_WEJSCIA_2026-12-17.md`.
+
+## Lista odbiorników agregatora (G04, 2026-12-17)
+`28_AGREGATOR_LISTA_ODBIORNIKOW_2026-12-17.md`.

@@ -1726,13 +1726,13 @@
       "from": "buffer_demand",
       "to": "aggregate",
       "relation": "READS",
-      "confidence": "INFERENCE",
-      "validation": "STATIC",
-      "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §6; docs/RE_BUFOR_Z_KODU_2026-12-16.md §3",
+      "confidence": "STRONG",
+      "validation": "EMULATED",
+      "evidence": "28_AGREGATOR_LISTA_ODBIORNIKOW: migawka RAM list@boiler+8 (licznik +0x50=7) zawiera rekord bufora 0x200220F8 (PID 0x2211)",
       "condition": "rekord bufora; spięcie konkretnej instancji z listą agregatora wymaga dalszej weryfikacji",
       "pid": "0x2211",
       "firmware_address": "0x08020CD2",
-      "notes": "Bufor publikuje żądanie 0x2211, a agregator czyta listę odbiorników; przynależność konkretnej instancji bufora do listy używanej przez kocioł nie została jeszcze potwierdzona.",
+      "notes": "Zamkniete 2026-12-17 (G04).",
       "address_base": "runtime",
       "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
@@ -3717,10 +3717,10 @@
     },
     {
       "id": "G04",
-      "status": "OPEN",
-      "summary": "Integracja bufora jako instancji listy agregatora kotła pozostaje INFERENCE, mimo że kaskada jawnie czyta stan i energię bufora.",
+      "status": "CLOSED",
+      "summary": "ZAMKNIĘTE (2026-12-17, doc 28): lista odbiorników agregatora = boiler+8 (0x20020EDC), 7 elementów: CWU, CO1-4, bufor (rekord 0x200220F8, PID 0x2211, poz. 5), wirtualny odbiorca 0x20008CD6; solar poza listą.",
       "docs": [
-        "17"
+        "28"
       ]
     },
     {

@@ -146,7 +146,7 @@ flowchart LR
   solar -->|WRITES S| solar_state
   co_demand -->|READS S| aggregate
   cwu_demand -->|READS S| aggregate
-  buffer_demand -.->|READS I| aggregate
+  buffer_demand -->|READS S| aggregate
   aggregate -->|COMPUTES_INPUT_FOR S| boiler
   boiler -->|WRITES S| boiler_setpoint
   boiler_setpoint -->|READS S| boiler
