@@ -65,15 +65,16 @@ flowchart TD
     LOOP --> CAS
     LOOP --> SEASON
     LOOP --> PW["Provider state writer · 61 · vptr 0x080A1CA0"]
-    PW -->|"provider vtable +0x18/+0x24 and +0x20/+0x1C"| PROVIDER
+    PW -->|"provider vtable +0x18/+0x24 and +0x20/+0x1C"| PROVIDER_IF
     LOOP --> PCACHE["Provider parameter cache · 48 · vptr 0x080A1BD8"]
-    PCACHE -->|"provider GET +0x08/+0x0C"| PROVIDER
+    PCACHE -->|"provider GET +0x08/+0x0C"| PROVIDER_IF
     LOOP --> CALLBACK["Periodic callback dispatcher · 1 · every 10 ticks"]
     LOOP --> AUXCLS["Auxiliary scheduler class · 1 · role OPEN"]
     LOOP --> FUELMON["Fuel monitor · 0x08054104 · RAM 0x20022300"]
     LOOP --> FUELSTORE["Fuel store monitor · 0x0806423C · RAM 0x20022238"]
     FUELSTORE --> API
-    PM --> PROVIDER["Provider flash GET/SET · vtable 0x080A31F0"]
+    PM --> PROVIDER["Concrete provider · RAM 0x20008D64 · vtable 0x080A31F0"]
+    PROVIDER --> PROVIDER_IF["Provider virtual interface · offsets +0x08/+0x0C/+0x18/+0x1C/+0x20/+0x24"]
     PM --> SINK["Publication sink"]
     PM --> LP["Local-change publisher · 0x0801117C"]
     LP --> LF["Frame · 0x0584/0x42"]
