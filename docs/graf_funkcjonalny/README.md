@@ -153,3 +153,6 @@ Każdy węzeł/krawędź z `firmware_address` ma teraz `address_base` (`runtime`
 
 ## Kaskada demand→SDO (G05, 2026-12-17)
 `21_KASKADA_ZAPOTRZEBOWANIE_SDO_2026-12-17.md` — payload SDO 0x3004:01 = dolny bajt 0x2211 lub 7.
+
+## Publikacja lokalna (G06, 2026-12-17)
+`22_PUBLIKACJA_LOKALNA_TRACE_2026-12-17.md` — trace adaptera TX i bramka (RPDO aktywne => brak 0x584).

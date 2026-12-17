@@ -91,3 +91,4 @@ Czas podajnika (PID `0x226D`) w karcie classic był pokazywany, gdy sama wartoś
 | **Wyjścia: kanał → moduł → bufor ramki RPDO (bajt/bit), nadawanie przy zmianie** (61 kanałów) | `graf_funkcjonalny/19_SCIEZKA_WYJSC_KANALY_2026-12-17.md`, `output_channels_v2.csv` |
 | **Odzyskiwanie ustawień 0x3722/0x3723** (handler, licznik, SDO do node 4) | `graf_funkcjonalny/20_ODZYSKIWANIE_USTAWIEN_POLLER_2026-12-17.md` |
 | **Kaskada: zapotrzebowanie → SDO 0x3004:01 do slave (0x605..607), odczyt 0x2001:01** | `graf_funkcjonalny/21_KASKADA_ZAPOTRZEBOWANIE_SDO_2026-12-17.md` |
+| **Publikacja lokalna 0x584: publisher → adapter TX → queue-send, bramka adaptera** | `graf_funkcjonalny/22_PUBLIKACJA_LOKALNA_TRACE_2026-12-17.md` |
