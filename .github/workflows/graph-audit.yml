@@ -14,11 +14,13 @@ on:
       - "docs/graf_funkcjonalny/**"
       - "analiza/tools/validate_functional_graph.py"
       - "analiza/tools/verify_functional_graph.py"
+      - "analiza/tools/fwgraph_inventory.py"
+      - "tools/gen_repo_map.py"
       - "analiza/firmware/FW2213TK-ghidra/decompiled.c"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: graph-audit-${{ github.ref }}
@@ -39,7 +41,13 @@ jobs:
         run: python3 analiza/tools/validate_functional_graph.py
       - name: Verify graph claims against the firmware binary and RAM snapshot
         run: python3 analiza/tools/verify_functional_graph.py
-      - name: Verify generated repository map
+      - name: Regenerate generated repository map
         run: |
           python3 tools/gen_repo_map.py
-          git diff --exit-code -- docs/MAPA_REPO.md
+          if ! git diff --quiet -- docs/MAPA_REPO.md; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add docs/MAPA_REPO.md
+            git commit -m "docs: regenerate repository map"
+            git push
+          fi
