@@ -18,7 +18,7 @@ Generuje `analiza/tools/graph_export.py` z `functional_graph_v2.json` i CSV. W r
 ## Wyjscia
 - kanaly: 61 (cyfrowe 39, analogowe 22)
 
-## Rejestr luk (16): CLOSED=9, OPEN=1, PARTIAL=6
+## Rejestr luk (16): CLOSED=9, PARTIAL=7
 
 | ID | status | skrot | dokumenty |
 |---|---|---|---|
@@ -37,6 +37,6 @@ Generuje `analiza/tools/graph_export.py` z `functional_graph_v2.json` i CSV. W r
 | G13 | CLOSED | ZAMKNIĘTE dla ścieżki startu (2026-12-17, doc 29): 228/228 instancji ma callsite bazowego konstruktora i funkcję-konstruktor (scheduler_ctor_trace_v2. | 29, 08 |
 | G14 | CLOSED | ZAMKNIĘTE (2026-12-17, doc 29): CO1 this=0x200208EC <- konstruktor 0x080802DC (LR 0x080802EE); cztery instancje CO = ta sama funkcja wołana 4x. | 29, 08 |
 | G15 | CLOSED | ZAMKNIĘTE (2026-12-17, doc 29): regulator mocy this=0x20020FEC <- konstruktor 0x080257D8 (project 0x080157D8), LR 0x080257E6. | 29, 08 |
-| G16 | OPEN | Provider-backed scheduler crosswalk (2026-12-17): 61 timed writers and 48 parameter caches now have measured provider-pointer/selector groups. Nine pr | 08, 07 |
+| G16 | PARTIAL | CZĘŚCIOWO ZAMKNIĘTE (2026-12-17, doc 30): 61 writerów = kanały wyjściowe (doc 19), 48 cache = kanały wejściowe (moduł, selektor, tryb konwersji, filtr | 30, 19, 08 |
 
-## Dokumenty numerowane: 28 (02 .. 29)
+## Dokumenty numerowane: 29 (02 .. 30)

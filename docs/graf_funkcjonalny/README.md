@@ -181,3 +181,6 @@ Każdy węzeł/krawędź z `firmware_address` ma teraz `address_base` (`runtime`
 
 ## Konstruktory schedulera (G13-G15, 2026-12-17)
 `29_KONSTRUKTORY_SCHEDULERA_TRACE_2026-12-17.md`, `scheduler_ctor_trace_v2.csv` (228 instancji, this->konstruktor).
+
+## Providery: wejścia/wyjścia modułów (G16, 2026-12-17)
+`30_PROVIDERY_WEJSCIA_I_WYJSCIA_MODULOW_2026-12-17.md`, `input_channels_v2.csv`.

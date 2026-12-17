@@ -49,6 +49,24 @@ with open(os.path.join(D, 'output_channels_v2.csv'), 'w', newline='') as f:
         k, by, bit = pos(m, cid)
         fid = frame_id(m)
         wr.writerow(['0x%08X' % c, '0x%08X' % m, cid, k, ('0x%03X' % fid) if fid else '', by if by is not None else '', bit if bit is not None else '', ' '.join(owners.get(c, []))])
+# kanaly wejsciowe (klasa cache 0x0801EBC4, vptr 0x080A1BD8): modul +0x20, selektor +0x24, tryb konwersji +0xE (0 NTC, 1 napiecie, 2/3 inne); wartosc przeliczona w +8 (s16)
+CACHE_VP = 0x080A1BD8
+ins = {}
+for i in range(0, len(ram) - 3, 4):
+    if struct.unpack_from('<I', ram, i)[0] == CACHE_VP:
+        o = 0x20000000 + i; ins[o] = (w(o + 0x20), b(o + 0x24), b(o + 0xE))
+own = {}
+for r in inst:
+    t = int(r['this_runtime'], 16)
+    for off in range(0, 0x120, 4):
+        c = w(t + off)
+        if c in ins: own.setdefault(c, []).append('0x%08X+0x%02X' % (t, off))
+with open(os.path.join(D, 'input_channels_v2.csv'), 'w', newline='') as f:
+    wr = csv.writer(f)
+    wr.writerow('cache_obj,module_obj,module_node_a,module_node_b,selector,conversion_mode,owners_this+field'.split(','))
+    for c, (m, sel, mode) in sorted(ins.items()):
+        wr.writerow(['0x%08X' % c, '0x%08X' % m, '0x%02X' % b(m + 8), '0x%02X' % b(m + 9), sel, mode, ' '.join(own.get(c, []))])
+print('kanaly wejsciowe:', len(ins), '| z wlascicielem:', sum(1 for c in ins if c in own), '| moduly:', len({m for m, _, _ in ins.values()}))
 # zgodnosc z pomiarem (tylko kanaly cyfrowe w modulach z rozpoznana ramka)
 meas = json.load(open(os.path.join(g.HERE, '..', 'analiza_archiwum', 'FW2213TK-2026-11-22', 'data', 'ui_model', 'outputs_rpdo_map.json')))['outputs']
 ok = bad = skip = 0

@@ -3822,11 +3822,12 @@
     },
     {
       "id": "G16",
-      "status": "OPEN",
-      "summary": "Provider-backed scheduler crosswalk (2026-12-17): 61 timed writers and 48 parameter caches now have measured provider-pointer/selector groups. Nine provider objects are mapped to CAN IO nodes 0x40, 0x45, 0x46, 0x56/0x57, 0x78, 0x7A–0x7D. Cache selector→PID mappings are independently closed only for node 0x56 and node 0x45 (node 0x45 selector 3 remains unmapped); other module selector→PID mappings and exact business semantics of writer operations remain OPEN. Writer targets 0x200100E8/0x20010160 and 0x20021D20 are class-identified but not mapped to CAN node IDs.",
+      "status": "PARTIAL",
+      "summary": "CZĘŚCIOWO ZAMKNIĘTE (2026-12-17, doc 30): 61 writerów = kanały wyjściowe (doc 19), 48 cache = kanały wejściowe (moduł, selektor, tryb konwersji, filtr) z węzłami CAN modułów (input_channels_v2.csv). OPEN: PID konsumenta dla wejść poza węzłami 0x56/0x45.",
       "docs": [
-        "08",
-        "07"
+        "30",
+        "19",
+        "08"
       ]
     }
   ]
