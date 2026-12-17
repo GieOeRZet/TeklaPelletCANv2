@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3454 (dokumentów: 631, pozostałych: 2823).
+Pliki: 3455 (dokumentów: 632, pozostałych: 2823).
 
 ## Dokumenty (.md, .txt)
 
@@ -848,6 +848,7 @@ Pliki: 3454 (dokumentów: 631, pozostałych: 2823).
 | `21_KASKADA_ZAPOTRZEBOWANIE_SDO_2026-12-17.md` | 21. Kaskada: wyliczone zapotrzebowanie → SDO do slave'ów (G05) — 2026-12-17 | 3 KB |
 | `22_PUBLIKACJA_LOKALNA_TRACE_2026-12-17.md` | 22. Publikacja lokalnej zmiany parametru → adapter TX → kolejka (G06) — 2026-12-17 | 3 KB |
 | `23_KATALOG_PID_RUNTIME_KLASY_2026-12-17.md` | 23. Katalog PID ↔ rekordy runtime ↔ klasy sidecar i guardy zapisu (G08) — 2026-12-17 | 2 KB |
+| `24_ALARMY_RESET_PAMIECI_RTC_2026-12-17.md` | 24. Menedżer alarmów: reset pamięci (PID 0x404E), źródło next/count, wskaźnik RTC (G10) — 2026-12-17 | 3 KB |
 | `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 19 KB |
 | `STATUS.md` | STATUS grafu funkcjonalnego FW2213TK (GENEROWANY - nie edytowac) | 4 KB |
 
