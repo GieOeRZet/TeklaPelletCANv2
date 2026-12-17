@@ -63,4 +63,7 @@ Priorytet:
 2. Zbudować crosswalk 48 instancji vptr 0x080A1BD8: odczytać provider +0x20, selector +0x24 i conversion mode +0x0E; przypisać 48 pozycji do PID/catalog/runtime keys.
 3. Rozpoznać 6 vptrów runtime nieobecnych w statycznym skanie oraz pojedynczy obiekt 0x080A1BC4.
 4. Odtworzyć callback i argumenty pojedynczej instancji vptr 0x080A1C78 (FUN_0800F1DC/FUN_0800F224).
-5. Dopiero po tych krokach przypisywać nazwy funkcjonalne pozostałym klasom.
+5. Crosswalk 9 CAN watchdogów (vptr 0x0808B7A0) do konkretnych node/module ID.
+6. Crosswalk 7 alarm state monitors (vptr 0x0808B810) do alarm IDs i producerów.
+7. Crosswalk 5 CAN input trackers (vptr 0x080A1C00) do źródeł +0x38/+0x3C, kanałów i PID.
+8. Dopiero po tych krokach przypisywać nazwy funkcjonalne pozostałym klasom.
