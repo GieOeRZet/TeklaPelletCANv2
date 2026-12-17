@@ -51,7 +51,7 @@ Pliki bieżącego modelu:
 - `06_UI_MENU_PAGE_WIDGET_GRAPH.md` i `ui_menu_page_widget_v1.mmd` — osobny graf UI.
 - `07_PROVIDER_SLOT4.md` — slot providera +0x10; callback target pozostaje OPEN.
 - `08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md` — audyt inwentarza schedulerowego: 54 base-ctor callsites w 54 najmniejszych zakresach funkcji, 52 executed=1; 8 dodatkowych klas i CO1 z potwierdzoną kompozycją klasy, ale OPEN dla exact this→RAM.
-- `scheduler_objects_v1.csv` — 12 pozycji schedulerowych: 11 STRONG/STATIC i 1 OPEN/STATIC; okresy reload/countdown rozdzielone.
+- `scheduler_objects_v1.csv` — 13 pozycji schedulerowych: 12 STRONG/STATIC i 1 OPEN/STATIC; okresy reload/countdown rozdzielone.
 - `scheduler_base_ctor_xrefs.csv` — 54 raw BL/B.W references do base constructor w 54 najmniejszych zakresach funkcji (52 executed=1, 2 executed=0).
 - `scheduler_vtable_candidates.csv` — 69 kandydatów vptr/slot0 powiązanych z callsite'ami; 67 w funkcjach executed=1.
 - `scheduler_slot0_inventory.csv` — 51 unikalnych slot0 targetów, grupowanie po vtable i callsite.
@@ -80,7 +80,7 @@ Dokumenty źródłowe podsystemów:
 
 Grafu nie uznajemy za zakończony, dopóki poniższe obszary nie zostaną rozstrzygnięte lub jawnie sklasyfikowane jako nieosiągalne z dostępnych dowodów:
 
-1. **Scheduler:** outer caller `FUN_080147C8` pozostaje OPEN (brak bezpośredniego Thumb-2 BL/B.W w canonical BIN); globalny licznik `0x200248DC` rośnie raz na przebieg, a power PID ma bramkę modulo 600. Inwentarz ma 12 pozycji (11 STRONG/STATIC, 1 OPEN), 54 base-ctor callsites (52 funkcje executed=1), 69 vptr candidates i 51 unikalnych slot0 targetów. Nadal OPEN: pełne rozpoznanie semantyczne wszystkich slot0, dokładne this→RAM dla części klas i szacunek ~227 (niepotwierdzony).
+1. **Scheduler:** outer caller `FUN_080147C8` pozostaje OPEN (brak bezpośredniego Thumb-2 BL/B.W w canonical BIN); globalny licznik `0x200248DC` rośnie raz na przebieg, a power PID ma bramkę modulo 600. Inwentarz ma 13 pozycji (12 STRONG/STATIC, 1 OPEN), 54 base-ctor callsites (52 funkcje executed=1), 69 vptr candidates i 51 unikalnych slot0 targetów. Nadal OPEN: pełne rozpoznanie semantyczne wszystkich slot0, dokładne this→RAM dla części klas i szacunek ~227 (niepotwierdzony).
 2. **PID READ/WRITE:** automatyczna macierz funkcja/obiekt → PID, z callerem, offsetem storage, guardem i skutkiem ubocznym. Macierz 655 nie jest mapą callerów.
 3. **Wyjścia:** normalny call-chain kanał → dispatcher/encoder → CAN TX/RPDO i mapowanie bitów dla pracy automatycznej.
 4. **Kaskada:** korelacja poziomów i per-boiler demand z wartością SDO `0x3004:01`, wykorzystanie temperatur `0x200A/B/C` w algorytmie oraz zachowanie offline slave node 5/6/7.
