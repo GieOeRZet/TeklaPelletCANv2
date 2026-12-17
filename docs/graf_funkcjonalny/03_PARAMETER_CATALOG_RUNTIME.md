@@ -81,7 +81,7 @@ Relacja `PID → runtime record` nie może być dopisana tylko dlatego, że oba 
 - Znaczenie wszystkich sidecar class 0/1/2/3 i ich guardów.
 - Dokładna semantyka typów 3/5 w całym łańcuchu storage.
 - Pełna lista publishera okresowego oraz shadow/local-change rules.
-- Odrębna, kompletna ścieżka NVM GET/SET → flash pages.
+- Provider GET/SET → flash table jest zamknięty przez PASS 84; OPEN pozostaje mapowanie PID/catalog_idx/runtime key do rekordów flash oraz relacja PID `0x3722/0x3723` do user-facing save/restore.
 
 ## 7. Dowody
 
