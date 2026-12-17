@@ -26,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PARAMS = os.path.join(HERE, '..', 'analiza_archiwum', 'FW2213TK-2026-11-22', 'data', 'runtime_param_table_655.csv')
 # Funkcje nazwane w naszym RE (adresy runtime; RE_ALARMY_WARUNKI_2026-12-14.md podaje je w bazie projektu, -0x10000)
 KNOWN = {0x08025198: 'alarm_raise(kod)', 0x08025104: 'alarm_clear(kod)', 0x0802516C: 'alarm_aktywny?(kod)',
-         0x08025134: 'alarm_potwierdzony?(kod)'}
+         0x08025134: 'alarm_niepotwierdzony?(kod)'}
 CALLER_SAVED = ('r0', 'r1', 'r2', 'r3', 'r12', 'lr')
 
 

@@ -9,7 +9,7 @@ Kocioł zapisuje tryb w swoim polu `+0x99`; jedyny zapis do palnika: `0x08068C72
 
 Kolejność (ostatni zapis wygrywa):
 1. **mode 0** i kocioł `+0x88 = 1`, gdy: kocioł `+0x84 = 0` albo alarm 2 aktywny albo kocioł `+0x86 = 0` albo alarm 5 aktywny (`0x08068EE0..0x08068F0A`). Pola `+0x84`/`+0x86`/`+0x88`: OPEN (wg kontekstu: stan czujnika / zezwolenie / wymuszenie pomp).
-2. **mode 0**, gdy test `0x08025134` (bit „potwierdzony” wpisu alarmu) daje prawdę dla alarmu 5 lub 2, albo alarm 53 aktywny (`0x08068F20..0x08068F40`).
+2. **mode 0**, gdy alarm 5 lub 2 jest **niepotwierdzony** (`0x08025134` = bit 17 wpisu: ustawiany przy zgłoszeniu, zerowany potwierdzeniem), albo alarm 53 aktywny (`0x08068F20..0x08068F40`).
 3. Tryb kominiarza `0x3750` = 1 → **mode 3** (`0x08068F44`).
 4. Inaczej, Z = `0x2004`, T = `0x2001` [dC]:
    - `T < 10·(Z − 0x2208)` → **mode 3** (grzej), próg ostry (`0x08068F62`);
@@ -136,7 +136,7 @@ Pomiar 2026-12-17: alarm 140 po 306 s od zgaśnięcia płomienia przy BO+0x1E4 =
 - podajnik palnika: ON2 = ON1·`0x370B`/100; OFF2 = 2·cykl − ON2 (0 gdy ON2 ≥ cykl); `0x226D` := ON1.
 Po osiągnięciu `0x3715`·600 ticków: BO+0x1F2 := 1 (selektor → stan 6). Przy `0x3715` = 0 flaga ustawia się już w pierwszym ticku, więc stan 8 jest przejściowy (u właściciela `0x3715` = 0).
 
-**Stan 10 Alarm** (`0x08063840`): wejście (stan ≠ 10): stan := 10, **BO+0x268 (numer próby) := 0**, BO+0x269 := 0, BO+0x1F6 := 0, `0x3706` := 0, zatrzymanie wyjść. Co tik: zatrzymanie wyjść i wyliczenie flagi blokady BO+0x1FC = **1, gdy aktywny którykolwiek z alarmów 200, 201, 130, 140, 139, 131, 51, 4, 6**, albo test `0x08025134` (bit „17” rekordu — wg wcześniejszej nomenklatury „potwierdzony”) jest prawdziwy dla alarmu 4 lub 6 [semantyka bitu dla 4/6 — OPEN]. Selektor: BO+0x1FC = 1 → zostaje stan 10, inaczej → **stan 0** (§3).
+**Stan 10 Alarm** (`0x08063840`): wejście (stan ≠ 10): stan := 10, **BO+0x268 (numer próby) := 0**, BO+0x269 := 0, BO+0x1F6 := 0, `0x3706` := 0, zatrzymanie wyjść. Co tik: zatrzymanie wyjść i wyliczenie flagi blokady BO+0x1FC = **1, gdy aktywny którykolwiek z alarmów 200, 201, 130, 140, 139, 131, 51, 4, 6**, albo alarm 4 lub 6 jest **niepotwierdzony** (`0x08025134` = bit 17 rekordu: ustawiany przy zgłoszeniu, zerowany potwierdzeniem na panelu; `RE_ALARMY_WARUNKI_2026-12-14.md`). Czyli alarmy 4 i 6 wymagają potwierdzenia, żeby kocioł ruszył, nawet gdy przyczyna ustąpiła. Selektor: BO+0x1FC = 1 → zostaje stan 10, inaczej → **stan 0** (§3).
 Wniosek: **alarmy 131, 139, 140 i 130 trzymają kocioł w stanie 10, dopóki są aktywne** (nie wygasają same); po skasowaniu/potwierdzeniu alarmu kocioł wraca do 0 z wyzerowanym licznikiem prób i startuje od nowa, gdy mode = 3. Zgodne ze zdarzeniem 2026-12-17: alarm 140 trzymał kocioł w stanie 10 od 04:56 (`RE_CYKL_PALNIKA_POMIAR` dodatek).
 
 ## 12. Ścieżka drewna (`0x299F` ≠ 0) — dyspozytor `0x08062F20` i handlery (odczyt z kodu, 2026-12-17)
@@ -172,6 +172,6 @@ Zamyka AUDYT C1 (nie otwarte już „wyjście ze stanu 8 na drewnie”): ze stan
 Dane właściciela: `0x299F` = 0 (pellet) — ścieżka drewna nie pracuje na tym kotle; parametry `0x3000`, `0x3001`, `0x3005`, `0x300B` w backupie 2026-12-10 „brak odpowiedzi” (starszy firmware), `0x3006` = 30, `0x3007` = 20.
 
 ## 5. Otwarte (do przeczytania w kodzie)
-- Wszystkie handlery stanów palnika odczytane (1 §9, 2 i 6 §7, 7 §8, 5 §10, 8 i 10 §11). Ścieżka drewna w §12. Otwarte: semantyka bitu rekordu alarmu dla 4/6 w stanie 10.
+- Wszystkie handlery stanów palnika odczytane (1 §9, 2 i 6 §7, 7 §8, 5 §10, 8 i 10 §11). Ścieżka drewna w §12. Semantyka bitu 17 rozstrzygnięta (oczekuje na potwierdzenie).
 - Znaczenie pól kotła `+0x84`, `+0x86`, `+0x88` i palnika `[[BO+0x18C]+0x23]` (BO+0x156 wyjaśnione w §10).
 - Kto i jak wypełnia rekordy odbiorników (CO `0x22F5..F8`, CWU `0x2111`, bufor `0x2211`) — do weryfikacji w kodzie obiegów.
