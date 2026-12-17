@@ -21,7 +21,7 @@
   "nodes": [
     {
       "id": "can_rx",
-      "label": "CAN2 / bxCAN 125 kbit/s",
+      "label": "CAN2 bxCAN transport RX/TX · 125 kbit/s",
       "layer": "transport"
     },
     {
@@ -311,6 +311,35 @@
       "layer": "safety",
       "ram": "0x20020ED4",
       "firmware_address": "0x08068EE0"
+    },
+    {
+      "id": "local_change_publisher",
+      "label": "Local/shadow change publisher · FUN_0801117C",
+      "layer": "transport",
+      "firmware_address": "0x0801117C"
+    },
+    {
+      "id": "local_publish_frame",
+      "label": "Local parameter publication frame · 0x0584/0x42",
+      "layer": "transport"
+    },
+    {
+      "id": "tx_adapter",
+      "label": "TX adapter · StdId 0x0604 gate",
+      "layer": "transport",
+      "firmware_address": "0x0806E59C"
+    },
+    {
+      "id": "tx_queue",
+      "label": "CanMessagesToTransmit · queue",
+      "layer": "transport",
+      "ram": "0x200244EC"
+    },
+    {
+      "id": "can_tx_task",
+      "label": "CanTxTask → mailbox writer",
+      "layer": "transport",
+      "firmware_address": "0x080654A8"
     }
   ],
   "edges": [
@@ -1064,6 +1093,107 @@
       "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md; docs/RE_PALNIK_Z_KODU_2026-12-16.md §1",
       "condition": "active or pending-ack alarm2/5, or active alarm53, can force boiler mode0; active=bit16, pending ack=bit17",
       "firmware_address": "0x08068EE0"
+    },
+    {
+      "from": "parameter_manager",
+      "to": "local_change_publisher",
+      "relation": "CALLS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-14-RUNTIME-CALLBACK-BRIDGE-2026-11-22.md; PASS 20",
+      "condition": "manager slot0 FUN_08010FCE invokes local-change/shadow publisher FUN_0801117C",
+      "firmware_address": "0x08010FCE"
+    },
+    {
+      "from": "local_change_publisher",
+      "to": "local_publish_frame",
+      "relation": "BUILDS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/PARAMETER-SIDECAR-SYNC-CLOSURE-05-2026-11-22.md; docs/graf_funkcjonalny/04_TX_PUBLICATION_PATH_AUDIT.md",
+      "condition": "StdId 0x0584, DLC8, command0x42; tracked local/shadow changes",
+      "firmware_address": "0x0801117C"
+    },
+    {
+      "from": "local_change_publisher",
+      "to": "publication_sink",
+      "relation": "CALLS_INDIRECT_SLOT0",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-14-RUNTIME-CALLBACK-BRIDGE-2026-11-22.md; PASS 17",
+      "condition": "loads this+0x7180 and dispatches slot0; call relation is static, successful enqueue of 0x0584 by target is not proven",
+      "firmware_address": "0x0801117C"
+    },
+    {
+      "from": "publication_sink",
+      "to": "tx_adapter",
+      "relation": "SLOT0_TARGET",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-09-OPEN1-RUNTIME-CLOSURE-2026-11-22.md; PASS 17",
+      "condition": "sink 0x20008D60 vptr 0x080A4544 slot0 → FUN_0806E59C",
+      "ram": "0x20008D60",
+      "firmware_address": "0x0806E59C"
+    },
+    {
+      "from": "tx_adapter",
+      "to": "tx_queue",
+      "relation": "ENQUEUES_IF",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/CAN-WRITE-ATTACK-01-2026-11-22.md",
+      "condition": "adapter accepts input StdId=0x0604; copies 20B record and sends via queue",
+      "ram": "0x200244EC",
+      "firmware_address": "0x0806E59C"
+    },
+    {
+      "from": "local_publish_frame",
+      "to": "tx_queue",
+      "relation": "OBSERVED_IN_QUEUE_AFTER_CHANGE",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/tools/publish_probe.py; docs/graf_funkcjonalny/04_TX_PUBLICATION_PATH_AUDIT.md; docs/graf_funkcjonalny/13_TX_PUBLISHER_CONFLICT_RECONCILIATION.md",
+      "condition": "one 0x0584/0x42 frame observed after Language storage 0→7; queue hook did not capture PC/LR"
+    },
+    {
+      "from": "local_publish_frame",
+      "to": "tx_adapter",
+      "relation": "ACCEPTANCE_UNRESOLVED",
+      "confidence": "OPEN",
+      "validation": "STATIC",
+      "evidence": "docs/graf_funkcjonalny/04_TX_PUBLICATION_PATH_AUDIT.md; docs/graf_funkcjonalny/13_TX_PUBLISHER_CONFLICT_RECONCILIATION.md; CAN-WRITE-ATTACK-01",
+      "condition": "publisher builds StdId 0x0584 while adapter requires input StdId 0x0604; exact successful call path is disputed"
+    },
+    {
+      "from": "tx_queue",
+      "to": "can_tx_task",
+      "relation": "CONSUMED_BY",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/CAN-WRITE-ATTACK-01-2026-11-22.md; docs/RE_CAN_PANEL_PARAMETRY_2026-12-08.md",
+      "condition": "CanMessagesToTransmit → CanTxTask",
+      "ram": "0x200244EC",
+      "firmware_address": "0x080654A8"
+    },
+    {
+      "from": "can_tx_task",
+      "to": "can_rx",
+      "relation": "TRANSMITS_ON",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/CAN-WRITE-ATTACK-01-2026-11-22.md",
+      "condition": "0x08061734 programs CAN2 TX mailbox; CAN2 transport node represents shared RX/TX hardware",
+      "firmware_address": "0x08061734"
+    },
+    {
+      "from": "sdo_poll",
+      "to": "tx_adapter",
+      "relation": "DISPATCHES_VIA",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-09-OPEN1-RUNTIME-CLOSURE-2026-11-22.md; AUTONOMOUS-10-PASS-08-CAN-OBJECT-GRAPH-2026-11-22.md",
+      "condition": "READ builder 0x08062AE4 creates StdId 0x0604/0x40 then BLX [poller+0x14]=sink",
+      "firmware_address": "0x08062AE4"
     }
   ],
   "known_gaps": [
@@ -1076,7 +1206,8 @@
     "Ścieżka NVM PID 0x3722/0x3723 i flash 0x08008000/0x0800C000 pozostaje OPEN.",
     "Pełna relacja wszystkich 260 katalogowych PID do runtime keys/slots oraz znaczenie wszystkich sidecar class i guardów nie jest zakończona.",
     "Graf wywołań 2242 funkcji jest grafem CALLS, a nie grafem semantycznym.",
-    "Pełny alarm catalog nie jest jeszcze połączony z wszystkimi producerami, kodami dynamicznymi, historią alarmów i widgetami UI; rejestr/API oraz główne interlocki kotła/palnika są rozpoznane."
+    "Pełny alarm catalog nie jest jeszcze połączony z wszystkimi producerami, kodami dynamicznymi, historią alarmów i widgetami UI; rejestr/API oraz główne interlocki kotła/palnika są rozpoznane.",
+    "Local-change publisher FUN_0801117C builds 0x0584/0x42 and the frame is observed in TX queue, but the queue hook lacks PC/LR. Sink slot0 points to FUN_0806E59C, whose input filter requires 0x0604; acceptance/enqueue of the 0x0584 frame through this adapter is CONFLICT/OPEN."
   ],
   "graph_revision": 2,
   "updated_from_commit": "edf47ccd4b5ba4d42e5214d64bab61631e6c2df2"
