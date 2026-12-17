@@ -17,5 +17,18 @@ Działa tylko przy `0x350C` = 1, co 10 przebiegów (licznik `[0x200248DC]` mod 1
 `0x350C` = 0 (kaskada wyłączona), `0x351A` = 1, poziomy 1/2/3/4, `0x3515` = 50, `0x3516` = 80, `0x3517` = 30, `0x3518` = 30, `0x3519` = 0 — zgodne z wartościami domyślnymi presetów; dynamika kaskady niemożliwa do sprawdzenia na tym kotle.
 
 ## 4. Otwarte
-- Odbiór poleceń przez kotły slave (CAN: wartość zadana jako zapotrzebowanie wysyłana do węzłów 0x6F..0x71) — warstwa obiektów wyjść, nie czytana.
+- Związek wyliczonych poziomów/zapotrzebowania kaskady z wartością zapisywaną do SDO `0x3004:01` slave — nie został jeszcze skorelowany przy różnych poziomach kaskady.
 - Znaczenie wyjścia „7” w kotle slave (traktowane jako brak zapotrzebowania w agregatorze `0x08020CD2`, `RE_PALNIK_Z_KODU_2026-12-16.md` §6).
+
+
+## 5. Errata: komunikacja CANopen ze slave (PASS 70, emulator)
+
+Wcześniejsza wzmianka o węzłach `0x6F..0x71` była błędna i zostaje wycofana. PASS 70 w `data/ui_model/live_sources.json` potwierdza w konfiguracji kaskady włączonej (`0x350C=2`, `0x351A=3`) komunikację SDO z **node 5, 6, 7**:
+
+- żądania wychodzące: `0x605`, `0x606`, `0x607` (= `0x600+node`);
+- cykliczny odczyt `0x2001:01` (command `0x40`);
+- zapis `0x3004:01` (command `0x20`), w badanym stanie wartość 0;
+- odpowiedzi: `0x585`, `0x586`, `0x587` (= `0x580+node`), expedited upload `0x2001:01` (command `0x4B`);
+- wartości odpowiedzi trafiają do PID `0x200A`, `0x200B`, `0x200C` — temperatury kotłów zdalnych 1..3 [dC], bez krzywej NTC.
+
+To jest **MEASURED/EMULATED** dowód, że panel komunikuje się ze slave kaskady przez CANopen SDO. Nie dowodzi jeszcze, że wartość obliczona w §1 jako zapotrzebowanie każdego kotła jest dokładnie tą samą wartością wysyłaną w `0x3004:01`; w badanym scenariuszu zapis wynosił 0. Korelacja wartości przy zmianie poziomów master/slave i zachowanie offline pozostają OPEN.
