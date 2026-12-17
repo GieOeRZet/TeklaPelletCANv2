@@ -8,9 +8,9 @@
 
 ## Aktualny model v2
 
-- **55 węzłów, 69 relacji.**
-- Confidence: **40 STRONG, 19 MEASURED, 3 INFERENCE, 7 OPEN**.
-- Validation: **50 STATIC, 17 EMULATED, 2 REAL_DEVICE**.
+- **60 węzłów, 76 relacji.**
+- Confidence: **47 STRONG, 19 MEASURED, 3 INFERENCE, 7 OPEN**.
+- Validation: **57 STATIC, 17 EMULATED, 2 REAL_DEVICE**.
 - 0 dangling edges; brak zduplikowanych ID węzłów.
 - Graf zachowuje rozróżnienie pomiędzy dowodem statycznym, pomiarem emulatorowym i pomiarem na prawdziwym kotle.
 
@@ -26,7 +26,8 @@ Pliki bieżącego modelu:
 2. **Kaskada:** obiekt `0x2002435C`, wejście ze stanu/energii bufora i wyliczanie zapotrzebowania master/slave. PASS 70 mierzy SDO do slave node 5/6/7: request `0x605..0x607`, response `0x585..0x587`, odczyt PID `0x200A/B/C` i zapis obiektu `0x3004:01`. Korelacja wyliczonego zapotrzebowania z wartością SDO pozostaje OPEN.
 3. **Warstwa wyjść:** osobne kanały pompy, mieszacza, podajnika i dmuchawy. Krawędzie do dispatcher/encoder RPDO są jawnie OPEN, ponieważ mapa testów pochodzi z emulatora (20/22 pozycji ma bezpośrednią różnicę, 2 są baseline-only), a nie z normalnej ścieżki automatyki.
 4. **Temperatura zewnętrzna/sezon:** rozdzielone źródło pomiaru, obiekt sezonu i odbiorniki, które używają predykatu lato.
-5. **Granice dowodowe:** bufor → agregator nadal INFERENCE; nie przenosimy pewności z tego, że kaskada czyta bufor, na niezależną listę odbiorników kotła.
+5. **Alarmy:** rozdzielony rejestr alarmów (active bit16 / pending-ack bit17), nadzorca palnika (4/6/51/200/201 → stan 10) i blokada mode kotła (2/5/53 → mode 0).
+6. **Granice dowodowe:** bufor → agregator nadal INFERENCE; nie przenosimy pewności z tego, że kaskada czyta bufor, na niezależną listę odbiorników kotła.
 
 ## Główne funkcjonalne ścieżki
 
@@ -49,6 +50,7 @@ Pliki bieżącego modelu:
 - `09_PID_RUNTIME_MATRIX_AUDIT.md` — ponowne zliczenie macierzy 655 PID/runtime.
 - `10_RPDO_TEST_COVERAGE_REAUDIT.md` — 22 wpisy testowe, 20 różnic ramek, 2 pozycje baseline-only.
 - `11_CAN_IO_AND_CASCADE_SDO_AUDIT.md` — mapa wejść PDO dla CAN IO 0x56/0x45/0x50/0x54/0x55 oraz SDO slave kaskady.
+- `12_ALARM_SUPERVISION_GRAPH_AUDIT.md` — wspólny rejestr alarmów, bit active/ack, interlock palnika i blokady mode kotła.
 
 Dokumenty źródłowe podsystemów:
 - `docs/RE_PALNIK_Z_KODU_2026-12-16.md`
@@ -73,6 +75,7 @@ Grafu nie uznajemy za zakończony, dopóki poniższe obszary nie zostaną rozstr
 5. **Publikacja panelu:** dokładny caller publishera 0x0584, warunki shadow/local-change, adapter i queue-send; konflikt nie może być pominięty.
 6. **NVM:** provider GET/SET → serializacja → flash pages 0x08008000/0x0800C000, w tym PID 0x3722/0x3723.
 7. **Warstwy wejściowe:** pełna semantyka konfiguracji/typów czujników, RAM/vtable modułów 0x50/0x54/0x55 oraz walidacja wszystkich statusów błędów/timeoutów.
+8. **Alarmy:** pełny katalog producerów, alarmów dynamicznych, historii i powiązań z widgetami UI.
 
 ## Semantyka
 
