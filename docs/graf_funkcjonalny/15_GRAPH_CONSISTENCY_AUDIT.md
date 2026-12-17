@@ -175,3 +175,32 @@ Priorytet pozostaje bez zmian:
 Testy PID wyjść pozostają dowodem wyłącznie dla ścieżki testowej. Nie są podstawą do zamknięcia automatycznej ścieżki wyjściowej.
 
 **Zakres zapisu:** wyłącznie `docs/graf_funkcjonalny/functional_graph_v2.json` i niniejsza dokumentacja grafu. Brak zmian poza katalogiem `docs/graf_funkcjonalny/`.
+
+
+## 9. Reconciliacja istniejącej dokumentacji i redukcja rejestru luk — 2026-12-17
+
+Wykonano przegląd istniejących raportów grafu 02–16 oraz raportów podsystemów: palnik, CO, CWU, bufor, solar, kaskada, pompy/mieszacze, regulator mocy, temperatura zewnętrzna/sezon i wyjścia RPDO. Zakres był dokumentacyjny: bez ponownego uruchamiania analizy binarki, narzędzi ani eksperymentów.
+
+Wynik zapisano w `17_EVIDENCE_CLOSURE_MATRIX_2026-12-17.md`. Macierz:
+- oddziela fakty już zamknięte od ich jawnych granic dowodowych;
+- zachowuje 17 rzeczywistych luk wraz z minimalnym dowodem potrzebnym do ich zamknięcia;
+- przenosi poza `known_gaps` ograniczenie zakresu (graf CALLS 2242 funkcji ≠ graf semantyczny) oraz negatywną klasyfikację callerów `0x08066A1C` i `0x08066A44`;
+- scala zduplikowane wpisy o setterze kanału pompy i settings recovery `0x3722/0x3723`.
+
+### 9.1. Co zostało domknięte wyłącznie na podstawie istniejących źródeł
+
+Provider GET/SET → flash table; logika obliczeń CO/CWU/bufora/solaru; agregator kotła i główne ścieżki palnika/regulatora; algorytm poziomowania kaskady; interfejs pompy do abstrakcyjnego kanału (virtual setter slot 2); okres przebiegu schedulera 0,1 s zmierzony na kotle; ring historii alarmów/presenter/ACK; osobny graf UI MenuTree/page/widget. Dla każdej pozycji macierz podaje dokładne pliki źródłowe i granicę tego zamknięcia.
+
+### 9.2. Co pozostało OPEN
+
+Po scaleniu i usunięciu wpisów niebędących lukami rejestr `known_gaps` zawiera 17 pozycji. Najważniejsza pozostaje normalna ścieżka automatycznego wyjścia: konkretna vtable kanału/slot 2 → dispatcher/encoder → RPDO. Mapa testowa 20/22 nie zastępuje tego call-chain. Pozostałe obszary to pełna macierz callerów PID, bufor→lista agregatora, korelacja demand kaskady z SDO, event-level attribution publikacji lokalnej, settings restore, kompletność katalogu PID, pełny katalog producerów alarmów, reset/profile, fuel-store monitor oraz nierozpoznane ścieżki konstruktorów/schedulera/providerów.
+
+### 9.3. Wpływ na model
+
+- Liczba węzłów i relacji pozostaje 106 / 189.
+- Nie dodano ani nie usunięto krawędzi.
+- Nie zmieniono confidence ani validation żadnej relacji.
+- `known_gaps`: 21 → 17; zmiana dotyczy deduplikacji i przeniesienia scope/negative findings, nie ukrycia nierozstrzygniętych zależności.
+- Eksporty `edges_v2.csv` i `functional_graph_v2.mmd` nie wymagają przebudowy, ponieważ lista relacji się nie zmieniła.
+
+**Wniosek:** istniejąca dokumentacja została maksymalnie wykorzystana bez dopisywania relacji bez dowodu. Pełne zamknięcie pozostałych luk wymaga nowych śladów statycznych/emulatorowych lub ukierunkowanej analizy binarki.
