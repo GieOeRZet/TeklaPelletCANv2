@@ -841,7 +841,7 @@ Pliki: 3433 (dokumentów: 624, pozostałych: 2809).
 | `14_SERVICE_RESET_AND_PROFILE_AUDIT.md` | 14 — Reset, odzyskiwanie ustawień i profil sprzętowy | 5 KB |
 | `15_GRAPH_CONSISTENCY_AUDIT.md` | 15 — Audyt spójności grafu v2 i eksportów | 17 KB |
 | `16_AUDYT_NIEZALEZNY_2026-12-17.md` | Niezależny audyt grafu funkcjonalnego (2026-12-17) | 5 KB |
-| `17_EVIDENCE_CLOSURE_MATRIX_2026-12-17.md` | Reconciliacja dowodów i rejestru luk grafu funkcjonalnego — 2026-12-17 | 12 KB |
+| `17_EVIDENCE_CLOSURE_MATRIX_2026-12-17.md` | Reconciliacja dowodów i rejestru luk grafu funkcjonalnego — 2026-12-17 | 13 KB |
 | `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 17 KB |
 
 ### `docs/zrzuty_karta_dev/przeglad_1do1/`

@@ -54,7 +54,7 @@ Przeglądano łącznie istniejący model v2, audyty 02–16 oraz raporty podsyst
 
 ## 4. Korekty rejestru luk
 
-Z `functional_graph_v2.json` usunięto tylko cztery wpisy, które nie były niezależnymi otwartymi ścieżkami:
+Z `functional_graph_v2.json` usunięto pięć wpisów, które nie były niezależnymi otwartymi ścieżkami:
 1. Ogólne stwierdzenie, że graf CALLS 2242 funkcji nie jest grafem semantycznym — pozostaje ograniczeniem zakresu, a nie defektem grafu funkcjonalnego.
 2. Dodatkowi callerzy `0x08066A1C` i `0x08066A44` — ich negatywna klasyfikacja jest już udokumentowana; nie ma podstaw, by traktować ich jako niezależną otwartą ścieżkę CAN.
 3. Osobny wpis o pompie i virtual setter slot 2 — scalony z luką normalnego kanału wyjściowego G03.
@@ -71,4 +71,11 @@ Pozostałe 16 pozycji zachowano jako OPEN. Nie zamieniono INFERENCE na STRONG an
 - Liczby runtime 54 tick targets i statyczne 51 slot0 candidates są odrębnymi zbiorami.
 - Następny etap o najwyższym wpływie: G03 (normal output path), potem G02 (PID caller matrix), G05 (cascade demand↔SDO), G06 (event-level TX trace), G07 (settings restore).
 
-**Wniosek:** z istniejącej dokumentacji zamknięto i uporządkowano wszystkie fragmenty, które mają wystarczające dowody. Nie da się uczciwie domknąć 17 pozostałych luk samą redakcją dokumentów — wymagają brakujących śladów lub analizy binarki/emulatora.
+**Wniosek:** z istniejącej dokumentacji zamknięto i uporządkowano wszystkie fragmenty, które mają wystarczające dowody. Nie da się uczciwie domknąć 16 pozostałych luk samą redakcją dokumentów — wymagają brakujących śladów lub analizy binarki/emulatora.
+
+## 6. Uwagi niezależnego audytu (2026-12-17, po scaleniu)
+
+- Liczby w tym dokumencie skorygowano: usunięto 5 wpisów (nie 4), pozostaje 16 luk (nie 17). Walidatory `validate_functional_graph.py` i `verify_functional_graph.py` przechodzą na scalonym stanie (106 węzłów / 189 krawędzi).
+- Dokument deklaruje „bez uruchamiania narzędzi z `analiza/`” — zamknięcia w §2 są więc redakcyjne; weryfikację względem binarki wykonuje `verify_functional_graph.py`, nie ta macierz.
+- G01 (liczba instancji/klas) i G13 są już mierzalne z `scheduler_instances_v2.csv`; zostaje identyfikacja ról 33 klas — realizuje ją analizator statyczny (plan etap 2 w `docs/PLAN_GRAF_FUNKCJONALNY_2026-12-17.md`), co jednocześnie domknie G02.
+- Kolejność prac właściciela grafu: analizator R/W PID (G02/G01) → G03 → G05 → G06 → G07. Ostrzeżenie D1 (baza adresów) pozostaje do ujednolicenia.
