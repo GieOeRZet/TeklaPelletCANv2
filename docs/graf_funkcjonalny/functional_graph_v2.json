@@ -250,6 +250,36 @@
       "layer": "runtime",
       "ram": "0x2002466C",
       "firmware_address": "0x080103EC"
+    },
+    {
+      "id": "lambda_module",
+      "label": "Lambda CAN IO node 0x50",
+      "layer": "input"
+    },
+    {
+      "id": "airflowmeter1",
+      "label": "Airflowmeter 1 CAN node 0x54",
+      "layer": "input"
+    },
+    {
+      "id": "airflowmeter2",
+      "label": "Airflowmeter 2 CAN node 0x55",
+      "layer": "input"
+    },
+    {
+      "id": "cascade_sdo",
+      "label": "CANopen SDO master/slave poller nodes 5/6/7",
+      "layer": "transport"
+    },
+    {
+      "id": "cascade_slave_demand",
+      "label": "Slave virtual energy receiver SDO 0x3004:01",
+      "layer": "data"
+    },
+    {
+      "id": "remote_boiler_temps",
+      "label": "Remote boiler temperatures PID 0x200A/0x200B/0x200C",
+      "layer": "data"
     }
   ],
   "edges": [
@@ -288,8 +318,9 @@
       "confidence": "MEASURED",
       "validation": "EMULATED",
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json",
-      "condition": "slot0→0x2001; slot3→0x215F; slot4→0x2110; slot6→0x226C",
-      "ram": "0x20023F54"
+      "condition": "slots 0/3/4/6; slot5 → PID 0x4000 only when 0x350A=1 (PASS 70)",
+      "ram": "0x20023F54",
+      "pid": "0x2001,0x215F,0x2110,0x226C,0x4000"
     },
     {
       "from": "io45",
@@ -299,7 +330,8 @@
       "validation": "EMULATED",
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json",
       "condition": "slot0→0x3171; 1→0x2112; 2→0x2113; 5→0x2109; 6→0x2102; 7→0x2103; 8→0x2104; 9→0x3173",
-      "ram": "0x20021A40"
+      "ram": "0x20021A40",
+      "pid": "0x3171,0x2112,0x2113,0x3172,0x2109,0x2102,0x2103,0x2104,0x3173"
     },
     {
       "from": "pid_inputs",
@@ -769,15 +801,6 @@
       "firmware_address": "0x080204A4"
     },
     {
-      "from": "cascade_demands",
-      "to": "output_dispatch",
-      "relation": "ROUTES_TO",
-      "confidence": "OPEN",
-      "validation": "STATIC",
-      "evidence": "docs/RE_KASKADA_Z_KODU_2026-12-16.md §4",
-      "condition": "odbiór i transmisja poleceń do slave CAN 0x6F..0x71 nieodtworzone"
-    },
-    {
       "from": "pump_channel",
       "to": "output_dispatch",
       "relation": "ENCODES_TO",
@@ -843,6 +866,102 @@
       "condition": "vptr 0x080A4568 slot0 → 0x080629FC; +0x14=0x20008D60, +0x18=0x20008D84 (PASS 09)",
       "ram": "0x2002466C",
       "firmware_address": "0x080629FC"
+    },
+    {
+      "from": "pdo_rx",
+      "to": "lambda_module",
+      "relation": "DISPATCHES_TO",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json; PASS 70",
+      "condition": "node 0x50; PDO2 slot3"
+    },
+    {
+      "from": "lambda_module",
+      "to": "pid_inputs",
+      "relation": "WRITES",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json",
+      "pid": "0x2120,0x371F",
+      "condition": "PDO2 slot3 → oxygen; 0x371F is averaged derivative"
+    },
+    {
+      "from": "pdo_rx",
+      "to": "airflowmeter1",
+      "relation": "DISPATCHES_TO",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json; PASS 70",
+      "condition": "node 0x54; PDO1 bytes6..7"
+    },
+    {
+      "from": "airflowmeter1",
+      "to": "pid_inputs",
+      "relation": "WRITES",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json",
+      "pid": "0x371A",
+      "condition": "PDO1 bytes6..7; 8.8 big-endian scaled by 1469/65536"
+    },
+    {
+      "from": "pdo_rx",
+      "to": "airflowmeter2",
+      "relation": "DISPATCHES_TO",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json; PASS 70",
+      "condition": "node 0x55; PDO1 bytes6..7"
+    },
+    {
+      "from": "airflowmeter2",
+      "to": "pid_inputs",
+      "relation": "WRITES",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json",
+      "pid": "0x371E",
+      "condition": "PDO1 bytes6..7; 8.8 big-endian scaled by 1469/65536"
+    },
+    {
+      "from": "cascade",
+      "to": "cascade_sdo",
+      "relation": "COMMUNICATES_WITH_SLAVES",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json:cascade_slaves; PASS 70",
+      "condition": "when 0x350C=2 and 0x351A=3; SDO requests to nodes 5,6,7"
+    },
+    {
+      "from": "cascade_sdo",
+      "to": "cascade_slave_demand",
+      "relation": "WRITES_SDO_OBJECT",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json:cascade_slaves",
+      "condition": "0x605/606/607; SDO download 0x3004:01 command 0x20; measured value 0 in tested state",
+      "can": "0x605,0x606,0x607"
+    },
+    {
+      "from": "cascade_sdo",
+      "to": "remote_boiler_temps",
+      "relation": "READS_SDO_OBJECT",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json:cascade_slaves",
+      "condition": "upload 0x2001:01; replies 0x585/586/587 command 0x4B; map to 0x200A/B/C [dC]",
+      "pid": "0x200A,0x200B,0x200C",
+      "can": "0x585,0x586,0x587"
+    },
+    {
+      "from": "cascade_demands",
+      "to": "cascade_slave_demand",
+      "relation": "ENCODES_AS_SDO",
+      "confidence": "OPEN",
+      "validation": "STATIC",
+      "evidence": "docs/RE_KASKADA_Z_KODU_2026-12-16.md §1,5; PASS 70",
+      "condition": "niepotwierdzona korelacja wartości per-boiler demand z 0x3004:01; PASS 70 zmierzył tylko wartość 0 w badanym stanie"
     }
   ],
   "known_gaps": [
@@ -850,7 +969,7 @@
     "Brak automatycznego R/W PID dla wszystkich ticków i ich callee; macierz 655 nie jest mapą callerów.",
     "Normalna ścieżka kanał wyjściowy → dispatcher/encoder → bajty RPDO pozostaje OPEN; mapa 22/22 dotyczy testów wyjść w emulatorze.",
     "Integracja bufora jako instancji listy agregatora kotła pozostaje INFERENCE, mimo że kaskada jawnie czyta stan i energię bufora.",
-    "Kaskada oblicza zapotrzebowanie dla master/slave, ale odbiór poleceń przez slave CAN 0x6F..0x71 pozostaje OPEN.",
+    "Kaskada oblicza per-boiler demand, a komunikacja SDO z node 5/6/7 jest zmierzona; korelacja demand z SDO 0x3004:01, użycie PID 0x200A/B/C w algorytmie i zachowanie offline pozostają OPEN.",
     "param_push_changed 0x0802117C i dokładny caller/adapter/queue path publikacji 0x0584 wymagają rozstrzygającego trace PC/LR.",
     "Ścieżka NVM PID 0x3722/0x3723 i flash 0x08008000/0x0800C000 pozostaje OPEN.",
     "Pełna relacja wszystkich 260 katalogowych PID do runtime keys/slots oraz znaczenie wszystkich sidecar class i guardów nie jest zakończona.",
