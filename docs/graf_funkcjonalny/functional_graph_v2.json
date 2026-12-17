@@ -243,6 +243,13 @@
       "id": "weather_sensor",
       "label": "Obiekt źródła pomiaru temperatury zewnętrznej",
       "layer": "input"
+    },
+    {
+      "id": "can_poller",
+      "label": "CAN parameter poller object",
+      "layer": "runtime",
+      "ram": "0x2002466C",
+      "firmware_address": "0x080103EC"
     }
   ],
   "edges": [
@@ -814,6 +821,28 @@
       "validation": "STATIC",
       "evidence": "docs/RE_WYJSCIA_RPDO_2026-12-17.md",
       "condition": "brak odtworzonego normalnego call-chain encoder → CAN TX"
+    },
+    {
+      "from": "scheduler_loop",
+      "to": "can_poller",
+      "relation": "SCHEDULES",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-43-CAN-BOOT-TRAFFIC-NODE-TABLE-2026-11-23.md; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
+      "condition": "PASS 43: +4=1 reload, +5=30 initial countdown; first traffic after ~3.3 s; exact constructor/base-ctor chain and period interpretation remain OPEN",
+      "ram": "0x2002466C",
+      "firmware_address": "0x080147C8"
+    },
+    {
+      "from": "can_poller",
+      "to": "sdo_poll",
+      "relation": "IMPLEMENTS_VIRTUAL_SLOT0",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-10-PASS-08-CAN-OBJECT-GRAPH-2026-11-22.md; RAW_PACKET7_OPEN1_P4.txt",
+      "condition": "vptr 0x080A4568 slot0 → 0x080629FC; +0x14=0x20008D60, +0x18=0x20008D84 (PASS 09)",
+      "ram": "0x2002466C",
+      "firmware_address": "0x080629FC"
     }
   ],
   "known_gaps": [
