@@ -269,12 +269,14 @@ Wynik: dokładnie 8/8 instancji generic pump i 5/5 instancji generic mixer ma ad
 
 ### 7.5. Dwa największe skupiska nierozpoznanych klas
 
-- vptr 0x080A1CA0: 61 instancji, slot0 0x0800DABA. Kandydat konstruktora FUN_0800F1DC ustawia ten vptr i rejestruje obiekt przez base ctor. Slot0 0x0800DABA nie ma osobnego wpisu funkcji w aktualnym functions.txt; wypada dokładnie na granicy końca FUN_0800D9EE. Nie przypisujemy nazwy semantycznej przed disasemblacją tego entry.
-- vptr 0x080A1BD8: 48 instancji, slot0 FUN_0800EBC4. Ciało odczytuje provider GET przez obiekt +0x20, używa selektora +0x24 i zapisuje wartość/stan w obiekcie. To silny trop klasy provider-backed, ale bez pełnego crosswalk konstruktora i pól pozostaje bez nazwy funkcjonalnej.
+- **vptr 0x080A1CA0 — 61 instancji, slot0 0x0800DABA.** Konstruktor FUN_0800F150 wywołuje base scheduler ctor z r1=1, ustawia finalny vptr 0x080A1CA0, zapisuje provider pointer pod +0x10 i selector byte pod +0x14. Tick utrzymuje state +0x08, previous state +0x09, counter +0x0C i threshold +0x0E; wartość bazową czyta z +0x06, zapisuje wynik pod +0x0A, po czym wywołuje slot2. Slot1 (entry 0x0800F1A6) i slot2 (0x0800F184) wywołują metody providera przez vtable offsets +0x20/+0x1C oraz +0x18/+0x24. Klasyfikacja: **provider-backed timed state/value writer**. Konkretne PID/selector i semantyka każdego z 61 obiektów nadal wymagają odczytu ich pól/callsite'ów.
+- **vptr 0x080A1BD8 — 48 instancji, slot0 0x0800EBC4.** Konstruktor FUN_0800EB68 wywołuje base scheduler ctor z r1=30, ustawia provider pointer +0x20, selector byte +0x24, conversion mode +0x0E i initial status +0x1E. Tick pobiera status i wartość przez provider vtable offsets +0x08/+0x0C, konwertuje wartość według trybu +0x0E i zapisuje cache pod +0x08/+0x0A; slot1 0x0800EBA0 i slot2 0x0800EBB2 udostępniają cached values/status. Klasyfikacja: **provider-backed parameter sampler/cache**. Konstruktor i układ pól są STRONG/STATIC; mapowanie 48 selectorów do konkretnych PID pozostaje OPEN.
+- **vptr 0x080A1C78 — 1 instancja, this=0x200111E0, slot0 0x0800F224.** Konstruktor FUN_0800F1DC wywołuje base ctor z r1=1; przechowuje callback/provider object pod +0x14, identyfikator/argument pod +0x10 i bufor od +0x21. Tick inkrementuje licznik +0x1C i co 10 wywołań dispatchuje callback przez slot0 obiektu +0x14, przekazując adres +0x1E. Klasyfikacja: **periodic callback dispatcher**; to osobna klasa, nie konstruktor grupy 61.
+- **vptr 0x080A1BC4 — 1 instancja, this=0x2002110C, slot0 0x0800F3DC.** Vtable zawiera w slotach 5–7 wspólne entry 0x0800EBC4/0x0800EBA0/0x0800EBB2, co wskazuje na współdzielony interfejs parameter-cache. Slot0 realizuje odrębną logikę sterownika; nazwa klasy i jej pełna kompozycja pozostają OPEN.
 
 Pozostałe klasy również wymagają analizy slot0 i pól obiektu; liczba klas nie jest równoznaczna z liczbą rozpoznanych podsystemów.
 
-### 7.6. Granice dowodowe
+### 7.7. Granice dowodowe
 
 - MEASURED/EMULATED oznacza obecność obiektu w jednym wektorze RAM emulatora; nie jest pomiarem na prawdziwym kotle.
 - Snapshot nie dowodzi, że każda konfiguracja kotła tworzy identyczny zestaw instancji.
