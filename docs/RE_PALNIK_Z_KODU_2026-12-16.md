@@ -171,6 +171,18 @@ Dla typu 1 i 2 tick (`0x08062B0C`, §2) ustawia BO+0x1C6 := 1 i przy stanie 0 `0
 Zamyka AUDYT C1 (nie otwarte już „wyjście ze stanu 8 na drewnie”): ze stanu 8 wychodzi tylko zmiana mode (m = 3 → 5, m ∈ {0, 1} → 0).
 Dane właściciela: `0x299F` = 0 (pellet) — ścieżka drewna nie pracuje na tym kotle; parametry `0x3000`, `0x3001`, `0x3005`, `0x300B` w backupie 2026-12-10 „brak odpowiedzi” (starszy firmware), `0x3006` = 30, `0x3007` = 20.
 
+## 13. Regulacja tlenu (lambda) — odczyt z kodu (2026-12-17)
+Włączana przez **`0x3605` „Lambda oxygen control” = 1**; wywoływana z modulacji (stan 5) **co 30 s** (§10). Wejście: obiekt lambdy `[BO+0x194]` (pola +0xA, +0xB = flagi obecności/ważności, +6 = zmierzone O₂, s16).
+- **Cel O₂** `0x371D` (BO+0x158, „Oxygen target [0.1%]”) = interpolacja liniowa **od mocy** `BO+0xEE` w przedziale 30–100 % między `0x214E` „Oxygen for 30% of power” a `0x2152` „Oxygen for 100% of power” (`0x0802647A`, funkcja interpolacji `0x080252D6` bez ekstrapolacji, wynik obcięty do końców); zapis co 30 s.
+- **Regulator** (`0x08026430`): e = `0x371D` − O₂ zmierzone (obie w tej samej jednostce); przy ważnym pomiarze:
+  - e ≤ −1 (za dużo tlenu) → korekta dmuchawy **BO+0x156 −= 1**, o ile ≥ dolnej granicy (BO+0x162, bajt ze znakiem);
+  - e ≥ 2 (za mało tlenu) → **BO+0x156 += 1**, o ile ≤ górnej granicy (BO+0x163);
+  - e ∈ {0, 1}: strefa nieczułości, bez zmiany.
+  Korekta BO+0x156 jest dodawana do wyjścia dmuchawy (§4, `RE_CYKL_PALNIKA_POMIAR` pkt 5). Przy `0x3605` ≠ 1 korekta := 0.
+- Granice BO+0x162/0x163 nie są zarejestrowanymi parametrami (stałe w kodzie lub wartości inicjalizowane gdzie indziej) — OPEN. Skalowanie jednostek (`0x214E/0x2152` w %, `0x371D` w 0,1 %) — OPEN: kod interpoluje wartości bez widocznego mnożenia ×10.
+- Alarm **203** (niski tlen): `RE_ALARMY_WARUNKI_2026-12-14.md`. Statystyki `0x3613..0x3616` (średnie O₂ dla 30/50/70/90 % mocy): `0x080207E0` w §10 po 900 s w stanie 5.
+- U właściciela: brak modułu lambdy (`0x2123` bez wartości, `0x3605` bez odpowiedzi w backupie), `0x371D` = 0 — regulacja tlenu nie pracuje.
+
 ## 5. Otwarte (do przeczytania w kodzie)
 - Wszystkie handlery stanów palnika odczytane (1 §9, 2 i 6 §7, 7 §8, 5 §10, 8 i 10 §11). Ścieżka drewna w §12. Semantyka bitu 17 rozstrzygnięta (oczekuje na potwierdzenie).
 - Znaczenie pól kotła `+0x84`, `+0x86`, `+0x88` i palnika `[[BO+0x18C]+0x23]` (BO+0x156 wyjaśnione w §10).
