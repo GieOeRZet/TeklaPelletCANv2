@@ -35,7 +35,7 @@ Pliki bieżącego modelu:
 - Kocioł `0x08068A68` → mode palnika `BO+0xF2` → selektor `0x08063240` → stany palnika → regulator mocy, dmuchawa i dozowanie.
 - CO1 → sterowniki generyczne pompy i mieszacza → kanały wyjściowe. Konkretna instancja CO1 do obiektu generycznego pozostaje INFERENCE.
 - Scheduler → obiekty okresowe: potwierdzone manager i RTC.
-- Testy wyjść 22/22 → mapa RPDO wyłącznie w trybie testowym.
+- Testy wyjść: 20/22 pozycji ma bezpośrednią różnicę ramki (28 zmian); 2 pozostają baseline-only → mapa RPDO wyłącznie w trybie testowym.
 
 ## Audyty źródłowe w tym katalogu
 
