@@ -50,8 +50,9 @@
       "layer": "logic",
       "ram": "0x20024630",
       "scheduler_vtable": "0x080A44E4",
-      "scheduler_slot0": "0x0805EA62",
-      "scheduler_instances": 1
+      "scheduler_instances": 1,
+      "scheduler_slot0_project": "0x0805EA62",
+      "scheduler_slot0_runtime": "0x0806EA62"
     },
     {
       "id": "co1",
@@ -71,7 +72,6 @@
       "embedded_mixer_offset": "0x48",
       "mixer_measurement_pointer_offset": "0x2A",
       "constructor_this_to_ram": "OPEN",
-      "scheduler_slot0": "0x0806E3C4",
       "scheduler_instances": 4,
       "runtime_instance_addresses": [
         "0x200208EC",
@@ -84,7 +84,8 @@
         "unassigned",
         "unassigned",
         "unassigned"
-      ]
+      ],
+      "scheduler_slot0_runtime": "0x0806E3C4"
     },
     {
       "id": "cwu1",
@@ -169,8 +170,9 @@
       "label": "Palnik tick 0x08062B0C",
       "ram": "0x20020C4C",
       "scheduler_vtable": "0x080A1BB0",
-      "scheduler_slot0": "0x08062B0C",
-      "scheduler_instances": 1
+      "scheduler_instances": 1,
+      "scheduler_slot0_project": "0x08052B0C",
+      "scheduler_slot0_runtime": "0x08062B0C"
     },
     {
       "id": "burner_selector",
@@ -344,8 +346,9 @@
       "ram": "0x20008D84",
       "firmware_address": "0x0800DDC0",
       "scheduler_vtable": "0x080A44F0",
-      "scheduler_slot0": "0x08010FCE",
-      "scheduler_instances": 1
+      "scheduler_instances": 1,
+      "scheduler_slot0_project": "0x08010FCE",
+      "scheduler_slot0_runtime": "0x08020FCE"
     },
     {
       "id": "rtc_object",
@@ -354,8 +357,9 @@
       "ram": "0x20008D1C",
       "firmware_address": "0x0801044C",
       "scheduler_vtable": "0x080A446C",
-      "scheduler_slot0": "0x08062638",
-      "scheduler_instances": 1
+      "scheduler_instances": 1,
+      "scheduler_slot0_project": "0x08062638",
+      "scheduler_slot0_runtime": "0x08072638"
     },
     {
       "id": "provider",
@@ -379,8 +383,9 @@
       "ram": "0x2002435C",
       "firmware_address": "0x080204A4",
       "scheduler_vtable": "0x080A4454",
-      "scheduler_slot0": "0x080104A4",
-      "scheduler_instances": 1
+      "scheduler_instances": 1,
+      "scheduler_slot0_project": "0x080104A4",
+      "scheduler_slot0_runtime": "0x080204A4"
     },
     {
       "id": "cascade_demands",
@@ -404,8 +409,9 @@
       "ram": "0x2002466C",
       "firmware_address": "0x080103EC",
       "scheduler_vtable": "0x080A4568",
-      "scheduler_slot0": "0x080629FC",
-      "scheduler_instances": 1
+      "scheduler_instances": 1,
+      "scheduler_slot0_project": "0x080629FC",
+      "scheduler_slot0_runtime": "0x080729FC"
     },
     {
       "id": "lambda_module",
@@ -443,8 +449,9 @@
       "layer": "safety",
       "ram": "0x20021E90",
       "scheduler_vtable": "0x080A43DC",
-      "scheduler_slot0": "0x08024E6C",
-      "scheduler_instances": 1
+      "scheduler_instances": 1,
+      "scheduler_slot0_project": "0x08014E6C",
+      "scheduler_slot0_runtime": "0x08024E6C"
     },
     {
       "id": "alarm_api",
