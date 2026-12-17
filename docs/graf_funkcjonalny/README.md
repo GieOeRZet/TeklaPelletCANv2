@@ -8,9 +8,9 @@
 
 ## Aktualny model v2
 
-- **95 węzłów, 154 relacje.**
-- Confidence: **92 STRONG, 45 MEASURED, 1 INFERENCE, 16 OPEN**.
-- Validation: **109 STATIC, 42 EMULATED, 3 REAL_DEVICE**.
+- **96 węzłów, 155 relacji.**
+- Confidence: **93 STRONG, 45 MEASURED, 1 INFERENCE, 16 OPEN**.
+- Validation: **110 STATIC, 42 EMULATED, 3 REAL_DEVICE**.
 - 0 dangling edges; brak zduplikowanych ID węzłów.
 - Graf zachowuje rozróżnienie pomiędzy dowodem statycznym, pomiarem emulatorowym i pomiarem na prawdziwym kotle.
 
