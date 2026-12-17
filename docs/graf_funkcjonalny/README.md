@@ -28,12 +28,14 @@ Pliki bieżącego modelu:
 4. **Temperatura zewnętrzna/sezon:** rozdzielone źródło pomiaru, obiekt sezonu i odbiorniki, które używają predykatu lato.
 5. **Alarmy:** centralny rejestr (active bit16 / pending-ack bit17) połączony statycznie z palnikiem, kotłem, CWU, buforem, solarem, monitorami paliwa i temperaturą zewnętrzną; ACK i blokady mode są rozdzielone.
 6. **Publikacja TX:** publisher 0x0801117C buduje rekord 0x0584/0x42, widoczny przy generycznym queue-send 0x08067224. Hook nie zapisał R0, więc tożsamość kolejki CAN 0x200244EC pozostaje OPEN; adapter 0x0806E59C ma gate wejściowego StdId 0x0604.
-7. **Granice dowodowe:** bufor → agregator nadal INFERENCE; nie przenosimy pewności z tego, że kaskada czyta bufor, na niezależną listę odbiorników kotła.
+7. **Provider persistence:** slot0 GET i slot1 SET providera `0x20008D64` prowadzą do flash lookup/write/commit w `0x08008000/0x0800C000` (PASS 84, STRONG/STATIC); to lokalny backend, odrębny od CAN.
+8. **Granice dowodowe:** bufor → agregator nadal INFERENCE; nie przenosimy pewności z tego, że kaskada czyta bufor, na niezależną listę odbiorników kotła.
 
 ## Główne funkcjonalne ścieżki
 
 - CAN PDO → CAN IO → wejściowe PID → obliczenia CO/CWU/bufora/solar.
 - Rekord CO `0x22F5`, żądanie CWU `0x2111`, żądanie bufora `0x2211` → agregacja → zadana kotła `0x2004`.
+- Parameter manager `0x20008D84` → provider GET/SET `0x20008D64` → flash persistent table `0x08008000/0x0800C000`.
 - Kocioł `0x08068A68` → mode palnika `BO+0xF2` → selektor `0x08063240` → stany palnika → regulator mocy, dmuchawa i dozowanie.
 - CO1 → sterowniki generyczne pompy i mieszacza → kanały wyjściowe. Konkretna instancja CO1 do obiektu generycznego pozostaje INFERENCE.
 - Scheduler → obiekty okresowe: parameter manager, RTC i CAN poller mają statycznie potwierdzony constructor/base-ctor/vtable/slot0 chain; osiem dodatkowych klas ma aktywne constructor paths.
@@ -41,7 +43,7 @@ Pliki bieżącego modelu:
 
 ## Audyty źródłowe w tym katalogu
 
-- `02_PARAMETER_MANAGER_CAN_GRAPH.md` — manager parametrów, scheduler, provider, CAN TX/RX.
+- `02_PARAMETER_MANAGER_CAN_GRAPH.md` — manager parametrów, scheduler, provider GET/SET i flash persistence (PASS 84), CAN TX/RX.
 - `03_PARAMETER_CATALOG_RUNTIME.md` — katalog 260, mapper 568, runtime lookup 660.
 - `04_TX_PUBLICATION_PATH_AUDIT.md` — konflikt lokalnej publikacji 0x0584/0x42, generycznego queue-send i adaptera.
 - `05_TX_CALLER_TRACE_PROCEDURE.md` — procedura rozstrzygnięcia caller path przez PC/LR.
