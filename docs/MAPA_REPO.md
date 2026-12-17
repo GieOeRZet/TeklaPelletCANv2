@@ -839,10 +839,10 @@ Pliki: 3433 (dokumentów: 624, pozostałych: 2809).
 | `12_ALARM_SUPERVISION_GRAPH_AUDIT.md` | 12 — Alarmy i nadzór bezpieczeństwa: włączenie do grafu funkcjonalnego | 6 KB |
 | `13_TX_PUBLISHER_CONFLICT_RECONCILIATION.md` | 13 — Reconciliacja sprzeczności publishera 0x0584/0x42 i adaptera TX | 6 KB |
 | `14_SERVICE_RESET_AND_PROFILE_AUDIT.md` | 14 — Reset, odzyskiwanie ustawień i profil sprzętowy | 5 KB |
-| `15_GRAPH_CONSISTENCY_AUDIT.md` | 15 — Audyt spójności grafu v2 i eksportów | 14 KB |
+| `15_GRAPH_CONSISTENCY_AUDIT.md` | 15 — Audyt spójności grafu v2 i eksportów | 17 KB |
 | `16_AUDYT_NIEZALEZNY_2026-12-17.md` | Niezależny audyt grafu funkcjonalnego (2026-12-17) | 5 KB |
 | `17_EVIDENCE_CLOSURE_MATRIX_2026-12-17.md` | Reconciliacja dowodów i rejestru luk grafu funkcjonalnego — 2026-12-17 | 12 KB |
-| `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 16 KB |
+| `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 17 KB |
 
 ### `docs/zrzuty_karta_dev/przeglad_1do1/`
 
@@ -970,7 +970,7 @@ Pliki: 3433 (dokumentów: 624, pozostałych: 2809).
 | `data` | 7 | 702 KB | .json ×7 |
 | `docs` | 1 | 822 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
-| `docs/graf_funkcjonalny` | 15 | 351 KB | .csv ×9, .mmd ×4, .json ×2 |
+| `docs/graf_funkcjonalny` | 15 | 350 KB | .csv ×9, .mmd ×4, .json ×2 |
 | `docs/ikona` | 1 | 1640 KB | .png ×1 |
 | `docs/zrzuty_karta_dev` | 5 | 1368 KB | .png ×5 |
 | `docs/zrzuty_karta_dev/audyt_2026-12-07` | 7 | 558 KB | .png ×7 |
