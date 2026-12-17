@@ -129,7 +129,17 @@ Pola: BO+0x161 podlicznik (10 ticków = 1 s), BO+0x1E8 sekundy w stanie, BO+0x15
 - **Moc cieplna** `0x3706` := `0x08063ED4` co tik; po 900 s w stanie i co 20 przebiegów ustawiana sprawność/udział (`0x372E` := 100000 [m%]) i statystyka tlenu (`0x08207E0`, `0x3613..0x3616`) — szczegóły OPEN.
 Pomiar 2026-12-17: alarm 140 po 306 s od zgaśnięcia płomienia przy BO+0x1E4 = 0 (`RE_CYKL_PALNIKA_POMIAR` dodatek).
 
+## 11. Stan 8 Podtrzymanie/pauza (`0x08063B42`) i stan 10 Alarm (`0x08063840`) — odczyt z kodu (2026-12-17)
+**Stan 8:** wejście (stan ≠ 8): stan := 8, `0x08063CCA` (zatrzymanie wyjść), BO+0x1F0 := 0 (licznik), BO+0x1F2 := 0 (flaga końca). Co tik: BO+0x1F0++; dopóki BO+0x1F0 < **`0x3715`·600**:
+- dmuchawa = min(`0x3717`, 100);
+- podajnik zasobnika: ON1 = **2**·(`0x2257`·`0x3716`/100); OFF1 = 2·cykl BO+0x270 − ON1 (0 gdy ON1 ≥ cykl) — **cykl pauzy to podwojony cykl modulacji**;
+- podajnik palnika: ON2 = ON1·`0x370B`/100; OFF2 = 2·cykl − ON2 (0 gdy ON2 ≥ cykl); `0x226D` := ON1.
+Po osiągnięciu `0x3715`·600 ticków: BO+0x1F2 := 1 (selektor → stan 6). Przy `0x3715` = 0 flaga ustawia się już w pierwszym ticku, więc stan 8 jest przejściowy (u właściciela `0x3715` = 0).
+
+**Stan 10 Alarm** (`0x08063840`): wejście (stan ≠ 10): stan := 10, **BO+0x268 (numer próby) := 0**, BO+0x269 := 0, BO+0x1F6 := 0, `0x3706` := 0, zatrzymanie wyjść. Co tik: zatrzymanie wyjść i wyliczenie flagi blokady BO+0x1FC = **1, gdy aktywny którykolwiek z alarmów 200, 201, 130, 140, 139, 131, 51, 4, 6**, albo test `0x08025134` (bit „17” rekordu — wg wcześniejszej nomenklatury „potwierdzony”) jest prawdziwy dla alarmu 4 lub 6 [semantyka bitu dla 4/6 — OPEN]. Selektor: BO+0x1FC = 1 → zostaje stan 10, inaczej → **stan 0** (§3).
+Wniosek: **alarmy 131, 139, 140 i 130 trzymają kocioł w stanie 10, dopóki są aktywne** (nie wygasają same); po skasowaniu/potwierdzeniu alarmu kocioł wraca do 0 z wyzerowanym licznikiem prób i startuje od nowa, gdy mode = 3. Zgodne ze zdarzeniem 2026-12-17: alarm 140 trzymał kocioł w stanie 10 od 04:56 (`RE_CYKL_PALNIKA_POMIAR` dodatek).
+
 ## 5. Otwarte (do przeczytania w kodzie)
-- Warunki wewnątrz handlerów (czasy, progi): 8 i 10 — do kolejnych odczytów (1 w §9, 2 i 6 w §7, 7 w §8, 5 w §10).
+- Wszystkie handlery stanów palnika odczytane (1 §9, 2 i 6 §7, 7 §8, 5 §10, 8 i 10 §11). Otwarte: semantyka bitu rekordu alarmu dla 4/6 w stanie 10; selektor drewna (stany 1/2/5/8 na `0x299F` ≠ 0, dyspozytor `0x08062F20`).
 - Znaczenie pól kotła `+0x84`, `+0x86`, `+0x88` i palnika `[[BO+0x18C]+0x23]` (BO+0x156 wyjaśnione w §10).
 - Kto i jak wypełnia rekordy odbiorników (CO `0x22F5..F8`, CWU `0x2111`, bufor `0x2211`) — do weryfikacji w kodzie obiegów.
