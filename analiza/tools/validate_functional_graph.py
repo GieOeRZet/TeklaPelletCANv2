@@ -114,7 +114,7 @@ def main() -> None:
     confidence_counts = Counter(edge["confidence"] for edge in edges)
     validation_counts = Counter(edge["validation"] for edge in edges)
     readme = (GRAPH / "README.md").read_text(encoding="utf-8")
-    node_match = re.search(r"\*\*(\d+) węzłów, (\d+) relacje\.\*\*", readme)
+    node_match = re.search(r"\*\*(\d+) węzłów, (\d+) relac(?:je|ji)\.\*\*", readme)
     if not node_match or tuple(map(int, node_match.groups())) != (len(nodes), len(edges)):
         fail("README graph node/edge totals do not match JSON")
     conf_match = re.search(r"Confidence: \*\*(.*?)\*\*", readme)
