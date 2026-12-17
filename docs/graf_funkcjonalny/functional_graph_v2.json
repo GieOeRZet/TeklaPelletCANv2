@@ -280,6 +280,37 @@
       "id": "remote_boiler_temps",
       "label": "Remote boiler temperatures PID 0x200A/0x200B/0x200C",
       "layer": "data"
+    },
+    {
+      "id": "alarm_registry",
+      "label": "Wspólny rejestr alarmów · rekord 0x18 B · active/ack bits",
+      "layer": "safety"
+    },
+    {
+      "id": "alarm_api",
+      "label": "Alarm API raise/clear/active/unack",
+      "layer": "safety",
+      "firmware_address": "0x08015198"
+    },
+    {
+      "id": "burner_supervisor",
+      "label": "Nadzorca palnika · alarm interlock",
+      "layer": "safety",
+      "ram": "0x20020C4C",
+      "firmware_address": "0x08052B0C"
+    },
+    {
+      "id": "fuel_alarm_logic",
+      "label": "Kontrola rezerwy/braku paliwa · alarm 50/51",
+      "layer": "safety",
+      "firmware_address": "0x08054162"
+    },
+    {
+      "id": "boiler_alarm_logic",
+      "label": "Warunki alarmów kotła · overheat/STB/pressure",
+      "layer": "safety",
+      "ram": "0x20020ED4",
+      "firmware_address": "0x08068EE0"
     }
   ],
   "edges": [
@@ -962,6 +993,77 @@
       "validation": "STATIC",
       "evidence": "docs/RE_KASKADA_Z_KODU_2026-12-16.md §1,5; PASS 70",
       "condition": "niepotwierdzona korelacja wartości per-boiler demand z 0x3004:01; PASS 70 zmierzył tylko wartość 0 w badanym stanie"
+    },
+    {
+      "from": "alarm_api",
+      "to": "alarm_registry",
+      "relation": "MUTATES_AND_QUERIES",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md §1",
+      "condition": "raise 0x08015198; clear 0x08015104; active bit16 0x0801516C; pending-ack bit17 0x08015134",
+      "firmware_address": "0x08015198"
+    },
+    {
+      "from": "fuel_alarm_logic",
+      "to": "alarm_api",
+      "relation": "RAISES_OR_CLEARS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md §3; docs/RE_PALNIK_Z_KODU_2026-12-16.md §2",
+      "condition": "0x3601 < 0x3603 → alarm50; 0x3601 < 0x3604 → alarm51; strict unsigned thresholds",
+      "pid": "0x3601,0x3602,0x3603,0x3604",
+      "firmware_address": "0x08054162"
+    },
+    {
+      "from": "boiler_alarm_logic",
+      "to": "alarm_api",
+      "relation": "RAISES_OR_CLEARS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md; docs/RE_PALNIK_Z_KODU_2026-12-16.md §1",
+      "condition": "boiler overheat alarm2 (>90/<88°C), STB alarm5, pressure alarm53",
+      "firmware_address": "0x08068EE0"
+    },
+    {
+      "from": "weather_sensor",
+      "to": "alarm_api",
+      "relation": "RAISES_OR_CLEARS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md §3",
+      "condition": "outside sensor alarm36 and battery alarm250 after delay; exact sensor-mode semantics partly OPEN",
+      "firmware_address": "0x080186AE"
+    },
+    {
+      "from": "alarm_registry",
+      "to": "burner_supervisor",
+      "relation": "CHECKED_BY",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md §2; docs/RE_PALNIK_Z_KODU_2026-12-16.md §11",
+      "condition": "active bit16 for alarm codes 4,6,51,200,201",
+      "firmware_address": "0x08052B0C"
+    },
+    {
+      "from": "burner_supervisor",
+      "to": "burner_states",
+      "relation": "FORCES_STATE",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md §2; docs/RE_PALNIK_Z_KODU_2026-12-16.md §11",
+      "condition": "any blocking active alarm → FUN_08053840; state 10 Alarm; alarm50 alone does not stop burner",
+      "firmware_address": "0x08053840"
+    },
+    {
+      "from": "alarm_registry",
+      "to": "boiler_mode",
+      "relation": "GATES",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md; docs/RE_PALNIK_Z_KODU_2026-12-16.md §1",
+      "condition": "active or pending-ack alarm2/5, or active alarm53, can force boiler mode0; active=bit16, pending ack=bit17",
+      "firmware_address": "0x08068EE0"
     }
   ],
   "known_gaps": [
@@ -973,7 +1075,8 @@
     "param_push_changed 0x0802117C i dokładny caller/adapter/queue path publikacji 0x0584 wymagają rozstrzygającego trace PC/LR.",
     "Ścieżka NVM PID 0x3722/0x3723 i flash 0x08008000/0x0800C000 pozostaje OPEN.",
     "Pełna relacja wszystkich 260 katalogowych PID do runtime keys/slots oraz znaczenie wszystkich sidecar class i guardów nie jest zakończona.",
-    "Graf wywołań 2242 funkcji jest grafem CALLS, a nie grafem semantycznym."
+    "Graf wywołań 2242 funkcji jest grafem CALLS, a nie grafem semantycznym.",
+    "Pełny alarm catalog nie jest jeszcze połączony z wszystkimi producerami, kodami dynamicznymi, historią alarmów i widgetami UI; rejestr/API oraz główne interlocki kotła/palnika są rozpoznane."
   ],
   "graph_revision": 2,
   "updated_from_commit": "edf47ccd4b5ba4d42e5214d64bab61631e6c2df2"
