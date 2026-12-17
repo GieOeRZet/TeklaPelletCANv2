@@ -6,7 +6,7 @@
 
 ## 1. Wynik audytu
 
-Na podstawie śladów PASS 17 i PASS 76 dwa obiekty mają **bezpośrednio potwierdzony statyczny łańcuch konstruktor bazowy → rejestracja → slot 0**: parameter manager `0x20008D84` i RTC `0x20008D1C`. Dodatkowo PASS 43 i wcześniejsze RAW passes identyfikują trzeci obiekt — CAN poller `0x2002466C` — z vtable/slot0 oraz emulacyjnym dowodem udziału w cyklu schedulerowym. Dla pollera nie jest jednak domknięty spójny, jednoznaczny łańcuch wywołania konstruktora bazowego; szczegóły i konflikt okresu opisano niżej.
+Na podstawie śladów PASS 17 i PASS 76 dwa obiekty mają **bezpośrednio potwierdzony statyczny łańcuch konstruktor bazowy → rejestracja → slot 0**: parameter manager `0x20008D84` i RTC `0x20008D1C`. Dodatkowo trzeci obiekt — CAN poller `0x2002466C` — ma teraz domknięty statyczny łańcuch konstruktor pochodny → base scheduler constructor → rejestracja, wraz z vtable i slot0. Bezpośredni scan binarki wykazał ponadto 54 odwołania BL/B.W do base scheduler constructor w 47 zakresach funkcji; to lista callsite'ów do klasyfikacji, nie liczba obiektów.
 
 Nie ma obecnie podstaw, by publikować kompletną liczbę obiektów planisty jako 227. Ta liczba pozostaje wcześniejszym szacunkiem/zakresem pracy, a nie zweryfikowanym wynikiem enumeracji. Nie wolno wyprowadzać liczby instancji z liczby funkcji, klas, rekordów parametrów ani liczby obiektów widocznych w mapie RAM.
 
@@ -30,7 +30,7 @@ Pętla pobiera obiekt z listy, obsługuje licznik okresu w bazowej części obie
 |---|---:|---:|---:|---:|---|---|
 | SCHED-001 Parameter manager | `0x20008D84` | `0x0800DDC0` | `0x080A44F0` | `0x08010FCE` | przez base ctor `0x08014824` | PASS 17 |
 | SCHED-002 RTC object | `0x20008D1C` | `0x0801044C` | `0x080A446C` | `0x08062638` | przez base ctor `0x08014824` | PASS 76 |
-| SCHED-003 CAN poller | `0x2002466C` | `0x080103EC` (vptr); okres/countdown inicjalizowane w łańcuchu konstrukcji | `0x080A4568` | `0x080629FC` | udział w liście potwierdzony zachowaniem schedulerowym w emulacji; dokładny call-chain base ctor wymaga reconciliacji | RAW PACKET 7; PASS 08/09/43 |
+| SCHED-003 CAN poller | `0x2002466C` | `0x080103EC` | `0x080A4568` | `0x080629FC` | BL z `0x080103F6` do base ctor `0x08014824`, r1=30; base ctor rejestruje przez `0x0801478C` | PASS 08/09/43 + raw xref scan |
 
 ### SCHED-001 — parameter manager
 
@@ -61,6 +61,16 @@ Metoda RTC sprawdza m.in. PID `0x372F` i ścieżkę synchronizacji czasu. Warune
 - Bramka `object+0x10` jest włączana przez UI/access level; obecność CAN node/heartbeat nie aktywuje pollera. Brak `0x604` przy zamkniętej bramce nie oznacza, że slot0 nie jest schedulerowany.
 
 **Status:** obiekt, vptr, slot0 i rola pollera — STRONG/STATIC; udział w schedulerze — MEASURED/EMULATED; dokładny constructor/base-ctor call-chain i semantyka pól `+4/+5` — częściowo OPEN.
+
+### SCHED-003 — domknięcie base constructor i okresu
+
+Surowy listing canonical BIN (RUNTIME addresses, PROJECT = RUNTIME − 0x10000):
+- Pochodny konstruktor pollera: RUNTIME `0x080203EC` / PROJECT `0x080103EC`.
+- Callsite: RUNTIME `0x080203F6` / PROJECT `0x080103F6`, BL do base constructor RUNTIME `0x08024824` / PROJECT `0x08014824`.
+- Przed BL konstruktor ustawia `r1=30`; base constructor zapisuje `object+0x05 = 30` (initial countdown) oraz `object+0x04 = 1` (reload period), ustawia base vptr i rejestruje obiekt przez `0x0801478C`.
+- Pochodny konstruktor ustawia vptr `0x080A4568`; slot0 = `0x080629FC`.
+- **Korekta RAW PACKET 7:** `0x1E` jest wartością początkowego countdown, a nie okresem reload. PASS 43 rozdzielił te pola poprawnie; odczyt instrukcji base constructor potwierdza +4=1 i +5=30.
+- Base constructor ma **54** surowe odwołania BL/B.W w canonical BIN do RUNTIME `0x08024824`, przypisane do **47** zakresów funkcji z `functions.csv`. Pełna lista callsite'ów: `scheduler_base_ctor_xrefs.csv`. To nie jest 54 obiektów: kilka funkcji ma wiele wywołań, a raw scan nie rozstrzyga jeszcze, które callsite'y są aktywnymi konstruktorami instancji.
 
 ## 4. Obiekty funkcjonalne, których nie wolno jeszcze utożsamiać z rejestracją schedulerową
 
@@ -94,12 +104,12 @@ Wynik ma być zapisany jako tabela maszynowa CSV/JSON z polami: `object_id, ram,
 
 ## 6. Ograniczenia i decyzje
 
-- W tym przebiegu nie uruchomiono nowego eksperymentu emulacyjnego; trzeci obiekt opiera się na wcześniej zapisanym wyniku PASS 43. Nie wykonano pomiaru na fizycznym kotle.
+- W tym przebiegu wykonano statyczny raw Thumb xref scan canonical BIN oraz odczyt instrukcji konstruktora pollera/base scheduler constructor. Nie wykonano nowego eksperymentu emulacyjnego ani pomiaru na fizycznym kotle.
 - Nie podano całkowitej liczby obiektów schedulera — enumeracja nadal jest niekompletna.
 - Nie zmieniono firmware ani kodu aplikacji.
 - Ten audyt nie zastępuje pełnego grafu funkcjonalnego; zamyka tylko definicję tego, co obecnie można uczciwie nazwać potwierdzonym obiektem schedulera.
 
-## 7. Źródła wewnętrzne
+## 7. Źródła wewnętrzne\n\n- `docs/graf_funkcjonalny/scheduler_base_ctor_xrefs.csv` — 54 raw BL/B.W references to the scheduler base constructor, with containing function ranges.
 
 - `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-17-PARAMETER-MANAGER-SCHEDULER-CLOSURE-2026-11-22.md`
 - `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-76-RTC-SCHEDULER-CLOSURE-2026-11-23.md`
