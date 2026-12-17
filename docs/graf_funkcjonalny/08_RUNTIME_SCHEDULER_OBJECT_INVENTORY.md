@@ -95,7 +95,7 @@ Dla monitora paliwa slot0 `0x08054104` odpowiada analizie alarmów 50/51, ale je
 
 ## 4. Obiekty funkcjonalne bez potwierdzonego scheduler registration
 
-Poniższe obiekty mają rozpoznane ticki i RAM, ale nie ma dowodu, że ich cykl życia używa globalnego schedulera. Nie należy ich dopisywać do listy schedulerowych instancji na podstawie samego istnienia ticka:
+Poniższe obiekty mają rozpoznane ticki i RAM, ale nie mają dowodu, że ich cykl życia używa globalnego schedulera. Ich tick może być wywoływany z innego managera lub przez ścieżkę bezpośrednią:
 
 | Obiekt | RAM | Tick/metoda | Stan |
 |---|---:|---:|---|
@@ -129,7 +129,8 @@ Wynik ma być zapisany jako tabela maszynowa CSV/JSON z polami: `object_id, ram,
 ## 7. Źródła wewnętrzne
 
 - `docs/graf_funkcjonalny/scheduler_base_ctor_xrefs.csv` — 54 raw BL/B.W references to the scheduler base constructor, with containing function ranges.
-- `docs/graf_funkcjonalny/scheduler_vtable_candidates.csv` — 69 candidate vptr stores/slot0 pointers associated with those callsites; candidate classification, not a count of objects.\n- `docs/graf_funkcjonalny/scheduler_objects_v1.csv` — 12 pozycji: 7 STRONG/STATIC i 5 OPEN/STATIC.
+- `docs/graf_funkcjonalny/scheduler_vtable_candidates.csv` — 69 candidate vptr stores/slot0 pointers associated with those callsites; candidate classification, not a count of objects.
+- `docs/graf_funkcjonalny/scheduler_objects_v1.csv` — 12 pozycji: 7 STRONG/STATIC i 5 OPEN/STATIC.
 
 - `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-17-PARAMETER-MANAGER-SCHEDULER-CLOSURE-2026-11-22.md`
 - `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-76-RTC-SCHEDULER-CLOSURE-2026-11-23.md`
