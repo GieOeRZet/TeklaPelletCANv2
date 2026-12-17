@@ -6,7 +6,7 @@
 
 ## 1. Wynik audytu
 
-Na podstawie śladów PASS 17 i PASS 76 dwa obiekty mają **bezpośrednio potwierdzony statyczny łańcuch konstruktor bazowy → rejestracja → slot 0**: parameter manager `0x20008D84` i RTC `0x20008D1C`. Dodatkowo trzeci obiekt — CAN poller `0x2002466C` — ma teraz domknięty statyczny łańcuch konstruktor pochodny → base scheduler constructor → rejestracja, wraz z vtable i slot0. Bezpośredni scan binarki wykazał ponadto 54 odwołania BL/B.W do base scheduler constructor w 47 zakresach funkcji; to lista callsite'ów do klasyfikacji, nie liczba obiektów.
+Trzy obiekty mają bezpośrednio potwierdzony statyczny łańcuch konstruktor → base scheduler constructor → rejestracja → slot 0: parameter manager `0x20008D84`, RTC `0x20008D1C` i CAN poller `0x2002466C`. Dodatkowo cztery klasy (generic pump, generic mixer, power PID, fuel-store monitor) mają callsite base ctor w funkcjach oznaczonych `executed=1` oraz vtable slot0. Pięć kolejnych klas (CO1, CWU1, bufor, solar, fuel monitor) ma raw callsite/vtable, ale ich zawierające funkcje są oznaczone jako orphan/unexecuted; ich aktywna rejestracja pozostaje OPEN.
 
 Nie ma obecnie podstaw, by publikować kompletną liczbę obiektów planisty jako 227. Ta liczba pozostaje wcześniejszym szacunkiem/zakresem pracy, a nie zweryfikowanym wynikiem enumeracji. Nie wolno wyprowadzać liczby instancji z liczby funkcji, klas, rekordów parametrów ani liczby obiektów widocznych w mapie RAM.
 
@@ -56,11 +56,11 @@ Metoda RTC sprawdza m.in. PID `0x372F` i ścieżkę synchronizacji czasu. Warune
 - Konstruktor `0x080103EC` zapisuje vptr `0x080A4568`; potwierdzają to RAW PACKET 7 i PASS 08.
 - Vtable slot 0 prowadzi do `0x080629FC`; metoda korzysta z runtime table `object+0x18 + counter*0x2C + 0x08` i wywołuje builder READ `0x08062AE4` (StdId `0x0604`, command `0x40`).
 - PASS 09 zamyka pola obiektu: `+0x14 = 0x20008D60` (TX adapter object), `+0x18 = 0x20008D84` (runtime parameter table). To oddziela poller od adaptera TX.
-- PASS 43 opisuje schedulerowy układ pól `+0x04=1` (reload) i `+0x05=30` (initial countdown) oraz pierwszą emisję po ok. 3,3 s w emulacji. Jest to **MEASURED/EMULATED** evidence of scheduler participation, nie niezależny statyczny trace wszystkich wywołań konstruktora.
-- **Konflikt źródeł:** RAW PACKET 7 opisuje `0x1E` jako scheduler period; PASS 43 rozdziela reload=1 i countdown=30. Dodatkowo PASS 43 podaje adresy `0x080247C8` i `0x08024832/2E`, które są adresami RUNTIME, mimo nagłówkowej deklaracji PROJECT. Po normalizacji RUNTIME→PROJECT odpowiadają `0x080147C8` i `0x08014832/2E`. Nie utożsamiam `0x1E` z reload bez ponownego odczytu instrukcji źródłowych.
+- PASS 43 opisuje schedulerowy układ pól `+0x04=1` (reload) i `+0x05=30` (initial countdown); odczyt instrukcji base constructor potwierdza te wartości statycznie. Pierwsza emisja po ok. 3,3 s pozostaje osobnym wynikiem MEASURED/EMULATED.
+- **Korekta RAW PACKET 7:** `0x1E` to początkowy countdown zapisany w `object+0x05`, nie okres reload. Base constructor ustawia `object+0x04=1` i `object+0x05=r1`; callsite pollera przekazuje `r1=30`.
 - Bramka `object+0x10` jest włączana przez UI/access level; obecność CAN node/heartbeat nie aktywuje pollera. Brak `0x604` przy zamkniętej bramce nie oznacza, że slot0 nie jest schedulerowany.
 
-**Status:** obiekt, vptr, slot0 i rola pollera — STRONG/STATIC; udział w schedulerze — MEASURED/EMULATED; dokładny constructor/base-ctor call-chain i semantyka pól `+4/+5` — częściowo OPEN.
+**Status:** obiekt, vptr, slot0, callchain konstruktora bazowego, rejestracja i semantyka pól `+4/+5` — STRONG/STATIC. Bramka aktywacji pollera i pierwsza emisja po ~3,3 s — MEASURED/EMULATED.
 
 ### SCHED-003 — domknięcie base constructor i okresu
 
@@ -76,26 +76,26 @@ Surowy listing canonical BIN (RUNTIME addresses, PROJECT = RUNTIME − 0x10000):
 
 Raw scan 54 callsite'ów base ctor i vptr stores pozwala powiązać kolejne klasy z metodą slot0. Dla każdej poniższej pozycji potwierdzono callsite do base scheduler ctor oraz vptr store na bazie obiektu. Adresy callsite i funkcji podano jako PROJECT; vtable jest wskaźnikiem RUNTIME.
 
-| Klasa/obiekt | RAM z analizy podsystemu | Callsite base ctor (PROJECT) | Vtable (RUNTIME) | Slot0 (PROJECT) | Status RAM |
+| Klasa/obiekt | RAM z analizy podsystemu | Callsite base ctor (PROJECT) | Vtable (RUNTIME) | Slot0 (PROJECT) | Status rejestracji |
 |---|---:|---:|---:|---:|---|
-| CO1 | `0x200208EC` | `0x080702EA` | `0x080A4460` | `0x0805E3C4` | instancja CO1 znana; dokładne this→RAM do potwierdzenia |
-| CWU1 | `0x20022148` | `0x0800FDA6` | `0x080A44B4` | `0x08061D38` | instancja CWU1 znana; dokładne this→RAM do potwierdzenia |
-| Bufor | `0x20022090` | `0x0800FE00` | `0x080A4418` | `0x080164F4` | instancja bufora znana; dokładne this→RAM do potwierdzenia |
-| Solar | OPEN | `0x0800FD7E` | `0x080A4574` | `0x08063798` | klasa/tick potwierdzone; RAM OPEN |
-| Sterownik pompy generycznej | OPEN | `0x080157A6` | `0x080A4508` | `0x0805967C` | klasa/tick potwierdzone; RAM OPEN |
-| Sterownik mieszacza generycznego | OPEN | `0x080157C0` | `0x080A44CC` | `0x08059428` | klasa/tick potwierdzone; RAM OPEN |
-| Regulator mocy PID | `0x20020FEC` | `0x080157E2` | `0x080A44FC` | `0x0805926C` | obiekt regulatora znany; dokładne this→RAM do potwierdzenia |
-| Monitor paliwa | OPEN | `0x0800FE56` | `0x080A44A8` | `0x08054104` | klasa/tick potwierdzone; RAM OPEN |
-| Monitor zasobnika paliwa | OPEN | `0x0800DD32` | `0x080A43B8` | `0x0806423C` | klasa/tick potwierdzone; RAM i kanał wejściowy OPEN |
+| CO1 | `0x200208EC` | `0x080702EA` | `0x080A4460` | `0x0805E3C4` | OPEN: constructor ptr-only, executed=0; this→RAM niepotwierdzone |
+| CWU1 | `0x20022148` | `0x0800FDA6` | `0x080A44B4` | `0x08061D38` | OPEN: parent orphan/dead-strict, executed=0 |
+| Bufor | `0x20022090` | `0x0800FE00` | `0x080A4418` | `0x080164F4` | OPEN: parent orphan/dead-strict, executed=0 |
+| Solar | OPEN | `0x0800FD7E` | `0x080A4574` | `0x08063798` | OPEN: parent orphan/dead-strict, executed=0 |
+| Sterownik pompy generycznej | OPEN | `0x080157A6` | `0x080A4508` | `0x0805967C` | STRONG: base ctor callsite in executed function `0x08014850`; RAM OPEN |
+| Sterownik mieszacza generycznego | OPEN | `0x080157C0` | `0x080A44CC` | `0x08059428` | STRONG: base ctor callsite in executed function `0x08014850`; RAM OPEN |
+| Regulator mocy PID | `0x20020FEC` | `0x080157E2` | `0x080A44FC` | `0x0805926C` | STRONG: base ctor callsite in executed function `0x08014850`; this→RAM do potwierdzenia |
+| Monitor paliwa | OPEN | `0x0800FE56` | `0x080A44A8` | `0x08054104` | OPEN: parent orphan/dead-strict, executed=0 |
+| Monitor zasobnika paliwa | OPEN | `0x0800DD32` | `0x080A43B8` | `0x0806423C` | STRONG: constructor function executed=1, caller=1; RAM/channel OPEN |
 
-Dla monitora paliwa slot0 `0x08054104` działa co tick; co 10 wywołań wywołuje `0x08054162` (alarmy 50/51). Dla regulatora mocy slot0 `0x0805926C` odpowiada funkcji kroku PID. Dla CO/CWU/bufora/solaru/pompy/mieszacza slot0 pokrywa się z tickami opisanymi w odpowiednich dokumentach RE.
+Dla monitora paliwa slot0 `0x08054104` odpowiada analizie alarmów 50/51, ale jego constructor parent jest orphan/dead-strict, więc nie przypisuję mu aktywnej rejestracji. Dla regulatora mocy slot0 `0x0805926C` odpowiada funkcji kroku PID. Pump/mixer/power PID/fuel-store monitor mają constructor callsites w funkcjach oznaczonych `executed=1`; dla CO/CWU/bufora/solaru/fuel monitor callsite'y pozostają kandydatami.
 
 **Ograniczenie:** base ctor rejestruje obiekt, ale obecna tabela nie dowodzi jeszcze, że RAM pointer z backupu/RE jest dokładnie tym samym `this` przekazanym w danym callsite. Nie należy traktować nieznanego RAM jako braku obiektu; to brak pełnego startup pointer trace.
 
 
 ## 4. Obiekty funkcjonalne, których nie wolno jeszcze utożsamiać z rejestracją schedulerową
 
-Poniższe obiekty i ticki są rozpoznane w analizie logiki, ale dokumentacja źródłowa zebrana w tym audycie nie pokazuje kompletnego łańcucha: konstruktor → base scheduler constructor → wpis na liście. Są więc **kandydatami do dalszego sprawdzenia**, a nie dodatkowymi potwierdzonymi wpisami:
+Poniższe obiekty funkcjonalne są rozpoznane, ale nie mają potwierdzonego aktywnego scheduler registration chain. Ich tick może być wywoływany z innego managera lub przez ścieżkę bezpośrednią:
 
 | Obiekt | RAM | Tick/metoda znana z analizy | Czego brakuje |
 |---|---:|---:|---|
