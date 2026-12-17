@@ -183,7 +183,14 @@
       "base_ctor_project": "0x08014824",
       "base_ctor_arg": 30,
       "period_reload": 1,
-      "initial_countdown": 30
+      "initial_countdown": 30,
+      "constructor_body_effects": {
+        "evidence": "analiza/firmware/FW2213TK-ghidra/decompiled.c :: FUN_080157A0",
+        "calls_base_scheduler_ctor": "FUN_08014824(param_1, 0x1e)",
+        "writes_vptr": true,
+        "initializes_channel_pointer_offset_0x08": false,
+        "channel_pointer_assignment": "NOT_IN_GENERIC_CONSTRUCTOR; parent/setup writer OPEN"
+      }
     },
     {
       "id": "mixer_generic",
@@ -195,7 +202,16 @@
       "base_ctor_project": "0x08014824",
       "base_ctor_arg": 30,
       "period_reload": 1,
-      "initial_countdown": 30
+      "initial_countdown": 30,
+      "constructor_body_effects": {
+        "evidence": "analiza/firmware/FW2213TK-ghidra/decompiled.c :: FUN_080157B8",
+        "calls_base_scheduler_ctor": "FUN_08014824(param_1, 0x1e)",
+        "writes_vptr": true,
+        "stores_param2_at_offset_0x1c": true,
+        "param2_role": "parent supplies this+0x2A as measurement pointer",
+        "initializes_output_channel_pointer": false,
+        "output_channel_assignment": "NOT_PROVEN_BY_GENERIC_CONSTRUCTOR; parent/setup writer OPEN"
+      }
     },
     {
       "id": "pump_channel",
@@ -206,7 +222,9 @@
       "channel_output_value_offset": "0x0A",
       "virtual_setter_vtable_offset": "0x08",
       "virtual_setter_slot": 2,
-      "virtual_setter_callsite_project": "0x080596B6"
+      "virtual_setter_callsite_project": "0x080596B6",
+      "assignment_status": "OPEN",
+      "assignment_note": "Generic pump constructor FUN_080157A0 does not initialize pump+0x08; concrete writer must be found in parent constructor or later setup."
     },
     {
       "id": "mixer_channel",
