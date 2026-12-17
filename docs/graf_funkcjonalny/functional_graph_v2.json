@@ -1014,16 +1014,23 @@
         "0x38",
         "0x3C"
       ],
-      "cache_offsets": [
-        "0x08",
-        "0x0A",
-        "0x1A"
-      ],
       "status_offset": "0x1E",
       "status_getter_offset": "0x2C",
       "rate_helper_project": "0x08015704",
       "scheduler_timer_offset": "0x20",
-      "evidence": "Raw Thumb disassembly of FUN_0800EFEC/FUN_0800F06A and helper 0x08025704; functions.json subsystem CAN/CANopen"
+      "evidence": "Raw Thumb disassembly of FUN_0800EFEC/FUN_0800F06A and helper 0x08025704; functions.json subsystem CAN/CANopen",
+      "initial_source_value_offsets": [
+        "0x08",
+        "0x1A"
+      ],
+      "primary_cached_value_offset": "0x08",
+      "secondary_cached_value_offset": "0x0C",
+      "primary_status_offset": "0x16",
+      "secondary_status_offset": "0x12",
+      "status_gate_offset": "0x2C",
+      "rate_accumulator_offset": "0x10",
+      "rate_sample_count_offset": "0x14",
+      "rate_result_offset": "0x0C"
     }
   ],
   "edges": [
