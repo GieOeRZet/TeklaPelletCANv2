@@ -1,9 +1,9 @@
 from,to,relation,confidence,validation,firmware_address,pid,can,evidence
 can_rx,pdo_rx,RECEIVES,STRONG,STATIC,0x0807F9F8,,CAN2,docs/RE_CAN_PANEL_PARAMETRY_2026-12-08.md
-pdo_rx,io56,DISPATCHES_TO,MEASURED,EMULATED,,,PDO node 0x56,analiza/.../data/ui_model/live_sources.json
-pdo_rx,io45,DISPATCHES_TO,MEASURED,EMULATED,,,PDO node 0x45,analiza/.../data/ui_model/live_sources.json
-io56,pid_inputs,WRITES,MEASURED,EMULATED,,0x2001;0x215F;0x2110;0x226C,,analiza/.../data/ui_model/live_sources.json
-io45,pid_inputs,WRITES,MEASURED,EMULATED,,0x3171;0x2112;0x2113;0x2109;0x2102;0x2103;0x2104;0x3173,,analiza/.../data/ui_model/live_sources.json
+pdo_rx,io56,DISPATCHES_TO,MEASURED,EMULATED,,,PDO node 0x56,analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json
+pdo_rx,io45,DISPATCHES_TO,MEASURED,EMULATED,,,PDO node 0x45,analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json
+io56,pid_inputs,WRITES,MEASURED,EMULATED,,0x2001;0x215F;0x2110;0x226C,,analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json
+io45,pid_inputs,WRITES,MEASURED,EMULATED,,0x3171;0x2112;0x2113;0x2109;0x2102;0x2103;0x2104;0x3173,,analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json
 pid_inputs,season,READS,STRONG,STATIC,0x0806EA62,0x215F;0x3721,,docs/RE_SEZON_I_TEMP_ZEWN_Z_KODU_2026-12-16.md
 season,co1,GATES,STRONG,STATIC,0x0806EAF0,,,docs/RE_OBIEG_CO_Z_KODU_2026-12-16.md
 pid_inputs,co1,READS,STRONG,STATIC,0x0806E4E4,0x215F;0x22C9;0x22CD;0x400C;0x22C5;0x22A1;0x2016;0x2166,,docs/RE_OBIEG_CO_Z_KODU_2026-12-16.md
