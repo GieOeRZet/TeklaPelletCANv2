@@ -138,3 +138,6 @@ Macierz `17_EVIDENCE_CLOSURE_MATRIX_2026-12-17.md` rozdziela:
 tabela: `analiza/tools/fwgraph_inventory.py`). Wszystkie `reload`=1; adresy RUNTIME i PROJECT podane jawnie.
 Dostarcza 228 live wskaźników this, 54 grup vptr i agregację klas. Dla 13 statycznych pozycji scheduler_objects_v1.csv pozwala skorelować live RAM z vptr/slot0, ale nie zastępuje trace argumentu this w każdym callsite konstruktora.
 Runtime inventory: **228 instancji / 54 klasy / 54 slot0 targetów**. Ograniczenie: known_role jest wypełnione dla 146 instancji; 82 pozostają bez przypisania. Role_hint obejmuje 21 z 54 klas; 33 grup nadal wymagają analizy. Dwie duże grupy (61 writerów i 48 cache providera) mają już semantykę klasową, ale ich selector-to-PID mapping nadal wymaga odzyskania; pozostałe klasy pozostają w analizie.
+
+## Mapa PID R/W z kodu (2026-12-17)
+`18_ANALIZATOR_PID_RW_2026-12-17.md`, `pid_rw_by_class_v2.csv`, `pid_readers_writers_v2.csv` — generuje `analiza/tools/fwgraph.py`, test `analiza/tools/test_fwgraph.py` (uruchamiany w CI `graph-audit`).

@@ -7,6 +7,8 @@ on:
       - "analiza/tools/validate_functional_graph.py"
       - "analiza/tools/verify_functional_graph.py"
       - "analiza/tools/fwgraph_inventory.py"
+      - "analiza/tools/fwgraph.py"
+      - "analiza/tools/test_fwgraph.py"
       - "tools/gen_repo_map.py"
       - "analiza/firmware/FW2213TK-ghidra/decompiled.c"
   pull_request:
@@ -15,6 +17,8 @@ on:
       - "analiza/tools/validate_functional_graph.py"
       - "analiza/tools/verify_functional_graph.py"
       - "analiza/tools/fwgraph_inventory.py"
+      - "analiza/tools/fwgraph.py"
+      - "analiza/tools/test_fwgraph.py"
       - "tools/gen_repo_map.py"
       - "analiza/firmware/FW2213TK-ghidra/decompiled.c"
   workflow_dispatch:
@@ -76,3 +80,8 @@ jobs:
         run: python3 analiza/tools/validate_functional_graph.py
       - name: Verify graph claims against the firmware binary and RAM snapshot
         run: python3 analiza/tools/verify_functional_graph.py
+      - name: PID R/W analyzer - ground-truth test and reproducibility
+        run: |
+          python3 analiza/tools/test_fwgraph.py
+          python3 analiza/tools/fwgraph.py
+          git diff --exit-code -- docs/graf_funkcjonalny/pid_rw_by_class_v2.csv docs/graf_funkcjonalny/pid_readers_writers_v2.csv

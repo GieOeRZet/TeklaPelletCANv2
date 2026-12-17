@@ -87,3 +87,4 @@ Czas podajnika (PID `0x226D`) w karcie classic był pokazywany, gdy sama wartoś
 | Jak otworzyć binarkę (format, baza adresów `0x08010000`, narzędzia) | `BINARKA_JAK_OTWORZYC.md` |
 
 | **Zintegrowany graf funkcjonalny FW2213TK** (CAN RX → rekordy PID → odbiorniki → agregator → kocioł/palnik/PID → kanały/wyjścia; wraz z lukami G01–G12 i kryterium zamknięcia) | `docs/RE_GRAF_FUNKCJONALNY_FIRMWARE_2026-12-17.md` |
+| **Który tick (klasa/instancja) czyta/zapisuje który PID** (automatycznie z kodu; 228 instancji, test prawdy), PID → piszący/czytający | `graf_funkcjonalny/18_ANALIZATOR_PID_RW_2026-12-17.md`, `pid_rw_by_class_v2.csv`, `pid_readers_writers_v2.csv` (generuje `analiza/tools/fwgraph.py`) |

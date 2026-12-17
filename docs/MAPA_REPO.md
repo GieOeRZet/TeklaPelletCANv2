@@ -917,7 +917,7 @@ Pliki: 3433 (dokumentów: 624, pozostałych: 2809).
 |---|---|---|---|
 | `(korzeń)` | 2 | 322 B | (bez) ×1, .json ×1 |
 | `.claude` | 1 | 144 B | .json ×1 |
-| `.github/workflows` | 8 | 33 KB | .yml ×8 |
+| `.github/workflows` | 8 | 34 KB | .yml ×8 |
 | `analiza` | 3 | 1986 KB | (bez) ×2, .bin ×1 |
 | `analiza/DOKUMENTACJA` | 1 | 3 KB | .tsv ×1 |
 | `analiza/NewEstyma` | 1 | 47 KB | .json ×1 |
