@@ -8,9 +8,9 @@
 
 ## Aktualny model v2
 
-- **91 węzłów, 148 relacji.**
-- Confidence: **90 STRONG, 41 MEASURED, 1 INFERENCE, 16 OPEN**.
-- Validation: **107 STATIC, 38 EMULATED, 3 REAL_DEVICE**.
+- **95 węzłów, 154 relacje.**
+- Confidence: **92 STRONG, 45 MEASURED, 1 INFERENCE, 16 OPEN**.
+- Validation: **109 STATIC, 42 EMULATED, 3 REAL_DEVICE**.
 - 0 dangling edges; brak zduplikowanych ID węzłów.
 - Graf zachowuje rozróżnienie pomiędzy dowodem statycznym, pomiarem emulatorowym i pomiarem na prawdziwym kotle.
 
@@ -22,7 +22,7 @@ Pliki bieżącego modelu:
 
 ## Co zostało rozszerzone w v2
 
-1. **Runtime scheduler:** stan globalny 0x200246E8, wektor 0x200246F0 (begin/end 0x200246F4/0x200246F8), pętla 0x080147C8 i licznik 0x200248DC. Deterministyczna migawka RAM emulatora zawiera **228 instancji, 54 klasy vptr i 51 unikalnych celów slot0**; 15 instancji ma przypisaną znaną rolę, 213 pozostaje bez nazwy. Wszystkie 228 mają reload=1; countdown w chwili snapshotu: 227×1 i 1×208. Okres przebiegu **zmierzony na kotle: 0,1 s**, więc bramka regulatora mocy modulo 600 odpowiada 60 s; outer caller schedulera nadal OPEN. Migawka potwierdza aktywną obecność palnika (this 0x20020C4C, vptr 0x080A1BB0, slot0 0x08062B0C) oraz live obiekt kotła 0x20020ED4. Cztery obiekty klasy CO mają vptr 0x080A4460; pierwszy jest znany jako CO1, pozostałych nie nazywamy automatycznie CO2–CO4. Ich pompy +0x30 i mieszacze +0x48 dokładnie pokrywają 4 z 8 instancji pomp i 4 z 5 mieszaczy. Pozostałe pompy: kocioł +0xD0, CWU +0x24/+0x3C, solar +0x24; dodatkowy mieszacz kotła +0xE8. Static vtable scan nie obejmuje 6 vptrów obecnych w snapshotcie; 16 statycznych kandydatów nie występuje w tej jednej migawce. Szczegóły: 08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md i scheduler_instances_v2.csv.
+1. **Runtime scheduler:** stan globalny 0x200246E8, wektor 0x200246F0 (begin/end 0x200246F4/0x200246F8), pętla 0x080147C8 i licznik 0x200248DC. Deterministyczna migawka RAM emulatora zawiera **228 instancji, 54 klasy vptr i 51 unikalnych celów slot0**; 15 instancji ma przypisaną znaną rolę, 213 pozostaje bez nazwy. Wszystkie 228 mają reload=1; countdown w chwili snapshotu: 227×1 i 1×208. Okres przebiegu **zmierzony na kotle: 0,1 s**, więc bramka regulatora mocy modulo 600 odpowiada 60 s; outer caller schedulera nadal OPEN. Migawka potwierdza aktywną obecność palnika (this 0x20020C4C, vptr 0x080A1BB0, slot0 0x08062B0C) oraz live obiekt kotła 0x20020ED4. Cztery obiekty klasy CO mają vptr 0x080A4460; pierwszy jest znany jako CO1, pozostałych nie nazywamy automatycznie CO2–CO4. Ich pompy +0x30 i mieszacze +0x48 dokładnie pokrywają 4 z 8 instancji pomp i 4 z 5 mieszaczy. Pozostałe pompy: kocioł +0xD0, CWU +0x24/+0x3C, solar +0x24; dodatkowy mieszacz kotła +0xE8. Static vtable scan nie obejmuje 6 vptrów obecnych w snapshotcie; 16 statycznych kandydatów nie występuje w tej jednej migawce. Slot0/constructor crosswalk rozpoznaje już provider-backed timed writer (61 instancji, vptr 0x080A1CA0; FUN_0800F150) i provider parameter cache (48 instancji, vptr 0x080A1BD8; FUN_0800EB68), a także pojedynczy periodic callback dispatcher (vptr 0x080A1C78; FUN_0800F1DC/FUN_0800F224). Szczegóły: 08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md i scheduler_instances_v2.csv.
 2. **Kaskada:** obiekt `0x2002435C`, wejście ze stanu/energii bufora i wyliczanie zapotrzebowania master/slave. PASS 70 mierzy SDO do slave node 5/6/7: request `0x605..0x607`, response `0x585..0x587`, odczyt PID `0x200A/B/C` i zapis obiektu `0x3004:01`. Korelacja wyliczonego zapotrzebowania z wartością SDO pozostaje OPEN.
 3. **Warstwa wyjść:** pompa ma statycznie potwierdzone wywołanie virtual setter slot2 pod `0x080596B6` (kanał `this+8`, tryb `channel+8`, wartość `channel+0xA`). Konkretna vtable kanału, mixer→channel oraz dispatcher/encoder→RPDO pozostają OPEN; mapa testów (20/22 różnic) nie jest normalną ścieżką automatyki.
 4. **Temperatura zewnętrzna/sezon:** rozdzielone źródło pomiaru, obiekt sezonu i odbiorniki, które używają predykatu lato.
@@ -50,7 +50,7 @@ Pliki bieżącego modelu:
 - `05_TX_CALLER_TRACE_PROCEDURE.md` — procedura rozstrzygnięcia caller path przez PC/LR.
 - `06_UI_MENU_PAGE_WIDGET_GRAPH.md` i `ui_menu_page_widget_v1.mmd` — osobny graf UI.
 - `07_PROVIDER_SLOT4.md` — slot providera +0x10; callback target pozostaje OPEN.
-- `08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md` — 54 base-ctor callsites (52 executed=1), uzupełnione o 228 live instancji/54 klasy z RAM snapshot; cztery obiekty klasy CO i ich absolutne dzieci są MEASURED/EMULATED, natomiast część ścieżek konstruktorów i semantyka slot0 pozostają OPEN.
+- `08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md` — 54 base-ctor callsites (52 executed=1), uzupełnione o 228 live instancji/54 klasy z RAM snapshot; cztery obiekty klasy CO i ich absolutne dzieci są MEASURED/EMULATED; rozpoznano też 61 provider-backed timed writers, 48 provider-backed parameter caches i periodic callback dispatcher. Selector-to-PID mapping i pozostałe klasy nadal OPEN.
 - `scheduler_objects_v1.csv` — 13 pozycji schedulerowych: 12 STRONG/STATIC i 1 OPEN/STATIC; okresy reload/countdown rozdzielone.
 - `scheduler_base_ctor_xrefs.csv` — 54 raw BL/B.W references do base constructor w 54 najmniejszych zakresach funkcji (52 executed=1, 2 executed=0).
 - `scheduler_vtable_candidates.csv` — 69 kandydatów vptr/slot0 powiązanych z callsite'ami; 67 w funkcjach executed=1.
@@ -108,4 +108,4 @@ Grafu nie uznajemy za zakończony, dopóki poniższe obszary nie zostaną rozstr
 (`data/ui_model/graf/ram_after_boot.bin.gz`, generuje `analiza/tools/fwgraph_snapshot.py`, deterministyczna;
 tabela: `analiza/tools/fwgraph_inventory.py`). Wszystkie `reload`=1; adresy RUNTIME i PROJECT podane jawnie.
 Dostarcza 228 live wskaźników this, 54 grup vptr i agregację klas. Dla 13 statycznych pozycji scheduler_objects_v1.csv pozwala skorelować live RAM z vptr/slot0, ale nie zastępuje trace argumentu this w każdym callsite konstruktora.
-Runtime inventory: **228 instancji / 54 klasy / 51 slot0 targetów**. Ograniczenie: known_role jest wypełnione dla 15 instancji; 213 pozostałych i 39 klas bez role_hint wymagają analizy statycznej slot0 i pól obiektu.
+Runtime inventory: **228 instancji / 54 klasy / 51 slot0 targetów**. Ograniczenie: known_role jest wypełnione dla 15 instancji; 213 pozostałych nie ma przypisanej roli podsystemowej. Dwie duże grupy (61 writerów i 48 cache providera) mają już semantykę klasową, ale ich selector-to-PID mapping nadal wymaga odzyskania; pozostałe klasy pozostają w analizie.
