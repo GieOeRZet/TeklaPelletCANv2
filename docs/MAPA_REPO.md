@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3432 (dokumentów: 623, pozostałych: 2809).
+Pliki: 3433 (dokumentów: 624, pozostałych: 2809).
 
 ## Dokumenty (.md, .txt)
 
@@ -841,6 +841,7 @@ Pliki: 3432 (dokumentów: 623, pozostałych: 2809).
 | `14_SERVICE_RESET_AND_PROFILE_AUDIT.md` | 14 — Reset, odzyskiwanie ustawień i profil sprzętowy | 5 KB |
 | `15_GRAPH_CONSISTENCY_AUDIT.md` | 15 — Audyt spójności grafu v2 i eksportów | 14 KB |
 | `16_AUDYT_NIEZALEZNY_2026-12-17.md` | Niezależny audyt grafu funkcjonalnego (2026-12-17) | 5 KB |
+| `17_EVIDENCE_CLOSURE_MATRIX_2026-12-17.md` | Reconciliacja dowodów i rejestru luk grafu funkcjonalnego — 2026-12-17 | 12 KB |
 | `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 16 KB |
 
 ### `docs/zrzuty_karta_dev/przeglad_1do1/`
