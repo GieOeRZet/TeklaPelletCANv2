@@ -118,7 +118,18 @@ Pola: BO+0x1D8 licznik ticków stanu, BO+0x1DA flaga płomienia (→ stan 2), BO
 - **Nieudana próba:** po **6001 tikach** BO+0x1DB := 1, BO+0x269 := 0 → selektor: próba < 3 → stan 7, próba ≥ 3 → alarm **139** i stan 10 (§3).
 Dane kotła właściciela: `0x3608` = 54 rozpalenia, `0x3609` = 486 s średniego czasu rozpalania (backup 2026-12-16) — wartość liczona wg wzoru powyżej (czas do wykrycia płomienia razem z poprzednimi próbami).
 
+## 10. Stan 5 Modulacja (`0x0806391C`) — odczyt z kodu (2026-12-17)
+Pola: BO+0x161 podlicznik (10 ticków = 1 s), BO+0x1E8 sekundy w stanie, BO+0x15C licznik ticków bez płomienia, BO+0x15A flaga „brak płomienia”, BO+0x1E4 flaga „po wznowieniu z pauzy”, BO+0xED podlicznik 30 s, BO+0x1DC licznik ruchu rusztu, BO+0xEE moc po limiterze.
+- **Wejście** (stan ≠ 5): BO+0x269 := 0; **jeśli poprzedni stan = 8, BO+0x1E4 := 1**; stan := 5; zerowanie BO+0x1F6, 0x15A, 0x15C, 0x1DC, 0x156, 0x1E8, 0x281, 0x282; BO+0x11E := 1.
+- **Co 10 ticków (1 s):** BO+0x1E8++; statystyka mocy (`0x0802075E`, źródło `0x3610` średnia moc); **limiter**: m = `0x4005`, z = BO+0x276: m − z ≥ 21 → BO+0xEE := 0, inaczej BO+0xEE := (m + 30 < z) ? m + 30 : z; dmuchawa `0x08063F24`; podlicznik BO+0xED++.
+- **Co 30 s** (BO+0xED ≥ 30): `0x0802647A`; jeśli **`0x3605` „Lambda oxygen control” = 1** → regulacja tlenu `0x08026430`, inaczej **BO+0x156 := 0**. Wniosek: **BO+0x156 = korekta dmuchawy z regulacji tlenu** (dodawana w `0x08063F24`, `RE_CYKL_PALNIKA_POMIAR` pkt 5); u właściciela `0x3605` = wyłączona (brak lambdy), więc 0 [zapis przez `0x08026430` — INFERENCE, zerowanie z kodu pewne].
+- **Ruch rusztu** co 60 s (BO+0x1DC ≥ 60, liczone co 1 s): `0x0806424C` (czas ruchu z `0x3003`).
+- **Dozowanie (co tik):** ON1 = `0x2257`·BO+0xEE/100; OFF1 = cykl BO+0x270 − ON1 (0 gdy ON1 ≥ cykl); ON2 = ON1·`0x370B`/100; OFF2 = cykl − ON2 (0 gdy ON2 ≥ cykl — tu **z obcięciem**, inaczej niż w stanie 2); gdy BO+0x280 = 1 (blokada) wszystko 0; `0x226D` := ON1.
+- **Watchdog płomienia:** gdy **oba** detektory (BO+0x1AC, BO+0x1B4) nie widzą płomienia → BO+0x15C++; którykolwiek widzi → licznik := 0 i **BO+0x1E4 := 0**. Przy BO+0x15C ≥ **3001** → BO+0x15A := 1 i **alarm 140 tylko gdy BO+0x1E4 = 0**; BO+0x269 := 0. Selektor (§3): BO+0x15A = 1 i BO+0x1E4 = 1 → stan 1 (ponowne rozpalanie bez alarmu), inaczej stan 10.
+- **Moc cieplna** `0x3706` := `0x08063ED4` co tik; po 900 s w stanie i co 20 przebiegów ustawiana sprawność/udział (`0x372E` := 100000 [m%]) i statystyka tlenu (`0x08207E0`, `0x3613..0x3616`) — szczegóły OPEN.
+Pomiar 2026-12-17: alarm 140 po 306 s od zgaśnięcia płomienia przy BO+0x1E4 = 0 (`RE_CYKL_PALNIKA_POMIAR` dodatek).
+
 ## 5. Otwarte (do przeczytania w kodzie)
-- Warunki wewnątrz handlerów (czasy, progi): 5, 8, 10 — do kolejnych odczytów (1 w §9, 2 i 6 w §7, 7 w §8).
-- Znaczenie pól kotła `+0x84`, `+0x86`, `+0x88` i palnika `[[BO+0x18C]+0x23]`, BO+0x156.
+- Warunki wewnątrz handlerów (czasy, progi): 8 i 10 — do kolejnych odczytów (1 w §9, 2 i 6 w §7, 7 w §8, 5 w §10).
+- Znaczenie pól kotła `+0x84`, `+0x86`, `+0x88` i palnika `[[BO+0x18C]+0x23]` (BO+0x156 wyjaśnione w §10).
 - Kto i jak wypełnia rekordy odbiorników (CO `0x22F5..F8`, CWU `0x2111`, bufor `0x2211`) — do weryfikacji w kodzie obiegów.
