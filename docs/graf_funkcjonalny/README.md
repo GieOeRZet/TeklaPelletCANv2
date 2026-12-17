@@ -187,3 +187,6 @@ Każdy węzeł/krawędź z `firmware_address` ma teraz `address_base` (`runtime`
 
 ## Użycie PID w całej binarce (G02, 2026-12-17)
 `31_UZYCIE_PID_W_CALEJ_BINARCE_2026-12-17.md`, `pid_usage_all_v2.csv`.
+
+## Zewnętrzny wołający schedulera (G01, 2026-12-17)
+`32_ZEWNETRZNY_WOLAJACY_SCHEDULERA_2026-12-17.md` — zadanie RTOS 0x08072C94.

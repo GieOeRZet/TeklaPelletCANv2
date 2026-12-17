@@ -102,3 +102,4 @@ Czas podajnika (PID `0x226D`) w karcie classic był pokazywany, gdy sama wartoś
 | **Konstruktory schedulera: this→funkcja-konstruktor dla 228 instancji (trace startu)** | `graf_funkcjonalny/29_KONSTRUKTORY_SCHEDULERA_TRACE_2026-12-17.md`, `scheduler_ctor_trace_v2.csv` |
 | **Kanały wejściowe modułów CAN (48: moduł, selektor, konwersja, węzeł) i wyjściowe (61)** | `graf_funkcjonalny/30_PROVIDERY_WEJSCIA_I_WYJSCIA_MODULOW_2026-12-17.md`, `input_channels_v2.csv` |
 | **Użycie każdego z 655 PID w całej binarce (funkcje, podsystemy), rodziny indeksowane** | `graf_funkcjonalny/31_UZYCIE_PID_W_CALEJ_BINARCE_2026-12-17.md`, `pid_usage_all_v2.csv` |
+| **Kto woła pętlę schedulera: zadanie RTOS 0x08072C94, co 10. iterację (okres 0,1 s)** | `graf_funkcjonalny/32_ZEWNETRZNY_WOLAJACY_SCHEDULERA_2026-12-17.md` |

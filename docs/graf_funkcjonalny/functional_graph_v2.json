@@ -3692,10 +3692,12 @@
     {
       "id": "G01",
       "status": "PARTIAL",
-      "summary": "Scheduler: 228 instancji, 54 klasy (MEASURED, jedna migawka emulatora). Role klas: 21 z RE, 20 wnioskowanych z odcisku PID (scheduler_class_roles_v2.csv), 13 bez PID w tickach (OPEN). OPEN: outer caller petli 0x080247C8, czesc this->RAM konstruktorow, alternatywne konfiguracje.",
+      "summary": "Scheduler: 228 instancji, 54 klasy (MEASURED). Role klas: 21 z RE, 20 wnioskowanych z PID, 2 odczytane z kodu, 11 bez roli (OPEN). Pętlę 0x080247C8 woła zadanie RTOS 0x08072C94 co 10. iterację 10-jednostkowej pętli (doc 32, ZAMKNIĘTE); konstruktory: doc 29. OPEN: 11 klas bez roli, alternatywne konfiguracje.",
       "docs": [
         "08",
         "18",
+        "29",
+        "32",
         "scheduler_class_roles_v2.csv"
       ]
     },

@@ -22,7 +22,7 @@ Generuje `analiza/tools/graph_export.py` z `functional_graph_v2.json` i CSV. W r
 
 | ID | status | skrot | dokumenty |
 |---|---|---|---|
-| G01 | PARTIAL | Scheduler: 228 instancji, 54 klasy (MEASURED, jedna migawka emulatora). Role klas: 21 z RE, 20 wnioskowanych z odcisku PID (scheduler_class_roles_v2.c | 08, 18, scheduler_class_roles_v2.csv |
+| G01 | PARTIAL | Scheduler: 228 instancji, 54 klasy (MEASURED). Role klas: 21 z RE, 20 wnioskowanych z PID, 2 odczytane z kodu, 11 bez roli (OPEN). Pętlę 0x080247C8 wo | 08, 18, 29, 32, scheduler_class_roles_v2.csv |
 | G02 | CLOSED | ZAMKNIĘTE (2026-12-17, doc 18+31): mapa PID R/W z kodu dla ticków (228 instancji) i dla całej binarki (2242 funkcje jako korzenie): 565/655 PID z dost | 18, 31 |
 | G03 | PARTIAL | CZĘŚCIOWO ZAMKNIĘTE (2026-12-17, doc 19): kanał->moduł->bufor ramki->nadawca przy zmianie; mapping bajt/bit dla modułów klasy A i B (cyfrowe i analogo | 19 |
 | G04 | CLOSED | ZAMKNIĘTE (2026-12-17, doc 28): lista odbiorników agregatora = boiler+8 (0x20020EDC), 7 elementów: CWU, CO1-4, bufor (rekord 0x200220F8, PID 0x2211, p | 28 |
@@ -39,4 +39,4 @@ Generuje `analiza/tools/graph_export.py` z `functional_graph_v2.json` i CSV. W r
 | G15 | CLOSED | ZAMKNIĘTE (2026-12-17, doc 29): regulator mocy this=0x20020FEC <- konstruktor 0x080257D8 (project 0x080157D8), LR 0x080257E6. | 29, 08 |
 | G16 | PARTIAL | CZĘŚCIOWO ZAMKNIĘTE (2026-12-17, doc 30): 61 writerów = kanały wyjściowe (doc 19), 48 cache = kanały wejściowe (moduł, selektor, tryb konwersji, filtr | 30, 19, 08 |
 
-## Dokumenty numerowane: 30 (02 .. 31)
+## Dokumenty numerowane: 31 (02 .. 32)
