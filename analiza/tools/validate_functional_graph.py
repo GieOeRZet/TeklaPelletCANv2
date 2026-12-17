@@ -172,9 +172,8 @@ def main() -> None:
         "callback_pointer", "callback_id", "callback_counter", "callback_argument", "buffer_hex",
         "watchdog_counter", "offline_flag",
         "alarm_state_flag", "alarm_counter_a", "alarm_counter_b", "alarm_counter_limit", "alarm_counter_value",
-        "source_pointer_a", "source_pointer_b", "source_initial_a", "source_initial_b",
-        "source_cache_a", "source_cache_b", "source_status_a", "source_status_b", "source_status_gate",
-        "rate_accumulator", "rate_sample_count", "rate_result",
+        "source_pointer_a", "source_pointer_b", "field_08_u16", "field_0C_u16", "field_1A_u16",
+        "field_12_u8", "field_16_u8", "field_2C_u8", "field_10_u32", "field_14_u32",
     ]
     if semantic_fields != expected_semantic_fields:
         fail("scheduler_semantic_fields_v2.csv header mismatch")
