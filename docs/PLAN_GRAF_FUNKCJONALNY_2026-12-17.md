@@ -59,7 +59,8 @@ Na gałęzi pojawił się gotowy, ręcznie zbudowany graf (`docs/graf_funkcjonal
 ### Następny etap — analiza slot0 zamiast dopisywania nazw
 
 Priorytet:
-1. Disasemblować slot0 0x0800DABA (61 instancji, vptr 0x080A1CA0) i odtworzyć konstruktor FUN_0800F1DC wraz z callerami.
-2. Zbudować crosswalk 48 instancji vptr 0x080A1BD8 / FUN_0800EBC4 do PID, provider GET i pól obiektu.
-3. Rozpoznać 6 vptrów runtime nieobecnych w statycznym skanie.
-4. Dopiero po tych krokach przypisywać nazwy funkcjonalne pozostałym klasom.
+1. Zbudować crosswalk 61 instancji vptr 0x080A1CA0: odczytać pola provider +0x10 i selector +0x14 w RAM, znaleźć callerów FUN_0800F150 i przypisać selector do PID/parametru.
+2. Zbudować crosswalk 48 instancji vptr 0x080A1BD8: odczytać provider +0x20, selector +0x24 i conversion mode +0x0E; przypisać 48 pozycji do PID/catalog/runtime keys.
+3. Rozpoznać 6 vptrów runtime nieobecnych w statycznym skanie oraz pojedynczy obiekt 0x080A1BC4.
+4. Odtworzyć callback i argumenty pojedynczej instancji vptr 0x080A1C78 (FUN_0800F1DC/FUN_0800F224).
+5. Dopiero po tych krokach przypisywać nazwy funkcjonalne pozostałym klasom.
