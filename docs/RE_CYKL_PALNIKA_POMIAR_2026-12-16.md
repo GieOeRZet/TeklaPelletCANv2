@@ -29,3 +29,30 @@ Nastawy użytkownika istotne dla cyklu: `0x2208`=15, `0x2291`=5, `0x2290`=2 min,
 - Stany 0 → 7 → 1 (start rejestracji w stanie 1), czyli czas czyszczenia i próba rozpalania.
 - Stan 8 (wymaga `0x3715` > 0) oraz alarmy 139/140.
 - Temperatura włączenia: odczyt spadł poniżej `Z − 0x2208` = 45 °C o 22:14:47, a palnik w stanie 1 był o 22:25:29. Opóźnienie ok. 11 min (czas inercji `0x2153` = 7 min i stan 7) nie jest rozdzielone.
+
+## Dodatek 2026-12-17: dwa kolejne cykle i alarm 140 (rekorder HA, tylko odczyt)
+Czasy lokalne. Cykl A (01:36–02:27) i cykl B (04:13–04:57), oba z pełnym startem od stanu 0.
+
+| czas | stan | uwagi |
+|---|---|---|
+| 01:36:32 | 0 → **7** | cykl A |
+| 01:36:42 | 7 → 1 | **stan 7 trwał 10 s** (zgodnie z kodem: `0x3003` = 200 ≥ 1, koniec po 101 tikach, `RE_PALNIK_Z_KODU` §8) |
+| 01:46:27 | 1 → 2 | rozpalanie 585 s (do wykrycia płomienia) |
+| 01:48:27 | 2 → 5 | stan 2 = 120 s (`0x2290` = 2 min) |
+| 02:19:17 | 5 → 6 | po 31 min modulacji |
+| 02:27:42 | 6 → 0 | wygaszanie 8 min 25 s |
+| 04:13:54 | 0 → 7 | cykl B |
+| 04:14:04 | 7 → 1 | stan 7: 10 s |
+| 04:24:04 | 1 → 7 | **próba 1 nieudana po 600 s** (6001 ticków, `RE_PALNIK_Z_KODU` §9) |
+| 04:24:14 | 7 → 1 | ponowne czyszczenie: znów 10 s; próba 2 |
+| 04:26:14 | 1 → 2 | próba 2 udana po 120 s od startu stanu 1 (`0x370C` = 1 min + wykrycie płomienia) |
+| 04:28:14 | 2 → 5 | stan 2 = 120 s |
+| 04:51:44–04:52:09 | 5 | jasność płomienia 76 → 59 → 16 → 0 (brak opału) |
+| 04:56:55 | 5 → **10 (Alarm)** | **alarm 140 „Brak ognia/opału”, 306 s po zgaśnięciu płomienia** |
+
+**Potwierdzone kodem i teraz zmierzone:**
+1. Stan 7 = 10 s przy `0x3003` ≥ 1 (dwa razy).
+2. Nieudane rozpalanie: stan 1 trwa 600 s, potem 7 → 1 (próba 2), alarm 139 dopiero po 3 próbach (tu próba 2 się udała).
+3. Watchdog płomienia w modulacji: alarm 140 po 3001 tikach (≈ 300 s) bez płomienia → stan 10 (próg jasności `0x226A` = 30; ostatni odczyt powyżej progu ok. 04:51:44, alarm 04:56:55).
+4. Przyczyna alarmu: zbiornik pusty (`0x3601` = 2 kg z 135 kg, `0x3603` = 0 — rezerwa wyłączona, więc alarm 50/51 nie wystąpił; kocioł wykrył brak płomienia dopiero po wypaleniu opału).
+Uwaga eksploatacyjna: przy `0x3603` = 0 i `0x3604` = 0 kocioł nie ostrzeże o końcu paliwa, tylko zgłosi 140.
