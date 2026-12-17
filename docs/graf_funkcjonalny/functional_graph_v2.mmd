@@ -50,8 +50,8 @@ flowchart TD
     LOOP --> CWU["CWU1 tick · 0x08061D38"]
     LOOP --> BUF["Buffer tick · 0x080164F4"]
     LOOP --> SOLAR["Solar tick · 0x08063798"]
-    LOOP --> PUMP_TICK["Generic pump tick · 0x0805967C"]
-    LOOP --> MIXER_TICK["Generic mixer tick · 0x08059428"]
+    LOOP --> PUMP["Sterownik pompy · tick 0x0805967C"]
+    LOOP --> MIXER["Sterownik mieszacza · tick 0x08059428"]
     LOOP --> POWERPID["Power PID · 0x0805926C"]
     LOOP --> FUELMON["Fuel monitor · 0x08054104"]
     LOOP --> FUELSTORE["Fuel store monitor · 0x0806423C"]
@@ -97,6 +97,8 @@ flowchart TD
     CO --> PUMP["Sterownik pompy"]
     CO --> MIX["Sterownik mieszacza"]
     PUMP -->|"virtual setter slot2 · 0x080596B6"| PCH["Kanał pompy"]
+    CWU -->|"embedded pump +0x24, +0x3C"| PUMP
+    SOLAR -->|"embedded pump +0x24"| PUMP
     MIX --> MCH["Kanał mieszacza"]
     FEED --> FCH["Kanał podajnika"]
     BLOWER --> BVAL["Wartość dmuchawy"]
