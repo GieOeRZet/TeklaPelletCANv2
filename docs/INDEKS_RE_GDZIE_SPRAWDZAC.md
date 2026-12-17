@@ -99,3 +99,4 @@ Czas podajnika (PID `0x226D`) w karcie classic był pokazywany, gdy sama wartoś
 | **Kody PIN panelu (6666/1992/23 presety modelu), żądanie 0x0005, profil→moduły CAN (0x3500/0x3502/0x2105/0x350B)** | `graf_funkcjonalny/26_KONFIGURACJA_PROFIL_RESET_KODY_2026-12-17.md`, `profile_module_enable_v2.csv` |
 | **Magazyn paliwa zewn.: obiekt monitora, silnik, wejścia (0x20022238), klasy wejść modułów CAN** | `graf_funkcjonalny/27_MAGAZYN_PALIWA_MONITOR_WEJSCIA_2026-12-17.md` |
 | **Agregator zadanej kotła: lista 7 odbiorników (CWU, CO1-4, bufor, wirtualny), struktura rekordu** | `graf_funkcjonalny/28_AGREGATOR_LISTA_ODBIORNIKOW_2026-12-17.md` |
+| **Konstruktory schedulera: this→funkcja-konstruktor dla 228 instancji (trace startu)** | `graf_funkcjonalny/29_KONSTRUKTORY_SCHEDULERA_TRACE_2026-12-17.md`, `scheduler_ctor_trace_v2.csv` |

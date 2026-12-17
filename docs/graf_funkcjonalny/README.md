@@ -178,3 +178,6 @@ Każdy węzeł/krawędź z `firmware_address` ma teraz `address_base` (`runtime`
 
 ## Lista odbiorników agregatora (G04, 2026-12-17)
 `28_AGREGATOR_LISTA_ODBIORNIKOW_2026-12-17.md`.
+
+## Konstruktory schedulera (G13-G15, 2026-12-17)
+`29_KONSTRUKTORY_SCHEDULERA_TRACE_2026-12-17.md`, `scheduler_ctor_trace_v2.csv` (228 instancji, this->konstruktor).

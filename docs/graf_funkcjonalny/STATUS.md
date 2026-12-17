@@ -18,7 +18,7 @@ Generuje `analiza/tools/graph_export.py` z `functional_graph_v2.json` i CSV. W r
 ## Wyjscia
 - kanaly: 61 (cyfrowe 39, analogowe 22)
 
-## Rejestr luk (16): CLOSED=6, OPEN=4, PARTIAL=6
+## Rejestr luk (16): CLOSED=9, OPEN=1, PARTIAL=6
 
 | ID | status | skrot | dokumenty |
 |---|---|---|---|
@@ -34,9 +34,9 @@ Generuje `analiza/tools/graph_export.py` z `functional_graph_v2.json` i CSV. W r
 | G10 | CLOSED | ZAMKNIĘTE (2026-12-17, doc 24): 0x404E=1 (lub kontrola ringu 0x08024FBE) -> reset 0x08024F98: czyszczenie 20 rekordów, 0x404C=1, 0x404D=0, 0x404E<-0;  | 24, 12 |
 | G11 | CLOSED | ZAMKNIĘTE po stronie panelu (2026-12-17, doc 26): kody 6666 (0x0005=1), 1992 (+365 d serwis), 23 presety modelu (0x0005=1 + 0x0004=kod); flaga wygasa  | 26, 14 |
 | G12 | CLOSED | ZAMKNIĘTE (2026-12-17, doc 27): monitor 0x20022238; silnik 0x20024504 (+0x3C, kanał 0x20010DC0 modułu 0x20010160), wejścia 0x200103D0/E4 (+0x40/+0x44) | 27, 08 |
-| G13 | OPEN | Of 54 raw base-ctor BL/B.W callsites in 54 smallest function ranges, 52 containing functions are marked executed=1 and two executed=0 (one NVM method  | 08 |
-| G14 | OPEN | CO1/runtime composition: four live CO-class parents and their absolute pump/mixer child addresses are reconciled in the RAM snapshot; the first parent | 08 |
-| G15 | OPEN | SCHED-010 constructor correction: derived power PID constructor is PROJECT 0x080157D8 (RUNTIME 0x080257D8), not 0x08014850; it directly calls base cto | 08 |
+| G13 | CLOSED | ZAMKNIĘTE dla ścieżki startu (2026-12-17, doc 29): 228/228 instancji ma callsite bazowego konstruktora i funkcję-konstruktor (scheduler_ctor_trace_v2. | 29, 08 |
+| G14 | CLOSED | ZAMKNIĘTE (2026-12-17, doc 29): CO1 this=0x200208EC <- konstruktor 0x080802DC (LR 0x080802EE); cztery instancje CO = ta sama funkcja wołana 4x. | 29, 08 |
+| G15 | CLOSED | ZAMKNIĘTE (2026-12-17, doc 29): regulator mocy this=0x20020FEC <- konstruktor 0x080257D8 (project 0x080157D8), LR 0x080257E6. | 29, 08 |
 | G16 | OPEN | Provider-backed scheduler crosswalk (2026-12-17): 61 timed writers and 48 parameter caches now have measured provider-pointer/selector groups. Nine pr | 08, 07 |
 
-## Dokumenty numerowane: 27 (02 .. 28)
+## Dokumenty numerowane: 28 (02 .. 29)
