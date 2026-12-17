@@ -105,7 +105,7 @@ def main() -> None:
     for filename, columns, expected_rows in (
         ("scheduler_base_ctor_xrefs.csv", 15, 54),
         ("scheduler_vtable_candidates.csv", 17, 69),
-        ("scheduler_slot0_inventory.csv", 8, 51),
+        ("scheduler_slot0_inventory.csv", 9, 51),
     ):
         _, rows = read_csv(GRAPH / filename, columns)
         if len(rows) != expected_rows:
