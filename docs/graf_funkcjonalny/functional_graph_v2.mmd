@@ -96,7 +96,7 @@ flowchart TD
   subgraph OUTPUTS["WYJŚCIA / GRANICA DOWODU"]
     CO --> PUMP["Sterownik pompy"]
     CO --> MIX["Sterownik mieszacza"]
-    PUMP --> PCH["Kanał pompy"]
+    PUMP -->|"virtual setter slot2 · 0x080596B6"| PCH["Kanał pompy"]
     MIX --> MCH["Kanał mieszacza"]
     FEED --> FCH["Kanał podajnika"]
     BLOWER --> BVAL["Wartość dmuchawy"]
