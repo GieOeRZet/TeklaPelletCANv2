@@ -22,9 +22,9 @@ Pliki bieżącego modelu:
 
 ## Co zostało rozszerzone w v2
 
-1. **Runtime scheduler:** globalna lista `0x200246E8`, pętla `0x080147C8`, parameter manager `0x20008D84`, RTC `0x20008D1C`, provider `0x20008D64), publication sink `0x20008D60). Rejestracja i slot0 są potwierdzone dla managera i RTC. Nie przypisujemy do schedulera wszystkich rozpoznanych ticków bez łańcucha konstruktora i rejestracji.
+1. **Runtime scheduler:** globalna lista `0x200246E8`, pętla `0x080147C8`, parameter manager `0x20008D84`, RTC `0x20008D1C`, provider `0x20008D64`, publication sink `0x20008D60`. Manager i RTC mają statycznie potwierdzony łańcuch rejestracji; CAN poller `0x2002466C` ma potwierdzony vptr/slot0 i emulacyjny dowód udziału w schedulerze, ale jego dokładny base-ctor chain oraz interpretacja okresu/countdown pozostają OPEN.
 2. **Kaskada:** obiekt `0x2002435C`, wejście ze stanu/energii bufora i wyliczanie zapotrzebowania master/slave. Wyjściowa transmisja do slave CAN 0x6F–0x71 pozostaje OPEN.
-3. **Warstwa wyjść:** osobne kanały pompy, mieszacza, podajnika i dmuchawy. Krawędzie do dispatcher/encoder RPDO są jawnie OPEN, ponieważ mapa 22/22 pochodzi z testów wyjść w emulatorze, a nie z normalnej ścieżki automatyki.
+3. **Warstwa wyjść:** osobne kanały pompy, mieszacza, podajnika i dmuchawy. Krawędzie do dispatcher/encoder RPDO są jawnie OPEN, ponieważ mapa testów pochodzi z emulatora (20/22 pozycji ma bezpośrednią różnicę, 2 są baseline-only), a nie z normalnej ścieżki automatyki.
 4. **Temperatura zewnętrzna/sezon:** rozdzielone źródło pomiaru, obiekt sezonu i odbiorniki, które używają predykatu lato.
 5. **Granice dowodowe:** bufor → agregator nadal INFERENCE; nie przenosimy pewności z tego, że kaskada czyta bufor, na niezależną listę odbiorników kotła.
 
@@ -34,7 +34,7 @@ Pliki bieżącego modelu:
 - Rekord CO `0x22F5`, żądanie CWU `0x2111`, żądanie bufora `0x2211` → agregacja → zadana kotła `0x2004`.
 - Kocioł `0x08068A68` → mode palnika `BO+0xF2` → selektor `0x08063240` → stany palnika → regulator mocy, dmuchawa i dozowanie.
 - CO1 → sterowniki generyczne pompy i mieszacza → kanały wyjściowe. Konkretna instancja CO1 do obiektu generycznego pozostaje INFERENCE.
-- Scheduler → obiekty okresowe: potwierdzone manager i RTC.
+- Scheduler → obiekty okresowe: parameter manager i RTC statycznie domknięte; CAN poller powiązany emulacyjnie.
 - Testy wyjść: 20/22 pozycji ma bezpośrednią różnicę ramki (28 zmian); 2 pozostają baseline-only → mapa RPDO wyłącznie w trybie testowym.
 
 ## Audyty źródłowe w tym katalogu
