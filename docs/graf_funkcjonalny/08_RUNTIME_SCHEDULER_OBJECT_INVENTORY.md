@@ -129,7 +129,8 @@ Wynik ma być zapisany jako tabela maszynowa CSV/JSON z polami: `object_id, ram,
 ## 7. Źródła wewnętrzne
 
 - `docs/graf_funkcjonalny/scheduler_base_ctor_xrefs.csv` — 54 raw BL/B.W references to the scheduler base constructor, with containing function ranges.
-- `docs/graf_funkcjonalny/scheduler_vtable_candidates.csv` — 69 candidate vptr stores/slot0 pointers associated with those callsites; 67 są w funkcjach executed=1; to nie jest liczba obiektów.\n- `docs/graf_funkcjonalny/scheduler_slot0_inventory.csv` — 51 unikalnych slot0 targetów, agregacja po vtable/callsite i statusie wykonania.
+- `docs/graf_funkcjonalny/scheduler_vtable_candidates.csv` — 69 candidate vptr stores/slot0 pointers associated with those callsites; 67 są w funkcjach executed=1; to nie jest liczba obiektów.
+- `docs/graf_funkcjonalny/scheduler_slot0_inventory.csv` — 51 unikalnych slot0 targetów, agregacja po vtable/callsite i statusie wykonania.
 - `docs/graf_funkcjonalny/scheduler_objects_v1.csv` — 12 pozycji: 11 STRONG/STATIC i 1 OPEN/STATIC.
 
 - `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-17-PARAMETER-MANAGER-SCHEDULER-CLOSURE-2026-11-22.md`
