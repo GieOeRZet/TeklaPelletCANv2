@@ -48,7 +48,10 @@
       "id": "season",
       "label": "Obiekt temperatury zewnętrznej / sezon 0x0806EA62 / 0x0806EAC8 / 0x0806EAF0",
       "layer": "logic",
-      "ram": "0x20024630"
+      "ram": "0x20024630",
+      "scheduler_vtable": "0x080A44E4",
+      "scheduler_slot0": "0x0805EA62",
+      "scheduler_instances": 1
     },
     {
       "id": "co1",
@@ -67,7 +70,21 @@
       "embedded_pump_offset": "0x30",
       "embedded_mixer_offset": "0x48",
       "mixer_measurement_pointer_offset": "0x2A",
-      "constructor_this_to_ram": "OPEN"
+      "constructor_this_to_ram": "OPEN",
+      "scheduler_slot0": "0x0806E3C4",
+      "scheduler_instances": 4,
+      "runtime_instance_addresses": [
+        "0x200208EC",
+        "0x200209C4",
+        "0x20020A9C",
+        "0x20020B74"
+      ],
+      "runtime_instance_labels": [
+        "CO1",
+        "unassigned",
+        "unassigned",
+        "unassigned"
+      ]
     },
     {
       "id": "cwu1",
@@ -78,14 +95,18 @@
       "embedded_pump_offsets": [
         "0x24",
         "0x3C"
-      ]
+      ],
+      "scheduler_instances": 1,
+      "runtime_instance_membership": "MEASURED_EMULATED"
     },
     {
       "id": "buffer",
       "label": "Bufor tick 0x080264F4",
       "ram": "0x20022090",
       "scheduler_vtable": "0x080A4418",
-      "scheduler_slot0_project": "0x080164F4"
+      "scheduler_slot0_project": "0x080164F4",
+      "scheduler_instances": 1,
+      "runtime_instance_membership": "MEASURED_EMULATED"
     },
     {
       "id": "solar",
@@ -94,7 +115,9 @@
       "scheduler_slot0_project": "0x08063798",
       "embedded_pump_offsets": [
         "0x24"
-      ]
+      ],
+      "scheduler_instances": 1,
+      "runtime_instance_membership": "MEASURED_EMULATED"
     },
     {
       "id": "co_demand",
@@ -133,7 +156,9 @@
       "embedded_pump_offset": "0xD0",
       "embedded_mixer_offset": "0xE8",
       "embedded_power_pid_offset": "0x118",
-      "constructor_evidence": "decompiled.c FUN_0800F288; direct startup BL at 0x08000CA6; final vptr literal 0x080A440C; vtable slot0 Thumb pointer 0x08068A69"
+      "constructor_evidence": "decompiled.c FUN_0800F288; direct startup BL at 0x08000CA6; final vptr literal 0x080A440C; vtable slot0 Thumb pointer 0x08068A69",
+      "scheduler_instances": 1,
+      "runtime_instance_membership": "MEASURED_EMULATED"
     },
     {
       "id": "boiler_mode",
@@ -142,7 +167,10 @@
     {
       "id": "burner",
       "label": "Palnik tick 0x08062B0C",
-      "ram": "0x20020C4C"
+      "ram": "0x20020C4C",
+      "scheduler_vtable": "0x080A1BB0",
+      "scheduler_slot0": "0x08062B0C",
+      "scheduler_instances": 1
     },
     {
       "id": "burner_selector",
@@ -167,7 +195,9 @@
       "initial_countdown": 30,
       "constructor_this_to_ram": "OPEN",
       "constructor_evidence": "scheduler_vtable_candidates.csv row: callsite PROJECT 0x080157E2; derived constructor PROJECT 0x080157D8; decompiled FUN_080157D8 directly calls FUN_08014824(param_1,30), then stores vptr 0x080A44FC. Exact this→RAM remains OPEN.",
-      "boiler_embedded_offset": "0x118"
+      "boiler_embedded_offset": "0x118",
+      "scheduler_instances": 1,
+      "runtime_instance_membership": "MEASURED_EMULATED"
     },
     {
       "id": "power_out",
@@ -207,7 +237,18 @@
         "initializes_channel_pointer_offset_0x08": false,
         "channel_pointer_assignment": "NOT_IN_GENERIC_CONSTRUCTOR; parent/setup writer OPEN"
       },
-      "boiler_embedded_offset": "0xD0"
+      "boiler_embedded_offset": "0xD0",
+      "scheduler_instances": 8,
+      "runtime_instance_addresses": [
+        "0x20020FA4",
+        "0x20022204",
+        "0x2002216C",
+        "0x20022184",
+        "0x2002091C",
+        "0x200209F4",
+        "0x20020ACC",
+        "0x20020BA4"
+      ]
     },
     {
       "id": "mixer_generic",
@@ -229,7 +270,15 @@
         "initializes_output_channel_pointer": false,
         "output_channel_assignment": "NOT_PROVEN_BY_GENERIC_CONSTRUCTOR; parent/setup writer OPEN"
       },
-      "boiler_embedded_offset": "0xE8"
+      "boiler_embedded_offset": "0xE8",
+      "scheduler_instances": 5,
+      "runtime_instance_addresses": [
+        "0x20020FBC",
+        "0x20020934",
+        "0x20020A0C",
+        "0x20020AE4",
+        "0x20020BBC"
+      ]
     },
     {
       "id": "pump_channel",
@@ -293,14 +342,20 @@
       "label": "Parameter manager",
       "layer": "runtime",
       "ram": "0x20008D84",
-      "firmware_address": "0x0800DDC0"
+      "firmware_address": "0x0800DDC0",
+      "scheduler_vtable": "0x080A44F0",
+      "scheduler_slot0": "0x08010FCE",
+      "scheduler_instances": 1
     },
     {
       "id": "rtc_object",
       "label": "Obiekt RTC",
       "layer": "runtime",
       "ram": "0x20008D1C",
-      "firmware_address": "0x0801044C"
+      "firmware_address": "0x0801044C",
+      "scheduler_vtable": "0x080A446C",
+      "scheduler_slot0": "0x08062638",
+      "scheduler_instances": 1
     },
     {
       "id": "provider",
@@ -322,7 +377,10 @@
       "label": "Kaskada kotłów",
       "layer": "logic",
       "ram": "0x2002435C",
-      "firmware_address": "0x080204A4"
+      "firmware_address": "0x080204A4",
+      "scheduler_vtable": "0x080A4454",
+      "scheduler_slot0": "0x080104A4",
+      "scheduler_instances": 1
     },
     {
       "id": "cascade_demands",
@@ -344,7 +402,10 @@
       "label": "CAN parameter poller object",
       "layer": "runtime",
       "ram": "0x2002466C",
-      "firmware_address": "0x080103EC"
+      "firmware_address": "0x080103EC",
+      "scheduler_vtable": "0x080A4568",
+      "scheduler_slot0": "0x080629FC",
+      "scheduler_instances": 1
     },
     {
       "id": "lambda_module",
@@ -380,7 +441,10 @@
       "id": "alarm_registry",
       "label": "Alarm manager/ring · 20 slots × 12 B · active/ack bits",
       "layer": "safety",
-      "ram": "0x20021E90"
+      "ram": "0x20021E90",
+      "scheduler_vtable": "0x080A43DC",
+      "scheduler_slot0": "0x08024E6C",
+      "scheduler_instances": 1
     },
     {
       "id": "alarm_api",
@@ -522,7 +586,9 @@
       "layer": "safety",
       "firmware_address": "0x08054104",
       "scheduler_vtable": "0x080A44A8",
-      "scheduler_slot0_project": "0x08054104"
+      "scheduler_slot0_project": "0x08054104",
+      "ram": "0x20022300",
+      "scheduler_instances": 1
     },
     {
       "id": "fuel_store_monitor",
@@ -530,7 +596,9 @@
       "layer": "safety",
       "firmware_address": "0x0806423C",
       "scheduler_vtable": "0x080A43B8",
-      "scheduler_slot0_project": "0x0806423C"
+      "scheduler_slot0_project": "0x0806423C",
+      "ram": "0x20022238",
+      "scheduler_instances": 1
     },
     {
       "id": "generic_queue_send",
@@ -619,6 +687,28 @@
       "ram": "0x200248DC",
       "source_literal_project": "0x08014820",
       "semantics": "u32 incremented once at end of FUN_080147C8; global pass counter, not wall-clock time"
+    },
+    {
+      "id": "scheduler_snapshot",
+      "label": "Migawka runtime schedulera · 228 instancji / 54 klasy",
+      "layer": "runtime",
+      "ram": "0x200246E8",
+      "vector_ram": "0x200246F0",
+      "begin_field_ram": "0x200246F4",
+      "end_field_ram": "0x200246F8",
+      "instance_count": 228,
+      "class_count": 54,
+      "slot0_target_count": 54,
+      "known_role_instances": 15,
+      "unassigned_instances": 213,
+      "reload_distribution": {
+        "1": 228
+      },
+      "countdown_snapshot_distribution": {
+        "1": 227,
+        "208": 1
+      },
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz; docs/graf_funkcjonalny/scheduler_instances_v2.csv; docs/graf_funkcjonalny/scheduler_classes_v2.csv"
     }
   ],
   "edges": [
@@ -1047,23 +1137,25 @@
       "from": "scheduler_loop",
       "to": "parameter_manager",
       "relation": "CALLS_VIRTUAL_SLOT0",
-      "confidence": "STRONG",
-      "validation": "STATIC",
-      "evidence": "AUTONOMOUS-PASS-17-PARAMETER-MANAGER-SCHEDULER-CLOSURE-2026-11-22.md",
-      "condition": "po wygaśnięciu countdown; slot0 = FUN_08010FCE",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "AUTONOMOUS-PASS-17-PARAMETER-MANAGER-SCHEDULER-CLOSURE-2026-11-22.md; docs/graf_funkcjonalny/scheduler_instances_v2.csv; docs/graf_funkcjonalny/scheduler_classes_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz",
+      "condition": "po wygaśnięciu countdown; slot0 = FUN_08010FCE; live this pointer and vptr are present in the measured scheduler vector",
       "ram": "0x20008D84",
-      "firmware_address": "0x08010FCE"
+      "firmware_address": "0x08010FCE",
+      "notes": "Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path."
     },
     {
       "from": "scheduler_loop",
       "to": "rtc_object",
       "relation": "CALLS_VIRTUAL_SLOT0",
-      "confidence": "STRONG",
-      "validation": "STATIC",
-      "evidence": "AUTONOMOUS-PASS-76-RTC-SCHEDULER-CLOSURE-2026-11-23.md",
-      "condition": "po wygaśnięciu countdown; slot0 = FUN_08062638",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "AUTONOMOUS-PASS-76-RTC-SCHEDULER-CLOSURE-2026-11-23.md; docs/graf_funkcjonalny/scheduler_instances_v2.csv; docs/graf_funkcjonalny/scheduler_classes_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz",
+      "condition": "po wygaśnięciu countdown; slot0 = FUN_08062638; live this pointer and vptr are present in the measured scheduler vector",
       "ram": "0x20008D1C",
-      "firmware_address": "0x08062638"
+      "firmware_address": "0x08062638",
+      "notes": "Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path."
     },
     {
       "from": "parameter_manager",
@@ -1183,12 +1275,13 @@
       "from": "scheduler_loop",
       "to": "can_poller",
       "relation": "SCHEDULES",
-      "confidence": "STRONG",
-      "validation": "STATIC",
-      "evidence": "raw Thumb xref scan canonical BIN; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md §SCHED-003; PASS 43",
-      "condition": "constructor 0x080103EC calls base scheduler constructor at 0x08014824 from 0x080103F6 with r1=30; base ctor stores +4=1 reload, +5=30 countdown and registers via 0x0801478C; slot0 0x080629FC",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "raw Thumb xref scan canonical BIN; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md §SCHED-003; PASS 43; docs/graf_funkcjonalny/scheduler_instances_v2.csv; docs/graf_funkcjonalny/scheduler_classes_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz",
+      "condition": "constructor 0x080103EC calls base scheduler constructor at 0x08014824 from 0x080103F6 with r1=30; base ctor stores +4=1 reload, +5=30 countdown and registers via 0x0801478C; slot0 0x080629FC; live this pointer and vptr are present in the measured scheduler vector",
       "ram": "0x2002466C",
-      "firmware_address": "0x080147C8"
+      "firmware_address": "0x080147C8",
+      "notes": "Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path."
     },
     {
       "from": "can_poller",
@@ -1612,93 +1705,96 @@
     {
       "from": "scheduler_loop",
       "to": "co1",
-      "relation": "POSSIBLE_SCHEDULER_CLASS_INSTANCE",
-      "confidence": "OPEN",
-      "validation": "STATIC",
-      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
-      "condition": "base scheduler ctor callsite 0x080802EA; vptr 0x080A4460; slot0 0x0805E3C4; exact this→RAM identity cross-referenced to 0x200208EC remains to be confirmed; containing constructor function is unexecuted/orphan in functions.csv (CO1 pointer-only/transitive; CWU/buffer/solar/fuel monitor in orphan dead-strict range); active instance registration not established",
+      "relation": "DISPATCHES_SCHEDULER_SLOT0",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md; docs/graf_funkcjonalny/scheduler_instances_v2.csv; docs/graf_funkcjonalny/scheduler_classes_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz",
+      "condition": "base scheduler ctor callsite 0x080802EA; vptr 0x080A4460; slot0 0x0805E3C4; exact this→RAM identity cross-referenced to 0x200208EC remains to be confirmed; containing constructor function is unexecuted/orphan in functions.csv (CO1 pointer-only/transitive; CWU/buffer/solar/fuel monitor in orphan dead-strict range); active instance registration not established; four live objects share vptr 0x080A4460 and slot0 0x0805E3C4; only the first is mapped as CO1; other three circuit labels remain unresolved",
       "ram": "0x200208EC",
       "firmware_address": "0x0805E3C4",
-      "notes": "vtable slot0 and base-ctor raw callsite are static candidates, but no executed constructor path or this→RAM identity proof."
+      "notes": "vtable slot0 and base-ctor raw callsite are static candidates, but no executed constructor path or this→RAM identity proof. Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path."
     },
     {
       "from": "scheduler_loop",
       "to": "cwu1",
       "relation": "DISPATCHES_SCHEDULER_SLOT0",
-      "confidence": "STRONG",
-      "validation": "STATIC",
-      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
-      "condition": "base scheduler ctor callsite 0x0801FDA6; vptr 0x080A44B4; slot0 0x08061D38; exact this→RAM identity cross-referenced to 0x20022148 remains to be confirmed; smallest containing constructor function is marked executed=1 in functions.csv; exact this→RAM identity remains to be confirmed",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md; docs/graf_funkcjonalny/scheduler_instances_v2.csv; docs/graf_funkcjonalny/scheduler_classes_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz",
+      "condition": "base scheduler ctor callsite 0x0801FDA6; vptr 0x080A44B4; slot0 0x08061D38; exact this→RAM identity cross-referenced to 0x20022148 remains to be confirmed; smallest containing constructor function is marked executed=1 in functions.csv; exact this→RAM identity remains to be confirmed; live this pointer and vptr are present in the measured scheduler vector",
       "ram": "0x20022148",
       "firmware_address": "0x08061D38",
-      "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open."
+      "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open. Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path."
     },
     {
       "from": "scheduler_loop",
       "to": "buffer",
       "relation": "DISPATCHES_SCHEDULER_SLOT0",
-      "confidence": "STRONG",
-      "validation": "STATIC",
-      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
-      "condition": "base scheduler ctor callsite 0x0801FE00; vptr 0x080A4418; slot0 0x080164F4; exact this→RAM identity cross-referenced to 0x20022090 remains to be confirmed; smallest containing constructor function is marked executed=1 in functions.csv; exact this→RAM identity remains to be confirmed",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md; docs/graf_funkcjonalny/scheduler_instances_v2.csv; docs/graf_funkcjonalny/scheduler_classes_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz",
+      "condition": "base scheduler ctor callsite 0x0801FE00; vptr 0x080A4418; slot0 0x080164F4; exact this→RAM identity cross-referenced to 0x20022090 remains to be confirmed; smallest containing constructor function is marked executed=1 in functions.csv; exact this→RAM identity remains to be confirmed; live this pointer and vptr are present in the measured scheduler vector",
       "ram": "0x20022090",
       "firmware_address": "0x080164F4",
-      "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open."
+      "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open. Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path."
     },
     {
       "from": "scheduler_loop",
       "to": "solar",
       "relation": "DISPATCHES_SCHEDULER_SLOT0",
-      "confidence": "STRONG",
-      "validation": "STATIC",
-      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
-      "condition": "base scheduler ctor callsite 0x0801FD7E; vptr 0x080A4574; slot0 0x08063798; exact this→RAM identity and instance RAM remains to be confirmed; smallest containing constructor function is marked executed=1 in functions.csv; exact this→RAM identity remains to be confirmed",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md; docs/graf_funkcjonalny/scheduler_instances_v2.csv; docs/graf_funkcjonalny/scheduler_classes_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz",
+      "condition": "base scheduler ctor callsite 0x0801FD7E; vptr 0x080A4574; slot0 0x08063798; exact this→RAM identity and instance RAM remains to be confirmed; smallest containing constructor function is marked executed=1 in functions.csv; exact this→RAM identity remains to be confirmed; live instance this=0x200221E0",
       "firmware_address": "0x08063798",
-      "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open."
+      "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open. Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path.",
+      "ram": "0x200221E0"
     },
     {
       "from": "scheduler_loop",
       "to": "pump_generic",
       "relation": "DISPATCHES_SCHEDULER_SLOT0",
-      "confidence": "STRONG",
-      "validation": "STATIC",
-      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
-      "condition": "base scheduler ctor callsite 0x080257A6; vptr 0x080A4508; slot0 0x0805967C; exact this→RAM identity and instance RAM remains to be confirmed",
-      "firmware_address": "0x0805967C"
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md; docs/graf_funkcjonalny/scheduler_instances_v2.csv; docs/graf_funkcjonalny/scheduler_classes_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz",
+      "condition": "base scheduler ctor callsite 0x080257A6; vptr 0x080A4508; slot0 0x0805967C; exact this→RAM identity and instance RAM remains to be confirmed; eight live instances; all four CO-class parents, boiler, CWU (two), and solar offsets resolve to these exact RAM objects",
+      "firmware_address": "0x0805967C",
+      "notes": "Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path."
     },
     {
       "from": "scheduler_loop",
       "to": "mixer_generic",
       "relation": "DISPATCHES_SCHEDULER_SLOT0",
-      "confidence": "STRONG",
-      "validation": "STATIC",
-      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
-      "condition": "base scheduler ctor callsite 0x080257C0; vptr 0x080A44CC; slot0 0x08059428; exact this→RAM identity and instance RAM remains to be confirmed",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md; docs/graf_funkcjonalny/scheduler_instances_v2.csv; docs/graf_funkcjonalny/scheduler_classes_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz",
+      "condition": "base scheduler ctor callsite 0x080257C0; vptr 0x080A44CC; slot0 0x08059428; exact this→RAM identity and instance RAM remains to be confirmed; five live instances; four CO-class parents and boiler offsets resolve to these exact RAM objects",
       "firmware_address": "0x08059428",
-      "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open."
+      "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open. Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path."
     },
     {
       "from": "scheduler_loop",
       "to": "power_pid",
       "relation": "DISPATCHES_SCHEDULER_SLOT0",
-      "confidence": "STRONG",
-      "validation": "STATIC",
-      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
-      "condition": "base scheduler ctor callsite 0x080257E2; vptr 0x080A44FC; slot0 0x0805926C; exact this→RAM identity cross-referenced to 0x20020FEC remains to be confirmed",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md; docs/graf_funkcjonalny/scheduler_instances_v2.csv; docs/graf_funkcjonalny/scheduler_classes_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz",
+      "condition": "base scheduler ctor callsite 0x080257E2; vptr 0x080A44FC; slot0 0x0805926C; exact this→RAM identity cross-referenced to 0x20020FEC remains to be confirmed; live this pointer and vptr are present in the measured scheduler vector",
       "ram": "0x20020FEC",
       "firmware_address": "0x0805926C",
-      "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open."
+      "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open. Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path."
     },
     {
       "from": "scheduler_loop",
       "to": "fuel_monitor",
       "relation": "DISPATCHES_SCHEDULER_SLOT0",
-      "confidence": "STRONG",
-      "validation": "STATIC",
-      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
-      "condition": "base scheduler ctor callsite 0x0801FE56; vptr 0x080A44A8; slot0 0x08054104; exact this→RAM identity and instance RAM remains to be confirmed; smallest containing constructor function is marked executed=1 in functions.csv; exact this→RAM identity remains to be confirmed",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md; docs/graf_funkcjonalny/scheduler_instances_v2.csv; docs/graf_funkcjonalny/scheduler_classes_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz",
+      "condition": "base scheduler ctor callsite 0x0801FE56; vptr 0x080A44A8; slot0 0x08054104; exact this→RAM identity and instance RAM remains to be confirmed; smallest containing constructor function is marked executed=1 in functions.csv; exact this→RAM identity remains to be confirmed; live instance this=0x20022300",
       "firmware_address": "0x08054104",
-      "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open."
+      "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open. Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path.",
+      "ram": "0x20022300"
     },
     {
       "from": "fuel_monitor",
@@ -1714,11 +1810,13 @@
       "from": "scheduler_loop",
       "to": "fuel_store_monitor",
       "relation": "DISPATCHES_SCHEDULER_SLOT0",
-      "confidence": "STRONG",
-      "validation": "STATIC",
-      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/RE_ALARMY_WARUNKI_2026-12-14.md",
-      "condition": "base ctor callsite 0x0801DD32; vptr 0x080A43B8; slot0 0x0806423C",
-      "firmware_address": "0x0806423C"
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/RE_ALARMY_WARUNKI_2026-12-14.md; docs/graf_funkcjonalny/scheduler_instances_v2.csv; docs/graf_funkcjonalny/scheduler_classes_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz",
+      "condition": "base ctor callsite 0x0801DD32; vptr 0x080A43B8; slot0 0x0806423C; live instance this=0x20022238; constructor-to-this path remains a separate static question",
+      "firmware_address": "0x0806423C",
+      "notes": "Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path.",
+      "ram": "0x20022238"
     },
     {
       "from": "fuel_store_monitor",
@@ -2020,11 +2118,12 @@
       "from": "scheduler_loop",
       "to": "boiler",
       "relation": "DISPATCHES_SCHEDULER_SLOT0",
-      "confidence": "STRONG",
-      "validation": "STATIC",
-      "evidence": "analiza/firmware/FW2213TK-ghidra/decompiled.c :: FUN_0800F288; raw vtable at 0x080A440C; direct startup callsite 0x08000CA6",
-      "condition": "FUN_0800F288 calls base scheduler ctor FUN_08014824(param_1,30) at PROJECT 0x0800F29C; final vptr 0x080A440C slot0 = Thumb 0x08068A69 → boiler tick 0x08068A68; exact constructor this→RAM 0x20020ED4 remains OPEN",
-      "firmware_address": "0x0800F29C"
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/firmware/FW2213TK-ghidra/decompiled.c :: FUN_0800F288; raw vtable at 0x080A440C; direct startup callsite 0x08000CA6; docs/graf_funkcjonalny/scheduler_instances_v2.csv; docs/graf_funkcjonalny/scheduler_classes_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz",
+      "condition": "FUN_0800F288 calls base scheduler ctor FUN_08014824(param_1,30) at PROJECT 0x0800F29C; final vptr 0x080A440C slot0 = Thumb 0x08068A69 → boiler tick 0x08068A68; exact constructor this→RAM 0x20020ED4 remains OPEN; live instance this=0x20020ED4; runtime identity is measured, constructor argument trace remains distinct",
+      "firmware_address": "0x0800F29C",
+      "notes": "Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path."
     },
     {
       "from": "boiler",
@@ -2065,6 +2164,61 @@
       "evidence": "docs/RE_CYKL_PALNIKA_POMIAR_2026-12-16.md (pomiar na kotle, rekorder HA); docs/RE_PALNIK_Z_KODU_2026-12-16.md §7-§9",
       "condition": "jeden przebieg schedulera (przyrost 0x200248DC / tik palnika) = 0,1 s: stan 2 trwal 120 s = 0x2290*600 = 1200 tikow; stan 7 = 10 s = 101 tikow; nieudane rozpalanie 600 s = 6001 tikow; alarm 140 po 306 s = 3001 tikow",
       "firmware_address": "0x08063C04"
+    },
+    {
+      "from": "scheduler_snapshot",
+      "to": "scheduler_loop",
+      "relation": "OBSERVES_RUNTIME_LIST",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "ram": "0x200246F0",
+      "evidence": "docs/graf_funkcjonalny/scheduler_instances_v2.csv; docs/graf_funkcjonalny/scheduler_classes_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz; decompiled.c FUN_08014764/FUN_0801478C/FUN_080147C8",
+      "condition": "Vector base = scheduler state 0x200246E8 + 8; begin/end fields at 0x200246F4/0x200246F8; 228 unique this pointers, 54 vptr classes, 51 unique slot0 targets.",
+      "notes": "One deterministic emulator snapshot after startup and BIG-module heartbeats; not a census of every boiler configuration."
+    },
+    {
+      "from": "scheduler_loop",
+      "to": "burner",
+      "relation": "DISPATCHES_SCHEDULER_SLOT0",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "ram": "0x20020C4C",
+      "evidence": "docs/graf_funkcjonalny/scheduler_instances_v2.csv; docs/graf_funkcjonalny/scheduler_classes_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz",
+      "condition": "this=0x20020C4C; vptr=0x080A1BB0; slot0=0x08062B0C; constructor/registration path still untraced",
+      "notes": "Member of measured scheduler vector; loop statically dispatches vtable slot0 after countdown expiry. Emulator-only runtime evidence."
+    },
+    {
+      "from": "scheduler_loop",
+      "to": "alarm_registry",
+      "relation": "DISPATCHES_SCHEDULER_SLOT0",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "ram": "0x20021E90",
+      "evidence": "docs/graf_funkcjonalny/scheduler_instances_v2.csv; docs/graf_funkcjonalny/scheduler_classes_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz",
+      "condition": "this=0x20021E90; vptr=0x080A43DC; slot0=0x08024E6C",
+      "notes": "Member of measured scheduler vector; loop statically dispatches vtable slot0 after countdown expiry. Emulator-only runtime evidence."
+    },
+    {
+      "from": "scheduler_loop",
+      "to": "cascade",
+      "relation": "DISPATCHES_SCHEDULER_SLOT0",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "ram": "0x2002435C",
+      "evidence": "docs/graf_funkcjonalny/scheduler_instances_v2.csv; docs/graf_funkcjonalny/scheduler_classes_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz",
+      "condition": "this=0x2002435C; vptr=0x080A4454; slot0=0x080204A4",
+      "notes": "Member of measured scheduler vector; loop statically dispatches vtable slot0 after countdown expiry. Emulator-only runtime evidence."
+    },
+    {
+      "from": "scheduler_loop",
+      "to": "season",
+      "relation": "DISPATCHES_SCHEDULER_SLOT0",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "ram": "0x20024630",
+      "evidence": "docs/graf_funkcjonalny/scheduler_instances_v2.csv; docs/graf_funkcjonalny/scheduler_classes_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz",
+      "condition": "this=0x20024630; vptr=0x080A44E4; slot0=0x0806EA62",
+      "notes": "Member of measured scheduler vector; loop statically dispatches vtable slot0 after countdown expiry. Emulator-only runtime evidence."
     }
   ],
   "known_gaps": [
