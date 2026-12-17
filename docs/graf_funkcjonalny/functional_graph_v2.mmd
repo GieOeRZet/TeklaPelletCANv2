@@ -1,6 +1,6 @@
 flowchart TD
   subgraph INPUTS["WEJŚCIA / CZAS"]
-    CAN["CAN2 · PDO/SDo"] --> IO["CAN IO · 0x56 / 0x45"]
+    CAN["CAN2 · PDO/SDO"] --> IO["CAN IO · 0x56 / 0x45"]
     IO --> PIDS["PID wejściowe"]
     IO --> LAMBDA["Lambda node 0x50"] --> PIDS
     IO --> AF1["Airflowmeter node 0x54"] --> PIDS
