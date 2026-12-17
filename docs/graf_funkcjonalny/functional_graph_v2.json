@@ -2052,7 +2052,7 @@
       "validation": "STATIC",
       "evidence": "analiza/firmware/FW2213TK-ghidra/decompiled.c :: FUN_0800F288 calls FUN_080157D8(param_1+0x118,...)",
       "condition": "power PID subobject at parent this+0x118; exact parent this→RAM remains OPEN",
-      "firmware_address": "0x0800F2D?"
+      "firmware_address": "0x0800F2DC"
     }
   ],
   "known_gaps": [
