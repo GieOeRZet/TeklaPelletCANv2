@@ -50,7 +50,7 @@ Pliki bieżącego modelu:
 - `05_TX_CALLER_TRACE_PROCEDURE.md` — procedura rozstrzygnięcia caller path przez PC/LR.
 - `06_UI_MENU_PAGE_WIDGET_GRAPH.md` i `ui_menu_page_widget_v1.mmd` — osobny graf UI.
 - `07_PROVIDER_SLOT4.md` — slot providera +0x10; callback target pozostaje OPEN.
-- `08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md` — audyt inwentarza schedulerowego: 54 base-ctor callsites w 54 najmniejszych zakresach funkcji, 52 executed=1; 8 dodatkowych klas i CO1 z potwierdzoną kompozycją klasy, ale OPEN dla exact this→RAM.
+- `08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md` — 54 base-ctor callsites (52 executed=1), uzupełnione o 228 live instancji/54 klasy z RAM snapshot; cztery obiekty klasy CO i ich absolutne dzieci są MEASURED/EMULATED, natomiast część ścieżek konstruktorów i semantyka slot0 pozostają OPEN.
 - `scheduler_objects_v1.csv` — 13 pozycji schedulerowych: 12 STRONG/STATIC i 1 OPEN/STATIC; okresy reload/countdown rozdzielone.
 - `scheduler_base_ctor_xrefs.csv` — 54 raw BL/B.W references do base constructor w 54 najmniejszych zakresach funkcji (52 executed=1, 2 executed=0).
 - `scheduler_vtable_candidates.csv` — 69 kandydatów vptr/slot0 powiązanych z callsite'ami; 67 w funkcjach executed=1.
