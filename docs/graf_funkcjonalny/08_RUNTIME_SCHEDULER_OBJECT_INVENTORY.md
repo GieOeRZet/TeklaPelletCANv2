@@ -285,4 +285,4 @@ Pozostałe klasy również wymagają analizy slot0 i pól obiektu; liczba klas n
 - Snapshot nie dowodzi, że każda konfiguracja kotła tworzy identyczny zestaw instancji.
 - Membership w schedulerze nie identyfikuje automatycznie konkretnego callsite konstruktora.
 - 51 unikalnych slot0 targetów nie oznacza 51 rozpoznanych funkcji; część entry nie ma funkcji w Ghidra export.
-- Outer caller, semantyka większości 39 klas i mapowanie wyjść pozostają OPEN.
+- Outer caller, semantyka 33 grup bez role_hint, mapowanie selector-to-PID oraz mapowanie wyjść pozostają OPEN.
