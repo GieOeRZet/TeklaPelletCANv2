@@ -102,6 +102,52 @@ def main() -> None:
     if len({row["object_id"] for row in scheduler_rows}) != len(scheduler_rows):
         fail("duplicate scheduler object_id")
 
+    # Measured runtime inventory: exact object pointers and vtable-class aggregation.
+    instance_fields, instance_rows = read_csv(GRAPH / "scheduler_instances_v2.csv", 10)
+    expected_instance_fields = [
+        "idx", "this_runtime", "vptr_runtime", "tick_runtime", "tick_project",
+        "reload", "countdown_snapshot", "class_instances", "known_role", "evidence",
+    ]
+    if instance_fields != expected_instance_fields:
+        fail(f"scheduler_instances_v2.csv header mismatch: {instance_fields}")
+    class_fields, class_rows = read_csv(GRAPH / "scheduler_classes_v2.csv", 7)
+    expected_class_fields = [
+        "vptr_runtime", "tick_runtime", "tick_project", "instances",
+        "first_this", "role_hint", "evidence",
+    ]
+    if class_fields != expected_class_fields:
+        fail(f"scheduler_classes_v2.csv header mismatch: {class_fields}")
+    this_values = [row["this_runtime"].upper() for row in instance_rows]
+    if len(this_values) != len(set(this_values)):
+        fail("duplicate this_runtime in scheduler_instances_v2.csv")
+    if any(row["evidence"] != "MEASURED_EMULATOR_RAM_SNAPSHOT" for row in instance_rows):
+        fail("scheduler_instances_v2.csv contains a non-emulator evidence label")
+    if any(row["evidence"] != "MEASURED_EMULATOR_RAM_SNAPSHOT" for row in class_rows):
+        fail("scheduler_classes_v2.csv contains a non-emulator evidence label")
+    by_vptr = Counter(row["vptr_runtime"].upper() for row in instance_rows)
+    class_by_vptr = {row["vptr_runtime"].upper(): row for row in class_rows}
+    if len(class_by_vptr) != len(class_rows):
+        fail("duplicate vptr in scheduler_classes_v2.csv")
+    if set(by_vptr) != set(class_by_vptr):
+        fail("scheduler_classes_v2.csv vptr set differs from scheduler_instances_v2.csv")
+    for row in instance_rows:
+        if int(row["class_instances"]) != by_vptr[row["vptr_runtime"].upper()]:
+            fail(f"{row['this_runtime']}: class_instances does not match vptr group")
+        if int(row["tick_runtime"], 16) - 0x10000 != int(row["tick_project"], 16):
+            fail(f"{row['this_runtime']}: tick_project/runtime bases disagree")
+    for vptr, row in class_by_vptr.items():
+        if int(row["instances"]) != by_vptr[vptr]:
+            fail(f"{vptr}: class instance count does not match instance CSV")
+        if int(row["tick_runtime"], 16) - 0x10000 != int(row["tick_project"], 16):
+            fail(f"{vptr}: class tick_project/runtime bases disagree")
+        if row["first_this"].upper() not in {
+            item["this_runtime"].upper() for item in instance_rows
+            if item["vptr_runtime"].upper() == vptr
+        }:
+            fail(f"{vptr}: first_this is not a member of its class")
+    if sum(int(row["instances"]) for row in class_rows) != len(instance_rows):
+        fail("scheduler class counts do not sum to scheduler instance count")
+
     for filename, columns, expected_rows in (
         ("scheduler_base_ctor_xrefs.csv", 15, 54),
         ("scheduler_vtable_candidates.csv", 17, 69),
@@ -114,6 +160,13 @@ def main() -> None:
     confidence_counts = Counter(edge["confidence"] for edge in edges)
     validation_counts = Counter(edge["validation"] for edge in edges)
     readme = (GRAPH / "README.md").read_text(encoding="utf-8")
+    runtime_match = re.search(
+        r"Runtime inventory: \\*\\*(\\d+) instancji / (\\d+) klasy / (\\d+) slot0 targetów\\*\\*",
+        readme,
+    )
+    runtime_totals = (len(instance_rows), len(class_rows), len({row["tick_runtime"] for row in class_rows}))
+    if not runtime_match or tuple(map(int, runtime_match.groups())) != runtime_totals:
+        fail(f"README runtime inventory totals do not match CSV: {runtime_totals}")
     node_match = re.search(r"\*\*(\d+) węzłów, (\d+) relac(?:je|ji)\.\*\*", readme)
     if not node_match or tuple(map(int, node_match.groups())) != (len(nodes), len(edges)):
         fail("README graph node/edge totals do not match JSON")
@@ -136,10 +189,11 @@ def main() -> None:
 
     print(
         "OK: graph=%d nodes/%d edges; confidence=%s; validation=%s; "
-        "scheduler=%d objects, 54 ctor xrefs, 69 vptr candidates, 51 slot0 targets"
+        "scheduler-static=%d objects; runtime=%d instances/%d classes/%d slot0 targets"
         % (
             len(nodes), len(edges), dict(confidence_counts), dict(validation_counts),
-            len(scheduler_rows),
+            len(scheduler_rows), len(instance_rows), len(class_rows),
+            len({row["tick_runtime"] for row in class_rows}),
         )
     )
 
