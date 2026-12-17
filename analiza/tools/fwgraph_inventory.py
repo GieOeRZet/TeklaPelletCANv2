@@ -44,6 +44,13 @@ KNOWN = {
 }
 
 
+KNOWN_BY_VPTR = {
+    0x080A1CA0: "provider_state_writer",
+    0x080A1BD8: "provider_parameter_cache",
+    0x080A1C78: "periodic_callback_dispatcher",
+}
+
+
 def require(condition: bool, message: str) -> None:
     if not condition:
         raise SystemExit("ERROR: " + message)
@@ -105,7 +112,7 @@ def main() -> None:
             "tick_project": tick - 0x10000,
             "reload": ram_u8(obj + 4),
             "countdown": ram_u8(obj + 5),
-            "role": KNOWN.get(obj, ""),
+            "role": KNOWN.get(obj, KNOWN_BY_VPTR.get(vptr, "")),
         })
 
     classes = collections.defaultdict(list)
