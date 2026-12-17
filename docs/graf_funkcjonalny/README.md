@@ -36,7 +36,7 @@ Pliki bieżącego modelu:
 - Rekord CO `0x22F5`, żądanie CWU `0x2111`, żądanie bufora `0x2211` → agregacja → zadana kotła `0x2004`.
 - Kocioł `0x08068A68` → mode palnika `BO+0xF2` → selektor `0x08063240` → stany palnika → regulator mocy, dmuchawa i dozowanie.
 - CO1 → sterowniki generyczne pompy i mieszacza → kanały wyjściowe. Konkretna instancja CO1 do obiektu generycznego pozostaje INFERENCE.
-- Scheduler → obiekty okresowe: parameter manager i RTC statycznie domknięte; CAN poller powiązany emulacyjnie.
+- Scheduler → obiekty okresowe: parameter manager, RTC i CAN poller mają statycznie potwierdzony constructor/base-ctor/vtable/slot0 chain; osiem dodatkowych klas ma aktywne constructor paths.
 - Testy wyjść: 20/22 pozycji ma bezpośrednią różnicę ramki (28 zmian); 2 pozostają baseline-only → mapa RPDO wyłącznie w trybie testowym.
 
 ## Audyty źródłowe w tym katalogu
