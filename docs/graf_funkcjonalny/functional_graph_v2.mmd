@@ -56,6 +56,7 @@ flowchart TD
     ADAPT --> Q["TX queue · 0x200244EC"]
     LF -. "frame seen in queue; caller unknown" .-> Q
     LF -. "0x0584 does not satisfy 0x0604 gate" .-> ADAPT
+    EXTRA["Other queue callers · 0x08056A1C / 0x08056A44"] --> Q
     Q --> TXTASK["CanTxTask · 0x080654A8"] --> CAN
   end
   subgraph SAFETY["ALARMY / NADZÓR"]
