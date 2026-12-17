@@ -6,7 +6,7 @@
 
 ## 1. Wynik audytu
 
-Trzy obiekty mają bezpośrednio potwierdzony pełny łańcuch instancji RAM: parameter manager `0x20008D84`, RTC `0x20008D1C` i CAN poller `0x2002466C`. Dodatkowo potwierdzono klasę schedulowaną kotła: konstruktor `FUN_0800F288` jest wywołany ze startupu, wywołuje base ctor i ustawia vptr, którego slot0 wskazuje tick kotła `0x08068A68`; dokładne `this→RAM 0x20020ED4` pozostaje OPEN. Osiem pozostałych klas scheduler-derived (CWU1, bufor, solar, generic pump, generic mixer, power PID, fuel monitor, fuel-store monitor) ma callsite base ctor i vtable slot0 w funkcjach oznaczonych `executed=1`. CO1 pozostaje kandydatem z constructor function `executed=0`/dead=przechodnio; jego aktywna rejestracja jest OPEN.
+Trzy obiekty mają bezpośrednio potwierdzony statyczny łańcuch instancji RAM: parameter manager `0x20008D84`, RTC `0x20008D1C` i CAN poller `0x2002466C`. Niezależnie od tego migawka runtime potwierdza 228 członków wektora, w tym kocioł, palnik, cztery obiekty klasy CO, CWU1, bufor, solar, pompy, mieszacze, power PID i monitory paliwa. Dla części klas statyczny callsite konstruktora pozostaje OPEN, mimo że live członkostwo i adres `this` są MEASURED/EMULATED.
 
 Wniosek o braku pełnej liczby obiektów jest historyczny i został superseded przez deterministyczną migawkę RAM emulatora (commit 6442e33a). W tej konkretnej konfiguracji po rozruchu wektor schedulera zawiera **228 unikalnych instancji i 54 klasy vptr**. To liczba zmierzona dla jednego stanu emulatora, nie maksymalna liczba obiektów możliwych we wszystkich konfiguracjach. Nie wyprowadzamy jej z liczby funkcji ani konstruktorów — wynika z enumeracji wskaźników w wektorze runtime.
 
@@ -37,7 +37,7 @@ Pełny skan canonical BIN pod kątem bezpośrednich instrukcji Thumb-2 `BL` i `B
 | SCHED-001 Parameter manager | `0x20008D84` | `0x0800DDC0` | `0x080A44F0` | `0x08010FCE` | przez base ctor `0x08014824` | PASS 17 |
 | SCHED-002 RTC object | `0x20008D1C` | `0x0801044C` | `0x080A446C` | `0x08062638` | przez base ctor `0x08014824` | PASS 76 |
 | SCHED-003 CAN poller | `0x2002466C` | `0x080103EC` | `0x080A4568` | `0x080629FC` | BL z `0x080103F6` do base ctor `0x08014824`, r1=30; base ctor rejestruje przez `0x0801478C` | PASS 08/09/43 + raw xref scan |
-| SCHED-013 Boiler parent | `0x20020ED4`* | `0x0800F288` | `0x080A440C` | `0x08058A68` (PROJECT; runtime `0x08068A68`) | startup BL `0x08000CA6`; base ctor callsite `0x0800F29C`, r1=30; this→RAM OPEN | decompiled.c + raw vtable slot0 |
+| SCHED-013 Boiler parent | `0x20020ED4` | `0x0800F288` | `0x080A440C` | `0x08058A68` (PROJECT; runtime `0x08068A68`) | startup BL `0x08000CA6`; base ctor callsite `0x0800F29C`, r1=30; live member MEASURED/EMULATED; direct constructor-argument trace OPEN | decompiled.c + raw vtable slot0 + RAM snapshot |
 
 ### SCHED-001 — parameter manager
 
@@ -85,21 +85,21 @@ Raw scan 54 callsite'ów base ctor i vptr stores pozwala powiązać kolejne klas
 
 | Klasa/obiekt | RAM z analizy podsystemu | Callsite base ctor (PROJECT) | Vtable (RUNTIME) | Slot0 (PROJECT) | Status rejestracji |
 |---|---:|---:|---:|---:|---|
-| CO1 | `0x200208EC` | `0x080702EA` | `0x080A4460` | `0x0805E3C4` | OPEN: constructor ptr-only, executed=0; this→RAM niepotwierdzone |
-| CWU1 | `0x20022148` | `0x0800FDA6` | `0x080A44B4` | `0x08061D38` | STRONG: constructor parent `0x0800FD98` executed=1; exact this→RAM remains OPEN |
-| Bufor | `0x20022090` | `0x0800FE00` | `0x080A4418` | `0x080164F4` | STRONG: constructor parent `0x0800FDE8` executed=1; exact this→RAM remains OPEN |
-| Solar | OPEN | `0x0800FD7E` | `0x080A4574` | `0x08063798` | STRONG: constructor parent `0x0800FD78` executed=1; exact this→RAM remains OPEN |
-| Sterownik pompy generycznej | OPEN | `0x080157A6` | `0x080A4508` | `0x0805967C` | STRONG: constructor `0x080157A0` executed=1, five direct callers; RAM OPEN |
-| Sterownik mieszacza generycznego | OPEN | `0x080157C0` | `0x080A44CC` | `0x08059428` | STRONG: constructor `0x080157B8` executed=1; RAM OPEN |
-| Regulator mocy PID | `0x20020FEC` | `0x080157E2` | `0x080A44FC` | `0x0805926C` | STRONG: constructor `0x080157D8` executed=1; this→RAM do potwierdzenia |
-| Monitor paliwa | OPEN | `0x0800FE56` | `0x080A44A8` | `0x08054104` | STRONG: constructor parent `0x0800FE50` executed=1; exact this→RAM remains OPEN |
-| Monitor zasobnika paliwa | OPEN | `0x0800DD32` | `0x080A43B8` | `0x0806423C` | STRONG: constructor function executed=1, caller=1; RAM/channel OPEN |
+| CO class (4 instancje) | `0x200208EC`, `0x200209C4`, `0x20020A9C`, `0x20020B74` | `0x080702EA` | `0x080A4460` | `0x0805E3C4` | MEASURED/EMULATED: cztery live obiekty w wektorze; statyczny constructor callsite executed=0, ścieżka konstruktora OPEN; tylko pierwszy nazwany CO1 |
+| CWU1 | `0x20022148` | `0x0800FDA6` | `0x080A44B4` | `0x08061D38` | MEASURED/EMULATED: live this w wektorze; constructor parent `0x0800FD98` executed=1 |
+| Bufor | `0x20022090` | `0x0800FE00` | `0x080A4418` | `0x080164F4` | MEASURED/EMULATED: live this w wektorze; constructor parent `0x0800FDE8` executed=1 |
+| Solar | `0x200221E0` | `0x0800FD7E` | `0x080A4574` | `0x08063798` | MEASURED/EMULATED: live this w wektorze; constructor parent `0x0800FD78` executed=1 |
+| Sterownik pompy generycznej | 8 instancji w RAM snapshot | `0x080157A6` | `0x080A4508` | `0x0805967C` | MEASURED/EMULATED: 8 live this pointers; wszystkie dopasowane do rodziców CO/kocioł/CWU/solar |
+| Sterownik mieszacza generycznego | 5 instancji w RAM snapshot | `0x080157C0` | `0x080A44CC` | `0x08059428` | MEASURED/EMULATED: 5 live this pointers; cztery CO i jeden kocioł |
+| Regulator mocy PID | `0x20020FEC` | `0x080157E2` | `0x080A44FC` | `0x0805926C` | MEASURED/EMULATED: live this w wektorze; constructor `0x080157D8` executed=1 |
+| Monitor paliwa | `0x20022300` | `0x0800FE56` | `0x080A44A8` | `0x08054104` | MEASURED/EMULATED: live this w wektorze; constructor parent `0x0800FE50` executed=1 |
+| Monitor zasobnika paliwa | `0x20022238` | `0x0800DD32` | `0x080A43B8` | `0x0806423C` | MEASURED/EMULATED: live this w wektorze; przypisanie kanału wejściowego nadal OPEN |
 
 Dla monitora paliwa slot0 `0x08054104` odpowiada analizie alarmów 50/51; jego constructor function jest oznaczona `executed=1`. Dla regulatora mocy slot0 `0x0805926C` odpowiada funkcji kroku PID, a constructor function również ma `executed=1`. Wszystkie pozycje w tabeli poza CO1 mają executed=1; dokładne this→RAM dla klas bez znanego adresu nadal OPEN.
 
 **Korekta SCHED-010:** konstruktor pochodny regulatora mocy to `FUN_080157D8` (PROJECT; RUNTIME `0x080257D8`), nie `0x08014850`. Dekompilacja `FUN_080157D8` bezpośrednio wywołuje `FUN_08014824(param_1, 30)`, po czym ustawia vptr `0x080A44FC`; raw candidate row wskazuje callsite base ctor `0x080157E2`. Pola bazowe: reload `+0x04=1`, initial countdown `+0x05=30`. Tożsamość `this` z RAM `0x20020FEC` pozostaje OPEN.
 
-**Ograniczenie:** base ctor rejestruje obiekt, ale obecna tabela nie dowodzi jeszcze, że RAM pointer z backupu/RE jest dokładnie tym samym `this` przekazanym w danym callsite. Nie należy traktować nieznanego RAM jako braku obiektu; to brak pełnego startup pointer trace.
+**Ograniczenie:** migawka potwierdza live wskaźnik this w wektorze i zgodność vptr/slot0, ale nie zawsze dowodzi, który dokładnie callsite przekazał ten adres do konstruktora. Nie należy traktować nieznanego RAM w statycznej tabeli jako braku obiektu.
 
 
 
@@ -136,9 +136,9 @@ Wniosek do grafu: zachowuję istniejącą krawędź pompa → abstrakcyjny kana�
 - **Granica dowodu:** parent `this` nie został jeszcze jednoznacznie przypisany do RAM `0x20020ED4`. Względne offsety subobiektów i ich typy są STRONG/STATIC; absolutne RAM parenta pozostaje OPEN. `0x20020ED4` jest adresem obiektu kotła z analizy podsystemu, nie potwierdzonym jeszcze argumentem `this` konstruktora. Gwiazdka w kolumnie RAM oznacza właśnie to niezamknięte mapowanie.
 
 
-## 4. Obiekty funkcjonalne bez potwierdzonego scheduler registration
+## 4. Obiekty z nierozstrzygniętą ścieżką tworzenia/rejestracji
 
-Poniższe obiekty mają rozpoznane ticki i RAM, ale nie mają dowodu, że ich cykl życia używa globalnego schedulera. Ich tick może być wywoływany z innego managera lub przez ścieżkę bezpośrednią:
+Poniższy obiekt ma rozpoznany tick i potwierdzone członkostwo w wektorze schedulera w migawce, ale nie odtworzono dokładnej ścieżki konstruktora lub rejestracji. Nie należy mylić braku callsite'u z brakiem członkostwa:
 
 | Obiekt | RAM | Tick/metoda | Stan |
 |---|---:|---:|---|
