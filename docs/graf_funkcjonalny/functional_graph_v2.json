@@ -3687,7 +3687,7 @@
   "graph_revision": 3,
   "updated_from_commit": "3ce76e2a5ccb6f7c0fb94f188adba03cd8343c0e",
   "updated_at": "2026-12-17",
-  "update_summary": "2026-12-17: zamkniete G06; czesciowo G01,G02,G03,G05,G07 (docs 18-22); krawedzie 51,52,55,67,94,134 podniesione z OPEN do STRONG; gap_register zastapil known_gaps; address_base dla adresow; edges_v2.csv, .mmd (full) i STATUS.md generowane przez analiza/tools/graph_export.py.",
+  "update_summary": "2026-12-17: zamkniete G06; czesciowo G01,G02,G03,G05,G07 (docs 18-22); krawedzie 51,52,55,67,94,134 podniesione z OPEN do STRONG; gap_register zastapil known_gaps; address_base dla adresow; edges_v2.csv, .mmd (full) i STATUS.md generowane przez analiza/tools/graph_export.py.; 2026-12-17: korekta G07 presenter 0x0803D4A4, lokalizacja trzech dynamicznych raise G09, protokół testu rozdzielającego G05 (test jeszcze niewykonany).",
   "gap_register": [
     {
       "id": "G01",
@@ -3729,7 +3729,7 @@
     {
       "id": "G05",
       "status": "PARTIAL",
-      "summary": "ZAMKNIĘTE W CZĘŚCI (2026-12-17, doc 21): payload SDO 0x3004:01 do slave'a N = dolny bajt PID 0x2211 (bufor+0x6A) gdy 0x3519 >= poziom slave (0x3512..14), inaczej 7; nadawane co 1 s (przebieg 2 mod 10); odczyt 0x2001:01 co 10 przebiegów. Test emulatora potwierdza format i V=slave+4=7 (analiza/tools/fwgraph_cascade_test.py); OPEN: dyskryminacja poziom/0x2211 (tick bufora nadpisuje 0x2211), rola 0x200A/B/C (temp zdalna) w algorytmie poziomu.",
+      "summary": "PARTIAL; formuła demand→SDO jest statycznie odtworzona, ale istniejący test nie rozdziela poziomu od PID 0x2211, bo tick bufora nadpisuje wymuszenie. Wymagany test macierzowy: naturalne demand 85/95 × poziom poniżej/równy progowi; potwierdzić buffer+0x6A, cascade+0x12, slave+4 i payload. Rola 0x200A/B/C w algorytmie poziomu nadal OPEN.",
       "docs": [
         "21"
       ]
@@ -3745,7 +3745,7 @@
     {
       "id": "G07",
       "status": "PARTIAL",
-      "summary": "ZAMKNIĘTE W CZĘŚCI (2026-12-17, doc 20): handler = tick poller 0x080729FC (0x3722 → SDO upload req 0x604 do node 4, 1 parametr/tick), count writer = 0x08072ADC..AE0 (++) i 0x08072A64 (=0). OPEN: kto ustawia 0x3722=1 w UI (presenter 0x0803D4A4), rekord→flash.",
+      "summary": "PARTIAL; handler pollera 0x080729FC i writer licznika 0x3723 są zamknięte. UI: panel key 0x0133/PID 0x3722 to element command/switch (indeks 23 listy KONFIGURACJA, level_min=1). Presenter 0x0803D4A4 należy do 0x3723/key 0x0134, nie dowodzi zapisu 0x3722. Ogólny UI writer 0x08047212→0x08021812 jest znany, ale touch/callback elementu 0x0133→zapis 1 do 0x20024674 pozostaje OPEN; mapowanie rekord→flash także OPEN.",
       "docs": [
         "20"
       ]
@@ -3763,7 +3763,7 @@
     {
       "id": "G09",
       "status": "PARTIAL",
-      "summary": "CZĘŚCIOWO ZAMKNIĘTE (2026-12-17, doc 25): pełna enumeracja 115 wywołań API alarmów (raise 36 miejsc/31 kodów, clear 45, active 25, unconfirmed 9), alarm_producers_v2.csv. OPEN: 3 miejsca z kodem dynamicznym (CO, monitory alarmowe, watchdog CAN), powiązanie alarm->widget UI.",
+      "summary": "PARTIAL; enumeracja API alarmów jest kompletna w zakresie rozpoznanym przez CSV. Trzy dynamiczne wywołania raise to callsite 0x0806E928, 0x0806E9A6, 0x0806E9F4, wszystkie w funkcji 0x0806E834. CSV pokazuje stałe raise 123 w 0x0801DE44 i 110 w 0x0801E878; nie nazywać ich tymi trzema dynamicznymi raise. OPEN: wartości r1/indeks obwodu dla trzech callsite'ów oraz alarm→widget UI.",
       "docs": [
         "25",
         "12"
