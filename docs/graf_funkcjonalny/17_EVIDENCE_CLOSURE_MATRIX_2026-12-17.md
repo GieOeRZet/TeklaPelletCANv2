@@ -9,7 +9,7 @@ Przeglądano łącznie istniejący model v2, audyty 02–16 oraz raporty podsyst
 - częściowo zamkniętych ścieżek, dla których wolno zachować tylko udowodnione fragmenty;
 - rzeczywistych luk wymagających nowego śladu statycznego, pomiaru lub analizy binarki.
 
-**Rejestr `known_gaps` został zredukowany z 21 do 17 pozycji** przez usunięcie wpisów będących zakresem/negatywną klasyfikacją albo duplikatami innych luk. Nie usunięto żadnej nierozstrzygniętej zależności funkcjonalnej. Nie dodano krawędzi i nie podniesiono confidence — obecne dokumenty nie dostarczają nowego, niezależnego dowodu call-chain dla krytycznej ścieżki wyjść ani pozostałych zależności oznaczonych OPEN.
+**Rejestr `known_gaps` został zredukowany z 21 do 16 pozycji** przez usunięcie wpisów będących zakresem/negatywną klasyfikacją albo duplikatami innych luk. Nie usunięto żadnej nierozstrzygniętej zależności funkcjonalnej. Nie dodano krawędzi i nie podniesiono confidence — obecne dokumenty nie dostarczają nowego, niezależnego dowodu call-chain dla krytycznej ścieżki wyjść ani pozostałych zależności oznaczonych OPEN.
 
 ## 2. Zamknięte na podstawie istniejących materiałów
 
@@ -31,7 +31,7 @@ Przeglądano łącznie istniejący model v2, audyty 02–16 oraz raporty podsyst
 | UI — osobny graf | MenuTree, 21 root rows, capability/access gates, runtime dispatch, page/widget factory i rejestr 188 zasobów są opisane. | Jest to osobna warstwa UI; nie należy utożsamiać jej z semantycznym grafem sterowania kotła ani dopisywać automatycznie relacji PID. | `06_UI_MENU_PAGE_WIDGET_GRAPH.md` |
 | Dodatkowi callerzy generycznej kolejki | `0x08066A1C` należy do TouchGFX OSWrappers; `0x08066A44` jest nieklasyfikowanym helperem/stubem. Brak dowodu, że którykolwiek używa kolejki CAN `0x200244EC`. | To negatywna klasyfikacja wykluczająca fałszywe przypisanie, nie osobna luka grafu. | `13_TX_PUBLISHER_CONFLICT_RECONCILIATION.md`; `15_GRAPH_CONSISTENCY_AUDIT.md` |
 
-## 3. Rejestr 17 rzeczywistych luk
+## 3. Rejestr 16 rzeczywistych luk
 
 | ID | Obszar | Co pozostaje nierozstrzygnięte | Minimalny dowód potrzebny do zamknięcia |
 |---|---|---|---|
@@ -50,8 +50,7 @@ Przeglądano łącznie istniejący model v2, audyty 02–16 oraz raporty podsyst
 | G13 | Base-constructor callsites | 54 raw BL/B.W references w 54 zakresach; 52 funkcje oznaczone executed=1, 2 executed=0; 69 vptr-store candidates; część `this→RAM` i semantyka slot0 niezamknięta. | Dla każdej klasy połączyć callsite, argument this, vptr, slot0 i live obiekt. |
 | G14 | CO1 constructor path | Snapshot potwierdza cztery live obiekty klasy CO i dzieci pump/mixer; kod konstruktora CO1 wskazuje +0x30/+0x48, ale pośrednie wywołanie i argument this nie są dowiedzione. | Odtworzenie pośredniego callsite z literal pool `0x080119BC` i argumentu this. |
 | G15 | Power PID constructor | Konstruktor to PROJECT `0x080157D8` / RUNTIME `0x080257D8`, base ctor `0x08014824` z `r1=30`; dokładne `this→0x20020FEC` pozostaje OPEN. | Dowód argumentu this w rzeczywistym callsite/ścieżce rejestracji. |
-| G16 | Scheduler outer caller | Pełny scan canonical BIN nie wykazał bezpośredniego Thumb-2 BL/B.W do `0x080147C8`. Częstotliwość przebiegu jest zmierzona, ale sposób zewnętrznego wywołania nieznany. | Identyfikacja pośredniego dispatchu/RTOS callback lub innego mechanizmu wywołania. |
-| G17 | Provider-backed scheduler mapping | 61 timed writers i 48 parameter caches mają pointer/selector; node mapping znany dla części providerów; selector→PID zamknięty tylko dla node 0x56 i części 0x45. | Pełny selector→PID i caller/business semantics dla pozostałych providerów; przypisanie nieznanych provider targets do node IDs. |
+| G16 | Provider-backed scheduler mapping | 61 timed writers i 48 parameter caches mają pointer/selector; node mapping znany dla części providerów; selector→PID zamknięty tylko dla node 0x56 i części 0x45. | Pełny selector→PID i caller/business semantics dla pozostałych providerów; przypisanie nieznanych provider targets do node IDs. |
 
 ## 4. Korekty rejestru luk
 
@@ -60,8 +59,9 @@ Z `functional_graph_v2.json` usunięto tylko cztery wpisy, które nie były niez
 2. Dodatkowi callerzy `0x08066A1C` i `0x08066A44` — ich negatywna klasyfikacja jest już udokumentowana; nie ma podstaw, by traktować ich jako niezależną otwartą ścieżkę CAN.
 3. Osobny wpis o pompie i virtual setter slot 2 — scalony z luką normalnego kanału wyjściowego G03.
 4. Powtórny wpis settings recovery `0x3722/0x3723` — scalony z G07.
+5. Outer caller schedulera — scalony z G01, który już obejmuje semantykę klas, `this→RAM` i outer caller.
 
-Pozostałe 17 pozycji zachowano jako OPEN. Nie zamieniono INFERENCE na STRONG ani nie zmieniono żadnej krawędzi.
+Pozostałe 16 pozycji zachowano jako OPEN. Nie zamieniono INFERENCE na STRONG ani nie zmieniono żadnej krawędzi.
 
 ## 5. Granice zakresu i następny etap
 
