@@ -113,6 +113,18 @@ The active constructor bodies provide exact relative placement for generic pump 
 
 This confirms the **relative object composition**. It does not yet prove the absolute RAM address of each parent `this), nor which concrete channel pointer is later stored in each pump object's `+0x08` field.
 
+### Korekta konstruktorów generycznych pompy i mieszacza — granica inicjalizacji kanału (2026-12-17)
+
+Dekompilacja `analiza/firmware/FW2213TK-ghidra/decompiled.c` potwierdza dokładne efekty dwóch konstruktorów:
+
+- `FUN_080157A0` (PROJECT): wywołuje `FUN_08014824(param_1, 0x1e)`, zapisuje vptr do `*param_1` i zwraca `param_1`. Nie zapisuje pola `param_1+0x08`. Wobec tego konstruktor generyczny pompy **nie ustala kanału wyjściowego**. Wskaźnik pompy `+0x08` musi być ustawiany przez kod nadrzędny albo późniejszą konfigurację; writer pozostaje OPEN.
+
+- `FUN_080157B8` (PROJECT): wywołuje `FUN_08014824(param_1, 0x1e)`, zapisuje vptr oraz `param_1[7] = param_2`, czyli pole `+0x1C` obiektu mieszacza. W konstruktorze CO1 argument `param_2` pochodzi z `parent this+0x2A` i jest wskaźnikiem pomiarowym. To **nie jest** inicjalizacja kanału wyjściowego. Nie ma podstaw, by utożsamiać mieszacz `+0x1C` z polem kanału.
+
+Wniosek do grafu: zachowuję istniejącą krawędź pompa → abstrakcyjny kanał i jej STRONG dla wywołania wirtualnego settera, ale przypisanie konkretnego kanału do `pump+0x08` pozostaje OPEN. Nie dodaję krawędzi do konkretnego kanału ani do RPDO. Dla mieszacza pole `+0x1C` jest klasyfikowane jako przekazany wskaźnik pomiarowy, a nie kanał.
+
+**Dowód:** ciała `FUN_080157A0` i `FUN_080157B8` w `decompiled.c`; kompozycja CO1 i callsite'y pozostają opisane wyżej w tym dokumencie.
+
 ## 4. Obiekty funkcjonalne bez potwierdzonego scheduler registration
 
 Poniższe obiekty mają rozpoznane ticki i RAM, ale nie mają dowodu, że ich cykl życia używa globalnego schedulera. Ich tick może być wywoływany z innego managera lub przez ścieżkę bezpośrednią:
