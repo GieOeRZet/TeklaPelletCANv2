@@ -29,7 +29,7 @@ Usunięto jedną relację, której opis sugerował potwierdzony kierunek funkcjo
 
 Znaleziono **5 wierszy o 14 polach zamiast 13**. Przyczyną były przecinki w niecytowanych opisach pola `notes`. Taki CSV rozjeżdżał kolumnę `evidence` przy standardowym parserze CSV.
 
-Naprawiono serializację wszystkich 12 wierszy zgodnie z RFC 4180. Kontrola po naprawie: 13 pól w każdym wierszu, bez utraty treści notatek i źródeł.
+Naprawiono serializację 12 istniejących wierszy zgodnie z RFC 4180; po nowym śladzie konstruktora kotła dodano SCHED-013. Kontrola aktualna: 13 rekordów danych, 13 pól w każdym wierszu, bez utraty treści notatek i źródeł.
 
 Pozostałe pliki scheduler inventory:
 - `scheduler_base_ctor_xrefs.csv`: 54 rekordy danych, 15 pól w każdym;
