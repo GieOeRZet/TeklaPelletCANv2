@@ -937,7 +937,7 @@ Pliki: 3431 (dokumentów: 623, pozostałych: 2808).
 | `analiza/rejestry/archiwum` | 1 | 130 KB | .csv ×1 |
 | `analiza/software/model` | 1 | 4 KB | .py ×1 |
 | `analiza/software/re_harness` | 8 | 8 KB | .py ×8 |
-| `analiza/tools` | 271 | 863 KB | .py ×267, .sh ×3, .js ×1 |
+| `analiza/tools` | 271 | 866 KB | .py ×267, .sh ×3, .js ×1 |
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
