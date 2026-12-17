@@ -172,9 +172,8 @@ def main() -> None:
         "callback_pointer", "callback_id", "callback_counter", "callback_argument", "buffer_hex",
         "watchdog_counter", "offline_flag",
         "alarm_state_flag", "alarm_counter_a", "alarm_counter_b", "alarm_counter_limit", "alarm_counter_value",
-        "source_pointer_a", "source_pointer_b", "source_initial_a", "source_initial_b",
-        "source_cache_a", "source_cache_b", "source_status_a", "source_status_b", "source_status_gate",
-        "rate_accumulator", "rate_sample_count", "rate_result",
+        "source_pointer_a", "source_pointer_b", "field_08_u16", "field_0C_u16", "field_1A_u16", "field_12_u8", "field_16_u8", "field_2C_u8",
+        "field_10_u32", "field_14_u32",
     ]
 
     with semantic_fields_path.open("w", newline="", encoding="utf-8") as handle:
@@ -236,16 +235,14 @@ def main() -> None:
                 row.update({
                     "source_pointer_a": hx(ram_u32(address + 0x38)),
                     "source_pointer_b": hx(ram_u32(address + 0x3C)),
-                    "source_initial_a": f"0x{ram_u16(address + 0x08):04X}",
-                    "source_initial_b": f"0x{ram_u16(address + 0x1A):04X}",
-                    "source_cache_a": f"0x{ram_u16(address + 0x08):04X}",
-                    "source_cache_b": f"0x{ram_u16(address + 0x0C):04X}",
-                    "source_status_a": f"0x{ram_u8(address + 0x16):02X}",
-                    "source_status_b": f"0x{ram_u8(address + 0x12):02X}",
-                    "source_status_gate": f"0x{ram_u8(address + 0x2C):02X}",
-                    "rate_accumulator": hx(ram_u32(address + 0x10)),
-                    "rate_sample_count": hx(ram_u32(address + 0x14)),
-                    "rate_result": f"0x{ram_u16(address + 0x0C):04X}",
+                    "field_08_u16": f"0x{ram_u16(address + 0x08):04X}",
+                    "field_0C_u16": f"0x{ram_u16(address + 0x0C):04X}",
+                    "field_1A_u16": f"0x{ram_u16(address + 0x1A):04X}",
+                    "field_12_u8": f"0x{ram_u8(address + 0x12):02X}",
+                    "field_16_u8": f"0x{ram_u8(address + 0x16):02X}",
+                    "field_2C_u8": f"0x{ram_u8(address + 0x2C):02X}",
+                    "field_10_u32": hx(ram_u32(address + 0x10)),
+                    "field_14_u32": hx(ram_u32(address + 0x14)),
                 })
             writer.writerow(row)
 
