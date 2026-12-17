@@ -240,7 +240,7 @@ Do czasu spełnienia tych kryteriów status pozostaje **WORK IN PROGRESS**.
 A deterministic emulator RAM snapshot now closes the instance-count gap for one startup configuration:
 - 228 unique object pointers in the scheduler vector;
 - 54 vptr classes and 51 unique slot0 targets;
-- 15 instances with a known role, 213 without a role assignment;
+- 125 instances with a known role/class label, 103 without a role assignment;
 - all 228 objects have reload=1; snapshot countdown distribution is 227×1 and 1×208.
 
 The vector address is grounded in the scheduler implementation: scheduler state 0x200246E8, vector at +8 (0x200246F0), begin/end at 0x200246F4/0x200246F8. FUN_08014764 initializes the vector, FUN_0801478C inserts, and FUN_080147C8 iterates and dispatches slot0. The pass period remains measured on the real boiler at 0.1 s; the outer caller of FUN_080147C8 remains OPEN.
