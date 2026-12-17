@@ -54,7 +54,7 @@ GET/SET jako kontrakty interfejsu są zamknięte. Głębsza semantyka persistenc
 - PASS 126 przypisał `0x080617FF` do wnętrza innej funkcji.
 - PASS 131 sprawdził granicę funkcji w RAW `0x517FE`: `0x080617FE` zaczyna się od poprawnego prologu Thumb `0xB510`, a funkcja ma 38 bajtów.
 - Aktualny fakt: slot +0x10 → `0x080617FF` → znormalizowany start `0x080617FE`, osobna funkcja 38 B.
-- Semantyka i kontrakt tej funkcji pozostają OPEN. Nie nazywać jej metodą reset/init bez dalszego dowodu.
+- PASS 132/133 później odczytały ciało funkcji: zapisuje wskaźnik 0x200248A4 do this+0, wykonuje pośredni callback przez 0x200248A8, zeruje this+0x2C/+0x30 przez 0x08061E78 i wywołuje no-op 0x08062674. Zachowanie jest zgodne z inicjalizacją/resetem obiektu; dokładny typ obiektu, callback target i znaczenie biznesowe pozostają OPEN. Szczegóły: 07_PROVIDER_SLOT4.md.
 
 ## 3. Publication sink i CAN TX — osobna granica
 
