@@ -183,7 +183,7 @@ Wykonano przegląd istniejących raportów grafu 02–16 oraz raportów podsyste
 
 Wynik zapisano w `17_EVIDENCE_CLOSURE_MATRIX_2026-12-17.md`. Macierz:
 - oddziela fakty już zamknięte od ich jawnych granic dowodowych;
-- zachowuje 17 rzeczywistych luk wraz z minimalnym dowodem potrzebnym do ich zamknięcia;
+- zachowuje 16 rzeczywistych luk wraz z minimalnym dowodem potrzebnym do ich zamknięcia;
 - przenosi poza `known_gaps` ograniczenie zakresu (graf CALLS 2242 funkcji ≠ graf semantyczny) oraz negatywną klasyfikację callerów `0x08066A1C` i `0x08066A44`;
 - scala zduplikowane wpisy o setterze kanału pompy i settings recovery `0x3722/0x3723`.
 
@@ -193,14 +193,14 @@ Provider GET/SET → flash table; logika obliczeń CO/CWU/bufora/solaru; agregat
 
 ### 9.2. Co pozostało OPEN
 
-Po scaleniu i usunięciu wpisów niebędących lukami rejestr `known_gaps` zawiera 17 pozycji. Najważniejsza pozostaje normalna ścieżka automatycznego wyjścia: konkretna vtable kanału/slot 2 → dispatcher/encoder → RPDO. Mapa testowa 20/22 nie zastępuje tego call-chain. Pozostałe obszary to pełna macierz callerów PID, bufor→lista agregatora, korelacja demand kaskady z SDO, event-level attribution publikacji lokalnej, settings restore, kompletność katalogu PID, pełny katalog producerów alarmów, reset/profile, fuel-store monitor oraz nierozpoznane ścieżki konstruktorów/schedulera/providerów.
+Po scaleniu i usunięciu wpisów niebędących lukami rejestr `known_gaps` zawiera 16 pozycji. Najważniejsza pozostaje normalna ścieżka automatycznego wyjścia: konkretna vtable kanału/slot 2 → dispatcher/encoder → RPDO. Mapa testowa 20/22 nie zastępuje tego call-chain. Pozostałe obszary to pełna macierz callerów PID, bufor→lista agregatora, korelacja demand kaskady z SDO, event-level attribution publikacji lokalnej, settings restore, kompletność katalogu PID, pełny katalog producerów alarmów, reset/profile, fuel-store monitor oraz nierozpoznane ścieżki konstruktorów/schedulera/providerów.
 
 ### 9.3. Wpływ na model
 
 - Liczba węzłów i relacji pozostaje 106 / 189.
 - Nie dodano ani nie usunięto krawędzi.
 - Nie zmieniono confidence ani validation żadnej relacji.
-- `known_gaps`: 21 → 17; zmiana dotyczy deduplikacji i przeniesienia scope/negative findings, nie ukrycia nierozstrzygniętych zależności.
+- `known_gaps`: 21 → 16; zmiana dotyczy deduplikacji i przeniesienia scope/negative findings, nie ukrycia nierozstrzygniętych zależności.
 - Eksporty `edges_v2.csv` i `functional_graph_v2.mmd` nie wymagają przebudowy, ponieważ lista relacji się nie zmieniła.
 
 **Wniosek:** istniejąca dokumentacja została maksymalnie wykorzystana bez dopisywania relacji bez dowodu. Pełne zamknięcie pozostałych luk wymaga nowych śladów statycznych/emulatorowych lub ukierunkowanej analizy binarki.
