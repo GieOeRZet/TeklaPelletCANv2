@@ -97,8 +97,8 @@ def main() -> None:
         "registration_confidence", "validation", "notes", "evidence",
     ]:
         fail("scheduler_objects_v1.csv header mismatch")
-    if len(scheduler_rows) != 12:
-        fail(f"scheduler_objects_v1.csv expected 12 records, got {len(scheduler_rows)}")
+    if len(scheduler_rows) != 13:
+        fail(f"scheduler_objects_v1.csv expected 13 records, got {len(scheduler_rows)}")
     if len({row["object_id"] for row in scheduler_rows}) != len(scheduler_rows):
         fail("duplicate scheduler object_id")
 
