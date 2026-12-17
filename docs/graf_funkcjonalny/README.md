@@ -12,7 +12,7 @@
 Pierwszy dowodowy przekrój: CAN/PDO → wejściowe PID → obliczenia CO/CWU/bufora/solar → agregacja zapotrzebowania → decyzja kotła → stany palnika → regulator mocy i dozowanie → mapa wyjść testowych.
 
 - 38 węzłów i 42 relacje w modelu.
-- 31 relacji STRONG, 8 MEASURED, 2 INFERENCE, 1 OPEN.
+- 30 relacji STRONG, 8 MEASURED, 3 INFERENCE, 1 OPEN.
 - Walidacja relacji: 34 STATIC, 6 EMULATED, 2 REAL_DEVICE.
 
 ## Główne ustalenia
