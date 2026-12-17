@@ -6,6 +6,8 @@ on:
       - "docs/graf_funkcjonalny/**"
       - "analiza/tools/validate_functional_graph.py"
       - "analiza/tools/verify_functional_graph.py"
+      - "analiza/tools/fwgraph_inventory.py"
+      - "tools/gen_repo_map.py"
       - "analiza/firmware/FW2213TK-ghidra/decompiled.c"
   pull_request:
     paths:
@@ -27,7 +29,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install Capstone for Thumb instruction verification
+        run: python3 -m pip install --user --disable-pip-version-check capstone==5.0.6
+      - name: Regenerate measured scheduler inventory and verify deterministic exports
+        run: |
+          python3 analiza/tools/fwgraph_inventory.py
+          git diff --exit-code -- docs/graf_funkcjonalny/scheduler_instances_v2.csv docs/graf_funkcjonalny/scheduler_classes_v2.csv
       - name: Validate functional graph and exports
         run: python3 analiza/tools/validate_functional_graph.py
-      - name: Verify graph claims against the firmware binary
+      - name: Verify graph claims against the firmware binary and RAM snapshot
         run: python3 analiza/tools/verify_functional_graph.py
+      - name: Verify generated repository map
+        run: |
+          python3 tools/gen_repo_map.py
+          git diff --exit-code -- docs/MAPA_REPO.md
