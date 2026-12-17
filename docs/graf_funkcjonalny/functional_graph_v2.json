@@ -518,6 +518,31 @@
       "flash_base": "0x08008000",
       "secondary_flash_base": "0x0800C000",
       "ram_bookkeeping": "0x200247D4,0x200248D8"
+    },
+    {
+      "id": "settings_recovery_command",
+      "label": "Start settings recovery · PID 0x3722",
+      "layer": "service",
+      "pid": "0x3722",
+      "ui_key": "T2:0x0133",
+      "ram": "0x20024674",
+      "runtime_class": 1,
+      "mode": "command",
+      "synced": false,
+      "notes": "Local command field; action handler and trigger sequence OPEN."
+    },
+    {
+      "id": "settings_recovered_count",
+      "label": "Settings recovered count · PID 0x3723",
+      "layer": "ui",
+      "pid": "0x3723",
+      "ui_key": "T2:0x0134",
+      "ram": "0x20024672",
+      "runtime_class": 1,
+      "mode": "command",
+      "synced": false,
+      "presenter_setter": "0x0803D4A4",
+      "notes": "Home presenter mapping is known; setter effect on recovery flow OPEN."
     }
   ],
   "edges": [
@@ -1849,6 +1874,45 @@
       "validation": "STATIC",
       "evidence": "AUTONOMOUS-PASS-84-PROVIDER-FLASH-PERSISTENCE-2026-11-23.md",
       "condition": "provider constructor PROJECT 0x0800DB08 calls FUN_08014870 and FUN_08014A70, then clears a flash-state flag; exact recovery semantics remain open"
+    },
+    {
+      "from": "home_ui",
+      "to": "settings_recovered_count",
+      "relation": "PRESENTS_LOCAL_COUNT",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/presenter_map.csv; docs/graf_funkcjonalny/14_SERVICE_RESET_AND_PROFILE_AUDIT.md §1.4",
+      "condition": "T2:0x0134 → PID 0x3723; presenter setter 0x0803D4A4; storage 0x20024672",
+      "firmware_address": "0x0803D4A4"
+    },
+    {
+      "from": "settings_recovery_command",
+      "to": "settings_recovery",
+      "relation": "TRIGGERS_LOCAL_RECOVERY",
+      "confidence": "OPEN",
+      "validation": "STATIC",
+      "evidence": "docs/graf_funkcjonalny/14_SERVICE_RESET_AND_PROFILE_AUDIT.md §1.3-1.4",
+      "condition": "PID name and local command classification identify intent; actual action handler not traced",
+      "pid": "0x3722"
+    },
+    {
+      "from": "settings_recovery",
+      "to": "settings_recovered_count",
+      "relation": "UPDATES_RECOVERY_COUNT",
+      "confidence": "OPEN",
+      "validation": "STATIC",
+      "evidence": "docs/graf_funkcjonalny/14_SERVICE_RESET_AND_PROFILE_AUDIT.md §1.4",
+      "condition": "PID 0x3723 is named recovered count; exact writer and update semantics not traced",
+      "pid": "0x3723"
+    },
+    {
+      "from": "settings_recovery",
+      "to": "provider_flash_store",
+      "relation": "MAY_RESTORE_FROM",
+      "confidence": "OPEN",
+      "validation": "STATIC",
+      "evidence": "docs/graf_funkcjonalny/14_SERVICE_RESET_AND_PROFILE_AUDIT.md §1.3; docs/graf_funkcjonalny/02_PARAMETER_MANAGER_CAN_GRAPH.md §8",
+      "condition": "provider flash backend is known, but settings recovery source and its use of this backend are not proven"
     }
   ],
   "known_gaps": [
@@ -1870,7 +1934,8 @@
     "Fuel-store monitor slot0 0x0806423C is scheduler-derived and produces alarms 150/151; exact object RAM and configured I/O channel pointer remain OPEN.",
     "Of 54 raw base-ctor BL/B.W callsites in 54 smallest function ranges, 52 containing functions are marked executed=1 and two executed=0 (CO1 candidate and one NVM method). 69 vptr-store candidates map to 51 unique slot0 targets; 67 candidate rows are in executed=1 functions. Exact this→RAM mapping and semantic labels for the remaining slot0 methods are still OPEN.",
     "Pump channel virtual setter is now statically located at FUN_080696B6 (vtable slot 2), but the concrete channel vtable/slot2 target and its mapping into output dispatcher/RPDO are not yet traced.",
-    "The local publication probe observed a 0x0584/0x42 record at generic queue-send 0x08067224 but did not capture R0; association with CAN queue 0x200244EC remains OPEN. The trace probe is prepared but not executed."
+    "The local publication probe observed a 0x0584/0x42 record at generic queue-send 0x08067224 but did not capture R0; association with CAN queue 0x200244EC remains OPEN. The trace probe is prepared but not executed.",
+    "Settings recovery: PID 0x3722 storage 0x20024674/UI key T2:0x0133 and PID 0x3723 storage 0x20024672/UI key T2:0x0134 are STRONG/STATIC; 0x3723 presenter setter 0x0803D4A4 is known. Actual command handler, count writer and flash restore sequence remain OPEN."
   ],
   "graph_revision": 2,
   "updated_from_commit": "568325c961aaba10ec98b0134d1d4cfec23482f6"
