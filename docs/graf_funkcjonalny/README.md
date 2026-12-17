@@ -8,9 +8,9 @@
 
 ## Aktualny model v2
 
-- **48 węzłów, 58 relacji.**
-- Confidence: **39 STRONG, 9 MEASURED, 3 INFERENCE, 7 OPEN**.
-- Validation: **49 STATIC, 7 EMULATED, 2 REAL_DEVICE**.
+- **49 węzłów, 60 relacji.**
+- Confidence: **40 STRONG, 10 MEASURED, 3 INFERENCE, 7 OPEN**.
+- Validation: **50 STATIC, 8 EMULATED, 2 REAL_DEVICE**.
 - 0 dangling edges; brak zduplikowanych ID węzłów.
 - Graf zachowuje rozróżnienie pomiędzy dowodem statycznym, pomiarem emulatorowym i pomiarem na prawdziwym kotle.
 
@@ -65,7 +65,7 @@ Dokumenty źródłowe podsystemów:
 
 Grafu nie uznajemy za zakończony, dopóki poniższe obszary nie zostaną rozstrzygnięte lub jawnie sklasyfikowane jako nieosiągalne z dostępnych dowodów:
 
-1. **Scheduler:** pełna enumeracja instancji, konstruktorów, vtable, slot0, okresów i rejestracji; szacunek ~227 nie jest potwierdzoną liczbą.
+1. **Scheduler:** pełna enumeracja instancji, konstruktorów, vtable, slot0, okresów i rejestracji; obecnie 3 rozpoznane obiekty (2 statycznie domknięte, 1 emulacyjnie powiązany), a szacunek ~227 nie jest potwierdzoną liczbą.
 2. **PID READ/WRITE:** automatyczna macierz funkcja/obiekt → PID, z callerem, offsetem storage, guardem i skutkiem ubocznym. Macierz 655 nie jest mapą callerów.
 3. **Wyjścia:** normalny call-chain kanał → dispatcher/encoder → CAN TX/RPDO i mapowanie bitów dla pracy automatycznej.
 4. **Kaskada:** odbiór i transmisja zapotrzebowania do slave 0x6F–0x71.
