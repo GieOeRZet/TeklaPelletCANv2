@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3389 (dokumentów: 604, pozostałych: 2785).
+Pliki: 3392 (dokumentów: 605, pozostałych: 2787).
 
 ## Dokumenty (.md, .txt)
 
@@ -769,15 +769,16 @@ Pliki: 3389 (dokumentów: 604, pozostałych: 2785).
 | `RE_CYKL_PALNIKA_POMIAR_2026-12-16.md` | Pomiar pełnego cyklu palnika na prawdziwym kotle (2026-12-16) | 6 KB |
 | `RE_KASKADA_Z_KODU_2026-12-16.md` | Kaskada kotłów — odczyt z kodu FW2213TK (2026-12-16) | 3 KB |
 | `RE_OBIEG_CO_Z_KODU_2026-12-16.md` | Obieg CO: krzywa grzewcza i zapotrzebowanie dla kotła — z kodu FW2213TK (2026-12-16) | 4 KB |
-| `RE_PALNIK_Z_KODU_2026-12-16.md` | Palnik i decyzja kotła — odczyt wprost z kodu FW2213TK (2026-12-16) | 20 KB |
+| `RE_PALNIK_Z_KODU_2026-12-16.md` | Palnik i decyzja kotła — odczyt wprost z kodu FW2213TK (2026-12-16) | 22 KB |
 | `RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md` | Sterowniki generyczne: pompa i mieszacz — odczyt z kodu FW2213TK (2026-12-16) | 4 KB |
 | `RE_REGULATOR_MOCY_Z_KODU_2026-12-16.md` | Regulator mocy palnika (PID) — odczyt z kodu FW2213TK (2026-12-16) | 3 KB |
 | `RE_SEZON_I_TEMP_ZEWN_Z_KODU_2026-12-16.md` | Temperatura zewnętrzna i sezon lato/zima — odczyt z kodu FW2213TK (2026-12-16) | 2 KB |
 | `RE_SOLAR_Z_KODU_2026-12-16.md` | Solar — odczyt z kodu FW2213TK (2026-12-16) | 2 KB |
 | `RE_UZUPELNIENIA_EDYTORY_PROGI_2026-12-08.md` | RE: edytory tekstu, progi i reguly (uzupelnienie 2026-12-08) | 12 KB |
 | `RE_UZUPELNIENIA_KASKADA_MAGAZYN_INFO_BUFOR_2026-12-08.md` | RE: Kaskada, Magazyn, Info (linie 2-3), Bufor T1-T3 (uzupelnienie 2026-12-08) | 11 KB |
+| `RE_WYJSCIA_RPDO_2026-12-17.md` | Mapa wyjść testowych → ramki RPDO (pomiar na naszym emulatorze, 2026-12-17) | 3 KB |
 | `STATUS.md` | Status prac (aktualizacja: 2026-12-03, wersja 0.5.34) | 8 KB |
-| `STEROWNIK_ZASTEPCZY_PLAN_RE.md` | Plan RE: pełna specyfikacja sterownika Estyma igneoTouch (FW2213TK) pod ewentualny sterownik zastępczy | 9 KB |
+| `STEROWNIK_ZASTEPCZY_PLAN_RE.md` | Plan RE: pełna specyfikacja sterownika Estyma igneoTouch (FW2213TK) pod ewentualny sterownik zastępczy | 10 KB |
 | `TABELE_NASTAW.md` | Tabele nastaw kotłów Tekla i kalkulator czasu podawania (aplikacja Android) | 5 KB |
 | `TEST_SPRZETOWY_2026-11-26.md` | Test sprzętowy ESP32-C6 + Android — 2026-11-26 | 3 KB |
 | `UI_ZASADY.md` | Zasady interfejsu (WWW i Android) | 1 KB |
@@ -898,7 +899,7 @@ Pliki: 3389 (dokumentów: 604, pozostałych: 2785).
 | `analiza/NewEstyma` | 1 | 47 KB | .json ×1 |
 | `analiza/NewEstyma/porzadek` | 4 | 198 KB | .csv ×4 |
 | `analiza/NewEstyma/porzadek_lokalny` | 3 | 219 KB | .csv ×3 |
-| `analiza/analiza_archiwum/FW2213TK-2026-11-22` | 789 | 49615 KB | .png ×410, .json ×283, .csv ×87, .bin ×6 |
+| `analiza/analiza_archiwum/FW2213TK-2026-11-22` | 790 | 49621 KB | .png ×410, .json ×284, .csv ×87, .bin ×6 |
 | `analiza/analiza_archiwum/FW2213TK-2026-11-24` | 6 | 356 KB | .json ×6 |
 | `analiza/docs/img` | 4 | 810 KB | .png ×4 |
 | `analiza/docs/install` | 2 | 4 KB | .html ×1, .json ×1 |
@@ -913,7 +914,7 @@ Pliki: 3389 (dokumentów: 604, pozostałych: 2785).
 | `analiza/rejestry/archiwum` | 1 | 130 KB | .csv ×1 |
 | `analiza/software/model` | 1 | 4 KB | .py ×1 |
 | `analiza/software/re_harness` | 8 | 8 KB | .py ×8 |
-| `analiza/tools` | 265 | 815 KB | .py ×261, .sh ×3, .js ×1 |
+| `analiza/tools` | 266 | 817 KB | .py ×262, .sh ×3, .js ×1 |
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
