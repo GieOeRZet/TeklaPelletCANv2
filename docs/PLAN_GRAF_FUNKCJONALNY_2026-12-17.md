@@ -50,7 +50,7 @@ Na gałęzi pojawił się gotowy, ręcznie zbudowany graf (`docs/graf_funkcjonal
 ### G01 Scheduler — częściowo domknięty
 
 - Zamiast niezweryfikowanego szacunku ~227 mamy 228 unikalnych instancji z deterministycznej migawki RAM emulatora.
-- 54 klasy vptr, 51 unikalnych slot0 targetów, 15 znanych ról, 213 instancji bez roli.
+- 54 klasy vptr, 51 unikalnych slot0 targetów, 125 instancji z rozpoznaną rolą/klasą, 103 bez przypisania.
 - Weryfikacja obejmuje wektor 0x200246F0, begin/end 0x200246F4/0x200246F8, wskaźniki this, vptr, Thumb slot0, reload/countdown oraz zgodność CSV z surową migawką i firmware.
 - Cztery obiekty klasy CO mają potwierdzone live pompy i mieszacze; wszystkie 8 pomp i 5 mieszaczy zostały przypisane do rodziców przez dokładne offsety RAM.
 - Palnik jest potwierdzony jako członek schedulera w snapshotcie. Jego konstruktor/ścieżka rejestracji nadal OPEN.
