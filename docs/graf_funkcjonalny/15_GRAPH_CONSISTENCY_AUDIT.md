@@ -108,3 +108,14 @@ A subsequent raw Thumb disassembly and constructor/vtable crosswalk resolves two
 - vptr 0x080A1BC4, one instance at 0x2002110C: slot0 0x0800F3DC; vtable slots 5–7 share the provider-cache interface entries, but the primary class role is OPEN.
 
 Correction: FUN_0800F1DC does **not** construct the 61-instance vptr 0x080A1CA0 group. That group is constructed by FUN_0800F150. FUN_0800F1DC sets vptr 0x080A1C78 and accounts for the separate single instance above.
+
+
+### 7.2. Additional alarm/CAN runtime classes
+
+The same RAM snapshot plus slot0/function metadata resolves three further class groups:
+
+- vptr 0x0808B810: 7 alarm state/counter monitors; slot0 0x0800DE44, executed in emulator. Raw disassembly tracks state/counters around object+0x58, sets +0x0A and processes status codes 0x78–0x7F. Exact alarm IDs and subsystem ownership remain OPEN.
+- vptr 0x0808B7A0: 9 CAN module watchdogs; slot0 0x0800E878. Existing PASS 64 evidence confirms watchdog counter +0x168 (u16), threshold 300 and offline flag +0x0A. Mapping each object to a concrete CAN node/module remains OPEN.
+- vptr 0x080A1C00: 5 CAN input value trackers; constructor FUN_0800EFEC, tick 0x0800F06A, helper 0x08025704. Constructor stores two source pointers at +0x38/+0x3C; cached values are +0x08/+0x0C, with status bytes +0x16/+0x12 and gate +0x2C. Exact source-to-PID/channel mapping remains OPEN.
+
+The runtime role crosswalk now labels 146/228 instances and 21/54 classes; 82 instances and 33 class groups remain without a known role label.
