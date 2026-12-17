@@ -828,7 +828,7 @@ Pliki: 3432 (dokumentów: 623, pozostałych: 2809).
 |---|---|---|
 | `02_PARAMETER_MANAGER_CAN_GRAPH.md` | Graf funkcjonalny — przebieg 2: parameter manager, scheduler i granica CAN TX | 8 KB |
 | `03_PARAMETER_CATALOG_RUNTIME.md` | Graf funkcjonalny — przebieg 3: model danych parametrów i rozdzielenie indeksów | 5 KB |
-| `04_TX_PUBLICATION_PATH_AUDIT.md` | Graf funkcjonalny — przebieg 4: audyt sprzeczności ścieżki TX 0x0584/0x42 | 7 KB |
+| `04_TX_PUBLICATION_PATH_AUDIT.md` | Graf funkcjonalny — przebieg 4: audyt sprzeczności ścieżki TX 0x0584/0x42 | 8 KB |
 | `05_TX_CALLER_TRACE_PROCEDURE.md` | Następny eksperyment: trace callerów publikacji TX | 3 KB |
 | `06_UI_MENU_PAGE_WIDGET_GRAPH.md` | Graf funkcjonalny — przebieg 6: MenuTree → capability → page/widget → PID | 6 KB |
 | `07_PROVIDER_SLOT4.md` | Graf funkcjonalny — przebieg 7: provider vtable slot +0x10 | 4 KB |
@@ -837,7 +837,7 @@ Pliki: 3432 (dokumentów: 623, pozostałych: 2809).
 | `10_RPDO_TEST_COVERAGE_REAUDIT.md` | 10 — Ponowny audyt pokrycia mapy testów wyjść RPDO | 2 KB |
 | `11_CAN_IO_AND_CASCADE_SDO_AUDIT.md` | 11 — CAN IO i SDO kaskady: domknięcie mapowania źródeł i slave | 4 KB |
 | `12_ALARM_SUPERVISION_GRAPH_AUDIT.md` | 12 — Alarmy i nadzór bezpieczeństwa: włączenie do grafu funkcjonalnego | 6 KB |
-| `13_TX_PUBLISHER_CONFLICT_RECONCILIATION.md` | 13 — Reconciliacja sprzeczności publishera 0x0584/0x42 i adaptera TX | 4 KB |
+| `13_TX_PUBLISHER_CONFLICT_RECONCILIATION.md` | 13 — Reconciliacja sprzeczności publishera 0x0584/0x42 i adaptera TX | 6 KB |
 | `14_SERVICE_RESET_AND_PROFILE_AUDIT.md` | 14 — Reset, odzyskiwanie ustawień i profil sprzętowy | 5 KB |
 | `15_GRAPH_CONSISTENCY_AUDIT.md` | 15 — Audyt spójności grafu v2 i eksportów | 10 KB |
 | `16_AUDYT_NIEZALEZNY_2026-12-17.md` | Niezależny audyt grafu funkcjonalnego (2026-12-17) | 5 KB |
@@ -969,7 +969,7 @@ Pliki: 3432 (dokumentów: 623, pozostałych: 2809).
 | `data` | 7 | 702 KB | .json ×7 |
 | `docs` | 1 | 822 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
-| `docs/graf_funkcjonalny` | 15 | 345 KB | .csv ×9, .mmd ×4, .json ×2 |
+| `docs/graf_funkcjonalny` | 15 | 351 KB | .csv ×9, .mmd ×4, .json ×2 |
 | `docs/ikona` | 1 | 1640 KB | .png ×1 |
 | `docs/zrzuty_karta_dev` | 5 | 1368 KB | .png ×5 |
 | `docs/zrzuty_karta_dev/audyt_2026-12-07` | 7 | 558 KB | .png ×7 |
