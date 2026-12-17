@@ -8,6 +8,7 @@ on:
       - "analiza/tools/verify_functional_graph.py"
       - "analiza/tools/fwgraph_inventory.py"
       - "analiza/tools/fwgraph.py"
+      - "analiza/tools/fwgraph_roles.py"
       - "analiza/tools/test_fwgraph.py"
       - "tools/gen_repo_map.py"
       - "analiza/firmware/FW2213TK-ghidra/decompiled.c"
@@ -18,6 +19,7 @@ on:
       - "analiza/tools/verify_functional_graph.py"
       - "analiza/tools/fwgraph_inventory.py"
       - "analiza/tools/fwgraph.py"
+      - "analiza/tools/fwgraph_roles.py"
       - "analiza/tools/test_fwgraph.py"
       - "tools/gen_repo_map.py"
       - "analiza/firmware/FW2213TK-ghidra/decompiled.c"
@@ -84,4 +86,5 @@ jobs:
         run: |
           python3 analiza/tools/test_fwgraph.py
           python3 analiza/tools/fwgraph.py
-          git diff --exit-code -- docs/graf_funkcjonalny/pid_rw_by_class_v2.csv docs/graf_funkcjonalny/pid_readers_writers_v2.csv
+          python3 analiza/tools/fwgraph_roles.py
+          git diff --exit-code -- docs/graf_funkcjonalny/pid_rw_by_class_v2.csv docs/graf_funkcjonalny/pid_readers_writers_v2.csv docs/graf_funkcjonalny/scheduler_class_roles_v2.csv

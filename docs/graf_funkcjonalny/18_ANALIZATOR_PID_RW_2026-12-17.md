@@ -23,3 +23,6 @@
 
 ## Wpływ na rejestr luk
 G02 → **częściowo zamknięta** (mapa tick→PID z testem prawdy; pozostaje domknięcie ścieżek z pkt 2–4). G01: role 54 klas można teraz nadawać z `pid_rw_by_class_v2.csv`. Następny krok: dodać wejścia spoza schedulera (CAN RX/TX, UI, NVM) jako korzenie analizy oraz rozwiązywanie wartości zwracanych dla prostych getterów.
+
+## Role klas (G01, krok 1) — `scheduler_class_roles_v2.csv`
+Generuje `analiza/tools/fwgraph_roles.py` z odcisku PID. Z 54 klas: **21 ma rolę z RE** (dokumenty `RE_*_Z_KODU`), **20 rolę wnioskowaną z nazw PID** (INFERENCE; m.in. mieszacz, pompa, podajniki, dmuchawa/wentylator spalin, zdalny kocioł kaskady, moduł lambda, przepływomierze, magazyn paliwa zewn., czyszczenie wymiennika, rejestr alarmów), **13 OPEN** — klasy bez żadnego PID w tickach (m.in. 16-instancyjna `0x0801ECB8`, 4-instancyjne `0x0801ED10`, `0x0801FEA4`; to prawdopodobnie warstwa szkieletowa/UI/CAN — wymaga osobnej analizy ich pól, nie PID). `0x08073FD0` pisze PID `0x373C..0x3746` (bez nazw w tabeli) — nie nazywam jej bez dowodu.
