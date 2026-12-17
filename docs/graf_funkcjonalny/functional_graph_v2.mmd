@@ -1,0 +1,57 @@
+flowchart TD
+  subgraph INPUTS["WEJŚCIA / CZAS"]
+    CAN["CAN2 · PDO/SDo"] --> IO["CAN IO · 0x56 / 0x45"]
+    IO --> PIDS["PID wejściowe"]
+    PIDS --> WX["Źródło temperatury zewnętrznej"]
+    WX --> SEASON["Sezon · lato/zima"]
+  end
+  subgraph LOADS["ODBIORNIKI I ZAPOTRZEBOWANIE"]
+    PIDS --> CO["CO1"]
+    PIDS --> CWU["CWU1"]
+    PIDS --> BUF["Bufor"]
+    PIDS --> SOL["Solar"]
+    CO --> DCO["Rekord CO · 0x22F5"]
+    CWU --> DCWU["Żądanie CWU · 0x2111"]
+    BUF --> DBUF["Żądanie bufora · 0x2211"]
+    DCO --> AGG["Agregator · 0x08020CD2"]
+    DCWU --> AGG
+    DBUF -. "instancja w liście: INFERENCE" .-> AGG
+    BUF --> CAS["Kaskada · 0x2002435C"]
+    PIDS --> CAS
+    CAS --> CD["Zapotrzebowanie master/slave"]
+    CD -. "slave CAN 0x6F–0x71: OPEN" .-> ODISP
+    SEASON --> CO
+    SEASON --> CWU
+  end
+  subgraph BOILER["KOCIOŁ / PALNIK"]
+    AGG --> BOILER_T["Kocioł · 0x08068A68"]
+    BOILER_T --> MODE["Mode palnika · BO+0xF2"]
+    MODE --> BURNER["Palnik"]
+    BURNER --> SELECT["Selektor stanów"]
+    SELECT --> STATES["Stany pelletu"]
+    STATES --> PID["Regulator mocy"]
+    PID --> POUT["Moc palnika"]
+    POUT --> BLOWER["Dmuchawa"]
+    STATES --> FEED["Dozowanie"]
+  end
+  subgraph SCHED["RUNTIME SCHEDULER"]
+    SG["Lista · 0x200246E8"] --> LOOP["Scheduler loop · 0x080147C8"]
+    LOOP --> PM["Parameter manager · 0x20008D84"]
+    LOOP --> RTC["RTC · 0x20008D1C"]
+    PM --> PROVIDER["Provider GET/SET"]
+    PM --> SINK["Publication sink"]
+  end
+  subgraph OUTPUTS["WYJŚCIA / GRANICA DOWODU"]
+    CO --> PUMP["Sterownik pompy"]
+    CO --> MIX["Sterownik mieszacza"]
+    PUMP --> PCH["Kanał pompy"]
+    MIX --> MCH["Kanał mieszacza"]
+    FEED --> FCH["Kanał podajnika"]
+    BLOWER --> BVAL["Wartość dmuchawy"]
+    PCH -. "encoder RPDO OPEN" .-> ODISP["Dispatcher/encoder RPDO"]
+    MCH -. "encoder RPDO OPEN" .-> ODISP
+    FCH -. "encoder RPDO OPEN" .-> ODISP
+    BVAL -. "encoder RPDO OPEN" .-> ODISP
+    ODISP -. "normalny call-chain OPEN" .-> RPDO["CAN RPDO"]
+    TEST["Testy wyjść 22/22 · emulator"] -. "tylko mapa testowa" .-> RPDO
+  end
