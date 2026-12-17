@@ -72,6 +72,16 @@ flowchart TD
     RTC --> ALR
     ALR --> MODE
   end
+  subgraph SERVICE["RESET / PROFIL / SERWIS"]
+    PIN["PIN 6666 / tabela 23"] --> DEF["Default settings request · 0x0005"]
+    DEF --> HOME["Home UI · kolor modelu / 0x3728 status"]
+    DEF -. "pełne skutki resetu: OPEN" .-> PM
+    REC["Settings recovery · 0x3722/0x3723"] -. "lokalna procedura OPEN" .-> PM
+    REC -. "pomijane przez CAN RX 0x08072B38" .-> CAN
+    PROFILE["Hardware identity · 0x3500/0x3502/0x350B"] -. "wariant 1..7: OPEN/CONFLICT" .-> VARIANT["Variant selection"]
+    MASTER["Cascade master flag · 0x350C"] --> MENU["Menu resolver · class 8"]
+    MASTER --> CAS
+  end
   subgraph OUTPUTS["WYJŚCIA / GRANICA DOWODU"]
     CO --> PUMP["Sterownik pompy"]
     CO --> MIX["Sterownik mieszacza"]
