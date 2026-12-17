@@ -90,3 +90,4 @@ Czas podajnika (PID `0x226D`) w karcie classic był pokazywany, gdy sama wartoś
 | **Który tick (klasa/instancja) czyta/zapisuje który PID** (automatycznie z kodu; 228 instancji, test prawdy), PID → piszący/czytający | `graf_funkcjonalny/18_ANALIZATOR_PID_RW_2026-12-17.md`, `pid_rw_by_class_v2.csv`, `pid_readers_writers_v2.csv` (generuje `analiza/tools/fwgraph.py`) |
 | **Wyjścia: kanał → moduł → bufor ramki RPDO (bajt/bit), nadawanie przy zmianie** (61 kanałów) | `graf_funkcjonalny/19_SCIEZKA_WYJSC_KANALY_2026-12-17.md`, `output_channels_v2.csv` |
 | **Odzyskiwanie ustawień 0x3722/0x3723** (handler, licznik, SDO do node 4) | `graf_funkcjonalny/20_ODZYSKIWANIE_USTAWIEN_POLLER_2026-12-17.md` |
+| **Kaskada: zapotrzebowanie → SDO 0x3004:01 do slave (0x605..607), odczyt 0x2001:01** | `graf_funkcjonalny/21_KASKADA_ZAPOTRZEBOWANIE_SDO_2026-12-17.md` |

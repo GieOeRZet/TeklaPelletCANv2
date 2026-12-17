@@ -150,3 +150,6 @@ Każdy węzeł/krawędź z `firmware_address` ma teraz `address_base` (`runtime`
 
 ## Odzyskiwanie ustawień (G07, 2026-12-17)
 `20_ODZYSKIWANIE_USTAWIEN_POLLER_2026-12-17.md` — handler i licznik PID 0x3722/0x3723 w ticku pollera CAN.
+
+## Kaskada demand→SDO (G05, 2026-12-17)
+`21_KASKADA_ZAPOTRZEBOWANIE_SDO_2026-12-17.md` — payload SDO 0x3004:01 = dolny bajt 0x2211 lub 7.
