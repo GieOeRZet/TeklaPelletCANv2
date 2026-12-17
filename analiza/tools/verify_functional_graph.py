@@ -340,18 +340,32 @@ def main() -> None:
                 )}
             return address in cache[function_start]
 
-        ambiguous = unique = 0
-        for edge in graph["edges"]:
-            for match in re.findall(r"0x08[0-9A-Fa-f]{6}", edge.get("firmware_address") or ""):
-                address = int(match, 16)
-                runtime_ok = is_instruction(address)
-                project_ok = is_instruction(address + 0x10000)
-                if not (runtime_ok or project_ok):
-                    err(f"edge {edge['from']}->{edge['to']}: firmware_address {match} is not an instruction boundary in either base")
-                elif runtime_ok and project_ok:
-                    ambiguous += 1
-                else:
-                    unique += 1
+        # Kazdy rekord z `firmware_address` musi jawnie podac `address_base` (runtime|project|mixed|unresolved);
+        # deklarowana baza musi dawac granice instrukcji (D1 z 16_AUDYT). 'project' = runtime - 0x10000.
+        unresolved = checked = 0
+        for kind in ("nodes", "edges"):
+            for rec in graph[kind]:
+                text = rec.get("firmware_address") or ""
+                matches = re.findall(r"0x08[0-9A-Fa-f]{6}", text)
+                if not matches:
+                    continue
+                name = rec.get("id") or f"{rec.get('from')}->{rec.get('to')}"
+                base = rec.get("address_base")
+                if base not in ("runtime", "project", "mixed", "unresolved"):
+                    err(f"{kind[:-1]} {name}: firmware_address requires address_base in runtime|project|mixed|unresolved (got {base!r})")
+                    continue
+                if base == "unresolved":
+                    unresolved += 1
+                    continue
+                for match in matches:
+                    address = int(match, 16)
+                    ok = ({"runtime": is_instruction(address), "project": is_instruction(address + 0x10000)}.get(base)
+                          if base != "mixed" else (is_instruction(address) or is_instruction(address + 0x10000)))
+                    checked += 1
+                    if not ok:
+                        err(f"{kind[:-1]} {name}: {match} is not an instruction boundary in declared base {base}")
+        if unresolved:
+            warn(f"{unresolved} graph records have address_base=unresolved (OPEN, see 16_AUDYT D1)")
 
         # A slot0 target may be a valid Thumb entry even if Ghidra did not create a function record.
         snapshot_rows = read_rows(G / "scheduler_classes_v2.csv")
@@ -360,8 +374,6 @@ def main() -> None:
             code = data[address - BASE:min(address - BASE + 8, len(data))]
             if not list(md.disasm(code, address, count=1)):
                 err(f"runtime scheduler slot0 {address:#010x} cannot be decoded as Thumb code")
-        if ambiguous:
-            warn(f"{ambiguous} graph firmware addresses decode in both bases (unique-base addresses: {unique})")
     except ImportError:
         warn("Capstone is unavailable; instruction-boundary checks were skipped")
 

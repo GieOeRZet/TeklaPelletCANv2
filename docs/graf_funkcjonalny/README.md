@@ -141,3 +141,6 @@ Runtime inventory: **228 instancji / 54 klasy / 54 slot0 targetów**. Ograniczen
 
 ## Mapa PID R/W z kodu (2026-12-17)
 `18_ANALIZATOR_PID_RW_2026-12-17.md`, `pid_rw_by_class_v2.csv`, `pid_readers_writers_v2.csv` — generuje `analiza/tools/fwgraph.py`, test `analiza/tools/test_fwgraph.py` (uruchamiany w CI `graph-audit`).
+
+## Baza adresów (D1 zamknięte, 2026-12-17)
+Każdy węzeł/krawędź z `firmware_address` ma teraz `address_base` (`runtime` = adres w urządzeniu, `project` = runtime − 0x10000, `mixed`, `unresolved`) i `address_base_evidence` (AUTO_STATIC_EVIDENCE = jednoznaczna granica instrukcji / początek funkcji lub ticku; MANUAL_RE_DOC = rozstrzygnięte wg moich dokumentów RE). Stan: 72 project, 53 runtime, 1 unresolved (`home_ui` 0x08041CC9, OPEN). `verify_functional_graph.py` wymaga pola i sprawdza granicę instrukcji w deklarowanej bazie.

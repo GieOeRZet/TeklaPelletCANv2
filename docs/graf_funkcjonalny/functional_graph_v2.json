@@ -348,7 +348,9 @@
       "id": "scheduler_loop",
       "label": "Pętla schedulera / virtual slot 0",
       "layer": "runtime",
-      "firmware_address": "0x080147C8"
+      "firmware_address": "0x080147C8",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "id": "parameter_manager",
@@ -359,7 +361,9 @@
       "scheduler_vtable": "0x080A44F0",
       "scheduler_instances": 1,
       "scheduler_slot0_project": "0x08010FCE",
-      "scheduler_slot0_runtime": "0x08020FCE"
+      "scheduler_slot0_runtime": "0x08020FCE",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "id": "rtc_object",
@@ -370,7 +374,9 @@
       "scheduler_vtable": "0x080A446C",
       "scheduler_instances": 1,
       "scheduler_slot0_project": "0x08062638",
-      "scheduler_slot0_runtime": "0x08072638"
+      "scheduler_slot0_runtime": "0x08072638",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "id": "provider",
@@ -396,7 +402,9 @@
       "scheduler_vtable": "0x080A4454",
       "scheduler_instances": 1,
       "scheduler_slot0_project": "0x080104A4",
-      "scheduler_slot0_runtime": "0x080204A4"
+      "scheduler_slot0_runtime": "0x080204A4",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "id": "cascade_demands",
@@ -427,7 +435,9 @@
         "0x09",
         "0x0A"
       ],
-      "tx_adapter_gate_consumer": "0x0806E59C"
+      "tx_adapter_gate_consumer": "0x0806E59C",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "id": "lambda_module",
@@ -473,33 +483,43 @@
       "id": "alarm_api",
       "label": "Alarm API raise/clear/active/unack",
       "layer": "safety",
-      "firmware_address": "0x08015198"
+      "firmware_address": "0x08015198",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "id": "burner_supervisor",
       "label": "Nadzorca palnika · alarm interlock",
       "layer": "safety",
       "ram": "0x20020C4C",
-      "firmware_address": "0x08052B0C"
+      "firmware_address": "0x08052B0C",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "id": "fuel_alarm_logic",
       "label": "Kontrola rezerwy/braku paliwa · alarm 50/51",
       "layer": "safety",
-      "firmware_address": "0x08054162"
+      "firmware_address": "0x08054162",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "id": "boiler_alarm_logic",
       "label": "Warunki alarmów kotła · overheat/STB/pressure",
       "layer": "safety",
       "ram": "0x20020ED4",
-      "firmware_address": "0x08068EE0"
+      "firmware_address": "0x08068EE0",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "id": "local_change_publisher",
       "label": "Local/shadow change publisher · FUN_0801117C",
       "layer": "transport",
-      "firmware_address": "0x0801117C"
+      "firmware_address": "0x0801117C",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "id": "local_publish_frame",
@@ -519,7 +539,9 @@
       "required_std_id_when_not_bypassed": "0x0604",
       "queue_handle_slot": "0x200244EC",
       "queue_send_runtime": "0x08067224",
-      "gate_semantics": "The 0x0604 StdId comparison is skipped only when poller flags +0x09==0 and +0x0A==1; otherwise input StdId must equal 0x0604."
+      "gate_semantics": "The 0x0604 StdId comparison is skipped only when poller flags +0x09==0 and +0x0A==1; otherwise input StdId must equal 0x0604.",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "id": "tx_queue",
@@ -534,19 +556,25 @@
       "id": "can_tx_task",
       "label": "CanTxTask → mailbox writer",
       "layer": "transport",
-      "firmware_address": "0x080654A8"
+      "firmware_address": "0x080654A8",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "id": "alarm_history_presenter",
       "label": "Historia alarmów presenter · 20-entry list",
       "layer": "ui",
-      "firmware_address": "0x08047448"
+      "firmware_address": "0x08047448",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "id": "alarm_history_screen",
       "label": "Historia alarmów screen · detail view",
       "layer": "ui",
-      "firmware_address": "0x0805049C"
+      "firmware_address": "0x0805049C",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "id": "alarm_ack",
@@ -569,7 +597,9 @@
       "id": "factory_reset_trigger",
       "label": "PIN 6666 / 23-code table reset trigger",
       "layer": "service",
-      "firmware_address": "0x08028634"
+      "firmware_address": "0x08028634",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "id": "reset_required_indicator",
@@ -596,7 +626,9 @@
       "id": "home_ui",
       "label": "Home presenter and status indicators",
       "layer": "ui",
-      "firmware_address": "0x08041CC9"
+      "firmware_address": "0x08041CC9",
+      "address_base": "unresolved",
+      "address_base_evidence": "OPEN"
     },
     {
       "id": "cascade_master_flag",
@@ -607,7 +639,9 @@
       "id": "menu_visibility",
       "label": "Menu row capability resolver · 0x0804C178",
       "layer": "ui",
-      "firmware_address": "0x0804C178"
+      "firmware_address": "0x0804C178",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "id": "extra_tx_callers",
@@ -623,7 +657,9 @@
       "scheduler_vtable": "0x080A44A8",
       "scheduler_slot0_project": "0x08054104",
       "ram": "0x20022300",
-      "scheduler_instances": 1
+      "scheduler_instances": 1,
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "id": "fuel_store_monitor",
@@ -633,7 +669,9 @@
       "scheduler_vtable": "0x080A43B8",
       "scheduler_slot0_project": "0x0806423C",
       "ram": "0x20022238",
-      "scheduler_instances": 1
+      "scheduler_instances": 1,
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "id": "generic_queue_send",
@@ -641,7 +679,9 @@
       "layer": "transport",
       "firmware_address": "0x08057224",
       "runtime_address": "0x08067224",
-      "notes": "Generic RTOS queue-send; queue handle is passed in R0. On the CAN adapter call path, R0 is loaded from the value stored at global handle slot 0x200244EC. Other callers may pass different handles."
+      "notes": "Generic RTOS queue-send; queue handle is passed in R0. On the CAN adapter call path, R0 is loaded from the value stored at global handle slot 0x200244EC. Other callers may pass different handles.",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "id": "provider_get",
@@ -650,7 +690,9 @@
       "firmware_address": "0x0800DB30",
       "vtable_runtime": "0x080A31F0",
       "slot": 0,
-      "notes": "Reads two u16 halves through flash lookup; returns combined u32 and lookup status."
+      "notes": "Reads two u16 halves through flash lookup; returns combined u32 and lookup status.",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "id": "provider_set",
@@ -659,28 +701,36 @@
       "firmware_address": "0x0800DB78",
       "vtable_runtime": "0x080A31F0",
       "slot": 1,
-      "notes": "Typed write selectors 1..5; passes validated encoded value to flash write path."
+      "notes": "Typed write selectors 1..5; passes validated encoded value to flash write path.",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "id": "flash_lookup",
       "label": "Flash record lookup · 0x08014BBA",
       "layer": "persistence",
       "firmware_address": "0x08014BBA",
-      "notes": "Searches persistent flash table; handles sentinel 0xEEEE and status 0xAB."
+      "notes": "Searches persistent flash table; handles sentinel 0xEEEE and status 0xAB.",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "id": "flash_update",
       "label": "Flash typed write · 0x08014C14 → 0x08014CC0",
       "layer": "persistence",
       "firmware_address": "0x08014C14",
-      "notes": "Provider SET storage path after type encoding and validation."
+      "notes": "Provider SET storage path after type encoding and validation.",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "id": "flash_state",
       "label": "Flash validation/commit · 0x08014C58 / 0x08014888",
       "layer": "persistence",
       "firmware_address": "0x08014888",
-      "notes": "Validates flash area and performs flash-state transition/commit."
+      "notes": "Validates flash area and performs flash-state transition/commit.",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "id": "provider_flash_store",
@@ -1469,7 +1519,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_CAN_PANEL_PARAMETRY_2026-12-08.md §2",
       "condition": "CAN2 FIFO0; filtr programowy",
-      "firmware_address": "0x0807F9F8"
+      "firmware_address": "0x0807F9F8",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "pdo_rx",
@@ -1521,7 +1573,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_SEZON_I_TEMP_ZEWN_Z_KODU_2026-12-16.md §1-3",
       "pid": "0x215F,0x3721",
-      "firmware_address": "0x0806EA62"
+      "firmware_address": "0x0806EA62",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "season",
@@ -1531,7 +1585,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_OBIEG_CO_Z_KODU_2026-12-16.md §3; docs/RE_SEZON_I_TEMP_ZEWN_Z_KODU_2026-12-16.md §3",
       "condition": "lato + konfiguracja obiegu; dodatkowe warunki częściowo OPEN",
-      "firmware_address": "0x0806EAF0"
+      "firmware_address": "0x0806EAF0",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "pid_inputs",
@@ -1541,7 +1597,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_OBIEG_CO_Z_KODU_2026-12-16.md §1,3",
       "pid": "0x215F,0x22C9,0x22CD,0x400C,0x22C5,0x22A1,0x2016,0x2166",
-      "firmware_address": "0x0806E4E4"
+      "firmware_address": "0x0806E4E4",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "co1",
@@ -1551,7 +1609,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_OBIEG_CO_Z_KODU_2026-12-16.md §2",
       "pid": "0x22F5,0x22AD,0x22B1",
-      "firmware_address": "0x0806E6DE"
+      "firmware_address": "0x0806E6DE",
+      "address_base": "runtime",
+      "address_base_evidence": "MANUAL_RE_DOC"
     },
     {
       "from": "pid_inputs",
@@ -1561,7 +1621,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_CWU_Z_KODU_2026-12-16.md §1-4",
       "pid": "0x2110,0x2010,0x2012,0x2014,0x2212,0x2216,0x2218",
-      "firmware_address": "0x08071D38"
+      "firmware_address": "0x08071D38",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "season",
@@ -1571,7 +1633,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_CWU_Z_KODU_2026-12-16.md §4",
       "pid": "0x3729",
-      "firmware_address": "0x0806EAF0"
+      "firmware_address": "0x0806EAF0",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "cwu1",
@@ -1582,7 +1646,9 @@
       "evidence": "docs/RE_CWU_Z_KODU_2026-12-16.md §1,3",
       "condition": "brak konfiguracji/ważnego pomiaru → 0x2111=7",
       "pid": "0x2111",
-      "firmware_address": "0x08071E76"
+      "firmware_address": "0x08071E76",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "pid_inputs",
@@ -1592,7 +1658,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_BUFOR_Z_KODU_2026-12-16.md §1-4",
       "pid": "0x2112,0x2113,0x3171,0x3172,0x3173",
-      "firmware_address": "0x080264F4"
+      "firmware_address": "0x080264F4",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "buffer",
@@ -1602,7 +1670,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_BUFOR_Z_KODU_2026-12-16.md §3",
       "pid": "0x2211",
-      "firmware_address": "0x080264F4"
+      "firmware_address": "0x080264F4",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "pid_inputs",
@@ -1612,7 +1682,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_SOLAR_Z_KODU_2026-12-16.md §1-4",
       "pid": "0x2109,0x2102,0x2103",
-      "firmware_address": "0x080737A8"
+      "firmware_address": "0x080737A8",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "solar",
@@ -1622,7 +1694,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_SOLAR_Z_KODU_2026-12-16.md §2",
       "pid": "0x311C,0x3120",
-      "firmware_address": "0x080737A8"
+      "firmware_address": "0x080737A8",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "co_demand",
@@ -1632,7 +1706,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §6",
       "pid": "0x22F5",
-      "firmware_address": "0x08020CD2"
+      "firmware_address": "0x08020CD2",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "cwu_demand",
@@ -1642,7 +1718,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §6; docs/RE_CWU_Z_KODU_2026-12-16.md §3",
       "pid": "0x2111",
-      "firmware_address": "0x08020CD2"
+      "firmware_address": "0x08020CD2",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "buffer_demand",
@@ -1654,7 +1732,9 @@
       "condition": "rekord bufora; spięcie konkretnej instancji z listą agregatora wymaga dalszej weryfikacji",
       "pid": "0x2211",
       "firmware_address": "0x08020CD2",
-      "notes": "Bufor publikuje żądanie 0x2211, a agregator czyta listę odbiorników; przynależność konkretnej instancji bufora do listy używanej przez kocioł nie została jeszcze potwierdzona."
+      "notes": "Bufor publikuje żądanie 0x2211, a agregator czyta listę odbiorników; przynależność konkretnej instancji bufora do listy używanej przez kocioł nie została jeszcze potwierdzona.",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "aggregate",
@@ -1664,7 +1744,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §6",
       "condition": "program kotła 0/2 używa agregatu",
-      "firmware_address": "0x080690BA"
+      "firmware_address": "0x080690BA",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "boiler",
@@ -1675,7 +1757,9 @@
       "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §6",
       "condition": "program 0..3; brak aktywnych odbiorników → 7; limity min/max",
       "pid": "0x2004",
-      "firmware_address": "0x080690BA"
+      "firmware_address": "0x080690BA",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "boiler_setpoint",
@@ -1694,7 +1778,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §1",
       "pid": "0x2001,0x2004,0x2005,0x2006,0x2007",
-      "firmware_address": "0x08068EE0"
+      "firmware_address": "0x08068EE0",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "boiler_mode",
@@ -1705,7 +1791,9 @@
       "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §1-3",
       "condition": "kocioł zapisuje mode do BO+0xF2",
       "ram": "0x20020C4C+0xF2",
-      "firmware_address": "0x08068C72"
+      "firmware_address": "0x08068C72",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "burner",
@@ -1714,7 +1802,9 @@
       "confidence": "STRONG",
       "validation": "STATIC",
       "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §2-3",
-      "firmware_address": "0x08063240"
+      "firmware_address": "0x08063240",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "burner_selector",
@@ -1733,7 +1823,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_REGULATOR_MOCY_Z_KODU_2026-12-16.md §1; docs/RE_PALNIK_Z_KODU_2026-12-16.md §10",
       "condition": "regulator active in modulation state 5",
-      "firmware_address": "0x0806926C"
+      "firmware_address": "0x0806926C",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "power_pid",
@@ -1743,7 +1835,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_REGULATOR_MOCY_Z_KODU_2026-12-16.md §2-5",
       "pid": "0x4006,0x4005",
-      "firmware_address": "0x08026310"
+      "firmware_address": "0x08026310",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "power_out",
@@ -1754,7 +1848,9 @@
       "evidence": "docs/RE_CYKL_PALNIKA_POMIAR_2026-12-16.md §5; docs/RE_PALNIK_Z_KODU_2026-12-16.md §10",
       "condition": "moc → krzywa dmuchawy; korekta 0x2273 i lambda BO+0x156",
       "pid": "0x4005,0x2273,0x3605",
-      "firmware_address": "0x08063F24"
+      "firmware_address": "0x08063F24",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "blower_logic",
@@ -1764,7 +1860,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §4,10",
       "pid": "0x4007",
-      "firmware_address": "0x08063F24"
+      "firmware_address": "0x08063F24",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "burner_states",
@@ -1773,7 +1871,9 @@
       "confidence": "STRONG",
       "validation": "STATIC",
       "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §7-10",
-      "firmware_address": "0x0806391C"
+      "firmware_address": "0x0806391C",
+      "address_base": "runtime",
+      "address_base_evidence": "MANUAL_RE_DOC"
     },
     {
       "from": "feeder_logic",
@@ -1784,7 +1884,9 @@
       "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §7,9,10",
       "condition": "automatyczne ON/OFF; PID 0x2295 jest wyłącznie testem wyjścia",
       "pid": "0x226D",
-      "firmware_address": "0x0806391C"
+      "firmware_address": "0x0806391C",
+      "address_base": "runtime",
+      "address_base_evidence": "MANUAL_RE_DOC"
     },
     {
       "from": "co1",
@@ -1794,7 +1896,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md §5; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
       "firmware_address": "0x080702F6",
-      "condition": "CO1 constructor code PROJECT 0x080702DC calls generic pump ctor PROJECT 0x080157A0 with r0=this+0x30; parent this→live RAM 0x200208EC remains OPEN."
+      "condition": "CO1 constructor code PROJECT 0x080702DC calls generic pump ctor PROJECT 0x080157A0 with r0=this+0x30; parent this→live RAM 0x200208EC remains OPEN.",
+      "address_base": "project",
+      "address_base_evidence": "MANUAL_RE_DOC"
     },
     {
       "from": "pump_generic",
@@ -1804,7 +1908,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md §3",
       "firmware_address": "0x080596B6",
-      "condition": "FUN_0806967C (RUNTIME) loads channel pointer from this+0x08; channel+0x08 is test mode; writes channel+0x06 and channel+0x0A; loads channel vtable+0x08 (slot 2) and BLX at 0x080696B6 with r0=channel, r1=value. Concrete slot2 implementation and RPDO path remain OPEN."
+      "condition": "FUN_0806967C (RUNTIME) loads channel pointer from this+0x08; channel+0x08 is test mode; writes channel+0x06 and channel+0x0A; loads channel vtable+0x08 (slot 2) and BLX at 0x080696B6 with r0=channel, r1=value. Concrete slot2 implementation and RPDO path remain OPEN.",
+      "address_base": "project",
+      "address_base_evidence": "MANUAL_RE_DOC"
     },
     {
       "from": "co1",
@@ -1814,7 +1920,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md §5; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
       "firmware_address": "0x08070302",
-      "condition": "CO1 constructor code PROJECT 0x080702DC calls generic mixer ctor PROJECT 0x080157B8 with r0=this+0x48 and r1=this+0x2A; parent this→live RAM 0x200208EC remains OPEN."
+      "condition": "CO1 constructor code PROJECT 0x080702DC calls generic mixer ctor PROJECT 0x080157B8 with r0=this+0x48 and r1=this+0x2A; parent this→live RAM 0x200208EC remains OPEN.",
+      "address_base": "project",
+      "address_base_evidence": "MANUAL_RE_DOC"
     },
     {
       "from": "mixer_generic",
@@ -1823,7 +1931,9 @@
       "confidence": "STRONG",
       "validation": "STATIC",
       "evidence": "docs/RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md §2",
-      "firmware_address": "0x08069428"
+      "firmware_address": "0x08069428",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "rpdo_test",
@@ -1844,7 +1954,9 @@
       "evidence": "docs/RE_CAN_PANEL_PARAMETRY_2026-12-08.md §2",
       "pid": "655 PID",
       "can": "0x604",
-      "firmware_address": "0x080629FC"
+      "firmware_address": "0x080629FC",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "sdo_reply",
@@ -1882,7 +1994,9 @@
       "confidence": "STRONG",
       "validation": "STATIC",
       "evidence": "AUTONOMOUS-PASS-76-RTC-SCHEDULER-CLOSURE-2026-11-23.md; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
-      "firmware_address": "0x080147C8"
+      "firmware_address": "0x080147C8",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "scheduler_loop",
@@ -1894,7 +2008,9 @@
       "condition": "po wygaśnięciu countdown; slot0 = FUN_08010FCE; live this pointer and vptr are present in the measured scheduler vector",
       "ram": "0x20008D84",
       "firmware_address": "0x08010FCE",
-      "notes": "Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path."
+      "notes": "Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path.",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "scheduler_loop",
@@ -1906,7 +2022,9 @@
       "condition": "po wygaśnięciu countdown; slot0 = FUN_08062638; live this pointer and vptr are present in the measured scheduler vector",
       "ram": "0x20008D1C",
       "firmware_address": "0x08062638",
-      "notes": "Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path."
+      "notes": "Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path.",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "parameter_manager",
@@ -1916,7 +2034,9 @@
       "validation": "STATIC",
       "evidence": "AUTONOMOUS-PASS-17-PARAMETER-MANAGER-SCHEDULER-CLOSURE-2026-11-22.md",
       "condition": "constructor argument r1",
-      "firmware_address": "0x0800DDC0"
+      "firmware_address": "0x0800DDC0",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "parameter_manager",
@@ -1927,7 +2047,9 @@
       "evidence": "AUTONOMOUS-PASS-17-PARAMETER-MANAGER-SCHEDULER-CLOSURE-2026-11-22.md",
       "condition": "Manager constructs/owns sink 0x20008D60; local publisher and READ poller dispatch through this sink. Sink slot0 targets 0x0806E59C; adapter acceptance is conditional on poller flags.",
       "firmware_address": "0x0800DDC0",
-      "notes": "The earlier unconditional 0x0604 interpretation is superseded by the raw adapter branch condition."
+      "notes": "The earlier unconditional 0x0604 interpretation is superseded by the raw adapter branch condition.",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "pid_inputs",
@@ -1946,7 +2068,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_SEZON_I_TEMP_ZEWN_Z_KODU_2026-12-16.md §1-3",
       "pid": "0x215F,0x3721",
-      "firmware_address": "0x0806EA96"
+      "firmware_address": "0x0806EA96",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "pid_inputs",
@@ -1956,7 +2080,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_KASKADA_Z_KODU_2026-12-16.md §1-2",
       "pid": "0x350C,0x3511,0x3512,0x3513,0x3514,0x3515,0x3516,0x3517,0x3518,0x3519,0x3174",
-      "firmware_address": "0x08020530"
+      "firmware_address": "0x08020530",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "buffer",
@@ -1966,7 +2092,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_KASKADA_Z_KODU_2026-12-16.md §1-2",
       "condition": "energia 0x3174, góra 0x2112, zadana 0x2280, flagi ładowania bufora",
-      "firmware_address": "0x08020530"
+      "firmware_address": "0x08020530",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "cascade",
@@ -1976,7 +2104,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_KASKADA_Z_KODU_2026-12-16.md §1",
       "condition": "dla master/slave1..3: zapotrzebowanie bufora 0x2211, jeśli poziom bieżący >= poziom kotła; w przeciwnym razie 7",
-      "firmware_address": "0x080204A4"
+      "firmware_address": "0x080204A4",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "pump_channel",
@@ -2033,7 +2163,9 @@
       "condition": "constructor 0x080103EC calls base scheduler constructor at 0x08014824 from 0x080103F6 with r1=30; base ctor stores +4=1 reload, +5=30 countdown and registers via 0x0801478C; slot0 0x080629FC; live this pointer and vptr are present in the measured scheduler vector",
       "ram": "0x2002466C",
       "firmware_address": "0x080147C8",
-      "notes": "Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path."
+      "notes": "Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path.",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "can_poller",
@@ -2044,7 +2176,9 @@
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-10-PASS-08-CAN-OBJECT-GRAPH-2026-11-22.md; RAW_PACKET7_OPEN1_P4.txt",
       "condition": "vptr 0x080A4568 slot0 → 0x080629FC; +0x14=0x20008D60, +0x18=0x20008D84 (PASS 09)",
       "ram": "0x2002466C",
-      "firmware_address": "0x080629FC"
+      "firmware_address": "0x080629FC",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "pdo_rx",
@@ -2150,7 +2284,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md §1",
       "condition": "raise 0x08015198; clear 0x08015104; active bit16 0x0801516C; pending-ack bit17 0x08015134",
-      "firmware_address": "0x08015198"
+      "firmware_address": "0x08015198",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "fuel_alarm_logic",
@@ -2161,7 +2297,9 @@
       "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md §3; docs/RE_PALNIK_Z_KODU_2026-12-16.md §2",
       "condition": "0x3601 < 0x3603 → alarm50; 0x3601 < 0x3604 → alarm51; strict unsigned thresholds",
       "pid": "0x3601,0x3602,0x3603,0x3604",
-      "firmware_address": "0x08054162"
+      "firmware_address": "0x08054162",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "boiler_alarm_logic",
@@ -2171,7 +2309,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md; docs/RE_PALNIK_Z_KODU_2026-12-16.md §1",
       "condition": "boiler overheat alarm2 (>90/<88°C), STB alarm5, pressure alarm53",
-      "firmware_address": "0x08068EE0"
+      "firmware_address": "0x08068EE0",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "weather_sensor",
@@ -2181,7 +2321,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md §3",
       "condition": "outside sensor alarm36 and battery alarm250 after delay; exact sensor-mode semantics partly OPEN",
-      "firmware_address": "0x080186AE"
+      "firmware_address": "0x080186AE",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "alarm_registry",
@@ -2191,7 +2333,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md §2; docs/RE_PALNIK_Z_KODU_2026-12-16.md §11",
       "condition": "active bit16 for alarm codes 4,6,51,200,201",
-      "firmware_address": "0x08052B0C"
+      "firmware_address": "0x08052B0C",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "burner_supervisor",
@@ -2201,7 +2345,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md §2; docs/RE_PALNIK_Z_KODU_2026-12-16.md §11",
       "condition": "any blocking active alarm → FUN_08053840; state 10 Alarm; alarm50 alone does not stop burner",
-      "firmware_address": "0x08053840"
+      "firmware_address": "0x08053840",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "alarm_registry",
@@ -2211,7 +2357,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md; docs/RE_PALNIK_Z_KODU_2026-12-16.md §1",
       "condition": "active or pending-ack alarm2/5, or active alarm53, can force boiler mode0; active=bit16, pending ack=bit17",
-      "firmware_address": "0x08068EE0"
+      "firmware_address": "0x08068EE0",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "parameter_manager",
@@ -2221,7 +2369,9 @@
       "validation": "STATIC",
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-14-RUNTIME-CALLBACK-BRIDGE-2026-11-22.md; PASS 20",
       "condition": "manager slot0 FUN_08010FCE invokes local-change/shadow publisher FUN_0801117C",
-      "firmware_address": "0x08010FCE"
+      "firmware_address": "0x08010FCE",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "local_change_publisher",
@@ -2231,7 +2381,9 @@
       "validation": "STATIC",
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/PARAMETER-SIDECAR-SYNC-CLOSURE-05-2026-11-22.md; docs/graf_funkcjonalny/04_TX_PUBLICATION_PATH_AUDIT.md",
       "condition": "StdId 0x0584, DLC8, command0x42; tracked local/shadow changes",
-      "firmware_address": "0x0801117C"
+      "firmware_address": "0x0801117C",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "local_change_publisher",
@@ -2242,7 +2394,9 @@
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-14-RUNTIME-CALLBACK-BRIDGE-2026-11-22.md; PASS 17",
       "condition": "loads this+0x7180 and dispatches sink slot0; sink slot0 resolves statically to 0x0806E59C. Successful acceptance depends on poller[+0x09/+0x0A].",
       "firmware_address": "0x0801117C",
-      "notes": "Call chain is statically connected; exact runtime flags for the measured 0x0584 event are not captured."
+      "notes": "Call chain is statically connected; exact runtime flags for the measured 0x0584 event are not captured.",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "publication_sink",
@@ -2253,7 +2407,9 @@
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-09-OPEN1-RUNTIME-CLOSURE-2026-11-22.md; PASS 17",
       "condition": "sink 0x20008D60 vptr 0x080A4544 slot0 → FUN_0806E59C",
       "ram": "0x20008D60",
-      "firmware_address": "0x0806E59C"
+      "firmware_address": "0x0806E59C",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "tx_adapter",
@@ -2265,7 +2421,9 @@
       "condition": "Adapter loads the queue handle value from global slot 0x200244EC and passes it as R0 to queue-send 0x08057224. The slot address is confirmed; the pointer value/underlying RTOS queue object is not resolved here.",
       "ram": "0x200244EC",
       "firmware_address": "0x0806E59C",
-      "notes": "Raw Thumb bytes at RAW 0x6E59C show literal 0x200244EC, LDR of the stored handle and BL to runtime 0x08067224. The adapter path is statically linked to the CAN queue-handle slot."
+      "notes": "Raw Thumb bytes at RAW 0x6E59C show literal 0x200244EC, LDR of the stored handle and BL to runtime 0x08067224. The adapter path is statically linked to the CAN queue-handle slot.",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "local_publish_frame",
@@ -2286,7 +2444,9 @@
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/CAN-WRITE-ATTACK-01-2026-11-22.md; docs/RE_CAN_PANEL_PARAMETRY_2026-12-08.md",
       "condition": "CanMessagesToTransmit → CanTxTask",
       "ram": "0x200244EC",
-      "firmware_address": "0x080654A8"
+      "firmware_address": "0x080654A8",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "can_tx_task",
@@ -2296,7 +2456,9 @@
       "validation": "STATIC",
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/CAN-WRITE-ATTACK-01-2026-11-22.md",
       "condition": "0x08061734 programs CAN2 TX mailbox; CAN2 transport node represents shared RX/TX hardware",
-      "firmware_address": "0x08061734"
+      "firmware_address": "0x08061734",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "sdo_poll",
@@ -2306,7 +2468,9 @@
       "validation": "STATIC",
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-09-OPEN1-RUNTIME-CLOSURE-2026-11-22.md; AUTONOMOUS-10-PASS-08-CAN-OBJECT-GRAPH-2026-11-22.md",
       "condition": "READ builder 0x08062AE4 creates StdId 0x0604/0x40 then BLX [poller+0x14]=sink",
-      "firmware_address": "0x08062AE4"
+      "firmware_address": "0x08062AE4",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "alarm_registry",
@@ -2318,7 +2482,9 @@
       "condition": "20 entries × 12 B; 0x4010+i register, 0x4024+i event time, 0x4038+i confirm time; next 0x404C, count 0x404D",
       "ram": "0x20021E90",
       "pid": "0x4010..0x404D",
-      "firmware_address": "0x08047448"
+      "firmware_address": "0x08047448",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "alarm_history_presenter",
@@ -2328,7 +2494,9 @@
       "validation": "STATIC",
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-51-ALARMS-2026-11-23.md; data/ui_model/alarms.json",
       "condition": "one entry per view; date conversion 0x08049370 (Unix epoch UTC)",
-      "firmware_address": "0x0805049C"
+      "firmware_address": "0x0805049C",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "alarm_ack",
@@ -2371,7 +2539,9 @@
       "condition": "PIN 6666 (or one of 23 table values) sets PID 0x0005 storage to 1; flag expires after 61 ticks",
       "pid": "0x0005",
       "ram": "0x20021FA7",
-      "firmware_address": "0x08028634"
+      "firmware_address": "0x08028634",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "default_settings_request",
@@ -2403,7 +2573,9 @@
       "condition": "0x3728 != 0 shows bitmap156 at (400,143); 0 hides it",
       "pid": "0x3728",
       "ram": "0x20021FA8",
-      "firmware_address": "0x0802D2C0"
+      "firmware_address": "0x0802D2C0",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "settings_recovery",
@@ -2414,7 +2586,9 @@
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-52-HOME-RTC-TOOLS-2026-11-23.md",
       "condition": "RX handler 0x08072B38 skips PIDs 0x3722 and 0x3723",
       "pid": "0x3722,0x3723",
-      "firmware_address": "0x08072B38"
+      "firmware_address": "0x08072B38",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "settings_recovery",
@@ -2445,7 +2619,9 @@
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-52-HOME-RTC-TOOLS-2026-11-23.md",
       "condition": "menu class 8 (Kaskada) visible when 0x350C != 0",
       "pid": "0x350C",
-      "firmware_address": "0x0804C178"
+      "firmware_address": "0x0804C178",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "cascade_master_flag",
@@ -2467,7 +2643,9 @@
       "condition": "base scheduler ctor callsite 0x080802EA; vptr 0x080A4460; slot0 0x0805E3C4; exact this→RAM identity cross-referenced to 0x200208EC remains to be confirmed; containing constructor function is unexecuted/orphan in functions.csv (CO1 pointer-only/transitive; CWU/buffer/solar/fuel monitor in orphan dead-strict range); active instance registration not established; four live objects share vptr 0x080A4460 and slot0 0x0805E3C4; only the first is mapped as CO1; other three circuit labels remain unresolved",
       "ram": "0x200208EC",
       "firmware_address": "0x0805E3C4",
-      "notes": "vtable slot0 and base-ctor raw callsite are static candidates, but no executed constructor path or this→RAM identity proof. Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path."
+      "notes": "vtable slot0 and base-ctor raw callsite are static candidates, but no executed constructor path or this→RAM identity proof. Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path.",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "scheduler_loop",
@@ -2479,7 +2657,9 @@
       "condition": "base scheduler ctor callsite 0x0801FDA6; vptr 0x080A44B4; slot0 0x08061D38; exact this→RAM identity cross-referenced to 0x20022148 remains to be confirmed; smallest containing constructor function is marked executed=1 in functions.csv; exact this→RAM identity remains to be confirmed; live this pointer and vptr are present in the measured scheduler vector",
       "ram": "0x20022148",
       "firmware_address": "0x08061D38",
-      "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open. Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path."
+      "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open. Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path.",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "scheduler_loop",
@@ -2491,7 +2671,9 @@
       "condition": "base scheduler ctor callsite 0x0801FE00; vptr 0x080A4418; slot0 0x080164F4; exact this→RAM identity cross-referenced to 0x20022090 remains to be confirmed; smallest containing constructor function is marked executed=1 in functions.csv; exact this→RAM identity remains to be confirmed; live this pointer and vptr are present in the measured scheduler vector",
       "ram": "0x20022090",
       "firmware_address": "0x080164F4",
-      "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open. Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path."
+      "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open. Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path.",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "scheduler_loop",
@@ -2503,7 +2685,9 @@
       "condition": "base scheduler ctor callsite 0x0801FD7E; vptr 0x080A4574; slot0 0x08063798; exact this→RAM identity and instance RAM remains to be confirmed; smallest containing constructor function is marked executed=1 in functions.csv; exact this→RAM identity remains to be confirmed; live instance this=0x200221E0",
       "firmware_address": "0x08063798",
       "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open. Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path.",
-      "ram": "0x200221E0"
+      "ram": "0x200221E0",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "scheduler_loop",
@@ -2514,7 +2698,9 @@
       "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md; docs/graf_funkcjonalny/scheduler_instances_v2.csv; docs/graf_funkcjonalny/scheduler_classes_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz",
       "condition": "base scheduler ctor callsite 0x080257A6; vptr 0x080A4508; slot0 0x0805967C; exact this→RAM identity and instance RAM remains to be confirmed; eight live instances; all four CO-class parents, boiler, CWU (two), and solar offsets resolve to these exact RAM objects",
       "firmware_address": "0x0805967C",
-      "notes": "Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path."
+      "notes": "Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path.",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "scheduler_loop",
@@ -2525,7 +2711,9 @@
       "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md; docs/graf_funkcjonalny/scheduler_instances_v2.csv; docs/graf_funkcjonalny/scheduler_classes_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz",
       "condition": "base scheduler ctor callsite 0x080257C0; vptr 0x080A44CC; slot0 0x08059428; exact this→RAM identity and instance RAM remains to be confirmed; five live instances; four CO-class parents and boiler offsets resolve to these exact RAM objects",
       "firmware_address": "0x08059428",
-      "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open. Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path."
+      "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open. Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path.",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "scheduler_loop",
@@ -2537,7 +2725,9 @@
       "condition": "base scheduler ctor callsite 0x080257E2; vptr 0x080A44FC; slot0 0x0805926C; exact this→RAM identity cross-referenced to 0x20020FEC remains to be confirmed; live this pointer and vptr are present in the measured scheduler vector",
       "ram": "0x20020FEC",
       "firmware_address": "0x0805926C",
-      "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open. Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path."
+      "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open. Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path.",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "scheduler_loop",
@@ -2549,7 +2739,9 @@
       "condition": "base scheduler ctor callsite 0x0801FE56; vptr 0x080A44A8; slot0 0x08054104; exact this→RAM identity and instance RAM remains to be confirmed; smallest containing constructor function is marked executed=1 in functions.csv; exact this→RAM identity remains to be confirmed; live instance this=0x20022300",
       "firmware_address": "0x08054104",
       "notes": "vtable slot0 and active constructor callsite are static/emulator-indexed evidence; exact this→RAM mapping remains open. Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path.",
-      "ram": "0x20022300"
+      "ram": "0x20022300",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "fuel_monitor",
@@ -2559,7 +2751,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md",
       "condition": "FUN_08054104 runs every tick; every 10th call invokes FUN_08054162 for alarm 50/51",
-      "firmware_address": "0x08054162"
+      "firmware_address": "0x08054162",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "scheduler_loop",
@@ -2571,7 +2765,9 @@
       "condition": "base ctor callsite 0x0801DD32; vptr 0x080A43B8; slot0 0x0806423C; live instance this=0x20022238; constructor-to-this path remains a separate static question",
       "firmware_address": "0x0806423C",
       "notes": "Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path.",
-      "ram": "0x20022238"
+      "ram": "0x20022238",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "fuel_store_monitor",
@@ -2581,7 +2777,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md",
       "condition": "alarm 151 from digital input; alarm 150 after commanded motor cycles without max sensor",
-      "firmware_address": "0x0806423C"
+      "firmware_address": "0x0806423C",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "cwu1",
@@ -2591,7 +2789,9 @@
       "validation": "STATIC",
       "evidence": "docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md; raw constructors 0x0800FD98/0x0800FDB2/0x0800FDBA",
       "condition": "CWU1 constructor creates generic pump subobjects at this+0x24 and this+0x3C; exact absolute RAM and channel pointer remain OPEN",
-      "firmware_address": "0x0800FDB2"
+      "firmware_address": "0x0800FDB2",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "solar",
@@ -2601,7 +2801,9 @@
       "validation": "STATIC",
       "evidence": "docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md; raw constructor 0x0800FD78/0x0800FD8A",
       "condition": "solar constructor creates generic pump subobject at this+0x24; exact absolute RAM and channel pointer remain OPEN",
-      "firmware_address": "0x0800FD8A"
+      "firmware_address": "0x0800FD8A",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "local_publish_frame",
@@ -2612,7 +2814,9 @@
       "evidence": "analiza/tools/publish_probe.py; docs/graf_funkcjonalny/04_TX_PUBLICATION_PATH_AUDIT.md §8",
       "condition": "One 20B record with StdId 0x0584/command 0x42 observed at generic queue-send after Language 0→7. Probe did not capture caller PC/LR or R0; event attribution to adapter remains runtime OPEN.",
       "firmware_address": "0x08057224",
-      "notes": "publish_probe measured the 0x0584/0x42 record at generic queue-send after Language 0→7, but did not capture PC/LR/R0. Static analysis now establishes a conditional publisher→sink→adapter route and the adapter's queue-handle slot; the specific measured event's caller/handle remains unproven."
+      "notes": "publish_probe measured the 0x0584/0x42 record at generic queue-send after Language 0→7, but did not capture PC/LR/R0. Static analysis now establishes a conditional publisher→sink→adapter route and the adapter's queue-handle slot; the specific measured event's caller/handle remains unproven.",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "generic_queue_send",
@@ -2624,7 +2828,9 @@
       "condition": "For the adapter callsite only, R0 is the handle value loaded from global RAM slot 0x200244EC. This identifies the handle slot, not the underlying RTOS queue object's address.",
       "firmware_address": "0x08057224",
       "ram": "0x200244EC",
-      "notes": "Do not generalize this edge to all generic queue-send callers; 0x08056A1C and 0x08056A44 are separate callsites."
+      "notes": "Do not generalize this edge to all generic queue-send callers; 0x08056A1C and 0x08056A44 are separate callsites.",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "extra_tx_callers",
@@ -2634,7 +2840,9 @@
       "validation": "STATIC",
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-125-EXTRA-TX-CALLERS-NEGATIVE-CLOSURE-2026-11-23.md; functions.csv; docs/graf_funkcjonalny/04_TX_PUBLICATION_PATH_AUDIT.md §8",
       "condition": "0x08056A1C is in FUN_08056A04: creates a queue handle and calls with NULL data; no CAN frame fields observed. 0x08056A44 is an unclassified B.W transfer with no recovered function body. Neither is assigned CAN producer semantics.",
-      "firmware_address": "0x08056A1C,0x08056A44"
+      "firmware_address": "0x08056A1C,0x08056A44",
+      "address_base": "project",
+      "address_base_evidence": "MANUAL_RE_DOC"
     },
     {
       "from": "fuel_monitor",
@@ -2644,7 +2852,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
       "condition": "monitor tick checks fuel sensor/reserve conditions; exact absolute this pointer remains OPEN",
-      "firmware_address": "0x08054104"
+      "firmware_address": "0x08054104",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "fuel_alarm_logic",
@@ -2654,7 +2864,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md",
       "condition": "alarm 50 (fuel sensor) and 51 (fuel reserve/related condition)",
-      "firmware_address": "0x08054104"
+      "firmware_address": "0x08054104",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "burner_supervisor",
@@ -2664,7 +2876,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md; docs/RE_PALNIK_Z_KODU_2026-12-16.md §2,11",
       "condition": "burner supervision raises/clears alarms 4, 6, 200, 201 and 203; alarm 4/6 confirmation state affects restart guard",
-      "firmware_address": "0x08062BF6"
+      "firmware_address": "0x08062BF6",
+      "address_base": "runtime",
+      "address_base_evidence": "MANUAL_RE_DOC"
     },
     {
       "from": "burner_states",
@@ -2674,7 +2888,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §3,9-11",
       "condition": "burner state machine raises alarms 139, 140 and 131; alarm 139 after third failed ignition, 140 after flame watchdog, 131 after max shutdown timeout",
-      "firmware_address": "0x080632E4"
+      "firmware_address": "0x080632E4",
+      "address_base": "runtime",
+      "address_base_evidence": "MANUAL_RE_DOC"
     },
     {
       "from": "boiler_alarm_logic",
@@ -2684,7 +2900,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md; docs/RE_PALNIK_Z_KODU_2026-12-16.md §1",
       "condition": "boiler-side alarm conditions include alarms 1, 2, 3, 5 and 53; alarm 2/5 active or unconfirmed gates burner mode",
-      "firmware_address": "0x08068EE0"
+      "firmware_address": "0x08068EE0",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "cwu1",
@@ -2694,7 +2912,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_CWU_Z_KODU_2026-12-16.md §1",
       "condition": "alarm 30 for CWU sensor status 1/2; clears for valid status or disabled CWU",
-      "firmware_address": "0x08071DD4"
+      "firmware_address": "0x08071DD4",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "buffer",
@@ -2704,7 +2924,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_BUFOR_Z_KODU_2026-12-16.md §1",
       "condition": "alarm 31 for buffer top sensor and 32 for bottom sensor; clears when status valid or buffer not configured",
-      "firmware_address": "0x080266B8"
+      "firmware_address": "0x080266B8",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "solar",
@@ -2714,7 +2936,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_SOLAR_Z_KODU_2026-12-16.md §4",
       "condition": "alarms 40/41/42 for T1/T2/T3 sensor status; alarm 43 is clear-only in current code evidence",
-      "firmware_address": "0x08073898"
+      "firmware_address": "0x08073898",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "fuel_store_monitor",
@@ -2724,7 +2948,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
       "condition": "fuel store monitor alarms 150 and 151",
-      "firmware_address": "0x0806423C"
+      "firmware_address": "0x0806423C",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "season",
@@ -2734,7 +2960,9 @@
       "validation": "STATIC",
       "evidence": "docs/RE_SEZON_I_TEMP_ZEWN_Z_KODU_2026-12-16.md; docs/RE_ALARMY_WARUNKI_2026-12-14.md",
       "condition": "external temperature input validity conditions include alarm 36/250; seasonal predicate is separate from sensor alarm state",
-      "firmware_address": "0x080286AE"
+      "firmware_address": "0x080286AE",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "provider",
@@ -2762,7 +2990,9 @@
       "validation": "STATIC",
       "evidence": "AUTONOMOUS-PASS-84-PROVIDER-FLASH-PERSISTENCE-2026-11-23.md",
       "condition": "two 16-bit flash lookups are combined into one 32-bit value; sentinel 0xEEEE and status 0xAB handled",
-      "firmware_address": "0x08014BBA"
+      "firmware_address": "0x08014BBA",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "flash_lookup",
@@ -2781,7 +3011,9 @@
       "validation": "STATIC",
       "evidence": "AUTONOMOUS-PASS-84-PROVIDER-FLASH-PERSISTENCE-2026-11-23.md",
       "condition": "type selectors 1..5; typed encoding; FUN_08014C14 -> FUN_08014CC0",
-      "firmware_address": "0x08014C14"
+      "firmware_address": "0x08014C14",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "flash_update",
@@ -2818,7 +3050,9 @@
       "validation": "STATIC",
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/presenter_map.csv; docs/graf_funkcjonalny/14_SERVICE_RESET_AND_PROFILE_AUDIT.md §1.4",
       "condition": "T2:0x0134 → PID 0x3723; presenter setter 0x0803D4A4; storage 0x20024672",
-      "firmware_address": "0x0803D4A4"
+      "firmware_address": "0x0803D4A4",
+      "address_base": "runtime",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "settings_recovery_command",
@@ -2858,7 +3092,9 @@
       "firmware_address": "0x080147C8",
       "ram": "0x200248DC",
       "condition": "increment once after processing scheduler list",
-      "evidence": "analiza/firmware/FW2213TK-ghidra/decompiled.c FUN_080147C8; canonical BIN literal at PROJECT 0x08014820 resolves to RAM 0x200248DC"
+      "evidence": "analiza/firmware/FW2213TK-ghidra/decompiled.c FUN_080147C8; canonical BIN literal at PROJECT 0x08014820 resolves to RAM 0x200248DC",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "scheduler_tick_counter",
@@ -2869,7 +3105,9 @@
       "firmware_address": "0x0805926C",
       "ram": "0x200248DC",
       "condition": "FUN_0805926C returns unless counter modulo 600 equals 0; this is 600 scheduler passes, not a confirmed wall-clock interval",
-      "evidence": "analiza/firmware/FW2213TK-ghidra/decompiled.c FUN_0805926C; canonical BIN LDR at 0x08059270 resolves literal 0x08059424 to RAM 0x200248DC"
+      "evidence": "analiza/firmware/FW2213TK-ghidra/decompiled.c FUN_0805926C; canonical BIN LDR at 0x08059270 resolves literal 0x08059424 to RAM 0x200248DC",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "scheduler_loop",
@@ -2880,7 +3118,9 @@
       "evidence": "analiza/firmware/FW2213TK-ghidra/decompiled.c :: FUN_0800F288; raw vtable at 0x080A440C; direct startup callsite 0x08000CA6; docs/graf_funkcjonalny/scheduler_instances_v2.csv; docs/graf_funkcjonalny/scheduler_classes_v2.csv; analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz",
       "condition": "FUN_0800F288 calls base scheduler ctor FUN_08014824(param_1,30) at PROJECT 0x0800F29C; final vptr 0x080A440C slot0 = Thumb 0x08068A69 → boiler tick 0x08068A68; exact constructor this→RAM 0x20020ED4 remains OPEN; live instance this=0x20020ED4; runtime identity is measured, constructor argument trace remains distinct",
       "firmware_address": "0x0800F29C",
-      "notes": "Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path."
+      "notes": "Runtime membership is MEASURED in one deterministic emulator snapshot; this does not prove all configuration variants or every constructor call path.",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "boiler",
@@ -2890,7 +3130,9 @@
       "validation": "STATIC",
       "evidence": "analiza/firmware/FW2213TK-ghidra/decompiled.c :: FUN_0800F288 calls FUN_080157A0(param_1+0xD0); parent final vptr slot0 identifies boiler class",
       "condition": "generic pump subobject at parent this+0xD0; generic constructor does not initialize pump+0x08 channel pointer; exact parent this→RAM remains OPEN",
-      "firmware_address": "0x0800F2BE"
+      "firmware_address": "0x0800F2BE",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "boiler",
@@ -2900,7 +3142,9 @@
       "validation": "STATIC",
       "evidence": "analiza/firmware/FW2213TK-ghidra/decompiled.c :: FUN_0800F288 calls FUN_080157B8(param_1+0xE8,param_1+0x82); parent final vptr slot0 identifies boiler class",
       "condition": "generic mixer subobject at parent this+0xE8; constructor stores parent this+0x82 as measurement pointer at mixer+0x1C, not output channel; exact parent this→RAM remains OPEN",
-      "firmware_address": "0x0800F2CA"
+      "firmware_address": "0x0800F2CA",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "boiler",
@@ -2910,7 +3154,9 @@
       "validation": "STATIC",
       "evidence": "analiza/firmware/FW2213TK-ghidra/decompiled.c :: FUN_0800F288 calls FUN_080157D8(param_1+0x118,...)",
       "condition": "power PID subobject at parent this+0x118; exact parent this→RAM remains OPEN",
-      "firmware_address": "0x0800F2DC"
+      "firmware_address": "0x0800F2DC",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "burner_real_validation",
@@ -2920,7 +3166,9 @@
       "validation": "REAL_DEVICE",
       "evidence": "docs/RE_CYKL_PALNIKA_POMIAR_2026-12-16.md (pomiar na kotle, rekorder HA); docs/RE_PALNIK_Z_KODU_2026-12-16.md §7-§9",
       "condition": "jeden przebieg schedulera (przyrost 0x200248DC / tik palnika) = 0,1 s: stan 2 trwal 120 s = 0x2290*600 = 1200 tikow; stan 7 = 10 s = 101 tikow; nieudane rozpalanie 600 s = 6001 tikow; alarm 140 po 306 s = 3001 tikow",
-      "firmware_address": "0x08063C04"
+      "firmware_address": "0x08063C04",
+      "address_base": "runtime",
+      "address_base_evidence": "MANUAL_RE_DOC"
     },
     {
       "from": "scheduler_snapshot",
@@ -3404,7 +3652,9 @@
       "condition": "Adapter reads poller object 0x2002466C: byte +0x09 must be 0 and byte +0x0A must be 1 to bypass the StdId 0x0604 comparison.",
       "ram": "0x2002466C",
       "firmware_address": "0x0806E59C",
-      "notes": "The poller state at the time of the observed local publication has not been captured."
+      "notes": "The poller state at the time of the observed local publication has not been captured.",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     },
     {
       "from": "tx_adapter",
@@ -3416,7 +3666,9 @@
       "condition": "Adapter passes a 20B frame and the handle loaded from global slot 0x200244EC to generic queue-send.",
       "firmware_address": "0x0806E59C",
       "ram": "0x200244EC",
-      "notes": "Queue handle slot is known; handle value and underlying RTOS queue object address are not."
+      "notes": "Queue handle slot is known; handle value and underlying RTOS queue object address are not.",
+      "address_base": "project",
+      "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     }
   ],
   "known_gaps": [

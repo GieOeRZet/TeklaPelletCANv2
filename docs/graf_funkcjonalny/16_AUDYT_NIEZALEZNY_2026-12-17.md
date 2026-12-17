@@ -34,3 +34,6 @@ Graf jest rzetelny: rozdziela dowód statyczny, emulatorowy i z kotła, jawnie o
 2. Liczby 54/69/51/13 są w walidatorze na sztywno — przy rozszerzeniu inwentarza łatwo o fałszywy alarm; wyliczać z danych.
 3. `functional_graph_v2.mmd` jest ręcznym przeglądem, nie eksportem JSON (nowych krawędzi nie obejmuje); generować z JSON.
 4. Luka z `known_gaps`: brak automatycznego R/W PID dla wszystkich ticków — to etap 2 w `docs/PLAN_GRAF_FUNKCJONALNY_2026-12-17.md` (`fwgraph.py`), który ma być sprawdzany tym weryfikatorem.
+
+## Aktualizacja: D1 naprawione
+Dodano `address_base` do wszystkich rekordów z `firmware_address` (72 project / 53 runtime / 1 unresolved) oraz regułę w `verify_functional_graph.py` (brak pola = błąd; adres musi być granicą instrukcji w deklarowanej bazie). Dziesięć adresów nierozstrzygalnych automatycznie przypisano ręcznie wg RE (np. 0x080596B6 = projektowa forma runtime 0x080696B6, setter pompy).
