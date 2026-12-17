@@ -72,6 +72,26 @@ Surowy listing canonical BIN (RUNTIME addresses, PROJECT = RUNTIME − 0x10000):
 - **Korekta RAW PACKET 7:** `0x1E` jest wartością początkowego countdown, a nie okresem reload. PASS 43 rozdzielił te pola poprawnie; odczyt instrukcji base constructor potwierdza +4=1 i +5=30.
 - Base constructor ma **54** surowe odwołania BL/B.W w canonical BIN do RUNTIME `0x08024824`, przypisane do **47** zakresów funkcji z `functions.csv`. Pełna lista callsite'ów: `scheduler_base_ctor_xrefs.csv`. To nie jest 54 obiektów: kilka funkcji ma wiele wywołań, a raw scan nie rozstrzyga jeszcze, które callsite'y są aktywnymi konstruktorami instancji.
 
+### Dodatkowe klasy scheduler-derived zidentyfikowane przez vtable slot0
+
+Raw scan 54 callsite'ów base ctor i vptr stores pozwala powiązać kolejne klasy z metodą slot0. Dla każdej poniższej pozycji potwierdzono callsite do base scheduler ctor oraz vptr store na bazie obiektu. Adresy callsite i funkcji podano jako PROJECT; vtable jest wskaźnikiem RUNTIME.
+
+| Klasa/obiekt | RAM z analizy podsystemu | Callsite base ctor (PROJECT) | Vtable (RUNTIME) | Slot0 (PROJECT) | Status RAM |
+|---|---:|---:|---:|---:|---|
+| CO1 | `0x200208EC` | `0x080702EA` | `0x080A4460` | `0x0805E3C4` | instancja CO1 znana; dokładne this→RAM do potwierdzenia |
+| CWU1 | `0x20022148` | `0x0800FDA6` | `0x080A44B4` | `0x08061D38` | instancja CWU1 znana; dokładne this→RAM do potwierdzenia |
+| Bufor | `0x20022090` | `0x0800FE00` | `0x080A4418` | `0x080164F4` | instancja bufora znana; dokładne this→RAM do potwierdzenia |
+| Solar | OPEN | `0x0800FD7E` | `0x080A4574` | `0x08063798` | klasa/tick potwierdzone; RAM OPEN |
+| Sterownik pompy generycznej | OPEN | `0x080157A6` | `0x080A4508` | `0x0805967C` | klasa/tick potwierdzone; RAM OPEN |
+| Sterownik mieszacza generycznego | OPEN | `0x080157C0` | `0x080A44CC` | `0x08059428` | klasa/tick potwierdzone; RAM OPEN |
+| Regulator mocy PID | `0x20020FEC` | `0x080157E2` | `0x080A44FC` | `0x0805926C` | obiekt regulatora znany; dokładne this→RAM do potwierdzenia |
+| Monitor paliwa | OPEN | `0x0800FE56` | `0x080A44A8` | `0x08054104` | klasa/tick potwierdzone; RAM OPEN |
+
+Dla monitora paliwa slot0 `0x08054104` działa co tick; co 10 wywołań wywołuje `0x08054162` (alarmy 50/51). Dla regulatora mocy slot0 `0x0805926C` odpowiada funkcji kroku PID. Dla CO/CWU/bufora/solaru/pompy/mieszacza slot0 pokrywa się z tickami opisanymi w odpowiednich dokumentach RE.
+
+**Ograniczenie:** base ctor rejestruje obiekt, ale obecna tabela nie dowodzi jeszcze, że RAM pointer z backupu/RE jest dokładnie tym samym `this` przekazanym w danym callsite. Nie należy traktować nieznanego RAM jako braku obiektu; to brak pełnego startup pointer trace.
+
+
 ## 4. Obiekty funkcjonalne, których nie wolno jeszcze utożsamiać z rejestracją schedulerową
 
 Poniższe obiekty i ticki są rozpoznane w analizie logiki, ale dokumentacja źródłowa zebrana w tym audycie nie pokazuje kompletnego łańcucha: konstruktor → base scheduler constructor → wpis na liście. Są więc **kandydatami do dalszego sprawdzenia**, a nie dodatkowymi potwierdzonymi wpisami:
@@ -109,7 +129,7 @@ Wynik ma być zapisany jako tabela maszynowa CSV/JSON z polami: `object_id, ram,
 - Nie zmieniono firmware ani kodu aplikacji.
 - Ten audyt nie zastępuje pełnego grafu funkcjonalnego; zamyka tylko definicję tego, co obecnie można uczciwie nazwać potwierdzonym obiektem schedulera.
 
-## 7. Źródła wewnętrzne\n\n- `docs/graf_funkcjonalny/scheduler_base_ctor_xrefs.csv` — 54 raw BL/B.W references to the scheduler base constructor, with containing function ranges.
+## 7. Źródła wewnętrzne\n\n- `docs/graf_funkcjonalny/scheduler_base_ctor_xrefs.csv` — 54 raw BL/B.W references to the scheduler base constructor, with containing function ranges.\n- `docs/graf_funkcjonalny/scheduler_vtable_candidates.csv` — 69 candidate vptr stores/slot0 pointers associated with those callsites; candidate classification, not a count of objects.
 
 - `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-17-PARAMETER-MANAGER-SCHEDULER-CLOSURE-2026-11-22.md`
 - `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-76-RTC-SCHEDULER-CLOSURE-2026-11-23.md`
