@@ -77,3 +77,5 @@ Stan pompy solarnej `0x311C/0x3120` jest odrębny od generycznego kanału wyjśc
 - `ui_menu_page_widget_v1.mmd` — diagram Mermaid warstwy UI.
 
 Warstwa UI jest celowo osobna od grafu logiki kotła. Root selector, runtime class, access level i installation capability są czterema różnymi pojęciami i nie zostały połączone w jedną uproszczoną etykietę.
+
+- `07_PROVIDER_SLOT4.md` — analiza slotu providera +0x10 na podstawie PASS 132/133; funkcja init/reset-like, ale typ obiektu i callback target pozostają OPEN.
