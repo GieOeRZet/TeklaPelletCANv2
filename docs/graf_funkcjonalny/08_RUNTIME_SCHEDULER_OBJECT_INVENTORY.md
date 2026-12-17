@@ -1,6 +1,6 @@
 # 08 — Audyt inwentarza obiektów runtime i schedulera
 
-**Stan:** częściowy audyt dowodowy; nie jest kompletnym spisem obiektów.
+**Stan:** częściowy audyt statyczny uzupełniony o pełny inwentarz 228 instancji z jednej migawki RAM emulatora; semantyka 39 klas pozostaje otwarta.
 **Firmware:** `FW2213TK_kopia.bin`, SHA-256 `1d679d6810cfb44a4c1d862d67552b7220f3edeb3a2807f3067d46185d0c5071`.
 **Zakres:** tylko rejestracja do globalnego schedulera i obiekty, których cykl życia można powiązać z konkretnym konstruktorem, adresem RAM, vtable i metodą slot 0.
 
@@ -8,7 +8,7 @@
 
 Trzy obiekty mają bezpośrednio potwierdzony pełny łańcuch instancji RAM: parameter manager `0x20008D84`, RTC `0x20008D1C` i CAN poller `0x2002466C`. Dodatkowo potwierdzono klasę schedulowaną kotła: konstruktor `FUN_0800F288` jest wywołany ze startupu, wywołuje base ctor i ustawia vptr, którego slot0 wskazuje tick kotła `0x08068A68`; dokładne `this→RAM 0x20020ED4` pozostaje OPEN. Osiem pozostałych klas scheduler-derived (CWU1, bufor, solar, generic pump, generic mixer, power PID, fuel monitor, fuel-store monitor) ma callsite base ctor i vtable slot0 w funkcjach oznaczonych `executed=1`. CO1 pozostaje kandydatem z constructor function `executed=0`/dead=przechodnio; jego aktywna rejestracja jest OPEN.
 
-Nie ma obecnie podstaw, by publikować kompletną liczbę obiektów planisty jako 227. Ta liczba pozostaje wcześniejszym szacunkiem/zakresem pracy, a nie zweryfikowanym wynikiem enumeracji. Nie wolno wyprowadzać liczby instancji z liczby funkcji, klas, rekordów parametrów ani liczby obiektów widocznych w mapie RAM.
+Wniosek o braku pełnej liczby obiektów jest historyczny i został superseded przez deterministyczną migawkę RAM emulatora (commit 6442e33a). W tej konkretnej konfiguracji po rozruchu wektor schedulera zawiera **228 unikalnych instancji i 54 klasy vptr**. To liczba zmierzona dla jednego stanu emulatora, nie maksymalna liczba obiektów możliwych we wszystkich konfiguracjach. Nie wyprowadzamy jej z liczby funkcji ani konstruktorów — wynika z enumeracji wskaźników w wektorze runtime.
 
 ## 2. Mechanizm schedulera — potwierdzony wspólny szkielet
 
@@ -143,9 +143,9 @@ Poniższe obiekty mają rozpoznane ticki i RAM, ale nie mają dowodu, że ich cy
 | Obiekt | RAM | Tick/metoda | Stan |
 |---|---:|---:|---|
 
-| Palnik | `0x20020C4C` | `0x08062B0C` | OPEN — tick sterowany z logiki kotła; scheduler registration niepotwierdzona |
+| Palnik | `0x20020C4C` | `0x08062B0C` | MEASURED/EMULATED — obiekt znajduje się w wektorze schedulera w migawce; konstruktor/ścieżka rejestracji nadal OPEN |
 
-CO1 jest ujęty w tabeli klas z §3: slot0/vtable i raw constructor callsite są widoczne, ale constructor function ma executed=0 i dead=przechodnio. Z tego powodu pozostaje OPEN, a nie potwierdzoną scheduler instance.
+CO1 jest ujęty w tabeli klas z §3: statyczny constructor callsite ma executed=0 i dead=przechodnio, więc sama ścieżka konstruktora pozostaje OPEN. Późniejsza migawka runtime zmienia jednak wniosek o członkostwie: cztery obiekty z vptr 0x080A4460 i slot0 0x0805E3C4 znajdują się w wektorze schedulera. Pierwszy jest mapowany jako CO1; trzech pozostałych nie nazywamy automatycznie CO2–CO4.
 
 ## 5. Następna procedura enumeracji — bez zgadywania
 
@@ -197,3 +197,87 @@ CO1's scheduler vtable is `0x080A4460`, slot0 RUNTIME `0x0806E3C4` (PROJECT `0x0
 - generic mixer at `this+0x48` (RUNTIME callsite `0x08080302`, constructor `0x080257B8`), passing `this+0x2A` as its second argument.
 
 Both generic child constructors call base scheduler constructor with interval argument 30; base fields are reload=1 and initial countdown=30. This closes **class composition** for CO1. The CO1 constructor cluster has no direct BL xref to its entry and the constructor `this) is not mapped conclusively to RAM `0x200208EC`; therefore SCHED-004 remains OPEN for exact instance registration/absolute child RAM, not for the relative layout.
+
+
+## 7. Reconciliacja z pełną migawką RAM schedulera (2026-12-17)
+
+### 7.1. Skąd pochodzi liczba 228
+
+Pliki:
+- `analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/graf/ram_after_boot.bin.gz` — deterministyczny zrzut 256 KB RAM emulatora.
+- `analiza/tools/fwgraph_snapshot.py` — rozruch 700 tików, następnie 8 rund heartbeat BIG 0x56/0x57 z wait(500 ms), zapis gzip z mtime=0.
+- `analiza/tools/fwgraph_inventory.py` — enumeracja wskaźników z wektora schedulera.
+- `scheduler_instances_v2.csv` — 228 rekordów instancji.
+- `scheduler_classes_v2.csv` — 54 rekordy klas vptr.
+
+Adresy struktury zostały uzgodnione z kodem:
+- scheduler state: 0x200246E8;
+- vector base: state + 8 = 0x200246F0;
+- begin: vector + 4 = 0x200246F4;
+- end: vector + 8 = 0x200246F8.
+  
+`FUN_08014764` inicjalizuje wektor pod state+8; `FUN_0801478C` dopisuje obiekt przez pole +8 i aktualizuje end; `FUN_080147C8` iteruje od begin do end i wywołuje slot0 po wygaśnięciu countdown. Enumeracja używa więc tej samej struktury, którą wykorzystuje kod schedulera.
+
+### 7.2. Wynik migawki
+
+| Miara | Wynik |
+|---|---:|
+| Unikalne wskaźniki this w wektorze | 228 |
+| Klasy vptr | 54 |
+| Unikalne cele slot0 | 51 |
+| Instancje z przypisaną rolą | 15 |
+| Instancje bez przypisanej roli | 213 |
+| Klasy bez role_hint | 39 |
+| reload = 1 | 228 |
+| countdown snapshot = 1 | 227 |
+| countdown snapshot = 208 | 1 |
+
+Wartość countdown jest chwilowym stanem migawki, nie okresem zadania. Okres przebiegu schedulera 0,1 s pochodzi z osobnego pomiaru na prawdziwym kotle; outer caller `FUN_080147C8` nadal nie jest rozpoznany.
+
+### 7.3. Reconciliacja klas z analizą statyczną
+
+- 54 klasy vptr z migawki;
+- 64 unikalne vptr w 69 wierszach statycznego `scheduler_vtable_candidates.csv`;
+- 48 vptr występuje w obu zbiorach;
+- 6 vptr obecnych w migawce nie występuje w statycznym skanie kandydatów: `0x0808B810`, `0x0808B7A0`, `0x080A440C`, `0x080A1BB0`, `0x080A1BC4`, `0x08099488`;
+- 16 statycznych kandydatów nie występuje w tej migawce.
+
+To nie jest automatycznie błąd: statyczny skan kandydatów i pojedynczy runtime snapshot mają różne zakresy. Sześć brakujących vptr wymaga odtworzenia ścieżek tworzenia/rejestracji; szesnaście nieobserwowanych kandydatów może być warunkowych lub nieaktywnych w tej konfiguracji.
+
+### 7.4. Potwierdzone członkostwo i kompozycja obiektów
+
+**Palnik:** this=0x20020C4C, vptr=0x080A1BB0, slot0=0x08062B0C. Palnik jest członkiem wektora w tej migawce. To supersedes wcześniejszy wniosek „scheduler registration niepotwierdzona”; nadal OPEN pozostaje dokładny konstruktor lub ścieżka, która dodała go do listy.
+
+**Kocioł:** this=0x20020ED4, vptr=0x080A440C, slot0=0x08068A68. Zgodne z klasą kotła i kompozycją konstruktora FUN_0800F288. Migawka potwierdza live RAM pointer; nie jest to to samo co bezpośredni trace argumentu this w callsite konstruktora.
+
+**Klasa CO:** cztery instancje:
+- 0x200208EC — znana jako CO1;
+- 0x200209C4;
+- 0x20020A9C;
+- 0x20020B74.
+
+Każda ma vptr 0x080A4460 i slot0 0x0805E3C4. Dla każdej instancji:
+- pump = parent + 0x30 — wszystkie cztery adresy występują jako vptr 0x080A4508;
+- mixer = parent + 0x48 — wszystkie cztery adresy występują jako vptr 0x080A44CC.
+
+Pozostałe obiekty potomne domykają pełną liczność:
+- boiler 0x20020ED4: pump +0xD0, mixer +0xE8, power PID +0x118;
+- CWU 0x20022148: dwie pompy +0x24 i +0x3C;
+- solar 0x200221E0: pompa +0x24.
+
+Wynik: dokładnie 8/8 instancji generic pump i 5/5 instancji generic mixer ma adresy zgodne z kompozycją rodziców. To potwierdza adresy obiektów potomnych w snapshotcie. Nie potwierdza jeszcze przypisania konkretnych kanałów wyjściowych ani nazw CO2–CO4.
+
+### 7.5. Dwa największe skupiska nierozpoznanych klas
+
+- vptr 0x080A1CA0: 61 instancji, slot0 0x0800DABA. Kandydat konstruktora FUN_0800F1DC ustawia ten vptr i rejestruje obiekt przez base ctor. Slot0 0x0800DABA nie ma osobnego wpisu funkcji w aktualnym functions.txt; wypada dokładnie na granicy końca FUN_0800D9EE. Nie przypisujemy nazwy semantycznej przed disasemblacją tego entry.
+- vptr 0x080A1BD8: 48 instancji, slot0 FUN_0800EBC4. Ciało odczytuje provider GET przez obiekt +0x20, używa selektora +0x24 i zapisuje wartość/stan w obiekcie. To silny trop klasy provider-backed, ale bez pełnego crosswalk konstruktora i pól pozostaje bez nazwy funkcjonalnej.
+
+Pozostałe klasy również wymagają analizy slot0 i pól obiektu; liczba klas nie jest równoznaczna z liczbą rozpoznanych podsystemów.
+
+### 7.6. Granice dowodowe
+
+- MEASURED/EMULATED oznacza obecność obiektu w jednym wektorze RAM emulatora; nie jest pomiarem na prawdziwym kotle.
+- Snapshot nie dowodzi, że każda konfiguracja kotła tworzy identyczny zestaw instancji.
+- Membership w schedulerze nie identyfikuje automatycznie konkretnego callsite konstruktora.
+- 51 unikalnych slot0 targetów nie oznacza 51 rozpoznanych funkcji; część entry nie ma funkcji w Ghidra export.
+- Outer caller, semantyka większości 39 klas i mapowanie wyjść pozostają OPEN.
