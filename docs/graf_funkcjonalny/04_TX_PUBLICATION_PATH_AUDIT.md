@@ -91,7 +91,7 @@ Ponowny raw scan canonical BIN rozdzielił **generyczny queue-send** od konkretn
 
 1. Funkcja `0x08067224` (RUNTIME; PROJECT `0x08057224`) ma trzy bezpośrednie callsite'y:
    - RUNTIME `0x08066A1C` — wewnątrz TouchGFX `OSWrappers` `0x08066A04` (semafor/kolejka vsync);
-   - RUNTIME `0x08066A44` — mały helper/stub używany przez warstwę TouchGFX;
+   - RUNTIME `0x08066A44` — mały helper/stub poza ustaloną ścieżką CAN; jego dokładny konsument nie jest tu przypisany;
    - RUNTIME `0x0807E604` — wewnątrz CAN adaptera `0x0807E59C`.
 2. Jedyny znaleziony literal load wartości uchwytu `0x200244EC` jest w adapterze, pod RUNTIME `0x0807E5FA`. To wspiera przypisanie adapter → CanMessagesToTransmit, ale nie dowodzi, że każdy caller `0x08067224` używa tej kolejki.
 3. `publish_probe.py` hookuje `0x08067224`, kopiuje 20 B spod R1 i ustawia R0=1. **Nie odczytuje ani nie filtruje R0 (queue handle)**. Wynik eksperymentu dowodzi więc: po zmianie Language rekord z StdId `0x0584`/command `0x42` pojawił się przy wywołaniu generycznego queue-send. Nie dowodzi, że rekord trafił do uchwytu `0x200244EC`.
