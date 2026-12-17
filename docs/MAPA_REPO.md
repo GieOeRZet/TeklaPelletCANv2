@@ -844,12 +844,12 @@ Pliki: 3472 (dokumentów: 640, pozostałych: 2832).
 | `17_EVIDENCE_CLOSURE_MATRIX_2026-12-17.md` | Reconciliacja dowodów i rejestru luk grafu funkcjonalnego — 2026-12-17 | 14 KB |
 | `18_ANALIZATOR_PID_RW_2026-12-17.md` | 18. Automatyczna mapa odczytów/zapisów PID z kodu (fwgraph.py) — 2026-12-17 | 4 KB |
 | `19_SCIEZKA_WYJSC_KANALY_2026-12-17.md` | 19. Normalna ścieżka wyjść: kanał → moduł → ramka RPDO (G03) — 2026-12-17 | 5 KB |
-| `20_ODZYSKIWANIE_USTAWIEN_POLLER_2026-12-17.md` | 20. Odzyskiwanie ustawień (PID 0x3722/0x3723) — handler i licznik (G07) — 2026-12-17 | 3 KB |
-| `21_KASKADA_ZAPOTRZEBOWANIE_SDO_2026-12-17.md` | 21. Kaskada: wyliczone zapotrzebowanie → SDO do slave'ów (G05) — 2026-12-17 | 3 KB |
+| `20_ODZYSKIWANIE_USTAWIEN_POLLER_2026-12-17.md` | 20. Odzyskiwanie ustawień (PID 0x3722/0x3723) — handler i licznik (G07) — 2026-12-17 | 4 KB |
+| `21_KASKADA_ZAPOTRZEBOWANIE_SDO_2026-12-17.md` | 21. Kaskada: wyliczone zapotrzebowanie → SDO do slave'ów (G05) — 2026-12-17 | 5 KB |
 | `22_PUBLIKACJA_LOKALNA_TRACE_2026-12-17.md` | 22. Publikacja lokalnej zmiany parametru → adapter TX → kolejka (G06) — 2026-12-17 | 3 KB |
 | `23_KATALOG_PID_RUNTIME_KLASY_2026-12-17.md` | 23. Katalog PID ↔ rekordy runtime ↔ klasy sidecar i guardy zapisu (G08) — 2026-12-17 | 2 KB |
 | `24_ALARMY_RESET_PAMIECI_RTC_2026-12-17.md` | 24. Menedżer alarmów: reset pamięci (PID 0x404E), źródło next/count, wskaźnik RTC (G10) — 2026-12-17 | 3 KB |
-| `25_KATALOG_PRODUCENTOW_ALARMOW_2026-12-17.md` | 25. Katalog producentów alarmów (G09) — 2026-12-17 | 2 KB |
+| `25_KATALOG_PRODUCENTOW_ALARMOW_2026-12-17.md` | 25. Katalog producentów alarmów (G09) — 2026-12-17 | 3 KB |
 | `26_KONFIGURACJA_PROFIL_RESET_KODY_2026-12-17.md` | 26. Konfiguracja panelu: profil/moduły CAN, żądanie ustawień domyślnych, kody (G11) — 2026-12-17 | 4 KB |
 | `27_MAGAZYN_PALIWA_MONITOR_WEJSCIA_2026-12-17.md` | 27. Monitor magazynu paliwa zewnętrznego: obiekt RAM i wskaźniki kanałów (G12) — 2026-12-17 | 2 KB |
 | `28_AGREGATOR_LISTA_ODBIORNIKOW_2026-12-17.md` | 28. Lista odbiorników agregatora kotła: czy bufor jest elementem (G04) — 2026-12-17 | 2 KB |
@@ -857,7 +857,7 @@ Pliki: 3472 (dokumentów: 640, pozostałych: 2832).
 | `30_PROVIDERY_WEJSCIA_I_WYJSCIA_MODULOW_2026-12-17.md` | 30. Providery: kanały wejściowe/wyjściowe modułów CAN i ich węzły (G16) — 2026-12-17 | 2 KB |
 | `31_UZYCIE_PID_W_CALEJ_BINARCE_2026-12-17.md` | 31. Użycie PID w całej binarce, nie tylko w tickach (G02) — 2026-12-17 | 2 KB |
 | `32_ZEWNETRZNY_WOLAJACY_SCHEDULERA_2026-12-17.md` | 32. Zewnętrzny wołający pętli schedulera: zadanie RTOS sterujące (G01) — 2026-12-17 | 2 KB |
-| `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 20 KB |
+| `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 22 KB |
 | `STATUS.md` | STATUS grafu funkcjonalnego FW2213TK (GENEROWANY - nie edytowac) | 4 KB |
 
 ### `docs/zrzuty_karta_dev/przeglad_1do1/`
