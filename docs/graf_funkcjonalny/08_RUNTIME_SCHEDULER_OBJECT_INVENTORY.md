@@ -6,7 +6,7 @@
 
 ## 1. Wynik audytu
 
-Trzy obiekty mają bezpośrednio potwierdzony statyczny łańcuch konstruktor → base scheduler constructor → rejestracja → slot 0: parameter manager `0x20008D84`, RTC `0x20008D1C` i CAN poller `0x2002466C`. Dodatkowo cztery klasy (generic pump, generic mixer, power PID, fuel-store monitor) mają callsite base ctor w funkcjach oznaczonych `executed=1` oraz vtable slot0. Pięć kolejnych klas (CO1, CWU1, bufor, solar, fuel monitor) ma raw callsite/vtable, ale ich zawierające funkcje są oznaczone jako orphan/unexecuted; ich aktywna rejestracja pozostaje OPEN.
+Trzy obiekty mają bezpośrednio potwierdzony łańcuch instancji: parameter manager `0x20008D84`, RTC `0x20008D1C` i CAN poller `0x2002466C`. Dodatkowo osiem klas scheduler-derived (CWU1, bufor, solar, generic pump, generic mixer, power PID, fuel monitor, fuel-store monitor) ma callsite base ctor i vtable slot0 w funkcjach oznaczonych `executed=1`. CO1 pozostaje jedynym znanym kandydatem z constructor function `executed=0`/dead=przechodnio; jego aktywna rejestracja jest OPEN.
 
 Nie ma obecnie podstaw, by publikować kompletną liczbę obiektów planisty jako 227. Ta liczba pozostaje wcześniejszym szacunkiem/zakresem pracy, a nie zweryfikowanym wynikiem enumeracji. Nie wolno wyprowadzać liczby instancji z liczby funkcji, klas, rekordów parametrów ani liczby obiektów widocznych w mapie RAM.
 
@@ -70,7 +70,7 @@ Surowy listing canonical BIN (RUNTIME addresses, PROJECT = RUNTIME − 0x10000):
 - Przed BL konstruktor ustawia `r1=30`; base constructor zapisuje `object+0x05 = 30` (initial countdown) oraz `object+0x04 = 1` (reload period), ustawia base vptr i rejestruje obiekt przez `0x0801478C`.
 - Pochodny konstruktor ustawia vptr `0x080A4568`; slot0 = `0x080629FC`.
 - **Korekta RAW PACKET 7:** `0x1E` jest wartością początkowego countdown, a nie okresem reload. PASS 43 rozdzielił te pola poprawnie; odczyt instrukcji base constructor potwierdza +4=1 i +5=30.
-- Base constructor ma **54** surowe odwołania BL/B.W w canonical BIN do RUNTIME `0x08024824`, przypisane do **47** zakresów funkcji z `functions.csv`. Pełna lista callsite'ów: `scheduler_base_ctor_xrefs.csv`. To nie jest 54 obiektów: kilka funkcji ma wiele wywołań, a raw scan nie rozstrzyga jeszcze, które callsite'y są aktywnymi konstruktorami instancji.
+- Base constructor ma **54** surowe odwołania BL/B.W w canonical BIN do RUNTIME `0x08024824`, przypisane do **54 najmniejszych zakresów funkcji** z `functions.csv`; 52 mają `executed=1`, dwa `executed=0` (CO1 i NVM). Pełna lista callsite'ów: `scheduler_base_ctor_xrefs.csv`. Raw scan nie jest liczbą obiektów.
 
 ### Dodatkowe klasy scheduler-derived zidentyfikowane przez vtable slot0
 
@@ -79,16 +79,16 @@ Raw scan 54 callsite'ów base ctor i vptr stores pozwala powiązać kolejne klas
 | Klasa/obiekt | RAM z analizy podsystemu | Callsite base ctor (PROJECT) | Vtable (RUNTIME) | Slot0 (PROJECT) | Status rejestracji |
 |---|---:|---:|---:|---:|---|
 | CO1 | `0x200208EC` | `0x080702EA` | `0x080A4460` | `0x0805E3C4` | OPEN: constructor ptr-only, executed=0; this→RAM niepotwierdzone |
-| CWU1 | `0x20022148` | `0x0800FDA6` | `0x080A44B4` | `0x08061D38` | OPEN: parent orphan/dead-strict, executed=0 |
-| Bufor | `0x20022090` | `0x0800FE00` | `0x080A4418` | `0x080164F4` | OPEN: parent orphan/dead-strict, executed=0 |
-| Solar | OPEN | `0x0800FD7E` | `0x080A4574` | `0x08063798` | OPEN: parent orphan/dead-strict, executed=0 |
-| Sterownik pompy generycznej | OPEN | `0x080157A6` | `0x080A4508` | `0x0805967C` | STRONG: base ctor callsite in executed function `0x08014850`; RAM OPEN |
-| Sterownik mieszacza generycznego | OPEN | `0x080157C0` | `0x080A44CC` | `0x08059428` | STRONG: base ctor callsite in executed function `0x08014850`; RAM OPEN |
-| Regulator mocy PID | `0x20020FEC` | `0x080157E2` | `0x080A44FC` | `0x0805926C` | STRONG: base ctor callsite in executed function `0x08014850`; this→RAM do potwierdzenia |
-| Monitor paliwa | OPEN | `0x0800FE56` | `0x080A44A8` | `0x08054104` | OPEN: parent orphan/dead-strict, executed=0 |
+| CWU1 | `0x20022148` | `0x0800FDA6` | `0x080A44B4` | `0x08061D38` | STRONG: constructor parent `0x0800FD98` executed=1; exact this→RAM remains OPEN |
+| Bufor | `0x20022090` | `0x0800FE00` | `0x080A4418` | `0x080164F4` | STRONG: constructor parent `0x0800FDE8` executed=1; exact this→RAM remains OPEN |
+| Solar | OPEN | `0x0800FD7E` | `0x080A4574` | `0x08063798` | STRONG: constructor parent `0x0800FD78` executed=1; exact this→RAM remains OPEN |
+| Sterownik pompy generycznej | OPEN | `0x080157A6` | `0x080A4508` | `0x0805967C` | STRONG: constructor `0x080157A0` executed=1, five direct callers; RAM OPEN |
+| Sterownik mieszacza generycznego | OPEN | `0x080157C0` | `0x080A44CC` | `0x08059428` | STRONG: constructor `0x080157B8` executed=1; RAM OPEN |
+| Regulator mocy PID | `0x20020FEC` | `0x080157E2` | `0x080A44FC` | `0x0805926C` | STRONG: constructor `0x080157D8` executed=1; this→RAM do potwierdzenia |
+| Monitor paliwa | OPEN | `0x0800FE56` | `0x080A44A8` | `0x08054104` | STRONG: constructor parent `0x0800FE50` executed=1; exact this→RAM remains OPEN |
 | Monitor zasobnika paliwa | OPEN | `0x0800DD32` | `0x080A43B8` | `0x0806423C` | STRONG: constructor function executed=1, caller=1; RAM/channel OPEN |
 
-Dla monitora paliwa slot0 `0x08054104` odpowiada analizie alarmów 50/51, ale jego constructor parent jest orphan/dead-strict, więc nie przypisuję mu aktywnej rejestracji. Dla regulatora mocy slot0 `0x0805926C` odpowiada funkcji kroku PID. Pump/mixer/power PID/fuel-store monitor mają constructor callsites w funkcjach oznaczonych `executed=1`; dla CO/CWU/bufora/solaru/fuel monitor callsite'y pozostają kandydatami.
+Dla monitora paliwa slot0 `0x08054104` odpowiada analizie alarmów 50/51; jego constructor function jest oznaczona `executed=1`. Dla regulatora mocy slot0 `0x0805926C` odpowiada funkcji kroku PID, a constructor function również ma `executed=1`. Wszystkie pozycje w tabeli poza CO1 mają executed=1; dokładne this→RAM dla klas bez znanego adresu nadal OPEN.
 
 **Ograniczenie:** base ctor rejestruje obiekt, ale obecna tabela nie dowodzi jeszcze, że RAM pointer z backupu/RE jest dokładnie tym samym `this` przekazanym w danym callsite. Nie należy traktować nieznanego RAM jako braku obiektu; to brak pełnego startup pointer trace.
 
@@ -102,7 +102,7 @@ Poniższe obiekty mają rozpoznane ticki i RAM, ale nie mają dowodu, że ich cy
 | Kocioł | `0x20020ED4` | `0x08068A68` | OPEN — brak potwierdzonego base ctor / vtable slot0 / wpisu do listy |
 | Palnik | `0x20020C4C` | `0x08062B0C` | OPEN — tick sterowany z logiki kotła; scheduler registration niepotwierdzona |
 
-CO1, CWU1, bufor, solar i fuel monitor są ujęte w tabeli klas z §3: ich slot0/vtable oraz raw constructor callsite są widoczne, ale constructor parent jest orphan/unexecuted. Z tego powodu pozostają OPEN, a nie potwierdzonymi scheduler instances.
+CO1 jest ujęty w tabeli klas z §3: slot0/vtable i raw constructor callsite są widoczne, ale constructor function ma executed=0 i dead=przechodnio. Z tego powodu pozostaje OPEN, a nie potwierdzoną scheduler instance.
 
 ## 5. Następna procedura enumeracji — bez zgadywania
 
@@ -129,8 +129,8 @@ Wynik ma być zapisany jako tabela maszynowa CSV/JSON z polami: `object_id, ram,
 ## 7. Źródła wewnętrzne
 
 - `docs/graf_funkcjonalny/scheduler_base_ctor_xrefs.csv` — 54 raw BL/B.W references to the scheduler base constructor, with containing function ranges.
-- `docs/graf_funkcjonalny/scheduler_vtable_candidates.csv` — 69 candidate vptr stores/slot0 pointers associated with those callsites; candidate classification, not a count of objects.
-- `docs/graf_funkcjonalny/scheduler_objects_v1.csv` — 12 pozycji: 7 STRONG/STATIC i 5 OPEN/STATIC.
+- `docs/graf_funkcjonalny/scheduler_vtable_candidates.csv` — 69 candidate vptr stores/slot0 pointers associated with those callsites; 67 są w funkcjach executed=1; 51 unikalnych slot0 targetów; to nie jest liczba obiektów.
+- `docs/graf_funkcjonalny/scheduler_objects_v1.csv` — 12 pozycji: 11 STRONG/STATIC i 1 OPEN/STATIC.
 
 - `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-17-PARAMETER-MANAGER-SCHEDULER-CLOSURE-2026-11-22.md`
 - `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-76-RTC-SCHEDULER-CLOSURE-2026-11-23.md`
