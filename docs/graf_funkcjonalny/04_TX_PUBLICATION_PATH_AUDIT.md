@@ -46,9 +46,9 @@ To jest niezgodne z przypisaniem tej samej funkcji jako nadajnika ramki `0x0584)
 
 ## 4. Dodatkowy kontekst
 
-- `0x0806E59C` ma bezpośredniego caller'a queue-send `0x0806E604`.
-- CAN-WRITE-ATTACK wskazuje również innych direct callers `0x08056A1C` i `0x08056A44` dla `0x08057224`.
-- To są kandydaci do prześledzenia w ścieżce publikacji, ale żaden nie jest automatycznie przypisany do `0x0584/0x42`.
+- `0x0806E59C` ma bezpośredniego caller'a queue-send `0x0806E604` (RUNTIME `0x0807E604`).
+- Pozostali bezpośredni callerzy `0x08057224` (`0x08056A1C` i `0x08056A44`, PROJECT) należą do TouchGFX OSWrappers / generycznych helperów kolejki, a nie do udowodnionej ścieżki CAN.
+- `0x08067224` jest generyczną funkcją wysyłania do kolejki RTOS; sama jej obecność nie identyfikuje kolejki CAN.
 - PASS 20/125/124 opisują machine-level local-write → publication → CAN bridge jako CLOSED. Ten status należy zachować jako CLAIMED_BY_PRIOR_PASS, ale bieżący audyt kwalifikuje exact adapter/caller path jako CONFLICT/OPEN do czasu niezależnego trace'u. **Frame content + queue insertion = MEASURED/EMULATED; exact caller path = disputed.**
 
 ## 5. Zaktualizowany graf — bez fałszywego skrótu
@@ -83,3 +83,25 @@ Nie łączyć obu ścieżek przed uzyskaniem trace'u caller PC.
 | queue → CanTxTask → hardware CAN2 | STRONG |
 
 To jest korekta poziomu dowodu, nie odrzucenie pomiaru ramki. Pomiar 0x0584/0x42 pozostaje ważny; cofnięte zostaje wyłącznie nieudowodnione przypisanie konkretnego adaptera.
+
+
+## 8. Audyt tożsamości kolejki — korekta 2026-12-17
+
+Ponowny raw scan canonical BIN rozdzielił **generyczny queue-send** od konkretnej kolejki CAN:
+
+1. Funkcja `0x08067224` (RUNTIME; PROJECT `0x08057224`) ma trzy bezpośrednie callsite'y:
+   - RUNTIME `0x08066A1C` — wewnątrz TouchGFX `OSWrappers` `0x08066A04` (semafor/kolejka vsync);
+   - RUNTIME `0x08066A44` — mały helper/stub używany przez warstwę TouchGFX;
+   - RUNTIME `0x0807E604` — wewnątrz CAN adaptera `0x0807E59C`.
+2. Jedyny znaleziony literal load wartości uchwytu `0x200244EC` jest w adapterze, pod RUNTIME `0x0807E5FA`. To wspiera przypisanie adapter → CanMessagesToTransmit, ale nie dowodzi, że każdy caller `0x08067224` używa tej kolejki.
+3. `publish_probe.py` hookuje `0x08067224`, kopiuje 20 B spod R1 i ustawia R0=1. **Nie odczytuje ani nie filtruje R0 (queue handle)**. Wynik eksperymentu dowodzi więc: po zmianie Language rekord z StdId `0x0584`/command `0x42` pojawił się przy wywołaniu generycznego queue-send. Nie dowodzi, że rekord trafił do uchwytu `0x200244EC`.
+4. `publish_probe_trace.py` rejestruje R0–R3 przy queue-send oraz wejścia do publishera i adaptera, więc może rozstrzygnąć to rozróżnienie. **Nie został uruchomiony w tym audycie**; nie dopisuję wyniku z góry.
+
+### Zaktualizowana interpretacja
+
+- `frame 0x0584/0x42 → generic queue-send 0x08067224`: **MEASURED / EMULATED**.
+- `generic queue-send → queue 0x200244EC` dla lokalnej publikacji: **OPEN** (R0 nie został zarejestrowany w publish_probe).
+- `adapter 0x0807E59C → queue 0x200244EC`: **STRONG / STATIC**; adapter sprawdza wejściowy StdId `0x0604`.
+- `TouchGFX OSWrappers → 0x08067224`: **STRONG / STATIC**, ale nie jest to dowód producenta CAN.
+
+To obniża wyłącznie pewność co do **tożsamości kolejki** w eksperymencie lokalnej publikacji. Nie unieważnia zaobserwowanej zawartości 20-bajtowego rekordu.
