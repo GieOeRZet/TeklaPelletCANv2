@@ -43,3 +43,23 @@ Decyzja kierunkowa 2026-12-17 (pomysł właściciela). Cel: jeden graf z dowodam
 
 ## 7. Aktualizacja 2026-12-17 (wieczór)
 Na gałęzi pojawił się gotowy, ręcznie zbudowany graf (`docs/graf_funkcjonalny/`, 90 węzłów, 143 relacje, poziomy dowodu). Zakres etapów 1–6 z tego planu zostaje: graf jest bazą, a brakujące elementy (automatyczne R/W PID dla wszystkich ticków — luka wskazana w jego `known_gaps`) uzupełnia `fwgraph.py` weryfikowany niezależnym `verify_functional_graph.py`. Audyt: `docs/graf_funkcjonalny/16_AUDYT_NIEZALEZNY_2026-12-17.md`.
+
+
+## Aktualizacja postępu — 2026-12-17
+
+### G01 Scheduler — częściowo domknięty
+
+- Zamiast niezweryfikowanego szacunku ~227 mamy 228 unikalnych instancji z deterministycznej migawki RAM emulatora.
+- 54 klasy vptr, 51 unikalnych slot0 targetów, 15 znanych ról, 213 instancji bez roli.
+- Weryfikacja obejmuje wektor 0x200246F0, begin/end 0x200246F4/0x200246F8, wskaźniki this, vptr, Thumb slot0, reload/countdown oraz zgodność CSV z surową migawką i firmware.
+- Cztery obiekty klasy CO mają potwierdzone live pompy i mieszacze; wszystkie 8 pomp i 5 mieszaczy zostały przypisane do rodziców przez dokładne offsety RAM.
+- Palnik jest potwierdzony jako członek schedulera w snapshotcie. Jego konstruktor/ścieżka rejestracji nadal OPEN.
+- Nadal OPEN: outer caller FUN_080147C8, semantyka większości klas/slot0, 6 vptrów nieobecnych w static candidate scan, warianty konfiguracji kotła.
+
+### Następny etap — analiza slot0 zamiast dopisywania nazw
+
+Priorytet:
+1. Disasemblować slot0 0x0800DABA (61 instancji, vptr 0x080A1CA0) i odtworzyć konstruktor FUN_0800F1DC wraz z callerami.
+2. Zbudować crosswalk 48 instancji vptr 0x080A1BD8 / FUN_0800EBC4 do PID, provider GET i pól obiektu.
+3. Rozpoznać 6 vptrów runtime nieobecnych w statycznym skanie.
+4. Dopiero po tych krokach przypisywać nazwy funkcjonalne pozostałym klasom.
