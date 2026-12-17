@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3433 (dokumentów: 624, pozostałych: 2809).
+Pliki: 3438 (dokumentów: 625, pozostałych: 2813).
 
 ## Dokumenty (.md, .txt)
 
@@ -842,6 +842,7 @@ Pliki: 3433 (dokumentów: 624, pozostałych: 2809).
 | `15_GRAPH_CONSISTENCY_AUDIT.md` | 15 — Audyt spójności grafu v2 i eksportów | 17 KB |
 | `16_AUDYT_NIEZALEZNY_2026-12-17.md` | Niezależny audyt grafu funkcjonalnego (2026-12-17) | 5 KB |
 | `17_EVIDENCE_CLOSURE_MATRIX_2026-12-17.md` | Reconciliacja dowodów i rejestru luk grafu funkcjonalnego — 2026-12-17 | 13 KB |
+| `18_ANALIZATOR_PID_RW_2026-12-17.md` | 18. Automatyczna mapa odczytów/zapisów PID z kodu (fwgraph.py) — 2026-12-17 | 3 KB |
 | `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 17 KB |
 
 ### `docs/zrzuty_karta_dev/przeglad_1do1/`
@@ -938,7 +939,7 @@ Pliki: 3433 (dokumentów: 624, pozostałych: 2809).
 | `analiza/rejestry/archiwum` | 1 | 130 KB | .csv ×1 |
 | `analiza/software/model` | 1 | 4 KB | .py ×1 |
 | `analiza/software/re_harness` | 8 | 8 KB | .py ×8 |
-| `analiza/tools` | 271 | 866 KB | .py ×267, .sh ×3, .js ×1 |
+| `analiza/tools` | 273 | 887 KB | .py ×269, .sh ×3, .js ×1 |
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
@@ -970,7 +971,7 @@ Pliki: 3433 (dokumentów: 624, pozostałych: 2809).
 | `data` | 7 | 702 KB | .json ×7 |
 | `docs` | 1 | 822 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
-| `docs/graf_funkcjonalny` | 15 | 350 KB | .csv ×9, .mmd ×4, .json ×2 |
+| `docs/graf_funkcjonalny` | 17 | 449 KB | .csv ×11, .mmd ×4, .json ×2 |
 | `docs/ikona` | 1 | 1640 KB | .png ×1 |
 | `docs/zrzuty_karta_dev` | 5 | 1368 KB | .png ×5 |
 | `docs/zrzuty_karta_dev/audyt_2026-12-07` | 7 | 558 KB | .png ×7 |
