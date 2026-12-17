@@ -279,6 +279,21 @@ Wynik: dokładnie 8/8 instancji generic pump i 5/5 instancji generic mixer ma ad
 
 Pozostałe klasy również wymagają analizy slot0 i pól obiektu; liczba klas nie jest równoznaczna z liczbą rozpoznanych podsystemów.
 
+### 7.6. Eksport pól semantycznych i crosswalk runtime
+
+Generator analiza/tools/fwgraph_inventory.py został rozszerzony o eksport scheduler_semantic_fields_v2.csv. Plik powstaje z tej samej migawki RAM i ma jeden wiersz na każdą z 228 instancji; dla sześciu rozpoznanych klas zapisuje pola właściwe dla ich layoutu:
+
+- provider_state_writer (61): provider pointer +0x10, selector +0x14, state/previous/default/applied/counter/threshold;
+- provider_parameter_cache (48): provider pointer +0x20, selector +0x24, conversion mode, status i cache;
+- periodic_callback_dispatcher (1): callback pointer, callback id, licznik, argument i bufor;
+- alarm_state_monitor (7): flagi i liczniki stanu;
+- can_module_watchdog (9): watchdog counter +0x168 i offline flag +0x0A;
+- can_input_value_tracker (5): wskaźniki źródeł +0x38/+0x3C oraz surowe pola istotne dla dwóch wartości i statusów.
+
+Wartości provider pointer i selector nie są interpretowane jako PID, dopóki nie zostaną skrzyżowane z katalogiem parametrów/runtime table. Eksport celowo zachowuje wartości surowe i offsety, aby nie nadawać im przedwcześnie semantyki.
+
+CI generuje i commit-uje trzy CSV inventory oraz MAPA_REPO przy push/workflow_dispatch; walidator sprawdza 228 wierszy, zgodność this/vptr/known_role i oczekiwane liczności sześciu profili. Pull request wykonuje kontrolę deterministyczności bez zapisu.
+
 ### 7.7. Granice dowodowe
 
 - MEASURED/EMULATED oznacza obecność obiektu w jednym wektorze RAM emulatora; nie jest pomiarem na prawdziwym kotle.
