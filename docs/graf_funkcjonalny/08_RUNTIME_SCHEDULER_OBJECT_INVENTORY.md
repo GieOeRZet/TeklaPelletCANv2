@@ -6,10 +6,7 @@
 
 ## 1. Wynik audytu
 
-Na podstawie dostępnych, zapisanych śladów PASS 17 i PASS 76 można obecnie uznać za **bezpośrednio potwierdzone dwa konkretne obiekty zarejestrowane w globalnym schedulerze**:
-
-1. parameter manager `0x20008D84`, slot 0 `FUN_08010FCE`;
-2. obiekt RTC `0x20008D1C`, slot 0 `FUN_08062638`.
+Na podstawie śladów PASS 17 i PASS 76 dwa obiekty mają **bezpośrednio potwierdzony statyczny łańcuch konstruktor bazowy → rejestracja → slot 0**: parameter manager `0x20008D84` i RTC `0x20008D1C`. Dodatkowo PASS 43 i wcześniejsze RAW passes identyfikują trzeci obiekt — CAN poller `0x2002466C` — z vtable/slot0 oraz emulacyjnym dowodem udziału w cyklu schedulerowym. Dla pollera nie jest jednak domknięty spójny, jednoznaczny łańcuch wywołania konstruktora bazowego; szczegóły i konflikt okresu opisano niżej.
 
 Nie ma obecnie podstaw, by publikować kompletną liczbę obiektów planisty jako 227. Ta liczba pozostaje wcześniejszym szacunkiem/zakresem pracy, a nie zweryfikowanym wynikiem enumeracji. Nie wolno wyprowadzać liczby instancji z liczby funkcji, klas, rekordów parametrów ani liczby obiektów widocznych w mapie RAM.
 
@@ -32,7 +29,7 @@ Pętla pobiera obiekt z listy, obsługuje licznik okresu w bazowej części obie
 | ID | RAM | Konstruktor | Vtable | Slot 0 / tick | Rejestracja | Dowód |
 |---|---:|---:|---:|---:|---|---|
 | SCHED-001 Parameter manager | `0x20008D84` | `0x0800DDC0` | `0x080A44F0` | `0x08010FCE` | przez base ctor `0x08014824` | PASS 17 |
-| SCHED-002 RTC object | `0x20008D1C` | `0x0801044C` | `0x080A446C` | `0x08062638` | przez base ctor `0x08014824` | PASS 76 |
+| SCHED-002 RTC object | `0x20008D1C` | `0x0801044C` | `0x080A446C` | `0x08062638` | przez base ctor `0x08014824` | PASS 76 |\n| SCHED-003 CAN poller | `0x2002466C` | `0x080103EC` (vptr); okres/countdown inicjalizowane w łańcuchu konstrukcji | `0x080A4568` | `0x080629FC` | udział w liście potwierdzony zachowaniem schedulerowym w emulacji; dokładny call-chain base ctor wymaga reconciliacji | RAW PACKET 7; PASS 08/09/43 |
 
 ### SCHED-001 — parameter manager
 
@@ -50,6 +47,19 @@ Konstruktor wywołuje `0x08014824`, a więc rejestruje manager w schedulerze. Vt
 Startup tworzy obiekt `0x20008D1C` przez konstruktor `0x0801044C`. Konstruktor bazowy rejestruje obiekt przez `0x08014824`. Vtable obiektu wskazuje slot 0 `FUN_08062638`.
 
 Metoda RTC sprawdza m.in. PID `0x372F` i ścieżkę synchronizacji czasu. Warunek `0x372F` należy do metody RTC, nie do globalnego schedulera.
+
+
+### SCHED-003 — CAN parameter poller
+
+- Obiekt RAM: `0x2002466C`.
+- Konstruktor `0x080103EC` zapisuje vptr `0x080A4568`; potwierdzają to RAW PACKET 7 i PASS 08.
+- Vtable slot 0 prowadzi do `0x080629FC`; metoda korzysta z runtime table `object+0x18 + counter*0x2C + 0x08` i wywołuje builder READ `0x08062AE4` (StdId `0x0604`, command `0x40`).
+- PASS 09 zamyka pola obiektu: `+0x14 = 0x20008D60` (TX adapter object), `+0x18 = 0x20008D84` (runtime parameter table). To oddziela poller od adaptera TX.
+- PASS 43 opisuje schedulerowy układ pól `+0x04=1` (reload) i `+0x05=30` (initial countdown) oraz pierwszą emisję po ok. 3,3 s w emulacji. Jest to **MEASURED/EMULATED** evidence of scheduler participation, nie niezależny statyczny trace wszystkich wywołań konstruktora.
+- **Konflikt źródeł:** RAW PACKET 7 opisuje `0x1E` jako scheduler period; PASS 43 rozdziela reload=1 i countdown=30. Dodatkowo PASS 43 podaje adresy `0x080247C8` i `0x08024832/2E`, które są adresami RUNTIME, mimo nagłówkowej deklaracji PROJECT. Po normalizacji RUNTIME→PROJECT odpowiadają `0x080147C8` i `0x08014832/2E`. Nie utożsamiam `0x1E` z reload bez ponownego odczytu instrukcji źródłowych.
+- Bramka `object+0x10` jest włączana przez UI/access level; obecność CAN node/heartbeat nie aktywuje pollera. Brak `0x604` przy zamkniętej bramce nie oznacza, że slot0 nie jest schedulerowany.
+
+**Status:** obiekt, vptr, slot0 i rola pollera — STRONG/STATIC; udział w schedulerze — MEASURED/EMULATED; dokładny constructor/base-ctor call-chain i semantyka pól `+4/+5` — częściowo OPEN.
 
 ## 4. Obiekty funkcjonalne, których nie wolno jeszcze utożsamiać z rejestracją schedulerową
 
@@ -83,7 +93,7 @@ Wynik ma być zapisany jako tabela maszynowa CSV/JSON z polami: `object_id, ram,
 
 ## 6. Ograniczenia i decyzje
 
-- Nie wykonano tu nowego eksperymentu emulacyjnego ani pomiaru na fizycznym kotle.
+- W tym przebiegu nie uruchomiono nowego eksperymentu emulacyjnego; trzeci obiekt opiera się na wcześniej zapisanym wyniku PASS 43. Nie wykonano pomiaru na fizycznym kotle.
 - Nie podano nowej liczby obiektów — byłoby to nieuzasadnione.
 - Nie zmieniono firmware ani kodu aplikacji.
 - Ten audyt nie zastępuje pełnego grafu funkcjonalnego; zamyka tylko definicję tego, co obecnie można uczciwie nazwać potwierdzonym obiektem schedulera.
@@ -91,7 +101,7 @@ Wynik ma być zapisany jako tabela maszynowa CSV/JSON z polami: `object_id, ram,
 ## 7. Źródła wewnętrzne
 
 - `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-17-PARAMETER-MANAGER-SCHEDULER-CLOSURE-2026-11-22.md`
-- `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-76-RTC-SCHEDULER-CLOSURE-2026-11-23.md`
+- `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-76-RTC-SCHEDULER-CLOSURE-2026-11-23.md`\n- `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-10-PASS-08-CAN-OBJECT-GRAPH-2026-11-22.md`\n- `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-09-OPEN1-RUNTIME-CLOSURE-2026-11-22.md`\n- `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-43-CAN-BOOT-TRAFFIC-NODE-TABLE-2026-11-23.md`\n- `analiza/analiza_archiwum/FW2213TK-2026-11-21/RAW_PACKET7_OPEN1_P4.txt`
 - `docs/RE_PALNIK_Z_KODU_2026-12-16.md`
 - `docs/RE_OBIEG_CO_Z_KODU_2026-12-16.md`
 - `docs/RE_CWU_Z_KODU_2026-12-16.md`
