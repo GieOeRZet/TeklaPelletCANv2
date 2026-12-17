@@ -53,21 +53,29 @@
     {
       "id": "co1",
       "label": "CO1 tick 0x0806E3C4",
-      "ram": "0x200208EC"
+      "ram": "0x200208EC",
+      "scheduler_vtable": "0x080A4460",
+      "scheduler_slot0_project": "0x0805E3C4"
     },
     {
       "id": "cwu1",
       "label": "CWU1 tick 0x08071D38",
-      "ram": "0x20022148"
+      "ram": "0x20022148",
+      "scheduler_vtable": "0x080A44B4",
+      "scheduler_slot0_project": "0x08061D38"
     },
     {
       "id": "buffer",
       "label": "Bufor tick 0x080264F4",
-      "ram": "0x20022090"
+      "ram": "0x20022090",
+      "scheduler_vtable": "0x080A4418",
+      "scheduler_slot0_project": "0x080164F4"
     },
     {
       "id": "solar",
-      "label": "Solar tick 0x08073798"
+      "label": "Solar tick 0x08073798",
+      "scheduler_vtable": "0x080A4574",
+      "scheduler_slot0_project": "0x08063798"
     },
     {
       "id": "co_demand",
@@ -114,7 +122,9 @@
     {
       "id": "power_pid",
       "label": "Regulator mocy 0x0806926C / 0x08026310",
-      "ram": "0x20020FEC"
+      "ram": "0x20020FEC",
+      "scheduler_vtable": "0x080A44FC",
+      "scheduler_slot0_project": "0x0805926C"
     },
     {
       "id": "power_out",
@@ -138,11 +148,15 @@
     },
     {
       "id": "pump_generic",
-      "label": "Sterownik pompy 0x0806967C"
+      "label": "Sterownik pompy 0x0806967C",
+      "scheduler_vtable": "0x080A4508",
+      "scheduler_slot0_project": "0x0805967C"
     },
     {
       "id": "mixer_generic",
-      "label": "Sterownik mieszacza 0x08069428"
+      "label": "Sterownik mieszacza 0x08069428",
+      "scheduler_vtable": "0x080A44CC",
+      "scheduler_slot0_project": "0x08059428"
     },
     {
       "id": "pump_channel",
@@ -419,6 +433,14 @@
       "id": "extra_tx_callers",
       "label": "Additional TX queue callers · 0x08056A1C / 0x08056A44",
       "layer": "transport"
+    },
+    {
+      "id": "fuel_monitor",
+      "label": "Fuel monitor scheduler object · FUN_08054104",
+      "layer": "safety",
+      "firmware_address": "0x08054104",
+      "scheduler_vtable": "0x080A44A8",
+      "scheduler_slot0_project": "0x08054104"
     }
   ],
   "edges": [
@@ -1433,6 +1455,100 @@
       "condition": "0x08056A1C BL 0x08057224; 0x08056A44 B.W 0x08057224; outside established CAN-region path; PID/StdId/command semantics remain OPEN",
       "firmware_address": "0x08056A1C,0x08056A44",
       "ram": "0x200244EC"
+    },
+    {
+      "from": "scheduler_loop",
+      "to": "co1",
+      "relation": "DISPATCHES_SCHEDULER_SLOT0",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
+      "condition": "base scheduler ctor callsite 0x080802EA; vptr 0x080A4460; slot0 0x0805E3C4; exact this→RAM identity cross-referenced to 0x200208EC remains to be confirmed",
+      "ram": "0x200208EC",
+      "firmware_address": "0x0805E3C4"
+    },
+    {
+      "from": "scheduler_loop",
+      "to": "cwu1",
+      "relation": "DISPATCHES_SCHEDULER_SLOT0",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
+      "condition": "base scheduler ctor callsite 0x0801FDA6; vptr 0x080A44B4; slot0 0x08061D38; exact this→RAM identity cross-referenced to 0x20022148 remains to be confirmed",
+      "ram": "0x20022148",
+      "firmware_address": "0x08061D38"
+    },
+    {
+      "from": "scheduler_loop",
+      "to": "buffer",
+      "relation": "DISPATCHES_SCHEDULER_SLOT0",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
+      "condition": "base scheduler ctor callsite 0x0801FE00; vptr 0x080A4418; slot0 0x080164F4; exact this→RAM identity cross-referenced to 0x20022090 remains to be confirmed",
+      "ram": "0x20022090",
+      "firmware_address": "0x080164F4"
+    },
+    {
+      "from": "scheduler_loop",
+      "to": "solar",
+      "relation": "DISPATCHES_SCHEDULER_SLOT0",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
+      "condition": "base scheduler ctor callsite 0x0801FD7E; vptr 0x080A4574; slot0 0x08063798; exact this→RAM identity and instance RAM remains to be confirmed",
+      "firmware_address": "0x08063798"
+    },
+    {
+      "from": "scheduler_loop",
+      "to": "pump_generic",
+      "relation": "DISPATCHES_SCHEDULER_SLOT0",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
+      "condition": "base scheduler ctor callsite 0x080257A6; vptr 0x080A4508; slot0 0x0805967C; exact this→RAM identity and instance RAM remains to be confirmed",
+      "firmware_address": "0x0805967C"
+    },
+    {
+      "from": "scheduler_loop",
+      "to": "mixer_generic",
+      "relation": "DISPATCHES_SCHEDULER_SLOT0",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
+      "condition": "base scheduler ctor callsite 0x080257C0; vptr 0x080A44CC; slot0 0x08059428; exact this→RAM identity and instance RAM remains to be confirmed",
+      "firmware_address": "0x08059428"
+    },
+    {
+      "from": "scheduler_loop",
+      "to": "power_pid",
+      "relation": "DISPATCHES_SCHEDULER_SLOT0",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
+      "condition": "base scheduler ctor callsite 0x080257E2; vptr 0x080A44FC; slot0 0x0805926C; exact this→RAM identity cross-referenced to 0x20020FEC remains to be confirmed",
+      "ram": "0x20020FEC",
+      "firmware_address": "0x0805926C"
+    },
+    {
+      "from": "scheduler_loop",
+      "to": "fuel_monitor",
+      "relation": "DISPATCHES_SCHEDULER_SLOT0",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/graf_funkcjonalny/scheduler_vtable_candidates.csv; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
+      "condition": "base scheduler ctor callsite 0x0801FE56; vptr 0x080A44A8; slot0 0x08054104; exact this→RAM identity and instance RAM remains to be confirmed",
+      "firmware_address": "0x08054104"
+    },
+    {
+      "from": "fuel_monitor",
+      "to": "fuel_alarm_logic",
+      "relation": "CALLS_PERIODIC_ALARM_CHECK",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md",
+      "condition": "FUN_08054104 runs every tick; every 10th call invokes FUN_08054162 for alarm 50/51",
+      "firmware_address": "0x08054162"
     }
   ],
   "known_gaps": [
@@ -1449,7 +1565,8 @@
     "Local-change publisher FUN_0801117C builds 0x0584/0x42 and the frame is observed in TX queue, but the queue hook lacks PC/LR. Sink slot0 points to FUN_0806E59C, whose input filter requires 0x0604; acceptance/enqueue of the 0x0584 frame through this adapter is CONFLICT/OPEN.",
     "Alarm history ring/presenter/ACK are closed, but PID 0x404E reset implementation, source-of-truth for next/count in all paths and exact RTC object pointer binding remain OPEN.",
     "Factory reset request 0x0005 is triggered by PIN 6666 and a 23-code table, but the complete reset side effects are not traced; do not test on a live boiler. Local settings recovery 0x3722/0x3723 and hardware profile variant selection remain OPEN/CONFLICT.",
-    "Direct TX queue callers 0x08056A1C and 0x08056A44 are confirmed but their message producer semantics are unknown; do not merge them into the parameter publication path."
+    "Direct TX queue callers 0x08056A1C and 0x08056A44 are confirmed but their message producer semantics are unknown; do not merge them into the parameter publication path.",
+    "Scheduler-derived classes CO1/CWU/buffer/solar/pump/mixer/power PID/fuel monitor are identified by base-ctor callsite and vtable slot0; exact this-pointer→RAM binding and countdown argument for each non-core instance remain OPEN."
   ],
   "graph_revision": 2,
   "updated_from_commit": "edf47ccd4b5ba4d42e5214d64bab61631e6c2df2"
