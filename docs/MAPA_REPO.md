@@ -832,7 +832,7 @@ Pliki: 3431 (dokumentów: 623, pozostałych: 2808).
 | `05_TX_CALLER_TRACE_PROCEDURE.md` | Następny eksperyment: trace callerów publikacji TX | 3 KB |
 | `06_UI_MENU_PAGE_WIDGET_GRAPH.md` | Graf funkcjonalny — przebieg 6: MenuTree → capability → page/widget → PID | 6 KB |
 | `07_PROVIDER_SLOT4.md` | Graf funkcjonalny — przebieg 7: provider vtable slot +0x10 | 4 KB |
-| `08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md` | 08 — Audyt inwentarza obiektów runtime i schedulera | 27 KB |
+| `08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md` | 08 — Audyt inwentarza obiektów runtime i schedulera | 28 KB |
 | `09_PID_RUNTIME_MATRIX_AUDIT.md` | 09 — Audyt macierzy PID/runtime 655 | 4 KB |
 | `10_RPDO_TEST_COVERAGE_REAUDIT.md` | 10 — Ponowny audyt pokrycia mapy testów wyjść RPDO | 2 KB |
 | `11_CAN_IO_AND_CASCADE_SDO_AUDIT.md` | 11 — CAN IO i SDO kaskady: domknięcie mapowania źródeł i slave | 4 KB |
