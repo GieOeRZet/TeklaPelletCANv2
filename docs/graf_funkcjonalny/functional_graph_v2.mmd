@@ -42,6 +42,7 @@ flowchart TD
   end
   subgraph SCHED["RUNTIME SCHEDULER"]
     SG["Lista · 0x200246E8"] --> LOOP["Scheduler loop · 0x080147C8"]
+    LOOP --> TICK["Global scheduler counter · 0x200248DC"]
     LOOP -. "udział pollera: MEASURED/EMULATED" .-> POLLER["CAN poller · 0x2002466C"]
     POLLER --> SDO["Slot 0 · READ poller 0x080629FC"]
     LOOP --> PM["Parameter manager · 0x20008D84"]
@@ -53,6 +54,7 @@ flowchart TD
     LOOP --> PUMP["Sterownik pompy · tick 0x0805967C"]
     LOOP --> MIXER["Sterownik mieszacza · tick 0x08059428"]
     LOOP --> POWERPID["Power PID · 0x0805926C"]
+    TICK -->|"gate: co 600 przebiegów"| POWERPID
     LOOP --> FUELMON["Fuel monitor · 0x08054104"]
     LOOP --> FUELSTORE["Fuel store monitor · 0x0806423C"]
     FUELSTORE --> API
