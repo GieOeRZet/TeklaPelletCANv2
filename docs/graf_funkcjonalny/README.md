@@ -8,9 +8,9 @@
 
 ## Aktualny model v2
 
-- **89 węzłów, 136 relacji.**
-- Confidence: **96 STRONG, 22 MEASURED, 1 INFERENCE, 17 OPEN**.
-- Validation: **114 STATIC, 20 EMULATED, 2 REAL_DEVICE**.
+- **90 węzłów, 138 relacji.**
+- Confidence: **98 STRONG, 22 MEASURED, 1 INFERENCE, 17 OPEN**.
+- Validation: **116 STATIC, 20 EMULATED, 2 REAL_DEVICE**.
 - 0 dangling edges; brak zduplikowanych ID węzłów.
 - Graf zachowuje rozróżnienie pomiędzy dowodem statycznym, pomiarem emulatorowym i pomiarem na prawdziwym kotle.
 
@@ -22,7 +22,7 @@ Pliki bieżącego modelu:
 
 ## Co zostało rozszerzone w v2
 
-1. **Runtime scheduler:** globalna lista `0x200246E8`, pętla `0x080147C8`, parameter manager `0x20008D84`, RTC `0x20008D1C`, provider `0x20008D64`, publication sink `0x20008D60`. Manager, RTC i CAN poller mają potwierdzone łańcuchy instancji. Z 54 base-ctor callsites 52 są w funkcjach executed=1; osiem dodatkowych klas (CWU, bufor, solar, pump, mixer, power PID, fuel monitor, fuel-store monitor) ma aktywne constructor paths. Kod CO1 leży w większym klastrze executed=1, ale najmniejsze ciało konstruktora nie ma osobnego potwierdzenia wykonania; exact this→RAM i entry callsite pozostają OPEN. Jeden odrębny NVM-related callsite nadal jest unexecuted.
+1. **Runtime scheduler:** globalna lista `0x200246E8`, pętla `0x080147C8`, licznik przebiegów `0x200248DC` (inkrementowany raz na wywołanie), parameter manager `0x20008D84`, RTC `0x20008D1C`, provider `0x20008D64`, publication sink `0x20008D60`. Regulator mocy `FUN_0805926C` wykonuje krok przy `counter % 600 == 0`; bez outer caller/dispatch rate nie przeliczamy tego na sekundy. Manager, RTC i CAN poller mają potwierdzone łańcuchy instancji. Z 54 base-ctor callsites 52 są w funkcjach executed=1; osiem dodatkowych klas (CWU, bufor, solar, pump, mixer, power PID, fuel monitor, fuel-store monitor) ma aktywne constructor paths. Kod CO1 leży w większym klastrze executed=1, ale najmniejsze ciało konstruktora nie ma osobnego potwierdzenia wykonania; exact this→RAM i entry callsite pozostają OPEN. Jeden odrębny NVM-related callsite nadal jest unexecuted.
 2. **Kaskada:** obiekt `0x2002435C`, wejście ze stanu/energii bufora i wyliczanie zapotrzebowania master/slave. PASS 70 mierzy SDO do slave node 5/6/7: request `0x605..0x607`, response `0x585..0x587`, odczyt PID `0x200A/B/C` i zapis obiektu `0x3004:01`. Korelacja wyliczonego zapotrzebowania z wartością SDO pozostaje OPEN.
 3. **Warstwa wyjść:** pompa ma statycznie potwierdzone wywołanie virtual setter slot2 pod `0x080596B6` (kanał `this+8`, tryb `channel+8`, wartość `channel+0xA`). Konkretna vtable kanału, mixer→channel oraz dispatcher/encoder→RPDO pozostają OPEN; mapa testów (20/22 różnic) nie jest normalną ścieżką automatyki.
 4. **Temperatura zewnętrzna/sezon:** rozdzielone źródło pomiaru, obiekt sezonu i odbiorniki, które używają predykatu lato.
@@ -80,7 +80,7 @@ Dokumenty źródłowe podsystemów:
 
 Grafu nie uznajemy za zakończony, dopóki poniższe obszary nie zostaną rozstrzygnięte lub jawnie sklasyfikowane jako nieosiągalne z dostępnych dowodów:
 
-1. **Scheduler:** inwentarz ma 12 pozycji (11 STRONG/STATIC, 1 OPEN), 54 base-ctor callsites (52 funkcje executed=1), 69 vptr candidates i 51 unikalnych slot0 targetów. Nadal OPEN: pełne rozpoznanie semantyczne wszystkich slot0, dokładne this→RAM dla części klas i szacunek ~227 (niepotwierdzony).
+1. **Scheduler:** outer caller `FUN_080147C8` pozostaje OPEN (brak bezpośredniego Thumb-2 BL/B.W w canonical BIN); globalny licznik `0x200248DC` rośnie raz na przebieg, a power PID ma bramkę modulo 600. Inwentarz ma 12 pozycji (11 STRONG/STATIC, 1 OPEN), 54 base-ctor callsites (52 funkcje executed=1), 69 vptr candidates i 51 unikalnych slot0 targetów. Nadal OPEN: pełne rozpoznanie semantyczne wszystkich slot0, dokładne this→RAM dla części klas i szacunek ~227 (niepotwierdzony).
 2. **PID READ/WRITE:** automatyczna macierz funkcja/obiekt → PID, z callerem, offsetem storage, guardem i skutkiem ubocznym. Macierz 655 nie jest mapą callerów.
 3. **Wyjścia:** normalny call-chain kanał → dispatcher/encoder → CAN TX/RPDO i mapowanie bitów dla pracy automatycznej.
 4. **Kaskada:** korelacja poziomów i per-boiler demand z wartością SDO `0x3004:01`, wykorzystanie temperatur `0x200A/B/C` w algorytmie oraz zachowanie offline slave node 5/6/7.
