@@ -22,14 +22,15 @@ Pliki bieżącego modelu:
 
 ## Co zostało rozszerzone w v2
 
-1. **Runtime scheduler:** globalna lista `0x200246E8`, pętla `0x080147C8`, parameter manager `0x20008D84`, RTC `0x20008D1C`, provider `0x20008D64`, publication sink `0x20008D60`. Manager, RTC i CAN poller mają potwierdzone łańcuchy instancji. Z 54 base-ctor callsites 52 są w funkcjach executed=1; osiem dodatkowych klas (CWU, bufor, solar, pump, mixer, power PID, fuel monitor, fuel-store monitor) ma aktywne constructor paths. CO1 i jeden NVM callsite pozostają unexecuted; dokładne this→RAM mapping nadal jest otwarte.
+1. **Runtime scheduler:** globalna lista `0x200246E8`, pętla `0x080147C8`, parameter manager `0x20008D84`, RTC `0x20008D1C`, provider `0x20008D64`, publication sink `0x20008D60`. Manager, RTC i CAN poller mają potwierdzone łańcuchy instancji. Z 54 base-ctor callsites 52 są w funkcjach executed=1; osiem dodatkowych klas (CWU, bufor, solar, pump, mixer, power PID, fuel monitor, fuel-store monitor) ma aktywne constructor paths. Kod konstruktora CO1 znajduje się w klastrze executed=1; dokładne this→RAM i bezpośredni entry callsite pozostają OPEN. Jeden odrębny NVM-related callsite nadal jest unexecuted.
 2. **Kaskada:** obiekt `0x2002435C`, wejście ze stanu/energii bufora i wyliczanie zapotrzebowania master/slave. PASS 70 mierzy SDO do slave node 5/6/7: request `0x605..0x607`, response `0x585..0x587`, odczyt PID `0x200A/B/C` i zapis obiektu `0x3004:01`. Korelacja wyliczonego zapotrzebowania z wartością SDO pozostaje OPEN.
 3. **Warstwa wyjść:** pompa ma statycznie potwierdzone wywołanie virtual setter slot2 pod `0x080596B6` (kanał `this+8`, tryb `channel+8`, wartość `channel+0xA`). Konkretna vtable kanału, mixer→channel oraz dispatcher/encoder→RPDO pozostają OPEN; mapa testów (20/22 różnic) nie jest normalną ścieżką automatyki.
 4. **Temperatura zewnętrzna/sezon:** rozdzielone źródło pomiaru, obiekt sezonu i odbiorniki, które używają predykatu lato.
 5. **Alarmy:** centralny rejestr (active bit16 / pending-ack bit17) połączony statycznie z palnikiem, kotłem, CWU, buforem, solarem, monitorami paliwa i temperaturą zewnętrzną; ACK i blokady mode są rozdzielone.
 6. **Publikacja TX:** publisher 0x0801117C buduje rekord 0x0584/0x42, widoczny przy generycznym queue-send 0x08067224. Hook nie zapisał R0, więc tożsamość kolejki CAN 0x200244EC pozostaje OPEN; adapter 0x0806E59C ma gate wejściowego StdId 0x0604.
 7. **Provider persistence:** slot0 GET i slot1 SET providera `0x20008D64` prowadzą do flash lookup/write/commit w `0x08008000/0x0800C000` (PASS 84, STRONG/STATIC); to lokalny backend, odrębny od CAN.
-8. **Granice dowodowe:** bufor → agregator nadal INFERENCE; nie przenosimy pewności z tego, że kaskada czyta bufor, na niezależną listę odbiorników kotła.\n9. **Settings recovery:** PID 0x3722/0x3723 mają potwierdzone UI keys T2:0x0133/0x0134 i storage 0x20024674/0x20024672; command handler, count writer i źródło danych/flash restore pozostają OPEN.
+8. **Granice dowodowe:** bufor → agregator nadal INFERENCE; nie przenosimy pewności z tego, że kaskada czyta bufor, na niezależną listę odbiorników kotła.
+9. **Settings recovery:** PID 0x3722/0x3723 mają potwierdzone UI keys T2:0x0133/0x0134 i storage 0x20024674/0x20024672; command handler, count writer i źródło danych/flash restore pozostają OPEN.
 
 ## Główne funkcjonalne ścieżki
 
@@ -37,7 +38,7 @@ Pliki bieżącego modelu:
 - Rekord CO `0x22F5`, żądanie CWU `0x2111`, żądanie bufora `0x2211` → agregacja → zadana kotła `0x2004`.
 - Parameter manager `0x20008D84` → provider GET/SET `0x20008D64` → flash persistent table `0x08008000/0x0800C000`.
 - Kocioł `0x08068A68` → mode palnika `BO+0xF2` → selektor `0x08063240` → stany palnika → regulator mocy, dmuchawa i dozowanie.
-- CO1 → sterowniki generyczne pompy i mieszacza → kanały wyjściowe. Konkretna instancja CO1 do obiektu generycznego pozostaje INFERENCE.
+- CO1 constructor statycznie osadza pompę (+0x30) i mieszacz (+0x48; wskaźnik pomiaru +0x2A). Powiązanie konstruktora z konkretnym live RAM this pozostaje OPEN; kanały wyjściowe dalej OPEN.
 - Scheduler → obiekty okresowe: parameter manager, RTC i CAN poller mają statycznie potwierdzony constructor/base-ctor/vtable/slot0 chain; osiem dodatkowych klas ma aktywne constructor paths.
 - Testy wyjść: 20/22 pozycji ma bezpośrednią różnicę ramki (28 zmian); 2 pozostają baseline-only → mapa RPDO wyłącznie w trybie testowym.
 
@@ -49,7 +50,7 @@ Pliki bieżącego modelu:
 - `05_TX_CALLER_TRACE_PROCEDURE.md` — procedura rozstrzygnięcia caller path przez PC/LR.
 - `06_UI_MENU_PAGE_WIDGET_GRAPH.md` i `ui_menu_page_widget_v1.mmd` — osobny graf UI.
 - `07_PROVIDER_SLOT4.md` — slot providera +0x10; callback target pozostaje OPEN.
-- `08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md` — audyt inwentarza schedulerowego: 54 base-ctor callsites w 54 najmniejszych zakresach funkcji, 52 executed=1; 8 dodatkowych aktywnych klas i CO1 jako OPEN.
+- `08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md` — audyt inwentarza schedulerowego: 54 base-ctor callsites w 54 najmniejszych zakresach funkcji, 52 executed=1; 8 dodatkowych klas i CO1 z potwierdzoną kompozycją klasy, ale OPEN dla exact this→RAM.
 - `scheduler_objects_v1.csv` — 12 pozycji schedulerowych: 11 STRONG/STATIC i 1 OPEN/STATIC; okresy reload/countdown rozdzielone.
 - `scheduler_base_ctor_xrefs.csv` — 54 raw BL/B.W references do base constructor w 54 najmniejszych zakresach funkcji (52 executed=1, 2 executed=0).
 - `scheduler_vtable_candidates.csv` — 69 kandydatów vptr/slot0 powiązanych z callsite'ami; 67 w funkcjach executed=1.
@@ -59,7 +60,9 @@ Pliki bieżącego modelu:
 - `11_CAN_IO_AND_CASCADE_SDO_AUDIT.md` — mapa wejść PDO dla CAN IO 0x56/0x45/0x50/0x54/0x55 oraz SDO slave kaskady.
 - `12_ALARM_SUPERVISION_GRAPH_AUDIT.md` — wspólny rejestr alarmów, 20-slot history ring, presenter/ACK, interlock palnika i blokady mode kotła; reset PID 0x404E pozostaje OPEN.
 - `13_TX_PUBLISHER_CONFLICT_RECONCILIATION.md` — rozdzielenie ramki 0x0584/0x42, sinka, adaptera 0x0604 i generycznego queue-send; callerzy 0x08056A1C/0x08056A44 nie są dowodem producentów CAN.
-- `14_SERVICE_RESET_AND_PROFILE_AUDIT.md` — 0x0005/factory reset, 0x3722/0x3723 settings recovery, 0x3728 indicator i konflikt interpretacji profilu sprzętowego.\n- `15_GRAPH_CONSISTENCY_AUDIT.md` — audyt spójności grafu i CSV, korekta nieudowodnionej relacji boiler→NVM oraz klasyfikacja dodatkowych callerów kolejki.\n- `analiza/tools/validate_functional_graph.py` — walidator JSON/CSV/README/scheduler inventory; uruchamia go `.github/workflows/graph-audit.yml` przy zmianach grafu.
+- `14_SERVICE_RESET_AND_PROFILE_AUDIT.md` — 0x0005/factory reset, 0x3722/0x3723 settings recovery, 0x3728 indicator i konflikt interpretacji profilu sprzętowego.
+- `15_GRAPH_CONSISTENCY_AUDIT.md` — audyt spójności grafu i CSV, korekta nieudowodnionej relacji boiler→NVM oraz klasyfikacja dodatkowych callerów kolejki.
+- `analiza/tools/validate_functional_graph.py` — walidator JSON/CSV/README/scheduler inventory; uruchamia go `.github/workflows/graph-audit.yml` przy zmianach grafu.
 
 Dokumenty źródłowe podsystemów:
 - `docs/RE_PALNIK_Z_KODU_2026-12-16.md`
