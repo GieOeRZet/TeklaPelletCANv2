@@ -24,7 +24,7 @@ Generuje `analiza/tools/graph_export.py` z `functional_graph_v2.json` i CSV. W r
 |---|---|---|---|
 | G01 | PARTIAL | Scheduler: 228 instancji, 54 klasy (MEASURED, jedna migawka emulatora). Role klas: 21 z RE, 20 wnioskowanych z odcisku PID (scheduler_class_roles_v2.c | 08, 18, scheduler_class_roles_v2.csv |
 | G02 | CLOSED | ZAMKNIĘTE (2026-12-17, doc 18+31): mapa PID R/W z kodu dla ticków (228 instancji) i dla całej binarki (2242 funkcje jako korzenie): 565/655 PID z dost | 18, 31 |
-| G03 | PARTIAL | ZAMKNIĘTE W CZĘŚCI (2026-12-17, doc 19): kanał(vptr 0x080A1CA0, setter 0x0801F184)→moduł(vtable 0x18/0x24)→bufor ramki +0x100→nadawca przy zmianie; zg | 19 |
+| G03 | PARTIAL | CZĘŚCIOWO ZAMKNIĘTE (2026-12-17, doc 19): kanał->moduł->bufor ramki->nadawca przy zmianie; mapping bajt/bit dla modułów klasy A i B (cyfrowe i analogo | 19 |
 | G04 | CLOSED | ZAMKNIĘTE (2026-12-17, doc 28): lista odbiorników agregatora = boiler+8 (0x20020EDC), 7 elementów: CWU, CO1-4, bufor (rekord 0x200220F8, PID 0x2211, p | 28 |
 | G05 | PARTIAL | ZAMKNIĘTE W CZĘŚCI (2026-12-17, doc 21): payload SDO 0x3004:01 do slave'a N = dolny bajt PID 0x2211 (bufor+0x6A) gdy 0x3519 >= poziom slave (0x3512..1 | 21 |
 | G06 | CLOSED | ZAMKNIĘTE (2026-12-17, doc 22): trace MEASURED publisher 0x0802117C -> adapter 0x0807E59C (LR 0x080211DD) -> queue-send 0x08067224 (LR 0x0807E609), uc | 22 |

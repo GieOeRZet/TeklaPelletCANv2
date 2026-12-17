@@ -843,7 +843,7 @@ Pliki: 3471 (dokumentów: 639, pozostałych: 2832).
 | `16_AUDYT_NIEZALEZNY_2026-12-17.md` | Niezależny audyt grafu funkcjonalnego (2026-12-17) | 5 KB |
 | `17_EVIDENCE_CLOSURE_MATRIX_2026-12-17.md` | Reconciliacja dowodów i rejestru luk grafu funkcjonalnego — 2026-12-17 | 14 KB |
 | `18_ANALIZATOR_PID_RW_2026-12-17.md` | 18. Automatyczna mapa odczytów/zapisów PID z kodu (fwgraph.py) — 2026-12-17 | 4 KB |
-| `19_SCIEZKA_WYJSC_KANALY_2026-12-17.md` | 19. Normalna ścieżka wyjść: kanał → moduł → ramka RPDO (G03) — 2026-12-17 | 3 KB |
+| `19_SCIEZKA_WYJSC_KANALY_2026-12-17.md` | 19. Normalna ścieżka wyjść: kanał → moduł → ramka RPDO (G03) — 2026-12-17 | 5 KB |
 | `20_ODZYSKIWANIE_USTAWIEN_POLLER_2026-12-17.md` | 20. Odzyskiwanie ustawień (PID 0x3722/0x3723) — handler i licznik (G07) — 2026-12-17 | 3 KB |
 | `21_KASKADA_ZAPOTRZEBOWANIE_SDO_2026-12-17.md` | 21. Kaskada: wyliczone zapotrzebowanie → SDO do slave'ów (G05) — 2026-12-17 | 3 KB |
 | `22_PUBLIKACJA_LOKALNA_TRACE_2026-12-17.md` | 22. Publikacja lokalnej zmiany parametru → adapter TX → kolejka (G06) — 2026-12-17 | 3 KB |
@@ -953,7 +953,7 @@ Pliki: 3471 (dokumentów: 639, pozostałych: 2832).
 | `analiza/rejestry/archiwum` | 1 | 130 KB | .csv ×1 |
 | `analiza/software/model` | 1 | 4 KB | .py ×1 |
 | `analiza/software/re_harness` | 8 | 8 KB | .py ×8 |
-| `analiza/tools` | 283 | 917 KB | .py ×279, .sh ×3, .js ×1 |
+| `analiza/tools` | 283 | 918 KB | .py ×279, .sh ×3, .js ×1 |
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
@@ -985,7 +985,7 @@ Pliki: 3471 (dokumentów: 639, pozostałych: 2832).
 | `data` | 7 | 702 KB | .json ×7 |
 | `docs` | 1 | 822 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
-| `docs/graf_funkcjonalny` | 26 | 653 KB | .csv ×19, .mmd ×5, .json ×2 |
+| `docs/graf_funkcjonalny` | 26 | 654 KB | .csv ×19, .mmd ×5, .json ×2 |
 | `docs/ikona` | 1 | 1640 KB | .png ×1 |
 | `docs/zrzuty_karta_dev` | 5 | 1368 KB | .png ×5 |
 | `docs/zrzuty_karta_dev/audyt_2026-12-07` | 7 | 558 KB | .png ×7 |

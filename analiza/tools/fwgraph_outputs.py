@@ -25,14 +25,27 @@ for i in range(0, len(ram) - 3, 4):
         o = 0x20000000 + i
         chan[o] = (w(o + 0x10), b(o + 0x14))
 
-def frame_id(m):
-    fid = struct.unpack_from('<H', ram, m + 0x100 - 0x20000000)[0]
-    return fid if 0x200 <= fid <= 0x57F and b(m + 0x102) in (1, 2, 3, 4, 5, 6, 7, 8) else None
-
+VP_A, VP_B = 0x0808B7A0, 0x0808B810     # klasa modulu glownego/CO (konstruktor 0x0801E1E8) i modulu rozszerzen (0x0801DE44)
+def mclass(m): return 'A' if w(m) == VP_A else ('B' if w(m) == VP_B else '?')
 def pos(m, cid):
-    if cid < 0x20:
-        return ('D',) + DIG[cid] if cid in DIG else ('D?', None, None)
-    return ('A', 2 * (cid - 0x20), None) if cid - 0x20 < 10 else ('A?', None, None)
+    """(rodzaj, ramka CAN, bajt danych/poczatek, bit) wg setterow modulu: klasa A cyfrowe 0x0801E6D4 / analogowe 0x0801E5FC; klasa B cyfrowe 0x0801E178 / analogowe 0x0801E152"""
+    node = b(m + 8); c = mclass(m)
+    if c == 'A':
+        if cid < 0x20:
+            if cid in DIG: by, bit = DIG[cid]; return ('D', 0x200 + node, by, bit)
+            return ('D?', None, None, None)
+        i = cid - 0x20
+        if i < 4: return ('A', 0x300 + node, 2 * i, None)
+        if i < 8: return ('A', 0x400 + node, 2 * (i - 4), None)
+        if i < 10: return ('A', 0x500 + node, 2 * (i - 8), None)
+        return ('A?', None, None, None)
+    if c == 'B':
+        if cid in (0, 1): return ('D', 0x200 + node, 0, cid + 1)
+        if cid in (0x10, 0x11): return ('D', 0x200 + node, 1, cid - 0x0F)
+        if cid == 0x20: return ('A', 0x300 + node, 0, None)
+        if cid == 0x24: return ('A', 0x300 + node, 2, None)
+        return ('?', None, None, None)
+    return ('?', None, None, None)
 
 D = os.path.join(g.HERE, '..', '..', 'docs', 'graf_funkcjonalny')
 owners = {}  # kanal -> [(this, offset)]
@@ -46,8 +59,7 @@ with open(os.path.join(D, 'output_channels_v2.csv'), 'w', newline='') as f:
     wr = csv.writer(f)
     wr.writerow('channel_obj,module_obj,channel_id,kind,frame_id,data_byte_or_offset,bit,owners_this+field'.split(','))
     for c, (m, cid) in sorted(chan.items()):
-        k, by, bit = pos(m, cid)
-        fid = frame_id(m)
+        k, fid, by, bit = pos(m, cid)
         wr.writerow(['0x%08X' % c, '0x%08X' % m, cid, k, ('0x%03X' % fid) if fid else '', by if by is not None else '', bit if bit is not None else '', ' '.join(owners.get(c, []))])
 # kanaly wejsciowe (klasa cache 0x0801EBC4, vptr 0x080A1BD8): modul +0x20, selektor +0x24, tryb konwersji +0xE (0 NTC, 1 napiecie, 2/3 inne); wartosc przeliczona w +8 (s16)
 CACHE_VP = 0x080A1BD8
@@ -76,22 +88,22 @@ for name, v in meas.items():
     for k, ev in res.items():
         if any(e[0] in 'RW' and e[1] == pid for e in ev):
             for c in chan:
-                if any(s.startswith('0x%08X+' % k[1]) for s in owners.get(c, [])):
-                    m, cid = chan[c]; fid = frame_id(m); kd, by, bit = pos(m, cid)
-                    if fid and kd == 'D':
-                        cand.add((fid, by, bit))
+                if any(x.startswith('0x%08X+' % k[1]) for x in owners.get(c, [])):
+                    m, cid = chan[c]; kd, fid, by, bit = pos(m, cid)
+                    if fid and kd in ('D', 'A'): cand.add((kd, fid, by, bit))
     ch = {}
-    for fr, (a, bb) in v['frames_changed'].items():
+    for fr, (a_, bb) in v['frames_changed'].items():
         fi = int(fr, 16)
-        if len(a) == len(bb):
-            for i in range(0, len(a), 2):
-                x = int(a[i:i + 2], 16) ^ int(bb[i:i + 2], 16)
+        if len(a_) == len(bb):
+            for i in range(0, len(a_), 2):
+                x = int(a_[i:i + 2], 16) ^ int(bb[i:i + 2], 16)
                 for bit in range(8):
-                    if x >> bit & 1:
-                        ch[(fi, i // 2, bit)] = 1
-    if not cand or not ch:
-        skip += 1; continue
-    hit = cand & set(ch)
-    ok += bool(hit); bad += not hit
-    print(('OK  ' if hit else 'BRAK'), name, v['test_pid'], 'przewidziane', sorted(cand)[:4], 'zmierzone', sorted(ch)[:4])
-print('zgodnosc statyki z pomiarem (kanaly cyfrowe, sa i przewidywania i pomiar): OK=%d BRAK=%d pominiete=%d' % (ok, bad, skip))
+                    if x >> bit & 1: ch[(fi, i // 2, bit)] = 1
+    def hit(c):
+        kd, fid, by, bit = c
+        return any(f == fid and ((kd == 'D' and bb_ == by and bt == bit) or (kd == 'A' and by <= bb_ < by + 2)) for (f, bb_, bt) in ch)
+    if not cand or not ch: skip += 1; continue
+    good = [c for c in cand if hit(c)]
+    ok += bool(good); bad += not good
+    print(('OK  ' if good else 'BRAK'), name, v['test_pid'], 'trafione', sorted(good)[:3] if good else '-', '| zmierzone', sorted(ch)[:4])
+print('zgodnosc statyki z pomiarem (kanaly D i A, sa i przewidywania i pomiar): OK=%d BRAK=%d pominiete=%d' % (ok, bad, skip))

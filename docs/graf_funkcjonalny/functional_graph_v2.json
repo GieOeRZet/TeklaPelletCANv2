@@ -3711,7 +3711,7 @@
     {
       "id": "G03",
       "status": "PARTIAL",
-      "summary": "ZAMKNIĘTE W CZĘŚCI (2026-12-17, doc 19): kanał(vptr 0x080A1CA0, setter 0x0801F184)→moduł(vtable 0x18/0x24)→bufor ramki +0x100→nadawca przy zmianie; zgodność z pomiarem 8/10. OPEN: moduły rozszerzeń, skalowanie analogów, kanały analogowe pomp CO3/CO4.",
+      "summary": "CZĘŚCIOWO ZAMKNIĘTE (2026-12-17, doc 19): kanał->moduł->bufor ramki->nadawca przy zmianie; mapping bajt/bit dla modułów klasy A i B (cyfrowe i analogowe) w output_channels_v2.csv; zgodność z pomiarem 15/20 testów. OPEN: 5 testów, w których kanał jest osiągany łańcuchem głębszym (pompa solarna, podajnik, zapalarka, wentylator wyciągowy, pompa CO4); skalowanie wartości analogowych.",
       "docs": [
         "19"
       ]
