@@ -62,7 +62,11 @@
       "label": "CWU1 tick 0x08071D38",
       "ram": "0x20022148",
       "scheduler_vtable": "0x080A44B4",
-      "scheduler_slot0_project": "0x08061D38"
+      "scheduler_slot0_project": "0x08061D38",
+      "embedded_pump_offsets": [
+        "0x24",
+        "0x3C"
+      ]
     },
     {
       "id": "buffer",
@@ -75,7 +79,10 @@
       "id": "solar",
       "label": "Solar tick 0x08073798",
       "scheduler_vtable": "0x080A4574",
-      "scheduler_slot0_project": "0x08063798"
+      "scheduler_slot0_project": "0x08063798",
+      "embedded_pump_offsets": [
+        "0x24"
+      ]
     },
     {
       "id": "co_demand",
@@ -1592,6 +1599,26 @@
       "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md",
       "condition": "alarm 151 from digital input; alarm 150 after commanded motor cycles without max sensor",
       "firmware_address": "0x0806423C"
+    },
+    {
+      "from": "cwu1",
+      "to": "pump_generic",
+      "relation": "EMBEDS_SCHEDULER_OBJECTS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md; raw constructors 0x0800FD98/0x0800FDB2/0x0800FDBA",
+      "condition": "CWU1 constructor creates generic pump subobjects at this+0x24 and this+0x3C; exact absolute RAM and channel pointer remain OPEN",
+      "firmware_address": "0x0800FDB2"
+    },
+    {
+      "from": "solar",
+      "to": "pump_generic",
+      "relation": "EMBEDS_SCHEDULER_OBJECT",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md; raw constructor 0x0800FD78/0x0800FD8A",
+      "condition": "solar constructor creates generic pump subobject at this+0x24; exact absolute RAM and channel pointer remain OPEN",
+      "firmware_address": "0x0800FD8A"
     }
   ],
   "known_gaps": [
