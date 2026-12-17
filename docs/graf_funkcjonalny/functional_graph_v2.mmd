@@ -65,6 +65,11 @@ flowchart TD
     BLA["Warunki alarmów kotła · 2/5/53"] --> API
     ALR --> SUP["Nadzorca palnika · alarmy 4/6/51/200/201"]
     SUP --> STATES
+    ALR --> HIST["Alarm history ring · 20 slots"]
+    HIST --> PRES["Presenter · 0x08047448"] --> HISTUI["Historia alarmów"]
+    ACK["POTWIERDŹ · ACK"] --> ALR
+    RESET["Reset memory · 0x404E · OPEN"] -.-> ALR
+    RTC --> ALR
     ALR --> MODE
   end
   subgraph OUTPUTS["WYJŚCIA / GRANICA DOWODU"]
