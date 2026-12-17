@@ -56,9 +56,17 @@ flowchart TD
 
 **Uwaga:** linia od wirtualnego settera kanału do konkretnych ramek RPDO jest celowo przerywana. Znamy abstrakcyjny interfejs i osobno mamy pomiar testowy ramek; nie mamy jeszcze dowodu łączącego konkretną instancję kanału, jej vtable slot 2 i kod składający normalne RPDO. Nie wolno scalać tych dwóch źródeł w jedną krawędź HARD.
 
-## 3. Scheduler obiektów — domknięty mechanizm, otwarty nadrzędny caller\n\n- Base constructor `FUN_08014824` ustawia bazowy vptr, pola okresu/licznika `object+0x04/+0x05`, inicjalizuje scheduler state i rejestruje obiekt przez `FUN_0801478C`. **HARD/STATIC**.\n- `FUN_0801478C` wstawia obiekt do dynamicznej listy schedulera (helpery `FUN_08017DCE`, `FUN_08017DD8`, `FUN_08017DE8`). Scheduler state: `0x200246E8`, pola listy +0x04/+0x08/+0x0C. **HARD/STATIC**.\n- `FUN_080147C8` iteruje listę, dekrementuje licznik obiektu, a po osiągnięciu zera pobiera `object->vptr[0]` i wykonuje `BLX`; następnie odnawia licznik z `object+0x04`. **HARD/STATIC**.\n- Potwierdzony przykład: konstruktor CO1 `0x080802DC` wywołuje base scheduler constructor `0x08014824` z `r1=30`, a slot 0 jego vtable wskazuje tick CO1 `0x0806E3C4`; analogiczne subobiekty pompy i mieszacza mają własne schedulowane konstruktory. **HARD/STATIC** dla konstruktorów i vptr.\n- **OPEN:** kto/który task wywołuje `FUN_080147C8`, z jaką częstotliwością, i pełna lista aktywnych obiektów z ich okresami. Nie wolno przeliczać `r1=30` na sekundy bez potwierdzenia częstotliwości nadrzędnego dispatchera.\n\n## 4. CAN i warstwa danych
+## 3. Scheduler obiektów — domknięty mechanizm, otwarty nadrzędny caller
 
-### 3.1 Odbiór
+- Base constructor `FUN_08014824` ustawia bazowy vptr, pola okresu/licznika `object+0x04/+0x05`, inicjalizuje scheduler state i rejestruje obiekt przez `FUN_0801478C`. **HARD/STATIC**.
+- `FUN_0801478C` wstawia obiekt do dynamicznej listy schedulera (helpery `FUN_08017DCE`, `FUN_08017DD8`, `FUN_08017DE8`). Scheduler state: `0x200246E8`, pola listy +0x04/+0x08/+0x0C. **HARD/STATIC**.
+- `FUN_080147C8` iteruje listę, dekrementuje licznik obiektu, a po osiągnięciu zera pobiera `object->vptr[0]` i wykonuje `BLX`; następnie odnawia licznik z `object+0x04`. **HARD/STATIC**.
+- Potwierdzony przykład: konstruktor CO1 `0x080802DC` wywołuje base scheduler constructor `0x08014824` z `r1=30`, a slot 0 jego vtable wskazuje tick CO1 `0x0806E3C4`; analogiczne subobiekty pompy i mieszacza mają własne schedulowane konstruktory. **HARD/STATIC** dla konstruktorów i vptr.
+- **OPEN:** kto/który task wywołuje `FUN_080147C8`, z jaką częstotliwością, i pełna lista aktywnych obiektów z ich okresami. Nie wolno przeliczać `r1=30` na sekundy bez potwierdzenia częstotliwości nadrzędnego dispatchera.
+
+## 4. CAN i warstwa danych
+
+### 4.1 Odbiór
 
 1. **CAN2**: 125 kbit/s, PB12/PB13, bxCAN, FIFO0. Filtry sprzętowe skonfigurowane jako maska zero — przyjmują wszystkie ramki. **MEASURED/STATIC**.
 2. ISR RX0 odbiera ramkę i wysyła do kolejki `ReceivedCanMessages` (100 × 20 B; timeout 0, więc pełna kolejka może zgubić ramkę). **HARD/STATIC**.
@@ -66,7 +74,7 @@ flowchart TD
 4. Dispatcher przekazuje ramkę kolejno do około 30 obiektów odbiorczych; filtracja jest programowa. **HARD/STATIC**.
 5. Obiekty aktualizują dane/rekordy RAM; kompletne przypisanie każdego identyfikatora CAN do odbiorcy i każdego odbiorcy do PID pozostaje **OPEN** poza zmapowanymi przypadkami.
 
-### 3.2 SDO/publikacja
+### 4.2 SDO/publikacja
 
 - Panel jest węzłem CANopen 4; heartbeat `0x704`, dane `0x05`, około 1 s. **MEASURED/EMULATOR + HARD/STATIC**.
 - Odczyt SDO panelu: `0x604`, command `0x40`; publikacja lokalnych zmian: `0x584`, command `0x42`. **HARD/STATIC**.
@@ -75,7 +83,7 @@ flowchart TD
 
 ## 5. Zapotrzebowanie cieplne — główny tor sterowania kotłem
 
-### 4.1 Obieg CO1
+### 5.1 Obieg CO1
 
 - Tick klasy CO1: `0x0806E3C4`; obiekt wskazany w analizie: `0x200208EC`. **STRONG**.
 - Konstruktor CO1: runtime `0x080802DC`, vptr `0x080A4460`, slot 0 -> `0x0806E3C4`; konstruuje subobiekt pompy pod `this+0x30` i mieszacza pod `this+0x48`. **HARD/STATIC**.
@@ -84,7 +92,7 @@ flowchart TD
 - Potwierdzenie kotła: `0x22C9=28`, `0x22CD=25`, temperatura zewn. 19 dC -> `0x22AD=27`; `0x22B1=5` -> `0x22F5=32`; agregacja/program podnosi `0x2004` do 60. **MEASURED/BOILER**.
 - Dokładna semantyka flagi obiektu +0x9E i pełna bramka aktywności rekordu nadal **OPEN**.
 
-### 4.2 CWU
+### 5.2 CWU
 
 - Tick CWU `0x08071D38`; obiekt `0x20022148`. **STRONG**.
 - Łańcuch wewnętrzny: kontrola czujnika/alarm 30 -> wynikowa temperatura `0x201A` -> ładowanie/zapotrzebowanie `0x2111` -> pompa -> cyrkulacja. Antylegionella wywoływana co 10 ticków, gdy `0x2297 != 0`.
@@ -92,7 +100,7 @@ flowchart TD
 - Backup 2026-12-10: `0x201A=55`, `0x2110=535`, `0x2212=5`, `0x2216=5` -> `0x2111=60`. **MEASURED/BACKUP**.
 - Źródło temperatury źródła i flaga gotowości pompy (`this+0x10`, `this+0xC)) nadal **OPEN**.
 
-### 4.3 Bufor
+### 5.3 Bufor
 
 - Tick bufora `0x080264F4`; obiekt `0x20022090`. **STRONG**.
 - Czujniki -> alarmy 31/32 -> energia `0x3174` -> ładowanie i zapotrzebowanie `0x2211` -> pompa ładowania / zezwolenie odbiorników.
@@ -101,7 +109,7 @@ flowchart TD
 - U właściciela bufor jest wyłączony (`0x2107=0)); logika dynamiczna nie ma potwierdzenia live na tym kotle. **STRONG, bez MEASURED/BOILER dynamiki**.
 - Źródło S i flagi nadpisujące pompę pozostają **OPEN**.
 
-### 4.4 Agregator i zadana kotła
+### 5.4 Agregator i zadana kotła
 
 - Agregator `0x08020CD2(wynik, lista)`: rekord = {aktywny, temperatura @+2, moc @+5}; aktywny = OR, temperatura = maksimum aktywnych, moc = suma ograniczona do 100. **STRONG**.
 - Kocioł używa listy pod `kocioł+8`; wynik programu `0x2002`:
@@ -114,20 +122,20 @@ flowchart TD
 
 ## 6. Kocioł i palnik
 
-### 5.1 Decyzja trybu
+### 6.1 Decyzja trybu
 
 - Kocioł tick `0x08068A68`, obiekt `0x20020ED4`; wskaźnik palnika w polu +0x8C. **STRONG**.
 - Decyzja `0x08068EE0..0x08068FAE` zapisuje tryb BO+0xF2; alarmy 2/5/53, tryb kominiarza, progi temperatury względem `0x2004`, ON/OFF `0x2005`, zezwolenie `0x2006` i ochrona przeciwzamrożeniowa 7 °C mają określoną kolejność; ostatni zapis wygrywa.
 - `0x2007` jest kopią stanu BO+0x11C zapisywaną przez kocioł. **STRONG**, zgodne z rejestracją kotła.
 
-### 5.2 Maszyna stanów palnika
+### 6.2 Maszyna stanów palnika
 
 - Obiekt palnika BO `0x20020C4C`; tablica metod `0x080A1BB0`; tick `0x08062B0C`; SetPower `0x08063E48`; wyjścia `0x08063F88`. **STRONG**.
 - Selektor `0x08063240` wybiera handler na podstawie mode BO+0xF2 i stanu BO+0x11C. Stany rozpoznane: 0 postój, 1 rozpalanie, 2 rozżarzanie, 5 modulacja, 6 wygaszanie, 7 czyszczenie, 8 pauza, 10 alarm. 3/4/9 bez handlera w tej tablicy.
 - Zmierzone przejścia: 0->7->1; 1->2; 2->5; 5->6 (przez 8, zależnie od pauzy); 6->0; brak płomienia w modulacji może prowadzić do ponownego rozpalania lub stanu alarmowego. **MEASURED/BOILER** dla opisanych cykli.
 - Alarmy 139 (nieudane rozpalenie), 140 (brak ognia/opału), 131 (błąd wygaszania) są powiązane z handlerami; pełna analiza funkcji alarmowej 20 KB i wszystkie gałęzie nadal wymagają osobnego zamknięcia.
 
-### 5.3 Regulator mocy i tor spalania
+### 6.3 Regulator mocy i tor spalania
 
 - Regulator `0x0806926C` wykonuje krok co 600 globalnych ticków (~60 s), gdy aktywny; rampa zadanej o 1 °C/krok; uchyb `e=10*Zr-T`, ograniczony ±100; wybór dwóch zestawów PID i przyrostowy wzór; wynik `0x4006`.
 - `0x4006` -> SetPower `0x08063E48` -> BO+0x276 (zadana moc, ograniczana). Moc wygładzona `0x4005` to inna wielkość, nie wyjście PID.
@@ -136,19 +144,19 @@ flowchart TD
 
 ## 7. Pompy, mieszacze, solar i kaskada
 
-### 6.1 Sterowniki generyczne
+### 7.1 Sterowniki generyczne
 
 - Pompa `0x0806967C`: tryb ręczny OFF/ON, test, automatyczne żądanie, ćwiczenie okresowe; kanał wyjściowy przez obiekt wskazywany przez +8.
 - Mieszacz `0x08069428` / krok `0x08069460`: tryb automatyczny, ręczny, test; sterowanie impulsowe względem zadanej i pomiaru, martwa strefa ±1 °C.
 - Konstruktor CO1 tworzy pompę i mieszacz; konstruktor CWU/solar ma potwierdzone subobiekty pompy. Powiązanie wszystkich instancji kotła/bufora/CO2..4 do konkretnych kanałów jest niekompletne.
 - Pompa zapisuje wartość do kanału przez `channel->vtable[2]` (slot +0x08), argumenty `r0=channel`, `r1=value`. **HARD/STATIC** dla wirtualnego interfejsu; konkretna implementacja i dalszy tor RPDO **OPEN**.
 
-### 6.2 Solar
+### 7.2 Solar
 
 - Tick `0x08073798`; warunek konfiguracji `0x2108 != 0`; temperatury T1/T2/T3 -> status/pompa `0x3120`/`0x311C`; moc `0x2101`; alarmy 40–42. **STRONG**.
 - Solar właściciela jest nieskonfigurowany, więc dynamika nie jest potwierdzona pomiarem live.
 
-### 6.3 Kaskada
+### 7.3 Kaskada
 
 - Dispatcher `0x080204A4`, krok `0x08020530`, co 10 globalnych przebiegów (~1 s), gdy `0x350C=1`.
 - Energia bufora `0x3174` i temperatura góry/ustawienie `0x2112/0x2280` decydują o zwiększaniu/zmniejszaniu poziomu po czasie `0x3517/0x3518`.
