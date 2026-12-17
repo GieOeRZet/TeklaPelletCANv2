@@ -11,8 +11,8 @@
 ## Aktualny model v2
 
 - **106 węzłów, 189 relacji.**
-- Confidence: **105 STRONG, 77 MEASURED, 1 INFERENCE, 6 OPEN**.
-- Validation: **108 STATIC, 78 EMULATED, 3 REAL_DEVICE**.
+- Confidence: **106 STRONG, 77 MEASURED, 1 INFERENCE, 5 OPEN**.
+- Validation: **107 STATIC, 79 EMULATED, 3 REAL_DEVICE**.
 - 0 dangling edges; brak zduplikowanych ID węzłów.
 - Graf zachowuje rozróżnienie pomiędzy dowodem statycznym, pomiarem emulatorowym i pomiarem na prawdziwym kotle.
 
@@ -169,3 +169,6 @@ Każdy węzeł/krawędź z `firmware_address` ma teraz `address_base` (`runtime`
 
 ## Katalog producentów alarmów (G09, 2026-12-17)
 `25_KATALOG_PRODUCENTOW_ALARMOW_2026-12-17.md`, `alarm_producers_v2.csv`.
+
+## Konfiguracja, profil, kody (G11, 2026-12-17)
+`26_KONFIGURACJA_PROFIL_RESET_KODY_2026-12-17.md`, `profile_module_enable_v2.csv`.

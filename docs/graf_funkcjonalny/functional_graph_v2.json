@@ -2569,7 +2569,8 @@
       "validation": "STATIC",
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-49-LEVEL-NONZERO-GATES-2026-11-23.md; docs/graf_funkcjonalny/14_SERVICE_RESET_AND_PROFILE_AUDIT.md",
       "condition": "trigger is confirmed; exact records erased/restored and downstream calls not traced",
-      "pid": "0x0005"
+      "pid": "0x0005",
+      "notes": "Panel tylko ustawia flage 0x0005 (kod 6666 lub preset modelu) i numer zestawu 0x0004; flaga wygasa po 61 wywolaniach. Skutek w sterowniku poza firmware panelu (G11)."
     },
     {
       "from": "reset_required_indicator",
@@ -2613,11 +2614,12 @@
       "from": "hardware_identity_config",
       "to": "hardware_variant_selection",
       "relation": "SELECTS_VARIANT",
-      "confidence": "OPEN",
-      "validation": "STATIC",
-      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-19/ARCHITEKTURA-TOUCH-BIG-KOREKTA.md; PASS 52",
+      "confidence": "STRONG",
+      "validation": "EMULATED",
+      "evidence": "26_KONFIGURACJA_PROFIL_RESET_KODY + fwgraph_profile_test.py: 0x0802847C ustawia bajt +6 (oczekiwany) obiektow modulow CAN wg 0x3500/0x3502/0x2105/0x350B (90 kombinacji)",
       "condition": "older architecture note proposes variants 1..7; PASS52 says panel passes values to controller and does not interpret them; unresolved conflict",
-      "pid": "0x3500,0x3502,0x350B,0x3501"
+      "pid": "0x3500,0x3502,0x350B,0x3501",
+      "notes": "Wybor = ktore moduly CAN sa oczekiwane, nie wariant 1..7 logiki (G11)."
     },
     {
       "from": "cascade_master_flag",
@@ -3775,9 +3777,10 @@
     },
     {
       "id": "G11",
-      "status": "OPEN",
-      "summary": "Factory reset request 0x0005 is triggered by PIN 6666 and a 23-code table, but the complete reset side effects are not traced; do not test on a live boiler. Hardware profile variant selection for 0x3500/0x3502/0x350B remains OPEN/CONFLICT.",
+      "status": "CLOSED",
+      "summary": "ZAMKNIĘTE po stronie panelu (2026-12-17, doc 26): kody 6666 (0x0005=1), 1992 (+365 d serwis), 23 presety modelu (0x0005=1 + 0x0004=kod); flaga wygasa po 61 wywołaniach; profil/typ modułu/0x2105 -> flagi 'oczekiwany' modułów CAN (profile_module_enable_v2.csv); 0x3728 = zmiana konfiguracji vs migawka. Skutki w sterowniku poza firmware panelu.",
       "docs": [
+        "26",
         "14"
       ]
     },

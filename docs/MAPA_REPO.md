@@ -850,7 +850,7 @@ Pliki: 3458 (dokumentów: 633, pozostałych: 2825).
 | `23_KATALOG_PID_RUNTIME_KLASY_2026-12-17.md` | 23. Katalog PID ↔ rekordy runtime ↔ klasy sidecar i guardy zapisu (G08) — 2026-12-17 | 2 KB |
 | `24_ALARMY_RESET_PAMIECI_RTC_2026-12-17.md` | 24. Menedżer alarmów: reset pamięci (PID 0x404E), źródło next/count, wskaźnik RTC (G10) — 2026-12-17 | 3 KB |
 | `25_KATALOG_PRODUCENTOW_ALARMOW_2026-12-17.md` | 25. Katalog producentów alarmów (G09) — 2026-12-17 | 2 KB |
-| `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 19 KB |
+| `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 20 KB |
 | `STATUS.md` | STATUS grafu funkcjonalnego FW2213TK (GENEROWANY - nie edytowac) | 4 KB |
 
 ### `docs/zrzuty_karta_dev/przeglad_1do1/`
@@ -979,7 +979,7 @@ Pliki: 3458 (dokumentów: 633, pozostałych: 2825).
 | `data` | 7 | 702 KB | .json ×7 |
 | `docs` | 1 | 822 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
-| `docs/graf_funkcjonalny` | 22 | 585 KB | .csv ×15, .mmd ×5, .json ×2 |
+| `docs/graf_funkcjonalny` | 22 | 586 KB | .csv ×15, .mmd ×5, .json ×2 |
 | `docs/ikona` | 1 | 1640 KB | .png ×1 |
 | `docs/zrzuty_karta_dev` | 5 | 1368 KB | .png ×5 |
 | `docs/zrzuty_karta_dev/audyt_2026-12-07` | 7 | 558 KB | .png ×7 |

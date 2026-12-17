@@ -223,7 +223,7 @@ flowchart LR
   reset_required_indicator ==>|RENDERS_STATUS_ICON M| home_ui
   settings_recovery -->|EXCLUDED_FROM_CAN_RX_WRITE S| can_rx
   settings_recovery -->|RESTORES_LOCAL_SETTINGS S| parameter_manager
-  hardware_identity_config -.->|SELECTS_VARIANT O| hardware_variant_selection
+  hardware_identity_config -->|SELECTS_VARIANT S| hardware_variant_selection
   cascade_master_flag -->|GATES_MENU_ROW S| menu_visibility
   cascade_master_flag ==>|ACTIVATES_CASCADE M| cascade
   scheduler_loop ==>|DISPATCHES_SCHEDULER_SLOT0 M| co1

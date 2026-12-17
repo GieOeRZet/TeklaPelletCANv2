@@ -4,8 +4,8 @@ Generuje `analiza/tools/graph_export.py` z `functional_graph_v2.json` i CSV. W r
 
 ## Model
 - wezly: 106, krawedzie: 189
-- krawedzie wg confidence: INFERENCE=1, MEASURED=77, OPEN=6, STRONG=105
-- krawedzie wg validation: EMULATED=78, REAL_DEVICE=3, STATIC=108
+- krawedzie wg confidence: INFERENCE=1, MEASURED=77, OPEN=5, STRONG=106
+- krawedzie wg validation: EMULATED=79, REAL_DEVICE=3, STATIC=107
 - adresy firmware wg bazy: project=72, runtime=53, unresolved=1
 
 ## Scheduler (MEASURED, migawka emulatora)
@@ -18,7 +18,7 @@ Generuje `analiza/tools/graph_export.py` z `functional_graph_v2.json` i CSV. W r
 ## Wyjscia
 - kanaly: 61 (cyfrowe 39, analogowe 22)
 
-## Rejestr luk (16): CLOSED=3, OPEN=7, PARTIAL=6
+## Rejestr luk (16): CLOSED=4, OPEN=6, PARTIAL=6
 
 | ID | status | skrot | dokumenty |
 |---|---|---|---|
@@ -32,11 +32,11 @@ Generuje `analiza/tools/graph_export.py` z `functional_graph_v2.json` i CSV. W r
 | G08 | CLOSED | ZAMKNIĘTE (2026-12-17, doc 23): relacja 260 PID katalogu <-> 655 rekordów runtime <-> klasa sidecar (0 live,1 command,2 tylko-system,3 setting) <-> gu | 23, 03, 09 |
 | G09 | PARTIAL | CZĘŚCIOWO ZAMKNIĘTE (2026-12-17, doc 25): pełna enumeracja 115 wywołań API alarmów (raise 36 miejsc/31 kodów, clear 45, active 25, unconfirmed 9), ala | 25, 12 |
 | G10 | CLOSED | ZAMKNIĘTE (2026-12-17, doc 24): 0x404E=1 (lub kontrola ringu 0x08024FBE) -> reset 0x08024F98: czyszczenie 20 rekordów, 0x404C=1, 0x404D=0, 0x404E<-0;  | 24, 12 |
-| G11 | OPEN | Factory reset request 0x0005 is triggered by PIN 6666 and a 23-code table, but the complete reset side effects are not traced; do not test on a live b | 14 |
+| G11 | CLOSED | ZAMKNIĘTE po stronie panelu (2026-12-17, doc 26): kody 6666 (0x0005=1), 1992 (+365 d serwis), 23 presety modelu (0x0005=1 + 0x0004=kod); flaga wygasa  | 26, 14 |
 | G12 | OPEN | Fuel-store monitor slot0 0x0806423C is scheduler-derived and produces alarms 150/151; exact object RAM and configured I/O channel pointer remain OPEN. | 08 |
 | G13 | OPEN | Of 54 raw base-ctor BL/B.W callsites in 54 smallest function ranges, 52 containing functions are marked executed=1 and two executed=0 (one NVM method  | 08 |
 | G14 | OPEN | CO1/runtime composition: four live CO-class parents and their absolute pump/mixer child addresses are reconciled in the RAM snapshot; the first parent | 08 |
 | G15 | OPEN | SCHED-010 constructor correction: derived power PID constructor is PROJECT 0x080157D8 (RUNTIME 0x080257D8), not 0x08014850; it directly calls base cto | 08 |
 | G16 | OPEN | Provider-backed scheduler crosswalk (2026-12-17): 61 timed writers and 48 parameter caches now have measured provider-pointer/selector groups. Nine pr | 08, 07 |
 
-## Dokumenty numerowane: 24 (02 .. 25)
+## Dokumenty numerowane: 25 (02 .. 26)
