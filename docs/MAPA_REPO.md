@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3466 (dokumentów: 637, pozostałych: 2829).
+Pliki: 3468 (dokumentów: 638, pozostałych: 2830).
 
 ## Dokumenty (.md, .txt)
 
@@ -854,6 +854,7 @@ Pliki: 3466 (dokumentów: 637, pozostałych: 2829).
 | `27_MAGAZYN_PALIWA_MONITOR_WEJSCIA_2026-12-17.md` | 27. Monitor magazynu paliwa zewnętrznego: obiekt RAM i wskaźniki kanałów (G12) — 2026-12-17 | 2 KB |
 | `28_AGREGATOR_LISTA_ODBIORNIKOW_2026-12-17.md` | 28. Lista odbiorników agregatora kotła: czy bufor jest elementem (G04) — 2026-12-17 | 2 KB |
 | `29_KONSTRUKTORY_SCHEDULERA_TRACE_2026-12-17.md` | 29. Konstruktory schedulera: this→RAM dla wszystkich 228 instancji (G13/G14/G15) — 2026-12-17 | 2 KB |
+| `30_PROVIDERY_WEJSCIA_I_WYJSCIA_MODULOW_2026-12-17.md` | 30. Providery: kanały wejściowe/wyjściowe modułów CAN i ich węzły (G16) — 2026-12-17 | 2 KB |
 | `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 20 KB |
 | `STATUS.md` | STATUS grafu funkcjonalnego FW2213TK (GENEROWANY - nie edytowac) | 4 KB |
 
@@ -983,7 +984,7 @@ Pliki: 3466 (dokumentów: 637, pozostałych: 2829).
 | `data` | 7 | 702 KB | .json ×7 |
 | `docs` | 1 | 822 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
-| `docs/graf_funkcjonalny` | 24 | 603 KB | .csv ×17, .mmd ×5, .json ×2 |
+| `docs/graf_funkcjonalny` | 25 | 607 KB | .csv ×18, .mmd ×5, .json ×2 |
 | `docs/ikona` | 1 | 1640 KB | .png ×1 |
 | `docs/zrzuty_karta_dev` | 5 | 1368 KB | .png ×5 |
 | `docs/zrzuty_karta_dev/audyt_2026-12-07` | 7 | 558 KB | .png ×7 |
