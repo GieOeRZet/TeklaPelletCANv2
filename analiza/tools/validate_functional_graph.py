@@ -148,6 +148,18 @@ def main() -> None:
     if sum(int(row["instances"]) for row in class_rows) != len(instance_rows):
         fail("scheduler class counts do not sum to scheduler instance count")
 
+    semantic_role_groups = {
+        "0x080A1CA0": ("provider_state_writer", 61),
+        "0x080A1BD8": ("provider_parameter_cache", 48),
+        "0x080A1C78": ("periodic_callback_dispatcher", 1),
+    }
+    for vptr, (role, expected_count) in semantic_role_groups.items():
+        members = [row for row in instance_rows if row["vptr_runtime"].upper() == vptr]
+        if len(members) != expected_count or any(row["known_role"] != role for row in members):
+            fail(f"{vptr}: expected {expected_count} instances labelled {role}")
+        if class_by_vptr.get(vptr, {}).get("role_hint") != role:
+            fail(f"{vptr}: class role_hint does not match {role}")
+
     for filename, columns, expected_rows in (
         ("scheduler_base_ctor_xrefs.csv", 15, 54),
         ("scheduler_vtable_candidates.csv", 17, 69),
