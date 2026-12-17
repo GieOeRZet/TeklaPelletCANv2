@@ -8,9 +8,9 @@
 
 ## Aktualny model v2
 
-- **82 węzły, 125 relacji.**
-- Confidence: **85 STRONG, 22 MEASURED, 3 INFERENCE, 15 OPEN**.
-- Validation: **103 STATIC, 20 EMULATED, 2 REAL_DEVICE**.
+- **88 węzłów, 133 relacje.**
+- Confidence: **93 STRONG, 22 MEASURED, 3 INFERENCE, 15 OPEN**.
+- Validation: **111 STATIC, 20 EMULATED, 2 REAL_DEVICE**.
 - 0 dangling edges; brak zduplikowanych ID węzłów.
 - Graf zachowuje rozróżnienie pomiędzy dowodem statycznym, pomiarem emulatorowym i pomiarem na prawdziwym kotle.
 
@@ -26,8 +26,8 @@ Pliki bieżącego modelu:
 2. **Kaskada:** obiekt `0x2002435C`, wejście ze stanu/energii bufora i wyliczanie zapotrzebowania master/slave. PASS 70 mierzy SDO do slave node 5/6/7: request `0x605..0x607`, response `0x585..0x587`, odczyt PID `0x200A/B/C` i zapis obiektu `0x3004:01`. Korelacja wyliczonego zapotrzebowania z wartością SDO pozostaje OPEN.
 3. **Warstwa wyjść:** pompa ma statycznie potwierdzone wywołanie virtual setter slot2 pod `0x080596B6` (kanał `this+8`, tryb `channel+8`, wartość `channel+0xA`). Konkretna vtable kanału, mixer→channel oraz dispatcher/encoder→RPDO pozostają OPEN; mapa testów (20/22 różnic) nie jest normalną ścieżką automatyki.
 4. **Temperatura zewnętrzna/sezon:** rozdzielone źródło pomiaru, obiekt sezonu i odbiorniki, które używają predykatu lato.
-5. **Alarmy:** rozdzielony rejestr alarmów (active bit16 / pending-ack bit17), nadzorca palnika (4/6/51/200/201 → stan 10) i blokada mode kotła (2/5/53 → mode 0).
-6. **Publikacja TX:** publisher 0x0801117C buduje 0x0584/0x42, a frame jest widoczny w kolejce emulatora; sink slot0 wskazuje adapter 0x0806E59C, który wymaga wejściowego 0x0604. Tożsamość callera queue dla 0x0584 pozostaje CONFLICT/OPEN.
+5. **Alarmy:** centralny rejestr (active bit16 / pending-ack bit17) połączony statycznie z palnikiem, kotłem, CWU, buforem, solarem, monitorami paliwa i temperaturą zewnętrzną; ACK i blokady mode są rozdzielone.
+6. **Publikacja TX:** publisher 0x0801117C buduje rekord 0x0584/0x42, widoczny przy generycznym queue-send 0x08067224. Hook nie zapisał R0, więc tożsamość kolejki CAN 0x200244EC pozostaje OPEN; adapter 0x0806E59C ma gate wejściowego StdId 0x0604.
 7. **Granice dowodowe:** bufor → agregator nadal INFERENCE; nie przenosimy pewności z tego, że kaskada czyta bufor, na niezależną listę odbiorników kotła.
 
 ## Główne funkcjonalne ścieżki
@@ -43,11 +43,11 @@ Pliki bieżącego modelu:
 
 - `02_PARAMETER_MANAGER_CAN_GRAPH.md` — manager parametrów, scheduler, provider, CAN TX/RX.
 - `03_PARAMETER_CATALOG_RUNTIME.md` — katalog 260, mapper 568, runtime lookup 660.
-- `04_TX_PUBLICATION_PATH_AUDIT.md` — konflikt lokalnej publikacji 0x0584/0x42 i adaptera.
+- `04_TX_PUBLICATION_PATH_AUDIT.md` — konflikt lokalnej publikacji 0x0584/0x42, generycznego queue-send i adaptera.
 - `05_TX_CALLER_TRACE_PROCEDURE.md` — procedura rozstrzygnięcia caller path przez PC/LR.
 - `06_UI_MENU_PAGE_WIDGET_GRAPH.md` i `ui_menu_page_widget_v1.mmd` — osobny graf UI.
 - `07_PROVIDER_SLOT4.md` — slot providera +0x10; callback target pozostaje OPEN.
-- `08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md` — audyt inwentarza schedulerowego: manager, RTC i CAN poller z bezpośrednio potwierdzonymi instancjami; pump/mixer/power PID/fuel-store monitor z executed ctor path; CO/CWU/buffer/solar/fuel monitor pozostają OPEN (orphan/dead code).
+- `08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md` — audyt inwentarza schedulerowego: 54 base-ctor callsites w 54 najmniejszych zakresach funkcji, 52 executed=1; 8 dodatkowych aktywnych klas i CO1 jako OPEN.
 - `scheduler_objects_v1.csv` — 12 pozycji schedulerowych: 11 STRONG/STATIC i 1 OPEN/STATIC; okresy reload/countdown rozdzielone.
 - `scheduler_base_ctor_xrefs.csv` — 54 raw BL/B.W references do base constructor w 54 najmniejszych zakresach funkcji (52 executed=1, 2 executed=0).
 - `scheduler_vtable_candidates.csv` — 69 kandydatów vptr/slot0 powiązanych z callsite'ami; 67 w funkcjach executed=1.
@@ -56,7 +56,7 @@ Pliki bieżącego modelu:
 - `10_RPDO_TEST_COVERAGE_REAUDIT.md` — 22 wpisy testowe, 20 różnic ramek, 2 pozycje baseline-only.
 - `11_CAN_IO_AND_CASCADE_SDO_AUDIT.md` — mapa wejść PDO dla CAN IO 0x56/0x45/0x50/0x54/0x55 oraz SDO slave kaskady.
 - `12_ALARM_SUPERVISION_GRAPH_AUDIT.md` — wspólny rejestr alarmów, 20-slot history ring, presenter/ACK, interlock palnika i blokady mode kotła; reset PID 0x404E pozostaje OPEN.
-- `13_TX_PUBLISHER_CONFLICT_RECONCILIATION.md` — rozdzielenie ramki 0x0584/0x42, sinka, adaptera 0x0604 i nieznanego callera queue; dodatkowi callerzy 0x08056A1C/0x08056A44 pozostają osobnymi producentami bez semantyki.
+- `13_TX_PUBLISHER_CONFLICT_RECONCILIATION.md` — rozdzielenie ramki 0x0584/0x42, sinka, adaptera 0x0604 i generycznego queue-send; callerzy 0x08056A1C/0x08056A44 nie są dowodem producentów CAN.
 - `14_SERVICE_RESET_AND_PROFILE_AUDIT.md` — 0x0005/factory reset, 0x3722/0x3723 settings recovery, 0x3728 indicator i konflikt interpretacji profilu sprzętowego.
 
 Dokumenty źródłowe podsystemów:
@@ -75,12 +75,12 @@ Dokumenty źródłowe podsystemów:
 
 Grafu nie uznajemy za zakończony, dopóki poniższe obszary nie zostaną rozstrzygnięte lub jawnie sklasyfikowane jako nieosiągalne z dostępnych dowodów:
 
-1. **Scheduler:** pełna enumeracja instancji, konstruktorów, vtable, slot0, okresów i rejestracji; obecnie 3 rozpoznane obiekty (2 statycznie domknięte, 1 emulacyjnie powiązany), a szacunek ~227 nie jest potwierdzoną liczbą.
+1. **Scheduler:** inwentarz ma 12 pozycji (11 STRONG/STATIC, 1 OPEN), 54 base-ctor callsites (52 funkcje executed=1), 69 vptr candidates i 51 unikalnych slot0 targetów. Nadal OPEN: pełne rozpoznanie semantyczne wszystkich slot0, dokładne this→RAM dla części klas i szacunek ~227 (niepotwierdzony).
 2. **PID READ/WRITE:** automatyczna macierz funkcja/obiekt → PID, z callerem, offsetem storage, guardem i skutkiem ubocznym. Macierz 655 nie jest mapą callerów.
 3. **Wyjścia:** normalny call-chain kanał → dispatcher/encoder → CAN TX/RPDO i mapowanie bitów dla pracy automatycznej.
 4. **Kaskada:** korelacja poziomów i per-boiler demand z wartością SDO `0x3004:01`, wykorzystanie temperatur `0x200A/B/C` w algorytmie oraz zachowanie offline slave node 5/6/7.
 5. **Publikacja panelu:** dokładny caller publishera 0x0584, warunki shadow/local-change, adapter i queue-send; konflikt nie może być pominięty.
-6. **NVM:** provider GET/SET → serializacja → flash pages 0x08008000/0x0800C000, w tym PID 0x3722/0x3723.
+6. **NVM:** provider GET/SET → flash table 0x08008000/0x0800C000 jest STRONG/STATIC (PASS 84). OPEN: mapowanie PID/catalog/runtime key do rekordów flash oraz relacja PID 0x3722/0x3723 do user-facing save/restore.
 7. **Warstwy wejściowe:** pełna semantyka konfiguracji/typów czujników, RAM/vtable modułów 0x50/0x54/0x55 oraz walidacja wszystkich statusów błędów/timeoutów.
 8. **Alarmy:** pełny katalog producerów, alarmów dynamicznych, RTC w emulatorze i powiązań historii z widgetami UI; reset 0x404E pozostaje OPEN.
 9. **Publikacja:** rozstrzygający trace PC/LR publisher → queue, aby ustalić caller ramki 0x0584/0x42; osobno sklasyfikować producentów 0x08056A1C/0x08056A44.
