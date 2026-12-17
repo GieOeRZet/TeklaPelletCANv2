@@ -60,3 +60,12 @@ Stan pompy solarnej `0x311C/0x3120` jest odrębny od generycznego kanału wyjśc
 3. Dokończyć normalną ścieżkę obiekt wyjścia → dispatcher → RPDO.
 4. Rozdzielić CAN panelu (SDO/0x584) od PDO/RPDO modułów.
 5. Opracować osobny graf NVM i inicjalizacji parametrów.
+
+## Rozszerzenia analizy
+
+- `02_PARAMETER_MANAGER_CAN_GRAPH.md` — parameter manager, scheduler, provider persistence i osobna ścieżka CAN TX/RX; uwzględnia korekty PASS 19/124/131.
+- `03_PARAMETER_CATALOG_RUNTIME.md` — rozdzielenie katalogu 260, mappera 568 i runtime lookup 660 oraz layout rekordu 0x2C.
+- `04_TX_PUBLICATION_PATH_AUDIT.md` — audyt konfliktu lokalnej publikacji 0x0584/0x42 i adaptera 0x0806E59C.
+- `parameter_manager_can_v2.mmd` — rozdzielony diagram managera, persystencji, READ TX, RX i lokalnej publikacji.
+
+**Ważna korekta statusu:** eksperyment `publish_probe.py` potwierdza ramkę 0x0584/0x42 w kolejce TX, ale hook nie zapisuje PC/LR call-site. Ponieważ 0x0806E59C ma potwierdzony warunek wejściowego StdId=0x0604, nie przypisuję mu publikacji 0x0584/0x42 bez nowego trace'u. Dokładna ścieżka publisher → queue caller pozostaje OPEN.
