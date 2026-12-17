@@ -172,3 +172,6 @@ Każdy węzeł/krawędź z `firmware_address` ma teraz `address_base` (`runtime`
 
 ## Konfiguracja, profil, kody (G11, 2026-12-17)
 `26_KONFIGURACJA_PROFIL_RESET_KODY_2026-12-17.md`, `profile_module_enable_v2.csv`.
+
+## Magazyn paliwa i wejścia modułów (G12, 2026-12-17)
+`27_MAGAZYN_PALIWA_MONITOR_WEJSCIA_2026-12-17.md`.

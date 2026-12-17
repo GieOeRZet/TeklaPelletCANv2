@@ -10,7 +10,7 @@ Generuje `analiza/tools/graph_export.py` z `functional_graph_v2.json` i CSV. W r
 
 ## Scheduler (MEASURED, migawka emulatora)
 - instancje: 228, klasy: 54
-- role klas: INFERENCE_PID_NAMES=20, OPEN=13, RE_DOC=21
+- role klas: INFERENCE_PID_NAMES=20, OPEN=11, RE_DOC=21, STATIC_CODE_READ=2
 
 ## Mapa PID (STATIC, fwgraph.py)
 - PID wg statusu: NIE_WYSTEPUJE_W_TICKACH=234, READER_ONLY=249, WRITER+READER=135, WRITER_ONLY=37
@@ -18,7 +18,7 @@ Generuje `analiza/tools/graph_export.py` z `functional_graph_v2.json` i CSV. W r
 ## Wyjscia
 - kanaly: 61 (cyfrowe 39, analogowe 22)
 
-## Rejestr luk (16): CLOSED=4, OPEN=6, PARTIAL=6
+## Rejestr luk (16): CLOSED=5, OPEN=5, PARTIAL=6
 
 | ID | status | skrot | dokumenty |
 |---|---|---|---|
@@ -33,10 +33,10 @@ Generuje `analiza/tools/graph_export.py` z `functional_graph_v2.json` i CSV. W r
 | G09 | PARTIAL | CZĘŚCIOWO ZAMKNIĘTE (2026-12-17, doc 25): pełna enumeracja 115 wywołań API alarmów (raise 36 miejsc/31 kodów, clear 45, active 25, unconfirmed 9), ala | 25, 12 |
 | G10 | CLOSED | ZAMKNIĘTE (2026-12-17, doc 24): 0x404E=1 (lub kontrola ringu 0x08024FBE) -> reset 0x08024F98: czyszczenie 20 rekordów, 0x404C=1, 0x404D=0, 0x404E<-0;  | 24, 12 |
 | G11 | CLOSED | ZAMKNIĘTE po stronie panelu (2026-12-17, doc 26): kody 6666 (0x0005=1), 1992 (+365 d serwis), 23 presety modelu (0x0005=1 + 0x0004=kod); flaga wygasa  | 26, 14 |
-| G12 | OPEN | Fuel-store monitor slot0 0x0806423C is scheduler-derived and produces alarms 150/151; exact object RAM and configured I/O channel pointer remain OPEN. | 08 |
+| G12 | CLOSED | ZAMKNIĘTE (2026-12-17, doc 27): monitor 0x20022238; silnik 0x20024504 (+0x3C, kanał 0x20010DC0 modułu 0x20010160), wejścia 0x200103D0/E4 (+0x40/+0x44) | 27, 08 |
 | G13 | OPEN | Of 54 raw base-ctor BL/B.W callsites in 54 smallest function ranges, 52 containing functions are marked executed=1 and two executed=0 (one NVM method  | 08 |
 | G14 | OPEN | CO1/runtime composition: four live CO-class parents and their absolute pump/mixer child addresses are reconciled in the RAM snapshot; the first parent | 08 |
 | G15 | OPEN | SCHED-010 constructor correction: derived power PID constructor is PROJECT 0x080157D8 (RUNTIME 0x080257D8), not 0x08014850; it directly calls base cto | 08 |
 | G16 | OPEN | Provider-backed scheduler crosswalk (2026-12-17): 61 timed writers and 48 parameter caches now have measured provider-pointer/selector groups. Nine pr | 08, 07 |
 
-## Dokumenty numerowane: 25 (02 .. 26)
+## Dokumenty numerowane: 26 (02 .. 27)

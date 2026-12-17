@@ -980,7 +980,7 @@ Pliki: 3461 (dokumentów: 634, pozostałych: 2827).
 | `data` | 7 | 702 KB | .json ×7 |
 | `docs` | 1 | 822 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
-| `docs/graf_funkcjonalny` | 23 | 588 KB | .csv ×16, .mmd ×5, .json ×2 |
+| `docs/graf_funkcjonalny` | 23 | 589 KB | .csv ×16, .mmd ×5, .json ×2 |
 | `docs/ikona` | 1 | 1640 KB | .png ×1 |
 | `docs/zrzuty_karta_dev` | 5 | 1368 KB | .png ×5 |
 | `docs/zrzuty_karta_dev/audyt_2026-12-07` | 7 | 558 KB | .png ×7 |

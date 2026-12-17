@@ -97,3 +97,4 @@ Czas podajnika (PID `0x226D`) w karcie classic był pokazywany, gdy sama wartoś
 | **Alarmy: reset pamięci (0x404E), next/count (0x404C/0x404D), RTC obiektu alarmów** | `graf_funkcjonalny/24_ALARMY_RESET_PAMIECI_RTC_2026-12-17.md` |
 | **Wszystkie miejsca raise/clear/active/unconfirmed alarmów w binarce (kod, funkcja, podsystem)** | `graf_funkcjonalny/25_KATALOG_PRODUCENTOW_ALARMOW_2026-12-17.md`, `alarm_producers_v2.csv` |
 | **Kody PIN panelu (6666/1992/23 presety modelu), żądanie 0x0005, profil→moduły CAN (0x3500/0x3502/0x2105/0x350B)** | `graf_funkcjonalny/26_KONFIGURACJA_PROFIL_RESET_KODY_2026-12-17.md`, `profile_module_enable_v2.csv` |
+| **Magazyn paliwa zewn.: obiekt monitora, silnik, wejścia (0x20022238), klasy wejść modułów CAN** | `graf_funkcjonalny/27_MAGAZYN_PALIWA_MONITOR_WEJSCIA_2026-12-17.md` |

@@ -6,8 +6,8 @@ tick_runtime,instances,role,role_evidence,pid_count,pids_first12
 0x0801DE44,7,alarm_state_monitor,RE_DOC,4,0x2165 0x4010 0x4011 0x404C
 0x0801E878,9,can_module_watchdog,RE_DOC,4,0x2165 0x4010 0x4011 0x404C
 0x0801EBC4,48,provider_parameter_cache,RE_DOC,0,
-0x0801ECB8,16,brak_PID_w_tickach(nieokreslona),OPEN,0,
-0x0801ED10,4,brak_PID_w_tickach(nieokreslona),OPEN,0,
+0x0801ECB8,16,czytnik_wejscia_modulu_CAN(prog>=0x7FF -> flaga +6; +7 = brak odczytu),STATIC_CODE_READ,0,
+0x0801ED10,4,"wejscie_cyfrowe_z_debounce_modulu_CAN(prog 0x7D0, liczniki +0x12/+0x13)",STATIC_CODE_READ,0,
 0x0801EDE0,2,brak_PID_w_tickach(nieokreslona),OPEN,0,
 0x0801EE60,2,brak_PID_w_tickach(nieokreslona),OPEN,0,
 0x0801EEC8,2,brak_PID_w_tickach(nieokreslona),OPEN,0,

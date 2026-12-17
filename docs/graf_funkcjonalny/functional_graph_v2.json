@@ -3786,9 +3786,10 @@
     },
     {
       "id": "G12",
-      "status": "OPEN",
-      "summary": "Fuel-store monitor slot0 0x0806423C is scheduler-derived and produces alarms 150/151; exact object RAM and configured I/O channel pointer remain OPEN.",
+      "status": "CLOSED",
+      "summary": "ZAMKNIĘTE (2026-12-17, doc 27): monitor 0x20022238; silnik 0x20024504 (+0x3C, kanał 0x20010DC0 modułu 0x20010160), wejścia 0x200103D0/E4 (+0x40/+0x44), alarmy 150/151 przez menedżer 0x20021E90 (+0x4C). Klasy 0x0801ECB8/0x0801ED10 = wejścia modułów CAN.",
       "docs": [
+        "27",
         "08"
       ]
     },

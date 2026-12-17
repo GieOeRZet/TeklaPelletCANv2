@@ -14,6 +14,9 @@ ROLE = {  # tick_runtime -> rola (INFERENCE z nazw PID)
  '0x08073ECC': 'przeplywomierz_powietrza(0x371A/0x371E)', '0x0807423C': 'magazyn_paliwa_zewn_monitor(0x3524..0x352A)',
  '0x08075630': 'silnik_magazynu_paliwa(0x3520/0x3521/0x3526)', '0x080756EE': 'magazyn_paliwa_zewn(0x351E/0x3522)',
  '0x08075D50': 'czyszczenie_wymiennika(0x216A/0x2285)', '0x0807DE58': 'zbiornik_paliwa_i_cisza(0x3600/0x3601/0x3508/0x3509)'}
+CODE = {  # role odczytane z kodu klasy (STATIC), bez PID w tickach
+ '0x0801ECB8': 'czytnik_wejscia_modulu_CAN(prog>=0x7FF -> flaga +6; +7 = brak odczytu)',
+ '0x0801ED10': 'wejscie_cyfrowe_z_debounce_modulu_CAN(prog 0x7D0, liczniki +0x12/+0x13)'}
 cl = list(csv.DictReader(open(D + '/scheduler_classes_v2.csv')))
 by = collections.defaultdict(list)
 for r in csv.DictReader(open(D + '/pid_rw_by_class_v2.csv')):
@@ -26,7 +29,8 @@ with open(D + '/scheduler_class_roles_v2.csv', 'w', newline='') as f:
         pids = sorted({r['pid'] for r in rs})
         role, ev = c['role_hint'], 'RE_DOC'
         if not role:
-            role, ev = ROLE.get(c['tick_runtime'].upper().replace('0X', '0x'), ''), 'INFERENCE_PID_NAMES'
+            k = c['tick_runtime'].upper().replace('0X', '0x')
+            role, ev = (CODE[k], 'STATIC_CODE_READ') if k in CODE else (ROLE.get(k, ''), 'INFERENCE_PID_NAMES')
         if not role:
             role, ev = 'brak_PID_w_tickach(nieokreslona)', 'OPEN'
         w.writerow([c['tick_runtime'], c['instances'], role, ev, len(pids), ' '.join(pids[:12])])
