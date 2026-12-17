@@ -3757,9 +3757,10 @@
     },
     {
       "id": "G09",
-      "status": "OPEN",
-      "summary": "Pełny alarm catalog nie jest jeszcze połączony z wszystkimi producerami, kodami dynamicznymi, historią alarmów i widgetami UI; rejestr/API oraz główne interlocki kotła/palnika są rozpoznane.",
+      "status": "PARTIAL",
+      "summary": "CZĘŚCIOWO ZAMKNIĘTE (2026-12-17, doc 25): pełna enumeracja 115 wywołań API alarmów (raise 36 miejsc/31 kodów, clear 45, active 25, unconfirmed 9), alarm_producers_v2.csv. OPEN: 3 miejsca z kodem dynamicznym (CO, monitory alarmowe, watchdog CAN), powiązanie alarm->widget UI.",
       "docs": [
+        "25",
         "12"
       ]
     },

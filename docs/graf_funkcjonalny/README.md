@@ -166,3 +166,6 @@ Każdy węzeł/krawędź z `firmware_address` ma teraz `address_base` (`runtime`
 
 ## Alarmy: reset pamięci i RTC (G10, 2026-12-17)
 `24_ALARMY_RESET_PAMIECI_RTC_2026-12-17.md` — skutek PID 0x404E, writer 0x404D, wskaźnik RTC.
+
+## Katalog producentów alarmów (G09, 2026-12-17)
+`25_KATALOG_PRODUCENTOW_ALARMOW_2026-12-17.md`, `alarm_producers_v2.csv`.

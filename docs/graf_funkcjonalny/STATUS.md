@@ -18,7 +18,7 @@ Generuje `analiza/tools/graph_export.py` z `functional_graph_v2.json` i CSV. W r
 ## Wyjscia
 - kanaly: 61 (cyfrowe 39, analogowe 22)
 
-## Rejestr luk (16): CLOSED=3, OPEN=8, PARTIAL=5
+## Rejestr luk (16): CLOSED=3, OPEN=7, PARTIAL=6
 
 | ID | status | skrot | dokumenty |
 |---|---|---|---|
@@ -30,7 +30,7 @@ Generuje `analiza/tools/graph_export.py` z `functional_graph_v2.json` i CSV. W r
 | G06 | CLOSED | ZAMKNIĘTE (2026-12-17, doc 22): trace MEASURED publisher 0x0802117C -> adapter 0x0807E59C (LR 0x080211DD) -> queue-send 0x08067224 (LR 0x0807E609), uc | 22 |
 | G07 | PARTIAL | ZAMKNIĘTE W CZĘŚCI (2026-12-17, doc 20): handler = tick poller 0x080729FC (0x3722 → SDO upload req 0x604 do node 4, 1 parametr/tick), count writer = 0 | 20 |
 | G08 | CLOSED | ZAMKNIĘTE (2026-12-17, doc 23): relacja 260 PID katalogu <-> 655 rekordów runtime <-> klasa sidecar (0 live,1 command,2 tylko-system,3 setting) <-> gu | 23, 03, 09 |
-| G09 | OPEN | Pełny alarm catalog nie jest jeszcze połączony z wszystkimi producerami, kodami dynamicznymi, historią alarmów i widgetami UI; rejestr/API oraz główne | 12 |
+| G09 | PARTIAL | CZĘŚCIOWO ZAMKNIĘTE (2026-12-17, doc 25): pełna enumeracja 115 wywołań API alarmów (raise 36 miejsc/31 kodów, clear 45, active 25, unconfirmed 9), ala | 25, 12 |
 | G10 | CLOSED | ZAMKNIĘTE (2026-12-17, doc 24): 0x404E=1 (lub kontrola ringu 0x08024FBE) -> reset 0x08024F98: czyszczenie 20 rekordów, 0x404C=1, 0x404D=0, 0x404E<-0;  | 24, 12 |
 | G11 | OPEN | Factory reset request 0x0005 is triggered by PIN 6666 and a 23-code table, but the complete reset side effects are not traced; do not test on a live b | 14 |
 | G12 | OPEN | Fuel-store monitor slot0 0x0806423C is scheduler-derived and produces alarms 150/151; exact object RAM and configured I/O channel pointer remain OPEN. | 08 |
@@ -39,4 +39,4 @@ Generuje `analiza/tools/graph_export.py` z `functional_graph_v2.json` i CSV. W r
 | G15 | OPEN | SCHED-010 constructor correction: derived power PID constructor is PROJECT 0x080157D8 (RUNTIME 0x080257D8), not 0x08014850; it directly calls base cto | 08 |
 | G16 | OPEN | Provider-backed scheduler crosswalk (2026-12-17): 61 timed writers and 48 parameter caches now have measured provider-pointer/selector groups. Nine pr | 08, 07 |
 
-## Dokumenty numerowane: 23 (02 .. 24)
+## Dokumenty numerowane: 24 (02 .. 25)
