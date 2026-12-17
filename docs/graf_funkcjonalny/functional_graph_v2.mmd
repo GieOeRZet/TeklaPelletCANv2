@@ -48,6 +48,15 @@ flowchart TD
     LOOP --> RTC["RTC · 0x20008D1C"]
     PM --> PROVIDER["Provider GET/SET"]
     PM --> SINK["Publication sink"]
+    PM --> LP["Local-change publisher · 0x0801117C"]
+    LP --> LF["Frame · 0x0584/0x42"]
+    LP --> SINK
+    SINK --> ADAPT["TX adapter · 0x0806E59C · gate 0x0604"]
+    SDO --> ADAPT
+    ADAPT --> Q["TX queue · 0x200244EC"]
+    LF -. "frame seen in queue; caller unknown" .-> Q
+    LF -. "0x0584 does not satisfy 0x0604 gate" .-> ADAPT
+    Q --> TXTASK["CanTxTask · 0x080654A8"] --> CAN
   end
   subgraph SAFETY["ALARMY / NADZÓR"]
     API["Alarm API · raise/clear/active/ack"] --> ALR["Rejestr alarmów · bit16/bit17"]
