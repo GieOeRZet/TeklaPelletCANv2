@@ -85,3 +85,5 @@ Czas podajnika (PID `0x226D`) w karcie classic był pokazywany, gdy sama wartoś
 | Warunki wyzwalania alarmów (paliwo 50/51, czujniki palnika 4/6, serwis 52, magazyn 150/151) i klucz do adresów (`site_runtime` = adres w `decompiled.c` + `0x10000`) | `RE_ALARMY_WARUNKI_2026-12-14.md` |
 | Plan pełnej specyfikacji sterownika (warstwy, stan RE, kolejność prac; cel: ewentualny sterownik zastępczy) | `STEROWNIK_ZASTEPCZY_PLAN_RE.md` |
 | Jak otworzyć binarkę (format, baza adresów `0x08010000`, narzędzia) | `BINARKA_JAK_OTWORZYC.md` |
+
+| **Zintegrowany graf funkcjonalny FW2213TK** (CAN RX → rekordy PID → odbiorniki → agregator → kocioł/palnik/PID → kanały/wyjścia; wraz z lukami G01–G12 i kryterium zamknięcia) | `docs/RE_GRAF_FUNKCJONALNY_FIRMWARE_2026-12-17.md` |
