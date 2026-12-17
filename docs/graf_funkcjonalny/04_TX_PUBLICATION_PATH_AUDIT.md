@@ -31,7 +31,7 @@ W konsekwencji sam `publish_probe.py` nie dowodzi:
 - że sink slot 0 prowadzi do `0x0806E59C` w tej konkretnej publikacji;
 - że `0x0806E59C` wysłał ramkę `0x0584/0x42`.
 
-PASS 38 opisuje takie przypisanie, ale kod hooka nie rejestruje call-site. Jest to silna hipoteza z raportu, nie samodzielny dowód wynikający z eksperymentu.
+PASS 20 i PASS 125 jawnie opisują most publisher → sink → 0x0806E59C jako CLOSED. Z kolei CAN-WRITE-ATTACK-01 podaje warunek wejściowego StdId=0x0604 dla 0x0806E59C. PASS 38/publish_probe.py potwierdza ramkę w kolejce, ale hook nie rejestruje call-site. Aktualne źródła są więc sprzeczne na poziomie przypisania adaptera: PASS 20/125 twierdzą, że adapter wysłał 0x0584, a surowy opis adaptera ogranicza go do 0x0604. Nie rozstrzygam tego na podstawie samego raportu; potrzebny jest trace wejścia do adaptera i queue-send.
 
 ## 3. Konflikt z CAN-WRITE-ATTACK-01
 
@@ -49,7 +49,7 @@ To jest niezgodne z przypisaniem tej samej funkcji jako nadajnika ramki `0x0584)
 - `0x0806E59C` ma bezpośredniego caller'a queue-send `0x0806E604`.
 - CAN-WRITE-ATTACK wskazuje również innych direct callers `0x08056A1C` i `0x08056A44` dla `0x08057224`.
 - To są kandydaci do prześledzenia w ścieżce publikacji, ale żaden nie jest automatycznie przypisany do `0x0584/0x42`.
-- PASS 124 opisuje machine-level local-write → publication → CAN bridge jako CLOSED; ten status należy rozbić: **frame content + queue insertion = MEASURED/EMULATED; exact caller path = OPEN**.
+- PASS 20/125/124 opisują machine-level local-write → publication → CAN bridge jako CLOSED. Ten status należy zachować jako CLAIMED_BY_PRIOR_PASS, ale bieżący audyt kwalifikuje exact adapter/caller path jako CONFLICT/OPEN do czasu niezależnego trace'u. **Frame content + queue insertion = MEASURED/EMULATED; exact caller path = disputed.**
 
 ## 5. Zaktualizowany graf — bez fałszywego skrótu
 
@@ -77,7 +77,7 @@ Nie łączyć obu ścieżek przed uzyskaniem trace'u caller PC.
 | frame 0x0584/0x42 → queue-send 0x08057224 | MEASURED / EMULATED |
 | publisher 0x0801117C → konkretny caller queue | OPEN |
 | publisher → sink 0x20008D60 | OPEN |
-| publisher → adapter 0x0806E59C | OPEN / konflikt z filtrem 0x0604 |
+| publisher → adapter 0x0806E59C | CONFLICT / OPEN: PASS 20/125 claim vs filter 0x0604 |
 | READ builder 0x08062AE4 → adapter 0x0806E59C | STRONG |
 | adapter 0x0806E59C → queue 0x200244EC | STRONG |
 | queue → CanTxTask → hardware CAN2 | STRONG |
