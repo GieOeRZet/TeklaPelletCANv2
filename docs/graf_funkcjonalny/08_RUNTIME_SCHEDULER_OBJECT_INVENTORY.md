@@ -160,7 +160,7 @@ Wynik ma być zapisany jako tabela maszynowa CSV/JSON z polami: `object_id, ram,
 
 ### CO1 constructor composition refinement
 
-CO1's scheduler vtable is `0x080A4460`, slot0 RUNTIME `0x0806E3C4` (PROJECT `0x0805E3C4`). Constructor code begins at RUNTIME `0x080802DC` (PROJECT `0x080702DC`) inside catalogued cluster `0x080702CC` (emulator marks the containing cluster executed). It calls base scheduler constructor `0x08014824` with `r1=30`, sets the CO1 vptr, then constructs:
+CO1's scheduler vtable is `0x080A4460`, slot0 RUNTIME `0x0806E3C4` (PROJECT `0x0805E3C4`). Constructor code begins at RUNTIME `0x080802DC` (PROJECT `0x080702DC`) inside catalogued cluster `0x080702CC` (the larger cluster is marked executed in emulator metadata; the smallest constructor function boundary itself is not separately confirmed as executed). It calls base scheduler constructor `0x08014824` with `r1=30`, sets the CO1 vptr, then constructs:
 
 - generic pump at `this+0x30` (RUNTIME callsite `0x080802F6`, constructor `0x080257A0`);
 - generic mixer at `this+0x48` (RUNTIME callsite `0x08080302`, constructor `0x080257B8`), passing `this+0x2A` as its second argument.
