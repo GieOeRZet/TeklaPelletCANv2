@@ -118,7 +118,20 @@
     {
       "id": "boiler",
       "label": "Kocioł tick 0x08068A68",
-      "ram": "0x20020ED4"
+      "ram": "0x20020ED4",
+      "constructor_project": "0x0800F288",
+      "constructor_runtime": "0x0801F288",
+      "constructor_startup_callsite_project": "0x08000CA6",
+      "base_ctor_project": "0x08014824",
+      "base_ctor_callsite_project": "0x0800F29C",
+      "base_ctor_arg": 30,
+      "scheduler_vtable": "0x080A440C",
+      "scheduler_slot0_project": "0x08068A68",
+      "constructor_this_to_ram": "OPEN",
+      "embedded_pump_offset": "0xD0",
+      "embedded_mixer_offset": "0xE8",
+      "embedded_power_pid_offset": "0x118",
+      "constructor_evidence": "decompiled.c FUN_0800F288; direct startup BL at 0x08000CA6; final vptr literal 0x080A440C; vtable slot0 Thumb pointer 0x08068A69"
     },
     {
       "id": "boiler_mode",
@@ -151,7 +164,8 @@
       "period_reload": 1,
       "initial_countdown": 30,
       "constructor_this_to_ram": "OPEN",
-      "constructor_evidence": "scheduler_vtable_candidates.csv row: callsite PROJECT 0x080157E2; derived constructor PROJECT 0x080157D8; decompiled FUN_080157D8 directly calls FUN_08014824(param_1,30), then stores vptr 0x080A44FC. Exact this→RAM remains OPEN."
+      "constructor_evidence": "scheduler_vtable_candidates.csv row: callsite PROJECT 0x080157E2; derived constructor PROJECT 0x080157D8; decompiled FUN_080157D8 directly calls FUN_08014824(param_1,30), then stores vptr 0x080A44FC. Exact this→RAM remains OPEN.",
+      "boiler_embedded_offset": "0x118"
     },
     {
       "id": "power_out",
@@ -190,7 +204,8 @@
         "writes_vptr": true,
         "initializes_channel_pointer_offset_0x08": false,
         "channel_pointer_assignment": "NOT_IN_GENERIC_CONSTRUCTOR; parent/setup writer OPEN"
-      }
+      },
+      "boiler_embedded_offset": "0xD0"
     },
     {
       "id": "mixer_generic",
@@ -211,7 +226,8 @@
         "param2_role": "parent supplies this+0x2A as measurement pointer",
         "initializes_output_channel_pointer": false,
         "output_channel_assignment": "NOT_PROVEN_BY_GENERIC_CONSTRUCTOR; parent/setup writer OPEN"
-      }
+      },
+      "boiler_embedded_offset": "0xE8"
     },
     {
       "id": "pump_channel",
@@ -1997,6 +2013,46 @@
       "ram": "0x200248DC",
       "condition": "FUN_0805926C returns unless counter modulo 600 equals 0; this is 600 scheduler passes, not a confirmed wall-clock interval",
       "evidence": "analiza/firmware/FW2213TK-ghidra/decompiled.c FUN_0805926C; canonical BIN LDR at 0x08059270 resolves literal 0x08059424 to RAM 0x200248DC"
+    },
+    {
+      "from": "scheduler_loop",
+      "to": "boiler",
+      "relation": "DISPATCHES_SCHEDULER_SLOT0",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "analiza/firmware/FW2213TK-ghidra/decompiled.c :: FUN_0800F288; raw vtable at 0x080A440C; direct startup callsite 0x08000CA6",
+      "condition": "FUN_0800F288 calls base scheduler ctor FUN_08014824(param_1,30) at PROJECT 0x0800F29C; final vptr 0x080A440C slot0 = Thumb 0x08068A69 → boiler tick 0x08068A68; exact constructor this→RAM 0x20020ED4 remains OPEN",
+      "firmware_address": "0x0800F29C"
+    },
+    {
+      "from": "boiler",
+      "to": "pump_generic",
+      "relation": "EMBEDS_SCHEDULER_OBJECT",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "analiza/firmware/FW2213TK-ghidra/decompiled.c :: FUN_0800F288 calls FUN_080157A0(param_1+0xD0); parent final vptr slot0 identifies boiler class",
+      "condition": "generic pump subobject at parent this+0xD0; generic constructor does not initialize pump+0x08 channel pointer; exact parent this→RAM remains OPEN",
+      "firmware_address": "0x0800F2BE"
+    },
+    {
+      "from": "boiler",
+      "to": "mixer_generic",
+      "relation": "EMBEDS_SCHEDULER_OBJECT",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "analiza/firmware/FW2213TK-ghidra/decompiled.c :: FUN_0800F288 calls FUN_080157B8(param_1+0xE8,param_1+0x82); parent final vptr slot0 identifies boiler class",
+      "condition": "generic mixer subobject at parent this+0xE8; constructor stores parent this+0x82 as measurement pointer at mixer+0x1C, not output channel; exact parent this→RAM remains OPEN",
+      "firmware_address": "0x0800F2CA"
+    },
+    {
+      "from": "boiler",
+      "to": "power_pid",
+      "relation": "EMBEDS_SCHEDULER_OBJECT",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "analiza/firmware/FW2213TK-ghidra/decompiled.c :: FUN_0800F288 calls FUN_080157D8(param_1+0x118,...)",
+      "condition": "power PID subobject at parent this+0x118; exact parent this→RAM remains OPEN",
+      "firmware_address": "0x0800F2D?"
     }
   ],
   "known_gaps": [
