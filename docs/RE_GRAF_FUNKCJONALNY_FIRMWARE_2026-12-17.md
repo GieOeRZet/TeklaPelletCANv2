@@ -240,7 +240,7 @@ Do czasu spełnienia tych kryteriów status pozostaje **WORK IN PROGRESS**.
 A deterministic emulator RAM snapshot now closes the instance-count gap for one startup configuration:
 - 228 unique object pointers in the scheduler vector;
 - 54 vptr classes and 51 unique slot0 targets;
-- 125 instances with a known role/class label, 103 without a role assignment;
+- 146 instances with a known role/class label, 82 without a role assignment;
 - all 228 objects have reload=1; snapshot countdown distribution is 227×1 and 1×208.
 
 The vector address is grounded in the scheduler implementation: scheduler state 0x200246E8, vector at +8 (0x200246F0), begin/end at 0x200246F4/0x200246F8. FUN_08014764 initializes the vector, FUN_0801478C inserts, and FUN_080147C8 iterates and dispatches slot0. The pass period remains measured on the real boiler at 0.1 s; the outer caller of FUN_080147C8 remains OPEN.
@@ -256,5 +256,8 @@ Largest unresolved classes:
 - vptr 0x080A1BD8: 48 instances, slot0 FUN_0800EBC4; constructor FUN_0800EB68 sets provider pointer +0x20, selector +0x24 and conversion mode +0x0E. Tick reads and converts provider values; slot1/slot2 expose cached values/status. Exact selector/PID mapping remains OPEN.
 - vptr 0x080A1C78: one instance at 0x200111E0; constructor FUN_0800F1DC, tick FUN_0800F224, callback dispatched every 10 scheduler ticks.
 - vptr 0x080A1BC4: one instance at 0x2002110C; slot0 FUN_0800F3DC and shared parameter-cache interface entries in vtable slots 5–7; semantic role remains OPEN.
+- vptr 0x0808B810: seven alarm state/counter monitors, slot0 FUN_0800DE44; alarm subsystem classification is confirmed, exact alarm-ID mapping remains OPEN.
+- vptr 0x0808B7A0: nine CAN module watchdogs, slot0 FUN_0800E878; watchdog counter +0x168 (u16), threshold 300, offline flag +0x0A; module/node mapping remains OPEN.
+- vptr 0x080A1C00: five CAN input value trackers, constructor FUN_0800EFEC and tick FUN_0800F06A; source pointers +0x38/+0x3C and cached values +0x08/+0x0C; exact input mapping remains OPEN.
 
 The machine graph now represents the measured snapshot as a distinct evidence node and upgrades runtime membership edges to MEASURED/EMULATED. It does not convert emulator evidence into REAL_DEVICE validation and does not infer missing semantic labels.
