@@ -8,9 +8,9 @@
 
 ## Aktualny model v2
 
-- **90 węzłów, 143 relacje.**
-- Confidence: **102 STRONG, 23 MEASURED, 1 INFERENCE, 17 OPEN**.
-- Validation: **120 STATIC, 20 EMULATED, 3 REAL_DEVICE**.
+- **91 węzłów, 148 relacji.**
+- Confidence: **90 STRONG, 41 MEASURED, 1 INFERENCE, 16 OPEN**.
+- Validation: **107 STATIC, 38 EMULATED, 3 REAL_DEVICE**.
 - 0 dangling edges; brak zduplikowanych ID węzłów.
 - Graf zachowuje rozróżnienie pomiędzy dowodem statycznym, pomiarem emulatorowym i pomiarem na prawdziwym kotle.
 
@@ -22,7 +22,7 @@ Pliki bieżącego modelu:
 
 ## Co zostało rozszerzone w v2
 
-1. **Runtime scheduler:** globalna lista `0x200246E8`, pętla `0x080147C8`, licznik przebiegów `0x200248DC` (inkrementowany raz na wywołanie), parameter manager `0x20008D84`, RTC `0x20008D1C`, provider `0x20008D64`, publication sink `0x20008D60`. Regulator mocy `FUN_0805926C` wykonuje krok przy `counter % 600 == 0`; okres przebiegu **zmierzony na kotle: 1 przebieg = 0,1 s** (krawędź `MEASURES_PASS_PERIOD`: stan 2 = 120 s = 1200 tików, stan 7 = 101 tików = 10 s), więc krok regulatora mocy co 600 przebiegów = 60 s; outer caller nadal OPEN. Manager, RTC i CAN poller mają potwierdzone łańcuchy instancji. Dodatkowo `FUN_0800F288` potwierdza scheduler-derived klasę kotła: startup BL `0x08000CA6`, base ctor `0x08014824` (callsite `0x0800F29C`), vptr `0x080A440C` → slot0 `0x08068A68`; constructor `this→RAM 0x20020ED4` pozostaje OPEN. Ten sam parent tworzy pump `+0xD0`, mixer `+0xE8` i power PID `+0x118`. Z 54 base-ctor callsites 52 są w funkcjach executed=1; osiem dodatkowych klas (CWU, bufor, solar, pump, mixer, power PID, fuel monitor, fuel-store monitor) ma aktywne constructor paths. Kod CO1 leży w większym klastrze executed=1, ale najmniejsze ciało konstruktora nie ma osobnego potwierdzenia wykonania; exact this→RAM i entry callsite pozostają OPEN. Jeden odrębny NVM-related callsite nadal jest unexecuted.
+1. **Runtime scheduler:** stan globalny 0x200246E8, wektor 0x200246F0 (begin/end 0x200246F4/0x200246F8), pętla 0x080147C8 i licznik 0x200248DC. Deterministyczna migawka RAM emulatora zawiera **228 instancji, 54 klasy vptr i 51 unikalnych celów slot0**; 15 instancji ma przypisaną znaną rolę, 213 pozostaje bez nazwy. Wszystkie 228 mają reload=1; countdown w chwili snapshotu: 227×1 i 1×208. Okres przebiegu **zmierzony na kotle: 0,1 s**, więc bramka regulatora mocy modulo 600 odpowiada 60 s; outer caller schedulera nadal OPEN. Migawka potwierdza aktywną obecność palnika (this 0x20020C4C, vptr 0x080A1BB0, slot0 0x08062B0C) oraz live obiekt kotła 0x20020ED4. Cztery obiekty klasy CO mają vptr 0x080A4460; pierwszy jest znany jako CO1, pozostałych nie nazywamy automatycznie CO2–CO4. Ich pompy +0x30 i mieszacze +0x48 dokładnie pokrywają 4 z 8 instancji pomp i 4 z 5 mieszaczy. Pozostałe pompy: kocioł +0xD0, CWU +0x24/+0x3C, solar +0x24; dodatkowy mieszacz kotła +0xE8. Static vtable scan nie obejmuje 6 vptrów obecnych w snapshotcie; 16 statycznych kandydatów nie występuje w tej jednej migawce. Szczegóły: 08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md i scheduler_instances_v2.csv.
 2. **Kaskada:** obiekt `0x2002435C`, wejście ze stanu/energii bufora i wyliczanie zapotrzebowania master/slave. PASS 70 mierzy SDO do slave node 5/6/7: request `0x605..0x607`, response `0x585..0x587`, odczyt PID `0x200A/B/C` i zapis obiektu `0x3004:01`. Korelacja wyliczonego zapotrzebowania z wartością SDO pozostaje OPEN.
 3. **Warstwa wyjść:** pompa ma statycznie potwierdzone wywołanie virtual setter slot2 pod `0x080596B6` (kanał `this+8`, tryb `channel+8`, wartość `channel+0xA`). Konkretna vtable kanału, mixer→channel oraz dispatcher/encoder→RPDO pozostają OPEN; mapa testów (20/22 różnic) nie jest normalną ścieżką automatyki.
 4. **Temperatura zewnętrzna/sezon:** rozdzielone źródło pomiaru, obiekt sezonu i odbiorniki, które używają predykatu lato.
@@ -38,8 +38,8 @@ Pliki bieżącego modelu:
 - Rekord CO `0x22F5`, żądanie CWU `0x2111`, żądanie bufora `0x2211` → agregacja → zadana kotła `0x2004`.
 - Parameter manager `0x20008D84` → provider GET/SET `0x20008D64` → flash persistent table `0x08008000/0x0800C000`.
 - Kocioł `0x08068A68` → mode palnika `BO+0xF2` → selektor `0x08063240` → stany palnika → regulator mocy, dmuchawa i dozowanie.
-- CO1 constructor statycznie osadza pompę (+0x30) i mieszacz (+0x48; wskaźnik pomiaru +0x2A). Powiązanie konstruktora z konkretnym live RAM this pozostaje OPEN; kanały wyjściowe dalej OPEN.
-- Scheduler → obiekty okresowe: parameter manager, RTC i CAN poller mają statycznie potwierdzony constructor/base-ctor/vtable/slot0 chain; osiem dodatkowych klas ma aktywne constructor paths.
+- Cztery live instancje klasy CO mają potwierdzone w snapshotcie pompy (+0x30) i mieszacze (+0x48); wskaźnik pomiaru +0x2A pozostaje statyczną właściwością konstruktora. Nazwy obiegów 2–4 i kanały wyjściowe pozostają OPEN.
+- Scheduler → obiekty okresowe: inwentarz runtime obejmuje 228 instancji / 54 klasy; static constructor/base-ctor crosswalk pozostaje osobną warstwą dowodową. Członkostwo w wektorze jest MEASURED/EMULATED, a semantyka większości klas nadal wymaga analizy slot0.
 - Testy wyjść: 20/22 pozycji ma bezpośrednią różnicę ramki (28 zmian); 2 pozostają baseline-only → mapa RPDO wyłącznie w trybie testowym.
 
 ## Audyty źródłowe w tym katalogu
@@ -81,7 +81,7 @@ Dokumenty źródłowe podsystemów:
 
 Grafu nie uznajemy za zakończony, dopóki poniższe obszary nie zostaną rozstrzygnięte lub jawnie sklasyfikowane jako nieosiągalne z dostępnych dowodów:
 
-1. **Scheduler:** outer caller `FUN_080147C8` pozostaje OPEN (brak bezpośredniego Thumb-2 BL/B.W w canonical BIN); globalny licznik `0x200248DC` rośnie raz na przebieg, a power PID ma bramkę modulo 600. Inwentarz ma 13 pozycji (12 STRONG/STATIC, 1 OPEN), 54 base-ctor callsites (52 funkcje executed=1), 69 vptr candidates i 51 unikalnych slot0 targetów. Nadal OPEN: pełne rozpoznanie semantyczne wszystkich slot0, dokładne this→RAM dla części klas i szacunek ~227 (niepotwierdzony).
+1. **Scheduler:** outer caller `FUN_080147C8` pozostaje OPEN (brak bezpośredniego Thumb-2 BL/B.W w canonical BIN); globalny licznik `0x200248DC` rośnie raz na przebieg, a power PID ma bramkę modulo 600. Inwentarz ma 13 pozycji (12 STRONG/STATIC, 1 OPEN), 54 base-ctor callsites (52 funkcje executed=1), 69 vptr candidates i 51 unikalnych slot0 targetów. Nadal OPEN: outer caller FUN_080147C8, semantyka nierozpoznanych klas/slot0, ścieżki konstruktorów dla 6 vptrów nieobecnych w static candidate scan oraz pokrycie innych konfiguracji kotła. Liczba 228 dotyczy jednej migawki emulatora, nie maksymalnej liczby obiektów firmware.
 2. **PID READ/WRITE:** automatyczna macierz funkcja/obiekt → PID, z callerem, offsetem storage, guardem i skutkiem ubocznym. Macierz 655 nie jest mapą callerów.
 3. **Wyjścia:** normalny call-chain kanał → dispatcher/encoder → CAN TX/RPDO i mapowanie bitów dla pracy automatycznej.
 4. **Kaskada:** korelacja poziomów i per-boiler demand z wartością SDO `0x3004:01`, wykorzystanie temperatur `0x200A/B/C` w algorytmie oraz zachowanie offline slave node 5/6/7.
@@ -107,5 +107,5 @@ Grafu nie uznajemy za zakończony, dopóki poniższe obszary nie zostaną rozstr
 `scheduler_instances_v2.csv` (228 instancji) i `scheduler_classes_v2.csv` (54 klasy) — z migawki RAM po starcie
 (`data/ui_model/graf/ram_after_boot.bin.gz`, generuje `analiza/tools/fwgraph_snapshot.py`, deterministyczna;
 tabela: `analiza/tools/fwgraph_inventory.py`). Wszystkie `reload`=1; adresy RUNTIME i PROJECT podane jawnie.
-Zamyka OPEN „this -> RAM” dla 13 wierszy `scheduler_objects_v1.csv` (zgodne: palnik, kociol, CWU, CO1..4).
-Ograniczenie: kolumna `known_role` wypelniona tylko dla instancji znanych z RE; reszta = do analizy statycznej (etap 2).
+Dostarcza 228 live wskaźników this, 54 grup vptr i agregację klas. Dla 13 statycznych pozycji scheduler_objects_v1.csv pozwala skorelować live RAM z vptr/slot0, ale nie zastępuje trace argumentu this w każdym callsite konstruktora.
+Runtime inventory: **228 instancji / 54 klasy / 51 slot0 targetów**. Ograniczenie: known_role jest wypełnione dla 15 instancji; 213 pozostałych i 39 klas bez role_hint wymagają analizy statycznej slot0 i pól obiektu.
