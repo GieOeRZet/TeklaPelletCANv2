@@ -766,10 +766,10 @@ Pliki: 3389 (dokumentów: 604, pozostałych: 2785).
 | `RE_BUFOR_Z_KODU_2026-12-16.md` | Bufor ciepła — odczyt z kodu FW2213TK (2026-12-16) | 4 KB |
 | `RE_CAN_PANEL_PARAMETRY_2026-12-08.md` | RE: ustawienia CAN panelu Estyma (FW2213TK) a nasz modul (2026-12-08) | 15 KB |
 | `RE_CWU_Z_KODU_2026-12-16.md` | CWU (ciepła woda użytkowa) — odczyt z kodu FW2213TK (2026-12-16) | 5 KB |
-| `RE_CYKL_PALNIKA_POMIAR_2026-12-16.md` | Pomiar pełnego cyklu palnika na prawdziwym kotle (2026-12-16) | 5 KB |
+| `RE_CYKL_PALNIKA_POMIAR_2026-12-16.md` | Pomiar pełnego cyklu palnika na prawdziwym kotle (2026-12-16) | 6 KB |
 | `RE_KASKADA_Z_KODU_2026-12-16.md` | Kaskada kotłów — odczyt z kodu FW2213TK (2026-12-16) | 3 KB |
-| `RE_OBIEG_CO_Z_KODU_2026-12-16.md` | Obieg CO: krzywa grzewcza i zapotrzebowanie dla kotła — z kodu FW2213TK (2026-12-16) | 3 KB |
-| `RE_PALNIK_Z_KODU_2026-12-16.md` | Palnik i decyzja kotła — odczyt wprost z kodu FW2213TK (2026-12-16) | 17 KB |
+| `RE_OBIEG_CO_Z_KODU_2026-12-16.md` | Obieg CO: krzywa grzewcza i zapotrzebowanie dla kotła — z kodu FW2213TK (2026-12-16) | 4 KB |
+| `RE_PALNIK_Z_KODU_2026-12-16.md` | Palnik i decyzja kotła — odczyt wprost z kodu FW2213TK (2026-12-16) | 20 KB |
 | `RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md` | Sterowniki generyczne: pompa i mieszacz — odczyt z kodu FW2213TK (2026-12-16) | 4 KB |
 | `RE_REGULATOR_MOCY_Z_KODU_2026-12-16.md` | Regulator mocy palnika (PID) — odczyt z kodu FW2213TK (2026-12-16) | 3 KB |
 | `RE_SEZON_I_TEMP_ZEWN_Z_KODU_2026-12-16.md` | Temperatura zewnętrzna i sezon lato/zima — odczyt z kodu FW2213TK (2026-12-16) | 2 KB |

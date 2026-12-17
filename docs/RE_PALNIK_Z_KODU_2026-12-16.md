@@ -139,7 +139,39 @@ Po osiągnięciu `0x3715`·600 ticków: BO+0x1F2 := 1 (selektor → stan 6). Prz
 **Stan 10 Alarm** (`0x08063840`): wejście (stan ≠ 10): stan := 10, **BO+0x268 (numer próby) := 0**, BO+0x269 := 0, BO+0x1F6 := 0, `0x3706` := 0, zatrzymanie wyjść. Co tik: zatrzymanie wyjść i wyliczenie flagi blokady BO+0x1FC = **1, gdy aktywny którykolwiek z alarmów 200, 201, 130, 140, 139, 131, 51, 4, 6**, albo test `0x08025134` (bit „17” rekordu — wg wcześniejszej nomenklatury „potwierdzony”) jest prawdziwy dla alarmu 4 lub 6 [semantyka bitu dla 4/6 — OPEN]. Selektor: BO+0x1FC = 1 → zostaje stan 10, inaczej → **stan 0** (§3).
 Wniosek: **alarmy 131, 139, 140 i 130 trzymają kocioł w stanie 10, dopóki są aktywne** (nie wygasają same); po skasowaniu/potwierdzeniu alarmu kocioł wraca do 0 z wyzerowanym licznikiem prób i startuje od nowa, gdy mode = 3. Zgodne ze zdarzeniem 2026-12-17: alarm 140 trzymał kocioł w stanie 10 od 04:56 (`RE_CYKL_PALNIKA_POMIAR` dodatek).
 
+## 12. Ścieżka drewna (`0x299F` ≠ 0) — dyspozytor `0x08062F20` i handlery (odczyt z kodu, 2026-12-17)
+Dla typu 1 i 2 tick (`0x08062B0C`, §2) ustawia BO+0x1C6 := 1 i przy stanie 0 `0x4008` := 1; dalej zamiast selektora pelletu (`0x08063240`) działa **dyspozytor drewna** `0x08062F20` (handlery: stan 0 `0x08063690`, 1 `0x080631C6`, 2 `0x08063026`, 5 `0x080630D4`, 8 `0x08063174`, 10 `0x08063804`). Stan 6 z poprzedniego cyklu jest zamieniany na 0. Pola dmuchawy: BO+0x1C7 = `0x3005` (rozpalanie), +0x1C8 = `0x3006` (rozżarzanie), +0x1C9 = `0x3000` (modulacja), +0x1CA = `0x3007` (pauza), +0x1CB = `0x300B` (stop spalania drewna). m = BO+0xF2 (mode kotła).
+
+| stan | warunek (kolejno) | → |
+|---|---|---|
+| 0 | m = 3 i BO+0x15A ≠ 1 i `0x300B` = 0 | 1 |
+|  | inaczej | 0 |
+| 1 | wywołanie handlera 1; m ∈ {0, 1} | 0 |
+|  | BO+0x1DA = 1 (po 6001 tikach) | 2 |
+|  | `0x300B` = 1 | 0 |
+| 2 | m ∈ {0, 1} | 0 |
+|  | BO+0x15A = 1 (alarm 140) | 10 |
+|  | BO+0x1EE = 1 (płomień po > 1800 tikach) | 5 |
+| 5 | m = 0 | 0 |
+|  | m ∈ {1, 2} | 8 |
+|  | m = 3 i BO+0x15A ≠ 0 (utrata płomienia po 2 h) | 0 |
+|  | inaczej | 5 |
+| 8 | m ∈ {0, 1} | 0 |
+|  | m = 3 | 5 |
+|  | m = 2 | **8 (bez limitu czasu)** |
+| 10 | BO+0x1FC = 1 (alarm 140 aktywny) | 10 |
+|  | inaczej | 0 |
+
+**Handlery:**
+- **Stan 1:** wejście: stan := 1, reset obiektu detektora, licznik BO+0x1D8 := 0, flaga BO+0x1DA := 0; co tik dmuchawa = `0x3005` (≤ 100), licznik++, po **6001 tikach** BO+0x1DA := 1. Brak podajników, zapalarki i testu płomienia.
+- **Stan 2:** wejście: stan := 2, licznik BO+0x1EC := 0, BO+0x1EE := 0, BO+0x15A := 0; dmuchawa = `0x3006`; po **1800 tikach** i płomieniu BO+0x1EE := 1; po **18000 tikach** (`0x4650`) płomień → BO+0x1EE := 1, brak → BO+0x15A := 1 i **alarm 140** (zgodne z `AUDYT` A8).
+- **Stan 5:** dmuchawa **stała** `0x3000`, **bez PID, dozowania i ruchu rusztu**; licznik sekund BO+0x1E8 (co 10 ticków); po **7200 s** (2 h; `0x1C20`) bez płomienia BO+0x15A := 1 → stan 0 (bez alarmu).
+- **Stan 8:** dmuchawa `0x3007`, bez podajników; trwa, dopóki m = 2.
+- Brak czyszczenia (stan 7), wygaszania (stan 6) i ponownych prób; blokada `0x300B` zatrzymuje start. Typ 2 przy BO+0x15A = 1 zeruje `0x299F` (§2) i kocioł przechodzi na ścieżkę pelletu.
+Zamyka AUDYT C1 (nie otwarte już „wyjście ze stanu 8 na drewnie”): ze stanu 8 wychodzi tylko zmiana mode (m = 3 → 5, m ∈ {0, 1} → 0).
+Dane właściciela: `0x299F` = 0 (pellet) — ścieżka drewna nie pracuje na tym kotle; parametry `0x3000`, `0x3001`, `0x3005`, `0x300B` w backupie 2026-12-10 „brak odpowiedzi” (starszy firmware), `0x3006` = 30, `0x3007` = 20.
+
 ## 5. Otwarte (do przeczytania w kodzie)
-- Wszystkie handlery stanów palnika odczytane (1 §9, 2 i 6 §7, 7 §8, 5 §10, 8 i 10 §11). Otwarte: semantyka bitu rekordu alarmu dla 4/6 w stanie 10; selektor drewna (stany 1/2/5/8 na `0x299F` ≠ 0, dyspozytor `0x08062F20`).
+- Wszystkie handlery stanów palnika odczytane (1 §9, 2 i 6 §7, 7 §8, 5 §10, 8 i 10 §11). Ścieżka drewna w §12. Otwarte: semantyka bitu rekordu alarmu dla 4/6 w stanie 10.
 - Znaczenie pól kotła `+0x84`, `+0x86`, `+0x88` i palnika `[[BO+0x18C]+0x23]` (BO+0x156 wyjaśnione w §10).
 - Kto i jak wypełnia rekordy odbiorników (CO `0x22F5..F8`, CWU `0x2111`, bufor `0x2211`) — do weryfikacji w kodzie obiegów.
