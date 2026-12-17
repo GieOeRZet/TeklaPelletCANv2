@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: graph-audit-${{ github.ref }}
@@ -41,6 +41,15 @@ jobs:
         run: python3 analiza/tools/validate_functional_graph.py
       - name: Verify graph claims against the firmware binary and RAM snapshot
         run: python3 analiza/tools/verify_functional_graph.py
+
+
+  update-map:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
       - name: Regenerate generated repository map
         run: |
           python3 tools/gen_repo_map.py
