@@ -161,7 +161,7 @@ def main() -> None:
     validation_counts = Counter(edge["validation"] for edge in edges)
     readme = (GRAPH / "README.md").read_text(encoding="utf-8")
     runtime_match = re.search(
-        r"Runtime inventory: \\*\\*(\\d+) instancji / (\\d+) klasy / (\\d+) slot0 targetów\\*\\*",
+        r"Runtime inventory: \*\*(\d+) instancji / (\d+) klasy / (\d+) slot0 targetów\*\*",
         readme,
     )
     runtime_totals = (len(instance_rows), len(class_rows), len({row["tick_runtime"] for row in class_rows}))
