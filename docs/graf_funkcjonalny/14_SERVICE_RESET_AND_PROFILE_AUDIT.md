@@ -75,3 +75,17 @@ Wcześniejszy dokument ARCHITEKTURA-TOUCH-BIG-KOREKTA sugeruje, że 0x3500/0x350
 - analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-52-HOME-RTC-TOOLS-2026-11-23.md
 - analiza/analiza_archiwum/FW2213TK-2026-11-22/data/pid_matrix_655.csv
 - analiza/NewEstyma/00_AGENT_START_HERE.md
+
+
+### 1.4 Storage/UI crosswalk for settings recovery
+
+Reconciliation with `pid_matrix_655.csv`, `cg_ui_key_pid_t2_full.csv` and `presenter_map.csv`:
+
+| PID | UI key | Storage | Runtime class/mode | Additional evidence |
+|---|---|---:|---|---|
+| `0x3722` Start settings recovery | `T2:0x0133` | `0x20024674` | class 1 / command | no presenter setter row; action handler OPEN |
+| `0x3723` Settings recovered count | `T2:0x0134` | `0x20024672` | class 1 / command | presenter setter `0x0803D4A4`; 50-byte function, executed=1 in function inventory |
+
+Both entries have `synced=0`; they are panel-local command/state fields, not ordinary CAN-overwritten settings. The presenter mapping proves the count has a UI setter, not that the setter performs the restore. A raw scan found no direct literal references to storage addresses `0x20024674`/`0x20024672`; access may use the generic parameter manager.
+
+**Status refinement:** UI key and storage crosswalk are STRONG/STATIC; the action that sets PID `0x3722`, the code that updates count `0x3723`, and the data source/flash restore sequence remain OPEN.
