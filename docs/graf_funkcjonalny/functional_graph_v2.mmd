@@ -107,7 +107,7 @@ flowchart TD
     MASTER --> CAS
   end
   subgraph OUTPUTS["WYJŚCIA / GRANICA DOWODU"]
-    CO --> PUMP["Sterownik pompy"]
+    CO -->|"embedded pump +0x30"| PUMP["Sterownik pompy"]
     CO --> MIX["Sterownik mieszacza"]
     PUMP -->|"virtual setter slot2 · 0x080596B6"| PCH["Kanał pompy"]
     CWU -->|"embedded pump +0x24, +0x3C"| PUMP
