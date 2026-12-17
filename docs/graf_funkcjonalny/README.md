@@ -147,3 +147,6 @@ Każdy węzeł/krawędź z `firmware_address` ma teraz `address_base` (`runtime`
 
 ## Ścieżka wyjść (G03, 2026-12-17)
 `19_SCIEZKA_WYJSC_KANALY_2026-12-17.md`, `output_channels_v2.csv` (61 kanałów: moduł, id, bajt/bit ramki) — generuje `analiza/tools/fwgraph_outputs.py`; zgodność z pomiarem emulatora 8/10 (kanały cyfrowe).
+
+## Odzyskiwanie ustawień (G07, 2026-12-17)
+`20_ODZYSKIWANIE_USTAWIEN_POLLER_2026-12-17.md` — handler i licznik PID 0x3722/0x3723 w ticku pollera CAN.
