@@ -69,3 +69,6 @@ Stan pompy solarnej `0x311C/0x3120` jest odrębny od generycznego kanału wyjśc
 - `parameter_manager_can_v2.mmd` — rozdzielony diagram managera, persystencji, READ TX, RX i lokalnej publikacji.
 
 **Ważna korekta statusu:** eksperyment `publish_probe.py` potwierdza ramkę 0x0584/0x42 w kolejce TX, ale hook nie zapisuje PC/LR call-site. Ponieważ 0x0806E59C ma potwierdzony warunek wejściowego StdId=0x0604, nie przypisuję mu publikacji 0x0584/0x42 bez nowego trace'u. Dokładna ścieżka publisher → queue caller pozostaje OPEN.
+
+- `05_TX_CALLER_TRACE_PROCEDURE.md` — procedura rozstrzygnięcia sporu przez trace PC/LR.
+- `analiza/tools/publish_probe_trace.py` — dodany probe emulatorowy rejestrujący wejścia publishera, adaptera i queue-send. Nie został jeszcze uruchomiony, ponieważ canonical BIN nie jest dostępny w środowisku tej sesji.
