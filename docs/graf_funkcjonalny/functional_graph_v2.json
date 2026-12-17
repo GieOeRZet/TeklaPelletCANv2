@@ -1639,6 +1639,106 @@
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-125-EXTRA-TX-CALLERS-NEGATIVE-CLOSURE-2026-11-23.md; functions.csv; docs/graf_funkcjonalny/04_TX_PUBLICATION_PATH_AUDIT.md §8",
       "condition": "0x08056A1C in TouchGFX OSWrappers; 0x08056A44 in generic helper; neither is proven to use queue 0x200244EC",
       "firmware_address": "0x08056A1C,0x08056A44"
+    },
+    {
+      "from": "fuel_monitor",
+      "to": "fuel_alarm_logic",
+      "relation": "EVALUATES_FUEL_ALARMS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
+      "condition": "monitor tick checks fuel sensor/reserve conditions; exact absolute this pointer remains OPEN",
+      "firmware_address": "0x08054104"
+    },
+    {
+      "from": "fuel_alarm_logic",
+      "to": "alarm_api",
+      "relation": "RAISES_CLEARS_ALARMS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md",
+      "condition": "alarm 50 (fuel sensor) and 51 (fuel reserve/related condition)",
+      "firmware_address": "0x08054104"
+    },
+    {
+      "from": "burner_supervisor",
+      "to": "alarm_api",
+      "relation": "RAISES_CLEARS_ALARMS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md; docs/RE_PALNIK_Z_KODU_2026-12-16.md §2,11",
+      "condition": "burner supervision raises/clears alarms 4, 6, 200, 201 and 203; alarm 4/6 confirmation state affects restart guard",
+      "firmware_address": "0x08062BF6"
+    },
+    {
+      "from": "burner_states",
+      "to": "alarm_api",
+      "relation": "RAISES_CLEARS_ALARMS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §3,9-11",
+      "condition": "burner state machine raises alarms 139, 140 and 131; alarm 139 after third failed ignition, 140 after flame watchdog, 131 after max shutdown timeout",
+      "firmware_address": "0x080632E4"
+    },
+    {
+      "from": "boiler_alarm_logic",
+      "to": "alarm_api",
+      "relation": "RAISES_CLEARS_ALARMS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md; docs/RE_PALNIK_Z_KODU_2026-12-16.md §1",
+      "condition": "boiler-side alarm conditions include alarms 1, 2, 3, 5 and 53; alarm 2/5 active or unconfirmed gates burner mode",
+      "firmware_address": "0x08068EE0"
+    },
+    {
+      "from": "cwu1",
+      "to": "alarm_api",
+      "relation": "RAISES_CLEARS_ALARMS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_CWU_Z_KODU_2026-12-16.md §1",
+      "condition": "alarm 30 for CWU sensor status 1/2; clears for valid status or disabled CWU",
+      "firmware_address": "0x08071DD4"
+    },
+    {
+      "from": "buffer",
+      "to": "alarm_api",
+      "relation": "RAISES_CLEARS_ALARMS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_BUFOR_Z_KODU_2026-12-16.md §1",
+      "condition": "alarm 31 for buffer top sensor and 32 for bottom sensor; clears when status valid or buffer not configured",
+      "firmware_address": "0x080266B8"
+    },
+    {
+      "from": "solar",
+      "to": "alarm_api",
+      "relation": "RAISES_CLEARS_ALARMS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_SOLAR_Z_KODU_2026-12-16.md §4",
+      "condition": "alarms 40/41/42 for T1/T2/T3 sensor status; alarm 43 is clear-only in current code evidence",
+      "firmware_address": "0x08073898"
+    },
+    {
+      "from": "fuel_store_monitor",
+      "to": "alarm_api",
+      "relation": "RAISES_CLEARS_ALARMS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_ALARMY_WARUNKI_2026-12-14.md; docs/graf_funkcjonalny/08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md",
+      "condition": "fuel store monitor alarms 150 and 151",
+      "firmware_address": "0x0806423C"
+    },
+    {
+      "from": "season",
+      "to": "alarm_api",
+      "relation": "RAISES_CLEARS_ALARMS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_SEZON_I_TEMP_ZEWN_Z_KODU_2026-12-16.md; docs/RE_ALARMY_WARUNKI_2026-12-14.md",
+      "condition": "external temperature input validity conditions include alarm 36/250; seasonal predicate is separate from sensor alarm state",
+      "firmware_address": "0x080286AE"
     }
   ],
   "known_gaps": [
