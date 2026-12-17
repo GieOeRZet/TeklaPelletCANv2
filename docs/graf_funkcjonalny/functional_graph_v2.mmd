@@ -44,23 +44,28 @@ flowchart TD
     STATES --> FEED["Dozowanie"]
   end
   subgraph SCHED["RUNTIME SCHEDULER"]
-    SG["Lista · 0x200246E8"] --> LOOP["Scheduler loop · 0x080147C8"]
+    SG["Scheduler state · 0x200246E8"] --> LOOP["Scheduler loop · 0x080147C8"]
+    SNAP["RAM snapshot · 228 instancji / 54 klasy / 51 slot0"] -. "MEASURED · EMULATED" .-> LOOP
     LOOP --> TICK["Global scheduler counter · 0x200248DC"]
     LOOP -->|"base ctor + vptr slot0 confirmed"| BOILER_T
     LOOP -. "udział pollera: MEASURED/EMULATED" .-> POLLER["CAN poller · 0x2002466C"]
     POLLER --> SDO["Slot 0 · READ poller 0x080629FC"]
     LOOP --> PM["Parameter manager · 0x20008D84"]
     LOOP --> RTC["RTC · 0x20008D1C"]
-    LOOP -. "OPEN: ctor parent unexecuted" .-> CO1["CO1 tick · 0x0805E3C4"]
+    LOOP -->|"4 live class instances · labels CO2–CO4 unresolved"| CO1["CO class · tick 0x0805E3C4"]
     LOOP --> CWU["CWU1 tick · 0x08061D38"]
     LOOP --> BUF["Buffer tick · 0x080164F4"]
     LOOP --> SOLAR["Solar tick · 0x08063798"]
-    LOOP --> PUMP["Sterownik pompy · tick 0x0805967C"]
-    LOOP --> MIXER["Sterownik mieszacza · tick 0x08059428"]
+    LOOP --> PUMP["Sterownik pompy · tick 0x0805967C · 8 instancji"]
+    LOOP --> MIXER["Sterownik mieszacza · tick 0x08059428 · 5 instancji"]
     LOOP --> POWERPID["Power PID · 0x0805926C"]
     TICK -->|"gate: co 600 przebiegów"| POWERPID
-    LOOP --> FUELMON["Fuel monitor · 0x08054104"]
-    LOOP --> FUELSTORE["Fuel store monitor · 0x0806423C"]
+    LOOP --> BURNER
+    LOOP --> ALR
+    LOOP --> CAS
+    LOOP --> SEASON
+    LOOP --> FUELMON["Fuel monitor · 0x08054104 · RAM 0x20022300"]
+    LOOP --> FUELSTORE["Fuel store monitor · 0x0806423C · RAM 0x20022238"]
     FUELSTORE --> API
     PM --> PROVIDER["Provider flash GET/SET · vtable 0x080A31F0"]
     PM --> SINK["Publication sink"]
