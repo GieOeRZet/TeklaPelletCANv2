@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3431 (dokumentów: 623, pozostałych: 2808).
+Pliki: 3432 (dokumentów: 623, pozostałych: 2809).
 
 ## Dokumenty (.md, .txt)
 
@@ -832,7 +832,7 @@ Pliki: 3431 (dokumentów: 623, pozostałych: 2808).
 | `05_TX_CALLER_TRACE_PROCEDURE.md` | Następny eksperyment: trace callerów publikacji TX | 3 KB |
 | `06_UI_MENU_PAGE_WIDGET_GRAPH.md` | Graf funkcjonalny — przebieg 6: MenuTree → capability → page/widget → PID | 6 KB |
 | `07_PROVIDER_SLOT4.md` | Graf funkcjonalny — przebieg 7: provider vtable slot +0x10 | 4 KB |
-| `08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md` | 08 — Audyt inwentarza obiektów runtime i schedulera | 28 KB |
+| `08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md` | 08 — Audyt inwentarza obiektów runtime i schedulera | 29 KB |
 | `09_PID_RUNTIME_MATRIX_AUDIT.md` | 09 — Audyt macierzy PID/runtime 655 | 4 KB |
 | `10_RPDO_TEST_COVERAGE_REAUDIT.md` | 10 — Ponowny audyt pokrycia mapy testów wyjść RPDO | 2 KB |
 | `11_CAN_IO_AND_CASCADE_SDO_AUDIT.md` | 11 — CAN IO i SDO kaskady: domknięcie mapowania źródeł i slave | 4 KB |
@@ -969,7 +969,7 @@ Pliki: 3431 (dokumentów: 623, pozostałych: 2808).
 | `data` | 7 | 702 KB | .json ×7 |
 | `docs` | 1 | 822 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
-| `docs/graf_funkcjonalny` | 14 | 256 KB | .csv ×8, .mmd ×4, .json ×2 |
+| `docs/graf_funkcjonalny` | 15 | 285 KB | .csv ×9, .mmd ×4, .json ×2 |
 | `docs/ikona` | 1 | 1640 KB | .png ×1 |
 | `docs/zrzuty_karta_dev` | 5 | 1368 KB | .png ×5 |
 | `docs/zrzuty_karta_dev/audyt_2026-12-07` | 7 | 558 KB | .png ×7 |
