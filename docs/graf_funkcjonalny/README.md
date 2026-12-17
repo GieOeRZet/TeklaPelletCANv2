@@ -72,3 +72,8 @@ Stan pompy solarnej `0x311C/0x3120` jest odrębny od generycznego kanału wyjśc
 
 - `05_TX_CALLER_TRACE_PROCEDURE.md` — procedura rozstrzygnięcia sporu przez trace PC/LR.
 - `analiza/tools/publish_probe_trace.py` — dodany probe emulatorowy rejestrujący wejścia publishera, adaptera i queue-send. Nie został jeszcze uruchomiony, ponieważ canonical BIN nie jest dostępny w środowisku tej sesji.
+
+- `06_UI_MENU_PAGE_WIDGET_GRAPH.md` — osobna warstwa UI: MenuTree, access/capability, runtime class, page/widget factory i bindingi PID.
+- `ui_menu_page_widget_v1.mmd` — diagram Mermaid warstwy UI.
+
+Warstwa UI jest celowo osobna od grafu logiki kotła. Root selector, runtime class, access level i installation capability są czterema różnymi pojęciami i nie zostały połączone w jedną uproszczoną etykietę.
