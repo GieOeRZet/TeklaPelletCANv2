@@ -23,40 +23,56 @@ permissions:
   contents: read
 
 concurrency:
-  group: graph-audit-${{ github.ref }}
+  group: graph-audit-${{ github.ref }}-${{ github.actor }}
   cancel-in-progress: true
 
 jobs:
-  validate:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install Capstone for Thumb instruction verification
-        run: python3 -m pip install --user --disable-pip-version-check capstone==5.0.6
-      - name: Regenerate measured scheduler inventory and verify deterministic exports
-        run: |
-          python3 analiza/tools/fwgraph_inventory.py
-          git diff --exit-code -- docs/graf_funkcjonalny/scheduler_instances_v2.csv docs/graf_funkcjonalny/scheduler_classes_v2.csv
-      - name: Validate functional graph and exports
-        run: python3 analiza/tools/validate_functional_graph.py
-      - name: Verify graph claims against the firmware binary and RAM snapshot
-        run: python3 analiza/tools/verify_functional_graph.py
-
-
-  update-map:
-    if: github.event_name == 'push'
+  update-generated:
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Regenerate generated repository map
+      - name: Regenerate scheduler inventories and repository map
         run: |
+          python3 analiza/tools/fwgraph_inventory.py
           python3 tools/gen_repo_map.py
-          if ! git diff --quiet -- docs/MAPA_REPO.md; then
+      - name: Commit refreshed generated exports
+        run: |
+          git add docs/graf_funkcjonalny/scheduler_instances_v2.csv docs/graf_funkcjonalny/scheduler_classes_v2.csv docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv docs/MAPA_REPO.md
+          if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add docs/MAPA_REPO.md
-            git commit -m "docs: regenerate repository map"
+            git commit -m "docs: refresh scheduler inventory and repository map"
             git push
           fi
+
+  validate:
+    needs: update-generated
+    if: |
+      always() &&
+      (
+        github.event_name == 'pull_request' ||
+        (github.event_name == 'push' && github.actor != 'github-actions[bot]' && needs.update-generated.result == 'success') ||
+        (github.event_name == 'workflow_dispatch' && needs.update-generated.result == 'success')
+      )
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.ref_name || github.ref }}
+      - name: Install Capstone for Thumb instruction verification
+        run: python3 -m pip install --user --disable-pip-version-check capstone==5.0.6
+      - name: Regenerate inventories and verify deterministic exports
+        run: |
+          python3 analiza/tools/fwgraph_inventory.py
+          python3 tools/gen_repo_map.py
+          git diff --exit-code -- docs/graf_funkcjonalny/scheduler_instances_v2.csv docs/graf_funkcjonalny/scheduler_classes_v2.csv docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv docs/MAPA_REPO.md
+          test -z "$(git status --porcelain -- docs/graf_funkcjonalny/scheduler_instances_v2.csv docs/graf_funkcjonalny/scheduler_classes_v2.csv docs/graf_funkcjonalny/scheduler_semantic_fields_v2.csv docs/MAPA_REPO.md)"
+      - name: Validate functional graph and exports
+        run: python3 analiza/tools/validate_functional_graph.py
+      - name: Verify graph claims against the firmware binary and RAM snapshot
+        run: python3 analiza/tools/verify_functional_graph.py
