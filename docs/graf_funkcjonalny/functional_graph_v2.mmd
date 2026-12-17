@@ -31,6 +31,9 @@ flowchart TD
   end
   subgraph BOILER["KOCIOŁ / PALNIK"]
     AGG --> BOILER_T["Kocioł · 0x08068A68"]
+    BOILER_T -->|"embedded pump +0xD0"| PUMP
+    BOILER_T -->|"embedded mixer +0xE8"| MIX
+    BOILER_T -->|"embedded power PID +0x118"| POWERPID
     BOILER_T --> MODE["Mode palnika · BO+0xF2"]
     MODE --> BURNER["Palnik"]
     BURNER --> SELECT["Selektor stanów"]
@@ -43,6 +46,7 @@ flowchart TD
   subgraph SCHED["RUNTIME SCHEDULER"]
     SG["Lista · 0x200246E8"] --> LOOP["Scheduler loop · 0x080147C8"]
     LOOP --> TICK["Global scheduler counter · 0x200248DC"]
+    LOOP -->|"base ctor + vptr slot0 confirmed"| BOILER_T
     LOOP -. "udział pollera: MEASURED/EMULATED" .-> POLLER["CAN poller · 0x2002466C"]
     POLLER --> SDO["Slot 0 · READ poller 0x080629FC"]
     LOOP --> PM["Parameter manager · 0x20008D84"]
