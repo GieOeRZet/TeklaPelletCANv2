@@ -283,8 +283,9 @@
     },
     {
       "id": "alarm_registry",
-      "label": "Wspólny rejestr alarmów · rekord 0x18 B · active/ack bits",
-      "layer": "safety"
+      "label": "Alarm manager/ring · 20 slots × 12 B · active/ack bits",
+      "layer": "safety",
+      "ram": "0x20021E90"
     },
     {
       "id": "alarm_api",
@@ -340,6 +341,29 @@
       "label": "CanTxTask → mailbox writer",
       "layer": "transport",
       "firmware_address": "0x080654A8"
+    },
+    {
+      "id": "alarm_history_presenter",
+      "label": "Historia alarmów presenter · 20-entry list",
+      "layer": "ui",
+      "firmware_address": "0x08047448"
+    },
+    {
+      "id": "alarm_history_screen",
+      "label": "Historia alarmów screen · detail view",
+      "layer": "ui",
+      "firmware_address": "0x0805049C"
+    },
+    {
+      "id": "alarm_ack",
+      "label": "POTWIERDŹ · ACK register + timestamp",
+      "layer": "safety",
+      "can": "0x584"
+    },
+    {
+      "id": "alarm_memory_reset",
+      "label": "Request reset alarm memory · PID 0x404E",
+      "layer": "safety"
     }
   ],
   "edges": [
@@ -1194,6 +1218,59 @@
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-09-OPEN1-RUNTIME-CLOSURE-2026-11-22.md; AUTONOMOUS-10-PASS-08-CAN-OBJECT-GRAPH-2026-11-22.md",
       "condition": "READ builder 0x08062AE4 creates StdId 0x0604/0x40 then BLX [poller+0x14]=sink",
       "firmware_address": "0x08062AE4"
+    },
+    {
+      "from": "alarm_registry",
+      "to": "alarm_history_presenter",
+      "relation": "READS_RING",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-51-ALARMS-2026-11-23.md",
+      "condition": "20 entries × 12 B; 0x4010+i register, 0x4024+i event time, 0x4038+i confirm time; next 0x404C, count 0x404D",
+      "ram": "0x20021E90",
+      "pid": "0x4010..0x404D",
+      "firmware_address": "0x08047448"
+    },
+    {
+      "from": "alarm_history_presenter",
+      "to": "alarm_history_screen",
+      "relation": "BUILDS_VIEW",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-51-ALARMS-2026-11-23.md; data/ui_model/alarms.json",
+      "condition": "one entry per view; date conversion 0x08049370 (Unix epoch UTC)",
+      "firmware_address": "0x0805049C"
+    },
+    {
+      "from": "alarm_ack",
+      "to": "alarm_registry",
+      "relation": "ACKNOWLEDGES_AND_TIMESTAMPS",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-51-ALARMS-2026-11-23.md; AUTONOMOUS-PASS-97-ALARM-CLOSURE-2026-11-23.md",
+      "condition": "CAN 0x584/0x42 writes 0x4010+i with bit17 cleared and 0x4038+i timestamp; bit16 remains independent",
+      "pid": "0x4010..0x404B,0x4038..0x404B",
+      "can": "0x584"
+    },
+    {
+      "from": "alarm_memory_reset",
+      "to": "alarm_registry",
+      "relation": "RESET_COMMAND_FOR",
+      "confidence": "OPEN",
+      "validation": "STATIC",
+      "evidence": "AUTONOMOUS-PASS-97-ALARM-CLOSURE-2026-11-23.md; data/ui_model/alarms.json",
+      "condition": "panel-local command PID 0x404E; full reset implementation and ring side effects not yet traced",
+      "pid": "0x404E"
+    },
+    {
+      "from": "rtc_object",
+      "to": "alarm_registry",
+      "relation": "SUPPLIES_TIMESTAMP",
+      "confidence": "OPEN",
+      "validation": "STATIC",
+      "evidence": "AUTONOMOUS-PASS-51-ALARMS-2026-11-23.md",
+      "condition": "alarm manager reads time via [[object+0x108]+0xC]; exact pointer binding to scheduler RTC object 0x20008D1C not proven",
+      "ram": "0x20021E90"
     }
   ],
   "known_gaps": [
@@ -1207,7 +1284,8 @@
     "Pełna relacja wszystkich 260 katalogowych PID do runtime keys/slots oraz znaczenie wszystkich sidecar class i guardów nie jest zakończona.",
     "Graf wywołań 2242 funkcji jest grafem CALLS, a nie grafem semantycznym.",
     "Pełny alarm catalog nie jest jeszcze połączony z wszystkimi producerami, kodami dynamicznymi, historią alarmów i widgetami UI; rejestr/API oraz główne interlocki kotła/palnika są rozpoznane.",
-    "Local-change publisher FUN_0801117C builds 0x0584/0x42 and the frame is observed in TX queue, but the queue hook lacks PC/LR. Sink slot0 points to FUN_0806E59C, whose input filter requires 0x0604; acceptance/enqueue of the 0x0584 frame through this adapter is CONFLICT/OPEN."
+    "Local-change publisher FUN_0801117C builds 0x0584/0x42 and the frame is observed in TX queue, but the queue hook lacks PC/LR. Sink slot0 points to FUN_0806E59C, whose input filter requires 0x0604; acceptance/enqueue of the 0x0584 frame through this adapter is CONFLICT/OPEN.",
+    "Alarm history ring/presenter/ACK are closed, but PID 0x404E reset implementation, source-of-truth for next/count in all paths and exact RTC object pointer binding remain OPEN."
   ],
   "graph_revision": 2,
   "updated_from_commit": "edf47ccd4b5ba4d42e5214d64bab61631e6c2df2"
