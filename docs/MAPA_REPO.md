@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3458 (dokumentów: 633, pozostałych: 2825).
+Pliki: 3461 (dokumentów: 634, pozostałych: 2827).
 
 ## Dokumenty (.md, .txt)
 
@@ -850,6 +850,7 @@ Pliki: 3458 (dokumentów: 633, pozostałych: 2825).
 | `23_KATALOG_PID_RUNTIME_KLASY_2026-12-17.md` | 23. Katalog PID ↔ rekordy runtime ↔ klasy sidecar i guardy zapisu (G08) — 2026-12-17 | 2 KB |
 | `24_ALARMY_RESET_PAMIECI_RTC_2026-12-17.md` | 24. Menedżer alarmów: reset pamięci (PID 0x404E), źródło next/count, wskaźnik RTC (G10) — 2026-12-17 | 3 KB |
 | `25_KATALOG_PRODUCENTOW_ALARMOW_2026-12-17.md` | 25. Katalog producentów alarmów (G09) — 2026-12-17 | 2 KB |
+| `26_KONFIGURACJA_PROFIL_RESET_KODY_2026-12-17.md` | 26. Konfiguracja panelu: profil/moduły CAN, żądanie ustawień domyślnych, kody (G11) — 2026-12-17 | 4 KB |
 | `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 20 KB |
 | `STATUS.md` | STATUS grafu funkcjonalnego FW2213TK (GENEROWANY - nie edytowac) | 4 KB |
 
@@ -947,7 +948,7 @@ Pliki: 3458 (dokumentów: 633, pozostałych: 2825).
 | `analiza/rejestry/archiwum` | 1 | 130 KB | .csv ×1 |
 | `analiza/software/model` | 1 | 4 KB | .py ×1 |
 | `analiza/software/re_harness` | 8 | 8 KB | .py ×8 |
-| `analiza/tools` | 280 | 910 KB | .py ×276, .sh ×3, .js ×1 |
+| `analiza/tools` | 281 | 912 KB | .py ×277, .sh ×3, .js ×1 |
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
@@ -979,7 +980,7 @@ Pliki: 3458 (dokumentów: 633, pozostałych: 2825).
 | `data` | 7 | 702 KB | .json ×7 |
 | `docs` | 1 | 822 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
-| `docs/graf_funkcjonalny` | 22 | 586 KB | .csv ×15, .mmd ×5, .json ×2 |
+| `docs/graf_funkcjonalny` | 23 | 588 KB | .csv ×16, .mmd ×5, .json ×2 |
 | `docs/ikona` | 1 | 1640 KB | .png ×1 |
 | `docs/zrzuty_karta_dev` | 5 | 1368 KB | .png ×5 |
 | `docs/zrzuty_karta_dev/audyt_2026-12-07` | 7 | 558 KB | .png ×7 |
