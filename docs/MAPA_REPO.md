@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3471 (dokumentów: 639, pozostałych: 2832).
+Pliki: 3472 (dokumentów: 640, pozostałych: 2832).
 
 ## Dokumenty (.md, .txt)
 
@@ -856,6 +856,7 @@ Pliki: 3471 (dokumentów: 639, pozostałych: 2832).
 | `29_KONSTRUKTORY_SCHEDULERA_TRACE_2026-12-17.md` | 29. Konstruktory schedulera: this→RAM dla wszystkich 228 instancji (G13/G14/G15) — 2026-12-17 | 2 KB |
 | `30_PROVIDERY_WEJSCIA_I_WYJSCIA_MODULOW_2026-12-17.md` | 30. Providery: kanały wejściowe/wyjściowe modułów CAN i ich węzły (G16) — 2026-12-17 | 2 KB |
 | `31_UZYCIE_PID_W_CALEJ_BINARCE_2026-12-17.md` | 31. Użycie PID w całej binarce, nie tylko w tickach (G02) — 2026-12-17 | 2 KB |
+| `32_ZEWNETRZNY_WOLAJACY_SCHEDULERA_2026-12-17.md` | 32. Zewnętrzny wołający pętli schedulera: zadanie RTOS sterujące (G01) — 2026-12-17 | 2 KB |
 | `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 20 KB |
 | `STATUS.md` | STATUS grafu funkcjonalnego FW2213TK (GENEROWANY - nie edytowac) | 4 KB |
 
