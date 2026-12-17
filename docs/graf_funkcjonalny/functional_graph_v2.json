@@ -364,6 +364,56 @@
       "id": "alarm_memory_reset",
       "label": "Request reset alarm memory · PID 0x404E",
       "layer": "safety"
+    },
+    {
+      "id": "default_settings_request",
+      "label": "Default settings request · PID 0x0005",
+      "layer": "service",
+      "ram": "0x20021FA7"
+    },
+    {
+      "id": "factory_reset_trigger",
+      "label": "PIN 6666 / 23-code table reset trigger",
+      "layer": "service",
+      "firmware_address": "0x08028634"
+    },
+    {
+      "id": "reset_required_indicator",
+      "label": "Is reset required · PID 0x3728",
+      "layer": "ui",
+      "ram": "0x20021FA8"
+    },
+    {
+      "id": "settings_recovery",
+      "label": "Local settings recovery · PID 0x3722/0x3723",
+      "layer": "service"
+    },
+    {
+      "id": "hardware_identity_config",
+      "label": "Hardware identity/profile config · 0x3500/0x3502/0x350B/0x3501",
+      "layer": "configuration"
+    },
+    {
+      "id": "hardware_variant_selection",
+      "label": "Hardware variant 1..7 selection (semantics unresolved)",
+      "layer": "configuration"
+    },
+    {
+      "id": "home_ui",
+      "label": "Home presenter and status indicators",
+      "layer": "ui",
+      "firmware_address": "0x08041CC9"
+    },
+    {
+      "id": "cascade_master_flag",
+      "label": "Cascade master config · PID 0x350C",
+      "layer": "configuration"
+    },
+    {
+      "id": "menu_visibility",
+      "label": "Menu row capability resolver · 0x0804C178",
+      "layer": "ui",
+      "firmware_address": "0x0804C178"
     }
   ],
   "edges": [
@@ -1271,6 +1321,102 @@
       "evidence": "AUTONOMOUS-PASS-51-ALARMS-2026-11-23.md",
       "condition": "alarm manager reads time via [[object+0x108]+0xC]; exact pointer binding to scheduler RTC object 0x20008D1C not proven",
       "ram": "0x20021E90"
+    },
+    {
+      "from": "factory_reset_trigger",
+      "to": "default_settings_request",
+      "relation": "SETS_REQUEST_FLAG",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-49-LEVEL-NONZERO-GATES-2026-11-23.md; NewEstyma/00_AGENT_START_HERE.md",
+      "condition": "PIN 6666 (or one of 23 table values) sets PID 0x0005 storage to 1; flag expires after 61 ticks",
+      "pid": "0x0005",
+      "ram": "0x20021FA7",
+      "firmware_address": "0x08028634"
+    },
+    {
+      "from": "default_settings_request",
+      "to": "home_ui",
+      "relation": "CHANGES_MODEL_LABEL_STATE",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "analiza/tools/build_uzupelnienia_kmib.py; data/ui_model/model_uzupelnienia_re.json",
+      "condition": "0x0005=1 makes model label red; default reset side effects remain unknown",
+      "pid": "0x0005"
+    },
+    {
+      "from": "default_settings_request",
+      "to": "parameter_manager",
+      "relation": "TRIGGERS_DEFAULT_RESTORE",
+      "confidence": "OPEN",
+      "validation": "STATIC",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-49-LEVEL-NONZERO-GATES-2026-11-23.md; docs/graf_funkcjonalny/14_SERVICE_RESET_AND_PROFILE_AUDIT.md",
+      "condition": "trigger is confirmed; exact records erased/restored and downstream calls not traced",
+      "pid": "0x0005"
+    },
+    {
+      "from": "reset_required_indicator",
+      "to": "home_ui",
+      "relation": "RENDERS_STATUS_ICON",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "data/ui_model/uzupelnienia_edytory_progi.json; analiza/tools/build_model_uzupelnienia_re.py",
+      "condition": "0x3728 != 0 shows bitmap156 at (400,143); 0 hides it",
+      "pid": "0x3728",
+      "ram": "0x20021FA8",
+      "firmware_address": "0x0802D2C0"
+    },
+    {
+      "from": "settings_recovery",
+      "to": "can_rx",
+      "relation": "EXCLUDED_FROM_CAN_RX_WRITE",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-52-HOME-RTC-TOOLS-2026-11-23.md",
+      "condition": "RX handler 0x08072B38 skips PIDs 0x3722 and 0x3723",
+      "pid": "0x3722,0x3723",
+      "firmware_address": "0x08072B38"
+    },
+    {
+      "from": "settings_recovery",
+      "to": "parameter_manager",
+      "relation": "RESTORES_LOCAL_SETTINGS",
+      "confidence": "OPEN",
+      "validation": "STATIC",
+      "evidence": "docs/graf_funkcjonalny/14_SERVICE_RESET_AND_PROFILE_AUDIT.md",
+      "condition": "panel-local mechanism; restore sequence and storage effects not traced",
+      "pid": "0x3722,0x3723"
+    },
+    {
+      "from": "hardware_identity_config",
+      "to": "hardware_variant_selection",
+      "relation": "SELECTS_VARIANT",
+      "confidence": "OPEN",
+      "validation": "STATIC",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-19/ARCHITEKTURA-TOUCH-BIG-KOREKTA.md; PASS 52",
+      "condition": "older architecture note proposes variants 1..7; PASS52 says panel passes values to controller and does not interpret them; unresolved conflict",
+      "pid": "0x3500,0x3502,0x350B,0x3501"
+    },
+    {
+      "from": "cascade_master_flag",
+      "to": "menu_visibility",
+      "relation": "GATES_MENU_ROW",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-52-HOME-RTC-TOOLS-2026-11-23.md",
+      "condition": "menu class 8 (Kaskada) visible when 0x350C != 0",
+      "pid": "0x350C",
+      "firmware_address": "0x0804C178"
+    },
+    {
+      "from": "cascade_master_flag",
+      "to": "cascade",
+      "relation": "ACTIVATES_CASCADE",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json:cascade_slaves; PASS 70",
+      "condition": "kaskada enabled with 0x350C=2; SDO requests to nodes 5/6/7 observed",
+      "pid": "0x350C"
     }
   ],
   "known_gaps": [
@@ -1285,7 +1431,8 @@
     "Graf wywołań 2242 funkcji jest grafem CALLS, a nie grafem semantycznym.",
     "Pełny alarm catalog nie jest jeszcze połączony z wszystkimi producerami, kodami dynamicznymi, historią alarmów i widgetami UI; rejestr/API oraz główne interlocki kotła/palnika są rozpoznane.",
     "Local-change publisher FUN_0801117C builds 0x0584/0x42 and the frame is observed in TX queue, but the queue hook lacks PC/LR. Sink slot0 points to FUN_0806E59C, whose input filter requires 0x0604; acceptance/enqueue of the 0x0584 frame through this adapter is CONFLICT/OPEN.",
-    "Alarm history ring/presenter/ACK are closed, but PID 0x404E reset implementation, source-of-truth for next/count in all paths and exact RTC object pointer binding remain OPEN."
+    "Alarm history ring/presenter/ACK are closed, but PID 0x404E reset implementation, source-of-truth for next/count in all paths and exact RTC object pointer binding remain OPEN.",
+    "Factory reset request 0x0005 is triggered by PIN 6666 and a 23-code table, but the complete reset side effects are not traced; do not test on a live boiler. Local settings recovery 0x3722/0x3723 and hardware profile variant selection remain OPEN/CONFLICT."
   ],
   "graph_revision": 2,
   "updated_from_commit": "edf47ccd4b5ba4d42e5214d64bab61631e6c2df2"
