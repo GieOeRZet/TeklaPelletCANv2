@@ -839,7 +839,7 @@ Pliki: 3432 (dokumentów: 623, pozostałych: 2809).
 | `12_ALARM_SUPERVISION_GRAPH_AUDIT.md` | 12 — Alarmy i nadzór bezpieczeństwa: włączenie do grafu funkcjonalnego | 6 KB |
 | `13_TX_PUBLISHER_CONFLICT_RECONCILIATION.md` | 13 — Reconciliacja sprzeczności publishera 0x0584/0x42 i adaptera TX | 6 KB |
 | `14_SERVICE_RESET_AND_PROFILE_AUDIT.md` | 14 — Reset, odzyskiwanie ustawień i profil sprzętowy | 5 KB |
-| `15_GRAPH_CONSISTENCY_AUDIT.md` | 15 — Audyt spójności grafu v2 i eksportów | 10 KB |
+| `15_GRAPH_CONSISTENCY_AUDIT.md` | 15 — Audyt spójności grafu v2 i eksportów | 14 KB |
 | `16_AUDYT_NIEZALEZNY_2026-12-17.md` | Niezależny audyt grafu funkcjonalnego (2026-12-17) | 5 KB |
 | `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 15 KB |
 
