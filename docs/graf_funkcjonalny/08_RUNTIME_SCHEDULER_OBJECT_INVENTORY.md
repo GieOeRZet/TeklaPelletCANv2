@@ -29,7 +29,8 @@ Pętla pobiera obiekt z listy, obsługuje licznik okresu w bazowej części obie
 | ID | RAM | Konstruktor | Vtable | Slot 0 / tick | Rejestracja | Dowód |
 |---|---:|---:|---:|---:|---|---|
 | SCHED-001 Parameter manager | `0x20008D84` | `0x0800DDC0` | `0x080A44F0` | `0x08010FCE` | przez base ctor `0x08014824` | PASS 17 |
-| SCHED-002 RTC object | `0x20008D1C` | `0x0801044C` | `0x080A446C` | `0x08062638` | przez base ctor `0x08014824` | PASS 76 |\n| SCHED-003 CAN poller | `0x2002466C` | `0x080103EC` (vptr); okres/countdown inicjalizowane w łańcuchu konstrukcji | `0x080A4568` | `0x080629FC` | udział w liście potwierdzony zachowaniem schedulerowym w emulacji; dokładny call-chain base ctor wymaga reconciliacji | RAW PACKET 7; PASS 08/09/43 |
+| SCHED-002 RTC object | `0x20008D1C` | `0x0801044C` | `0x080A446C` | `0x08062638` | przez base ctor `0x08014824` | PASS 76 |
+| SCHED-003 CAN poller | `0x2002466C` | `0x080103EC` (vptr); okres/countdown inicjalizowane w łańcuchu konstrukcji | `0x080A4568` | `0x080629FC` | udział w liście potwierdzony zachowaniem schedulerowym w emulacji; dokładny call-chain base ctor wymaga reconciliacji | RAW PACKET 7; PASS 08/09/43 |
 
 ### SCHED-001 — parameter manager
 
@@ -94,14 +95,18 @@ Wynik ma być zapisany jako tabela maszynowa CSV/JSON z polami: `object_id, ram,
 ## 6. Ograniczenia i decyzje
 
 - W tym przebiegu nie uruchomiono nowego eksperymentu emulacyjnego; trzeci obiekt opiera się na wcześniej zapisanym wyniku PASS 43. Nie wykonano pomiaru na fizycznym kotle.
-- Nie podano nowej liczby obiektów — byłoby to nieuzasadnione.
+- Nie podano całkowitej liczby obiektów schedulera — enumeracja nadal jest niekompletna.
 - Nie zmieniono firmware ani kodu aplikacji.
 - Ten audyt nie zastępuje pełnego grafu funkcjonalnego; zamyka tylko definicję tego, co obecnie można uczciwie nazwać potwierdzonym obiektem schedulera.
 
 ## 7. Źródła wewnętrzne
 
 - `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-17-PARAMETER-MANAGER-SCHEDULER-CLOSURE-2026-11-22.md`
-- `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-76-RTC-SCHEDULER-CLOSURE-2026-11-23.md`\n- `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-10-PASS-08-CAN-OBJECT-GRAPH-2026-11-22.md`\n- `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-09-OPEN1-RUNTIME-CLOSURE-2026-11-22.md`\n- `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-43-CAN-BOOT-TRAFFIC-NODE-TABLE-2026-11-23.md`\n- `analiza/analiza_archiwum/FW2213TK-2026-11-21/RAW_PACKET7_OPEN1_P4.txt`
+- `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-76-RTC-SCHEDULER-CLOSURE-2026-11-23.md`
+- `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-10-PASS-08-CAN-OBJECT-GRAPH-2026-11-22.md`
+- `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-09-OPEN1-RUNTIME-CLOSURE-2026-11-22.md`
+- `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-43-CAN-BOOT-TRAFFIC-NODE-TABLE-2026-11-23.md`
+- `analiza/analiza_archiwum/FW2213TK-2026-11-21/RAW_PACKET7_OPEN1_P4.txt`
 - `docs/RE_PALNIK_Z_KODU_2026-12-16.md`
 - `docs/RE_OBIEG_CO_Z_KODU_2026-12-16.md`
 - `docs/RE_CWU_Z_KODU_2026-12-16.md`
