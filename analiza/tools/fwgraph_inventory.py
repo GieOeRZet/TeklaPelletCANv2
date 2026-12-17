@@ -77,6 +77,19 @@ def main() -> None:
         require(0 <= offset < len(ram), f"RAM byte read out of range: {address:#010x}")
         return ram[offset]
 
+    def ram_u16(address: int) -> int:
+        offset = address - RAM_BASE
+        require(0 <= offset <= len(ram) - 2, f"RAM halfword read out of range: {address:#010x}")
+        return struct.unpack_from("<H", ram, offset)[0]
+
+    def ram_bytes(address: int, length: int) -> bytes:
+        offset = address - RAM_BASE
+        require(0 <= offset <= len(ram) - length, f"RAM byte-range read out of range: {address:#010x}+{length:#x}")
+        return ram[offset:offset + length]
+
+    def hx(value: int) -> str:
+        return f"0x{value:08X}"
+
     def flash_u32(address: int) -> int:
         offset = address - FLASH_BASE
         require(0 <= offset <= len(fw) - 4, f"vtable outside firmware image: {address:#010x}")
@@ -150,12 +163,98 @@ def main() -> None:
                 "MEASURED_EMULATOR_RAM_SNAPSHOT",
             ])
 
+    semantic_fields_path = OUT / "scheduler_semantic_fields_v2.csv"
+    semantic_columns = [
+        "idx", "this_runtime", "vptr_runtime", "tick_runtime", "known_role", "field_profile",
+        "provider_pointer", "selector_raw", "selector_u8", "state", "previous_state",
+        "default_value", "applied_value", "counter", "threshold",
+        "conversion_mode", "status", "cache_primary", "cache_secondary", "scaled_value",
+        "callback_pointer", "callback_id", "callback_counter", "callback_argument", "buffer_hex",
+        "watchdog_counter", "offline_flag",
+        "alarm_state_flag", "alarm_counter_a", "alarm_counter_b", "alarm_counter_limit", "alarm_counter_value",
+        "source_pointer_a", "source_pointer_b", "source_initial_a", "source_initial_b",
+        "source_cache_a", "source_cache_b", "source_status_a", "source_status_b", "source_status_gate",
+        "rate_accumulator", "rate_sample_count", "rate_result",
+    ]
+
+    with semantic_fields_path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=semantic_columns)
+        writer.writeheader()
+        for obj in objects:
+            address = obj["this"]
+            vptr = obj["vptr"]
+            role = obj["role"]
+            row = {
+                "idx": obj["idx"], "this_runtime": hx(address), "vptr_runtime": hx(vptr),
+                "tick_runtime": hx(obj["tick_runtime"]), "known_role": role,
+                "field_profile": role if role in KNOWN_BY_VPTR.values() else "",
+            }
+            if vptr == 0x080A1CA0:
+                row.update({
+                    "provider_pointer": hx(ram_u32(address + 0x10)),
+                    "selector_raw": hx(ram_u32(address + 0x14)),
+                    "selector_u8": f"0x{ram_u8(address + 0x14):02X}",
+                    "state": f"0x{ram_u8(address + 0x08):02X}",
+                    "previous_state": f"0x{ram_u8(address + 0x09):02X}",
+                    "default_value": f"0x{ram_u16(address + 0x06):04X}",
+                    "applied_value": f"0x{ram_u16(address + 0x0A):04X}",
+                    "counter": f"0x{ram_u16(address + 0x0C):04X}",
+                    "threshold": f"0x{ram_u16(address + 0x0E):04X}",
+                })
+            elif vptr == 0x080A1BD8:
+                row.update({
+                    "provider_pointer": hx(ram_u32(address + 0x20)),
+                    "selector_u8": f"0x{ram_u8(address + 0x24):02X}",
+                    "conversion_mode": f"0x{ram_u8(address + 0x0E):02X}",
+                    "status": f"0x{ram_u8(address + 0x1E):02X}",
+                    "cache_primary": f"0x{ram_u16(address + 0x08):04X}",
+                    "cache_secondary": f"0x{ram_u16(address + 0x0C):04X}",
+                    "scaled_value": f"0x{ram_u16(address + 0x0A):04X}",
+                })
+            elif vptr == 0x080A1C78:
+                row.update({
+                    "callback_pointer": hx(ram_u32(address + 0x14)),
+                    "callback_id": f"0x{ram_u16(address + 0x10):04X}",
+                    "callback_counter": f"0x{ram_u8(address + 0x1C):02X}",
+                    "callback_argument": f"0x{ram_u16(address + 0x1E):04X}",
+                    "buffer_hex": ram_bytes(address + 0x21, 8).hex().upper(),
+                })
+            elif vptr == 0x0808B7A0:
+                row.update({
+                    "watchdog_counter": f"0x{ram_u16(address + 0x168):04X}",
+                    "offline_flag": f"0x{ram_u8(address + 0x0A):02X}",
+                })
+            elif vptr == 0x0808B810:
+                row.update({
+                    "alarm_state_flag": f"0x{ram_u8(address + 0x0A):02X}",
+                    "alarm_counter_a": f"0x{ram_u8(address + 0x58):02X}",
+                    "alarm_counter_b": f"0x{ram_u8(address + 0x72):02X}",
+                    "alarm_counter_limit": f"0x{ram_u16(address + 0x74):04X}",
+                    "alarm_counter_value": f"0x{ram_u16(address + 0x76):04X}",
+                })
+            elif vptr == 0x080A1C00:
+                row.update({
+                    "source_pointer_a": hx(ram_u32(address + 0x38)),
+                    "source_pointer_b": hx(ram_u32(address + 0x3C)),
+                    "source_initial_a": f"0x{ram_u16(address + 0x08):04X}",
+                    "source_initial_b": f"0x{ram_u16(address + 0x1A):04X}",
+                    "source_cache_a": f"0x{ram_u16(address + 0x08):04X}",
+                    "source_cache_b": f"0x{ram_u16(address + 0x0C):04X}",
+                    "source_status_a": f"0x{ram_u8(address + 0x16):02X}",
+                    "source_status_b": f"0x{ram_u8(address + 0x12):02X}",
+                    "source_status_gate": f"0x{ram_u8(address + 0x2C):02X}",
+                    "rate_accumulator": hx(ram_u32(address + 0x10)),
+                    "rate_sample_count": hx(ram_u32(address + 0x14)),
+                    "rate_result": f"0x{ram_u16(address + 0x0C):04X}",
+                })
+            writer.writerow(row)
+
     reloads = collections.Counter(obj["reload"] for obj in objects)
     countdowns = collections.Counter(obj["countdown"] for obj in objects)
     print(
         f"OK: {len(objects)} instancji, {len(classes)} klas, "
         f"{len({obj['tick_runtime'] for obj in objects})} slot0 targetow; "
-        f"reload={dict(reloads)}, countdown_snapshot={dict(countdowns)}"
+        f"reload={dict(reloads)}, countdown_snapshot={dict(countdowns)}, semantic_fields={len(objects)}"
     )
 
 
