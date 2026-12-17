@@ -8,9 +8,9 @@
 
 ## Aktualny model v2
 
-- **60 węzłów, 76 relacji.**
-- Confidence: **47 STRONG, 19 MEASURED, 3 INFERENCE, 7 OPEN**.
-- Validation: **57 STATIC, 17 EMULATED, 2 REAL_DEVICE**.
+- **65 węzłów, 86 relacji.**
+- Confidence: **55 STRONG, 20 MEASURED, 3 INFERENCE, 8 OPEN**.
+- Validation: **66 STATIC, 18 EMULATED, 2 REAL_DEVICE**.
 - 0 dangling edges; brak zduplikowanych ID węzłów.
 - Graf zachowuje rozróżnienie pomiędzy dowodem statycznym, pomiarem emulatorowym i pomiarem na prawdziwym kotle.
 
@@ -27,7 +27,8 @@ Pliki bieżącego modelu:
 3. **Warstwa wyjść:** osobne kanały pompy, mieszacza, podajnika i dmuchawy. Krawędzie do dispatcher/encoder RPDO są jawnie OPEN, ponieważ mapa testów pochodzi z emulatora (20/22 pozycji ma bezpośrednią różnicę, 2 są baseline-only), a nie z normalnej ścieżki automatyki.
 4. **Temperatura zewnętrzna/sezon:** rozdzielone źródło pomiaru, obiekt sezonu i odbiorniki, które używają predykatu lato.
 5. **Alarmy:** rozdzielony rejestr alarmów (active bit16 / pending-ack bit17), nadzorca palnika (4/6/51/200/201 → stan 10) i blokada mode kotła (2/5/53 → mode 0).
-6. **Granice dowodowe:** bufor → agregator nadal INFERENCE; nie przenosimy pewności z tego, że kaskada czyta bufor, na niezależną listę odbiorników kotła.
+6. **Publikacja TX:** publisher 0x0801117C buduje 0x0584/0x42, a frame jest widoczny w kolejce emulatora; sink slot0 wskazuje adapter 0x0806E59C, który wymaga wejściowego 0x0604. Tożsamość callera queue dla 0x0584 pozostaje CONFLICT/OPEN.
+7. **Granice dowodowe:** bufor → agregator nadal INFERENCE; nie przenosimy pewności z tego, że kaskada czyta bufor, na niezależną listę odbiorników kotła.
 
 ## Główne funkcjonalne ścieżki
 
@@ -51,6 +52,7 @@ Pliki bieżącego modelu:
 - `10_RPDO_TEST_COVERAGE_REAUDIT.md` — 22 wpisy testowe, 20 różnic ramek, 2 pozycje baseline-only.
 - `11_CAN_IO_AND_CASCADE_SDO_AUDIT.md` — mapa wejść PDO dla CAN IO 0x56/0x45/0x50/0x54/0x55 oraz SDO slave kaskady.
 - `12_ALARM_SUPERVISION_GRAPH_AUDIT.md` — wspólny rejestr alarmów, bit active/ack, interlock palnika i blokady mode kotła.
+- `13_TX_PUBLISHER_CONFLICT_RECONCILIATION.md` — rozdzielenie ramki 0x0584/0x42, sinka, adaptera 0x0604 i nieznanego callera queue.
 
 Dokumenty źródłowe podsystemów:
 - `docs/RE_PALNIK_Z_KODU_2026-12-16.md`
@@ -76,6 +78,7 @@ Grafu nie uznajemy za zakończony, dopóki poniższe obszary nie zostaną rozstr
 6. **NVM:** provider GET/SET → serializacja → flash pages 0x08008000/0x0800C000, w tym PID 0x3722/0x3723.
 7. **Warstwy wejściowe:** pełna semantyka konfiguracji/typów czujników, RAM/vtable modułów 0x50/0x54/0x55 oraz walidacja wszystkich statusów błędów/timeoutów.
 8. **Alarmy:** pełny katalog producerów, alarmów dynamicznych, historii i powiązań z widgetami UI.
+9. **Publikacja:** rozstrzygający trace PC/LR publisher → queue, aby ustalić caller ramki 0x0584/0x42.
 
 ## Semantyka
 
