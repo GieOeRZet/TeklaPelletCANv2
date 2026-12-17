@@ -73,9 +73,17 @@ flowchart TD
   subgraph SAFETY["ALARMY / NADZÓR"]
     API["Alarm API · raise/clear/active/ack"] --> ALR["Rejestr alarmów · bit16/bit17"]
     FUEL["Paliwo · alarmy 50/51"] --> API
+    FUELMON -->|"monitor: 50/51"| FUEL
+    CWU -->|"sensor alarm 30"| API
+    BUF -->|"sensor alarms 31/32"| API
+    SOLAR -->|"sensor alarms 40/41/42"| API
+    BURNER -->|"supervision: 4/6/200/201/203"| API
+    SELECT -->|"state-machine: 131/139/140"| API
+    BOILER_T -->|"boiler alarms 1/2/3/5/53"| API
     WX --> API
-    BLA["Warunki alarmów kotła · 2/5/53"] --> API
+    BLA["Warunki alarmów kotła · 1/2/3/5/53"] --> API
     ALR --> SUP["Nadzorca palnika · alarmy 4/6/51/200/201"]
+    SUP --> API
     SUP --> STATES
     ALR --> HIST["Alarm history ring · 20 slots"]
     HIST --> PRES["Presenter · 0x08047448"] --> HISTUI["Historia alarmów"]
