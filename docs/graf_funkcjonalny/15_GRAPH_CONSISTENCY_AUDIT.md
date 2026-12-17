@@ -75,3 +75,24 @@ Graf v2 i eksporty mają aktualnie **90 węzłów i 142 relacje** (102 STRONG, 2
 Podczas ponownego audytu wykryto rozjazd walidatora z aktualnym inwentarzem: `scheduler_objects_v1.csv` zawierał już SCHED-013 (13 rekordów), natomiast `analiza/tools/validate_functional_graph.py` nadal wymagał dokładnie 12. Poprawiono oczekiwaną liczbę w walidatorze do 13. README zsynchronizowano z liczbą 13 pozycji (12 STRONG/STATIC, 1 OPEN/STATIC). Zmiana usuwa fałszywy błąd CI wynikający z nieaktualnego limitu; uruchomienie workflow po commicie pozostaje końcowym potwierdzeniem wykonawczym.
 
 Węzeł `scheduler_tick_counter` wiąże inkrementację w `FUN_080147C8` z bramką modulo 600 regulatora mocy. Outer caller i czasowa częstotliwość dispatchu nadal OPEN. Nie oznacza to ukończenia funkcjonalnego modelu. Największe otwarte ścieżki pozostają: pełna macierz caller→PID, automatyczne wyjścia RPDO, korelacja demand kaskady z SDO, lokalne save/restore, dokładny caller publikacji 0x0584 oraz pełna enumeracja instancji schedulera.
+
+
+## 7. Addendum 2026-12-17 — reconciliation after runtime RAM snapshot
+
+The earlier conclusion in §3 that the complete scheduler instance count was unknown and the ~227 estimate was unverified is superseded by the deterministic emulator snapshot committed with scheduler_instances_v2.csv and scheduler_classes_v2.csv.
+
+Measured result for this single emulator configuration:
+- 228 unique object pointers in the vector at 0x200246F0;
+- 54 vptr classes and 51 unique slot0 targets;
+- 15 known-role instances, 213 unassigned;
+- reload=1 for all 228; countdown snapshot 227×1 and 1×208.
+
+The snapshot vector is grounded in FUN_08014764/FUN_0801478C/FUN_080147C8: scheduler state 0x200246E8, vector base +8, begin/end fields 0x200246F4/0x200246F8. It is not inferred from constructor xref count.
+
+Cross-check with static vtable candidates: 48 of the 54 measured vptrs intersect the 64 unique static candidate vptrs. Six measured vptrs are not in the static candidate table (0x0808B810, 0x0808B7A0, 0x080A440C, 0x080A1BB0, 0x080A1BC4, 0x08099488); 16 static candidate vptrs are not instantiated in this snapshot. Both sets remain analysis targets.
+
+Runtime membership of the burner is now MEASURED/EMULATED (this 0x20020C4C, vptr 0x080A1BB0, slot0 0x08062B0C), superseding the earlier OPEN membership claim in audit §4. The constructor/registration path remains OPEN.
+
+Four CO-class parents and their embedded pump/mixer children now reconcile exactly by absolute RAM address. The 8 generic pumps and 5 generic mixers are all accounted for by four CO-class parents, boiler, CWU and solar. This closes live composition for this snapshot but not output-channel assignment or the labels CO2–CO4.
+
+The two largest unresolved vptr groups are 0x080A1CA0 (61 instances; slot0 0x0800DABA, not a named function in functions.txt) and 0x080A1BD8 (48 instances; slot0 FUN_0800EBC4, provider GET behavior visible but full class semantics not yet established). The graph remains incomplete; outer caller, class semantics, PID caller matrix, normal RPDO path and cascade-demand correlation remain open.
