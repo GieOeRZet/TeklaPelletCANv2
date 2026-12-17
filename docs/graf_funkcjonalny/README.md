@@ -8,9 +8,9 @@
 
 ## Aktualny model v2
 
-- **90 węzłów, 138 relacji.**
-- Confidence: **98 STRONG, 22 MEASURED, 1 INFERENCE, 17 OPEN**.
-- Validation: **116 STATIC, 20 EMULATED, 2 REAL_DEVICE**.
+- **90 węzłów, 142 relacje.**
+- Confidence: **102 STRONG, 22 MEASURED, 1 INFERENCE, 17 OPEN**.
+- Validation: **120 STATIC, 20 EMULATED, 2 REAL_DEVICE**.
 - 0 dangling edges; brak zduplikowanych ID węzłów.
 - Graf zachowuje rozróżnienie pomiędzy dowodem statycznym, pomiarem emulatorowym i pomiarem na prawdziwym kotle.
 
@@ -22,7 +22,7 @@ Pliki bieżącego modelu:
 
 ## Co zostało rozszerzone w v2
 
-1. **Runtime scheduler:** globalna lista `0x200246E8`, pętla `0x080147C8`, licznik przebiegów `0x200248DC` (inkrementowany raz na wywołanie), parameter manager `0x20008D84`, RTC `0x20008D1C`, provider `0x20008D64`, publication sink `0x20008D60`. Regulator mocy `FUN_0805926C` wykonuje krok przy `counter % 600 == 0`; bez outer caller/dispatch rate nie przeliczamy tego na sekundy. Manager, RTC i CAN poller mają potwierdzone łańcuchy instancji. Z 54 base-ctor callsites 52 są w funkcjach executed=1; osiem dodatkowych klas (CWU, bufor, solar, pump, mixer, power PID, fuel monitor, fuel-store monitor) ma aktywne constructor paths. Kod CO1 leży w większym klastrze executed=1, ale najmniejsze ciało konstruktora nie ma osobnego potwierdzenia wykonania; exact this→RAM i entry callsite pozostają OPEN. Jeden odrębny NVM-related callsite nadal jest unexecuted.
+1. **Runtime scheduler:** globalna lista `0x200246E8`, pętla `0x080147C8`, licznik przebiegów `0x200248DC` (inkrementowany raz na wywołanie), parameter manager `0x20008D84`, RTC `0x20008D1C`, provider `0x20008D64`, publication sink `0x20008D60`. Regulator mocy `FUN_0805926C` wykonuje krok przy `counter % 600 == 0`; bez outer caller/dispatch rate nie przeliczamy tego na sekundy. Manager, RTC i CAN poller mają potwierdzone łańcuchy instancji. Dodatkowo `FUN_0800F288` potwierdza scheduler-derived klasę kotła: startup BL `0x08000CA6`, base ctor `0x08014824` (callsite `0x0800F29C`), vptr `0x080A440C` → slot0 `0x08068A68`; constructor `this→RAM 0x20020ED4` pozostaje OPEN. Ten sam parent tworzy pump `+0xD0`, mixer `+0xE8` i power PID `+0x118`. Z 54 base-ctor callsites 52 są w funkcjach executed=1; osiem dodatkowych klas (CWU, bufor, solar, pump, mixer, power PID, fuel monitor, fuel-store monitor) ma aktywne constructor paths. Kod CO1 leży w większym klastrze executed=1, ale najmniejsze ciało konstruktora nie ma osobnego potwierdzenia wykonania; exact this→RAM i entry callsite pozostają OPEN. Jeden odrębny NVM-related callsite nadal jest unexecuted.
 2. **Kaskada:** obiekt `0x2002435C`, wejście ze stanu/energii bufora i wyliczanie zapotrzebowania master/slave. PASS 70 mierzy SDO do slave node 5/6/7: request `0x605..0x607`, response `0x585..0x587`, odczyt PID `0x200A/B/C` i zapis obiektu `0x3004:01`. Korelacja wyliczonego zapotrzebowania z wartością SDO pozostaje OPEN.
 3. **Warstwa wyjść:** pompa ma statycznie potwierdzone wywołanie virtual setter slot2 pod `0x080596B6` (kanał `this+8`, tryb `channel+8`, wartość `channel+0xA`). Konkretna vtable kanału, mixer→channel oraz dispatcher/encoder→RPDO pozostają OPEN; mapa testów (20/22 różnic) nie jest normalną ścieżką automatyki.
 4. **Temperatura zewnętrzna/sezon:** rozdzielone źródło pomiaru, obiekt sezonu i odbiorniki, które używają predykatu lato.
