@@ -8,9 +8,9 @@
 
 ## Aktualny model v2
 
-- **65 węzłów, 86 relacji.**
-- Confidence: **55 STRONG, 20 MEASURED, 3 INFERENCE, 8 OPEN**.
-- Validation: **66 STATIC, 18 EMULATED, 2 REAL_DEVICE**.
+- **69 węzłów, 91 relacji.**
+- Confidence: **57 STRONG, 21 MEASURED, 3 INFERENCE, 10 OPEN**.
+- Validation: **70 STATIC, 19 EMULATED, 2 REAL_DEVICE**.
 - 0 dangling edges; brak zduplikowanych ID węzłów.
 - Graf zachowuje rozróżnienie pomiędzy dowodem statycznym, pomiarem emulatorowym i pomiarem na prawdziwym kotle.
 
@@ -51,7 +51,7 @@ Pliki bieżącego modelu:
 - `09_PID_RUNTIME_MATRIX_AUDIT.md` — ponowne zliczenie macierzy 655 PID/runtime.
 - `10_RPDO_TEST_COVERAGE_REAUDIT.md` — 22 wpisy testowe, 20 różnic ramek, 2 pozycje baseline-only.
 - `11_CAN_IO_AND_CASCADE_SDO_AUDIT.md` — mapa wejść PDO dla CAN IO 0x56/0x45/0x50/0x54/0x55 oraz SDO slave kaskady.
-- `12_ALARM_SUPERVISION_GRAPH_AUDIT.md` — wspólny rejestr alarmów, bit active/ack, interlock palnika i blokady mode kotła.
+- `12_ALARM_SUPERVISION_GRAPH_AUDIT.md` — wspólny rejestr alarmów, 20-slot history ring, presenter/ACK, interlock palnika i blokady mode kotła; reset PID 0x404E pozostaje OPEN.
 - `13_TX_PUBLISHER_CONFLICT_RECONCILIATION.md` — rozdzielenie ramki 0x0584/0x42, sinka, adaptera 0x0604 i nieznanego callera queue.
 
 Dokumenty źródłowe podsystemów:
@@ -77,7 +77,7 @@ Grafu nie uznajemy za zakończony, dopóki poniższe obszary nie zostaną rozstr
 5. **Publikacja panelu:** dokładny caller publishera 0x0584, warunki shadow/local-change, adapter i queue-send; konflikt nie może być pominięty.
 6. **NVM:** provider GET/SET → serializacja → flash pages 0x08008000/0x0800C000, w tym PID 0x3722/0x3723.
 7. **Warstwy wejściowe:** pełna semantyka konfiguracji/typów czujników, RAM/vtable modułów 0x50/0x54/0x55 oraz walidacja wszystkich statusów błędów/timeoutów.
-8. **Alarmy:** pełny katalog producerów, alarmów dynamicznych, historii i powiązań z widgetami UI.
+8. **Alarmy:** pełny katalog producerów, alarmów dynamicznych, RTC w emulatorze i powiązań historii z widgetami UI; reset 0x404E pozostaje OPEN.
 9. **Publikacja:** rozstrzygający trace PC/LR publisher → queue, aby ustalić caller ramki 0x0584/0x42.
 
 ## Semantyka
