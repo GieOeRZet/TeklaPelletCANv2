@@ -768,7 +768,7 @@ Pliki: 3431 (dokumentów: 623, pozostałych: 2808).
 | `RE_CAN_PANEL_PARAMETRY_2026-12-08.md` | RE: ustawienia CAN panelu Estyma (FW2213TK) a nasz modul (2026-12-08) | 15 KB |
 | `RE_CWU_Z_KODU_2026-12-16.md` | CWU (ciepła woda użytkowa) — odczyt z kodu FW2213TK (2026-12-16) | 5 KB |
 | `RE_CYKL_PALNIKA_POMIAR_2026-12-16.md` | Pomiar pełnego cyklu palnika na prawdziwym kotle (2026-12-16) | 6 KB |
-| `RE_GRAF_FUNKCJONALNY_FIRMWARE_2026-12-17.md` | Graf funkcjonalny firmware Estyma FW2213TK — integracja warstw (2026-12-17) | 21 KB |
+| `RE_GRAF_FUNKCJONALNY_FIRMWARE_2026-12-17.md` | Graf funkcjonalny firmware Estyma FW2213TK — integracja warstw (2026-12-17) | 22 KB |
 | `RE_KASKADA_Z_KODU_2026-12-16.md` | Kaskada kotłów — odczyt z kodu FW2213TK (2026-12-16) | 4 KB |
 | `RE_OBIEG_CO_Z_KODU_2026-12-16.md` | Obieg CO: krzywa grzewcza i zapotrzebowanie dla kotła — z kodu FW2213TK (2026-12-16) | 4 KB |
 | `RE_PALNIK_Z_KODU_2026-12-16.md` | Palnik i decyzja kotła — odczyt wprost z kodu FW2213TK (2026-12-16) | 22 KB |
@@ -839,7 +839,7 @@ Pliki: 3431 (dokumentów: 623, pozostałych: 2808).
 | `12_ALARM_SUPERVISION_GRAPH_AUDIT.md` | 12 — Alarmy i nadzór bezpieczeństwa: włączenie do grafu funkcjonalnego | 6 KB |
 | `13_TX_PUBLISHER_CONFLICT_RECONCILIATION.md` | 13 — Reconciliacja sprzeczności publishera 0x0584/0x42 i adaptera TX | 4 KB |
 | `14_SERVICE_RESET_AND_PROFILE_AUDIT.md` | 14 — Reset, odzyskiwanie ustawień i profil sprzętowy | 5 KB |
-| `15_GRAPH_CONSISTENCY_AUDIT.md` | 15 — Audyt spójności grafu v2 i eksportów | 9 KB |
+| `15_GRAPH_CONSISTENCY_AUDIT.md` | 15 — Audyt spójności grafu v2 i eksportów | 10 KB |
 | `16_AUDYT_NIEZALEZNY_2026-12-17.md` | Niezależny audyt grafu funkcjonalnego (2026-12-17) | 5 KB |
 | `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 13 KB |
 
