@@ -142,7 +142,16 @@
       "label": "Regulator mocy 0x0806926C / 0x08026310",
       "ram": "0x20020FEC",
       "scheduler_vtable": "0x080A44FC",
-      "scheduler_slot0_project": "0x0805926C"
+      "scheduler_slot0_project": "0x0805926C",
+      "constructor_project": "0x080157D8",
+      "constructor_runtime": "0x080257D8",
+      "base_ctor_project": "0x08014824",
+      "base_ctor_callsite_project": "0x080157E2",
+      "base_ctor_arg": 30,
+      "period_reload": 1,
+      "initial_countdown": 30,
+      "constructor_this_to_ram": "OPEN",
+      "constructor_evidence": "scheduler_vtable_candidates.csv row: callsite PROJECT 0x080157E2; derived constructor PROJECT 0x080157D8; decompiled FUN_080157D8 directly calls FUN_08014824(param_1,30), then stores vptr 0x080A44FC. Exact this→RAM remains OPEN."
     },
     {
       "id": "power_out",
@@ -1962,7 +1971,8 @@
     "Pump channel virtual setter is now statically located at FUN_080696B6 (vtable slot 2), but the concrete channel vtable/slot2 target and its mapping into output dispatcher/RPDO are not yet traced.",
     "The local publication probe observed a 0x0584/0x42 record at generic queue-send 0x08067224 but did not capture R0; association with CAN queue 0x200244EC remains OPEN. The trace probe is prepared but not executed.",
     "Settings recovery: PID 0x3722 storage 0x20024674/UI key T2:0x0133 and PID 0x3723 storage 0x20024672/UI key T2:0x0134 are STRONG/STATIC; 0x3723 presenter setter 0x0803D4A4 is known. Actual command handler, count writer and flash restore sequence remain OPEN.",
-    "CO1 class composition is now STRONG/STATIC: embedded pump at +0x30 and mixer at +0x48 (measurement pointer +0x2A). Remaining OPEN is constructor this→live RAM 0x200208EC and exact active instance registration."
+    "CO1 class composition is now STRONG/STATIC: embedded pump at +0x30 and mixer at +0x48 (measurement pointer +0x2A). Remaining OPEN is constructor this→live RAM 0x200208EC and exact active instance registration.",
+    "SCHED-010 constructor correction: derived power PID constructor is PROJECT 0x080157D8 (RUNTIME 0x080257D8), not 0x08014850; it directly calls base ctor 0x08014824 with r1=30 at callsite 0x080157E2. Exact this→RAM 0x20020FEC remains OPEN."
   ],
   "graph_revision": 2,
   "updated_from_commit": "3ce76e2a5ccb6f7c0fb94f188adba03cd8343c0e"
