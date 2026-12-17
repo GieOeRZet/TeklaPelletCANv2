@@ -1,55 +1,55 @@
-target_rt,target_project,callsite_rt,callsite_project,kind,function_start_rt,function_start_project,function_size_bytes,source,subsystem,state,executed,note
-0x08024824,0x08014824,0x801d9b2,0x800d9b2,BL,0x801d9ac,0x800d9ac,34,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801dc4e,0x800dc4e,BL,0x801dc44,0x800dc44,40,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801dca2,0x800dca2,BL,0x801dc9c,0x800dc9c,48,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801dd32,0x800dd32,BL,0x801dd2c,0x800dd2c,26,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801dd52,0x800dd52,BL,0x801dd4c,0x800dd4c,28,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801dd72,0x800dd72,BL,0x801dd6c,0x800dd6c,38,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801dda2,0x800dda2,BL,0x801dd98,0x800dd98,36,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801ddca,0x800ddca,BL,0x801ddc0,0x800ddc0,32,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801ddf4,0x800ddf4,BL,0x801dde4,0x800dde4,96,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801e200,0x800e200,BL,0x801e1e8,0x800e1e8,234,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801eac8,0x800eac8,BL,0x801eab8,0x800eab8,68,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801eb0e,0x800eb0e,BL,0x801eb04,0x800eb04,58,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801eb52,0x800eb52,BL,0x801eb48,0x800eb48,26,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801eb74,0x800eb74,BL,0x801eb68,0x800eb68,48,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801ec9a,0x800ec9a,BL,0x801ec90,0x800ec90,30,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801ecf0,0x800ecf0,BL,0x801ece4,0x800ece4,38,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801edb2,0x800edb2,BL,0x801eda8,0x800eda8,30,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801ee40,0x800ee40,BL,0x801ee34,0x800ee34,34,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801eea8,0x800eea8,BL,0x801ee9c,0x800ee9c,34,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801ef10,0x800ef10,BL,0x801ef04,0x800ef04,58,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801efec,0x800efec,BL,0x801efe0,0x800efe0,98,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801f15a,0x800f15a,BL,0x801f150,0x800f150,42,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801f1e6,0x800f1e6,BL,0x801f1dc,0x800f1dc,64,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801f29c,0x800f29c,BL,0x801f288,0x800f288,126,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801f388,0x800f388,BL,0x801f36c,0x800f36c,96,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801f850,0x800f850,BL,0x801f848,0x800f848,28,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801fd7e,0x800fd7e,BL,0x801fd78,0x800fd78,26,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801fda6,0x800fda6,BL,0x801fd98,0x800fd98,42,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801fdd6,0x800fdd6,BL,0x801fdc8,0x800fdc8,26,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801fe00,0x800fe00,BL,0x801fde8,0x800fde8,36,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801fe16,0x800fe16,BL,0x801fe10,0x800fe10,22,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801fe32,0x800fe32,BL,0x801fe2c,0x800fe2c,26,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801fe56,0x800fe56,BL,0x801fe50,0x800fe50,18,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x801fe72,0x800fe72,BL,0x801fe68,0x800fe68,60,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x80203f6,0x80103f6,BL,0x80203ec,0x80103ec,40,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x8020426,0x8010426,BL,0x8020418,0x8010418,48,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x8020452,0x8010452,BL,0x802044c,0x801044c,22,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x802047c,0x801047c,BL,0x8020468,0x8010468,60,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x80208f0,0x80108f0,BL,0x80208e8,0x80108e8,50,emul/doc,parametry/NVM,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x802097c,0x801097c,BL,0x8020974,0x8010974,74,emul/doc,parametry/NVM,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x8020ae6,0x8010ae6,BL,0x8020adc,0x8010adc,42,emul/doc,parametry/NVM,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x8020b7e,0x8010b7e,BL,0x8020b74,0x8010b74,34,emul/doc,parametry/NVM,TYLKO_SKATALOGOWANA,0,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x8020be0,0x8010be0,BL,0x8020bd4,0x8010bd4,40,emul/doc,parametry/NVM,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x8024da2,0x8014da2,BL,0x8024850,0x8014850,13886,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x8024e52,0x8014e52,BL,0x8024850,0x8014850,13886,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x80257a6,0x80157a6,BL,0x8024850,0x8014850,13886,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x80257c0,0x80157c0,BL,0x8024850,0x8014850,13886,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x80257e2,0x80157e2,BL,0x8024850,0x8014850,13886,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x8025828,0x8015828,BL,0x8024850,0x8014850,13886,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x802618a,0x801618a,BL,0x8024850,0x8014850,13886,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,1,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x802809a,0x801809a,BL,0x8026384,0x8016384,7620,ptr,alarmy,TYLKO_SKATALOGOWANA,0,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x80280ca,0x80180ca,BL,0x8026384,0x8016384,7620,ptr,alarmy,TYLKO_SKATALOGOWANA,0,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x8028d9a,0x8018d9a,BL,0x80268ba,0x80168ba,10246,emul/doc,parametry/NVM,TYLKO_SKATALOGOWANA,0,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
-0x08024824,0x08014824,0x80802ea,0x80702ea,BL,0x80802dc,0x80702dc,72,ptr,parametry/NVM,TYLKO_SKATALOGOWANA,0,raw Thumb BL/B.W scan; callsite-to-object mapping not yet proven
+target_runtime,target_project,callsite_runtime,callsite_project,kind,function_runtime,function_project,function_size_bytes,source,subsystem,function_state,dead,executed,function_callers,note
+0x08024824,0x08014824,0x801d9b2,0x800d9b2,BL,0x801d9ac,0x800d9ac,34,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801dc4e,0x800dc4e,BL,0x801dc44,0x800dc44,40,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801dca2,0x800dca2,BL,0x801dc9c,0x800dc9c,48,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801dd32,0x800dd32,BL,0x801dd2c,0x800dd2c,26,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801dd52,0x800dd52,BL,0x801dd4c,0x800dd4c,28,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801dd72,0x800dd72,BL,0x801dd6c,0x800dd6c,38,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801dda2,0x800dda2,BL,0x801dd98,0x800dd98,36,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801ddca,0x800ddca,BL,0x801ddc0,0x800ddc0,32,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801ddf4,0x800ddf4,BL,0x801dde4,0x800dde4,96,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801e200,0x800e200,BL,0x801e1e8,0x800e1e8,234,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801eac8,0x800eac8,BL,0x801eab8,0x800eab8,68,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801eb0e,0x800eb0e,BL,0x801eb04,0x800eb04,58,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801eb52,0x800eb52,BL,0x801eb48,0x800eb48,26,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801eb74,0x800eb74,BL,0x801eb68,0x800eb68,48,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801ec9a,0x800ec9a,BL,0x801ec90,0x800ec90,30,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801ecf0,0x800ecf0,BL,0x801ece4,0x800ece4,38,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801edb2,0x800edb2,BL,0x801eda8,0x800eda8,30,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801ee40,0x800ee40,BL,0x801ee34,0x800ee34,34,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801eea8,0x800eea8,BL,0x801ee9c,0x800ee9c,34,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801ef10,0x800ef10,BL,0x801ef04,0x800ef04,58,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801efec,0x800efec,BL,0x801efe0,0x800efe0,98,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801f15a,0x800f15a,BL,0x801f150,0x800f150,42,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801f1e6,0x800f1e6,BL,0x801f1dc,0x800f1dc,64,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801f29c,0x800f29c,BL,0x801f288,0x800f288,126,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801f388,0x800f388,BL,0x801f36c,0x800f36c,96,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801f850,0x800f850,BL,0x801f848,0x800f848,28,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801fd7e,0x800fd7e,BL,0x801fd78,0x800fd78,26,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801fda6,0x800fda6,BL,0x801fd98,0x800fd98,42,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801fdd6,0x800fdd6,BL,0x801fdc8,0x800fdc8,26,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801fe00,0x800fe00,BL,0x801fde8,0x800fde8,36,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801fe16,0x800fe16,BL,0x801fe10,0x800fe10,22,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801fe32,0x800fe32,BL,0x801fe2c,0x800fe2c,26,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801fe56,0x800fe56,BL,0x801fe50,0x800fe50,18,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x801fe72,0x800fe72,BL,0x801fe68,0x800fe68,60,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x80203f6,0x80103f6,BL,0x80203ec,0x80103ec,40,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x8020426,0x8010426,BL,0x8020418,0x8010418,48,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x8020452,0x8010452,BL,0x802044c,0x801044c,22,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x802047c,0x801047c,BL,0x8020468,0x8010468,60,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x80208f0,0x80108f0,BL,0x80208e8,0x80108e8,50,emul/doc,parametry/NVM,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x802097c,0x801097c,BL,0x8020974,0x8010974,74,emul/doc,parametry/NVM,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x8020ae6,0x8010ae6,BL,0x8020adc,0x8010adc,42,emul/doc,parametry/NVM,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x8020b7e,0x8010b7e,BL,0x8020b74,0x8010b74,34,emul/doc,parametry/NVM,TYLKO_SKATALOGOWANA,nie,0,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x8020be0,0x8010be0,BL,0x8020bd4,0x8010bd4,40,emul/doc,parametry/NVM,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x8024da2,0x8014da2,BL,0x8024d9c,0x8014d9c,22,emul/doc,nieokreslone,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x8024e52,0x8014e52,BL,0x8024e4c,0x8014e4c,26,emul/doc,nieokreslone,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x80257a6,0x80157a6,BL,0x80257a0,0x80157a0,18,emul/doc,boot/sterowniki,TYLKO_SKATALOGOWANA,nie,1,4,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x80257c0,0x80157c0,BL,0x80257b8,0x80157b8,28,emul/doc,parametry/NVM,TYLKO_SKATALOGOWANA,nie,1,2,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x80257e2,0x80157e2,BL,0x80257d8,0x80157d8,60,emul/doc,nieokreslone,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x8025828,0x8015828,BL,0x8025820,0x8015820,64,emul/doc,UI,TYLKO_SKATALOGOWANA,nie,1,2,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x802618a,0x801618a,BL,0x802617c,0x801617c,206,emul/doc,UI,TYLKO_SKATALOGOWANA,nie,1,2,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x802809a,0x801809a,BL,0x8028094,0x8018094,18,emul/doc,nieokreslone,TYLKO_SKATALOGOWANA,nie,1,2,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x80280ca,0x80180ca,BL,0x80280c4,0x80180c4,46,emul/doc,parametry/NVM,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x8028d9a,0x8018d9a,BL,0x8028d94,0x8018d94,26,emul/doc,parametry/NVM,TYLKO_SKATALOGOWANA,nie,1,1,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
+0x08024824,0x08014824,0x80802ea,0x80702ea,BL,0x80802dc,0x80702dc,72,ptr,parametry/NVM,TYLKO_SKATALOGOWANA,przechodnio,0,0,raw Thumb BL/B.W scan; smallest containing functions.csv range; not an object count
