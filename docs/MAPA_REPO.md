@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3444 (dokumentów: 627, pozostałych: 2817).
+Pliki: 3445 (dokumentów: 628, pozostałych: 2817).
 
 ## Dokumenty (.md, .txt)
 
@@ -845,6 +845,7 @@ Pliki: 3444 (dokumentów: 627, pozostałych: 2817).
 | `18_ANALIZATOR_PID_RW_2026-12-17.md` | 18. Automatyczna mapa odczytów/zapisów PID z kodu (fwgraph.py) — 2026-12-17 | 4 KB |
 | `19_SCIEZKA_WYJSC_KANALY_2026-12-17.md` | 19. Normalna ścieżka wyjść: kanał → moduł → ramka RPDO (G03) — 2026-12-17 | 3 KB |
 | `20_ODZYSKIWANIE_USTAWIEN_POLLER_2026-12-17.md` | 20. Odzyskiwanie ustawień (PID 0x3722/0x3723) — handler i licznik (G07) — 2026-12-17 | 3 KB |
+| `21_KASKADA_ZAPOTRZEBOWANIE_SDO_2026-12-17.md` | 21. Kaskada: wyliczone zapotrzebowanie → SDO do slave'ów (G05) — 2026-12-17 | 3 KB |
 | `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 18 KB |
 
 ### `docs/zrzuty_karta_dev/przeglad_1do1/`
