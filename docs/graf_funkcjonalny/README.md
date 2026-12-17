@@ -8,9 +8,9 @@
 
 ## Aktualny model v2
 
-- **49 węzłów, 60 relacji.**
-- Confidence: **40 STRONG, 10 MEASURED, 3 INFERENCE, 7 OPEN**.
-- Validation: **50 STATIC, 8 EMULATED, 2 REAL_DEVICE**.
+- **55 węzłów, 69 relacji.**
+- Confidence: **40 STRONG, 19 MEASURED, 3 INFERENCE, 7 OPEN**.
+- Validation: **50 STATIC, 17 EMULATED, 2 REAL_DEVICE**.
 - 0 dangling edges; brak zduplikowanych ID węzłów.
 - Graf zachowuje rozróżnienie pomiędzy dowodem statycznym, pomiarem emulatorowym i pomiarem na prawdziwym kotle.
 
@@ -23,7 +23,7 @@ Pliki bieżącego modelu:
 ## Co zostało rozszerzone w v2
 
 1. **Runtime scheduler:** globalna lista `0x200246E8`, pętla `0x080147C8`, parameter manager `0x20008D84`, RTC `0x20008D1C`, provider `0x20008D64`, publication sink `0x20008D60`. Manager i RTC mają statycznie potwierdzony łańcuch rejestracji; CAN poller `0x2002466C` ma potwierdzony vptr/slot0 i emulacyjny dowód udziału w schedulerze, ale jego dokładny base-ctor chain oraz interpretacja okresu/countdown pozostają OPEN.
-2. **Kaskada:** obiekt `0x2002435C`, wejście ze stanu/energii bufora i wyliczanie zapotrzebowania master/slave. Wyjściowa transmisja do slave CAN 0x6F–0x71 pozostaje OPEN.
+2. **Kaskada:** obiekt `0x2002435C`, wejście ze stanu/energii bufora i wyliczanie zapotrzebowania master/slave. PASS 70 mierzy SDO do slave node 5/6/7: request `0x605..0x607`, response `0x585..0x587`, odczyt PID `0x200A/B/C` i zapis obiektu `0x3004:01`. Korelacja wyliczonego zapotrzebowania z wartością SDO pozostaje OPEN.
 3. **Warstwa wyjść:** osobne kanały pompy, mieszacza, podajnika i dmuchawy. Krawędzie do dispatcher/encoder RPDO są jawnie OPEN, ponieważ mapa testów pochodzi z emulatora (20/22 pozycji ma bezpośrednią różnicę, 2 są baseline-only), a nie z normalnej ścieżki automatyki.
 4. **Temperatura zewnętrzna/sezon:** rozdzielone źródło pomiaru, obiekt sezonu i odbiorniki, które używają predykatu lato.
 5. **Granice dowodowe:** bufor → agregator nadal INFERENCE; nie przenosimy pewności z tego, że kaskada czyta bufor, na niezależną listę odbiorników kotła.
@@ -47,7 +47,7 @@ Pliki bieżącego modelu:
 - `07_PROVIDER_SLOT4.md` — slot providera +0x10; callback target pozostaje OPEN.
 - `08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md` — audyt inwentarza schedulerowego.
 - `09_PID_RUNTIME_MATRIX_AUDIT.md` — ponowne zliczenie macierzy 655 PID/runtime.
-- `10_RPDO_TEST_COVERAGE_REAUDIT.md` — 22 wpisy testowe, 20 różnic ramek, 2 pozycje baseline-only.
+- `10_RPDO_TEST_COVERAGE_REAUDIT.md` — 22 wpisy testowe, 20 różnic ramek, 2 pozycje baseline-only.\n- `11_CAN_IO_AND_CASCADE_SDO_AUDIT.md` — mapa wejść PDO dla CAN IO 0x56/0x45/0x50/0x54/0x55 oraz SDO slave kaskady.
 
 Dokumenty źródłowe podsystemów:
 - `docs/RE_PALNIK_Z_KODU_2026-12-16.md`
@@ -68,10 +68,10 @@ Grafu nie uznajemy za zakończony, dopóki poniższe obszary nie zostaną rozstr
 1. **Scheduler:** pełna enumeracja instancji, konstruktorów, vtable, slot0, okresów i rejestracji; obecnie 3 rozpoznane obiekty (2 statycznie domknięte, 1 emulacyjnie powiązany), a szacunek ~227 nie jest potwierdzoną liczbą.
 2. **PID READ/WRITE:** automatyczna macierz funkcja/obiekt → PID, z callerem, offsetem storage, guardem i skutkiem ubocznym. Macierz 655 nie jest mapą callerów.
 3. **Wyjścia:** normalny call-chain kanał → dispatcher/encoder → CAN TX/RPDO i mapowanie bitów dla pracy automatycznej.
-4. **Kaskada:** odbiór i transmisja zapotrzebowania do slave 0x6F–0x71.
+4. **Kaskada:** korelacja poziomów i per-boiler demand z wartością SDO `0x3004:01`, wykorzystanie temperatur `0x200A/B/C` w algorytmie oraz zachowanie offline slave node 5/6/7.
 5. **Publikacja panelu:** dokładny caller publishera 0x0584, warunki shadow/local-change, adapter i queue-send; konflikt nie może być pominięty.
 6. **NVM:** provider GET/SET → serializacja → flash pages 0x08008000/0x0800C000, w tym PID 0x3722/0x3723.
-7. **Warstwy wejściowe:** kompletne mapowanie wszystkich slotów CAN IO i walidacja błędów/timeoutów.
+7. **Warstwy wejściowe:** pełna semantyka konfiguracji/typów czujników, RAM/vtable modułów 0x50/0x54/0x55 oraz walidacja wszystkich statusów błędów/timeoutów.
 
 ## Semantyka
 
