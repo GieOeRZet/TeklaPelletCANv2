@@ -8,9 +8,9 @@
 
 ## Aktualny model v2
 
-- **106 węzłów, 187 relacji.**
-- Confidence: **93 STRONG, 77 MEASURED, 1 INFERENCE, 16 OPEN**.
-- Validation: **110 STATIC, 74 EMULATED, 3 REAL_DEVICE**.
+- **106 węzłów, 189 relacji.**
+- Confidence: **97 STRONG, 77 MEASURED, 1 INFERENCE, 14 OPEN**.
+- Validation: **112 STATIC, 74 EMULATED, 3 REAL_DEVICE**.
 - 0 dangling edges; brak zduplikowanych ID węzłów.
 - Graf zachowuje rozróżnienie pomiędzy dowodem statycznym, pomiarem emulatorowym i pomiarem na prawdziwym kotle.
 
@@ -42,6 +42,13 @@ Pliki bieżącego modelu:
 - Pełny channel→PID crosswalk jest potwierdzony dla node 0x56 i 0x45; pozostałe moduły mają potwierdzone pointery i selectory, ale nie kompletne PID-y.
 - Dwa provider targets `0x200100E8`, `0x20010160` (alarm monitors) i `0x20021D20` (watchdog) są klasowo rozpoznane, lecz nie mają przypisanego node ID.
 - Selector jest identyfikatorem operacji/slotu interfejsu providera; nie jest sam w sobie PID-em.
+
+## TX adapter gate correction — 2026-12-17
+
+- Raw Thumb body of `FUN_0806E59C` (RAW `0x6E59C`, 112 B) reads poller object `0x2002466C`. It skips the StdId `0x0604` comparison only when byte `+0x09=0` and byte `+0x0A=1`; otherwise the input StdId must be `0x0604`.
+- The same adapter loads the queue handle value from global slot `0x200244EC` and calls generic queue-send `0x08057224`. The handle slot is statically identified; the handle value and underlying RTOS queue object address are not resolved here.
+- Therefore the static path publisher `0x0801117C` → sink `0x20008D60` → adapter `0x0806E59C` → queue-send is viable for `0x0584/0x42` under the poller gate. The earlier unconditional 0x0604-filter interpretation is incorrect.
+- The emulator probe still did not capture caller PC/LR/R0 or poller flags. It measured the frame at generic queue-send, but does not independently prove that this particular event traversed the adapter.
 
 ## Główne funkcjonalne ścieżki
 

@@ -105,3 +105,18 @@ Ponowny raw scan canonical BIN rozdzielił **generyczny queue-send** od konkretn
 - `TouchGFX OSWrappers → 0x08067224`: **STRONG / STATIC**, ale nie jest to dowód producenta CAN.
 
 To obniża wyłącznie pewność co do **tożsamości kolejki** w eksperymencie lokalnej publikacji. Nie unieważnia zaobserwowanej zawartości 20-bajtowego rekordu.
+
+
+## 9. Errata 2026-12-17 — conditional StdId gate resolved statically
+
+Ponowny odczyt surowego ciała `FUN_0806E59C` z canonical `FW2213TK_kopia.bin` (RAW `0x6E59C`, rozmiar 112 B) koryguje interpretację z sekcji 3 i 7. Adapter **nie ma bezwarunkowego filtra StdId=0x0604**.
+
+1. Adapter pobiera wskaźnik do obiektu pollera `0x2002466C`.
+2. Odczytuje bajt `poller+0x09`; jeśli jest równy zero, odczytuje `poller+0x0A`.
+3. Gdy `poller[+0x09]==0 && poller[+0x0A]==1`, pomija porównanie StdId z `0x0604`.
+4. W pozostałych stanach porównuje wejściowy StdId z `0x0604` i odrzuca ramkę, gdy identyfikator jest inny.
+5. Adapter ładuje wartość uchwytu z globalnego slotu `0x200244EC` i przekazuje ją w R0 do generycznego queue-send `0x08057224`.
+
+**Skutek dla grafu:** statyczny łańcuch publisher `0x0801117C` → sink `0x20008D60` → adapter `0x0806E59C` → queue-send jest spójny z ramką `0x0584/0x42`, jeśli warunek pollera jest spełniony. Wcześniejszy wniosek o bezwarunkowym konflikcie `0x0584 != 0x0604` jest nieprawidłowy.
+
+**Granica dowodu:** `publish_probe.py` nadal nie rejestruje PC/LR/R0 ani flag pollera. Nie potwierdzamy więc, że konkretny zmierzony event przeszedł przez adapter ani jaki był wtedy handle value. Adres slotu uchwytu `0x200244EC` jest potwierdzony statycznie; adres obiektu RTOS wskazywanego przez ten uchwyt pozostaje nierozpoznany. Trace runtime pozostaje potrzebny do zamknięcia konkretnego eventu.

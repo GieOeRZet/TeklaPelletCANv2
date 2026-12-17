@@ -422,7 +422,12 @@
       "scheduler_vtable": "0x080A4568",
       "scheduler_instances": 1,
       "scheduler_slot0_project": "0x080629FC",
-      "scheduler_slot0_runtime": "0x080729FC"
+      "scheduler_slot0_runtime": "0x080729FC",
+      "tx_adapter_gate_flag_offsets": [
+        "0x09",
+        "0x0A"
+      ],
+      "tx_adapter_gate_consumer": "0x0806E59C"
     },
     {
       "id": "lambda_module",
@@ -503,15 +508,27 @@
     },
     {
       "id": "tx_adapter",
-      "label": "TX adapter · StdId 0x0604 gate",
+      "label": "TX adapter · conditional StdId 0x0604 gate",
       "layer": "transport",
-      "firmware_address": "0x0806E59C"
+      "firmware_address": "0x0806E59C",
+      "runtime_address": "0x0807E59C",
+      "raw_offset": "0x6E59C",
+      "raw_size": 112,
+      "poller_state_object": "0x2002466C",
+      "bypass_condition": "*(uint8_t*)(0x2002466C+0x09)==0 && *(uint8_t*)(0x2002466C+0x0A)==1",
+      "required_std_id_when_not_bypassed": "0x0604",
+      "queue_handle_slot": "0x200244EC",
+      "queue_send_runtime": "0x08067224",
+      "gate_semantics": "The 0x0604 StdId comparison is skipped only when poller flags +0x09==0 and +0x0A==1; otherwise input StdId must equal 0x0604."
     },
     {
       "id": "tx_queue",
-      "label": "CanMessagesToTransmit · queue",
+      "label": "CanMessagesToTransmit · global queue-handle slot",
       "layer": "transport",
-      "ram": "0x200244EC"
+      "ram": "0x200244EC",
+      "handle_slot": "0x200244EC",
+      "handle_value_status": "not resolved by static pass",
+      "queue_object_address_status": "not resolved"
     },
     {
       "id": "can_tx_task",
@@ -624,7 +641,7 @@
       "layer": "transport",
       "firmware_address": "0x08057224",
       "runtime_address": "0x08067224",
-      "notes": "Queue handle is R0; caller determines which queue is used."
+      "notes": "Generic RTOS queue-send; queue handle is passed in R0. On the CAN adapter call path, R0 is loaded from the value stored at global handle slot 0x200244EC. Other callers may pass different handles."
     },
     {
       "id": "provider_get",
@@ -1908,8 +1925,9 @@
       "confidence": "STRONG",
       "validation": "STATIC",
       "evidence": "AUTONOMOUS-PASS-17-PARAMETER-MANAGER-SCHEDULER-CLOSURE-2026-11-22.md",
-      "condition": "constructor argument r2; exact publisher→adapter queue path remains disputed",
-      "firmware_address": "0x0800DDC0"
+      "condition": "Manager constructs/owns sink 0x20008D60; local publisher and READ poller dispatch through this sink. Sink slot0 targets 0x0806E59C; adapter acceptance is conditional on poller flags.",
+      "firmware_address": "0x0800DDC0",
+      "notes": "The earlier unconditional 0x0604 interpretation is superseded by the raw adapter branch condition."
     },
     {
       "from": "pid_inputs",
@@ -2222,8 +2240,9 @@
       "confidence": "STRONG",
       "validation": "STATIC",
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-14-RUNTIME-CALLBACK-BRIDGE-2026-11-22.md; PASS 17",
-      "condition": "loads this+0x7180 and dispatches slot0; call relation is static, successful enqueue of 0x0584 by target is not proven",
-      "firmware_address": "0x0801117C"
+      "condition": "loads this+0x7180 and dispatches sink slot0; sink slot0 resolves statically to 0x0806E59C. Successful acceptance depends on poller[+0x09/+0x0A].",
+      "firmware_address": "0x0801117C",
+      "notes": "Call chain is statically connected; exact runtime flags for the measured 0x0584 event are not captured."
     },
     {
       "from": "publication_sink",
@@ -2243,18 +2262,20 @@
       "confidence": "STRONG",
       "validation": "STATIC",
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/CAN-WRITE-ATTACK-01-2026-11-22.md; docs/graf_funkcjonalny/04_TX_PUBLICATION_PATH_AUDIT.md §8",
-      "condition": "adapter accepts input StdId=0x0604; loads queue handle 0x200244EC at RUNTIME 0x0807E5FA and calls generic queue-send at RUNTIME 0x0807E604",
+      "condition": "Adapter loads the queue handle value from global slot 0x200244EC and passes it as R0 to queue-send 0x08057224. The slot address is confirmed; the pointer value/underlying RTOS queue object is not resolved here.",
       "ram": "0x200244EC",
-      "firmware_address": "0x0806E59C"
+      "firmware_address": "0x0806E59C",
+      "notes": "Raw Thumb bytes at RAW 0x6E59C show literal 0x200244EC, LDR of the stored handle and BL to runtime 0x08067224. The adapter path is statically linked to the CAN queue-handle slot."
     },
     {
       "from": "local_publish_frame",
       "to": "tx_adapter",
-      "relation": "ACCEPTANCE_UNRESOLVED",
-      "confidence": "OPEN",
+      "relation": "CONDITIONALLY_ACCEPTED_BY",
+      "confidence": "STRONG",
       "validation": "STATIC",
-      "evidence": "docs/graf_funkcjonalny/04_TX_PUBLICATION_PATH_AUDIT.md; docs/graf_funkcjonalny/13_TX_PUBLISHER_CONFLICT_RECONCILIATION.md; CAN-WRITE-ATTACK-01",
-      "condition": "publisher builds StdId 0x0584 while adapter requires input StdId 0x0604; exact successful call path is disputed"
+      "evidence": "Raw Thumb adapter body at RAW 0x6E59C; publication manager/sink call chain in PASS 14/17/20; vptr sink 0x080A4544 slot0 -> 0x0806E59C",
+      "condition": "Publisher frame StdId 0x0584/command 0x42 reaches sink slot0 -> adapter. Adapter bypasses the 0x0604 StdId comparison only when poller object 0x2002466C has byte +0x09==0 and byte +0x0A==1; otherwise the frame is rejected by the 0x0604 check. Runtime flag values at the observed publish_probe event remain unrecorded.",
+      "notes": "Static path is viable; this does not retroactively identify the caller of the measured queue-send event because publish_probe did not capture PC/LR/R0."
     },
     {
       "from": "tx_queue",
@@ -2589,19 +2610,21 @@
       "confidence": "MEASURED",
       "validation": "EMULATED",
       "evidence": "analiza/tools/publish_probe.py; docs/graf_funkcjonalny/04_TX_PUBLICATION_PATH_AUDIT.md §8",
-      "condition": "one 20B record with StdId 0x0584/command 0x42 observed at generic queue-send after Language 0→7; hook did not capture/filter R0 queue handle",
-      "firmware_address": "0x08057224"
+      "condition": "One 20B record with StdId 0x0584/command 0x42 observed at generic queue-send after Language 0→7. Probe did not capture caller PC/LR or R0; event attribution to adapter remains runtime OPEN.",
+      "firmware_address": "0x08057224",
+      "notes": "publish_probe measured the 0x0584/0x42 record at generic queue-send after Language 0→7, but did not capture PC/LR/R0. Static analysis now establishes a conditional publisher→sink→adapter route and the adapter's queue-handle slot; the specific measured event's caller/handle remains unproven."
     },
     {
       "from": "generic_queue_send",
       "to": "tx_queue",
-      "relation": "QUEUE_IDENTITY_UNPROVEN",
-      "confidence": "OPEN",
+      "relation": "USES_QUEUE_HANDLE_SLOT",
+      "confidence": "STRONG",
       "validation": "STATIC",
-      "evidence": "docs/graf_funkcjonalny/04_TX_PUBLICATION_PATH_AUDIT.md §8",
-      "condition": "publish_probe did not record R0; only literal reference to 0x200244EC is in adapter 0x0807E59C",
+      "evidence": "Raw Thumb adapter body RAW 0x6E59C; function metadata runtime 0x0807E59C -> callee 0x08067224",
+      "condition": "For the adapter callsite only, R0 is the handle value loaded from global RAM slot 0x200244EC. This identifies the handle slot, not the underlying RTOS queue object's address.",
       "firmware_address": "0x08057224",
-      "ram": "0x200244EC"
+      "ram": "0x200244EC",
+      "notes": "Do not generalize this edge to all generic queue-send callers; 0x08056A1C and 0x08056A44 are separate callsites."
     },
     {
       "from": "extra_tx_callers",
@@ -3370,6 +3393,30 @@
       "condition": "scheduler this=0x20010070, vptr=0x0808B810; PASS 64 independently maps the same RAM object to CAN IO node 0x7D · obiekt klasy alarm-state monitor.",
       "ram": "0x20010070",
       "notes": "Tożsamość obiektu wynika z identycznego adresu RAM; nie jest to alias dwóch niezależnych instancji."
+    },
+    {
+      "from": "can_poller",
+      "to": "tx_adapter",
+      "relation": "CONTROLS_ACCEPTANCE_GATE",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "Raw Thumb bytes in FUN_0806E59C at RAW 0x6E59C; global literal 0x2002466C",
+      "condition": "Adapter reads poller object 0x2002466C: byte +0x09 must be 0 and byte +0x0A must be 1 to bypass the StdId 0x0604 comparison.",
+      "ram": "0x2002466C",
+      "firmware_address": "0x0806E59C",
+      "notes": "The poller state at the time of the observed local publication has not been captured."
+    },
+    {
+      "from": "tx_adapter",
+      "to": "generic_queue_send",
+      "relation": "CALLS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "functions.json: runtime 0x0807E59C callee 0x08067224; raw Thumb call in adapter body",
+      "condition": "Adapter passes a 20B frame and the handle loaded from global slot 0x200244EC to generic queue-send.",
+      "firmware_address": "0x0806E59C",
+      "ram": "0x200244EC",
+      "notes": "Queue handle slot is known; handle value and underlying RTOS queue object address are not."
     }
   ],
   "known_gaps": [
@@ -3395,7 +3442,8 @@
     "CO1 class composition is now STRONG/STATIC: embedded pump at +0x30 and mixer at +0x48 (measurement pointer +0x2A). Remaining OPEN is constructor this→live RAM 0x200208EC and exact active instance registration.",
     "SCHED-010 constructor correction: derived power PID constructor is PROJECT 0x080157D8 (RUNTIME 0x080257D8), not 0x08014850; it directly calls base ctor 0x08014824 with r1=30 at callsite 0x080157E2. Exact this→RAM 0x20020FEC remains OPEN.",
     "Outer invocation of FUN_080147C8 remains OPEN: full canonical BIN scan found no direct Thumb-2 BL or B.W target to 0x080147C8. The scheduler increments global pass counter 0x200248DC once per call; power PID gates on counter % 600, but wall-clock cadence cannot be inferred until the outer caller/dispatch rate is identified.",
-    "Provider-backed scheduler crosswalk (2026-12-17): 61 timed writers and 48 parameter caches now have measured provider-pointer/selector groups. Nine provider objects are mapped to CAN IO nodes 0x40, 0x45, 0x46, 0x56/0x57, 0x78, 0x7A–0x7D. Cache selector→PID mappings are independently closed only for node 0x56 and node 0x45 (node 0x45 selector 3 remains unmapped); other module selector→PID mappings and exact business semantics of writer operations remain OPEN. Writer targets 0x200100E8/0x20010160 and 0x20021D20 are class-identified but not mapped to CAN node IDs."
+    "Provider-backed scheduler crosswalk (2026-12-17): 61 timed writers and 48 parameter caches now have measured provider-pointer/selector groups. Nine provider objects are mapped to CAN IO nodes 0x40, 0x45, 0x46, 0x56/0x57, 0x78, 0x7A–0x7D. Cache selector→PID mappings are independently closed only for node 0x56 and node 0x45 (node 0x45 selector 3 remains unmapped); other module selector→PID mappings and exact business semantics of writer operations remain OPEN. Writer targets 0x200100E8/0x20010160 and 0x20021D20 are class-identified but not mapped to CAN node IDs.",
+    "TX publisher/adapter runtime gate (2026-12-17): raw adapter code proves 0x0584/0x42 is not unconditionally rejected. It bypasses the 0x0604 StdId check only when poller object 0x2002466C has +0x09=0 and +0x0A=1. Adapter calls generic queue-send with R0 loaded from global handle slot 0x200244EC. The specific publish_probe event did not capture caller PC/LR/R0 or poller flags, so runtime attribution and underlying queue object identity remain OPEN."
   ],
   "graph_revision": 2,
   "updated_from_commit": "3ce76e2a5ccb6f7c0fb94f188adba03cd8343c0e",

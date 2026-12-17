@@ -58,3 +58,19 @@ Odczyt `analiza/firmware/FW2213TK-ghidra/decompiled.c` dostarcza częściowego k
 - Drugi callsite `0x08056A44` jest sklasyfikowany w PASS 125 jako B.W do `0x08057224`; nie ma odpowiadającego mu ciała funkcji w `functions.txt` ani wystarczającego kontekstu dekompilacji. Pozostaje OPEN.
 
 **Korekta klasyfikacji:** oba adresy pozostają bez semantyki CAN. Dla `0x08056A1C` mamy negatywny dowód, że w widocznym caller body nie powstaje ramka CAN; dla `0x08056A44` nie ma jeszcze ciała do analizy. Nie łączyć ich z publisherem `0x0801117C` ani z kolejką `0x200244EC` wyłącznie na podstawie wspólnego callee.
+
+
+## 7. Errata 2026-12-17 — filtr adaptera jest warunkowy
+
+Raw Thumb body `FUN_0806E59C` (canonical BIN, RAW `0x6E59C`, 112 B) rozstrzyga wcześniejszy konflikt interpretacyjny:
+
+- Globalny wskaźnik pollera: `0x2002466C`.
+- Adapter pomija sprawdzanie StdId `0x0604` tylko wtedy, gdy `poller[+0x09]==0` i `poller[+0x0A]==1`.
+- W przeciwnym razie wejściowy StdId musi być `0x0604`.
+- Adapter ładuje wartość uchwytu z globalnego slotu `0x200244EC` i wywołuje generyczny queue-send `0x08057224`.
+
+Wobec tego nie ma statycznej sprzeczności między ramką `0x0584/0x42` a adapterem: istnieje jawna gałąź dopuszczająca tę ramkę. Łańcuch manager → publisher → sink → adapter jest statycznie spójny, a adapter → queue-send z uchwytem z `0x200244EC` jest statycznie potwierdzony.
+
+Nie zamykamy jednak konkretnego eventu z `publish_probe.py`: hook nie zapisał caller PC/LR, R0 ani stanu flag pollera. Wiadomo, że rekord pojawił się przy generycznym queue-send; nie wiadomo, czy ten event wszedł przez adapter i jaki był wtedy handle value. `0x200244EC` jest adresem slotu uchwytu, nie dowiedzionym adresem wewnętrznego obiektu RTOS.
+
+**Status po erracie:** publisher → sink → adapter = STRONG/STATIC; warunkowe dopuszczenie `0x0584` = STRONG/STATIC; adapter → handle slot `0x200244EC` → queue-send = STRONG/STATIC; caller/R0/flags dla zmierzonego eventu = OPEN/EMULATED.

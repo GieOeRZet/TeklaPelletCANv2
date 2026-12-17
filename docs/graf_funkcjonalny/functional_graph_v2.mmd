@@ -86,12 +86,13 @@ flowchart TD
     PM --> LP["Local-change publisher · 0x0801117C"]
     LP --> LF["Frame · 0x0584/0x42"]
     LP --> SINK
-    SINK --> ADAPT["TX adapter · 0x0806E59C · gate 0x0604"]
+    SINK --> ADAPT["TX adapter · 0x0806E59C · conditional gate 0x0604"]
+    POLLER -->|"acceptance gate flags +0x09/+0x0A"| ADAPT
     SDO --> ADAPT
-    ADAPT --> Q["TX queue · 0x200244EC"]
-    LF -. "record observed; queue handle unknown" .-> GQ["Generic RTOS queue-send · 0x08057224"]
-    GQ -. "R0 not captured by publish_probe" .-> Q
-    LF -. "0x0584 does not satisfy 0x0604 gate" .-> ADAPT
+    ADAPT -->|"passes handle loaded from slot 0x200244EC"| Q["TX queue handle slot · 0x200244EC"]
+    LF -. "record observed; event caller/R0 not captured" .-> GQ["Generic RTOS queue-send · 0x08057224"]
+    GQ -. "probe did not capture caller/R0 for this event" .-> Q
+    LF -->|"0x0584 accepted only if poller[+9]=0 and [+10]=1; otherwise 0x0604 required"| ADAPT
     EXTRA["Extra queue callsites · 0x08056A1C / 0x08056A44 (producer unclassified)"] --> GQ
     Q --> TXTASK["CanTxTask · 0x080654A8"] --> CAN
   end
