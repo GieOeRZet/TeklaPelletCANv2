@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3463 (dokumentów: 636, pozostałych: 2827).
+Pliki: 3466 (dokumentów: 637, pozostałych: 2829).
 
 ## Dokumenty (.md, .txt)
 
@@ -853,6 +853,7 @@ Pliki: 3463 (dokumentów: 636, pozostałych: 2827).
 | `26_KONFIGURACJA_PROFIL_RESET_KODY_2026-12-17.md` | 26. Konfiguracja panelu: profil/moduły CAN, żądanie ustawień domyślnych, kody (G11) — 2026-12-17 | 4 KB |
 | `27_MAGAZYN_PALIWA_MONITOR_WEJSCIA_2026-12-17.md` | 27. Monitor magazynu paliwa zewnętrznego: obiekt RAM i wskaźniki kanałów (G12) — 2026-12-17 | 2 KB |
 | `28_AGREGATOR_LISTA_ODBIORNIKOW_2026-12-17.md` | 28. Lista odbiorników agregatora kotła: czy bufor jest elementem (G04) — 2026-12-17 | 2 KB |
+| `29_KONSTRUKTORY_SCHEDULERA_TRACE_2026-12-17.md` | 29. Konstruktory schedulera: this→RAM dla wszystkich 228 instancji (G13/G14/G15) — 2026-12-17 | 2 KB |
 | `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 20 KB |
 | `STATUS.md` | STATUS grafu funkcjonalnego FW2213TK (GENEROWANY - nie edytowac) | 4 KB |
 
@@ -950,7 +951,7 @@ Pliki: 3463 (dokumentów: 636, pozostałych: 2827).
 | `analiza/rejestry/archiwum` | 1 | 130 KB | .csv ×1 |
 | `analiza/software/model` | 1 | 4 KB | .py ×1 |
 | `analiza/software/re_harness` | 8 | 8 KB | .py ×8 |
-| `analiza/tools` | 281 | 912 KB | .py ×277, .sh ×3, .js ×1 |
+| `analiza/tools` | 282 | 914 KB | .py ×278, .sh ×3, .js ×1 |
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
@@ -982,7 +983,7 @@ Pliki: 3463 (dokumentów: 636, pozostałych: 2827).
 | `data` | 7 | 702 KB | .json ×7 |
 | `docs` | 1 | 822 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
-| `docs/graf_funkcjonalny` | 23 | 588 KB | .csv ×16, .mmd ×5, .json ×2 |
+| `docs/graf_funkcjonalny` | 24 | 603 KB | .csv ×17, .mmd ×5, .json ×2 |
 | `docs/ikona` | 1 | 1640 KB | .png ×1 |
 | `docs/zrzuty_karta_dev` | 5 | 1368 KB | .png ×5 |
 | `docs/zrzuty_karta_dev/audyt_2026-12-07` | 7 | 558 KB | .png ×7 |
