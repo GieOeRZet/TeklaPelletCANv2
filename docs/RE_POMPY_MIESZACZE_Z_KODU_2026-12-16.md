@@ -1,6 +1,6 @@
 # Sterowniki generyczne: pompa i mieszacz — odczyt z kodu FW2213TK (2026-12-16)
 
-Źródło: binarka, `analiza/tools/bin_arm_dump.py`: pompa `0x0806967C` (+ `0x080696C6` ustaw żądanie, `0x080696CA` odczyt stanu, `0x080696D6` ćwiczenie), mieszacz `0x08069428` (tick) i krok `0x08069460`, `0x0806955E` zapis polecenia. Etykieta: **STRONG** (kod); jednostki czasu i przypisanie bitów RPDO oznaczone osobno. Wskaźnik użycia: kocioł, obiegi CO, CWU, bufor, solar tworzą te same obiekty.
+Źródło: binarka, `analiza/tools/bin_arm_dump.py`: pompa `0x0806967C` (+ `0x080696C6` ustaw żądanie, `0x080696CA` odczyt stanu, `0x080696D6` ćwiczenie), mieszacz `0x08069428` (tick) i krok `0x08069460`, `0x0806955E` zapis polecenia. Etykieta: **STRONG** (kod); jednostki czasu i przypisanie bitów RPDO oznaczone osobno. Konstruktorzy potwierdzają subobiekty pompy w CWU i solarze oraz pompę+mieszacz w CO1; użycie przez kocioł i bufor wymaga osobnego śladu instancji.
 
 ## 1. Pompa (`0x0806967C`)
 Pola: +6 stan, +8 kanał wyjściowy (obiekt wyjścia z trybem testu), +0xC tryb, +0xD żądanie automatyki (ustawiane `0x080696C6`), +0x10 licznik postoju, +0x14 licznik ćwiczenia, +0x15 flaga ćwiczenia.
@@ -40,3 +40,17 @@ Dodatkowy odczyt instrukcji `FUN_0806967C` (RUNTIME; PROJECT `0x0805967C`) domyk
 - Wywołanie dostaje `r0=channel`, `r1=wartość`; konkretna implementacja slotu 2 zależy od vtable obiektu kanału.
 
 To jest **STRONG/STATIC** dla relacji pompa → abstrakcyjny kanał → virtual setter. Nie jest to dowód zapisu do RPDO: konkretna vtable kanału, metoda slot 2, dalszy dispatcher i bajty RPDO nadal wymagają osobnego trace'u. Nie utożsamiam testowych PID-ów wyjść z normalną automatyką.
+
+
+## 5. Kompozycja obiektu CO1 (odczyt konstruktora 2026-12-17)
+
+W kodzie konstruktora CO1 (RUNTIME `0x080802DC`, PROJECT `0x080702DC`; zawarty w klastrze funkcji `0x080702CC`, oznaczonym `executed_in_emulator=true`) odtworzono następujący układ:
+
+- wywołanie base scheduler constructor `0x08014824` z `r1=30` (callsite RUNTIME `0x080802EA`);
+- ustawienie vptr `0x080A4460`; slot0 = RUNTIME `0x0806E3C4` (tick CO1);
+- generic pump constructor RUNTIME `0x080257A0` z `r0=this+0x30` (callsite `0x080802F6`);
+- generic mixer constructor RUNTIME `0x080257B8` z `r0=this+0x48` oraz `r1=this+0x2A` (callsite `0x08080302`); drugi argument jest przekazywany do pola/konfiguracji pomiaru mieszacza.
+
+Oba konstruktory generyczne wywołują base scheduler constructor `0x08014824` z `r1=30`, ustawiają własny vptr i mają slot0 odpowiednio `0x0806967C` (pompa) oraz `0x08069428` (mieszacz). Base scheduler zapisuje reload=1 i initial countdown=30.
+
+**Granica dowodu:** relatywne offsety subobiektów są STRONG/STATIC. Nie znaleziono bezpośredniego BL do początku klastra `0x080702DC`; nie przypisuję więc bezwarunkowo `this` konstruktora do live RAM `0x200208EC`. Powiązanie konkretnego obiektu CO1 z absolutnymi adresami subobiektów pozostaje OPEN, choć układ klasy jest odtworzony.
