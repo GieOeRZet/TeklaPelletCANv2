@@ -54,6 +54,8 @@ flowchart TD
     LOOP --> MIXER_TICK["Generic mixer tick · 0x08059428"]
     LOOP --> POWERPID["Power PID · 0x0805926C"]
     LOOP --> FUELMON["Fuel monitor · 0x08054104"]
+    LOOP --> FUELSTORE["Fuel store monitor · 0x0806423C"]
+    FUELSTORE --> API
     PM --> PROVIDER["Provider GET/SET"]
     PM --> SINK["Publication sink"]
     PM --> LP["Local-change publisher · 0x0801117C"]
