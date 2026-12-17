@@ -917,6 +917,21 @@
       "role_status": "OPEN",
       "tick_executed_in_emulator": false,
       "evidence": "RAM snapshot vptr/slot0; static vtable contains provider-cache interface entries in slots 5–7"
+    },
+    {
+      "id": "provider_interface",
+      "label": "Provider virtual interface · GET/SET/publish slots",
+      "layer": "runtime",
+      "interface_only": true,
+      "slot_offsets": [
+        "0x08",
+        "0x0C",
+        "0x18",
+        "0x1C",
+        "0x20",
+        "0x24"
+      ],
+      "evidence": "Raw vtable dispatch sites in FUN_0800DABA/FUN_0800F184/FUN_0800F1A6/FUN_0800EBC4 and provider vtable 0x080A31F0"
     }
   ],
   "edges": [
@@ -2470,7 +2485,7 @@
     },
     {
       "from": "provider_state_writer",
-      "to": "provider",
+      "to": "provider_interface",
       "relation": "CALLS_PROVIDER_VTABLE",
       "confidence": "STRONG",
       "validation": "STATIC",
@@ -2480,13 +2495,23 @@
     },
     {
       "from": "provider_parameter_cache",
-      "to": "provider",
+      "to": "provider_interface",
       "relation": "READS_PROVIDER_VTABLE",
       "confidence": "STRONG",
       "validation": "STATIC",
       "evidence": "FUN_0800EB68 constructor; FUN_0800EBC4 tick; raw Thumb disassembly of 0x0800EBA0/0x0800EBB2",
       "condition": "Provider pointer at object+0x20; selector byte +0x24; tick invokes provider vtable offsets +0x08/+0x0C; conversion mode +0x0E.",
       "notes": "Exact provider instance pointer and 48 selector-to-PID mappings remain OPEN."
+    },
+    {
+      "from": "provider",
+      "to": "provider_interface",
+      "relation": "IMPLEMENTS_PROVIDER_VTABLE",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "Provider object 0x20008D64; vtable 0x080A31F0; provider slot dispatches recovered in the writer/cache classes",
+      "condition": "Concrete provider object implements the virtual methods at the listed vtable offsets.",
+      "notes": "The provider pointer stored inside each of the 61/48 scheduler instances has not yet been read from their RAM fields; do not assume every instance points to 0x20008D64 until cross-checked."
     }
   ],
   "known_gaps": [
