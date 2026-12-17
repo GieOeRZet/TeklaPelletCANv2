@@ -2,6 +2,9 @@ flowchart TD
   subgraph INPUTS["WEJŚCIA / CZAS"]
     CAN["CAN2 · PDO/SDo"] --> IO["CAN IO · 0x56 / 0x45"]
     IO --> PIDS["PID wejściowe"]
+    IO --> LAMBDA["Lambda node 0x50"] --> PIDS
+    IO --> AF1["Airflowmeter node 0x54"] --> PIDS
+    IO --> AF2["Airflowmeter node 0x55"] --> PIDS
     PIDS --> WX["Źródło temperatury zewnętrznej"]
     WX --> SEASON["Sezon · lato/zima"]
   end
@@ -19,7 +22,10 @@ flowchart TD
     BUF --> CAS["Kaskada · 0x2002435C"]
     PIDS --> CAS
     CAS --> CD["Zapotrzebowanie master/slave"]
-    CD -. "slave CAN 0x6F–0x71: OPEN" .-> ODISP
+    CAS --> CSDO["SDO slave nodes 5/6/7"]
+    CSDO --> SDMD["SDO 0x3004:01 · wartość testowa 0"]
+    CSDO --> REMOTE["Remote temps · 0x200A/B/C"]
+    CD -. "korelacja z SDO 0x3004:01: OPEN" .-> SDMD
     SEASON --> CO
     SEASON --> CWU
   end
