@@ -64,7 +64,16 @@ def status():
     o += ['', '## Dokumenty numerowane: %d (%s .. %s)' % (len(docs), docs[0][:2], docs[-1][:2])]
     return '\n'.join(o) + '\n'
 
-out = {'functional_graph_v2_full.mmd': mmd(), 'STATUS.md': status(), 'edges_v2.csv': edges_csv()}
+def readme():
+    t = open(os.path.join(G, 'README.md'), newline='').read()
+    ec = collections.Counter(e['confidence'] for e in d['edges']); vc = collections.Counter(e['validation'] for e in d['edges'])
+    order = lambda c, keys: ', '.join('%d %s' % (c[k], k) for k in keys if c[k])
+    t = re.sub(r'- \*\*\d+ węzłów, \d+ relacji\.\*\*', '- **%d węzłów, %d relacji.**' % (len(d['nodes']), len(d['edges'])), t)
+    t = re.sub(r'- Confidence: \*\*.*?\*\*\.', '- Confidence: **%s**.' % order(ec, ['STRONG', 'MEASURED', 'INFERENCE', 'OPEN']), t)
+    t = re.sub(r'- Validation: \*\*.*?\*\*\.', '- Validation: **%s**.' % order(vc, ['STATIC', 'EMULATED', 'REAL_DEVICE']), t)
+    return t
+
+out = {'functional_graph_v2_full.mmd': mmd(), 'STATUS.md': status(), 'edges_v2.csv': edges_csv(), 'README.md': readme()}
 if '--check' in sys.argv:
     bad = [n for n, t in out.items() if not os.path.exists(os.path.join(G, n)) or open(os.path.join(G, n), newline='').read() != t]
     print('NIEAKTUALNE:' if bad else 'OK: pliki wygenerowane sa aktualne', *bad)

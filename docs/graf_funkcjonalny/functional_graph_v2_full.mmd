@@ -215,8 +215,8 @@ flowchart LR
   alarm_registry -->|READS_RING S| alarm_history_presenter
   alarm_history_presenter -->|BUILDS_VIEW S| alarm_history_screen
   alarm_ack ==>|ACKNOWLEDGES_AND_TIMESTAMPS M| alarm_registry
-  alarm_memory_reset -.->|RESET_COMMAND_FOR O| alarm_registry
-  rtc_object -.->|SUPPLIES_TIMESTAMP O| alarm_registry
+  alarm_memory_reset -->|RESET_COMMAND_FOR S| alarm_registry
+  rtc_object -->|SUPPLIES_TIMESTAMP S| alarm_registry
   factory_reset_trigger -->|SETS_REQUEST_FLAG S| default_settings_request
   default_settings_request -->|CHANGES_MODEL_LABEL_STATE S| home_ui
   default_settings_request -.->|TRIGGERS_DEFAULT_RESTORE O| parameter_manager

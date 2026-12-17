@@ -2519,21 +2519,23 @@
       "from": "alarm_memory_reset",
       "to": "alarm_registry",
       "relation": "RESET_COMMAND_FOR",
-      "confidence": "OPEN",
+      "confidence": "STRONG",
       "validation": "STATIC",
-      "evidence": "AUTONOMOUS-PASS-97-ALARM-CLOSURE-2026-11-23.md; data/ui_model/alarms.json",
+      "evidence": "24_ALARMY_RESET_PAMIECI_RTC: 0x08024F08 (0x404E==1) -> 0x08024F98 czyszczenie ringu, 0x08024F16 zerowanie flagi",
       "condition": "panel-local command PID 0x404E; full reset implementation and ring side effects not yet traced",
-      "pid": "0x404E"
+      "pid": "0x404E",
+      "notes": "Zamkniete 2026-12-17 (G10)."
     },
     {
       "from": "rtc_object",
       "to": "alarm_registry",
       "relation": "SUPPLIES_TIMESTAMP",
-      "confidence": "OPEN",
+      "confidence": "STRONG",
       "validation": "STATIC",
-      "evidence": "AUTONOMOUS-PASS-51-ALARMS-2026-11-23.md",
+      "evidence": "24_ALARMY_RESET_PAMIECI_RTC: [0x20021E90+0x108]=0x20008D1C (migawka RAM), 0x08024E8A czyta [RTC+0xC]",
       "condition": "alarm manager reads time via [[object+0x108]+0xC]; exact pointer binding to scheduler RTC object 0x20008D1C not proven",
-      "ram": "0x20021E90"
+      "ram": "0x20021E90",
+      "notes": "Zamkniete 2026-12-17 (G10)."
     },
     {
       "from": "factory_reset_trigger",
@@ -3763,9 +3765,10 @@
     },
     {
       "id": "G10",
-      "status": "OPEN",
-      "summary": "Alarm history ring/presenter/ACK are closed, but PID 0x404E reset implementation, source-of-truth for next/count in all paths and exact RTC object pointer binding remain OPEN.",
+      "status": "CLOSED",
+      "summary": "ZAMKNIĘTE (2026-12-17, doc 24): 0x404E=1 (lub kontrola ringu 0x08024FBE) -> reset 0x08024F98: czyszczenie 20 rekordów, 0x404C=1, 0x404D=0, 0x404E<-0; jedyny writer 0x404D = 0x08024EE6; RTC = obiekt 0x20008D1C ([+0xC]=czas). OPEN w szczególe: reguła 0x08024FBE.",
       "docs": [
+        "24",
         "12"
       ]
     },

@@ -94,3 +94,4 @@ Czas podajnika (PID `0x226D`) w karcie classic był pokazywany, gdy sama wartoś
 | **Publikacja lokalna 0x584: publisher → adapter TX → queue-send, bramka adaptera** | `graf_funkcjonalny/22_PUBLIKACJA_LOKALNA_TRACE_2026-12-17.md` |
 | **STATUS grafu (liczby, rejestr luk G01-G16) — generowany, obowiązuje przy rozbieżnościach** | `graf_funkcjonalny/STATUS.md` (generuje `analiza/tools/graph_export.py`) |
 | **Katalog 260 PID ↔ 655 rekordów runtime ↔ klasa sidecar (guard zapisu użytkownika: klasy 1/3)** | `graf_funkcjonalny/23_KATALOG_PID_RUNTIME_KLASY_2026-12-17.md`, `pid_catalog_runtime_v2.csv` |
+| **Alarmy: reset pamięci (0x404E), next/count (0x404C/0x404D), RTC obiektu alarmów** | `graf_funkcjonalny/24_ALARMY_RESET_PAMIECI_RTC_2026-12-17.md` |

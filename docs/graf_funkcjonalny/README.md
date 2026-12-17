@@ -11,7 +11,7 @@
 ## Aktualny model v2
 
 - **106 węzłów, 189 relacji.**
-- Confidence: **103 STRONG, 77 MEASURED, 1 INFERENCE, 8 OPEN**.
+- Confidence: **105 STRONG, 77 MEASURED, 1 INFERENCE, 6 OPEN**.
 - Validation: **108 STATIC, 78 EMULATED, 3 REAL_DEVICE**.
 - 0 dangling edges; brak zduplikowanych ID węzłów.
 - Graf zachowuje rozróżnienie pomiędzy dowodem statycznym, pomiarem emulatorowym i pomiarem na prawdziwym kotle.
@@ -163,3 +163,6 @@ Każdy węzeł/krawędź z `firmware_address` ma teraz `address_base` (`runtime`
 
 ## Katalog PID i klasy (G08, 2026-12-17)
 `23_KATALOG_PID_RUNTIME_KLASY_2026-12-17.md`, `pid_catalog_runtime_v2.csv` — klasa sidecar = guard zapisu.
+
+## Alarmy: reset pamięci i RTC (G10, 2026-12-17)
+`24_ALARMY_RESET_PAMIECI_RTC_2026-12-17.md` — skutek PID 0x404E, writer 0x404D, wskaźnik RTC.
