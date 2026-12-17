@@ -38,7 +38,6 @@ Pełny skan canonical BIN pod kątem bezpośrednich instrukcji Thumb-2 `BL` i `B
 | SCHED-002 RTC object | `0x20008D1C` | `0x0801044C` | `0x080A446C` | `0x08062638` | przez base ctor `0x08014824` | PASS 76 |
 | SCHED-003 CAN poller | `0x2002466C` | `0x080103EC` | `0x080A4568` | `0x080629FC` | BL z `0x080103F6` do base ctor `0x08014824`, r1=30; base ctor rejestruje przez `0x0801478C` | PASS 08/09/43 + raw xref scan |
 | SCHED-013 Boiler parent | `0x20020ED4`* | `0x0800F288` | `0x080A440C` | `0x08068A68` | startup BL `0x08000CA6`; base ctor callsite `0x0800F29C`, r1=30; this→RAM OPEN | decompiled.c + raw vtable slot0 |
-| Boiler parent | `0x20020ED4`* | `0x0800F288` | `0x080A440C` | `0x08068A68` | startup BL `0x08000CA6`; base ctor callsite `0x0800F29C`, r1=30; exact this→RAM OPEN | decompiled.c + raw vtable slot0 |
 
 ### SCHED-001 — parameter manager
 
@@ -134,7 +133,7 @@ Wniosek do grafu: zachowuję istniejącą krawędź pompa → abstrakcyjny kana�
 - Końcowy vptr parenta pochodzi z literal `DAT_0800F30C = 0x080A440C`. Vtable slot0 zawiera Thumb pointer `0x08068A69`, czyli entry `0x08068A68` — tick kotła.
 - Ten zgodny zestaw: startup caller → parent constructor → base scheduler ctor → vptr slot0 → boiler tick, potwierdza klasę schedulowaną kotła.
 - Parent tworzy subobiekty: pump `this+0xD0` przez `FUN_080157A0` (callsite `0x0800F2BE`), mixer `this+0xE8` przez `FUN_080157B8` (callsite `0x0800F2CA`) i power PID `this+0x118` przez `FUN_080157D8` (callsite `0x0800F2DC`).
-- **Granica dowodu:** parent `this` nie został jeszcze jednoznacznie przypisany do RAM `0x20020ED4`. Względne offsety subobiektów i ich typy są STRONG/STATIC; absolutne RAM parenta pozostaje OPEN. `0x20020ED4` jest adresem obiektu kotła z analizy podsystemu, nie potwierdzonym jeszcze argumentem `this` konstruktora.
+- **Granica dowodu:** parent `this` nie został jeszcze jednoznacznie przypisany do RAM `0x20020ED4`. Względne offsety subobiektów i ich typy są STRONG/STATIC; absolutne RAM parenta pozostaje OPEN. `0x20020ED4` jest adresem obiektu kotła z analizy podsystemu, nie potwierdzonym jeszcze argumentem `this` konstruktora. Gwiazdka w kolumnie RAM oznacza właśnie to niezamknięte mapowanie.
 
 
 ## 4. Obiekty funkcjonalne bez potwierdzonego scheduler registration
