@@ -85,7 +85,8 @@ Raw scan 54 callsite'ów base ctor i vptr stores pozwala powiązać kolejne klas
 | Sterownik pompy generycznej | OPEN | `0x080157A6` | `0x080A4508` | `0x0805967C` | klasa/tick potwierdzone; RAM OPEN |
 | Sterownik mieszacza generycznego | OPEN | `0x080157C0` | `0x080A44CC` | `0x08059428` | klasa/tick potwierdzone; RAM OPEN |
 | Regulator mocy PID | `0x20020FEC` | `0x080157E2` | `0x080A44FC` | `0x0805926C` | obiekt regulatora znany; dokładne this→RAM do potwierdzenia |
-| Monitor paliwa | OPEN | `0x0800FE56` | `0x080A44A8` | `0x08054104` | klasa/tick potwierdzone; RAM OPEN |\n| Monitor zasobnika paliwa | OPEN | `0x0800DD32` | `0x080A43B8` | `0x0806423C` | klasa/tick potwierdzone; RAM i kanał wejściowy OPEN |
+| Monitor paliwa | OPEN | `0x0800FE56` | `0x080A44A8` | `0x08054104` | klasa/tick potwierdzone; RAM OPEN |
+| Monitor zasobnika paliwa | OPEN | `0x0800DD32` | `0x080A43B8` | `0x0806423C` | klasa/tick potwierdzone; RAM i kanał wejściowy OPEN |
 
 Dla monitora paliwa slot0 `0x08054104` działa co tick; co 10 wywołań wywołuje `0x08054162` (alarmy 50/51). Dla regulatora mocy slot0 `0x0805926C` odpowiada funkcji kroku PID. Dla CO/CWU/bufora/solaru/pompy/mieszacza slot0 pokrywa się z tickami opisanymi w odpowiednich dokumentach RE.
 
