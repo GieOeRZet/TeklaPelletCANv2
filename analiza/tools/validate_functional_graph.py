@@ -152,6 +152,9 @@ def main() -> None:
         "0x080A1CA0": ("provider_state_writer", 61),
         "0x080A1BD8": ("provider_parameter_cache", 48),
         "0x080A1C78": ("periodic_callback_dispatcher", 1),
+        "0x0808B810": ("alarm_state_monitor", 7),
+        "0x0808B7A0": ("can_module_watchdog", 9),
+        "0x080A1C00": ("can_input_value_tracker", 5),
     }
     for vptr, (role, expected_count) in semantic_role_groups.items():
         members = [row for row in instance_rows if row["vptr_runtime"].upper() == vptr]
