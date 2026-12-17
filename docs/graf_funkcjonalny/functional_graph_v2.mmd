@@ -56,7 +56,7 @@ flowchart TD
     LOOP --> FUELMON["Fuel monitor · 0x08054104"]
     LOOP --> FUELSTORE["Fuel store monitor · 0x0806423C"]
     FUELSTORE --> API
-    PM --> PROVIDER["Provider GET/SET"]
+    PM --> PROVIDER["Provider flash GET/SET · vtable 0x080A31F0"]
     PM --> SINK["Publication sink"]
     PM --> LP["Local-change publisher · 0x0801117C"]
     LP --> LF["Frame · 0x0584/0x42"]
@@ -117,4 +117,14 @@ flowchart TD
     BVAL -. "encoder RPDO OPEN" .-> ODISP
     ODISP -. "normalny call-chain OPEN" .-> RPDO["CAN RPDO"]
     TEST["Testy wyjść · 20/22 różnic ramek, 2 baseline-only"] -. "tylko mapa testowa" .-> RPDO
+  end
+
+  subgraph PERSIST["FLASH PERSISTENCE · PROVIDER BACKEND"]
+    PROVIDER -->|"slot 0 · persistent GET"| PGET["GET · 0x0800DB30"]
+    PROVIDER -->|"slot 1 · persistent SET"| PSET["SET · 0x0800DB78"]
+    PGET --> LOOKUP["Flash lookup · 0x08014BBA ×2"]
+    LOOKUP --> FSTORE["Flash table · 0x08008000 / 0x0800C000"]
+    PSET --> FUPDATE["Typed write · 0x08014C14 → 0x08014CC0"]
+    FUPDATE --> FSTATE["Validate/commit · 0x08014C58 / 0x08014888"]
+    FSTATE --> FSTORE
   end
