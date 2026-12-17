@@ -8,7 +8,7 @@
 
 ## Aktualny model v2
 
-- **80 węzłów, 110 relacji.**
+- **81 węzłów, 112 relacji.**
 - Confidence: **62 STRONG, 23 MEASURED, 3 INFERENCE, 13 OPEN**.
 - Validation: **78 STATIC, 21 EMULATED, 2 REAL_DEVICE**.
 - 0 dangling edges; brak zduplikowanych ID węzłów.
@@ -47,7 +47,7 @@ Pliki bieżącego modelu:
 - `05_TX_CALLER_TRACE_PROCEDURE.md` — procedura rozstrzygnięcia caller path przez PC/LR.
 - `06_UI_MENU_PAGE_WIDGET_GRAPH.md` i `ui_menu_page_widget_v1.mmd` — osobny graf UI.
 - `07_PROVIDER_SLOT4.md` — slot providera +0x10; callback target pozostaje OPEN.
-- `08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md` — audyt inwentarza schedulerowego: manager, RTC, CAN poller i dodatkowe klasy CO/CWU/bufor/solar/pompa/mieszacz/PID/paliwo.
+- `08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md` — audyt inwentarza schedulerowego: manager, RTC, CAN poller i dodatkowe klasy CO/CWU/bufor/solar/pompa/mieszacz/PID/monitor paliwa/monitor zasobnika.
 - `scheduler_objects_v1.csv` — potwierdzone obiekty i okresy schedulera.
 - `scheduler_base_ctor_xrefs.csv` — 54 raw BL/B.W references do base constructor w 47 zakresach funkcji.
 - `scheduler_vtable_candidates.csv` — 69 kandydatów vptr/slot0 powiązanych z callsite'ami; nie jest to liczba obiektów.
