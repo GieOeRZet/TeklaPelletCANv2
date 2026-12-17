@@ -58,7 +58,8 @@
       "scheduler_slot0_project": "0x0805E3C4",
       "constructor_project": "0x080702DC",
       "constructor_runtime": "0x080802DC",
-      "constructor_cluster_project": "0x080702CC",
+      "constructor_literal_ref_runtime": "0x080119BC",
+      "constructor_literal_ref_in_function_runtime": "0x08010E34",
       "base_ctor_project": "0x08014824",
       "base_ctor_arg": 30,
       "period_reload": 1,
@@ -126,7 +127,8 @@
       "base_ctor_callsite_project": "0x0800F29C",
       "base_ctor_arg": 30,
       "scheduler_vtable": "0x080A440C",
-      "scheduler_slot0_project": "0x08068A68",
+      "scheduler_slot0_project": "0x08058A68",
+      "scheduler_slot0_runtime": "0x08068A68",
       "constructor_this_to_ram": "OPEN",
       "embedded_pump_offset": "0xD0",
       "embedded_mixer_offset": "0xE8",
@@ -2053,6 +2055,16 @@
       "evidence": "analiza/firmware/FW2213TK-ghidra/decompiled.c :: FUN_0800F288 calls FUN_080157D8(param_1+0x118,...)",
       "condition": "power PID subobject at parent this+0x118; exact parent this→RAM remains OPEN",
       "firmware_address": "0x0800F2DC"
+    },
+    {
+      "from": "burner_real_validation",
+      "to": "scheduler_tick_counter",
+      "relation": "MEASURES_PASS_PERIOD",
+      "confidence": "MEASURED",
+      "validation": "REAL_DEVICE",
+      "evidence": "docs/RE_CYKL_PALNIKA_POMIAR_2026-12-16.md (pomiar na kotle, rekorder HA); docs/RE_PALNIK_Z_KODU_2026-12-16.md §7-§9",
+      "condition": "jeden przebieg schedulera (przyrost 0x200248DC / tik palnika) = 0,1 s: stan 2 trwal 120 s = 0x2290*600 = 1200 tikow; stan 7 = 10 s = 101 tikow; nieudane rozpalanie 600 s = 6001 tikow; alarm 140 po 306 s = 3001 tikow",
+      "firmware_address": "0x08063C04"
     }
   ],
   "known_gaps": [

@@ -44,7 +44,7 @@ To jest **STRONG/STATIC** dla relacji pompa → abstrakcyjny kanał → virtual 
 
 ## 5. Kompozycja obiektu CO1 (odczyt konstruktora 2026-12-17)
 
-W kodzie konstruktora CO1 (RUNTIME `0x080802DC`, PROJECT `0x080702DC`; zawarty w klastrze funkcji `0x080702CC`, oznaczonym `executed_in_emulator=true`) odtworzono następujący układ:
+W kodzie konstruktora CO1 (RUNTIME `0x080802DC`, PROJECT `0x080702DC`; w `functions.json` to funkcja 72 B z `executed_in_emulator=false`) odtworzono następujący układ:
 
 - wywołanie base scheduler constructor `0x08014824` z `r1=30` (callsite RUNTIME `0x080802EA`);
 - ustawienie vptr `0x080A4460`; slot0 = RUNTIME `0x0806E3C4` (tick CO1);
@@ -53,4 +53,4 @@ W kodzie konstruktora CO1 (RUNTIME `0x080802DC`, PROJECT `0x080702DC`; zawarty w
 
 Oba konstruktory generyczne wywołują base scheduler constructor `0x08014824` z `r1=30`, ustawiają własny vptr i mają slot0 odpowiednio `0x0806967C` (pompa) oraz `0x08069428` (mieszacz). Base scheduler zapisuje reload=1 i initial countdown=30.
 
-**Granica dowodu:** relatywne offsety subobiektów są STRONG/STATIC. Nie znaleziono bezpośredniego BL do początku klastra `0x080702DC`; nie przypisuję więc bezwarunkowo `this` konstruktora do live RAM `0x200208EC`. Powiązanie konkretnego obiektu CO1 z absolutnymi adresami subobiektów pozostaje OPEN, choć układ klasy jest odtworzony.
+**Granica dowodu:** relatywne offsety subobiektów są STRONG/STATIC. Konstruktor nie ma bezpośredniego BL, ale jego adres (`0x080802DD`) jest słowem w puli literałów funkcji `0x08010E34` (pod `0x080119BC`) — wywołanie pośrednie przez wskaźnik; nie przypisuję bezwarunkowo `this` konstruktora do live RAM `0x200208EC`. **Errata 2026-12-17 (audyt):** wcześniejsza wersja tego akapitu opierała „executed=true” na funkcji spod adresu `0x080702CC` w `functions.json`, czyli innej funkcji (baza projektu użyta jako runtime); prawdziwy konstruktor nie jest oznaczony jako wykonany w emulatorze. Powiązanie konkretnego obiektu CO1 z absolutnymi adresami subobiektów pozostaje OPEN, choć układ klasy jest odtworzony.

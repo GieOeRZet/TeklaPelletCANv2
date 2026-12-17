@@ -37,7 +37,7 @@ Pełny skan canonical BIN pod kątem bezpośrednich instrukcji Thumb-2 `BL` i `B
 | SCHED-001 Parameter manager | `0x20008D84` | `0x0800DDC0` | `0x080A44F0` | `0x08010FCE` | przez base ctor `0x08014824` | PASS 17 |
 | SCHED-002 RTC object | `0x20008D1C` | `0x0801044C` | `0x080A446C` | `0x08062638` | przez base ctor `0x08014824` | PASS 76 |
 | SCHED-003 CAN poller | `0x2002466C` | `0x080103EC` | `0x080A4568` | `0x080629FC` | BL z `0x080103F6` do base ctor `0x08014824`, r1=30; base ctor rejestruje przez `0x0801478C` | PASS 08/09/43 + raw xref scan |
-| SCHED-013 Boiler parent | `0x20020ED4`* | `0x0800F288` | `0x080A440C` | `0x08068A68` | startup BL `0x08000CA6`; base ctor callsite `0x0800F29C`, r1=30; this→RAM OPEN | decompiled.c + raw vtable slot0 |
+| SCHED-013 Boiler parent | `0x20020ED4`* | `0x0800F288` | `0x080A440C` | `0x08058A68` (PROJECT; runtime `0x08068A68`) | startup BL `0x08000CA6`; base ctor callsite `0x0800F29C`, r1=30; this→RAM OPEN | decompiled.c + raw vtable slot0 |
 
 ### SCHED-001 — parameter manager
 
@@ -191,7 +191,7 @@ Wynik ma być zapisany jako tabela maszynowa CSV/JSON z polami: `object_id, ram,
 
 ### CO1 constructor composition refinement
 
-CO1's scheduler vtable is `0x080A4460`, slot0 RUNTIME `0x0806E3C4` (PROJECT `0x0805E3C4`). Constructor code begins at RUNTIME `0x080802DC` (PROJECT `0x080702DC`) inside catalogued cluster `0x080702CC` (the larger cluster is marked executed in emulator metadata; the smallest constructor function boundary itself is not separately confirmed as executed). It calls base scheduler constructor `0x08014824` with `r1=30`, sets the CO1 vptr, then constructs:
+CO1's scheduler vtable is `0x080A4460`, slot0 RUNTIME `0x0806E3C4` (PROJECT `0x0805E3C4`). Constructor code begins at RUNTIME `0x080802DC` (PROJECT `0x080702DC`) as a separate 72-byte function (`functions.json`: `executed_in_emulator=false`); it is referenced indirectly by a literal at `0x080119BC` inside function `0x08010E34`. **Erratum 2026-12-17:** the earlier "cluster `0x080702CC`, executed" statement matched a different function because PROJECT addresses were looked up in the RUNTIME-based `functions.json`. It calls base scheduler constructor `0x08014824` with `r1=30`, sets the CO1 vptr, then constructs:
 
 - generic pump at `this+0x30` (RUNTIME callsite `0x080802F6`, constructor `0x080257A0`);
 - generic mixer at `this+0x48` (RUNTIME callsite `0x08080302`, constructor `0x080257B8`), passing `this+0x2A` as its second argument.

@@ -5,16 +5,22 @@ on:
     paths:
       - "docs/graf_funkcjonalny/**"
       - "analiza/tools/validate_functional_graph.py"
+      - "analiza/tools/verify_functional_graph.py"
       - "analiza/firmware/FW2213TK-ghidra/decompiled.c"
   pull_request:
     paths:
       - "docs/graf_funkcjonalny/**"
       - "analiza/tools/validate_functional_graph.py"
+      - "analiza/tools/verify_functional_graph.py"
       - "analiza/firmware/FW2213TK-ghidra/decompiled.c"
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: graph-audit-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate:
@@ -23,3 +29,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate functional graph and exports
         run: python3 analiza/tools/validate_functional_graph.py
+      - name: Verify graph claims against the firmware binary
+        run: python3 analiza/tools/verify_functional_graph.py

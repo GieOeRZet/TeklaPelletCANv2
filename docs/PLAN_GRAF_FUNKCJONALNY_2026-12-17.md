@@ -6,13 +6,13 @@ Decyzja kierunkowa 2026-12-17 (pomysł właściciela). Cel: jeden graf z dowodam
 - Graf wywołań: `binarka_pelna/functions.json` (2242 funkcji, `callees`, `callers`), `_discovery.json`.
 - Graf CAN: odczyt i zapis parametrów (`AUTONOMOUS-10-PASS-08-CAN-OBJECT-GRAPH`, `PARAMETER-CAN-GRAPH-ATTACK-01`), poller `0x080629FC`, kolejka TX `0x08057224`, nadajnik CAN2.
 - Graf UI: `action_graph.py` (ekrany, akcje).
-- Wejścia: `ui_model/live_sources.json` (kanały TPDO → PID, NTC, lambda, przepływomierz). Wyjścia: `outputs_test.json`, **`outputs_rpdo_map.json` (22/22)**.
+- Wejścia: `ui_model/live_sources.json` (kanały TPDO → PID, NTC, lambda, przepływomierz). Wyjścia: `outputs_test.json`, **`outputs_rpdo_map.json` (22 pozycje: 20 z różnicą ramki, 2 bez — pompa CO1 i kotła są ZAŁ w bazie)**.
 - Tablica 655 PID z adresami RAM: `data/runtime_param_table_655.csv`. Skaner vtable: `analiza/tools/vtable_scan.py`.
 - Logika opisana ręcznie z kodu (adresy instrukcji): `RE_*_Z_KODU_2026-12-16.md` (palnik, kocioł, CO, CWU, bufor, PID, sezon, pompy/mieszacze, solar, kaskada).
 - Narzędzie z nazwami pól: `bin_arm_dump.py --this` (śledzi `obiekt+offset` → PID).
 
 ## 2. Czego brakuje
-1. Zbiór obiektów logiki (planista `0x080247C8`, ok. 227 obiektów) jako **jawna lista**: obiekt RAM, klasa (vtable), funkcja `tick`.
+1. Zbiór obiektów logiki (planista `0x080247C8`; liczba obiektów **niezweryfikowana** — „ok. 227” pochodzi z zewnętrznego opisu, inwentarz `docs/graf_funkcjonalny/` ma 13 potwierdzonych pozycji) jako **jawna lista**: obiekt RAM, klasa (vtable), funkcja `tick`.
 2. Dla każdego ticka i jego callee: **zbiór odczytów i zapisów PID** (pola obiektu → storage → PID), wywołania alarmów, producenci ramek CAN.
 3. Warstwa publikacji: `param_push_changed` `0x0802117C` (co panel wysyła do klientów jako `0x584/0x42`).
 4. Pamięć nieulotna: zapis/odzyskiwanie ustawień (`0x3722/0x3723`, strony `0x08008000/0x0800C000`) jako węzły grafu.
@@ -40,3 +40,6 @@ Decyzja kierunkowa 2026-12-17 (pomysł właściciela). Cel: jeden graf z dowodam
 ## 6. Ryzyka
 - Wywołania pośrednie (vtable, wskaźniki w polach): rozwiązywane skanerem vtable i dynamicznie.
 - Śledzenie liniowe myli się na rejestrach nadpisywanych w gałęziach: stąd test prawdy gruntowej (etap 3) przed użyciem na całości.
+
+## 7. Aktualizacja 2026-12-17 (wieczór)
+Na gałęzi pojawił się gotowy, ręcznie zbudowany graf (`docs/graf_funkcjonalny/`, 90 węzłów, 143 relacje, poziomy dowodu). Zakres etapów 1–6 z tego planu zostaje: graf jest bazą, a brakujące elementy (automatyczne R/W PID dla wszystkich ticków — luka wskazana w jego `known_gaps`) uzupełnia `fwgraph.py` weryfikowany niezależnym `verify_functional_graph.py`. Audyt: `docs/graf_funkcjonalny/16_AUDYT_NIEZALEZNY_2026-12-17.md`.
