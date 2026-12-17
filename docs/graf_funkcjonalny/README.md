@@ -50,7 +50,8 @@ Pliki bieżącego modelu:
 - `08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md` — audyt inwentarza schedulerowego: manager, RTC i CAN poller z bezpośrednio potwierdzonymi instancjami; pump/mixer/power PID/fuel-store monitor z executed ctor path; CO/CWU/buffer/solar/fuel monitor pozostają OPEN (orphan/dead code).
 - `scheduler_objects_v1.csv` — potwierdzone obiekty i okresy schedulera.
 - `scheduler_base_ctor_xrefs.csv` — 54 raw BL/B.W references do base constructor w 47 zakresach funkcji.
-- `scheduler_vtable_candidates.csv` — 69 kandydatów vptr/slot0 powiązanych z callsite'ami; nie jest to liczba obiektów.
+- `scheduler_vtable_candidates.csv` — 69 kandydatów vptr/slot0 powiązanych z callsite'ami; 67 w funkcjach executed=1.
+- `scheduler_slot0_inventory.csv` — 51 unikalnych slot0 targetów, grupowanie po vtable i callsite.
 - `09_PID_RUNTIME_MATRIX_AUDIT.md` — ponowne zliczenie macierzy 655 PID/runtime.
 - `10_RPDO_TEST_COVERAGE_REAUDIT.md` — 22 wpisy testowe, 20 różnic ramek, 2 pozycje baseline-only.
 - `11_CAN_IO_AND_CASCADE_SDO_AUDIT.md` — mapa wejść PDO dla CAN IO 0x56/0x45/0x50/0x54/0x55 oraz SDO slave kaskady.
