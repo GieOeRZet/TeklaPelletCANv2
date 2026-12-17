@@ -13,10 +13,7 @@ Przed korektą model v2 miał:
 - 0 zduplikowanych krawędzi o tym samym from/to/relation;
 - każda relacja miała confidence, validation i evidence.
 
-Po korekcie model ma **87 węzłów i 132 relacje**:
-- 93 STRONG, 22 MEASURED, 3 INFERENCE, 14 OPEN;
-- 110 STATIC, 20 EMULATED, 2 REAL_DEVICE;
-- 0 dangling edges; brak zduplikowanych ID i krawędzi.
+Po korekcie usuwającej nieudowodnione `boiler → nvm` model miał **87 węzłów i 132 relacje** (93 STRONG, 22 MEASURED, 3 INFERENCE, 14 OPEN; 110 STATIC, 20 EMULATED, 2 REAL_DEVICE). Następnie dodano crosswalk settings recovery oraz powiązane relacje; dlatego aktualny stan v2 opisany w `README.md` i eksportach wynosi **89 węzłów i 136 relacji**. W obu etapach: 0 dangling edges i brak zduplikowanych ID/krawędzi.
 
 Usunięto jedną relację, której opis sugerował potwierdzony kierunek funkcjonalny, mimo że była tylko hipotezą z planu: `boiler → nvm (PERSISTS_TO)`. Węzeł `nvm` opisywał PID-y lokalnego odzyskiwania ustawień 0x3722/0x3723, a nie backend flash providera. Nie ma dowodu, że kocioł jako obiekt zapisuje dane do tej procedury. Backend provider GET/SET → flash jest osobną, zamkniętą ścieżką PASS 84. Lokalne odzyskiwanie pozostaje osobnym węzłem `settings_recovery` z relacją OPEN do managera.
 
