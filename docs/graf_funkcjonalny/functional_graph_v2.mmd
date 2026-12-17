@@ -36,6 +36,8 @@ flowchart TD
   end
   subgraph SCHED["RUNTIME SCHEDULER"]
     SG["Lista · 0x200246E8"] --> LOOP["Scheduler loop · 0x080147C8"]
+    LOOP -. "udział pollera: MEASURED/EMULATED" .-> POLLER["CAN poller · 0x2002466C"]
+    POLLER --> SDO["Slot 0 · READ poller 0x080629FC"]
     LOOP --> PM["Parameter manager · 0x20008D84"]
     LOOP --> RTC["RTC · 0x20008D1C"]
     PM --> PROVIDER["Provider GET/SET"]
