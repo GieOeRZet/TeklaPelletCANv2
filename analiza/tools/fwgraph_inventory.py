@@ -48,6 +48,9 @@ KNOWN_BY_VPTR = {
     0x080A1CA0: "provider_state_writer",
     0x080A1BD8: "provider_parameter_cache",
     0x080A1C78: "periodic_callback_dispatcher",
+    0x0808B810: "alarm_state_monitor",
+    0x0808B7A0: "can_module_watchdog",
+    0x080A1C00: "can_input_value_tracker",
 }
 
 
