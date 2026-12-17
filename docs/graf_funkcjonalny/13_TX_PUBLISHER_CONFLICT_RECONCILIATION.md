@@ -47,3 +47,14 @@ Jeżeli 0x0584 występuje w kolejce bez wejścia adaptera, szukać innego direct
 ## 5. Granica
 
 Nie zmieniać statusu „local change → observed frame in queue” na OPEN — to jest MEASURED. Nie nazywać jednak adaptera 0x0806E59C nadajnikiem tej ramki, dopóki caller/branch nie zostanie rozstrzygnięty. Brak nowego eksperymentu w tej sesji; canonical BIN nie został tu uruchomiony.
+
+## 6. Reconciliacja dodatkowych callerów kolejki na podstawie eksportu Ghidra
+
+Odczyt `analiza/firmware/FW2213TK-ghidra/decompiled.c` dostarcza częściowego kontekstu dla callsite `0x08056A1C`:
+
+- Callsite znajduje się w `FUN_08056A04`.
+- Funkcja tworzy obiekt kolejki przez `FUN_080571A4(1, 0, 3)`, zapisuje uchwyt do globalnego `DAT_08056AF8`, a następnie wywołuje `FUN_08057224(handle, 0, 0, 0)`.
+- Wywołanie przekazuje pusty wskaźnik danych i nie buduje rekordu CAN, nie ustawia StdId, PID ani command. Jest to inicjalizacyjny/sterujący use-case wspólnego prymitywu kolejki, a nie dowód producenta ramek CAN.
+- Drugi callsite `0x08056A44` jest sklasyfikowany w PASS 125 jako B.W do `0x08057224`; nie ma odpowiadającego mu ciała funkcji w `functions.txt` ani wystarczającego kontekstu dekompilacji. Pozostaje OPEN.
+
+**Korekta klasyfikacji:** oba adresy pozostają bez semantyki CAN. Dla `0x08056A1C` mamy negatywny dowód, że w widocznym caller body nie powstaje ramka CAN; dla `0x08056A44` nie ma jeszcze ciała do analizy. Nie łączyć ich z publisherem `0x0801117C` ani z kolejką `0x200244EC` wyłącznie na podstawie wspólnego callee.
