@@ -93,6 +93,18 @@ Dla monitora paliwa slot0 `0x08054104` odpowiada analizie alarmów 50/51; jego c
 **Ograniczenie:** base ctor rejestruje obiekt, ale obecna tabela nie dowodzi jeszcze, że RAM pointer z backupu/RE jest dokładnie tym samym `this` przekazanym w danym callsite. Nie należy traktować nieznanego RAM jako braku obiektu; to brak pełnego startup pointer trace.
 
 
+
+
+### Embedded pump instances in CWU1 and solar
+
+The active constructor bodies provide exact relative placement for generic pump subobjects:
+
+- Solar constructor runtime `0x0801FD78` (PROJECT `0x0800FD78`) constructs a generic pump at `this+0x24` via callsite PROJECT `0x0800FD8A`.
+- CWU1 constructor runtime `0x0801FD98` (PROJECT `0x0800FD98`) constructs two generic pumps at `this+0x24` and `this+0x3C`, via callsites PROJECT `0x0800FDB2` and `0x0800FDBA`.
+- Each child calls the generic pump constructor (runtime `0x080257A0`, PROJECT `0x080157A0`), which sets vtable `0x080A4508`; slot0 is runtime `0x0806967D` / PROJECT `0x0805967C`.
+
+This confirms the **relative object composition**. It does not yet prove the absolute RAM address of each parent `this), nor which concrete channel pointer is later stored in each pump object's `+0x08` field.
+
 ## 4. Obiekty funkcjonalne bez potwierdzonego scheduler registration
 
 Poniższe obiekty mają rozpoznane ticki i RAM, ale nie mają dowodu, że ich cykl życia używa globalnego schedulera. Ich tick może być wywoływany z innego managera lub przez ścieżkę bezpośrednią:
