@@ -841,7 +841,7 @@ Pliki: 3432 (dokumentów: 623, pozostałych: 2809).
 | `14_SERVICE_RESET_AND_PROFILE_AUDIT.md` | 14 — Reset, odzyskiwanie ustawień i profil sprzętowy | 5 KB |
 | `15_GRAPH_CONSISTENCY_AUDIT.md` | 15 — Audyt spójności grafu v2 i eksportów | 10 KB |
 | `16_AUDYT_NIEZALEZNY_2026-12-17.md` | Niezależny audyt grafu funkcjonalnego (2026-12-17) | 5 KB |
-| `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 13 KB |
+| `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 15 KB |
 
 ### `docs/zrzuty_karta_dev/przeglad_1do1/`
 
@@ -969,7 +969,7 @@ Pliki: 3432 (dokumentów: 623, pozostałych: 2809).
 | `data` | 7 | 702 KB | .json ×7 |
 | `docs` | 1 | 822 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
-| `docs/graf_funkcjonalny` | 15 | 285 KB | .csv ×9, .mmd ×4, .json ×2 |
+| `docs/graf_funkcjonalny` | 15 | 345 KB | .csv ×9, .mmd ×4, .json ×2 |
 | `docs/ikona` | 1 | 1640 KB | .png ×1 |
 | `docs/zrzuty_karta_dev` | 5 | 1368 KB | .png ×5 |
 | `docs/zrzuty_karta_dev/audyt_2026-12-07` | 7 | 558 KB | .png ×7 |
