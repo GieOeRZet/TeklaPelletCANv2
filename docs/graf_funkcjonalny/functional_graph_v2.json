@@ -413,7 +413,7 @@
     },
     {
       "id": "output_dispatch",
-      "label": "Warstwa kanałów wyjściowych → encoder RPDO (caller path OPEN)",
+      "label": "Warstwa kanałów wyjściowych → bufor ramki modułu → nadawca przy zmianie (G03: moduły rozszerzeń i kanały analogowe OPEN)",
       "layer": "transport"
     },
     {
@@ -2112,19 +2112,21 @@
       "from": "pump_channel",
       "to": "output_dispatch",
       "relation": "ENCODES_TO",
-      "confidence": "OPEN",
-      "validation": "STATIC",
-      "evidence": "docs/RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md §1; docs/RE_WYJSCIA_RPDO_2026-12-17.md",
-      "condition": "kanał wyjściowy → dispatcher/bit RPDO automatyki nieprześledzony"
+      "confidence": "STRONG",
+      "validation": "EMULATED",
+      "evidence": "19_SCIEZKA_WYJSC_KANALY: setter kanalu 0x0801F184 -> modul vtable 0x18 (0x0801E6D4) ustawia bit w buforze ramki; zgodnosc z pomiarem emulatora (pompa CWU/CO2: ramka 0x256)",
+      "condition": "kanał wyjściowy → dispatcher/bit RPDO automatyki nieprześledzony",
+      "notes": "Zamkniete 2026-12-17 (G03). Wyjatek: pompy CO3/CO4 sterowane kanalem analogowym (OPEN)."
     },
     {
       "from": "mixer_channel",
       "to": "output_dispatch",
       "relation": "ENCODES_TO",
-      "confidence": "OPEN",
-      "validation": "STATIC",
-      "evidence": "docs/RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md §2; docs/RE_WYJSCIA_RPDO_2026-12-17.md",
-      "condition": "kierunek 1/2 → bit RPDO automatyki nieprześledzony"
+      "confidence": "STRONG",
+      "validation": "EMULATED",
+      "evidence": "19_SCIEZKA_WYJSC_KANALY: kanal cyfrowy -> bajt/bit bufora ramki; mieszacze CO1..CO4 i powrotu zgodne z pomiarem (ramki 0x256/0x240/0x245)",
+      "condition": "kierunek 1/2 → bit RPDO automatyki nieprześledzony",
+      "notes": "Zamkniete 2026-12-17 (G03)."
     },
     {
       "from": "feeder_channel",
@@ -2133,7 +2135,8 @@
       "confidence": "OPEN",
       "validation": "STATIC",
       "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §7-10; docs/RE_WYJSCIA_RPDO_2026-12-17.md",
-      "condition": "kanał impulsowy podajnika → dispatcher/bit RPDO automatyki nieprześledzony"
+      "condition": "kanał impulsowy podajnika → dispatcher/bit RPDO automatyki nieprześledzony",
+      "notes": "Kanaly analogowe (podajniki): bufor +2*(id-0x20) w ramce modulu (0x0801E5FC); mapowanie wzgledem pomiaru ramek analogowych 0x356/0x456 niezweryfikowane (G03 OPEN)."
     },
     {
       "from": "blower_value",
@@ -2142,16 +2145,18 @@
       "confidence": "OPEN",
       "validation": "STATIC",
       "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §10; docs/RE_WYJSCIA_RPDO_2026-12-17.md",
-      "condition": "wartość dmuchawy → PWM/triac RPDO normalnej pracy; mapa testu nie wystarcza"
+      "condition": "wartość dmuchawy → PWM/triac RPDO normalnej pracy; mapa testu nie wystarcza",
+      "notes": "Dmuchawa/wentylator: kanal analogowy (0x0801E5FC), skalowanie id 0x28/0x29; pomiar 0x201/0x356/0x556; mapowanie niezweryfikowane (G03 OPEN)."
     },
     {
       "from": "output_dispatch",
       "to": "rpdo",
       "relation": "SERIALIZES_TO",
-      "confidence": "OPEN",
-      "validation": "STATIC",
-      "evidence": "docs/RE_WYJSCIA_RPDO_2026-12-17.md",
-      "condition": "brak odtworzonego normalnego call-chain encoder → CAN TX"
+      "confidence": "STRONG",
+      "validation": "EMULATED",
+      "evidence": "19_SCIEZKA_WYJSC_KANALY + 22_PUBLIKACJA_LOKALNA: 0x0801E816 porownuje bufor +0x100 z poprzednim, przy zmianie 0x0801E85A wola nadawce modulu i kopiuje 12 B",
+      "condition": "brak odtworzonego normalnego call-chain encoder → CAN TX",
+      "notes": "Zamkniete 2026-12-17: ramka wysylana przy zmianie bufora (nie okresowo)."
     },
     {
       "from": "scheduler_loop",
@@ -2271,10 +2276,11 @@
       "from": "cascade_demands",
       "to": "cascade_slave_demand",
       "relation": "ENCODES_AS_SDO",
-      "confidence": "OPEN",
-      "validation": "STATIC",
-      "evidence": "docs/RE_KASKADA_Z_KODU_2026-12-16.md §1,5; PASS 70",
-      "condition": "niepotwierdzona korelacja wartości per-boiler demand z 0x3004:01; PASS 70 zmierzył tylko wartość 0 w badanym stanie"
+      "confidence": "STRONG",
+      "validation": "EMULATED",
+      "evidence": "21_KASKADA_ZAPOTRZEBOWANIE_SDO + fwgraph_cascade_test.py: ramka 0x605..0x607 = 20 04 30 01 V; V = slave+4 = cascade+0x12",
+      "condition": "niepotwierdzona korelacja wartości per-boiler demand z 0x3004:01; PASS 70 zmierzył tylko wartość 0 w badanym stanie",
+      "notes": "Format i V=slave+4 zmierzone w emulatorze; zaleznosc V od poziomu i 0x2211 STATIC (test nie dyskryminuje - tick bufora nadpisuje 0x2211)."
     },
     {
       "from": "alarm_api",
@@ -2594,11 +2600,12 @@
       "from": "settings_recovery",
       "to": "parameter_manager",
       "relation": "RESTORES_LOCAL_SETTINGS",
-      "confidence": "OPEN",
+      "confidence": "STRONG",
       "validation": "STATIC",
-      "evidence": "docs/graf_funkcjonalny/14_SERVICE_RESET_AND_PROFILE_AUDIT.md",
+      "evidence": "20_ODZYSKIWANIE_USTAWIEN_POLLER: 0x08072B22 -> 0x08021812(rejestr, klucz, wartosc, 0, 1) wg typu rekordu 1..5",
       "condition": "panel-local mechanism; restore sequence and storage effects not traced",
-      "pid": "0x3722,0x3723"
+      "pid": "0x3722,0x3723",
+      "notes": "Odzyskiwanie = SDO upload wszystkich rekordow katalogu z node 4, 1 na tick (G07)."
     },
     {
       "from": "hardware_identity_config",
@@ -3062,17 +3069,19 @@
       "validation": "STATIC",
       "evidence": "docs/graf_funkcjonalny/14_SERVICE_RESET_AND_PROFILE_AUDIT.md §1.3-1.4",
       "condition": "PID name and local command classification identify intent; actual action handler not traced",
-      "pid": "0x3722"
+      "pid": "0x3722",
+      "notes": "Kto ustawia 0x3722=1 w UI (presenter 0x0803D4A4) pozostaje OPEN; handler ticku pollera znany (doc 20)."
     },
     {
       "from": "settings_recovery",
       "to": "settings_recovered_count",
       "relation": "UPDATES_RECOVERY_COUNT",
-      "confidence": "OPEN",
+      "confidence": "STRONG",
       "validation": "STATIC",
-      "evidence": "docs/graf_funkcjonalny/14_SERVICE_RESET_AND_PROFILE_AUDIT.md §1.4",
+      "evidence": "20_ODZYSKIWANIE_USTAWIEN_POLLER: 0x08072ADC..AE0 (++ po odpowiedzi SDO 0x584 ccs=2), 0x08072A64 (=0 po ~1 s)",
       "condition": "PID 0x3723 is named recovered count; exact writer and update semantics not traced",
-      "pid": "0x3723"
+      "pid": "0x3723",
+      "notes": "Zamkniete 2026-12-17 (G07)."
     },
     {
       "from": "settings_recovery",
@@ -3671,26 +3680,142 @@
       "address_base_evidence": "AUTO_STATIC_EVIDENCE"
     }
   ],
-  "known_gaps": [
-    "Scheduler: runtime membership is MEASURED/EMULATED for one deterministic post-boot snapshot: 228 unique instances, 54 vptr classes and 54 unique runtime tick targets; 146 instances have a known role and 82 remain unlabeled. This is not a maximum across all hardware configurations. Separately, the static constructor/vtable candidate inventory contains 54 raw BL/B.W references in 54 smallest function ranges (52 executed=1, 2 executed=0), 69 vptr-store candidates and 51 unique static slot0 targets. Constructor argument this→RAM and semantic roles remain OPEN for a subset of classes; outer caller of FUN_080147C8 is also OPEN.",
-    "CZĘŚCIOWO ZAMKNIĘTE (2026-12-17, doc 18): fwgraph.py daje mapę tick→PID R/W dla 228 instancji z testem prawdy; OPEN: wejścia spoza schedulera (CAN/UI/NVM), dostęp przez wartości zwracane z funkcji.",
-    "ZAMKNIĘTE W CZĘŚCI (2026-12-17, doc 19): kanał(vptr 0x080A1CA0, setter 0x0801F184)→moduł(vtable 0x18/0x24)→bufor ramki +0x100→nadawca przy zmianie; zgodność z pomiarem 8/10. OPEN: moduły rozszerzeń, skalowanie analogów, kanały analogowe pomp CO3/CO4.",
-    "Integracja bufora jako instancji listy agregatora kotła pozostaje INFERENCE, mimo że kaskada jawnie czyta stan i energię bufora.",
-    "ZAMKNIĘTE W CZĘŚCI (2026-12-17, doc 21): payload SDO 0x3004:01 do slave'a N = dolny bajt PID 0x2211 (bufor+0x6A) gdy 0x3519 >= poziom slave (0x3512..14), inaczej 7; nadawane co 1 s (przebieg 2 mod 10); odczyt 0x2001:01 co 10 przebiegów. Test emulatora potwierdza format i V=slave+4=7 (analiza/tools/fwgraph_cascade_test.py); OPEN: dyskryminacja poziom/0x2211 (tick bufora nadpisuje 0x2211), rola 0x200A/B/C (temp zdalna) w algorytmie poziomu.",
-    "ZAMKNIĘTE (2026-12-17, doc 22): trace MEASURED publisher 0x0802117C -> adapter 0x0807E59C (LR 0x080211DD) -> queue-send 0x08067224 (LR 0x0807E609), uchwyt [0x200244EC]=0x20004DE8; bramka adaptera: tylko gdy poller+9==0 && +0xA==1 albo StdId 0x604. Bramka potwierdzona w UiSession (fwgraph_gate_test.py): z RPDO 0 ramek, bez RPDO 7.",
-    "ZAMKNIĘTE W CZĘŚCI (2026-12-17, doc 20): handler = tick poller 0x080729FC (0x3722 → SDO upload req 0x604 do node 4, 1 parametr/tick), count writer = 0x08072ADC..AE0 (++) i 0x08072A64 (=0). OPEN: kto ustawia 0x3722=1 w UI (presenter 0x0803D4A4), rekord→flash.",
-    "Pełna relacja wszystkich 260 katalogowych PID do runtime keys/slots oraz znaczenie wszystkich sidecar class i guardów nie jest zakończona.",
-    "Pełny alarm catalog nie jest jeszcze połączony z wszystkimi producerami, kodami dynamicznymi, historią alarmów i widgetami UI; rejestr/API oraz główne interlocki kotła/palnika są rozpoznane.",
-    "Alarm history ring/presenter/ACK are closed, but PID 0x404E reset implementation, source-of-truth for next/count in all paths and exact RTC object pointer binding remain OPEN.",
-    "Factory reset request 0x0005 is triggered by PIN 6666 and a 23-code table, but the complete reset side effects are not traced; do not test on a live boiler. Hardware profile variant selection for 0x3500/0x3502/0x350B remains OPEN/CONFLICT.",
-    "Fuel-store monitor slot0 0x0806423C is scheduler-derived and produces alarms 150/151; exact object RAM and configured I/O channel pointer remain OPEN.",
-    "Of 54 raw base-ctor BL/B.W callsites in 54 smallest function ranges, 52 containing functions are marked executed=1 and two executed=0 (one NVM method and one CO1 constructor candidate). CO1 code lies inside a larger executed=1 cluster, but its smallest function boundary/entry call path is unresolved; do not infer that the constructor itself executed. 69 vptr-store candidates map to 51 unique slot0 targets; 67 candidate rows are in executed=1 functions. Exact this→RAM mapping and semantic labels for remaining slot0 methods remain OPEN.",
-    "CO1/runtime composition: four live CO-class parents and their absolute pump/mixer child addresses are reconciled in the RAM snapshot; the first parent is identified as CO1 at 0x200208EC. Static CO1 constructor code is known to construct pump at +0x30 and mixer at +0x48, but the constructor's indirect invocation/argument trace is not closed. Do not equate measured live membership with a proven constructor call chain.",
-    "SCHED-010 constructor correction: derived power PID constructor is PROJECT 0x080157D8 (RUNTIME 0x080257D8), not 0x08014850; it directly calls base ctor 0x08014824 with r1=30 at callsite 0x080157E2. Exact this→RAM 0x20020FEC remains OPEN.",
-    "Provider-backed scheduler crosswalk (2026-12-17): 61 timed writers and 48 parameter caches now have measured provider-pointer/selector groups. Nine provider objects are mapped to CAN IO nodes 0x40, 0x45, 0x46, 0x56/0x57, 0x78, 0x7A–0x7D. Cache selector→PID mappings are independently closed only for node 0x56 and node 0x45 (node 0x45 selector 3 remains unmapped); other module selector→PID mappings and exact business semantics of writer operations remain OPEN. Writer targets 0x200100E8/0x20010160 and 0x20021D20 are class-identified but not mapped to CAN node IDs."
-  ],
-  "graph_revision": 2,
+  "graph_revision": 3,
   "updated_from_commit": "3ce76e2a5ccb6f7c0fb94f188adba03cd8343c0e",
   "updated_at": "2026-12-17",
-  "update_summary": "Reconciled the existing subsystem, scheduler, TX, alarm, UI and settings reports on 2026-12-17; reduced known_gaps from 21 to 16 by merging duplicate entries and moving scope/negative findings out of the gap register. No graph edges or confidence levels changed."
+  "update_summary": "2026-12-17: zamkniete G06; czesciowo G01,G02,G03,G05,G07 (docs 18-22); krawedzie 51,52,55,67,94,134 podniesione z OPEN do STRONG; gap_register zastapil known_gaps; address_base dla adresow; edges_v2.csv, .mmd (full) i STATUS.md generowane przez analiza/tools/graph_export.py.",
+  "gap_register": [
+    {
+      "id": "G01",
+      "status": "PARTIAL",
+      "summary": "Scheduler: 228 instancji, 54 klasy (MEASURED, jedna migawka emulatora). Role klas: 21 z RE, 20 wnioskowanych z odcisku PID (scheduler_class_roles_v2.csv), 13 bez PID w tickach (OPEN). OPEN: outer caller petli 0x080247C8, czesc this->RAM konstruktorow, alternatywne konfiguracje.",
+      "docs": [
+        "08",
+        "18",
+        "scheduler_class_roles_v2.csv"
+      ]
+    },
+    {
+      "id": "G02",
+      "status": "PARTIAL",
+      "summary": "CZĘŚCIOWO ZAMKNIĘTE (2026-12-17, doc 18): fwgraph.py daje mapę tick→PID R/W dla 228 instancji z testem prawdy; OPEN: wejścia spoza schedulera (CAN/UI/NVM), dostęp przez wartości zwracane z funkcji.",
+      "docs": [
+        "18"
+      ]
+    },
+    {
+      "id": "G03",
+      "status": "PARTIAL",
+      "summary": "ZAMKNIĘTE W CZĘŚCI (2026-12-17, doc 19): kanał(vptr 0x080A1CA0, setter 0x0801F184)→moduł(vtable 0x18/0x24)→bufor ramki +0x100→nadawca przy zmianie; zgodność z pomiarem 8/10. OPEN: moduły rozszerzeń, skalowanie analogów, kanały analogowe pomp CO3/CO4.",
+      "docs": [
+        "19"
+      ]
+    },
+    {
+      "id": "G04",
+      "status": "OPEN",
+      "summary": "Integracja bufora jako instancji listy agregatora kotła pozostaje INFERENCE, mimo że kaskada jawnie czyta stan i energię bufora.",
+      "docs": [
+        "17"
+      ]
+    },
+    {
+      "id": "G05",
+      "status": "PARTIAL",
+      "summary": "ZAMKNIĘTE W CZĘŚCI (2026-12-17, doc 21): payload SDO 0x3004:01 do slave'a N = dolny bajt PID 0x2211 (bufor+0x6A) gdy 0x3519 >= poziom slave (0x3512..14), inaczej 7; nadawane co 1 s (przebieg 2 mod 10); odczyt 0x2001:01 co 10 przebiegów. Test emulatora potwierdza format i V=slave+4=7 (analiza/tools/fwgraph_cascade_test.py); OPEN: dyskryminacja poziom/0x2211 (tick bufora nadpisuje 0x2211), rola 0x200A/B/C (temp zdalna) w algorytmie poziomu.",
+      "docs": [
+        "21"
+      ]
+    },
+    {
+      "id": "G06",
+      "status": "CLOSED",
+      "summary": "ZAMKNIĘTE (2026-12-17, doc 22): trace MEASURED publisher 0x0802117C -> adapter 0x0807E59C (LR 0x080211DD) -> queue-send 0x08067224 (LR 0x0807E609), uchwyt [0x200244EC]=0x20004DE8; bramka adaptera: tylko gdy poller+9==0 && +0xA==1 albo StdId 0x604. Bramka potwierdzona w UiSession (fwgraph_gate_test.py): z RPDO 0 ramek, bez RPDO 7.",
+      "docs": [
+        "22"
+      ]
+    },
+    {
+      "id": "G07",
+      "status": "PARTIAL",
+      "summary": "ZAMKNIĘTE W CZĘŚCI (2026-12-17, doc 20): handler = tick poller 0x080729FC (0x3722 → SDO upload req 0x604 do node 4, 1 parametr/tick), count writer = 0x08072ADC..AE0 (++) i 0x08072A64 (=0). OPEN: kto ustawia 0x3722=1 w UI (presenter 0x0803D4A4), rekord→flash.",
+      "docs": [
+        "20"
+      ]
+    },
+    {
+      "id": "G08",
+      "status": "OPEN",
+      "summary": "Pełna relacja wszystkich 260 katalogowych PID do runtime keys/slots oraz znaczenie wszystkich sidecar class i guardów nie jest zakończona.",
+      "docs": [
+        "03",
+        "09"
+      ]
+    },
+    {
+      "id": "G09",
+      "status": "OPEN",
+      "summary": "Pełny alarm catalog nie jest jeszcze połączony z wszystkimi producerami, kodami dynamicznymi, historią alarmów i widgetami UI; rejestr/API oraz główne interlocki kotła/palnika są rozpoznane.",
+      "docs": [
+        "12"
+      ]
+    },
+    {
+      "id": "G10",
+      "status": "OPEN",
+      "summary": "Alarm history ring/presenter/ACK are closed, but PID 0x404E reset implementation, source-of-truth for next/count in all paths and exact RTC object pointer binding remain OPEN.",
+      "docs": [
+        "12"
+      ]
+    },
+    {
+      "id": "G11",
+      "status": "OPEN",
+      "summary": "Factory reset request 0x0005 is triggered by PIN 6666 and a 23-code table, but the complete reset side effects are not traced; do not test on a live boiler. Hardware profile variant selection for 0x3500/0x3502/0x350B remains OPEN/CONFLICT.",
+      "docs": [
+        "14"
+      ]
+    },
+    {
+      "id": "G12",
+      "status": "OPEN",
+      "summary": "Fuel-store monitor slot0 0x0806423C is scheduler-derived and produces alarms 150/151; exact object RAM and configured I/O channel pointer remain OPEN.",
+      "docs": [
+        "08"
+      ]
+    },
+    {
+      "id": "G13",
+      "status": "OPEN",
+      "summary": "Of 54 raw base-ctor BL/B.W callsites in 54 smallest function ranges, 52 containing functions are marked executed=1 and two executed=0 (one NVM method and one CO1 constructor candidate). CO1 code lies inside a larger executed=1 cluster, but its smallest function boundary/entry call path is unresolved; do not infer that the constructor itself executed. 69 vptr-store candidates map to 51 unique slot0 targets; 67 candidate rows are in executed=1 functions. Exact this→RAM mapping and semantic labels for remaining slot0 methods remain OPEN.",
+      "docs": [
+        "08"
+      ]
+    },
+    {
+      "id": "G14",
+      "status": "OPEN",
+      "summary": "CO1/runtime composition: four live CO-class parents and their absolute pump/mixer child addresses are reconciled in the RAM snapshot; the first parent is identified as CO1 at 0x200208EC. Static CO1 constructor code is known to construct pump at +0x30 and mixer at +0x48, but the constructor's indirect invocation/argument trace is not closed. Do not equate measured live membership with a proven constructor call chain.",
+      "docs": [
+        "08"
+      ]
+    },
+    {
+      "id": "G15",
+      "status": "OPEN",
+      "summary": "SCHED-010 constructor correction: derived power PID constructor is PROJECT 0x080157D8 (RUNTIME 0x080257D8), not 0x08014850; it directly calls base ctor 0x08014824 with r1=30 at callsite 0x080157E2. Exact this→RAM 0x20020FEC remains OPEN.",
+      "docs": [
+        "08"
+      ]
+    },
+    {
+      "id": "G16",
+      "status": "OPEN",
+      "summary": "Provider-backed scheduler crosswalk (2026-12-17): 61 timed writers and 48 parameter caches now have measured provider-pointer/selector groups. Nine provider objects are mapped to CAN IO nodes 0x40, 0x45, 0x46, 0x56/0x57, 0x78, 0x7A–0x7D. Cache selector→PID mappings are independently closed only for node 0x56 and node 0x45 (node 0x45 selector 3 remains unmapped); other module selector→PID mappings and exact business semantics of writer operations remain OPEN. Writer targets 0x200100E8/0x20010160 and 0x20021D20 are class-identified but not mapped to CAN node IDs.",
+      "docs": [
+        "08",
+        "07"
+      ]
+    }
+  ]
 }

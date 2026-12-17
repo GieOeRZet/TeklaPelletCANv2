@@ -1,5 +1,7 @@
 # Reconciliacja dowodów i rejestru luk grafu funkcjonalnego — 2026-12-17
 
+> **Uwaga o aktualności (2026-12-17):** ten dokument jest zapisem z chwili sporządzenia. Bieżące liczby, statusy luk i krawędzi: `docs/graf_funkcjonalny/STATUS.md` (generowany; obowiązuje w razie rozbieżności).
+
 **Zakres:** ponowne wykorzystanie wyłącznie dokumentacji i artefaktów już obecnych w repozytorium. Bez ponownej analizy binarki, bez uruchamiania narzędzi z katalogu `analiza/`, bez zmian firmware, kodu, narzędzi ani workflow. Zapis dotyczy wyłącznie `docs/graf_funkcjonalny/`.
 
 ## 1. Wynik
@@ -79,3 +81,6 @@ Pozostałe 16 pozycji zachowano jako OPEN. Nie zamieniono INFERENCE na STRONG an
 - Dokument deklaruje „bez uruchamiania narzędzi z `analiza/`” — zamknięcia w §2 są więc redakcyjne; weryfikację względem binarki wykonuje `verify_functional_graph.py`, nie ta macierz.
 - G01 (liczba instancji/klas) i G13 są już mierzalne z `scheduler_instances_v2.csv`; zostaje identyfikacja ról 33 klas — realizuje ją analizator statyczny (plan etap 2 w `docs/PLAN_GRAF_FUNKCJONALNY_2026-12-17.md`), co jednocześnie domknie G02.
 - Kolejność prac właściciela grafu: analizator R/W PID (G02/G01) → G03 → G05 → G06 → G07. Ostrzeżenie D1 (baza adresów) pozostaje do ujednolicenia.
+
+## 7. Zmiany statusu po sporządzeniu macierzy (2026-12-17, wieczór)
+G06 CLOSED (doc 22); PARTIAL: G01 (role 41/54 klas), G02 (doc 18), G03 (doc 19), G05 (doc 21), G07 (doc 20); pozostałe OPEN. Korekta §4: pozycje „Zamknięte” w §2 dla pompy/wyjść (G03) zostały od tego czasu potwierdzone kodem i pomiarem; krawędzie 51, 52, 55 (wyjścia), 67 (kaskada), 94, 134 (odzyskiwanie) podniesiono do STRONG. Zdanie „Model nie otrzymał nowych krawędzi ani wyższych confidence” dotyczyło tylko tej macierzy w chwili jej sporządzenia.

@@ -1,5 +1,7 @@
 # Graf funkcjonalny firmware Estyma FW2213TK — integracja warstw (2026-12-17)
 
+> **Uwaga o aktualności (2026-12-17):** ten dokument jest zapisem z chwili sporządzenia. Bieżące liczby, statusy luk i krawędzi: `docs/graf_funkcjonalny/STATUS.md` (generowany; obowiązuje w razie rozbieżności).
+
 Status: **WORK IN PROGRESS — NIE ZAMYKAĆ GRAFU**. Ten dokument scala wyłącznie krawędzie, dla których istnieje dowód w binarce, emulatorze lub pomiarze kotła. Brak krawędzi w grafie nie oznacza braku zależności w firmware. Nie utożsamiać kolejności sekcji z kolejnością wykonania.
 
 Firmware: `analiza/FW2213TK_kopia.bin`, SHA-256 `1d679d6810cfb44a4c1d862d67552b7220f3edeb3a2807f3067d46185d0c5071`, 2 031 616 B, RAW 0 -> runtime 0x08010000. Adresy poniżej są runtime, chyba że jawnie oznaczono inaczej.

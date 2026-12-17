@@ -1,5 +1,7 @@
 # 15 — Audyt spójności grafu v2 i eksportów
 
+> **Uwaga o aktualności (2026-12-17):** ten dokument jest zapisem z chwili sporządzenia. Bieżące liczby, statusy luk i krawędzi: `docs/graf_funkcjonalny/STATUS.md` (generowany; obowiązuje w razie rozbieżności).
+
 **Zakres:** walidacja modelu maszynowego, eksportów CSV, scheduler inventory i twierdzeń o dodatkowych callerach TX.  
 **Podstawa:** stan gałęzi przed tym audytem `568325c961aaba10ec98b0134d1d4cfec23482f6`; firmware SHA-256 bez zmian.
 

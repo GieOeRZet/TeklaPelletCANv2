@@ -1,0 +1,42 @@
+# STATUS grafu funkcjonalnego FW2213TK (GENEROWANY - nie edytowac)
+
+Generuje `analiza/tools/graph_export.py` z `functional_graph_v2.json` i CSV. W razie rozbieznosci z innymi raportami **obowiazuje ten plik** (raporty 02-22 sa zapisem historycznym z daty w nazwie).
+
+## Model
+- wezly: 106, krawedzie: 189
+- krawedzie wg confidence: INFERENCE=1, MEASURED=77, OPEN=8, STRONG=103
+- krawedzie wg validation: EMULATED=78, REAL_DEVICE=3, STATIC=108
+- adresy firmware wg bazy: project=72, runtime=53, unresolved=1
+
+## Scheduler (MEASURED, migawka emulatora)
+- instancje: 228, klasy: 54
+- role klas: INFERENCE_PID_NAMES=20, OPEN=13, RE_DOC=21
+
+## Mapa PID (STATIC, fwgraph.py)
+- PID wg statusu: NIE_WYSTEPUJE_W_TICKACH=234, READER_ONLY=249, WRITER+READER=135, WRITER_ONLY=37
+
+## Wyjscia
+- kanaly: 61 (cyfrowe 39, analogowe 22)
+
+## Rejestr luk (16): CLOSED=1, OPEN=10, PARTIAL=5
+
+| ID | status | skrot | dokumenty |
+|---|---|---|---|
+| G01 | PARTIAL | Scheduler: 228 instancji, 54 klasy (MEASURED, jedna migawka emulatora). Role klas: 21 z RE, 20 wnioskowanych z odcisku PID (scheduler_class_roles_v2.c | 08, 18, scheduler_class_roles_v2.csv |
+| G02 | PARTIAL | CZĘŚCIOWO ZAMKNIĘTE (2026-12-17, doc 18): fwgraph.py daje mapę tick→PID R/W dla 228 instancji z testem prawdy; OPEN: wejścia spoza schedulera (CAN/UI/ | 18 |
+| G03 | PARTIAL | ZAMKNIĘTE W CZĘŚCI (2026-12-17, doc 19): kanał(vptr 0x080A1CA0, setter 0x0801F184)→moduł(vtable 0x18/0x24)→bufor ramki +0x100→nadawca przy zmianie; zg | 19 |
+| G04 | OPEN | Integracja bufora jako instancji listy agregatora kotła pozostaje INFERENCE, mimo że kaskada jawnie czyta stan i energię bufora. | 17 |
+| G05 | PARTIAL | ZAMKNIĘTE W CZĘŚCI (2026-12-17, doc 21): payload SDO 0x3004:01 do slave'a N = dolny bajt PID 0x2211 (bufor+0x6A) gdy 0x3519 >= poziom slave (0x3512..1 | 21 |
+| G06 | CLOSED | ZAMKNIĘTE (2026-12-17, doc 22): trace MEASURED publisher 0x0802117C -> adapter 0x0807E59C (LR 0x080211DD) -> queue-send 0x08067224 (LR 0x0807E609), uc | 22 |
+| G07 | PARTIAL | ZAMKNIĘTE W CZĘŚCI (2026-12-17, doc 20): handler = tick poller 0x080729FC (0x3722 → SDO upload req 0x604 do node 4, 1 parametr/tick), count writer = 0 | 20 |
+| G08 | OPEN | Pełna relacja wszystkich 260 katalogowych PID do runtime keys/slots oraz znaczenie wszystkich sidecar class i guardów nie jest zakończona. | 03, 09 |
+| G09 | OPEN | Pełny alarm catalog nie jest jeszcze połączony z wszystkimi producerami, kodami dynamicznymi, historią alarmów i widgetami UI; rejestr/API oraz główne | 12 |
+| G10 | OPEN | Alarm history ring/presenter/ACK are closed, but PID 0x404E reset implementation, source-of-truth for next/count in all paths and exact RTC object poi | 12 |
+| G11 | OPEN | Factory reset request 0x0005 is triggered by PIN 6666 and a 23-code table, but the complete reset side effects are not traced; do not test on a live b | 14 |
+| G12 | OPEN | Fuel-store monitor slot0 0x0806423C is scheduler-derived and produces alarms 150/151; exact object RAM and configured I/O channel pointer remain OPEN. | 08 |
+| G13 | OPEN | Of 54 raw base-ctor BL/B.W callsites in 54 smallest function ranges, 52 containing functions are marked executed=1 and two executed=0 (one NVM method  | 08 |
+| G14 | OPEN | CO1/runtime composition: four live CO-class parents and their absolute pump/mixer child addresses are reconciled in the RAM snapshot; the first parent | 08 |
+| G15 | OPEN | SCHED-010 constructor correction: derived power PID constructor is PROJECT 0x080157D8 (RUNTIME 0x080257D8), not 0x08014850; it directly calls base cto | 08 |
+| G16 | OPEN | Provider-backed scheduler crosswalk (2026-12-17): 61 timed writers and 48 parameter caches now have measured provider-pointer/selector groups. Nine pr | 08, 07 |
+
+## Dokumenty numerowane: 21 (02 .. 22)

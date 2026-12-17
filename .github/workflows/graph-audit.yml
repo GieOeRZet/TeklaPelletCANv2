@@ -8,6 +8,7 @@ on:
       - "analiza/tools/verify_functional_graph.py"
       - "analiza/tools/fwgraph_inventory.py"
       - "analiza/tools/fwgraph.py"
+      - "analiza/tools/graph_export.py"
       - "analiza/tools/fwgraph_roles.py"
       - "analiza/tools/fwgraph_outputs.py"
       - "analiza/tools/test_fwgraph.py"
@@ -20,6 +21,7 @@ on:
       - "analiza/tools/verify_functional_graph.py"
       - "analiza/tools/fwgraph_inventory.py"
       - "analiza/tools/fwgraph.py"
+      - "analiza/tools/graph_export.py"
       - "analiza/tools/fwgraph_roles.py"
       - "analiza/tools/fwgraph_outputs.py"
       - "analiza/tools/test_fwgraph.py"
@@ -84,6 +86,8 @@ jobs:
         run: python3 analiza/tools/validate_functional_graph.py
       - name: Verify graph claims against the firmware binary and RAM snapshot
         run: python3 analiza/tools/verify_functional_graph.py
+      - name: Generated exports are current (mmd/STATUS/edges CSV)
+        run: python3 analiza/tools/graph_export.py --check
       - name: PID R/W analyzer - ground-truth test and reproducibility
         run: |
           python3 analiza/tools/test_fwgraph.py

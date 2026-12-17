@@ -6,18 +6,22 @@
 **SHA-256:** `1d679d6810cfb44a4c1d862d67552b7220f3edeb3a2807f3067d46185d0c5071`  
 **Tryb:** read-only względem firmware i urządzenia; zapisy dotyczą dokumentacji RE.
 
+> **Źródło prawdy dla liczb i luk: `STATUS.md` (generowany przez `analiza/tools/graph_export.py` z `functional_graph_v2.json` i CSV; CI sprawdza aktualność).** Raporty 02–22 są zapisem historycznym z daty w nazwie; gdy liczby się różnią, obowiązuje `STATUS.md`. Rejestr luk to `gap_register` w JSON (ID G01–G16, status OPEN/PARTIAL/CLOSED).
+
 ## Aktualny model v2
 
 - **106 węzłów, 189 relacji.**
-- Confidence: **97 STRONG, 77 MEASURED, 1 INFERENCE, 14 OPEN**.
-- Validation: **112 STATIC, 74 EMULATED, 3 REAL_DEVICE**.
+- Confidence: **103 STRONG, 77 MEASURED, 1 INFERENCE, 8 OPEN**.
+- Validation: **108 STATIC, 78 EMULATED, 3 REAL_DEVICE**.
 - 0 dangling edges; brak zduplikowanych ID węzłów.
 - Graf zachowuje rozróżnienie pomiędzy dowodem statycznym, pomiarem emulatorowym i pomiarem na prawdziwym kotle.
 
 Pliki bieżącego modelu:
 - `functional_graph_v2.json` — model maszynowy.
-- `functional_graph_v2.mmd` — diagram Mermaid.
-- `edges_v2.csv` — relacje do filtrowania.
+- `functional_graph_v2_full.mmd` — **pełny** diagram Mermaid (wszystkie węzły i krawędzie), GENEROWANY z JSON.
+- `functional_graph_v2.mmd` — ręcznie kuratorowany diagram poglądowy (skrót; nie zawiera wszystkich węzłów, nie jest źródłem liczb).
+- `edges_v2.csv` — relacje do filtrowania, GENEROWANY z JSON.
+- `STATUS.md` — GENEROWANY stan liczbowy i rejestr luk.
 - `functional_graph_v1.json`, `functional_graph_v1.mmd`, `edges_v1.csv` — poprzedni, zachowany baseline v1.
 - `scheduler_instances_v2.csv` i `scheduler_classes_v2.csv` — live instancje i agregacja 54 klas z RAM snapshot.
 - `scheduler_semantic_fields_v2.csv` — field-level crosswalk sześciu rozpoznanych klas; generowany i commitowany automatycznie przez workflow inventory.
@@ -129,7 +133,7 @@ Macierz `17_EVIDENCE_CLOSURE_MATRIX_2026-12-17.md` rozdziela:
 - częściowo zamknięte ścieżki, których nie wolno rozszerzać poza dostępny dowód;
 - 16 rzeczywistych luk wymagających nowego trace'u, mapowania lub analizy binarki.
 
-**Model nie otrzymał nowych krawędzi ani wyższych confidence.** Istniejące dokumenty nie zamykają normalnej ścieżki automatycznych wyjść ani pozostałych 16 luk. Szczegóły i minimalne dowody wymagane do ich zamknięcia: `17_EVIDENCE_CLOSURE_MATRIX_2026-12-17.md`.
+**Aktualizacja późniejsza tego samego dnia (docs 18–22):** nowa analiza binarki i pomiary zamknęły G06 oraz część G01/G02/G03/G05/G07; sześć krawędzi podniesiono z OPEN do STRONG (wyjścia kanał→bufor→RPDO, kaskada demand→SDO, odzyskiwanie ustawień). Aktualny status każdej luki: `STATUS.md`. Dowody wymagane do zamknięcia pozostałych: `17_EVIDENCE_CLOSURE_MATRIX_2026-12-17.md` (stan z chwili sporządzenia; statusy G-ID wg `STATUS.md`).
 
 ## Pelny inwentarz schedulera (2026-12-17, MEASURED na emulatorze)
 
@@ -137,7 +141,7 @@ Macierz `17_EVIDENCE_CLOSURE_MATRIX_2026-12-17.md` rozdziela:
 (`data/ui_model/graf/ram_after_boot.bin.gz`, generuje `analiza/tools/fwgraph_snapshot.py`, deterministyczna;
 tabela: `analiza/tools/fwgraph_inventory.py`). Wszystkie `reload`=1; adresy RUNTIME i PROJECT podane jawnie.
 Dostarcza 228 live wskaźników this, 54 grup vptr i agregację klas. Dla 13 statycznych pozycji scheduler_objects_v1.csv pozwala skorelować live RAM z vptr/slot0, ale nie zastępuje trace argumentu this w każdym callsite konstruktora.
-Runtime inventory: **228 instancji / 54 klasy / 54 slot0 targetów**. Ograniczenie: known_role jest wypełnione dla 146 instancji; 82 pozostają bez przypisania. Role_hint obejmuje 21 z 54 klas; 33 grup nadal wymagają analizy. Dwie duże grupy (61 writerów i 48 cache providera) mają już semantykę klasową, ale ich selector-to-PID mapping nadal wymaga odzyskania; pozostałe klasy pozostają w analizie.
+Runtime inventory: **228 instancji / 54 klasy / 54 slot0 targetów**. Role klas: 21 z RE, 20 wnioskowanych z odcisku PID (`scheduler_class_roles_v2.csv`), 13 bez PID w tickach (OPEN). (Wcześniejsza liczba „146 instancji z rolą / 33 klasy do analizy” była stanem sprzed analizatora PID.) Dwie duże grupy (61 writerów i 48 cache providera) mają już semantykę klasową, ale ich selector-to-PID mapping nadal wymaga odzyskania; pozostałe klasy pozostają w analizie.
 
 ## Mapa PID R/W z kodu (2026-12-17)
 `18_ANALIZATOR_PID_RW_2026-12-17.md`, `pid_rw_by_class_v2.csv`, `pid_readers_writers_v2.csv` — generuje `analiza/tools/fwgraph.py`, test `analiza/tools/test_fwgraph.py` (uruchamiany w CI `graph-audit`).
