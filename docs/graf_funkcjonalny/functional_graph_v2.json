@@ -414,6 +414,11 @@
       "label": "Menu row capability resolver · 0x0804C178",
       "layer": "ui",
       "firmware_address": "0x0804C178"
+    },
+    {
+      "id": "extra_tx_callers",
+      "label": "Additional TX queue callers · 0x08056A1C / 0x08056A44",
+      "layer": "transport"
     }
   ],
   "edges": [
@@ -1417,6 +1422,17 @@
       "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json:cascade_slaves; PASS 70",
       "condition": "kaskada enabled with 0x350C=2; SDO requests to nodes 5/6/7 observed",
       "pid": "0x350C"
+    },
+    {
+      "from": "extra_tx_callers",
+      "to": "tx_queue",
+      "relation": "DIRECT_CALLERS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-125-EXTRA-TX-CALLERS-NEGATIVE-CLOSURE-2026-11-23.md",
+      "condition": "0x08056A1C BL 0x08057224; 0x08056A44 B.W 0x08057224; outside established CAN-region path; PID/StdId/command semantics remain OPEN",
+      "firmware_address": "0x08056A1C,0x08056A44",
+      "ram": "0x200244EC"
     }
   ],
   "known_gaps": [
@@ -1432,7 +1448,8 @@
     "Pełny alarm catalog nie jest jeszcze połączony z wszystkimi producerami, kodami dynamicznymi, historią alarmów i widgetami UI; rejestr/API oraz główne interlocki kotła/palnika są rozpoznane.",
     "Local-change publisher FUN_0801117C builds 0x0584/0x42 and the frame is observed in TX queue, but the queue hook lacks PC/LR. Sink slot0 points to FUN_0806E59C, whose input filter requires 0x0604; acceptance/enqueue of the 0x0584 frame through this adapter is CONFLICT/OPEN.",
     "Alarm history ring/presenter/ACK are closed, but PID 0x404E reset implementation, source-of-truth for next/count in all paths and exact RTC object pointer binding remain OPEN.",
-    "Factory reset request 0x0005 is triggered by PIN 6666 and a 23-code table, but the complete reset side effects are not traced; do not test on a live boiler. Local settings recovery 0x3722/0x3723 and hardware profile variant selection remain OPEN/CONFLICT."
+    "Factory reset request 0x0005 is triggered by PIN 6666 and a 23-code table, but the complete reset side effects are not traced; do not test on a live boiler. Local settings recovery 0x3722/0x3723 and hardware profile variant selection remain OPEN/CONFLICT.",
+    "Direct TX queue callers 0x08056A1C and 0x08056A44 are confirmed but their message producer semantics are unknown; do not merge them into the parameter publication path."
   ],
   "graph_revision": 2,
   "updated_from_commit": "edf47ccd4b5ba4d42e5214d64bab61631e6c2df2"
