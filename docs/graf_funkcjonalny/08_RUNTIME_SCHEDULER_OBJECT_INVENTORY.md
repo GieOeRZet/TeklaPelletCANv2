@@ -93,20 +93,16 @@ Dla monitora paliwa slot0 `0x08054104` odpowiada analizie alarmów 50/51, ale je
 **Ograniczenie:** base ctor rejestruje obiekt, ale obecna tabela nie dowodzi jeszcze, że RAM pointer z backupu/RE jest dokładnie tym samym `this` przekazanym w danym callsite. Nie należy traktować nieznanego RAM jako braku obiektu; to brak pełnego startup pointer trace.
 
 
-## 4. Obiekty funkcjonalne, których nie wolno jeszcze utożsamiać z rejestracją schedulerową
+## 4. Obiekty funkcjonalne bez potwierdzonego scheduler registration
 
-Poniższe obiekty funkcjonalne są rozpoznane, ale nie mają potwierdzonego aktywnego scheduler registration chain. Ich tick może być wywoływany z innego managera lub przez ścieżkę bezpośrednią:
+Poniższe obiekty mają rozpoznane ticki i RAM, ale nie ma dowodu, że ich cykl życia używa globalnego schedulera. Nie należy ich dopisywać do listy schedulerowych instancji na podstawie samego istnienia ticka:
 
-| Obiekt | RAM | Tick/metoda znana z analizy | Czego brakuje |
+| Obiekt | RAM | Tick/metoda | Stan |
 |---|---:|---:|---|
-| CO1 | `0x200208EC` | `0x0806E3C4` | konstruktor, vtable, dowód rejestracji |
-| CWU1 | `0x20022148` | `0x08071D38` | konstruktor, vtable, dowód rejestracji |
-| Bufor | `0x20022090` | `0x080264F4` | konstruktor, vtable, dowód rejestracji |
-| Kocioł | `0x20020ED4` | `0x08068A68` | konstruktor, vtable, dowód rejestracji |
-| Palnik | `0x20020C4C` | `0x08062B0C` | konstruktor, vtable, dowód rejestracji |
-| Solar | nieustalony w tym rejestrze | `0x08073798` | instancja RAM, konstruktor, vtable, dowód rejestracji |
+| Kocioł | `0x20020ED4` | `0x08068A68` | OPEN — brak potwierdzonego base ctor / vtable slot0 / wpisu do listy |
+| Palnik | `0x20020C4C` | `0x08062B0C` | OPEN — tick sterowany z logiki kotła; scheduler registration niepotwierdzona |
 
-Nie oznacza to, że obiekty te nie są schedulerowane. Oznacza wyłącznie, że ich wpisu do listy schedulera nie wykazano jeszcze w przywołanych dowodach.
+CO1, CWU1, bufor, solar i fuel monitor są ujęte w tabeli klas z §3: ich slot0/vtable oraz raw constructor callsite są widoczne, ale constructor parent jest orphan/unexecuted. Z tego powodu pozostają OPEN, a nie potwierdzonymi scheduler instances.
 
 ## 5. Następna procedura enumeracji — bez zgadywania
 
@@ -133,7 +129,7 @@ Wynik ma być zapisany jako tabela maszynowa CSV/JSON z polami: `object_id, ram,
 ## 7. Źródła wewnętrzne
 
 - `docs/graf_funkcjonalny/scheduler_base_ctor_xrefs.csv` — 54 raw BL/B.W references to the scheduler base constructor, with containing function ranges.
-- `docs/graf_funkcjonalny/scheduler_vtable_candidates.csv` — 69 candidate vptr stores/slot0 pointers associated with those callsites; candidate classification, not a count of objects.
+- `docs/graf_funkcjonalny/scheduler_vtable_candidates.csv` — 69 candidate vptr stores/slot0 pointers associated with those callsites; candidate classification, not a count of objects.\n- `docs/graf_funkcjonalny/scheduler_objects_v1.csv` — 12 pozycji: 7 STRONG/STATIC i 5 OPEN/STATIC.
 
 - `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-17-PARAMETER-MANAGER-SCHEDULER-CLOSURE-2026-11-22.md`
 - `analiza/analiza_archiwum/FW2213TK-2026-11-22/AUTONOMOUS-PASS-76-RTC-SCHEDULER-CLOSURE-2026-11-23.md`
