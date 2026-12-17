@@ -18,7 +18,7 @@ Firmware: `analiza/FW2213TK_kopia.bin`, SHA-256 `1d679d6810cfb44a4c1d862d67552b7
 
 ```mermaid
 flowchart TD
-  SCHED["Global scheduler 0x200246E8 / 0x080147C8"] --> MGR["Parameter manager 0x20008D84: slot0 0x08010FCE"]\n  SCHED --> CH["CO1 0x0806E3C4 (slot0 po konstruktorze)"]\n  CANRX["CAN2 RX / FIFO0 / kolejka"] --> RXTASK["CanRxTask"]
+  SCHED["Global scheduler 0x200246E8 / 0x080147C8"] --> MGR["Parameter manager 0x20008D84: slot0 0x08010FCE"]\n  SCHED --> CO1TICK["CO1 slot0/tick 0x0806E3C4"]\n  CO1TICK --> CH["Obieg CO1"]\n  CANRX["CAN2 RX / FIFO0 / kolejka"] --> RXTASK["CanRxTask"]
   RXTASK --> DISPATCH["Dispatcher 0x08073B80"]
   DISPATCH --> MODS["Obiekty odbiorcze CAN (~30)"]
   MODS --> PARAMS["Rekordy / wartości PID w RAM"]
