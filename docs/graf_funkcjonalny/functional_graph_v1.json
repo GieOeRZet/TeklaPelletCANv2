@@ -1,1 +1,614 @@
-{"schema":"TeklaPelletCAN.FunctionalGraph/0.1","project":"GieOeRZet/TeklaPelletCANv2","branch":"ccr-be8a1bcb-5t76j0","base_commit":"4bc9506a26f05468b78be9d650befc56dee63280","firmware":"FW2213TK_kopia.bin","firmware_sha256":"1d679d6810cfb44a4c1d862d67552b7220f3edeb3a2807f3067d46185d0c5071","mode":"READ_ONLY","scope":"Pierwszy dowodowy przekrój ścieżki CAN/PDO → PID → logika odbiorników/kotła/palnika → kandydaci wyjść. Nie jest pełnym grafem wszystkich 2242 funkcji.","confidence_legend":{"MEASURED":"bezpośredni pomiar/obserwacja; validation mówi czy emulator czy urządzenie","STRONG":"wynika z odczytu kodu/dekompilacji i dokumentacji","INFERENCE":"wniosek pośredni; wymaga potwierdzenia","OPEN":"brak rozstrzygnięcia"},"validation_legend":{"STATIC":"analiza kodu/struktur/dokumentacji RE","EMULATED":"pomiar w emulatorze","REAL_DEVICE":"pomiar na fizycznym kotle"},"nodes":[{"id":"can_rx","label":"CAN2 / bxCAN 125 kbit/s","layer":"transport"},{"id":"pdo_rx","label":"PDO RX 0x180+n / 0x280+n / 0x380+n / 0x480+n","layer":"transport"},{"id":"io56","label":"CAN IO BIG node 0x56","ram":"0x20023F54"},{"id":"io45","label":"CAN IO 5 node 0x45","ram":"0x20021A40"},{"id":"pid_inputs","label":"PID wejściowe 0x2001, 0x215F, 0x2110, 0x2112, 0x2113, 0x2109...","layer":"data"},{"id":"season","label":"Sezon 0x0806EAC8 / 0x0806EAF0","layer":"logic","ram":"0x20024630"},{"id":"co1","label":"CO1 tick 0x0806E3C4","ram":"0x200208EC"},{"id":"cwu1","label":"CWU1 tick 0x08071D38","ram":"0x20022148"},{"id":"buffer","label":"Bufor tick 0x080264F4","ram":"0x20022090"},{"id":"solar","label":"Solar tick 0x08073798"},{"id":"co_demand","label":"Rekord CO1 aktywny/temp/moc; PID 0x22F5"},{"id":"cwu_demand","label":"Żądanie CWU 0x2111"},{"id":"buffer_demand","label":"Żądanie bufora 0x2211"},{"id":"aggregate","label":"Agregator odbiorników 0x08020CD2"},{"id":"boiler_setpoint","label":"Zadana kotła 0x2004"},{"id":"boiler","label":"Kocioł tick 0x08068A68","ram":"0x20020ED4"},{"id":"boiler_mode","label":"Mode palnika BO+0xF2: 0/1/2/3"},{"id":"burner","label":"Palnik tick 0x08062B0C","ram":"0x20020C4C"},{"id":"burner_selector","label":"Selektor stanów pelletu 0x08063240"},{"id":"burner_states","label":"Stany pelletu 0/1/2/5/6/7/8/10"},{"id":"power_pid","label":"Regulator mocy 0x0806926C / 0x08026310","ram":"0x20020FEC"},{"id":"power_out","label":"Moc palnika 0x4005 / BO+0x276"},{"id":"blower_logic","label":"Wyliczenie dmuchawy 0x08063F24"},{"id":"blower_value","label":"Wartość robocza dmuchawy BO+0x4E; korekta BO+0x156"},{"id":"feeder_logic","label":"Dozowanie paliwa ON/OFF z cyklu"},{"id":"feeder_channel","label":"Kanał podajnika palnika obiekt BO+0x30"},{"id":"pump_generic","label":"Sterownik pompy 0x0806967C"},{"id":"mixer_generic","label":"Sterownik mieszacza 0x08069428"},{"id":"pump_channel","label":"Kanał wyjściowy pompy"},{"id":"mixer_channel","label":"Kanał wyjściowy mieszacza"},{"id":"rpdo_test","label":"Mapa testów wyjść 22/22 (emulator)"},{"id":"rpdo","label":"CAN TX / RPDO 0x256/0x356/0x456/0x201/0x556"},{"id":"sdo_poll","label":"Poller PID 0x080629FC / CAN 0x604"},{"id":"sdo_reply","label":"Publikacje parametrów CAN 0x584"},{"id":"nvm","label":"NVM PID 0x3722/0x3723; flash 0x08008000/0x0800C000"},{"id":"solar_state","label":"Stan pompy solarnej 0x311C / status 0x3120"},{"id":"burner_real_validation","label":"Pomiar cyklu palnika HA 16–17.12.2026"},{"id":"co_real_validation","label":"Odczyt CO1 na kotle 16.12.2026"}],"edges":[{"from":"can_rx","to":"pdo_rx","relation":"RECEIVES","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_CAN_PANEL_PARAMETRY_2026-12-08.md §2","condition":"CAN2 FIFO0; filtr programowy","firmware_address":"0x0807F9F8"},{"from":"pdo_rx","to":"io56","relation":"DISPATCHES_TO","confidence":"MEASURED","validation":"EMULATED","evidence":"analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json","condition":"PDO2/3/4; node 0x56"},{"from":"pdo_rx","to":"io45","relation":"DISPATCHES_TO","confidence":"MEASURED","validation":"EMULATED","evidence":"analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json","condition":"PDO2/3/4; node 0x45"},{"from":"io56","to":"pid_inputs","relation":"WRITES","confidence":"MEASURED","validation":"EMULATED","evidence":"analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json","condition":"slot0→0x2001; slot3→0x215F; slot4→0x2110; slot6→0x226C","ram":"0x20023F54"},{"from":"io45","to":"pid_inputs","relation":"WRITES","confidence":"MEASURED","validation":"EMULATED","evidence":"analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json","condition":"slot0→0x3171; 1→0x2112; 2→0x2113; 5→0x2109; 6→0x2102; 7→0x2103; 8→0x2104; 9→0x3173","ram":"0x20021A40"},{"from":"pid_inputs","to":"season","relation":"READS","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_SEZON_I_TEMP_ZEWN_Z_KODU_2026-12-16.md §1-3","pid":"0x215F,0x3721","firmware_address":"0x0806EA62"},{"from":"season","to":"co1","relation":"GATES","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_OBIEG_CO_Z_KODU_2026-12-16.md §3; docs/RE_SEZON_I_TEMP_ZEWN_Z_KODU_2026-12-16.md §3","condition":"lato + konfiguracja obiegu; dodatkowe warunki częściowo OPEN","firmware_address":"0x0806EAF0"},{"from":"pid_inputs","to":"co1","relation":"READS","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_OBIEG_CO_Z_KODU_2026-12-16.md §1,3","pid":"0x215F,0x22C9,0x22CD,0x400C,0x22C5,0x22A1,0x2016,0x2166","firmware_address":"0x0806E4E4"},{"from":"co1","to":"co_demand","relation":"WRITES","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_OBIEG_CO_Z_KODU_2026-12-16.md §2","pid":"0x22F5,0x22AD,0x22B1","firmware_address":"0x0806E6DE"},{"from":"pid_inputs","to":"cwu1","relation":"READS","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_CWU_Z_KODU_2026-12-16.md §1-4","pid":"0x2110,0x2010,0x2012,0x2014,0x2212,0x2216,0x2218","firmware_address":"0x08071D38"},{"from":"season","to":"cwu1","relation":"GATES","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_CWU_Z_KODU_2026-12-16.md §4","pid":"0x3729","firmware_address":"0x0806EAF0"},{"from":"cwu1","to":"cwu_demand","relation":"WRITES","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_CWU_Z_KODU_2026-12-16.md §1,3","condition":"brak konfiguracji/ważnego pomiaru → 0x2111=7","pid":"0x2111","firmware_address":"0x08071E76"},{"from":"pid_inputs","to":"buffer","relation":"READS","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_BUFOR_Z_KODU_2026-12-16.md §1-4","pid":"0x2112,0x2113,0x3171,0x3172,0x3173","firmware_address":"0x080264F4"},{"from":"buffer","to":"buffer_demand","relation":"WRITES","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_BUFOR_Z_KODU_2026-12-16.md §3","pid":"0x2211","firmware_address":"0x080264F4"},{"from":"pid_inputs","to":"solar","relation":"READS","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_SOLAR_Z_KODU_2026-12-16.md §1-4","pid":"0x2109,0x2102,0x2103","firmware_address":"0x080737A8"},{"from":"solar","to":"solar_state","relation":"WRITES","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_SOLAR_Z_KODU_2026-12-16.md §2","pid":"0x311C,0x3120","firmware_address":"0x080737A8"},{"from":"co_demand","to":"aggregate","relation":"READS","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_PALNIK_Z_KODU_2026-12-16.md §6","pid":"0x22F5","firmware_address":"0x08020CD2"},{"from":"cwu_demand","to":"aggregate","relation":"READS","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_PALNIK_Z_KODU_2026-12-16.md §6; docs/RE_CWU_Z_KODU_2026-12-16.md §3","pid":"0x2111","firmware_address":"0x08020CD2"},{"from":"buffer_demand","to":"aggregate","relation":"READS","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_PALNIK_Z_KODU_2026-12-16.md §6; docs/RE_BUFOR_Z_KODU_2026-12-16.md §3","condition":"rekord bufora; spięcie konkretnej instancji z listą agregatora wymaga dalszej weryfikacji","pid":"0x2211","firmware_address":"0x08020CD2"},{"from":"aggregate","to":"boiler","relation":"COMPUTES_INPUT_FOR","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_PALNIK_Z_KODU_2026-12-16.md §6","condition":"program kotła 0/2 używa agregatu","firmware_address":"0x080690BA"},{"from":"boiler","to":"boiler_setpoint","relation":"WRITES","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_PALNIK_Z_KODU_2026-12-16.md §6","condition":"program 0..3; brak aktywnych odbiorników → 7; limity min/max","pid":"0x2004","firmware_address":"0x080690BA"},{"from":"boiler_setpoint","to":"boiler","relation":"READS","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_PALNIK_Z_KODU_2026-12-16.md §1","pid":"0x2004"},{"from":"boiler","to":"boiler_mode","relation":"WRITES","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_PALNIK_Z_KODU_2026-12-16.md §1","pid":"0x2001,0x2004,0x2005,0x2006,0x2007","firmware_address":"0x08068EE0"},{"from":"boiler_mode","to":"burner","relation":"CONTROLS","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_PALNIK_Z_KODU_2026-12-16.md §1-3","condition":"kocioł zapisuje mode do BO+0xF2","ram":"0x20020C4C+0xF2","firmware_address":"0x08068C72"},{"from":"burner","to":"burner_selector","relation":"CALLS","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_PALNIK_Z_KODU_2026-12-16.md §2-3","firmware_address":"0x08063240"},{"from":"burner_selector","to":"burner_states","relation":"SELECTS","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_PALNIK_Z_KODU_2026-12-16.md §3","condition":"pellet states 0,1,2,5,6,7,8,10"},{"from":"burner_states","to":"power_pid","relation":"GATES","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_REGULATOR_MOCY_Z_KODU_2026-12-16.md §1; docs/RE_PALNIK_Z_KODU_2026-12-16.md §10","condition":"regulator active in modulation state 5","firmware_address":"0x0806926C"},{"from":"power_pid","to":"power_out","relation":"WRITES","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_REGULATOR_MOCY_Z_KODU_2026-12-16.md §2-5","pid":"0x4006,0x4005","firmware_address":"0x08026310"},{"from":"power_out","to":"blower_logic","relation":"READS","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_CYKL_PALNIKA_POMIAR_2026-12-16.md §5; docs/RE_PALNIK_Z_KODU_2026-12-16.md §10","condition":"moc → krzywa dmuchawy; korekta 0x2273 i lambda BO+0x156","pid":"0x4005,0x2273,0x3605","firmware_address":"0x08063F24"},{"from":"blower_logic","to":"blower_value","relation":"WRITES","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_PALNIK_Z_KODU_2026-12-16.md §4,10","pid":"0x4007","firmware_address":"0x08063F24"},{"from":"burner_states","to":"feeder_logic","relation":"CONTROLS","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_PALNIK_Z_KODU_2026-12-16.md §7-10","firmware_address":"0x0806391C"},{"from":"feeder_logic","to":"feeder_channel","relation":"WRITES","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_PALNIK_Z_KODU_2026-12-16.md §7,9,10","condition":"automatyczne ON/OFF; PID 0x2295 jest wyłącznie testem wyjścia","pid":"0x226D","firmware_address":"0x0806391C"},{"from":"co1","to":"pump_generic","relation":"USES","confidence":"INFERENCE","validation":"STATIC","evidence":"docs/RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md §1; docs/RE_OBIEG_CO_Z_KODU_2026-12-16.md §4"},{"from":"pump_generic","to":"pump_channel","relation":"DRIVES_OUTPUT_CHANNEL","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md §1","firmware_address":"0x0806967C"},{"from":"co1","to":"mixer_generic","relation":"USES","confidence":"INFERENCE","validation":"STATIC","evidence":"docs/RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md §2"},{"from":"mixer_generic","to":"mixer_channel","relation":"DRIVES_OUTPUT_CHANNEL","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md §2","firmware_address":"0x08069428"},{"from":"rpdo_test","to":"rpdo","relation":"MAPS_TO","confidence":"MEASURED","validation":"EMULATED","evidence":"docs/RE_WYJSCIA_RPDO_2026-12-17.md","condition":"test mapping 22/22; not full automatic path","can":"0x256,0x356,0x456,0x201,0x556"},{"from":"sdo_poll","to":"can_rx","relation":"SENDS","confidence":"STRONG","validation":"STATIC","evidence":"docs/RE_CAN_PANEL_PARAMETRY_2026-12-08.md §2","pid":"655 PID","can":"0x604","firmware_address":"0x080629FC"},{"from":"sdo_reply","to":"can_rx","relation":"PUBLISHES","confidence":"MEASURED","validation":"EMULATED","evidence":"docs/RE_CAN_PANEL_PARAMETRY_2026-12-08.md §2","can":"0x584"},{"from":"boiler","to":"nvm","relation":"PERSISTS_TO","confidence":"OPEN","validation":"STATIC","evidence":"docs/PLAN_GRAF_FUNKCJONALNY_2026-12-17.md §2","pid":"0x3722,0x3723","can":"flash 0x08008000/0x0800C000"},{"from":"burner_real_validation","to":"burner_states","relation":"VALIDATES","confidence":"MEASURED","validation":"REAL_DEVICE","evidence":"docs/RE_CYKL_PALNIKA_POMIAR_2026-12-16.md; dodatek 2026-12-17","condition":"przejścia 7→1 (10 s), 1→2/7, 2→5 (120 s), 5→10 po watchdogu braku płomienia","pid":"0x2007,0x4005,0x2250,0x2001,0x2004"},{"from":"co_real_validation","to":"co_demand","relation":"VALIDATES","confidence":"MEASURED","validation":"REAL_DEVICE","evidence":"docs/RE_OBIEG_CO_Z_KODU_2026-12-16.md §1–2","condition":"0x22AD=27; 0x22B1=5; odczyt 0x22F5=32","pid":"0x22AD,0x22B1,0x22F5"}],"known_gaps":["Brak pełnego inwentarza ok. 227 obiektów planisty (RAM, klasa/vtable, tick).","Brak automatycznego R/W PID dla wszystkich ticków i ich callee.","Brak pełnego spięcia normalnej automatyki wyjść z bajtami RPDO; outputs_rpdo_map jest mapą testów wyjść.","param_push_changed 0x0802117C i pełne reguły publikacji 0x584 wymagają analizy.","Ścieżka NVM 0x3722/0x3723 i flash 0x08008000/0x0800C000 pozostaje OPEN.","Graf wywołań 2242 funkcji jest grafem CALLS, a nie grafem semantycznym.","PID-y 0x2295, 0x2283, 0x229D, 0x2296 i 0x214A..0x214D z mapy wyjść są PID-ami testów, nie normalnymi PID-ami roboczymi."]}
+{
+  "schema": "TeklaPelletCAN.FunctionalGraph/0.1",
+  "project": "GieOeRZet/TeklaPelletCANv2",
+  "branch": "ccr-be8a1bcb-5t76j0",
+  "base_commit": "4bc9506a26f05468b78be9d650befc56dee63280",
+  "firmware": "FW2213TK_kopia.bin",
+  "firmware_sha256": "1d679d6810cfb44a4c1d862d67552b7220f3edeb3a2807f3067d46185d0c5071",
+  "mode": "READ_ONLY",
+  "scope": "Pierwszy dowodowy przekrój ścieżki CAN/PDO → PID → logika odbiorników/kotła/palnika → kandydaci wyjść. Nie jest pełnym grafem wszystkich 2242 funkcji.",
+  "confidence_legend": {
+    "MEASURED": "bezpośredni pomiar/obserwacja; validation mówi czy emulator czy urządzenie",
+    "STRONG": "wynika z odczytu kodu/dekompilacji i dokumentacji",
+    "INFERENCE": "wniosek pośredni; wymaga potwierdzenia",
+    "OPEN": "brak rozstrzygnięcia"
+  },
+  "validation_legend": {
+    "STATIC": "analiza kodu/struktur/dokumentacji RE",
+    "EMULATED": "pomiar w emulatorze",
+    "REAL_DEVICE": "pomiar na fizycznym kotle"
+  },
+  "nodes": [
+    {
+      "id": "can_rx",
+      "label": "CAN2 / bxCAN 125 kbit/s",
+      "layer": "transport"
+    },
+    {
+      "id": "pdo_rx",
+      "label": "PDO RX 0x180+n / 0x280+n / 0x380+n / 0x480+n",
+      "layer": "transport"
+    },
+    {
+      "id": "io56",
+      "label": "CAN IO BIG node 0x56",
+      "ram": "0x20023F54"
+    },
+    {
+      "id": "io45",
+      "label": "CAN IO 5 node 0x45",
+      "ram": "0x20021A40"
+    },
+    {
+      "id": "pid_inputs",
+      "label": "PID wejściowe 0x2001, 0x215F, 0x2110, 0x2112, 0x2113, 0x2109...",
+      "layer": "data"
+    },
+    {
+      "id": "season",
+      "label": "Sezon 0x0806EAC8 / 0x0806EAF0",
+      "layer": "logic",
+      "ram": "0x20024630"
+    },
+    {
+      "id": "co1",
+      "label": "CO1 tick 0x0806E3C4",
+      "ram": "0x200208EC"
+    },
+    {
+      "id": "cwu1",
+      "label": "CWU1 tick 0x08071D38",
+      "ram": "0x20022148"
+    },
+    {
+      "id": "buffer",
+      "label": "Bufor tick 0x080264F4",
+      "ram": "0x20022090"
+    },
+    {
+      "id": "solar",
+      "label": "Solar tick 0x08073798"
+    },
+    {
+      "id": "co_demand",
+      "label": "Rekord CO1 aktywny/temp/moc; PID 0x22F5"
+    },
+    {
+      "id": "cwu_demand",
+      "label": "Żądanie CWU 0x2111"
+    },
+    {
+      "id": "buffer_demand",
+      "label": "Żądanie bufora 0x2211"
+    },
+    {
+      "id": "aggregate",
+      "label": "Agregator odbiorników 0x08020CD2"
+    },
+    {
+      "id": "boiler_setpoint",
+      "label": "Zadana kotła 0x2004"
+    },
+    {
+      "id": "boiler",
+      "label": "Kocioł tick 0x08068A68",
+      "ram": "0x20020ED4"
+    },
+    {
+      "id": "boiler_mode",
+      "label": "Mode palnika BO+0xF2: 0/1/2/3"
+    },
+    {
+      "id": "burner",
+      "label": "Palnik tick 0x08062B0C",
+      "ram": "0x20020C4C"
+    },
+    {
+      "id": "burner_selector",
+      "label": "Selektor stanów pelletu 0x08063240"
+    },
+    {
+      "id": "burner_states",
+      "label": "Stany pelletu 0/1/2/5/6/7/8/10"
+    },
+    {
+      "id": "power_pid",
+      "label": "Regulator mocy 0x0806926C / 0x08026310",
+      "ram": "0x20020FEC"
+    },
+    {
+      "id": "power_out",
+      "label": "Moc palnika 0x4005 / BO+0x276"
+    },
+    {
+      "id": "blower_logic",
+      "label": "Wyliczenie dmuchawy 0x08063F24"
+    },
+    {
+      "id": "blower_value",
+      "label": "Wartość robocza dmuchawy BO+0x4E; korekta BO+0x156"
+    },
+    {
+      "id": "feeder_logic",
+      "label": "Dozowanie paliwa ON/OFF z cyklu"
+    },
+    {
+      "id": "feeder_channel",
+      "label": "Kanał podajnika palnika obiekt BO+0x30"
+    },
+    {
+      "id": "pump_generic",
+      "label": "Sterownik pompy 0x0806967C"
+    },
+    {
+      "id": "mixer_generic",
+      "label": "Sterownik mieszacza 0x08069428"
+    },
+    {
+      "id": "pump_channel",
+      "label": "Kanał wyjściowy pompy"
+    },
+    {
+      "id": "mixer_channel",
+      "label": "Kanał wyjściowy mieszacza"
+    },
+    {
+      "id": "rpdo_test",
+      "label": "Mapa testów wyjść 22/22 (emulator)"
+    },
+    {
+      "id": "rpdo",
+      "label": "CAN TX / RPDO 0x256/0x356/0x456/0x201/0x556"
+    },
+    {
+      "id": "sdo_poll",
+      "label": "Poller PID 0x080629FC / CAN 0x604"
+    },
+    {
+      "id": "sdo_reply",
+      "label": "Publikacje parametrów CAN 0x584"
+    },
+    {
+      "id": "nvm",
+      "label": "NVM PID 0x3722/0x3723; flash 0x08008000/0x0800C000"
+    },
+    {
+      "id": "solar_state",
+      "label": "Stan pompy solarnej 0x311C / status 0x3120"
+    },
+    {
+      "id": "burner_real_validation",
+      "label": "Pomiar cyklu palnika HA 16–17.12.2026"
+    },
+    {
+      "id": "co_real_validation",
+      "label": "Odczyt CO1 na kotle 16.12.2026"
+    }
+  ],
+  "edges": [
+    {
+      "from": "can_rx",
+      "to": "pdo_rx",
+      "relation": "RECEIVES",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_CAN_PANEL_PARAMETRY_2026-12-08.md §2",
+      "condition": "CAN2 FIFO0; filtr programowy",
+      "firmware_address": "0x0807F9F8"
+    },
+    {
+      "from": "pdo_rx",
+      "to": "io56",
+      "relation": "DISPATCHES_TO",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json",
+      "condition": "PDO2/3/4; node 0x56"
+    },
+    {
+      "from": "pdo_rx",
+      "to": "io45",
+      "relation": "DISPATCHES_TO",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json",
+      "condition": "PDO2/3/4; node 0x45"
+    },
+    {
+      "from": "io56",
+      "to": "pid_inputs",
+      "relation": "WRITES",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json",
+      "condition": "slot0→0x2001; slot3→0x215F; slot4→0x2110; slot6→0x226C",
+      "ram": "0x20023F54"
+    },
+    {
+      "from": "io45",
+      "to": "pid_inputs",
+      "relation": "WRITES",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "analiza/analiza_archiwum/FW2213TK-2026-11-22/data/ui_model/live_sources.json",
+      "condition": "slot0→0x3171; 1→0x2112; 2→0x2113; 5→0x2109; 6→0x2102; 7→0x2103; 8→0x2104; 9→0x3173",
+      "ram": "0x20021A40"
+    },
+    {
+      "from": "pid_inputs",
+      "to": "season",
+      "relation": "READS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_SEZON_I_TEMP_ZEWN_Z_KODU_2026-12-16.md §1-3",
+      "pid": "0x215F,0x3721",
+      "firmware_address": "0x0806EA62"
+    },
+    {
+      "from": "season",
+      "to": "co1",
+      "relation": "GATES",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_OBIEG_CO_Z_KODU_2026-12-16.md §3; docs/RE_SEZON_I_TEMP_ZEWN_Z_KODU_2026-12-16.md §3",
+      "condition": "lato + konfiguracja obiegu; dodatkowe warunki częściowo OPEN",
+      "firmware_address": "0x0806EAF0"
+    },
+    {
+      "from": "pid_inputs",
+      "to": "co1",
+      "relation": "READS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_OBIEG_CO_Z_KODU_2026-12-16.md §1,3",
+      "pid": "0x215F,0x22C9,0x22CD,0x400C,0x22C5,0x22A1,0x2016,0x2166",
+      "firmware_address": "0x0806E4E4"
+    },
+    {
+      "from": "co1",
+      "to": "co_demand",
+      "relation": "WRITES",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_OBIEG_CO_Z_KODU_2026-12-16.md §2",
+      "pid": "0x22F5,0x22AD,0x22B1",
+      "firmware_address": "0x0806E6DE"
+    },
+    {
+      "from": "pid_inputs",
+      "to": "cwu1",
+      "relation": "READS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_CWU_Z_KODU_2026-12-16.md §1-4",
+      "pid": "0x2110,0x2010,0x2012,0x2014,0x2212,0x2216,0x2218",
+      "firmware_address": "0x08071D38"
+    },
+    {
+      "from": "season",
+      "to": "cwu1",
+      "relation": "GATES",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_CWU_Z_KODU_2026-12-16.md §4",
+      "pid": "0x3729",
+      "firmware_address": "0x0806EAF0"
+    },
+    {
+      "from": "cwu1",
+      "to": "cwu_demand",
+      "relation": "WRITES",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_CWU_Z_KODU_2026-12-16.md §1,3",
+      "condition": "brak konfiguracji/ważnego pomiaru → 0x2111=7",
+      "pid": "0x2111",
+      "firmware_address": "0x08071E76"
+    },
+    {
+      "from": "pid_inputs",
+      "to": "buffer",
+      "relation": "READS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_BUFOR_Z_KODU_2026-12-16.md §1-4",
+      "pid": "0x2112,0x2113,0x3171,0x3172,0x3173",
+      "firmware_address": "0x080264F4"
+    },
+    {
+      "from": "buffer",
+      "to": "buffer_demand",
+      "relation": "WRITES",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_BUFOR_Z_KODU_2026-12-16.md §3",
+      "pid": "0x2211",
+      "firmware_address": "0x080264F4"
+    },
+    {
+      "from": "pid_inputs",
+      "to": "solar",
+      "relation": "READS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_SOLAR_Z_KODU_2026-12-16.md §1-4",
+      "pid": "0x2109,0x2102,0x2103",
+      "firmware_address": "0x080737A8"
+    },
+    {
+      "from": "solar",
+      "to": "solar_state",
+      "relation": "WRITES",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_SOLAR_Z_KODU_2026-12-16.md §2",
+      "pid": "0x311C,0x3120",
+      "firmware_address": "0x080737A8"
+    },
+    {
+      "from": "co_demand",
+      "to": "aggregate",
+      "relation": "READS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §6",
+      "pid": "0x22F5",
+      "firmware_address": "0x08020CD2"
+    },
+    {
+      "from": "cwu_demand",
+      "to": "aggregate",
+      "relation": "READS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §6; docs/RE_CWU_Z_KODU_2026-12-16.md §3",
+      "pid": "0x2111",
+      "firmware_address": "0x08020CD2"
+    },
+    {
+      "from": "buffer_demand",
+      "to": "aggregate",
+      "relation": "READS",
+      "confidence": "INFERENCE",
+      "validation": "STATIC",
+      "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §6; docs/RE_BUFOR_Z_KODU_2026-12-16.md §3",
+      "condition": "rekord bufora; spięcie konkretnej instancji z listą agregatora wymaga dalszej weryfikacji",
+      "pid": "0x2211",
+      "firmware_address": "0x08020CD2",
+      "notes": "Bufor publikuje żądanie 0x2211, a agregator czyta listę odbiorników; przynależność konkretnej instancji bufora do listy używanej przez kocioł nie została jeszcze potwierdzona."
+    },
+    {
+      "from": "aggregate",
+      "to": "boiler",
+      "relation": "COMPUTES_INPUT_FOR",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §6",
+      "condition": "program kotła 0/2 używa agregatu",
+      "firmware_address": "0x080690BA"
+    },
+    {
+      "from": "boiler",
+      "to": "boiler_setpoint",
+      "relation": "WRITES",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §6",
+      "condition": "program 0..3; brak aktywnych odbiorników → 7; limity min/max",
+      "pid": "0x2004",
+      "firmware_address": "0x080690BA"
+    },
+    {
+      "from": "boiler_setpoint",
+      "to": "boiler",
+      "relation": "READS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §1",
+      "pid": "0x2004"
+    },
+    {
+      "from": "boiler",
+      "to": "boiler_mode",
+      "relation": "WRITES",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §1",
+      "pid": "0x2001,0x2004,0x2005,0x2006,0x2007",
+      "firmware_address": "0x08068EE0"
+    },
+    {
+      "from": "boiler_mode",
+      "to": "burner",
+      "relation": "CONTROLS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §1-3",
+      "condition": "kocioł zapisuje mode do BO+0xF2",
+      "ram": "0x20020C4C+0xF2",
+      "firmware_address": "0x08068C72"
+    },
+    {
+      "from": "burner",
+      "to": "burner_selector",
+      "relation": "CALLS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §2-3",
+      "firmware_address": "0x08063240"
+    },
+    {
+      "from": "burner_selector",
+      "to": "burner_states",
+      "relation": "SELECTS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §3",
+      "condition": "pellet states 0,1,2,5,6,7,8,10"
+    },
+    {
+      "from": "burner_states",
+      "to": "power_pid",
+      "relation": "GATES",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_REGULATOR_MOCY_Z_KODU_2026-12-16.md §1; docs/RE_PALNIK_Z_KODU_2026-12-16.md §10",
+      "condition": "regulator active in modulation state 5",
+      "firmware_address": "0x0806926C"
+    },
+    {
+      "from": "power_pid",
+      "to": "power_out",
+      "relation": "WRITES",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_REGULATOR_MOCY_Z_KODU_2026-12-16.md §2-5",
+      "pid": "0x4006,0x4005",
+      "firmware_address": "0x08026310"
+    },
+    {
+      "from": "power_out",
+      "to": "blower_logic",
+      "relation": "READS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_CYKL_PALNIKA_POMIAR_2026-12-16.md §5; docs/RE_PALNIK_Z_KODU_2026-12-16.md §10",
+      "condition": "moc → krzywa dmuchawy; korekta 0x2273 i lambda BO+0x156",
+      "pid": "0x4005,0x2273,0x3605",
+      "firmware_address": "0x08063F24"
+    },
+    {
+      "from": "blower_logic",
+      "to": "blower_value",
+      "relation": "WRITES",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §4,10",
+      "pid": "0x4007",
+      "firmware_address": "0x08063F24"
+    },
+    {
+      "from": "burner_states",
+      "to": "feeder_logic",
+      "relation": "CONTROLS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §7-10",
+      "firmware_address": "0x0806391C"
+    },
+    {
+      "from": "feeder_logic",
+      "to": "feeder_channel",
+      "relation": "WRITES",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_PALNIK_Z_KODU_2026-12-16.md §7,9,10",
+      "condition": "automatyczne ON/OFF; PID 0x2295 jest wyłącznie testem wyjścia",
+      "pid": "0x226D",
+      "firmware_address": "0x0806391C"
+    },
+    {
+      "from": "co1",
+      "to": "pump_generic",
+      "relation": "USES",
+      "confidence": "INFERENCE",
+      "validation": "STATIC",
+      "evidence": "docs/RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md §1; docs/RE_OBIEG_CO_Z_KODU_2026-12-16.md §4"
+    },
+    {
+      "from": "pump_generic",
+      "to": "pump_channel",
+      "relation": "DRIVES_OUTPUT_CHANNEL",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md §1",
+      "firmware_address": "0x0806967C"
+    },
+    {
+      "from": "co1",
+      "to": "mixer_generic",
+      "relation": "USES",
+      "confidence": "INFERENCE",
+      "validation": "STATIC",
+      "evidence": "docs/RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md §2"
+    },
+    {
+      "from": "mixer_generic",
+      "to": "mixer_channel",
+      "relation": "DRIVES_OUTPUT_CHANNEL",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md §2",
+      "firmware_address": "0x08069428"
+    },
+    {
+      "from": "rpdo_test",
+      "to": "rpdo",
+      "relation": "MAPS_TO",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/RE_WYJSCIA_RPDO_2026-12-17.md",
+      "condition": "test mapping 22/22; not full automatic path",
+      "can": "0x256,0x356,0x456,0x201,0x556"
+    },
+    {
+      "from": "sdo_poll",
+      "to": "can_rx",
+      "relation": "SENDS",
+      "confidence": "STRONG",
+      "validation": "STATIC",
+      "evidence": "docs/RE_CAN_PANEL_PARAMETRY_2026-12-08.md §2",
+      "pid": "655 PID",
+      "can": "0x604",
+      "firmware_address": "0x080629FC"
+    },
+    {
+      "from": "sdo_reply",
+      "to": "can_rx",
+      "relation": "PUBLISHES",
+      "confidence": "MEASURED",
+      "validation": "EMULATED",
+      "evidence": "docs/RE_CAN_PANEL_PARAMETRY_2026-12-08.md §2",
+      "can": "0x584"
+    },
+    {
+      "from": "boiler",
+      "to": "nvm",
+      "relation": "PERSISTS_TO",
+      "confidence": "OPEN",
+      "validation": "STATIC",
+      "evidence": "docs/PLAN_GRAF_FUNKCJONALNY_2026-12-17.md §2",
+      "pid": "0x3722,0x3723",
+      "can": "flash 0x08008000/0x0800C000"
+    },
+    {
+      "from": "burner_real_validation",
+      "to": "burner_states",
+      "relation": "VALIDATES",
+      "confidence": "MEASURED",
+      "validation": "REAL_DEVICE",
+      "evidence": "docs/RE_CYKL_PALNIKA_POMIAR_2026-12-16.md; dodatek 2026-12-17",
+      "condition": "przejścia 7→1 (10 s), 1→2/7, 2→5 (120 s), 5→10 po watchdogu braku płomienia",
+      "pid": "0x2007,0x4005,0x2250,0x2001,0x2004"
+    },
+    {
+      "from": "co_real_validation",
+      "to": "co_demand",
+      "relation": "VALIDATES",
+      "confidence": "MEASURED",
+      "validation": "REAL_DEVICE",
+      "evidence": "docs/RE_OBIEG_CO_Z_KODU_2026-12-16.md §1–2",
+      "condition": "0x22AD=27; 0x22B1=5; odczyt 0x22F5=32",
+      "pid": "0x22AD,0x22B1,0x22F5"
+    }
+  ],
+  "known_gaps": [
+    "Brak pełnego inwentarza ok. 227 obiektów planisty (RAM, klasa/vtable, tick).",
+    "Brak automatycznego R/W PID dla wszystkich ticków i ich callee.",
+    "Brak pełnego spięcia normalnej automatyki wyjść z bajtami RPDO; outputs_rpdo_map jest mapą testów wyjść.",
+    "param_push_changed 0x0802117C i pełne reguły publikacji 0x584 wymagają analizy.",
+    "Ścieżka NVM 0x3722/0x3723 i flash 0x08008000/0x0800C000 pozostaje OPEN.",
+    "Graf wywołań 2242 funkcji jest grafem CALLS, a nie grafem semantycznym.",
+    "PID-y 0x2295, 0x2283, 0x229D, 0x2296 i 0x214A..0x214D z mapy wyjść są PID-ami testów, nie normalnymi PID-ami roboczymi."
+  ]
+}
