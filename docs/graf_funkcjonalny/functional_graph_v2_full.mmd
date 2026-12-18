@@ -261,7 +261,7 @@ flowchart LR
   flash_state -->|COMMITS_TO S| provider_flash_store
   provider -->|INITIALIZES_FLASH_STATE S| flash_state
   home_ui -->|PRESENTS_LOCAL_COUNT S| settings_recovered_count
-  settings_recovery_command -.->|TRIGGERS_LOCAL_RECOVERY I| settings_recovery
+  settings_recovery_command -->|TRIGGERS_LOCAL_RECOVERY S| settings_recovery
   settings_recovery -->|UPDATES_RECOVERY_COUNT S| settings_recovered_count
   settings_recovery -.->|MAY_RESTORE_FROM O| provider_flash_store
   scheduler_loop -->|INCREMENTS S| scheduler_tick_counter
