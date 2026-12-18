@@ -43,3 +43,7 @@ Dla progów slave ustawionych różnie, np. `0x3512=2`, `0x3513=3`, `0x3514=4`:
 Dodatkowo sprawdzać jednocześnie `buffer+0x6A`, `cascade+0x12`, `slave+4` oraz bajt V w ramce. To rozdziela: źródło demand, porównanie poziomu, zapis pola slave i serializację SDO.
 
 **Status:** jest to protokół testu, nie wynik pomiaru. Nie oznaczać G05 jako zamkniętej przed wykonaniem macierzy. Rola temperatur `0x200A/B/C` w algorytmie poziomu pozostaje osobnym pytaniem.
+
+## Wynik macierzy rozdzielającej (2026-12-18, MEASURED w emulatorze)
+`analiza/tools/fwgraph_cascade_matrix.py`: progi slave `0x3512/13/14 = 2/3/4`, master `0x3511=1`, `0x350C=1`; demand ∈ {85, 95} × poziom ∈ {1..5}. Wartości `buffer+0x6A` (PID `0x2211`) i `0x3519` wymuszone haczykiem kodu **dokładnie po kroku `0x08020530`** (adres `0x080204CA`), więc tick bufora nie może ich nadpisać (poprawka względem pierwszego testu). **Wynik: 30/30 zgodnych** — V w ramce `20 04 30 01 V 00 00 00` do `0x605/0x606/0x607` = demand, gdy poziom ≥ próg slave (2/3/4), inaczej 7; zmiana demand 85↔95 przenosi się 1:1 do V. To dowodzi: źródło V = `buffer+0x6A`, porównanie poziomu `≥` (bez znaku), serializacja SDO.
+**Ograniczenie:** wymuszenie jest wstrzyknięciem w punkcie porównania, nie „naturalnym” wyliczeniem żądania przez wejścia bufora (to ogniwo jest opisane statycznie w `RE_BUFOR_Z_KODU_2026-12-16.md` i nie było tu uruchamiane end-to-end). Rola `0x200A/B/C` w algorytmie poziomu pozostaje otwarta.

@@ -3729,7 +3729,7 @@
     {
       "id": "G05",
       "status": "PARTIAL",
-      "summary": "PARTIAL; formuła demand→SDO jest statycznie odtworzona, ale istniejący test nie rozdziela poziomu od PID 0x2211, bo tick bufora nadpisuje wymuszenie. Wymagany test macierzowy: naturalne demand 85/95 × poziom poniżej/równy progowi; potwierdzić buffer+0x6A, cascade+0x12, slave+4 i payload. Rola 0x200A/B/C w algorytmie poziomu nadal OPEN.",
+      "summary": "PARTIAL; formuła demand→SDO jest statycznie odtworzona, ale istniejący test nie rozdziela poziomu od PID 0x2211, bo tick bufora nadpisuje wymuszenie. Wymagany test macierzowy: naturalne demand 85/95 × poziom poniżej/równy progowi; potwierdzić buffer+0x6A, cascade+0x12, slave+4 i payload. Rola 0x200A/B/C w algorytmie poziomu nadal OPEN. [2026-12-18] Macierz demand{85,95}xpoziom{1..5} z wymuszeniem po kroku 0x08020530: 30/30 zgodne (V=demand gdy poziom>=prog, inaczej 7; doc 21, fwgraph_cascade_matrix.py, MEASURED). OPEN: naturalne wyliczenie żądania bufora end-to-end i rola 0x200A/B/C.",
       "docs": [
         "21"
       ]
