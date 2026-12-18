@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3475 (dokumentów: 643, pozostałych: 2832).
+Pliki: 3473 (dokumentów: 641, pozostałych: 2832).
 
 ## Dokumenty (.md, .txt)
 
@@ -749,8 +749,6 @@ Pliki: 3475 (dokumentów: 643, pozostałych: 2832).
 | `KARTA_MODERN_ZGODNOSC.md` | Karta modern: tabela zgodnosci z RE / karta classic | 15 KB |
 | `KARTA_POKRYCIE_RE.md` | Karta classic: pokrycie danych RE (element z inwentarza -> jest / brak / rozbiezny) | 31 KB |
 | `KLUCZE_ZAMIAST_PID.md` | Klucze zamiast PID-ów (decyzja właściciela 2026-12-07) | 14 KB |
-| `MAPA_REPO.md` | Mapa repozytorium (generowana: `python3 tools/gen_repo_map.py`) | (ta mapa) |
-| `MAPA_REPO.md` | Mapa repozytorium (generowana: `python3 tools/gen_repo_map.py`) | (ta mapa) |
 | `MAPA_REPO.md` | Mapa repozytorium (generowana: `python3 tools/gen_repo_map.py`) | (ta mapa) |
 | `OBSLUGA_INT_MCP2515.md` | Obsluga przerwania INT i diagnostyki MCP2515 (firmware ESP) | 6 KB |
 | `PARAMETRY_NIEOBECNE.md` | Parametry nieobecne w kotle (ABSENT) - opis dla klientów | 6 KB |
