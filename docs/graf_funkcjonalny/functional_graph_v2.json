@@ -3069,12 +3069,12 @@
       "from": "settings_recovery_command",
       "to": "settings_recovery",
       "relation": "TRIGGERS_LOCAL_RECOVERY",
-      "confidence": "STRONG",
+      "confidence": "INFERENCE",
       "validation": "EMULATED",
-      "evidence": "33_USTAWIENIE_0x3722_Z_UI: wiersz KONFIGURACJA #23 (klucz 0x133, przełącznik) + ramka 0x584 42 22 37 01 01 (write_frames.json, MEASURED); bramka poller+0x10 z 0x0804C21C",
+      "evidence": "33_USTAWIENIE_0x3722_Z_UI: wiersz KONFIGURACJA #23 generuje ramke 0x584 42 22 37 01 01 (write_frames.json, MEASURED); zapis do storage 0x20024674 i wywolanie ticku nie sa sledzone statycznie",
       "condition": "PID name and local command classification identify intent; actual action handler not traced",
       "pid": "0x3722",
-      "notes": "Zamkniete 2026-12-18 (G07)."
+      "notes": "Statyczny lancuch callback 0x0133 -> storage OPEN (G07 PARTIAL)."
     },
     {
       "from": "settings_recovery",
@@ -3744,13 +3744,8 @@
     },
     {
       "id": "G07",
-<<<<<<< HEAD
-      "status": "CLOSED",
-      "summary": "ZAMKNIĘTE (2026-12-18, doc 20+33): handler = tick pollera 0x080729FC; count writer 0x08072ADC..AE0/0x08072A64; źródło ustawienia 0x3722 = wiersz #23 listy KONFIGURACJA (przełącznik, ramka 0x584 42 22 37 01 01 zmierzona); SDO tylko gdy poller+0x10==1 (poziom dostępu panelu != 0, PIN-handler 0x0804C21C).",
-=======
       "status": "PARTIAL",
-      "summary": "PARTIAL; handler pollera 0x080729FC i writer licznika 0x3723 są zamknięte. UI: panel key 0x0133/PID 0x3722 to element command/switch (indeks 23 listy KONFIGURACJA, level_min=1). Presenter 0x0803D4A4 należy do 0x3723/key 0x0134, nie dowodzi zapisu 0x3722. Ogólny UI writer 0x08047212→0x08021812 jest znany, ale touch/callback elementu 0x0133→zapis 1 do 0x20024674 pozostaje OPEN; mapowanie rekord→flash także OPEN.",
->>>>>>> 8e4eee8b21674d59448e34f0a8a7ba36a6b53b8a
+      "summary": "PARTIAL; handler pollera 0x080729FC i writer licznika 0x3723 są zamknięte. UI: panel key 0x0133/PID 0x3722 to element command/switch (indeks 23 listy KONFIGURACJA, level_min=1). Presenter 0x0803D4A4 należy do 0x3723/key 0x0134, nie dowodzi zapisu 0x3722. Ogólny UI writer 0x08047212→0x08021812 jest znany, ale touch/callback elementu 0x0133→zapis 1 do 0x20024674 pozostaje OPEN; mapowanie rekord→flash także OPEN. Dodatkowo (doc 33): wiersz #23 listy KONFIGURACJA zapisuje przez UI ramkę 0x584 '42 22 37 01 01' (write_frames.json, MEASURED w emulatorze), a SDO odzyskiwania wychodzi tylko gdy poller+0x10==1 (poziom dostępu panelu != 0, PIN-handler 0x0804C21C). OPEN: statyczny łańcuch touch/callback elementu 0x0133 -> zapis 1 do 0x20024674 oraz rekord->flash.",
       "docs": [
         "20",
         "33"

@@ -11,7 +11,7 @@
 ## Aktualny model v2
 
 - **106 węzłów, 189 relacji.**
-- Confidence: **108 STRONG, 77 MEASURED, 4 OPEN**.
+- Confidence: **107 STRONG, 77 MEASURED, 1 INFERENCE, 4 OPEN**.
 - Validation: **105 STATIC, 81 EMULATED, 3 REAL_DEVICE**.
 - 0 dangling edges; brak zduplikowanych ID węzłów.
 - Graf zachowuje rozróżnienie pomiędzy dowodem statycznym, pomiarem emulatorowym i pomiarem na prawdziwym kotle.
@@ -191,10 +191,8 @@ Każdy węzeł/krawędź z `firmware_address` ma teraz `address_base` (`runtime`
 ## Zewnętrzny wołający schedulera (G01, 2026-12-17)
 `32_ZEWNETRZNY_WOLAJACY_SCHEDULERA_2026-12-17.md` — zadanie RTOS 0x08072C94.
 
-<<<<<<< HEAD
 ## Źródło 0x3722 w UI (G07, 2026-12-18)
 `33_USTAWIENIE_0x3722_Z_UI_2026-12-18.md`.
-=======
 
 ## Aktualizacja pełnej analizy — dokumenty 23–32 (2026-12-17)
 
@@ -214,4 +212,3 @@ Dalsze rozstrzygnięcia i korekty:
 - G05: dotychczasowy test nie rozdziela wpływu poziomu i żądania bufora; protokół rozstrzygający opisano w doc 21, bez przypisywania mu wyniku pomiarowego.
 
 Nie zmieniać statusów G05/G07/G09 na CLOSED bez wykonania brakujących trace'ów/testów. `STATUS.md` pozostaje źródłem prawdy o statusach i liczbach.
->>>>>>> 8e4eee8b21674d59448e34f0a8a7ba36a6b53b8a

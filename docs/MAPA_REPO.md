@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3477 (dokumentów: 643, pozostałych: 2834).
+Pliki: 3473 (dokumentów: 641, pozostałych: 2832).
 
 ## Dokumenty (.md, .txt)
 
@@ -859,8 +859,6 @@ Pliki: 3477 (dokumentów: 643, pozostałych: 2834).
 | `32_ZEWNETRZNY_WOLAJACY_SCHEDULERA_2026-12-17.md` | 32. Zewnętrzny wołający pętli schedulera: zadanie RTOS sterujące (G01) — 2026-12-17 | 2 KB |
 | `33_USTAWIENIE_0x3722_Z_UI_2026-12-18.md` | 33. Kto ustawia `0x3722` („Start settings recovery”) — UI (G07) — 2026-12-18 | 2 KB |
 | `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 22 KB |
-| `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 22 KB |
-| `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 22 KB |
 | `STATUS.md` | STATUS grafu funkcjonalnego FW2213TK (GENEROWANY - nie edytowac) | 4 KB |
 
 ### `docs/zrzuty_karta_dev/przeglad_1do1/`
@@ -989,7 +987,7 @@ Pliki: 3477 (dokumentów: 643, pozostałych: 2834).
 | `data` | 7 | 702 KB | .json ×7 |
 | `docs` | 1 | 822 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
-| `docs/graf_funkcjonalny` | 28 | 987 KB | .csv ×19, .mmd ×5, .json ×4 |
+| `docs/graf_funkcjonalny` | 26 | 655 KB | .csv ×19, .mmd ×5, .json ×2 |
 | `docs/ikona` | 1 | 1640 KB | .png ×1 |
 | `docs/zrzuty_karta_dev` | 5 | 1368 KB | .png ×5 |
 | `docs/zrzuty_karta_dev/audyt_2026-12-07` | 7 | 558 KB | .png ×7 |
