@@ -191,5 +191,27 @@ Każdy węzeł/krawędź z `firmware_address` ma teraz `address_base` (`runtime`
 ## Zewnętrzny wołający schedulera (G01, 2026-12-17)
 `32_ZEWNETRZNY_WOLAJACY_SCHEDULERA_2026-12-17.md` — zadanie RTOS 0x08072C94.
 
+<<<<<<< HEAD
 ## Źródło 0x3722 w UI (G07, 2026-12-18)
 `33_USTAWIENIE_0x3722_Z_UI_2026-12-18.md`.
+=======
+
+## Aktualizacja pełnej analizy — dokumenty 23–32 (2026-12-17)
+
+Bieżący rejestr G01–G16 i liczniki po tych analizach znajduje się wyłącznie w generowanym `STATUS.md`. Dokumenty 23–32 zamykają kolejne obszary:
+- G08: PID katalogu ↔ rekord runtime ↔ sidecar/guard;
+- G10: reset pamięci alarmów i wskaźnik RTC;
+- G11: kody/presety i wybór oczekiwanych modułów CAN po stronie panelu;
+- G12: obiekt monitora magazynu paliwa i kanały wejść/wyjścia;
+- G13–G15: trace konstruktorów i powiązania `this→RAM`;
+- G01: zewnętrzne zadanie RTOS wywołujące scheduler;
+- G02: użycie PID w całej binarce;
+- G16: kanały wejściowe/wyjściowe i ich moduły CAN.
+
+Dalsze rozstrzygnięcia i korekty:
+- G07: `0x0803D4A4` jest presenter setterem `0x3723`, nie dowodem ustawiania `0x3722`; patrz doc 20.
+- G09: trzy nierozstrzygnięte kody `raise` są w callsite'ach `0x0806E928/0x0806E9A6/0x0806E9F4` funkcji `0x0806E834`; patrz doc 25.
+- G05: dotychczasowy test nie rozdziela wpływu poziomu i żądania bufora; protokół rozstrzygający opisano w doc 21, bez przypisywania mu wyniku pomiarowego.
+
+Nie zmieniać statusów G05/G07/G09 na CLOSED bez wykonania brakujących trace'ów/testów. `STATUS.md` pozostaje źródłem prawdy o statusach i liczbach.
+>>>>>>> 8e4eee8b21674d59448e34f0a8a7ba36a6b53b8a

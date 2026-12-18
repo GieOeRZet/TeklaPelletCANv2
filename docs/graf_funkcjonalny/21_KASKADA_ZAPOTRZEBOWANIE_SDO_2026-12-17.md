@@ -18,3 +18,28 @@ Korelacja **STATIC zamknięta**: wartość w payloadzie SDO `0x3004:01` do slave
 
 **Test emulatorowy** (`analiza/tools/fwgraph_cascade_test.py`, MEASURED, tylko emulator): ramki `0x605..0x607` mają dokładnie postać `20 04 30 01 V 00 00 00`; przy `0x350C=0` V=0 (slave+4 niezainicjalizowane), przy `0x350C=1` V=7 (= `0x2211` bez zapotrzebowania), `V` w ramkach = `slave+4` = `cascade+0x12`. **Nierozstrzygnięte testem:** zależność od poziomu i od wartości `0x2211` — tick bufora przepisuje `0x2211` w każdym przebiegu przed tickiem kaskady, więc wymuszenie (55) nie wygrywa (V pozostaje 7); rozróżnienie wymaga symulacji rzeczywistego zapotrzebowania bufora. Zachowanie offline slave: tylko znacznik `0x4E16` (brak gałęzi pomijającej wysyłkę — z kodu).
 Nazwa PID `0x2211` w katalogu pusta; interpretację biznesową (zadana dla slave'ów) oznaczam jako INFERENCE.
+
+
+## Test rozstrzygający wpływ poziomu i PID 0x2211 — 2026-12-17
+
+Dotychczasowy `fwgraph_cascade_test.py` **nie rozstrzyga** zależności demand↔poziom. Skrypt wymusza `0x2211=55` przed kolejnymi `wait(50)`, ale tick bufora zapisuje PID ponownie przed tickiem kaskady. W badanym przebiegu naturalna wartość pozostaje 7. Wynik potwierdza format SDO i transfer `slave+4 → payload`, nie wpływ PID 0x2211 na wynik.
+
+### Warunki testu
+
+1. Wyłącznie emulator. Ustawić `0x350C=1`, `0x351A=3`, aktywne odpowiedzi/heartbeat modułów wymagane do utrzymania schedulera.
+2. Nie wymuszać PID `0x2211` przez `set_local` w każdej iteracji. Doprowadzić bufor do naturalnego żądania przez jego własne wejścia i tick.
+3. Dla aktywnego bufora: `0x2107=1`, statusy czujników bufora `this+0xA6=1` i `this+0xA7=1`; warunek startu ładowania `0x2112 < 10·0x2280`. Przy `0x2115=65` i `0x299B=20` oczekiwana wartość żądania wynosi 85. Przed testem potwierdzić, że `buffer+0x6A` i rekord PID `0x2211` faktycznie zawierają 85.
+4. Kontrolować `0x3519` **po kroku** `0x08020530`, na granicy przed pętlą wyjść w `0x080204A4`, albo doprowadzić krok kaskady do żądanego poziomu przez jego wejścia. Samo ustawienie PID `0x3519` przed tickiem nie wystarcza, bo krok może je nadpisać.
+5. Przechwycić ramki SDO download do node 5/6/7: StdId `0x605/0x606/0x607`, payload `20 04 30 01 V 00 00 00`; testować w fazie nadawania (przebieg ≡ 2 mod 10).
+
+### Macierz rozdzielająca zmienne
+
+Dla progów slave ustawionych różnie, np. `0x3512=2`, `0x3513=3`, `0x3514=4`:
+- demand 85, poziom poniżej progu → V=7;
+- demand 85, poziom równy progowi → V=85;
+- demand 95, poziom równy progowi → V=95;
+- demand 95, poziom poniżej progu → V=7.
+
+Dodatkowo sprawdzać jednocześnie `buffer+0x6A`, `cascade+0x12`, `slave+4` oraz bajt V w ramce. To rozdziela: źródło demand, porównanie poziomu, zapis pola slave i serializację SDO.
+
+**Status:** jest to protokół testu, nie wynik pomiaru. Nie oznaczać G05 jako zamkniętej przed wykonaniem macierzy. Rola temperatur `0x200A/B/C` w algorytmie poziomu pozostaje osobnym pytaniem.

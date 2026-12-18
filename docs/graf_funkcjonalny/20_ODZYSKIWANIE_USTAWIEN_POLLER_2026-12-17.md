@@ -15,5 +15,18 @@ Klucz z bajtów 4–5 ramki, podindeks bajt 6 musi być 1; klucze `0x3722/0x3723
 
 ## Wnioski
 - „Odzyskiwanie ustawień” to **odczyt SDO wszystkich parametrów katalogu z węzła 4 (sterownik kotła) do panelu**, 1 parametr/0,1 s; `0x3722` jest flagą startu (czyszczona po końcu listy), `0x3723` licznikiem odebranych odpowiedzi (zerowany po zakończeniu).
-- G07 zamknięte w części: **action handler = tick poller `0x080729FC`**, **count writer = `0x08072ADC..AE0` (++) i `0x08072A64` (=0)**, źródło rekordów = katalog parametrów `poller+0x18` (rekordy 0x2C). Otwarte: kto ustawia `0x3722=1` (UI: presenter `0x0803D4A4` — dowód wcześniejszy), mapowanie rekord→flash (patrz G08) i zakres: czy po stronie węzła 4 odpowiedź wymaga uprawnień.
+- G07 zamknięte w części: **action handler = tick poller `0x080729FC`**, **count writer = `0x08072ADC..AE0` (++) i `0x08072A64` (=0)**, źródło rekordów = katalog parametrów `poller+0x18` (rekordy 0x2C). Otwarte: bezpośredni callback UI ustawiający `0x3722=1`, mapowanie rekord→flash (patrz G08) i zakres: czy po stronie węzła 4 odpowiedź wymaga uprawnień.
 - Dla ESP/klientów: wywołanie tego mechanizmu nadaje na magistrali SDO do węzła 4 (nie uruchamiać na prawdziwym kotle bez właściciela — zapis do rejestru panelu, nie do kotła, ale generuje ruch).
+
+
+## Reconciliacja UI command 0x3722 — 2026-12-17 (korekta)
+
+Wcześniejsza wzmianka łącząca ustawienie `0x3722=1` z presenter setterem `0x0803D4A4` była błędna i zostaje wycofana.
+
+Dowody z warstwy UI:
+- `lists.json`, lista `0x10|KONFIGURACJA|inst1`, indeks 23: panel key `0x0133`, PID `0x3722`, `mode=command`, `kind=switch`, `level_min=1`.
+- `home_presenter_keys.txt`: key `0x0133` → PID `0x3722`; key `0x0134` → PID `0x3723`.
+- `presenter_map.csv`: setter `0x0803D4A4` występuje dla PID `0x3723` / key `0x0134` (site `0x08042028`). Nie jest dowodem zapisu PID `0x3722`.
+- `PARAMETER-CAN-GRAPH-ATTACK-01-2026-11-22.md` §5 potwierdza ogólny tor zapisu UI do lokalnego RAM: PROJECT `0x08037212 → 0x08011812` (RUNTIME `0x08047212 → 0x08021812`), z 33 callerami UI. Ten dowód nie wiąże jeszcze konkretnego elementu listy `0x0133` z konkretnym callerem ani nie potwierdza wartości przekazanej przy dotknięciu.
+ 
+**Wniosek:** ekran, pozycja, panel key i ogólny silnik zapisu są rozpoznane. Bezpośredni łańcuch touch/callback elementu `0x0133` → ogólny writer → zapis wartości 1 do `poller+0x08` (`0x20024674`) pozostaje OPEN. Nie przypisywać go do `0x0803D4A4`.
