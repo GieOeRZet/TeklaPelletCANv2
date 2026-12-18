@@ -3069,12 +3069,12 @@
       "from": "settings_recovery_command",
       "to": "settings_recovery",
       "relation": "TRIGGERS_LOCAL_RECOVERY",
-      "confidence": "OPEN",
-      "validation": "STATIC",
-      "evidence": "docs/graf_funkcjonalny/14_SERVICE_RESET_AND_PROFILE_AUDIT.md §1.3-1.4",
+      "confidence": "STRONG",
+      "validation": "EMULATED",
+      "evidence": "33_USTAWIENIE_0x3722_Z_UI: wiersz KONFIGURACJA #23 (klucz 0x133, przełącznik) + ramka 0x584 42 22 37 01 01 (write_frames.json, MEASURED); bramka poller+0x10 z 0x0804C21C",
       "condition": "PID name and local command classification identify intent; actual action handler not traced",
       "pid": "0x3722",
-      "notes": "Kto ustawia 0x3722=1 w UI (presenter 0x0803D4A4) pozostaje OPEN; handler ticku pollera znany (doc 20)."
+      "notes": "Zamkniete 2026-12-18 (G07)."
     },
     {
       "from": "settings_recovery",
@@ -3744,10 +3744,11 @@
     },
     {
       "id": "G07",
-      "status": "PARTIAL",
-      "summary": "ZAMKNIĘTE W CZĘŚCI (2026-12-17, doc 20): handler = tick poller 0x080729FC (0x3722 → SDO upload req 0x604 do node 4, 1 parametr/tick), count writer = 0x08072ADC..AE0 (++) i 0x08072A64 (=0). OPEN: kto ustawia 0x3722=1 w UI (presenter 0x0803D4A4), rekord→flash.",
+      "status": "CLOSED",
+      "summary": "ZAMKNIĘTE (2026-12-18, doc 20+33): handler = tick pollera 0x080729FC; count writer 0x08072ADC..AE0/0x08072A64; źródło ustawienia 0x3722 = wiersz #23 listy KONFIGURACJA (przełącznik, ramka 0x584 42 22 37 01 01 zmierzona); SDO tylko gdy poller+0x10==1 (poziom dostępu panelu != 0, PIN-handler 0x0804C21C).",
       "docs": [
-        "20"
+        "20",
+        "33"
       ]
     },
     {

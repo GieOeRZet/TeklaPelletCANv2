@@ -11,8 +11,8 @@
 ## Aktualny model v2
 
 - **106 węzłów, 189 relacji.**
-- Confidence: **107 STRONG, 77 MEASURED, 5 OPEN**.
-- Validation: **106 STATIC, 80 EMULATED, 3 REAL_DEVICE**.
+- Confidence: **108 STRONG, 77 MEASURED, 4 OPEN**.
+- Validation: **105 STATIC, 81 EMULATED, 3 REAL_DEVICE**.
 - 0 dangling edges; brak zduplikowanych ID węzłów.
 - Graf zachowuje rozróżnienie pomiędzy dowodem statycznym, pomiarem emulatorowym i pomiarem na prawdziwym kotle.
 
@@ -190,3 +190,6 @@ Każdy węzeł/krawędź z `firmware_address` ma teraz `address_base` (`runtime`
 
 ## Zewnętrzny wołający schedulera (G01, 2026-12-17)
 `32_ZEWNETRZNY_WOLAJACY_SCHEDULERA_2026-12-17.md` — zadanie RTOS 0x08072C94.
+
+## Źródło 0x3722 w UI (G07, 2026-12-18)
+`33_USTAWIENIE_0x3722_Z_UI_2026-12-18.md`.
