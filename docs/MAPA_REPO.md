@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3478 (dokumentów: 644, pozostałych: 2834).
+Pliki: 3479 (dokumentów: 645, pozostałych: 2834).
 
 ## Dokumenty (.md, .txt)
 
@@ -861,6 +861,7 @@ Pliki: 3478 (dokumentów: 644, pozostałych: 2834).
 | `33_USTAWIENIE_0x3722_Z_UI_2026-12-18.md` | 33. Kto ustawia `0x3722` („Start settings recovery”) — UI (G07) — 2026-12-18 | 3 KB |
 | `34_AUDYT_POCHODZENIA_2026-12-21.md` | 34. Audyt pochodzenia dokumentów 19–33 (2026-12-21) | 3 KB |
 | `35_PORWNANIE_Z_ESTYMA_RE_FLOW_GRAF_2026-12-21.md` | 35. Porównanie z `estyma_re/docs/FLOW_GRAF.md` (2026-12-21) | 4 KB |
+| `36_WERYFIKACJA_ODCZYTAMI_Z_KOTLA_2026-12-21.md` | 36. Weryfikacja wniosków grafu odczytami z prawdziwego kotła (2026-12-21, wyłącznie odczyt) | 2 KB |
 | `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 22 KB |
 | `STATUS.md` | STATUS grafu funkcjonalnego FW2213TK (GENEROWANY - nie edytowac) | 4 KB |
 
