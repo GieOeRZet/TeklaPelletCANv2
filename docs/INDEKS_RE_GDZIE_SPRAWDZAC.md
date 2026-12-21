@@ -106,3 +106,4 @@ Czas podajnika (PID `0x226D`) w karcie classic był pokazywany, gdy sama wartoś
 | **Kto ustawia 0x3722: wiersz KONFIGURACJA #23 „Kopiuj nastawy z innego sterownika”, bramka dostępu poller+0x10** | `graf_funkcjonalny/33_USTAWIENIE_0x3722_Z_UI_2026-12-18.md` |
 | **Co w dokumentach grafu 19–33 jest nowe, a co powtórzone (audyt pochodzenia)** | `graf_funkcjonalny/34_AUDYT_POCHODZENIA_2026-12-21.md` |
 | Wnioski z grafu dla ESP/klientów (bramka adaptera, ruch SDO panelu, kaskada) | `docs/GRAF_WNIOSKI_DLA_ESP_2026-12-21.md` |
+| **Porównanie naszego grafu z estyma_re FLOW_GRAF (zgodności, nowe wskazówki)** | `graf_funkcjonalny/35_PORWNANIE_Z_ESTYMA_RE_FLOW_GRAF_2026-12-21.md` |

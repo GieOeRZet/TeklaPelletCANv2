@@ -215,3 +215,6 @@ Nie zmieniać statusów G05/G07/G09 na CLOSED bez wykonania brakujących trace'�
 
 ## Audyt pochodzenia (2026-12-21)
 `34_AUDYT_POCHODZENIA_2026-12-21.md` — co w dokumentach 19–33 było już znane, a co nowe.
+
+## Porównanie z estyma_re FLOW_GRAF (2026-12-21)
+`35_PORWNANIE_Z_ESTYMA_RE_FLOW_GRAF_2026-12-21.md`.

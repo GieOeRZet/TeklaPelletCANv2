@@ -742,7 +742,7 @@ Pliki: 3477 (dokumentów: 643, pozostałych: 2834).
 | `GRAF_WNIOSKI_DLA_ESP_2026-12-21.md` | Wnioski z grafu funkcjonalnego dla bramki ESP i klientów (2026-12-21) | 2 KB |
 | `HANDOFF_2026-12-10.md` | Przekazanie sesji (2026-12-10) | 22 KB |
 | `HA_ABSENT.md` | Ukrywanie nieobecnych parametrow: Home Assistant i WWW lite | 2 KB |
-| `INDEKS_RE_GDZIE_SPRAWDZAC.md` | Indeks RE: gdzie sprawdzać, zanim zmienimy zachowanie | 13 KB |
+| `INDEKS_RE_GDZIE_SPRAWDZAC.md` | Indeks RE: gdzie sprawdzać, zanim zmienimy zachowanie | 14 KB |
 | `INSTRUKCJA_BUDOWY_NIEZALEZNEJ.md` | Instrukcja: jak złożyć własną aplikację / oprogramowanie z zasobów tego repozytorium | 10 KB |
 | `KARTA_ABSENT.md` | Karty HA: ukrywanie parametrow nieobecnych w kotle | 5 KB |
 | `KARTA_MIRROR.md` | Opcja karty `mirror: true` (tryb LUSTRA) | 4 KB |
