@@ -860,7 +860,7 @@ Pliki: 3478 (dokumentów: 644, pozostałych: 2834).
 | `32_ZEWNETRZNY_WOLAJACY_SCHEDULERA_2026-12-17.md` | 32. Zewnętrzny wołający pętli schedulera: zadanie RTOS sterujące (G01) — 2026-12-17 | 2 KB |
 | `33_USTAWIENIE_0x3722_Z_UI_2026-12-18.md` | 33. Kto ustawia `0x3722` („Start settings recovery”) — UI (G07) — 2026-12-18 | 3 KB |
 | `34_AUDYT_POCHODZENIA_2026-12-21.md` | 34. Audyt pochodzenia dokumentów 19–33 (2026-12-21) | 3 KB |
-| `35_PORWNANIE_Z_ESTYMA_RE_FLOW_GRAF_2026-12-21.md` | 35. Porównanie z `estyma_re/docs/FLOW_GRAF.md` (2026-12-21) | 3 KB |
+| `35_PORWNANIE_Z_ESTYMA_RE_FLOW_GRAF_2026-12-21.md` | 35. Porównanie z `estyma_re/docs/FLOW_GRAF.md` (2026-12-21) | 4 KB |
 | `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 22 KB |
 | `STATUS.md` | STATUS grafu funkcjonalnego FW2213TK (GENEROWANY - nie edytowac) | 4 KB |
 
