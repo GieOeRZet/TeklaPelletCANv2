@@ -25,7 +25,7 @@ old = {}
 for r in csv.DictReader(open(os.path.join(g.ARCH, 'data', 'alarm_raise_clear_sites.csv'))):
     old.setdefault((r['kind'], int(r['site_runtime'], 16)), set()).add(r['alarm_code'])
 new = {}
-for api, code, site, fn, sub in rows:
+for api, code, site, fn, sub in sorted(rows):
     new.setdefault((api, int(site, 16)), []).append((code, fn, sub))
 fsorted = sorted(fj)
 import bisect
@@ -34,8 +34,7 @@ merged = []
 for key in sorted(set(old) | set(new)):
     api, site = key
     cn = sorted({c for c, _, _ in new.get(key, [])} - {''}); co = sorted(old.get(key, set()) - {''}, key=lambda x: int(x))
-    fn = (new.get(key) or [(None, hex(fn_of(site)), '')])[0]
-    f = fn_of(site) if key not in new else int(new[key][0][1], 16)
+    f = fn_of(site) if key not in new else min(int(x[1], 16) for x in new[key])
     src = 'oba' if key in new and key in old else ('fwgraph' if key in new else 'skan_liniowy')
     code_new = ','.join(str(int(x, 16)) for x in cn); code_old = ','.join(co)
     status = 'ZBIEG_SCIEZEK(kody=suma)' if code_new and code_old and code_new != code_old else 'zgodne' if code_new and code_old and code_new == code_old else ('dynamiczny_kod' if not code_new and not code_old else ('tylko_jedno_zrodlo' if (code_new == '') != (code_old == '') else '?'))

@@ -80,7 +80,7 @@ raise,0x080287B6,0x8028768,alarmy,52,52,oba,zgodne
 raise,0x08062B56,0x8062b0c,alarmy,201,201,oba,zgodne
 raise,0x08062E1E,0x8062db2,alarmy,,203,skan_liniowy,tylko_jedno_zrodlo
 raise,0x08062EBE,0x8062eac,,4,4,oba,zgodne
-raise,0x08062EDC,0x8062eac,,6,6,oba,zgodne
+raise,0x08062EDC,0x8062ea2,alarmy,6,6,oba,zgodne
 raise,0x080630C8,0x8063026,alarmy,,140,skan_liniowy,tylko_jedno_zrodlo
 raise,0x080632E4,0x8063240,alarmy,139,139,oba,zgodne
 raise,0x080637FC,0x8063690,alarmy,,131,skan_liniowy,tylko_jedno_zrodlo
