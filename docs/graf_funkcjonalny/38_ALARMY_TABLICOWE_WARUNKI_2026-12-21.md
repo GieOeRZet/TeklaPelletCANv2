@@ -23,3 +23,5 @@ Bufor `31/32` (`0x080266B8`), solar `40/41/42` (`0x08073898`), CWU `30` (`0x0807
 
 ## Status G09
 **Zamknięta** w zakresie „producenci i kody”: wszystkie callsite'y raise mają rozstrzygnięty kod (stały lub wzór z indeksu/węzła); katalog w `alarm_producers_v2.csv` (kolumna `code_formula`). Poza zakresem: powiązanie alarm → widget UI (osobna warstwa UI, doc 06) i dokładna semantyka statusów czujnika 1/2.
+
+Uwaga: kod `0x0801E9D0`/`0x0801DEF4` w `alarm_producers_v2.csv` pokazuje po jednym kodzie reprezentatywnym; pelny zakres dla obu klas w kolumnie `code_formula`.
