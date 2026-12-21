@@ -11,3 +11,6 @@ STATIC (disasembler, adresy runtime). Funkcja `0x08069714(this, masks)` = „czy
 ## Zastrzeżenia (nie rozstrzygnięte)
 - **Zgodność nazw dni z indeksem:** `WDU` w STM32 to 1=poniedziałek … 7=niedziela, a `mod 7` daje poniedziałek=1, niedziela=0; wpis 0 tablicy („monday” w katalogu PID) odpowiadałby więc niedzieli, jeśli panel ustawia RTC standardowo. Nazwa PID i kolejność wpisów w UI mogą mieć przesunięcie względem tego indeksu — do potwierdzenia na urządzeniu (odczyt masek + dzień tygodnia).
 - Przedział nie obejmuje minut (brak półgodzin); przebieg test funkcji w harnessie funkcyjnym nie dał wyniku (zegar sprzętowy nie jest tam modelowany), więc powyższe wynika z kodu, nie z pomiaru.
+
+## Potwierdzenie odczytem z kotła (2026-12-21, tylko odczyt)
+Maski na prawdziwym kotle (wszystkie dni jednakowe, więc indeks dnia nadal niezweryfikowany): **CH (CO1) `492028` = `0x07807C`** = bity 2–6 i 15–18 (godziny 02–06 i 15–18); **kocioł `2097136` = `0x1FFFF0`** = bity 4–20; **CWU1 `16777215` = `0xFFFFFF`** = bity 0–23 (całą dobę). Wszystkie wartości mieszczą się w 24 bitach (< 2²⁴), co zgadza się z formatem „bit = godzina 0..23”; bity 24–31 nigdy ustawione.
