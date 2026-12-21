@@ -227,3 +227,6 @@ Nie zmieniać statusów G05/G07/G09 na CLOSED bez wykonania brakujących trace'�
 
 ## Alarmy tablicowe (G09, 2026-12-21)
 `38_ALARMY_TABLICOWE_WARUNKI_2026-12-21.md`.
+
+## Harmonogramy tygodniowe (2026-12-21)
+`39_HARMONOGRAMY_TYGODNIOWE_2026-12-21.md`.

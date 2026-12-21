@@ -110,3 +110,4 @@ Czas podajnika (PID `0x226D`) w karcie classic był pokazywany, gdy sama wartoś
 | **Potwierdzenie wniosków grafu odczytami z prawdziwego kotła (0x0004=180, ring alarmów, 0x2211=7)** | `graf_funkcjonalny/36_WERYFIKACJA_ODCZYTAMI_Z_KOTLA_2026-12-21.md` |
 | **NVM: format zapisu parametrów (2 strony 16 KB, rekord 4 B, klucze 2·idx), brak CRC** | `graf_funkcjonalny/37_NVM_FORMAT_ZAPISU_PARAMETROW_2026-12-21.md` |
 | **Alarmy z kodem liczonym (moduły CAN 100-123, obwody CO 20-27/80-83/251-254), czujniki 30-42: warunki** | `graf_funkcjonalny/38_ALARMY_TABLICOWE_WARUNKI_2026-12-21.md` |
+| **Harmonogramy tygodniowe: maska u32 na dzień, bit = godzina, funkcja 0x08069714** | `graf_funkcjonalny/39_HARMONOGRAMY_TYGODNIOWE_2026-12-21.md` |
