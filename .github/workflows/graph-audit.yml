@@ -83,7 +83,7 @@ jobs:
         with:
           ref: ${{ github.event_name == 'push' && github.ref_name || github.ref }}
       - name: Install Capstone for Thumb instruction verification
-        run: python3 -m pip install --user --disable-pip-version-check capstone==5.0.6
+        run: python3 -m pip install --user --disable-pip-version-check capstone==5.0.6 unicorn==2.1.4 pillow
       - name: Regenerate inventories and verify deterministic exports
         run: |
           python3 analiza/tools/fwgraph_inventory.py
