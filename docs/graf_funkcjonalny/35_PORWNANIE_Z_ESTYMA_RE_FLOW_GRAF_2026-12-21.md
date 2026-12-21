@@ -25,3 +25,6 @@ Tym samym pięć naszych niezgodnych testów G03 (pompa solarna, podajnik, zapal
 
 ## Status
 G03: bez zmiany statusu (mapowanie bajtów potwierdzone, brakuje statycznego łańcucha właściciela). G16: wskazówka do zamknięcia (mapa kanał → PID z §5c) po weryfikacji u nas. Nic z FLOW_GRAF nie podnosi krawędzi w `functional_graph_v2.json`.
+
+## Próba weryfikacji §5c u nas (2026-12-21) — nierozstrzygająca
+Skażenie różnicowe w `UiSession` (rozgrzewka 3000 tików, kontrola bez zaburzenia odejmowana jako dryf, jedno słowo TPDO 500→1500, odczyt 655 PID po ~1,2 s) **nie odtworzyło** mapy z `estyma_re`: tylko pierwsze zaburzenie po rozgrzewce dawało zmiany (alarmy/liczniki), kolejne słowa nie dawały zmian PID. Prawdopodobna przyczyna: filtr uśredniający kanału wejściowego (`0x08025704`, doc 30) opóźnia wartość poza okno pomiaru. Narzędzia nie zachowałem (niewiarygodne). **G16 pozostaje PARTIAL**; mapa kanał → PID z estyma_re zostaje wskazówką bez weryfikacji u nas.
