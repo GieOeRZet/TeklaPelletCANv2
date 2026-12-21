@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3480 (dokumentów: 646, pozostałych: 2834).
+Pliki: 3482 (dokumentów: 646, pozostałych: 2836).
 
 ## Dokumenty (.md, .txt)
 
@@ -960,7 +960,7 @@ Pliki: 3480 (dokumentów: 646, pozostałych: 2834).
 | `analiza/rejestry/archiwum` | 1 | 130 KB | .csv ×1 |
 | `analiza/software/model` | 1 | 4 KB | .py ×1 |
 | `analiza/software/re_harness` | 8 | 8 KB | .py ×8 |
-| `analiza/tools` | 285 | 924 KB | .py ×281, .sh ×3, .js ×1 |
+| `analiza/tools` | 286 | 926 KB | .py ×282, .sh ×3, .js ×1 |
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
@@ -992,7 +992,7 @@ Pliki: 3480 (dokumentów: 646, pozostałych: 2834).
 | `data` | 7 | 702 KB | .json ×7 |
 | `docs` | 1 | 822 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
-| `docs/graf_funkcjonalny` | 26 | 654 KB | .csv ×19, .mmd ×5, .json ×2 |
+| `docs/graf_funkcjonalny` | 27 | 680 KB | .csv ×20, .mmd ×5, .json ×2 |
 | `docs/ikona` | 1 | 1640 KB | .png ×1 |
 | `docs/zrzuty_karta_dev` | 5 | 1368 KB | .png ×5 |
 | `docs/zrzuty_karta_dev/audyt_2026-12-07` | 7 | 558 KB | .png ×7 |
