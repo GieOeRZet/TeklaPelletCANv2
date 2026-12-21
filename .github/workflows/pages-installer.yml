@@ -3,7 +3,6 @@ name: Deploy web installer
 on:
   push:
     branches:
-      - ccr-be8a1bcb-5t76j0
       - main
     paths:
       - "web_installer/**"

@@ -3,7 +3,6 @@ name: Firmware installer release
 on:
   push:
     branches:
-      - ccr-be8a1bcb-5t76j0
       - main
     paths:
       - "esp/**"
