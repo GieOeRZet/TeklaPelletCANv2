@@ -30,6 +30,9 @@ for api, code, site, fn, sub in sorted(rows):
 fsorted = sorted(fj)
 import bisect
 def fn_of(a): return fsorted[bisect.bisect_right(fsorted, a) - 1]
+FORMULA = {  # kody liczone z indeksu/wezla (odczytane z kodu, doc 38)
+    0x0801DEF4: '116+(node-0x78), node 0x78..0x7F -> 116..123', 0x0801E9D0: '100+(node-0x40) dla 0x40..0x47 -> 100..107; node 0x56 -> 110',
+    0x0806E8EE: '24+idx obiegu CO (idx 0..3) -> 24..27', 0x0806E928: '20+idx -> 20..23', 0x0806E9A6: '251+idx -> 251..254', 0x0806E9F4: '80+idx -> 80..83'}
 merged = []
 for key in sorted(set(old) | set(new)):
     api, site = key
@@ -38,10 +41,10 @@ for key in sorted(set(old) | set(new)):
     src = 'oba' if key in new and key in old else ('fwgraph' if key in new else 'skan_liniowy')
     code_new = ','.join(str(int(x, 16)) for x in cn); code_old = ','.join(co)
     status = 'ZBIEG_SCIEZEK(kody=suma)' if code_new and code_old and code_new != code_old else 'zgodne' if code_new and code_old and code_new == code_old else ('dynamiczny_kod' if not code_new and not code_old else ('tylko_jedno_zrodlo' if (code_new == '') != (code_old == '') else '?'))
-    merged.append([api, site and '0x%08X' % site, hex(f), fj.get(f, {}).get('subsystem', ''), code_new, code_old, src, status])
+    merged.append([api, site and '0x%08X' % site, hex(f), fj.get(f, {}).get('subsystem', ''), code_new, code_old, src, status, FORMULA.get(site, '') if api == 'raise' else ''])
 out = os.path.join(g.HERE, '..', '..', 'docs', 'graf_funkcjonalny', 'alarm_producers_v2.csv')
 with open(out, 'w', newline='') as fh:
-    w = csv.writer(fh); w.writerow('api,call_site_runtime,function_runtime,function_subsystem,code_fwgraph,code_linear_scan,source,status'.split(','))
+    w = csv.writer(fh); w.writerow('api,call_site_runtime,function_runtime,function_subsystem,code_fwgraph,code_linear_scan,source,status,code_formula'.split(','))
     w.writerows(merged)
 allraise = {c for r in merged if r[0] == 'raise' for c in (r[4].split(',') + r[5].split(',')) if c}
 print('wywolania wg api:', dict(collections.Counter(r[0] for r in merged)), '| status:', dict(collections.Counter(r[7] for r in merged if r[0] == 'raise')), '| rozne kody raise (suma zrodel):', len(allraise), sorted(map(int, allraise)))

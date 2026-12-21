@@ -3763,10 +3763,11 @@
     },
     {
       "id": "G09",
-      "status": "PARTIAL",
-      "summary": "PARTIAL; enumeracja API alarmów jest kompletna w zakresie rozpoznanym przez CSV. Trzy dynamiczne wywołania raise to callsite 0x0806E928, 0x0806E9A6, 0x0806E9F4, wszystkie w funkcji 0x0806E834. CSV pokazuje stałe raise 123 w 0x0801DE44 i 110 w 0x0801E878; nie nazywać ich tymi trzema dynamicznymi raise. OPEN: wartości r1/indeks obwodu dla trzech callsite'ów oraz alarm→widget UI.",
+      "status": "CLOSED",
+      "summary": "ZAMKNIĘTE (2026-12-21, doc 25+38): wszystkie callsite'y raise mają rozstrzygnięty kod; wzory: moduły CAN 100..107/110/116..123 (cisza 30 s klasa A, 10 s klasa B, gdy moduł oczekiwany), obwody CO 20..23 (czujnik pokojowy), 24..27 (czujnik CO), 80..83 (przekroczenie 120 s), 251..254 (bateria 18 min); czujniki 30/31/32/40/41/42 wg statusu 1/2. Poza zakresem: alarm->widget UI, semantyka statusu 1 vs 2.",
       "docs": [
         "25",
+        "38",
         "12"
       ]
     },

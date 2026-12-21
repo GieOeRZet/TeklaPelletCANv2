@@ -224,3 +224,6 @@ Nie zmieniać statusów G05/G07/G09 na CLOSED bez wykonania brakujących trace'�
 
 ## NVM (2026-12-21)
 `37_NVM_FORMAT_ZAPISU_PARAMETROW_2026-12-21.md` — format zapisu parametrów we flash (emulacja EEPROM).
+
+## Alarmy tablicowe (G09, 2026-12-21)
+`38_ALARMY_TABLICOWE_WARUNKI_2026-12-21.md`.
