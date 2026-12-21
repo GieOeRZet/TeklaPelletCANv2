@@ -107,3 +107,4 @@ Czas podajnika (PID `0x226D`) w karcie classic był pokazywany, gdy sama wartoś
 | **Co w dokumentach grafu 19–33 jest nowe, a co powtórzone (audyt pochodzenia)** | `graf_funkcjonalny/34_AUDYT_POCHODZENIA_2026-12-21.md` |
 | Wnioski z grafu dla ESP/klientów (bramka adaptera, ruch SDO panelu, kaskada) | `docs/GRAF_WNIOSKI_DLA_ESP_2026-12-21.md` |
 | **Porównanie naszego grafu z estyma_re FLOW_GRAF (zgodności, nowe wskazówki)** | `graf_funkcjonalny/35_PORWNANIE_Z_ESTYMA_RE_FLOW_GRAF_2026-12-21.md` |
+| **Potwierdzenie wniosków grafu odczytami z prawdziwego kotła (0x0004=180, ring alarmów, 0x2211=7)** | `graf_funkcjonalny/36_WERYFIKACJA_ODCZYTAMI_Z_KOTLA_2026-12-21.md` |

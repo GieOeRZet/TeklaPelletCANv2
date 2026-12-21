@@ -218,3 +218,6 @@ Nie zmieniać statusów G05/G07/G09 na CLOSED bez wykonania brakujących trace'�
 
 ## Porównanie z estyma_re FLOW_GRAF (2026-12-21)
 `35_PORWNANIE_Z_ESTYMA_RE_FLOW_GRAF_2026-12-21.md`.
+
+## Weryfikacja odczytami z kotła (2026-12-21)
+`36_WERYFIKACJA_ODCZYTAMI_Z_KOTLA_2026-12-21.md` — tylko odczyt, zgodność z grafem.
