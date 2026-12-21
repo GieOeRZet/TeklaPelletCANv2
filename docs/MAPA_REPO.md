@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3474 (dokumentów: 641, pozostałych: 2833).
+Pliki: 3476 (dokumentów: 642, pozostałych: 2834).
 
 ## Dokumenty (.md, .txt)
 
@@ -858,6 +858,7 @@ Pliki: 3474 (dokumentów: 641, pozostałych: 2833).
 | `31_UZYCIE_PID_W_CALEJ_BINARCE_2026-12-17.md` | 31. Użycie PID w całej binarce, nie tylko w tickach (G02) — 2026-12-17 | 2 KB |
 | `32_ZEWNETRZNY_WOLAJACY_SCHEDULERA_2026-12-17.md` | 32. Zewnętrzny wołający pętli schedulera: zadanie RTOS sterujące (G01) — 2026-12-17 | 2 KB |
 | `33_USTAWIENIE_0x3722_Z_UI_2026-12-18.md` | 33. Kto ustawia `0x3722` („Start settings recovery”) — UI (G07) — 2026-12-18 | 3 KB |
+| `34_AUDYT_POCHODZENIA_2026-12-21.md` | 34. Audyt pochodzenia dokumentów 19–33 (2026-12-21) | 3 KB |
 | `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 22 KB |
 | `STATUS.md` | STATUS grafu funkcjonalnego FW2213TK (GENEROWANY - nie edytowac) | 4 KB |
 
@@ -955,7 +956,7 @@ Pliki: 3474 (dokumentów: 641, pozostałych: 2833).
 | `analiza/rejestry/archiwum` | 1 | 130 KB | .csv ×1 |
 | `analiza/software/model` | 1 | 4 KB | .py ×1 |
 | `analiza/software/re_harness` | 8 | 8 KB | .py ×8 |
-| `analiza/tools` | 284 | 920 KB | .py ×280, .sh ×3, .js ×1 |
+| `analiza/tools` | 285 | 924 KB | .py ×281, .sh ×3, .js ×1 |
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
