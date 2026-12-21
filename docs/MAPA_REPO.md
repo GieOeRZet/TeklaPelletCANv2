@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3482 (dokumentów: 646, pozostałych: 2836).
+Pliki: 3483 (dokumentów: 647, pozostałych: 2836).
 
 ## Dokumenty (.md, .txt)
 
@@ -863,6 +863,7 @@ Pliki: 3482 (dokumentów: 646, pozostałych: 2836).
 | `35_PORWNANIE_Z_ESTYMA_RE_FLOW_GRAF_2026-12-21.md` | 35. Porównanie z `estyma_re/docs/FLOW_GRAF.md` (2026-12-21) | 4 KB |
 | `36_WERYFIKACJA_ODCZYTAMI_Z_KOTLA_2026-12-21.md` | 36. Weryfikacja wniosków grafu odczytami z prawdziwego kotła (2026-12-21, wyłącznie odczyt) | 2 KB |
 | `37_NVM_FORMAT_ZAPISU_PARAMETROW_2026-12-21.md` | 37. Trwałość parametrów (NVM): format zapisu we flash (warstwa 10) — 2026-12-21 | 3 KB |
+| `38_ALARMY_TABLICOWE_WARUNKI_2026-12-21.md` | 38. Alarmy „tablicowe”: kody liczone z indeksu/węzła i ich warunki (G09) — 2026-12-21 | 3 KB |
 | `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 22 KB |
 | `STATUS.md` | STATUS grafu funkcjonalnego FW2213TK (GENEROWANY - nie edytowac) | 4 KB |
 

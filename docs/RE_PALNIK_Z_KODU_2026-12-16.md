@@ -179,7 +179,7 @@ Włączana przez **`0x3605` „Lambda oxygen control” = 1**; wywoływana z mod
   - e ≥ 2 (za mało tlenu) → **BO+0x156 += 1**, o ile ≤ górnej granicy (BO+0x163);
   - e ∈ {0, 1}: strefa nieczułości, bez zmiany.
   Korekta BO+0x156 jest dodawana do wyjścia dmuchawy (§4, `RE_CYKL_PALNIKA_POMIAR` pkt 5). Przy `0x3605` ≠ 1 korekta := 0.
-- Granice BO+0x162/0x163 nie są zarejestrowanymi parametrami (stałe w kodzie lub wartości inicjalizowane gdzie indziej) — OPEN. Skalowanie jednostek (`0x214E/0x2152` w %, `0x371D` w 0,1 %) — OPEN: kod interpoluje wartości bez widocznego mnożenia ×10.
+- Granice BO+0x162/0x163: **ZAMKNIĘTE 2026-12-21** — ustawia je konstruktor palnika `0x0802617C` (`0x080261CC..E2`): `BO+0x162 = −15`, `BO+0x163 = +15` (oraz drugi komplet `BO+0x164 = −15`, `BO+0x165 = +15`), stałe niezwiązane z PID; migawka RAM po starcie potwierdza (241 = −15 i 15). Korekta O₂ dmuchawy jest więc ograniczona do ±15 punktów %. Skalowanie jednostek (`0x214E/0x2152` w %, `0x371D` w 0,1 %) — OPEN: kod interpoluje wartości bez widocznego mnożenia ×10.
 - Alarm **203** (niski tlen): `RE_ALARMY_WARUNKI_2026-12-14.md`. Statystyki `0x3613..0x3616` (średnie O₂ dla 30/50/70/90 % mocy): `0x080207E0` w §10 po 900 s w stanie 5.
 - U właściciela: brak modułu lambdy (`0x2123` bez wartości, `0x3605` bez odpowiedzi w backupie), `0x371D` = 0 — regulacja tlenu nie pracuje.
 
