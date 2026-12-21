@@ -221,3 +221,6 @@ Nie zmieniać statusów G05/G07/G09 na CLOSED bez wykonania brakujących trace'�
 
 ## Weryfikacja odczytami z kotła (2026-12-21)
 `36_WERYFIKACJA_ODCZYTAMI_Z_KOTLA_2026-12-21.md` — tylko odczyt, zgodność z grafem.
+
+## NVM (2026-12-21)
+`37_NVM_FORMAT_ZAPISU_PARAMETROW_2026-12-21.md` — format zapisu parametrów we flash (emulacja EEPROM).

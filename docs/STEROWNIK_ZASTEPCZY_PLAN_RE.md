@@ -17,7 +17,7 @@ Zasady pracy: źródłem prawdy jest kod binarki (`analiza/FW2213TK_kopia.bin`, 
 | 7. Układy hydrauliczne | CO1..4 (pogodówka, krzywa `0x400C`, histereza), CWU (cyrkulacja), bufor, solary, kaskada, zawór mieszający, pompa kotłowa, ochrona powrotu | częściowo: zadana `0x2004`, agregator, krzywa CO i `0x22F5` z kodu, zgodne z kotłem (`RE_OBIEG_CO_Z_KODU_2026-12-16.md`); CWU z kodu zamknięte (`RE_CWU_Z_KODU_2026-12-16.md`); bufor z kodu zamknięty (`RE_BUFOR_Z_KODU_2026-12-16.md`); pompy/mieszacze generyczne i sezon z kodu (`RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md`, `RE_SEZON_I_TEMP_ZEWN_Z_KODU_2026-12-16.md`); solar z kodu (`RE_SOLAR_Z_KODU_2026-12-16.md`); kaskada z kodu (`RE_KASKADA_Z_KODU_2026-12-16.md`); OPEN: korekta pokojowa obiegów |
 | 8. Czas i programy | zegar, harmonogramy tygodniowe, pora roku (znane), statystyki, liczniki paliwa, serwis | częściowo (pora roku, rezerwa MEASURED) |
 | 9. Bezpieczeństwo | STB, przegrzanie 90 °C (stałe w kodzie), czujniki, tryb awaryjny | częściowo (alarmy 2, 5 odczytane) |
-| 10. Trwałość | NVM: format zapisu parametrów, odzyskiwanie ustawień (`0x3723`), język, kody serwisowe | OPEN |
+| 10. Trwałość | NVM: format zapisu parametrów, odzyskiwanie ustawień (`0x3723`), język, kody serwisowe | **format zamknięty** (emulacja EEPROM ST AN2594: 2 strony 16 KB, rekord u16 dane + u16 klucz `2·idx`/`2·idx+1`; `graf_funkcjonalny/37_NVM_FORMAT_ZAPISU_PARAMETROW_2026-12-21.md`), odzyskiwanie ustawień z kodu (doc 20/33), kody serwisowe z kodu (doc 26); OPEN: tablica PID → `idx` providera, transfer stron |
 
 ## Kolejność prac (propozycja)
 1. Maszyna stanów palnika: pełna tablica przejść i czasów (dezasemblacja funkcji wejścia do stanów, ok. 0x8052b00–0x8054200 i okolic), zestawienie z odczytami `0x2007` na kotle.
