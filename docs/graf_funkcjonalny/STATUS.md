@@ -39,4 +39,4 @@ Generuje `analiza/tools/graph_export.py` z `functional_graph_v2.json` i CSV. W r
 | G15 | CLOSED | ZAMKNIĘTE (2026-12-17, doc 29): regulator mocy this=0x20020FEC <- konstruktor 0x080257D8 (project 0x080157D8), LR 0x080257E6. | 29, 08 |
 | G16 | PARTIAL | CZĘŚCIOWO ZAMKNIĘTE (2026-12-17, doc 30): 61 writerów = kanały wyjściowe (doc 19), 48 cache = kanały wejściowe (moduł, selektor, tryb konwersji, filtr | 30, 19, 08 |
 
-## Dokumenty numerowane: 32 (02 .. 33)
+## Dokumenty numerowane: 33 (02 .. 34)
