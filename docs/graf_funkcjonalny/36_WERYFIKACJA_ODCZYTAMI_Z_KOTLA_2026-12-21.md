@@ -15,3 +15,6 @@ Metoda: usługa WebSocket `pelletcan/read` modułu przez HA (tylko odczyt; żadn
 | `0x4010` rekord alarmu 0 | **140** | kod w bitach 0–15, bity 16/17 = aktywny/oczekuje (doc 24) | zgodne: kod 140 (brak ognia z 17.12), flagi zerowe = potwierdzony i nieaktywny |
 
 Nie zwrócone przez moduł: `0x4011`, `0x4024`, `0x4038`, `0x3718`, `0x3723`, `0x3728` (bez wpisu w `_absent`, więc nie wiadomo, czy to brak odpowiedzi czy filtr; nie wnioskuję). To pierwsze potwierdzenie wniosków grafu **na prawdziwym urządzeniu** (poprzednio kod + emulator): zgodność we wszystkich porównywalnych punktach, w tym bezpośredni dowód, że `0x0004` = preset modelu (180).
+
+## Uzupełnienie: węzły widziane na magistrali (`pelletcan/network`, tylko odczyt)
+Węzły: `4` Kocioł (pracuje), `95` ten moduł, **`86` (0x56) i `87` (0x57) „CAN IO BIG” (widziane, cisza 0 s; liczniki ramek 644 961 i 599 044)**. **Brak węzłów `0x40..0x47`, `0x45`, `0x78..0x7F`, `0x50`, `0x54/55`.** Zgodne z grafem: konfiguracja (`0x3500=0`, `0x3502=0`, `0x2105=1`) włącza wyłącznie moduł główny (doc 26, tablica `profile_module_enable_v2.csv`), więc watchdogi alarmów komunikacji (doc 38) dla pozostałych modułów są wyłączone; nieobecność modułów Mini/CAN IO nie generuje alarmów. Liczniki ramek nie wnoszą wniosku o okresach nadawania (nie wiadomo, co moduł liczy jako ramkę).
