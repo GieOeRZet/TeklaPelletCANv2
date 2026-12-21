@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "docs/graf_funkcjonalny/**"
+      - ".github/workflows/graph-audit.yml"
       - "analiza/tools/validate_functional_graph.py"
       - "analiza/tools/verify_functional_graph.py"
       - "analiza/tools/fwgraph_inventory.py"
@@ -21,6 +22,7 @@ on:
   pull_request:
     paths:
       - "docs/graf_funkcjonalny/**"
+      - ".github/workflows/graph-audit.yml"
       - "analiza/tools/validate_functional_graph.py"
       - "analiza/tools/verify_functional_graph.py"
       - "analiza/tools/fwgraph_inventory.py"
