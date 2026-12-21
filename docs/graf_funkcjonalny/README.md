@@ -212,3 +212,6 @@ Dalsze rozstrzygnięcia i korekty:
 - G05: dotychczasowy test nie rozdziela wpływu poziomu i żądania bufora; protokół rozstrzygający opisano w doc 21, bez przypisywania mu wyniku pomiarowego.
 
 Nie zmieniać statusów G05/G07/G09 na CLOSED bez wykonania brakujących trace'ów/testów. `STATUS.md` pozostaje źródłem prawdy o statusach i liczbach.
+
+## Audyt pochodzenia (2026-12-21)
+`34_AUDYT_POCHODZENIA_2026-12-21.md` — co w dokumentach 19–33 było już znane, a co nowe.

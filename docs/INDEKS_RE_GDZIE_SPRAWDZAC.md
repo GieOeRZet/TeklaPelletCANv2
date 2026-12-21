@@ -104,3 +104,4 @@ Czas podajnika (PID `0x226D`) w karcie classic był pokazywany, gdy sama wartoś
 | **Użycie każdego z 655 PID w całej binarce (funkcje, podsystemy), rodziny indeksowane** | `graf_funkcjonalny/31_UZYCIE_PID_W_CALEJ_BINARCE_2026-12-17.md`, `pid_usage_all_v2.csv` |
 | **Kto woła pętlę schedulera: zadanie RTOS 0x08072C94, co 10. iterację (okres 0,1 s)** | `graf_funkcjonalny/32_ZEWNETRZNY_WOLAJACY_SCHEDULERA_2026-12-17.md` |
 | **Kto ustawia 0x3722: wiersz KONFIGURACJA #23 „Kopiuj nastawy z innego sterownika”, bramka dostępu poller+0x10** | `graf_funkcjonalny/33_USTAWIENIE_0x3722_Z_UI_2026-12-18.md` |
+| **Co w dokumentach grafu 19–33 jest nowe, a co powtórzone (audyt pochodzenia)** | `graf_funkcjonalny/34_AUDYT_POCHODZENIA_2026-12-21.md` |
