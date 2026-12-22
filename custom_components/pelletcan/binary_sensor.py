@@ -74,7 +74,7 @@ def alarm_text(code) -> str:
 
 
 class TeklaAlarm(TeklaEntity, BinarySensorEntity):
-    """Alarm kotla: wlaczony, gdy najnowszy wpis historii alarmow jest aktywny (bit 16 rejestru alarmu)."""
+    """Alarm kotla: wlaczony, gdy ktorykolwiek z 8 ostatnich wpisow historii alarmow jest aktywny (bit 16 rejestru alarmu)."""
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
     _attr_name = "Alarm"
 
@@ -88,10 +88,9 @@ class TeklaAlarm(TeklaEntity, BinarySensorEntity):
 
     @property
     def is_on(self) -> bool | None:
-        a = self.coordinator.alarm
-        return bool(a and a.get("active")) if a is not None else None
+        return self.coordinator.alarm_active is not None if self.coordinator.alarm is not None else None
 
     @property
     def extra_state_attributes(self):
-        a = self.coordinator.alarm or {}
-        return {"kod": a.get("code"), "opis": alarm_text(a.get("code")), "potwierdzony": a.get("acked"), "czas_modulu": a.get("ts"), "zapisanych_alarmow": a.get("count")}
+        a = self.coordinator.alarm_active or self.coordinator.alarm or {}
+        return {"kod": a.get("code"), "opis": alarm_text(a.get("code")), "potwierdzony": a.get("acked"), "czas_modulu": a.get("ts"), "zapisanych_alarmow": (self.coordinator.alarm or {}).get("count")}

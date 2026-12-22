@@ -32,7 +32,7 @@ interface DataSource {
     val absent: StateFlow<Set<String>>
     suspend fun read(pids: List<String>): Map<String, Double>
     suspend fun write(pid: String, v: Double): String?            // null = OK, inaczej komunikat bledu
-    suspend fun alarms(): List<AlarmRow>
+    suspend fun alarms(): List<AlarmRow>?   // null = nie udalo sie odczytac (brak modulu/CAN); pusta lista = historia pusta
     suspend fun alarmAck(n: Int): String?                          // potwierdzenie alarmu (POST /api/alarms/ack, token z zapisem); null = OK
     suspend fun network(): List<NodeRow>
     suspend fun wifiStatus(): String
@@ -271,7 +271,7 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
         _values.value = HashMap(_values.value).also { it[fmtPid(pid)] = j.optDouble("v", v) }; return null
     }
 
-    override suspend fun alarms(): List<AlarmRow> = (call("GET", "/api/alarms?n=8").optJSONArray("alarms")?.objs() ?: emptyList()).map {
+    override suspend fun alarms(): List<AlarmRow>? = call("GET", "/api/alarms?n=8").takeIf { it.optBoolean("ok") }?.optJSONArray("alarms")?.objs()?.map {
         val act = it.optBoolean("active"); val unc = if (it.has("unconfirmed")) it.optBoolean("unconfirmed") else !it.optBoolean("acked")
         AlarmRow(it.optInt("n"), it.optInt("code"), it.optString("text").ifBlank { AlarmTexts.text(it.optInt("code")) }, if (act) "AKTYWNY" else if (unc) "niepotwierdzony" else "potwierdzony", act, unc)
     }

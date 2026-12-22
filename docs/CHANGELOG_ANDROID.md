@@ -7,6 +7,8 @@ Osobna linia wersji (plik `versions/android`); historia wspolna wszystkich kompo
 - **Zegar kotła:** synchronizacja wysyła czas lokalny. Wcześniej UTC, co cofało zegar kotła i harmonogramy o 1 h zimą i 2 h latem.
 - **Harmonogram:** edycja i zapis dopiero po odczycie dnia z kotła (wcześniej można było nadpisać dzień pustą maską); opis kolorów zgodny z motywem.
 - **Temperatura pokojowa i temperatury 2–4 solarów:** wartości były 10 razy za duże.
+- Harmonogram bez PIN-u (decyzja właściciela; w kartach i portalu też go nie ma).
+- Historia alarmów: gdy odczyt się nie uda, widać błąd i ponawianie zamiast „Brak alarmów”; znacznik alarmu nie znika przy chwilowym braku połączenia.
 - Ciepła woda: usunięty wiersz „Potrzebna” (panel nie ma go w nastawach). Informacje: prawdziwa wersja aplikacji.
 
 ## 0.5.56 — kanał BETA firmware

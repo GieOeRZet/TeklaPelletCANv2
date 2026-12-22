@@ -14,10 +14,10 @@ Zakres: `Source.kt`, `Compat.kt`, `Model.kt`, `App.kt` (listy, harmonogram, alar
 | 8 | HA | średni tlen `0x3613–6` 10 razy za duży | MEASURED: `list_scales.json` | poprawione |
 | 9 | HA | `confirm_alarm` bez obsługi błędu odczytu alarmów | kod | poprawione |
 | 10 | CI | `host-tests` czerwony (brak `schema_version` w `outputs_rpdo_map.json`), przez co dalsze kroki testu nie działały | log CI | poprawione |
+| 11 | Android | nieudany odczyt alarmów wyglądał jak „Brak alarmów” | kod | poprawione |
+| 12 | Android | zapis harmonogramu wymagał PIN-u poziomu 1 | decyzja właściciela: harmonogramy bez PIN-u | poprawione |
+| 13 | HA | „Alarm” patrzył tylko na najnowszy wpis | kod | poprawione |
 
 ## Zostaje (do decyzji lub drobne)
-- Android: gdy odczyt alarmów się nie uda, ekran pokazuje „Brak alarmów” zamiast błędu (portal WWW rozróżnia).
-- Android: zapis harmonogramu wymaga PIN-u poziomu 1; karty i portal nie wymagają.
-- HA: czujnik „Alarm” patrzy tylko na najnowszy wpis; starszy, wciąż aktywny alarm go nie włączy.
 - HA: zapis z karty może zrobić każdy zalogowany użytkownik (otwarte od 2026-12-07).
 - `0x2254` „Moc dmuchawy modulacja” w katalogu HA wskazuje stan dmuchawy, nie krzywą.

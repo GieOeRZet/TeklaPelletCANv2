@@ -27,6 +27,7 @@ class TeklaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.info: dict[str, Any] = {}
         self.diag: dict[str, Any] = {}
         self.alarm: dict[str, Any] | None = None   # najnowszy wpis historii alarmow (None = brak danych / starsze firmware)
+        self.alarm_active: dict[str, Any] | None = None
         self._abs_state: set[str] = set()   # PID-y zestawu 'na zywo' nieobecne w kotle (z /api/state; tylko w pamieci, nie zapisywane)
         self._abs_extra: set[str] = set()   # j.w. dla PID-ow z opcji (/api/params)
         self._abs_read: set[str] = set()    # j.w. dla odczytow z kart (ws read)
@@ -94,8 +95,9 @@ class TeklaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     pass
             if self._n % 6 == 0:   # co ok. 30 s (przy odswiezaniu 5 s): najnowszy alarm z historii kotla
                 try:
-                    aj = await self.api.alarms(1)
+                    aj = await self.api.alarms(8)
                     lst = aj.get("alarms") or []
+                    self.alarm_active = next((a for a in lst if a.get("active")), None)   # najnowszy AKTYWNY wpis (moze byc starszy niz ostatni zapis historii)
                     self.alarm = {**lst[0], "count": aj.get("count", 0)} if lst else {"code": 0, "active": False, "acked": False, "ts": 0, "count": aj.get("count", 0)}
                 except TeklaError:
                     pass

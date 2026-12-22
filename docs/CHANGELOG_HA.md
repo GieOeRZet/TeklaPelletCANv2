@@ -7,6 +7,7 @@ Osobna linia wersji (plik `versions/ha`); historia wspolna wszystkich komponento
 - Ponowne parowanie działa także wtedy, gdy moduł był chwilowo niedostępny przy otwarciu okna (wcześniej błąd po poprawnym haśle i zajęte miejsce klienta).
 - Czujniki „Średni tlen dla mocy …” pokazują procenty (wcześniej 10 razy za dużo).
 - „Nazwa” obwodu grzewczego nie jest już encją liczbową (to tekst; zapis liczby psułby nazwę). Nazwę zmienisz w kartach.
+- Czujnik „Alarm” włącza się także dla starszego, wciąż aktywnego alarmu (sprawdza 8 ostatnich wpisów, wcześniej tylko najnowszy).
 - `pelletcan.confirm_alarm`: czytelny błąd, gdy modułu nie da się odpytać.
 
 ## 0.5.55 — kanał BETA firmware

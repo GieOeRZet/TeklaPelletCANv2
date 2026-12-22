@@ -153,7 +153,7 @@ fun TeklaApp() {
                 if (!src.isDemo) { val f = src.fwUpdateInfo(); if (f != null && f.third) Ctl.notify("Dostępna nowa wersja firmware modułu ${f.second} (Ustawienia › Dostęp › Aktualizacje)") }
             }
             var alarmActive by remember { mutableStateOf(false) }
-            LaunchedEffect(src) { while (true) { alarmActive = src.alarms().any { it.active || it.unconfirmed }; delay(5000) } }
+            LaunchedEffect(src) { while (true) { src.alarms()?.let { l -> alarmActive = l.any { it.active || it.unconfirmed } }; delay(5000) } }
             fun go(s: String) {
                 if (s == "home") { stack.clear(); stack.add("home") }
                 else if (stack.last() != s) stack.add(s)
@@ -849,7 +849,7 @@ fun SchedView(ui: Ui, id: String) {
         Text(if (masks.containsKey(pid)) "podświetlone = komfort, pozostałe = eko" else "Odczyt harmonogramu z kotła…", color = Mut, fontSize = 12.sp, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), textAlign = TextAlign.Center)
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
             GlassButton(enabled = masks.containsKey(pid), onClick = { for (p in c.pids) masks[p] = mask; ui.toast("Skopiowano na wszystkie dni (zapisz każdy dzień)") }) { Text("Kopiuj na wszystkie dni", color = Txt, fontSize = 12.sp) }
-            Button(enabled = masks.containsKey(pid), onClick = { if (ui.level < 1) { ui.toast("Wymagany PIN poziomu 1"); ui.open(Dlg.Pin) } else scope.launch { val e = ui.src.write(pid, mask.toLong().and(0xFFFFFF).toDouble()); ui.toast(e ?: "Zapisano") } }) { Text("Zapisz") }
+            Button(enabled = masks.containsKey(pid), onClick = { scope.launch { val e = ui.src.write(pid, mask.toLong().and(0xFFFFFF).toDouble()); ui.toast(e ?: "Zapisano") } }) { Text("Zapisz") }
         }
     }
 }
@@ -857,10 +857,11 @@ fun SchedView(ui: Ui, id: String) {
 @Composable
 fun AlarmsView(ui: Ui) {
     var a by remember { mutableStateOf<List<AlarmRow>?>(null) }; var rev by remember { mutableStateOf(0) }
-    LaunchedEffect(rev) { a = ui.src.alarms() }
+    var failed by remember { mutableStateOf(false) }
+    LaunchedEffect(rev) { while (true) { val r = ui.src.alarms(); failed = r == null; if (r != null) { a = r; break }; delay(5000) } }   // blad odczytu: komunikat i ponawianie, nie "Brak alarmow"
     val scope = rememberCoroutineScope(); val th = LocalTeklaGlassTheme.current
     Card("Historia alarmów") {
-        if (a == null) Text("…", color = Mut) else if (a!!.isEmpty()) Text("Brak alarmów", color = Mut)
+        if (failed) Text("Nie udało się odczytać alarmów z kotła. Ponawiam…", color = th.alarm) else if (a == null) Text("…", color = Mut) else if (a!!.isEmpty()) Text("Brak alarmów", color = Mut)
         for (r in a ?: emptyList()) {
             val hot = r.active || r.unconfirmed
             Row(Modifier.fillMaxWidth().padding(vertical = 10.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
