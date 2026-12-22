@@ -2,7 +2,9 @@
 
 Osobna linia wersji (plik `versions/ha`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
-## Niewydane — poprawki z audytu 2026-12-22
+## 0.5.56 — kafle według faktycznej pracy, poprawki z audytu
+
+Po aktualizacji potrzebny restart HA. Moduł nie wymaga aktualizacji.
 
 - Ponowne parowanie działa także wtedy, gdy moduł był chwilowo niedostępny przy otwarciu okna (wcześniej błąd po poprawnym haśle i zajęte miejsce klienta).
 - Czujniki „Średni tlen dla mocy …” pokazują procenty (wcześniej 10 razy za dużo).
