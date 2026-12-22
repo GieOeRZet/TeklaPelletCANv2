@@ -15,6 +15,13 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fail++;
   await click(p, '.dlg .btn:has-text("OK")'); const w1 = await writes(p); ok(w1.length === 1 && /^0x2032=/.test(w1[0]), 'OK zapisuje nastawe CO1 (0x2032): ' + w1);
   await click(p, '.it >> nth=1'); await p.mouse.click(5, 5); ok(await T(p, '.dlg').count() === 0 && (await writes(p)).length === 1, 'klik poza oknem = anulowanie bez zapisu');
   await p.close();
+  // 1a. kafle Pulpitu: podswietlenie = pompa pracuje, nie wlaczony tryb (decyzja wlasciciela 2026-12-22)
+  p = await open(''); const tile = async (n, live) => { await p.evaluate(v => { const c = document.querySelector('pelletcan-modern-card'); Object.assign(c._live, v); c._build(false); }, live); const t = T(p, `.mt:has-text("${n}")`).first(); return [(await t.getAttribute('class')).split(' ').includes('on'), await t.locator('.s').innerText() + ((await t.locator('.q').count()) ? ' ' + await t.locator('.q').innerText() : '')]; };
+  let k = await tile('CO 1', { '0x2064': 3, '0x2299': 1, '0x22FD': 1, '0x22F5': 31 }); ok(k[0] && k[1] === 'Grzanie → 31°', 'kafel CO: pompa pracuje = swieci, ' + k[1]);
+  k = await tile('CO 1', { '0x2299': 0, '0x22FD': 3 }); ok(!k[0] && /^Oczekiwanie/.test(k[1]), 'kafel CO: tryb Komfort, pompa stoi = nie swieci, ' + k[1]);
+  k = await tile('CO 1', { '0x2064': 0 }); ok(!k[0] && k[1] === 'Wyłączony', 'kafel CO: tryb wylaczony');
+  k = await tile('CWU', { '0x2014': 3, '0x2278': 0, '0x201A': 55 }); ok(!k[0] && k[1] === 'Komfort → 55°', 'kafel CWU: pompa stoi = nie swieci'); k = await tile('CWU', { '0x2278': 1 }); ok(k[0] && k[1] === 'Grzanie → 55°', 'kafel CWU: pompa pracuje = swieci');
+  await p.close();
   // 2. tryb kotla z pulpitu
   p = await open(''); await click(p, '.pill'); ok(await T(p, '.dlg .mb').count() === 4, 'okno trybu: 4 kolumny'); await click(p, '.dlg .mb >> nth=3'); ok((await writes(p)).length === 0, 'wybor trybu nie zapisuje przed OK'); await click(p, '.dlg .btn:has-text("OK")'); ok((await writes(p)).includes('0x2002=3'), 'OK zapisuje tryb 0x2002=3 (MAN)');
   await p.close();

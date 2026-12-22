@@ -18,7 +18,7 @@ Stan: 2026-12-04, uzupelnione 2026-12-08 (INFO, BUFOR, KASKADA, MAGAZYN wg `DANE
 | - CO1, CO2: pole zywe tylko gdy 0x2105 >= n (inaczej puste); LED gdy 0x2064/0x2065 != 0; ikony bm144/146; tap -> Ogrzewanie n | jak wyzej; pole puste i nieaktywne, gdy nieskonfigurowane | JEST |
 | - CWU: pole zywe gdy 0x2106 != 0; LED gdy 0x2014 != 0 i 0x2005 != 0; ikona bm174 | jak wyzej | JEST |
 | - zasilanie: LED gdy 0x2005 != 0, ikona bm115; tap -> okno Zasilanie | jak wyzej | JEST |
-| Kafle CO 1-4 / CWU / Paliwo / Bufor / Solary / Kaskada / Magazyn (siatka) | uklad Modern Glass z Androida; wartosci z PID-ow ekranow (0x4001.., 0x2110, 0x3601, 0x2112, 0x2109); podpis CO = tryb (oryginal nie pokazuje liczby nastawy CO) | MODERN (zatwierdzone) |
+| Kafle CO 1-4 / CWU / Paliwo / Bufor / Solary / Kaskada / Magazyn (siatka) | uklad Modern Glass z Androida; wartosci z PID-ow ekranow (0x4001.., 0x2110, 0x3601, 0x2112, 0x2109); **swieci = pompa pracuje (0x2299.., 0x2278, 0x311C), podpis = stan (0x22FD..) + zadana** (decyzja wlasciciela 2026-12-22; wczesniej tryb) | MODERN (zatwierdzone) |
 | Okno Auto/tryb kotla z Pulpitu | okno trybu (4 kolumny) | JEST(forma) |
 
 ## Menu (`menu_rows` / `menu_tree.json`)

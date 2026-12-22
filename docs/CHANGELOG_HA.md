@@ -8,6 +8,7 @@ Osobna linia wersji (plik `versions/ha`); historia wspolna wszystkich komponento
 - Czujniki „Średni tlen dla mocy …” pokazują procenty (wcześniej 10 razy za dużo).
 - „Nazwa” obwodu grzewczego nie jest już encją liczbową (to tekst; zapis liczby psułby nazwę). Nazwę zmienisz w kartach.
 - Czujnik „Alarm” włącza się także dla starszego, wciąż aktywnego alarmu (sprawdza 8 ostatnich wpisów, wcześniej tylko najnowszy).
+- Karta Modern, Pulpit: kafel CO, CWU i solarów świeci, gdy **pompa faktycznie pracuje** (wcześniej, gdy tryb był włączony), pod temperaturą jest stan („Grzanie”, „Oczekiwanie”…), a w rogu zadana („→ 31°”). Dolny pasek i karta Classic bez zmian (jak panel).
 - `pelletcan.confirm_alarm`: czytelny błąd, gdy modułu nie da się odpytać.
 
 ## 0.5.55 — kanał BETA firmware

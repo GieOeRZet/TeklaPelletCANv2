@@ -296,7 +296,7 @@ if (T.some(x => x == null) || !(hi > lo)) return f == null ? null : Math.round(f
 return Math.floor(Math.min(100, Math.max(0, 100 * T.reduce((a, x) => a + (x - lo) / (hi - lo), 0) / 5)));
 }
 function extraPids(s) {
-const n = coN(s), p = s.kv ? s.kv.map(k => k[1]) : [];
+const n = coN(s), p = (s.kv || []).map(k => k[1]).concat(s.bar.map(b => b.p), [modePid(s), s.pill, s.status].filter(Boolean));   // takze wyjscia i tryby CO2..4, ktorych /api/state nie niesie
 if (n) p.push(hx(0x22A0 + n), hx(0x22A4 + n), hx(0x22D4 + n), hx(0x2300 + n));
 return p.concat({ kociol: ['0x3629'], palnik: ['0x299D', '0x2123', '0x2120', '0x3606', '0x2119'], bufor: ['0x2211', '0x2281', '0x2115'], kaskada: ['0x351A', '0x200A', '0x200B', '0x200C'], magazyn: ['0x3529'] }[s.id] || []);
 }
@@ -309,7 +309,7 @@ const boilerRows = () => { const s = S.route.split('/'), L = D.lists; return s[0
 const NETP = Array.from({ length: 12 }, (_, i) => hx(0x3730 + i));
 function viewPids() {
 const r = S.route.split('/');
-if (r[0] === 'home') return D.secs.filter(vis).flatMap(s => coN(s) ? [hx(0x22A4 + coN(s)), hx(0x22A0 + coN(s)), hx(0x2015 + coN(s))] : []);
+if (r[0] === 'home') return D.secs.filter(vis).flatMap(s => coN(s) ? [hx(0x22A4 + coN(s)), hx(0x22A0 + coN(s)), hx(0x2015 + coN(s)), s.mode, ...s.bar.map(b => b.p)] : []);
 if (r[0] === 's') return extraPids(SEC[r[1]]).concat(boilerRows().filter(x => x[4] <= level()).flatMap(pidsOf));
 if (r[0] === 'cfg' || r[0] === 'stat') return boilerRows().filter(x => x[4] <= level()).flatMap(pidsOf);
 if (r[0] === 'sch') return D.sched[r[1]];
