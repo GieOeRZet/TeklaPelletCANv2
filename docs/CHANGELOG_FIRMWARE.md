@@ -6,6 +6,7 @@ Osobna linia wersji (plik `versions/firmware`); historia wspolna wszystkich komp
 
 - **Portal WWW pod adresem modułu** (`docs/WWW_LITE.md`): pulpit, ekrany kotła z nastawami wg poziomów PIN, harmonogramy, alarmy, test wyjść, konfiguracja i aktualizacja modułu; zastępuje stronę serwisową. 27 KB we flash.
 - Pierwsza konfiguracja: „Szukaj sieci” działa bez logowania (wcześniej 401 i skasowanie wpisanych danych).
+- Wi‑Fi: moduł ponawia łączenie bez limitu (wcześniej po kilku dniach bez sieci przestawał i wymagał restartu). Zanik sieci nigdy nie kasuje jej ustawień.
 - `/api/diag`: licznik `node_conflict` (obcy węzeł CAN z naszym numerem).
 
 ## 0.5.51 — lista węzłów CAN i adres kanału BETA
