@@ -57,7 +57,7 @@ const CSS = `
 .nav .tab.sel{color:var(--acc)}.nav .tab.pw{color:var(--mut)}.nav .tab.pw.on{color:var(--ok)}
 .sc .g{box-shadow:2px 2px .5px -3px rgba(255,255,255,.30) inset,0 0 6px 1px rgba(255,255,255,.05) inset}
 .tile{position:absolute;overflow:hidden;cursor:pointer}
-.mt{position:relative;overflow:hidden;cursor:pointer;padding:6px 8px 5px 34px}.mt .ic{position:absolute;left:7px;top:15px;width:22px;height:22px;stroke:var(--tx2);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.mt.on .ic{stroke:var(--acc)}
+.mt{position:relative;overflow:hidden;cursor:pointer;padding:6px 8px 5px 34px}.mt .ic{position:absolute;left:7px;top:15px;width:22px;height:22px;stroke:var(--tx2);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.mt.on .ic{stroke:var(--acc)}.mt .q{position:absolute;right:9px;top:6px;font-size:10px;line-height:12px;color:var(--acc)}
 .mt .n{font-size:10px;font-weight:600;color:var(--tx2);line-height:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mt .v{font-size:18px;font-weight:500;line-height:21px;white-space:nowrap}.mt .v small,.big small{font-size:.5em;color:var(--mut);font-weight:400;margin-left:2px}.mt .s{font-size:9.5px;color:var(--acc);line-height:11px;white-space:nowrap}.mt .s.m{color:var(--mut)}.mt .s.w{color:var(--warn)}
 .big{font-size:44px;font-weight:300;line-height:48px;white-space:nowrap}.big.m{font-size:34px;line-height:38px}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:9px;border:1px solid rgba(var(--ink),.28);background:rgba(var(--ink),.10);cursor:pointer;font-size:12px;line-height:16px;white-space:nowrap}.pill b{font-size:9px;font-weight:600;letter-spacing:.6px;color:var(--tx2)}
@@ -196,8 +196,8 @@ class PelletCANModernCard extends HTMLElement {
     Object.keys(RS.w).forEach(k => RS.w[k].c.forEach(c => { if (c.t === "vl" && this._live[c.p] === undefined) { delete this._read[c.p]; delete this._reqAt[c.p]; } }));
   }
   _tick() {
-    if (!this._d || !this._view) return;
-    this._alarmMark(); const [k, a] = this._cur().split(":"); if (k === "HOME") this._need(["0x2003", "0x2101", "0x3602", "0x3728", "0x373C", "0x373D", "0x3724", "0x3725", "0x3726", "0x372B", "0x372C"]); else if (k === "SCR") this._need(["0x2003"].concat(this._screenPids(a)));   // PID-y wskaznikow Home spoza zestawu live (RE: home_indicators.json); galaz SCR (odswiezanie PID-ow ekranu) byla przez pomylke w komentarzu - przywrocona
+    if (!this._d || !this._view || !this._cfg) return;   // stan karty powstaje w setConfig: obserwator widocznosci potrafi zawolac wczesniej
+    this._alarmMark(); const [k, a] = this._cur().split(":"); if (k === "HOME") this._need(["0x229A", "0x229B", "0x229C"].slice(0, Math.max(0, this._coCount() - 1)).concat(["0x2003", "0x2101", "0x3602", "0x3728", "0x373C", "0x373D", "0x3724", "0x3725", "0x3726", "0x372B", "0x372C"])); else if (k === "SCR") this._need(["0x2003"].concat(this._screenPids(a)));   // pompy CO2..4 (0x229A-C) i PID-y wskaznikow Home spoza zestawu live (RE: home_indicators.json); galaz SCR (odswiezanie PID-ow ekranu) byla przez pomylke w komentarzu - przywrocona
     if (!this._down && !this._ovh.querySelector(".dlg")) this._build(false);
   }
   _need(pids) {   // PID-y spoza zestawu live: odczyt ws 'read' (porcje po 12), nie czesciej niz co 5 s na PID, wynik w this._read
@@ -300,14 +300,17 @@ class PelletCANModernCard extends HTMLElement {
       <div class="a kv" style="left:108px;top:112px">${fx(v("0x3706"))} kW · ${fx(v("0x3710"))} kg/h</div>
       <div class="leds" style="padding:0 8px;bottom:6px">${bar}</div></div>`;
     const tiles = []; const set = (x) => x === undefined ? "…" : fx(x);
-    for (let i = 1; i <= this._coCount(); i++) { const pm = v(hx(0x2064 + i - 1)); tiles.push({ s: "SCR:co" + i, n: this._coCount() <= 1 ? "CO" : "CO " + i, g: "co", val: fx(v(hx(0x4001 + i - 1))), u: "°C", sub: pm === undefined ? "…" : CMODE[R(pm)] || "…", m: 1, on: (pm ?? 0) !== 0 }); }
-    if (this._cwuOn()) tiles.push({ s: "SCR:cwu", n: "CWU", g: "cwu", val: fx(v("0x2110")), u: "°C", sub: "→ " + set(v("0x201A")) + " °C", on: on("0x2014") });
+    // Kafle obwodow (decyzja wlasciciela 2026-12-22): podswietlenie = pompa obwodu FAKTYCZNIE pracuje (0x2299.. / 0x2278 / 0x311C), nie wlaczony tryb; podpis = stan z kotla (0x22FD..; CWU nie ma stanu, wiec Grzanie/tryb), w rogu zadana. Classic i dolny pasek zostaja 1:1 z panelem (wg trybu)
+    const goal = x => x === undefined ? "" : "→ " + fx(x, 0) + "°", mode = x => x === undefined ? "…" : CMODE[R(x)] || "…";
+    for (let i = 1; i <= this._coCount(); i++) { const pm = v(hx(0x2064 + i - 1)), st = v(hx(0x22FD + i - 1)), off = pm === 0;
+      tiles.push({ s: "SCR:co" + i, n: this._coCount() <= 1 ? "CO" : "CO " + i, g: "co", val: fx(v(hx(0x4001 + i - 1))), u: "°C", sub: off ? "Wyłączony" : (st !== undefined && A.status.ch[R(st)]) || mode(pm), q: off ? "" : goal(v(hx(0x22F5 + i - 1))), m: 1, on: on(hx(0x2299 + i - 1)) }); }
+    if (this._cwuOn()) { const pump = on("0x2278"); tiles.push({ s: "SCR:cwu", n: "CWU", g: "cwu", val: fx(v("0x2110")), u: "°C", sub: v("0x2014") === 0 ? "Wyłączona" : pump ? "Grzanie" : mode(v("0x2014")), q: v("0x2014") === 0 ? "" : goal(v("0x201A")), m: 1, on: pump }); }
     const kg = v("0x3601"), res = v("0x3603") ?? 0, cap = v("0x3600"); tiles.push({ a: "fuel", n: "Paliwo", g: "fuel", val: fx(kg), u: "kg", sub: "≈ " + fx(cap, 1) + " kg", warn: this._fuelRes(), m: 1 });
     if ((this._cfgVal("0x2107") ?? 0) !== 0) tiles.push({ s: "SCR:bufor", n: "Bufor", g: "buf", val: fx(v("0x2112")), u: "°C", sub: fx(v("0x2113")) + " °C", m: 1 });
-    if ((this._cfgVal("0x2108") ?? 0) !== 0) tiles.push({ s: "SCR:solary", n: "Solary", g: "sun", val: fx(v("0x2109")), u: "°C", sub: fx(v("0x2101"), 0) + " W", m: 1 });
+    if ((this._cfgVal("0x2108") ?? 0) !== 0) tiles.push({ s: "SCR:solary", n: "Solary", g: "sun", val: fx(v("0x2109")), u: "°C", sub: fx(v("0x2101"), 0) + " W", m: 1, on: on("0x311C") });
     if ((this._cfgVal("0x350C") ?? 0) !== 0) tiles.push({ s: "SCR:kaskada", n: "Kaskada", g: "stack", val: fx(v("0x2001")), u: "°C", sub: "stopień " + fx(v("0x3519"), 0), m: 1 });
     if ((this._cfgVal("0x3525") ?? 0) !== 0) tiles.push({ s: "SCR:magazyn", n: "Magazyn", g: "box", val: "", u: "", sub: "dod. magazyn paliwa", m: 1 });
-    const grid = tiles.map(t => `<div class="mt g${t.on ? " on" : ""}" ${t.a ? `data-a="${t.a}"` : `data-a="go" data-s="${t.s}"`} style="height:55px"><svg class="ic" viewBox="0 0 24 24">${GL[t.g]}</svg><div class="n">${t.n}</div><div class="v">${t.val}${t.u ? `<small>${t.u}</small>` : ""}</div><div class="s${t.m ? " m" : ""}${t.warn ? " w" : ""}">${t.sub}</div></div>`).join("");
+    const grid = tiles.map(t => `<div class="mt g${t.on ? " on" : ""}" ${t.a ? `data-a="${t.a}"` : `data-a="go" data-s="${t.s}"`} style="height:55px"><svg class="ic" viewBox="0 0 24 24">${GL[t.g]}</svg><div class="n">${t.n}</div>${t.q ? `<div class="q">${t.q}</div>` : ""}<div class="v">${t.val}${t.u ? `<small>${t.u}</small>` : ""}</div><div class="s${t.m ? " m" : ""}${t.warn ? " w" : ""}">${t.sub}</div></div>`).join("");
     return boiler + `<div class="sc" style="left:252px;top:48px;width:220px;height:178px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 0 4px">${grid}</div></div>`;
   }
   _barItem(b, id, home) {   // wskaznik LED (klatki z panelu jako maska, kolor akcentu / przygaszony)

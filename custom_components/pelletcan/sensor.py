@@ -34,7 +34,9 @@ class TeklaSensor(TeklaPidEntity, SensorEntity):
 
     @property
     def native_value(self):
-        return self.coordinator.values.get(self._pid)
+        v = self.coordinator.values.get(self._pid)
+        f = CATALOG[self._pid].get("factor")
+        return round(v * f, 2) if v is not None and f else v
 
     @property
     def available(self) -> bool:

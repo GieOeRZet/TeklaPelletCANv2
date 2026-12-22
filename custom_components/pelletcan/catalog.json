@@ -2202,62 +2202,6 @@
 "write":true
 },
 {
-"pid":"0x2321",
-"name":"Ogrzewanie 1: Nazwa",
-"unit":null,
-"level_min":0,
-"live":false,
-"list":"OGRZEWANIE",
-"kind":"number",
-"scale":1.0,
-"min":0.0,
-"max":4294967295.0,
-"step":1.0,
-"write":true
-},
-{
-"pid":"0x2322",
-"name":"Ogrzewanie 2: Nazwa",
-"unit":null,
-"level_min":0,
-"live":false,
-"list":"OGRZEWANIE",
-"kind":"number",
-"scale":1.0,
-"min":0.0,
-"max":4294967295.0,
-"step":1.0,
-"write":true
-},
-{
-"pid":"0x2323",
-"name":"Ogrzewanie 3: Nazwa",
-"unit":null,
-"level_min":0,
-"live":false,
-"list":"OGRZEWANIE",
-"kind":"number",
-"scale":1.0,
-"min":0.0,
-"max":4294967295.0,
-"step":1.0,
-"write":true
-},
-{
-"pid":"0x2324",
-"name":"Ogrzewanie 4: Nazwa",
-"unit":null,
-"level_min":0,
-"live":false,
-"list":"OGRZEWANIE",
-"kind":"number",
-"scale":1.0,
-"min":0.0,
-"max":4294967295.0,
-"step":1.0,
-"write":true
-},
-{
 "pid":"0x2999",
 "name":"Odstęp czyszczenia",
 "unit":"h",
@@ -3202,7 +3146,8 @@
 "min":0.0,
 "max":255.0,
 "step":1.0,
-"write":false
+"write":false,
+"factor":0.1
 },
 {
 "pid":"0x3614",
@@ -3216,7 +3161,8 @@
 "min":0.0,
 "max":255.0,
 "step":1.0,
-"write":false
+"write":false,
+"factor":0.1
 },
 {
 "pid":"0x3615",
@@ -3230,7 +3176,8 @@
 "min":0.0,
 "max":255.0,
 "step":1.0,
-"write":false
+"write":false,
+"factor":0.1
 },
 {
 "pid":"0x3616",
@@ -3244,7 +3191,8 @@
 "min":0.0,
 "max":255.0,
 "step":1.0,
-"write":false
+"write":false,
+"factor":0.1
 },
 {
 "pid":"0x3618",

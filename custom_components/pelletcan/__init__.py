@@ -269,7 +269,10 @@ async def _confirm_alarm(call: ServiceCall) -> dict:
             raise HomeAssistantError("Zapis jest wyłączony w konfiguracji integracji")
         n = call.data.get("n")
         if n is None:
-            lst = (await c.api.alarms(8)).get("alarms") or []
+            try:
+                lst = (await c.api.alarms(8)).get("alarms") or []
+            except TeklaError as e:
+                raise HomeAssistantError(f"Nie udało się odczytać alarmów z modułu: {e.code}") from e
             un = next((a for a in lst if a.get("unconfirmed", not a.get("acked", True))), None)
             if un is None:
                 out[eid] = {"ok": True, "info": "brak niepotwierdzonych alarmów"}
