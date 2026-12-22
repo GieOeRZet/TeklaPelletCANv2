@@ -198,6 +198,7 @@ fun kvVisible(ui: Ui, s: ScreenDef, k: Kv): Boolean {
         if (k.pid in BUFFER_T_PIDS) return ScreenLatch.visible(ui, k.pid)
         if (k.pid == "0x3174") return ui.level >= 1 && bufferEnergy(ui) != null
     }
+    if (s.id == "cwu" && k.pid == "0x2111") return false   // RE: NASTAW CWU panelu ma 12 wierszy (poziomy 0-3) i nie ma w nich 0x2111; panel pokazuje je tylko na ekranie WODA od poziomu PIN 1, bez podpisu
     if (k.pid == "0x352A") return (ui.rn("0x3529") ?: 0.0) != 0.0   // Magazyn: kropka rezerwy tylko gdy czujnik rezerwy wlaczony (0x3529 != 0; MEASURED)
     if (k.pid == "0x299C") return (ui.rn("0x299D") ?: 0.0) != 0.0
     if (k.pid == "0x3628") return (ui.rn("0x3629") ?: 0.0) != 0.0   // Energia: wg typu licznika 0x3629 != 0 (MEASURED w emulatorze 2026-12-09), nie wg wartosci 0x3628
