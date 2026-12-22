@@ -2,6 +2,13 @@
 
 Osobna linia wersji (plik `versions/ha`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## Niewydane — poprawki z audytu 2026-12-22
+
+- Ponowne parowanie działa także wtedy, gdy moduł był chwilowo niedostępny przy otwarciu okna (wcześniej błąd po poprawnym haśle i zajęte miejsce klienta).
+- Czujniki „Średni tlen dla mocy …” pokazują procenty (wcześniej 10 razy za dużo).
+- „Nazwa” obwodu grzewczego nie jest już encją liczbową (to tekst; zapis liczby psułby nazwę). Nazwę zmienisz w kartach.
+- `pelletcan.confirm_alarm`: czytelny błąd, gdy modułu nie da się odpytać.
+
 ## 0.5.55 — kanał BETA firmware
 
 - Nowa encja „Kanał aktualizacji firmware” (stabilny / beta; wybór zapamiętywany po restarcie). Encja aktualizacji „Firmware modułu” przy kanale beta sprawdza przedwydanie `beta` w repo `TeklaPelletCANv2_flash` (wersja z tytułu „BETA <wersja>”) i wgrywa je do modułu jak wydanie stabilne (hasło urządzenia w opcjach integracji). Kanał stabilny działa jak dotąd.

@@ -95,10 +95,10 @@ class TeklaFlow(config_entries.ConfigFlow, domain=DOMAIN):
             except TeklaError as e:
                 errors["base"] = {"bad_password": "invalid_auth", "locked": "locked", "too_many_clients": "too_many_clients"}.get(e.code, "cannot_connect")
             else:
-                data = {"host": self._host, CONF_TOKEN: j["token"], CONF_ID: self._ident["id"], CONF_WRITE: want_write}
                 if self._reauth is not None:
                     extra = {"options": {**self._reauth.options, CONF_PIDS: self._rec_pids}} if self._rec else {}
                     return self.async_update_reload_and_abort(self._reauth, data={**self._reauth.data, CONF_TOKEN: j["token"], CONF_WRITE: want_write}, **extra)
+                data = {"host": self._host, CONF_TOKEN: j["token"], CONF_ID: self._ident["id"], CONF_WRITE: want_write}   # dopiero tu: przy ponownym parowaniu _ident bywa pusty (modul chwilowo offline na starcie okna)
                 if self._reauth is None and not self._rec:
                     self._pending = data
                     return await self.async_step_entities()

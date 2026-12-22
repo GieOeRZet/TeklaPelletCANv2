@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3484 (dokumentów: 648, pozostałych: 2836).
+Pliki: 3478 (dokumentów: 649, pozostałych: 2829).
 
 ## Dokumenty (.md, .txt)
 
@@ -11,7 +11,7 @@ Pliki: 3484 (dokumentów: 648, pozostałych: 2836).
 
 | plik | tytuł | rozmiar |
 |---|---|---|
-| `CLAUDE.md` | TeklaPelletCANv2 - zasady pracy | 4 KB |
+| `CLAUDE.md` | TeklaPelletCANv2 - zasady pracy | 5 KB |
 | `README.md` | TeklaPelletCANv2 | 12 KB |
 
 ### `analiza/`
@@ -728,14 +728,15 @@ Pliki: 3484 (dokumentów: 648, pozostałych: 2836).
 | `ANDROID_HOME_BASELINE.md` | Stan wyjściowy Pulpitu Androida (Modern Glass) — 2026-11-29 | 1 KB |
 | `ANDROID_MODERN_GLASS.md` | Android — Modern Glass / Home | 5 KB |
 | `ANDROID_ZGODNOSC_RE.md` | Aplikacja Android: zgodnosc z panelem Estyma FW2213TK (RE) | 16 KB |
-| `API_ESP.md` | API modułu ESP (REST + WebSocket) - referencja zgodna z kodem | 27 KB |
+| `API_ESP.md` | API modułu ESP (REST + WebSocket) - referencja zgodna z kodem | 28 KB |
+| `AUDYT_APP_HA_2026-12-22.md` | Audyt aplikacji Android i integracji HA — 2026-12-22 | 2 KB |
 | `AUDYT_CLASSIC_2026-12-07.md` | Audyt karty classic wzgledem RE i oryginalnego panelu (2026-12-07) | 19 KB |
 | `AUDYT_HA_ESP_2026-12-07.md` | Audyt integracji HA i modułu ESP — 2026-12-07 | 14 KB |
 | `BINARKA_JAK_OTWORZYC.md` | Binarka FW2213TK: jak ją otworzyć (instrukcja minimalna dla agenta) | 2 KB |
 | `CHANGELOG.md` | Changelog - indeks i historia wspolna (do 0.5.47) | 75 KB |
-| `CHANGELOG_ANDROID.md` | Changelog - aplikacja Android (TeklaPelletDROIDv2) | 5 KB |
+| `CHANGELOG_ANDROID.md` | Changelog - aplikacja Android (TeklaPelletDROIDv2) | 6 KB |
 | `CHANGELOG_FIRMWARE.md` | Changelog - firmware modulu (TeklaPelletCANv2_flash) | 4 KB |
-| `CHANGELOG_HA.md` | Changelog - integracja HA i karty (TeklaPelletHA_v2) | 7 KB |
+| `CHANGELOG_HA.md` | Changelog - integracja HA i karty (TeklaPelletHA_v2) | 8 KB |
 | `DANE_MODEL_ZMIANY_2026-12-08.md` | Dane modelu: zmiany z RE 2026-12-08 i specyfikacja dla kart oraz Androida | 10 KB |
 | `ENCJE_HA_POKRYCIE.md` | Integracja HA — pokrycie encjami względem panelu Estyma (przegląd 2026-12-03, wersja 0.5.37) | 3 KB |
 | `ESP_API_V2.md` | ESP_API_V2 - specyfikacja (WERSJA ROBOCZA do akceptacji przez wlasciciela) | 15 KB |
@@ -785,8 +786,8 @@ Pliki: 3484 (dokumentów: 648, pozostałych: 2836).
 | `TABELE_NASTAW.md` | Tabele nastaw kotłów Tekla i kalkulator czasu podawania (aplikacja Android) | 5 KB |
 | `TEST_SPRZETOWY_2026-11-26.md` | Test sprzętowy ESP32-C6 + Android — 2026-11-26 | 3 KB |
 | `UI_ZASADY.md` | Zasady interfejsu (WWW i Android) | 1 KB |
-| `WEB_INSTALLER.md` | Web Installer — TeklaPelletCANv2 | 5 KB |
-| `WWW_LITE.md` | WWW lite - lekki interfejs jednej strony (eksperyment) | 7 KB |
+| `WEB_INSTALLER.md` | Web Installer — TeklaPelletCANv2 | 6 KB |
+| `WWW_LITE.md` | Portal WWW modułu PelletCAN | 4 KB |
 | `ZADANIA.md` | Zadania (priorytety) — aktualizacja 2026-12-03 | 6 KB |
 | `ZGLOSZENIA_WLASCICIELA.md` | Zgłoszenia właściciela do poprawy (zbierane, 2026-11-30) | 2 KB |
 | `ZMIANA_NAZW_PELLETCAN.md` | Zmiana nazw: TeklaPelletCANv2 -> PelletCAN (Home Assistant) | 4 KB |
@@ -903,7 +904,7 @@ Pliki: 3484 (dokumentów: 648, pozostałych: 2836).
 
 | plik | tytuł | rozmiar |
 |---|---|---|
-| `CMakeLists.txt` | Wersja firmware z pliku versions/firmware (osobna linia wersji; aplikacja i HA maja wlasne pliki w versions/) | 600 B |
+| `CMakeLists.txt` | Wersja firmware z pliku versions/firmware (osobna linia wersji; aplikacja i HA maja wlasne pliki w versions/) | 698 B |
 
 ### `ha/`
 
@@ -941,7 +942,7 @@ Pliki: 3484 (dokumentów: 648, pozostałych: 2836).
 |---|---|---|---|
 | `(korzeń)` | 2 | 322 B | (bez) ×1, .json ×1 |
 | `.claude` | 1 | 144 B | .json ×1 |
-| `.github/workflows` | 8 | 35 KB | .yml ×8 |
+| `.github/workflows` | 8 | 36 KB | .yml ×8 |
 | `analiza` | 3 | 1986 KB | (bez) ×2, .bin ×1 |
 | `analiza/DOKUMENTACJA` | 1 | 3 KB | .tsv ×1 |
 | `analiza/NewEstyma` | 1 | 47 KB | .json ×1 |
@@ -966,7 +967,7 @@ Pliki: 3484 (dokumentów: 648, pozostałych: 2836).
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
-| `android/app` | 200 | 1045 KB | .png ×166, .kt ×19, .json ×5, .xml ×4 |
+| `android/app` | 200 | 1046 KB | .png ×166, .kt ×19, .json ×5, .xml ×4 |
 | `archiwum_v1` | 2 | 2 KB | (bez) ×1, .json ×1 |
 | `archiwum_v1/PelletCAN_esphome` | 1 | 2 KB | (bez) ×1 |
 | `archiwum_v1/PelletCAN_esphome/docs` | 28 | 2868 KB | .png ×25, .html ×3 |
@@ -990,7 +991,7 @@ Pliki: 3484 (dokumentów: 648, pozostałych: 2836).
 | `archiwum_v1/web/img` | 194 | 1038 KB | .png ×190, .webp ×3, .svg ×1 |
 | `archiwum_v1/web/js` | 7 | 123 KB | .js ×7 |
 | `archiwum_v1/web/test` | 8 | 71 KB | .js ×5, .html ×1, .py ×1, .json ×1 |
-| `custom_components/pelletcan` | 442 | 2100 KB | .png ×394, .json ×26, .py ×15, .woff2 ×2 |
+| `custom_components/pelletcan` | 442 | 2099 KB | .png ×394, .json ×26, .py ×15, .woff2 ×2 |
 | `data` | 7 | 702 KB | .json ×7 |
 | `docs` | 1 | 822 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
@@ -1004,17 +1005,17 @@ Pliki: 3484 (dokumentów: 648, pozostałych: 2836).
 | `docs/zrzuty_karta_dev/re_info_bufor_2026-12-08` | 18 | 2523 KB | .png ×18 |
 | `docs/zrzuty_karta_dev/warunkowe_widgety` | 17 | 793 KB | .png ×17 |
 | `docs/zrzuty_karta_modern` | 52 | 3224 KB | .png ×52 |
-| `docs/zrzuty_www_lite` | 16 | 9548 KB | .png ×16 |
+| `docs/zrzuty_www_lite` | 9 | 657 KB | .png ×9 |
 | `esp` | 2 | 1 KB | .csv ×1, .defaults ×1 |
 | `esp/components` | 20 | 175 KB | .hpp ×13, .inc ×4, .cpp ×2, .sh ×1 |
-| `esp/main` | 18 | 122 KB | .hpp ×9, .cpp ×8, .yml ×1 |
-| `tools` | 24 | 134 KB | .py ×19, .sh ×4, .yml ×1 |
+| `esp/main` | 18 | 138 KB | .cpp ×8, .hpp ×8, .yml ×1, .gz ×1 |
+| `tools` | 24 | 138 KB | .py ×19, .sh ×4, .yml ×1 |
 | `tools/bg_base` | 3 | 31 KB | .webp ×2, .png ×1 |
 | `tools/card_dev` | 63 | 172 KB | .json ×28, .js ×22, .py ×11, .html ×2 |
-| `tools/mock` | 6 | 52 KB | .js ×2, .json ×2, (bez) ×1, .py ×1 |
+| `tools/mock` | 6 | 53 KB | .js ×2, .json ×2, (bez) ×1, .py ×1 |
 | `tools/test` | 3 | 15 KB | .py ×2, .js ×1 |
 | `ui/assets` | 156 | 259 KB | .png ×156 |
 | `ui/gen` | 2 | 123 KB | .json ×2 |
-| `ui/lite` | 6 | 114 KB | .html ×2, .js ×2, .gz ×1, .css ×1 |
+| `ui/lite` | 6 | 174 KB | .js ×3, .html ×2, .css ×1 |
 | `versions` | 3 | 21 B | (bez) ×3 |
 | `web_installer` | 1 | 9 KB | .html ×1 |

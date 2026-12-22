@@ -844,12 +844,12 @@ fun SchedView(ui: Ui, id: String) {
         Text(ui.m.dayNames[day], color = Txt, fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth().padding(top = 10.dp), textAlign = TextAlign.Center)
         for (row in 0 until 4) Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             for (col in 0 until 6) { val h = row * 6 + col; val on = (mask shr h) and 1 == 1
-                Box(Modifier.weight(1f).height(44.dp).then(if (on) Modifier.background(Acc, RoundedCornerShape(10.dp)).border(1.dp, Acc, RoundedCornerShape(10.dp)) else Modifier.glassFace(RoundedCornerShape(10.dp))).clickable { masks[pid] = mask xor (1 shl h) }, contentAlignment = Alignment.Center) { Text("$h", color = if (on) OnAcc else Mut, fontWeight = FontWeight.SemiBold) } }
+                Box(Modifier.weight(1f).height(44.dp).then(if (on) Modifier.background(Acc, RoundedCornerShape(10.dp)).border(1.dp, Acc, RoundedCornerShape(10.dp)) else Modifier.glassFace(RoundedCornerShape(10.dp))).clickable(enabled = masks.containsKey(pid)) { masks[pid] = mask xor (1 shl h) }, contentAlignment = Alignment.Center) { Text("$h", color = if (on) OnAcc else Mut, fontWeight = FontWeight.SemiBold) } }
         }
-        Text("pomarańczowe = komfort, szare = eko", color = Mut, fontSize = 12.sp, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), textAlign = TextAlign.Center)
+        Text(if (masks.containsKey(pid)) "podświetlone = komfort, pozostałe = eko" else "Odczyt harmonogramu z kotła…", color = Mut, fontSize = 12.sp, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), textAlign = TextAlign.Center)
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
-            GlassButton({ for (p in c.pids) masks[p] = mask; ui.toast("Skopiowano na wszystkie dni (zapisz każdy dzień)") }) { Text("Kopiuj na wszystkie dni", color = Txt, fontSize = 12.sp) }
-            Button({ if (ui.level < 1) { ui.toast("Wymagany PIN poziomu 1"); ui.open(Dlg.Pin) } else scope.launch { val e = ui.src.write(pid, mask.toLong().and(0xFFFFFF).toDouble()); ui.toast(e ?: "Zapisano") } }) { Text("Zapisz") }
+            GlassButton(enabled = masks.containsKey(pid), onClick = { for (p in c.pids) masks[p] = mask; ui.toast("Skopiowano na wszystkie dni (zapisz każdy dzień)") }) { Text("Kopiuj na wszystkie dni", color = Txt, fontSize = 12.sp) }
+            Button(enabled = masks.containsKey(pid), onClick = { if (ui.level < 1) { ui.toast("Wymagany PIN poziomu 1"); ui.open(Dlg.Pin) } else scope.launch { val e = ui.src.write(pid, mask.toLong().and(0xFFFFFF).toDouble()); ui.toast(e ?: "Zapisano") } }) { Text("Zapisz") }
         }
     }
 }
@@ -888,7 +888,7 @@ fun NetworkView(ui: Ui) {
 fun InfoView(ui: Ui) {
     AbsentProbe(ui, InfoRe.pids)
     Card("Informacje o programie") {
-        RowItem("Aplikacja", "TeklaPellet 0.1"); RowItem("Źródło danych", if (ui.src.isDemo) "demo (dane przykładowe)" else "urządzenie ESP")
+        RowItem("Aplikacja", "PelletCAN " + BuildConfig.VERSION_NAME); RowItem("Źródło danych", if (ui.src.isDemo) "demo (dane przykładowe)" else "urządzenie ESP")
         RowItem("Tryb", if (ui.full) "pełna kontrola" else "tylko odczyt"); RowItem("Poziom PIN", ui.level.toString())
         // Ekran INFO panelu (RE, patrz InfoRe w Compat.kt): wersja panelu, nazwa modelu kotla (tabela 23 wg PID 0x0004), data nastepnego serwisu; wiersz pokazany dopiero po odczycie wartosci
         InfoRe.version(ui)?.let { RowItem("Oprogramowanie panelu", it) }

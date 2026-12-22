@@ -2,6 +2,12 @@
 
 Osobna linia wersji (plik `versions/firmware`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## Niewydane — portal WWW
+
+- **Portal WWW pod adresem modułu** (`docs/WWW_LITE.md`): pulpit, ekrany kotła z nastawami wg poziomów PIN, harmonogramy, alarmy, test wyjść, konfiguracja i aktualizacja modułu; zastępuje stronę serwisową. 27 KB we flash.
+- Pierwsza konfiguracja: „Szukaj sieci” działa bez logowania (wcześniej 401 i skasowanie wpisanych danych).
+- `/api/diag`: licznik `node_conflict` (obcy węzeł CAN z naszym numerem).
+
 ## 0.5.51 — lista węzłów CAN i adres kanału BETA
 
 - `GET /api/network`: oprócz kotła i modułu zwraca węzły widziane pasywnie na magistrali (heartbeat `0x700+n`, odpowiedzi SDO `0x580+n`) z nazwami wg tablicy panelu i polami `state`, `age_s`, `frames`; moduł niczego nie nadaje przy zbieraniu listy. Dotychczasowe pola bez zmian.

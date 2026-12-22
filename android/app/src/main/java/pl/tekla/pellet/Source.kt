@@ -202,7 +202,7 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
     private var authNotified = false
     /** null = zrobione/nie trzeba; inaczej komunikat. Automat (force=false) koryguje zegar tylko przy roznicy > 2 min; reczny (force=true) zawsze. */
     private suspend fun syncPhoneTime(force: Boolean): String? {
-        val phone = System.currentTimeMillis() / 1000L
+        val now = System.currentTimeMillis(); val phone = (now + java.util.TimeZone.getDefault().getOffset(now)) / 1000L   // zegar kotla NIE zna strefy: timestamp = czas LOKALNY zapisany jak UTC (RE PASS 62; odczyt 0x2165 z kotla 2026-12-22 = czas lokalny). Wyslanie UTC cofaloby zegar i harmonogramy o 1-2 h
         val j = call("GET", "/api/time"); val boiler = j.optLong("boiler_timestamp", 0L)
         if (!force && boiler > 0L && kotlin.math.abs(phone - boiler) <= 120L) return null
         val p = call("POST", "/api/time", JSONObject().put("epoch", phone))

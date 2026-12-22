@@ -7,7 +7,6 @@
 #include "ota.hpp"
 #include "net.hpp"
 #include "device.hpp"
-#include "service_page.hpp"
 #include "tekla/netcfg.hpp"
 #include "tekla/guard.hpp"
 #include "tekla/live.hpp"
@@ -230,7 +229,7 @@ static esp_err_t h_net_confirm(httpd_req_t* r) { NEED_SESSION; (void)S; net::ip_
 static esp_err_t h_wifi(httpd_req_t* r) { NEED_SESSION;
   if (r->method == HTTP_POST) { NEED_SERVICE; cJSON* j = body_json(r); const cJSON* a = jstr(j, "ssid"); const cJSON* b = jstr(j, "pass"); bool ok = a && b && net::wifi_apply(a->valuestring, b->valuestring); cJSON_Delete(j); if (ok) logx("Wi-Fi: zmiana sieci"); return ok ? jsend(r, "200 OK", "{\"ok\":true,\"apply_s\":40}") : jerr(r, "400 Bad Request", "bad_request"); }
   char ss0[40], ss[80]; net::current_ssid(ss0, sizeof ss0); jesc(ss0, ss, sizeof ss); char b[160]; snprintf(b, sizeof b, "{\"ok\":true,\"ssid\":\"%s\",\"connected\":%s}", ss, net::connected() ? "true" : "false"); return jsend(r, "200 OK", b); }
-static esp_err_t h_wifi_scan(httpd_req_t* r) { NEED_SESSION; (void)S; static char out[700]; net::scan_json(out, sizeof out); return jsend(r, "200 OK", out); }
+static esp_err_t h_wifi_scan(httpd_req_t* r) { if (auth::configured() && !session(r)) return jerr(r, "401 Unauthorized", "unauthorized");   /* przed pierwsza konfiguracja nie ma jeszcze hasla ani tokenu - lista sieci musi dzialac bez niego */ static char out[700]; net::scan_json(out, sizeof out); return jsend(r, "200 OK", out); }
 static esp_err_t h_password(httpd_req_t* r) { NEED_SESSION; NEED_SERVICE; cJSON* j = body_json(r); const cJSON* n = jstr(j, "new"); bool ok = n && auth::set_password(n->valuestring); cJSON_Delete(j); if (ok) logx("haslo zmienione"); return ok ? jsend(r, "200 OK", "{\"ok\":true}") : jerr(r, "400 Bad Request", "bad_request"); }
 static esp_err_t h_recover(httpd_req_t* r) { cJSON* j = body_json(r); const cJSON* c = jstr(j, "code"); const cJSON* n = jstr(j, "new"); int rc = c && n ? auth::recover(c->valuestring, n->valuestring, peer_ip(r)) : 3; cJSON_Delete(j);
   if (rc == 0) { logx("haslo ustawione kodem odzyskiwania"); return jsend(r, "200 OK", "{\"ok\":true}"); } if (rc == 2) return jerr(r, "429 Too Many Requests", "locked"); if (rc == 4) return jerr(r, "409 Conflict", "no_recovery"); if (rc == 3) return jerr(r, "400 Bad Request", "bad_request"); return jerr(r, "403 Forbidden", "bad_code"); }
@@ -270,7 +269,10 @@ static esp_err_t h_diag(httpd_req_t* r) { NEED_SESSION; (void)S; wifi_ap_record_
   char nc[40]; snprintf(nc, sizeof nc, ",\"node_conflict\":%u", (unsigned)bus::node_conflicts());
   char b[1060]; snprintf(b, sizeof b, "{\"ok\":true,\"fw\":\"%s\",\"idf\":\"%s\",\"built\":\"%s %s\",\"slot\":\"%s\",\"reset\":%d,\"uptime\":%d,\"heap_free\":%u,\"heap_min\":%u,\"rssi\":%d,\"ssid\":\"%s\",\"wifi_up_s\":%d,\"can\":%s,\"can_age_ms\":%u,\"api\":%d%s%s}", cfg::kVersion, d ? d->idf_ver : "", d ? d->date : "", d ? d->time : "", run ? run->label : "", (int)esp_reset_reason(), (int)(esp_timer_get_time() / 1000000), (unsigned)esp_get_free_heap_size(), (unsigned)esp_get_minimum_free_heap_size(), rssi, ssid, (int)net::up_s(), bus::can_ok() ? "true" : "false", (unsigned)bus::last_reply_age_ms(), cfg::kApiVersion, cd, nc); return jsend(r, "200 OK", b); }
 static esp_err_t h_ota_fw(httpd_req_t* r) { NEED_SESSION; NEED_SERVICE; return ota::handle_fw(r); }
-static esp_err_t h_page(httpd_req_t* r) { httpd_resp_set_type(r, "text/html; charset=utf-8"); httpd_resp_set_hdr(r, "Cache-Control", "no-cache"); return httpd_resp_send(r, kServicePage, sizeof kServicePage - 1); }
+// portal WWW (docs/WWW_LITE.md): gotowy gzip z tools/build_lite.py wkompilowany w obraz, wysylany wprost z flash; bez autoryzacji, bo nie zawiera danych ani sekretow (wszystko idzie przez /api z tokenem)
+extern const uint8_t portal_start[] asm("_binary_portal_html_gz_start"); extern const uint8_t portal_end[] asm("_binary_portal_html_gz_end");
+static esp_err_t h_page(httpd_req_t* r) { httpd_resp_set_type(r, "text/html; charset=utf-8"); httpd_resp_set_hdr(r, "Content-Encoding", "gzip"); httpd_resp_set_hdr(r, "Cache-Control", "no-cache");
+  httpd_resp_set_hdr(r, "Content-Security-Policy", "default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"); return httpd_resp_send(r, (const char*)portal_start, portal_end - portal_start); }
 bool web::start() {
   httpd_config_t c = HTTPD_DEFAULT_CONFIG(); c.uri_match_fn = httpd_uri_match_wildcard; c.max_uri_handlers = 56; c.stack_size = 8192; c.lru_purge_enable = true; c.max_open_sockets = 10;
   if (httpd_start(&g_srv, &c) != ESP_OK) return false;

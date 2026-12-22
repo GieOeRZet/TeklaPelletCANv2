@@ -68,7 +68,7 @@ Zasady:
 - Moduł obsługuje **maksymalnie 8 sparowanych klientów** (kolejny dostaje błąd „too_many_clients”).
 - Uprawnienie zapisu można **zmienić lub odebrać** każdemu sparowanemu klientowi na stronie serwisowej modułu (lista klientów) po odblokowaniu serwisowym; zmiana działa od razu. Odwołanie tokenu też.
 - Zmiana hasła urządzenia **nie odwołuje** tokenów klientów - jeśli podejrzewasz wyciek tokenu, usuń klienta na stronie serwisowej.
-- Sesja zalogowana hasłem (strona serwisowa) **nigdy nie zapisuje do kotła**; zapis wymaga tokenu klienta z uprawnieniem zapisu.
+- Sesja zalogowana samym hasłem (portal WWW bez „Zapamiętaj tę przeglądarkę”) **nigdy nie zapisuje do kotła**; zapis wymaga tokenu klienta z uprawnieniem zapisu.
 
 ## 4. Hasła i kod odzyskiwania
 
@@ -85,6 +85,8 @@ Zapomniane hasło: w aplikacji (okno parowania → „Nie pamiętam hasła”) p
 Po błędnych próbach hasła obowiązuje blokada (5 prób na minutę na adres IP).
 
 ## 5. Strona serwisowa modułu
+
+Od następnego wydania firmware pod tym adresem jest **portal WWW**: podgląd i nastawy kotła oraz ustawienia modułu w zakładce **Moduł** (opis: `docs/WWW_LITE.md`).
 
 `http://<adres-modułu>/` (bez uwierzytelnienia sama strona, operacje wymagają hasła urządzenia). Po odblokowaniu serwisowym (ważnym 5 minut) możesz:
 

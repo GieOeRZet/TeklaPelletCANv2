@@ -124,7 +124,9 @@ fun Ui.rn(p: String?): Double? = if (p == null) null else v[p] ?: ReCache.m[p]
 
 /** PID-y temperatur w dC odczytywane przez /api/params jako SUROWE dC (model_pids.inc: skala 1.0; skala dziesietna jest tylko w API kluczy - tools/gen_esp_tables.py, komentarz do audytu skal): 0x3171-3 (Bufor T1-T3) i 0x200A-C (Kaskada, slave 1-3).
  *  Panel pokazuje je jako "%d.%d" (dC / 10); wartosc "brak danych" = 20022 surowo (AppModel.noDataRaw). Po przejsciu klientow na klucze (wartosci przeskalowane) ta lista i dzielenie przez 10 znikaja. */
-val DC_PIDS = setOf("0x3171", "0x3172", "0x3173", "0x200A", "0x200B", "0x200C")
+val DC_PIDS = setOf("0x3171", "0x3172", "0x3173", "0x200A", "0x200B", "0x200C",
+    "0x2016", "0x2017", "0x2018", "0x2019",   // temp. pokojowa obwodow: MEASURED (rules.json 0x200175c8: 234 -> 23.4); wczesniej aplikacja pokazywala surowe dC
+    "0x2102", "0x2103", "0x2104")             // solary, temp. 2-4: MEASURED (card_bindings/live_SOLARY.json: 553 -> 55.2)
 val BUFFER_T_PIDS = listOf("0x3171", "0x3172", "0x3173")
 
 /** Widocznosc "zatrzasnieta przy wejsciu na ekran" (RE, Bufor T1-T3: settery panelu tylko zeruja flage widocznosci, nigdy jej nie ustawiaja; MEASURED):
@@ -210,6 +212,7 @@ fun kvVisible(ui: Ui, s: ScreenDef, k: Kv): Boolean {
 fun kvText(ui: Ui, k: Kv): String {
     if (k.pid in BUFFER_T_PIDS) return ui.rn(k.pid)?.let { f1(it / 10.0, 1) + " °C" } ?: "…"   // surowe dC -> degC (RE: "%d.%d" + degC)
     if (k.pid == "0x3174") return bufferEnergy(ui)?.let { "$it %" } ?: "…"
+    if (k.pid in DC_PIDS) return ui.rn(k.pid)?.let { "${f1(it / 10.0, k.dec)} ${k.unit}".trim() } ?: "…"   // odczyt /api/params = surowe dC
     val x = ui.rn(k.pid); return "${if (x == null) "…" else f1(x, k.dec)} ${k.unit}".trim() }
 
 /** Wskazniki ekranu wg RE, ktorych nie ma w app.json (warunkowe), plus wszystkie wskazniki z app.json widoczne wg reguly.

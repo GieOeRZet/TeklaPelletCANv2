@@ -2,6 +2,13 @@
 
 Osobna linia wersji (plik `versions/android`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## Niewydane — poprawki z audytu 2026-12-22
+
+- **Zegar kotła:** synchronizacja wysyła czas lokalny. Wcześniej UTC, co cofało zegar kotła i harmonogramy o 1 h zimą i 2 h latem.
+- **Harmonogram:** edycja i zapis dopiero po odczycie dnia z kotła (wcześniej można było nadpisać dzień pustą maską); opis kolorów zgodny z motywem.
+- **Temperatura pokojowa i temperatury 2–4 solarów:** wartości były 10 razy za duże.
+- Ciepła woda: usunięty wiersz „Potrzebna” (panel nie ma go w nastawach). Informacje: prawdziwa wersja aplikacji.
+
 ## 0.5.56 — kanał BETA firmware
 
 - Okno aktualizacji: przełącznik „Kanał BETA firmware” (widoczny po odblokowaniu trybu deweloperskiego). Telefon pobiera przedwydanie `beta` z repo `TeklaPelletCANv2_flash` i wgrywa je do modułu (moduł nie potrzebuje internetu). Wydania stabilne bez zmian.

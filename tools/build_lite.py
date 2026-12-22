@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Buduje JEDEN plik ui/lite/dist/index.html (+ index.html.gz) - lekki interfejs WWW.
+"""Buduje portal WWW modulu (jedna strona, bez zasobow zewnetrznych) w dwoch wariantach:
+  ui/lite/dist/index.html       demo: strona z atrapa w przegladarce (?mock=1, *.github.io, file://)
+  esp/main/portal.html.gz       produkcja: bez atrapy i danych demo; wkompilowana w firmware (EMBED_FILES), serwowana pod /
+CI sprawdza, ze oba pliki sa aktualne (--check).
 
 Wejscie (nic nie jest wymyslane, wszystko z danych RE / modelu):
   ui/gen/model.min.json      listy NASTAW, skala PID (kolumna 5)
@@ -37,12 +40,12 @@ def split_unit(label):
     label = re.sub(r"\s+", " ", label).strip()
     m = re.search(r"\s*\[([^\]]*)\]\s*$", label)
     if m:
-        return label[: m.start()].strip(), m.group(1).strip()
+        return label[: m.start()].strip(), {"C": "°C"}.get(m.group(1).strip(), m.group(1).strip())
     return label, ""
 
 
 def row(r, from_cfg=False):
-    """[pid, etykieta, jednostka, rodzaj(0 liczba,1 przelacznik,2 wybor), poziom, min, max, krok, opcje|0, flagi(1=tylko odczyt), domyslna]"""
+    """[pid, etykieta, jednostka, rodzaj(0 liczba,1 przelacznik,2 wybor,3 nazwa CO,4 wykres), poziom, min, max, krok, opcje|0 (4: lista PID), flagi(1=tylko odczyt), domyslna, czynnik wyswietlania]"""
     pid = r["pid"]
     if not pid or r.get("kind") == "chart_or_special":
         return None
@@ -61,9 +64,10 @@ def row(r, from_cfg=False):
         opts = None
     kind = r.get("kind")
     ro = 0
-    if lab == "Nazwa" and r.get("dialog") == "radio":   # edytor tekstu panelu: OPEN w RE
-        ro = 1
-        opts = None
+    if (r.get("label_en") or "").startswith("CH circuit name part1"):   # nazwa obwodu: 3 x u32 big-endian (Compat.kt CoName, MEASURED)
+        return [pid, lab, "", 3, r.get("level_min") or 0, 0, 0, 1, 0, 0, 0]
+    if r.get("dialog") == "slider":   # panel: okno z suwakiem, nie lista (np. liczba obwodow, stopnie mocy; list_dialogs.json MEASURED)
+        opts, kind = None, "number"
     if kind == "switch":
         k = 2 if opts else 1
     elif kind == "enum" or opts:
@@ -80,8 +84,25 @@ def row(r, from_cfg=False):
             rnd(dfl * s) if isinstance(dfl, (int, float)) else 0]
 
 
+# wiersze-wykresy (5 punktow 20..100 %), jak CHART_ROWS w Androidzie i kartach: {lista: {idx: (etykieta, poziom, pidy)}}
+CHARTS = {"0x00|KOCIOL|inst1": {3: ("Wentylator wspomagający", 1, ["0x2268", "0x226E", "0x226F", "0x2275", "0x227A"])},
+          "0x0A|PALNIK|inst1": {5: ("Moc dmuchawy modulacja", 1, ["0x2261", "0x2262", "0x2263", "0x2264", "0x2265"])}}
+FACTOR = {"0x3613": 0.1, "0x3614": 0.1, "0x3615": 0.1, "0x3616": 0.1}   # sredni tlen: modul oddaje surowe, panel /10 (MEASURED)
+
+
 def rows(key):
-    return [x for x in (row(r) for r in MM["lists"][key]) if x]
+    out, ch = [], CHARTS.get(key, {})
+    for i, r in enumerate(MM["lists"][key]):
+        if i in ch:
+            lab, lv, ps = ch[i]
+            out.append([ps[0], lab, "%", 4, lv, 0, 100, 1, ps, 0, 0])
+            continue
+        x = row(r)
+        if x:
+            if x[0] in FACTOR:
+                x.append(FACTOR[x[0]])
+            out.append(x)
+    return out
 
 
 # ---- sekcje urzadzenia (kolejnosc wg wlasciciela) ----
@@ -93,9 +114,11 @@ for sid in ORDER:
     d = APP["screens"][sid]
     cond = APP["menu"][MENU_ROW[sid]]["cond"] if sid in MENU_ROW else []
     s = {"id": sid, "t": TITLE.get(sid, d["t"]), "cond": [[c["pid"], c["op"], c["val"]] for c in cond]}
-    for k in ("big", "pill", "status", "state", "stateP", "mode", "kv"):
+    for k in ("big", "pill", "status", "state", "stateP", "mode", "kv", "sched"):
         if k in d:
             s[k] = d[k]
+    if sid == "cwu":   # 0x2111: panel pokazuje je tylko na ekranie WODA (bez podpisu, od poziomu 1), nie w nastawach; decyzja wlasciciela 2026-12-22: nie pokazujemy
+        s["kv"] = [k for k in s["kv"] if k[1] != "0x2111"]
     s["bar"] = [{k: b[k] for k in ("k", "p", "l", "c") if k in b} for b in d.get("bar", [])]
     secs.append(s)
     if not sid.startswith("co") or sid == "co1":
@@ -147,9 +170,11 @@ cfgp = sorted(set(cfgp))
 D = {
     "secs": secs, "lists": lists, "alarm": alarm, "tests": tests,
     "status": APP["status"], "modes": [m["label"] for m in APP["program_modes"]],
-    "levels": LV["levels"], "demo": demo, "cfgp": cfgp,
+    "levels": LV["levels"], "dev": LV["dev"]["pin"], "cfgp": cfgp,
+    "models": APP["re"]["tables"]["model_names"]["items"],
+    "sched": {c["id"]: [c["pids"][d] for d in APP["schedules"]["days"]] for c in APP["schedules"]["circuits"]},
+    "days": APP["schedules"]["day_names"],
 }
-data_js = "const D=" + json.dumps(D, ensure_ascii=False, separators=(",", ":")) + ";"
 
 
 def min_js(s):
@@ -169,17 +194,38 @@ def min_css(s):
     return s.replace(";}", "}").strip()
 
 
-src = os.path.join(ROOT, "ui", "lite", "src")
-tpl = open(os.path.join(src, "index.tpl.html"), encoding="utf-8").read()
-css = min_css(open(os.path.join(src, "app.css"), encoding="utf-8").read())
-js = min_js(open(os.path.join(src, "app.js"), encoding="utf-8").read())
-html = tpl.replace("/*CSS*/", css).replace("/*JS*/", data_js + "\n" + js)
-dist = os.path.join(ROOT, "ui", "lite", "dist")
-os.makedirs(dist, exist_ok=True)
-raw = html.encode("utf-8")
-open(os.path.join(dist, "index.html"), "wb").write(raw)
-gz = gzip.compress(raw, 9, mtime=0)
-open(os.path.join(dist, "index.html.gz"), "wb").write(gz)
-print("index.html: %d B (%.1f KB), gzip: %d B (%.1f KB), budzet gz <= 90 KB: %s" % (
-    len(raw), len(raw) / 1024, len(gz), len(gz) / 1024, "OK" if len(gz) <= 90 * 1024 else "PRZEKROCZONY"))
-print("dane: %d B, js: %d B, css: %d B" % (len(data_js), len(js), len(css)))
+def build(with_mock):
+    src = os.path.join(ROOT, "ui", "lite", "src")
+    rd = lambda n: open(os.path.join(src, n), encoding="utf-8").read()
+    js = rd("app.js")
+    d = dict(D)
+    if with_mock:
+        d["demo"] = demo
+        js = rd("mock.js") + "\n" + js
+    data_js = "const D=" + json.dumps(d, ensure_ascii=False, separators=(",", ":")) + ";"
+    html = rd("index.tpl.html").replace("/*CSS*/", min_css(rd("app.css"))).replace("/*JS*/", data_js + "\n" + min_js(js))
+    return html.encode("utf-8")
+
+
+demo_html = build(True)
+prod = build(False)
+gz = bytearray(gzip.compress(prod, 9, mtime=0))
+gz[9] = 255   # pole OS naglowka gzip zalezy od wersji Pythona - stala wartosc = plik identyczny w CI i lokalnie
+OUT = {os.path.join(ROOT, "ui", "lite", "dist", "index.html"): demo_html, os.path.join(ROOT, "esp", "main", "portal.html.gz"): bytes(gz)}
+LIMIT = 40 * 1024
+if "--check" in sys.argv:   # gz porownywany po rozpakowaniu (zlib moze dac inny strumien w innej wersji)
+    bad = []
+    for f, b in OUT.items():
+        cur = open(f, "rb").read() if os.path.exists(f) else b""
+        if (gzip.decompress(cur) != prod) if f.endswith(".gz") and cur else cur != b:
+            bad.append(os.path.relpath(f, ROOT))
+    if bad:
+        sys.exit("nieaktualne: %s - uruchom python3 tools/build_lite.py" % ", ".join(bad))
+    print("portal WWW aktualny")
+else:
+    for f, b in OUT.items():
+        os.makedirs(os.path.dirname(f), exist_ok=True)
+        open(f, "wb").write(b)
+if len(gz) > LIMIT:
+    sys.exit("portal gz %d B > limit %d B" % (len(gz), LIMIT))
+print("demo: %.1f KB, produkcja: %.1f KB, gzip w firmware: %.1f KB (limit %d KB)" % (len(demo_html) / 1024, len(prod) / 1024, len(gz) / 1024, LIMIT // 1024))

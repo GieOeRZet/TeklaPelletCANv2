@@ -22,7 +22,7 @@ def snap(n=TICKS):
     for f in s.can2.tx: d[f['id']] = bytes(f['data'])[:8].hex()
     return d
 run(3000); base = snap()
-res = {'evidence': 'MEASURED (emulator UiSession, 2026-12-17); wartosc testu = 2 (wymus ZAL); ramki 0x584/0x6xx pominiete (publikacje parametrow i zapytania SDO)', 'base': {hex(k): v for k, v in base.items()}, 'outputs': {}}
+res = {'schema_version': '1.0', 'evidence': 'MEASURED (emulator UiSession, 2026-12-17); wartosc testu = 2 (wymus ZAL); ramki 0x584/0x6xx pominiete (publikacje parametrow i zapytania SDO)', 'base': {hex(k): v for k, v in base.items()}, 'outputs': {}}
 for r in ROWS:
     pid = int(r['test_pid'], 16); s.inject_param(pid, 2); d = snap()
     diff = {hex(k): [base.get(k), v] for k, v in d.items() if base.get(k) != v and not (k == 0x584 or 0x600 <= k <= 0x6FF)}
