@@ -1,0 +1,63 @@
+package pl.tekla.nowa
+
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.view.inspector.WindowInspector
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.io.File
+
+/** Kazdy ekran na danych przykladowych: otwiera sie bez bledu; z SHOTS_DIR zapisuje obraz PNG. Pelne kliki najwazniejszych czynnosci. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "w412dp-h915dp-notlong-notround-any-420dpi")
+class ScreensTest {
+    @get:Rule val ui = createEmptyComposeRule()
+    private val out = System.getProperty("shots").orEmpty()
+    @Before fun clean() { Nav.reset(); Extra.reset(); Ctl.injected = emptyMap(); Ctl.injectedAbsent = emptySet(); Ctl.injectedAlarm = null; Ctl.freeze = true; Ctl.still = true }
+
+    private fun app(theme: Int = 2, block: (ActivityScenario<MainActivity>) -> Unit) {
+        ActivityScenario.launch<MainActivity>(Intent(ApplicationProvider.getApplicationContext(), MainActivity::class.java)).use { s ->
+            s.onActivity { Ctl.theme = theme; Ctl.useDemo() }; settle(); block(s)
+        }
+    }
+    private fun settle(ms: Long = 1500) { ui.mainClock.advanceTimeBy(ms); org.robolectric.shadows.ShadowLooper.idleMainLooper(ms, java.util.concurrent.TimeUnit.MILLISECONDS); ui.waitForIdle() }
+    private fun shot(name: String) {
+        if (out.isEmpty()) return; File(out).mkdirs()
+        val views = WindowInspector.getGlobalWindowViews().filter { it.width > 0 }; val b = Bitmap.createBitmap(views.maxOf { it.width }, views.maxOf { it.height }, Bitmap.Config.ARGB_8888); val c = Canvas(b)
+        ui.runOnUiThread { for (v in views) v.draw(c) }; File(out, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+    private val b get() = Ctl.source!!
+    private fun v(p: String) = b.values.value[p]
+
+    @Test fun everyScreenOpensDark() = app { for (t in Tab.entries) { ui.runOnUiThread { Nav.pick(t) }; settle(); shot("d_" + t.name.lowercase()) }; routes("d_") }
+    @Test fun everyScreenOpensLight() = app(1) { for (t in Tab.entries) { ui.runOnUiThread { Nav.pick(t) }; settle(); shot("l_" + t.name.lowercase()) }; for (r in listOf("co1", "cwu", "settings")) { ui.runOnUiThread { Nav.stack.clear(); Nav.go(r) }; settle(); shot("l_$r") } }
+    private fun routes(pre: String) {
+        ui.runOnUiThread { BoilerAccess.enter("0000") }
+        for (r in listOf("co1", "cwu", "bufor", "solary", "magazyn", "kaskada", "settings", "config", "alarms", "stats", "info", "tables", "outputs", "module", "connect", "bluetooth", "updates", "network", "log", "internet", "app")) { ui.runOnUiThread { Nav.stack.clear(); Nav.go(r) }; settle(); shot(pre + r) }
+    }
+    @Test fun everySettingsListOpens() = app { for ((i, k) in Ctl.model.lists.keys.withIndex()) { ui.runOnUiThread { Nav.stack.clear(); Nav.go("set:$k") }; settle(600); if (i < 4) shot("set_$i") } }
+    @Test fun sheets() = app { lateinit var bo: Boiler; ui.runOnUiThread { bo = Boiler(b, b.values.value, true, 0, emptySet(), emptyList()) }
+        for ((n, f) in listOf<Pair<String, () -> Unit>>("power" to { powerSheet(bo) }, "warm" to { warmSheet(bo, 1) }, "water" to { waterSheet(bo) }, "fuel" to { fuelSheet(bo) }, "pin" to { pinSheet(1) }, "pair" to { pairSheet("192.168.1.50", "PelletCAN") })) { ui.runOnUiThread { Nav.sheet = null; f() }; settle(); shot("s_$n") } }
+    @Test fun oldBoilerWithoutNewRegisters() { Ctl.injectedAbsent = setOf("0x400C", "0x372A", "0x3747", "0x372F", "0x3502", "0x3749", "0x374B", "0x374C"); app { shot("old_home"); ui.runOnUiThread { Nav.go("co1") }; settle(); shot("old_co1"); ui.runOnUiThread { Nav.stack.clear(); Nav.go("cwu") }; settle(); shot("old_cwu") } }
+    @Test fun alarmOnHome() { Ctl.injectedAlarm = 139; Ctl.injected = mapOf("0x2007" to 10.0); app { settle(7000); shot("alarm_home"); ui.runOnUiThread { Nav.go("alarms") }; settle(); shot("alarm_list") } }
+    @Test fun noConnectionShowsNoInventedValues() { Ctl.injectedAbsent = emptySet(); app { ui.runOnUiThread { Ctl.source = RemoteSource("127.0.0.1:9", Ctl.scope, "x", "t") }; settle(); shot("offline_home"); assertNull(b.values.value["0x2001"]) } }
+    @Test @Config(sdk = [34], qualifiers = "w360dp-h640dp-notlong-notround-any-320dpi", fontScale = 1.3f) fun smallPhoneBigFont() = app { for (t in Tab.entries) { ui.runOnUiThread { Nav.pick(t) }; settle(); shot("small_" + t.name.lowercase()) } }
+    @Test @Config(sdk = [34], qualifiers = "w915dp-h412dp-land-notlong-notround-any-320dpi") fun landscape() = app { shot("land_home") }
+
+    @Test fun tabsAndBackWork() = app { ui.onNodeWithText("Więcej").performClick(); settle(); ui.onNodeWithText("Nastawy kotła").performClick(); settle(); assertEquals("settings", Nav.stack.last()); ui.onNodeWithContentDescription("Wstecz").performClick(); settle(); assertTrue(Nav.stack.isEmpty()) }
+    @Test fun modeChangeWritesAndUndoRestores() = app {
+        val before = v("0x2064"); val label = if (before == 3.0) "Eko" else "Komfort"
+        ui.onAllNodesWithText(label)[0].performClick(); settle(); val now = v("0x2064"); assertNotEquals(before, now)
+        ui.onNodeWithText("Cofnij").performClick(); settle(); assertEquals(before, v("0x2064"))
+    }
+}

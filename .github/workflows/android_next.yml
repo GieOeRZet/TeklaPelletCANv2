@@ -1,0 +1,55 @@
+name: Nowa aplikacja (android_next)
+# Osobna aplikacja testowa, niezalezna od android/ i od release.yml. Wydanie = przedwydanie nowa-X.Y.Z w GieOeRZet/TeklaPelletDROIDv2
+# (stara aplikacja go nie widzi: jej aktualizator pomija przedwydania). Publikuje tylko commit z [wydanie-nowa] w opisie albo reczny start z wydaj=true.
+on:
+  push:
+    paths: ["android_next/**", ".github/workflows/android_next.yml"]
+  workflow_dispatch:
+    inputs:
+      wydaj: { type: boolean, default: false, description: "Opublikuj przedwydanie" }
+concurrency: { group: "android-next-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.9" }
+      - name: Testy i obrazy ekranow (na atrapie modulu)
+        run: |
+          node tools/mock/server.js & sleep 2
+          cd android_next && SHOTS_DIR="$PWD/shots" MOCK_URL=127.0.0.1:8099 gradle --no-daemon testDebugUnitTest
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: nowa-ekrany, path: "android_next/shots\nandroid_next/app/build/reports/tests", retention-days: 14 }
+      - name: APK
+        working-directory: android_next
+        env: { KS_B64: "${{ secrets.ANDROID_KEYSTORE_B64 }}", TPC_KS_PASS: "${{ secrets.ANDROID_KEYSTORE_PASS }}" }
+        run: |
+          [ -n "$KS_B64" ] || { echo "::error::Brak ANDROID_KEYSTORE_B64"; exit 1; }
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/tekla.jks"; export TPC_KEYSTORE="$RUNNER_TEMP/tekla.jks"
+          gradle --no-daemon assembleRelease; cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/PelletCAN-Nowa.apk"
+          "$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner" verify --print-certs "$RUNNER_TEMP/PelletCAN-Nowa.apk"
+      - uses: actions/upload-artifact@v4
+        with: { name: nowa-apk, path: "${{ runner.temp }}/PelletCAN-Nowa.apk", retention-days: 14 }
+      - name: Start wersji release na emulatorze
+        if: contains(github.event.head_commit.message, '[wydanie-nowa]') || inputs.wydaj
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        if: contains(github.event.head_commit.message, '[wydanie-nowa]') || inputs.wydaj
+        with: { api-level: 34, arch: x86_64, profile: pixel_6, script: "sh android_next/smoke.sh $RUNNER_TEMP/PelletCAN-Nowa.apk" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: nowa-emulator, path: android_next/emu, retention-days: 14, if-no-files-found: ignore }
+      - name: Przedwydanie
+        if: contains(github.event.head_commit.message, '[wydanie-nowa]') || inputs.wydaj
+        env: { GH_TOKEN: "${{ secrets.PUBLISH_TOKEN }}", PUB: GieOeRZet/TeklaPelletDROIDv2 }
+        run: |
+          V=$(cat android_next/version); T="nowa-$V"
+          gh release view "$T" --repo "$PUB" >/dev/null 2>&1 && { echo "::error::Wydanie $T juz istnieje"; exit 1; }
+          gh release create "$T" "$RUNNER_TEMP/PelletCAN-Nowa.apk" --repo "$PUB" --prerelease --latest=false --title "PelletCAN Nowa $V (testowa)" --notes-file android_next/NOTES.md
