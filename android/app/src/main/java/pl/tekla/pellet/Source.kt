@@ -32,7 +32,7 @@ interface DataSource {
     val absent: StateFlow<Set<String>>
     suspend fun read(pids: List<String>): Map<String, Double>
     suspend fun write(pid: String, v: Double): String?            // null = OK, inaczej komunikat bledu
-    suspend fun alarms(): List<AlarmRow>
+    suspend fun alarms(): List<AlarmRow>?   // null = nie udalo sie odczytac (brak modulu/CAN); pusta lista = historia pusta
     suspend fun alarmAck(n: Int): String?                          // potwierdzenie alarmu (POST /api/alarms/ack, token z zapisem); null = OK
     suspend fun network(): List<NodeRow>
     suspend fun wifiStatus(): String
@@ -202,7 +202,7 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
     private var authNotified = false
     /** null = zrobione/nie trzeba; inaczej komunikat. Automat (force=false) koryguje zegar tylko przy roznicy > 2 min; reczny (force=true) zawsze. */
     private suspend fun syncPhoneTime(force: Boolean): String? {
-        val phone = System.currentTimeMillis() / 1000L
+        val now = System.currentTimeMillis(); val phone = (now + java.util.TimeZone.getDefault().getOffset(now)) / 1000L   // zegar kotla NIE zna strefy: timestamp = czas LOKALNY zapisany jak UTC (RE PASS 62; odczyt 0x2165 z kotla 2026-12-22 = czas lokalny). Wyslanie UTC cofaloby zegar i harmonogramy o 1-2 h
         val j = call("GET", "/api/time"); val boiler = j.optLong("boiler_timestamp", 0L)
         if (!force && boiler > 0L && kotlin.math.abs(phone - boiler) <= 120L) return null
         val p = call("POST", "/api/time", JSONObject().put("epoch", phone))
@@ -246,17 +246,19 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
     override suspend fun betaStart(): String? { val j = call("POST", "/api/dev/beta/update"); return if (j.optBoolean("ok")) null else err(j) }
     override suspend fun betaStatus(): Pair<Int, String>? { val j = call("GET", "/api/dev/beta/status"); return if (j.optBoolean("ok")) j.optInt("state") to j.optString("msg") else null }
 
+    private var pollFails = 0
     private suspend fun poll(): Boolean {
         val j = call("GET", "/api/state?all=1")   // REST: bez all=1 modul zwraca tylko zestaw podstawowy (CO/CWU/paliwo = "--")
-        if (!j.optBoolean("ok")) { connected.value = false; if (j.optString("code") == "unauthorized" && !authNotified) { authNotified = true; Ctl.notify("Moduł odwołał to połączenie - sparuj go ponownie w Ustawieniach.") }; return false }
-        connected.value = true; fullMode.value = true; val v = j.optJSONObject("v") ?: return true; val m = HashMap(_values.value)
+        if (!j.optBoolean("ok")) { if (++pollFails >= 2 || j.optString("code") == "unauthorized") connected.value = false   // pojedynczy nieudany odczyt to jeszcze nie offline
+            if (j.optString("code") == "unauthorized" && !authNotified) { authNotified = true; Ctl.notify("Moduł odwołał to połączenie - sparuj go ponownie w Ustawieniach.") }; return false }
+        pollFails = 0; connected.value = true; fullMode.value = true; val v = j.optJSONObject("v") ?: return true; val m = HashMap(_values.value)
         for (k in v.keys()) m[normPid(k)] = v.getDouble(k); _values.value = m
         if (_absent.value.isNotEmpty()) _absent.value = _absent.value - m.keys   // PID, ktory dostal wartosc, wraca do list
         
         return true
     }
     override suspend fun read(pids: List<String>): Map<String, Double> {
-        val out = HashMap<String, Double>()
+        Ctl.awaitVisible(); val out = HashMap<String, Double>()
         for (chunk in pids.chunked(12)) {
             val j = call("GET", "/api/params?pids=" + chunk.joinToString(",")); val v = j.optJSONObject("values") ?: continue
             val got = HashSet<String>(); for (k in v.keys()) { out[normPid(k)] = v.getDouble(k); got += normPid(k) }
@@ -271,7 +273,7 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
         _values.value = HashMap(_values.value).also { it[fmtPid(pid)] = j.optDouble("v", v) }; return null
     }
 
-    override suspend fun alarms(): List<AlarmRow> = (call("GET", "/api/alarms?n=8").optJSONArray("alarms")?.objs() ?: emptyList()).map {
+    override suspend fun alarms(): List<AlarmRow>? = Ctl.awaitVisible().let { call("GET", "/api/alarms?n=8") }.takeIf { it.optBoolean("ok") }?.optJSONArray("alarms")?.objs()?.map {
         val act = it.optBoolean("active"); val unc = if (it.has("unconfirmed")) it.optBoolean("unconfirmed") else !it.optBoolean("acked")
         AlarmRow(it.optInt("n"), it.optInt("code"), it.optString("text").ifBlank { AlarmTexts.text(it.optInt("code")) }, if (act) "AKTYWNY" else if (unc) "niepotwierdzony" else "potwierdzony", act, unc)
     }

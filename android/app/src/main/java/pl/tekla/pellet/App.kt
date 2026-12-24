@@ -137,7 +137,7 @@ fun TeklaApp() {
             val conn by src.connected.collectAsState()
             val tabs = navTabs(vals)
             var frame by remember { mutableIntStateOf(0) }
-            LaunchedEffect(Unit) { while (true) { delay(130); frame++ } }
+            LaunchedEffect(Unit) { while (true) { delay(130); Ctl.awaitVisible(); frame++ } }
             val stack = remember { mutableStateListOf("home").also { l -> Ctl.startScreen?.let { if (it != "home") l.add(it) } } }
             var dlg by remember { mutableStateOf<Dlg?>(null) }
             val hist = remember(src) { mutableStateListOf<Float>().also { l ->
@@ -153,7 +153,7 @@ fun TeklaApp() {
                 if (!src.isDemo) { val f = src.fwUpdateInfo(); if (f != null && f.third) Ctl.notify("Dostępna nowa wersja firmware modułu ${f.second} (Ustawienia › Dostęp › Aktualizacje)") }
             }
             var alarmActive by remember { mutableStateOf(false) }
-            LaunchedEffect(src) { while (true) { alarmActive = src.alarms().any { it.active || it.unconfirmed }; delay(5000) } }
+            LaunchedEffect(src) { while (true) { src.alarms()?.let { l -> alarmActive = l.any { it.active || it.unconfirmed } }; delay(5000) } }
             fun go(s: String) {
                 if (s == "home") { stack.clear(); stack.add("home") }
                 else if (stack.last() != s) stack.add(s)
@@ -844,12 +844,12 @@ fun SchedView(ui: Ui, id: String) {
         Text(ui.m.dayNames[day], color = Txt, fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth().padding(top = 10.dp), textAlign = TextAlign.Center)
         for (row in 0 until 4) Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             for (col in 0 until 6) { val h = row * 6 + col; val on = (mask shr h) and 1 == 1
-                Box(Modifier.weight(1f).height(44.dp).then(if (on) Modifier.background(Acc, RoundedCornerShape(10.dp)).border(1.dp, Acc, RoundedCornerShape(10.dp)) else Modifier.glassFace(RoundedCornerShape(10.dp))).clickable { masks[pid] = mask xor (1 shl h) }, contentAlignment = Alignment.Center) { Text("$h", color = if (on) OnAcc else Mut, fontWeight = FontWeight.SemiBold) } }
+                Box(Modifier.weight(1f).height(44.dp).then(if (on) Modifier.background(Acc, RoundedCornerShape(10.dp)).border(1.dp, Acc, RoundedCornerShape(10.dp)) else Modifier.glassFace(RoundedCornerShape(10.dp))).clickable(enabled = masks.containsKey(pid)) { masks[pid] = mask xor (1 shl h) }, contentAlignment = Alignment.Center) { Text("$h", color = if (on) OnAcc else Mut, fontWeight = FontWeight.SemiBold) } }
         }
-        Text("pomarańczowe = komfort, szare = eko", color = Mut, fontSize = 12.sp, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), textAlign = TextAlign.Center)
+        Text(if (masks.containsKey(pid)) "podświetlone = komfort, pozostałe = eko" else "Odczyt harmonogramu z kotła…", color = Mut, fontSize = 12.sp, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), textAlign = TextAlign.Center)
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
-            GlassButton({ for (p in c.pids) masks[p] = mask; ui.toast("Skopiowano na wszystkie dni (zapisz każdy dzień)") }) { Text("Kopiuj na wszystkie dni", color = Txt, fontSize = 12.sp) }
-            Button({ if (ui.level < 1) { ui.toast("Wymagany PIN poziomu 1"); ui.open(Dlg.Pin) } else scope.launch { val e = ui.src.write(pid, mask.toLong().and(0xFFFFFF).toDouble()); ui.toast(e ?: "Zapisano") } }) { Text("Zapisz") }
+            GlassButton(enabled = masks.containsKey(pid), onClick = { for (p in c.pids) masks[p] = mask; ui.toast("Skopiowano na wszystkie dni (zapisz każdy dzień)") }) { Text("Kopiuj na wszystkie dni", color = Txt, fontSize = 12.sp) }
+            Button(enabled = masks.containsKey(pid), onClick = { scope.launch { val e = ui.src.write(pid, mask.toLong().and(0xFFFFFF).toDouble()); ui.toast(e ?: "Zapisano") } }) { Text("Zapisz") }
         }
     }
 }
@@ -857,10 +857,11 @@ fun SchedView(ui: Ui, id: String) {
 @Composable
 fun AlarmsView(ui: Ui) {
     var a by remember { mutableStateOf<List<AlarmRow>?>(null) }; var rev by remember { mutableStateOf(0) }
-    LaunchedEffect(rev) { a = ui.src.alarms() }
+    var failed by remember { mutableStateOf(false) }
+    LaunchedEffect(rev) { while (true) { val r = ui.src.alarms(); failed = r == null; if (r != null) { a = r; break }; delay(5000) } }   // blad odczytu: komunikat i ponawianie, nie "Brak alarmow"
     val scope = rememberCoroutineScope(); val th = LocalTeklaGlassTheme.current
     Card("Historia alarmów") {
-        if (a == null) Text("…", color = Mut) else if (a!!.isEmpty()) Text("Brak alarmów", color = Mut)
+        if (failed) Text("Nie udało się odczytać alarmów z kotła. Ponawiam…", color = th.alarm) else if (a == null) Text("…", color = Mut) else if (a!!.isEmpty()) Text("Brak alarmów", color = Mut)
         for (r in a ?: emptyList()) {
             val hot = r.active || r.unconfirmed
             Row(Modifier.fillMaxWidth().padding(vertical = 10.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -888,7 +889,7 @@ fun NetworkView(ui: Ui) {
 fun InfoView(ui: Ui) {
     AbsentProbe(ui, InfoRe.pids)
     Card("Informacje o programie") {
-        RowItem("Aplikacja", "TeklaPellet 0.1"); RowItem("Źródło danych", if (ui.src.isDemo) "demo (dane przykładowe)" else "urządzenie ESP")
+        RowItem("Aplikacja", "PelletCAN " + BuildConfig.VERSION_NAME); RowItem("Źródło danych", if (ui.src.isDemo) "demo (dane przykładowe)" else "urządzenie ESP")
         RowItem("Tryb", if (ui.full) "pełna kontrola" else "tylko odczyt"); RowItem("Poziom PIN", ui.level.toString())
         // Ekran INFO panelu (RE, patrz InfoRe w Compat.kt): wersja panelu, nazwa modelu kotla (tabela 23 wg PID 0x0004), data nastepnego serwisu; wiersz pokazany dopiero po odczycie wartosci
         InfoRe.version(ui)?.let { RowItem("Oprogramowanie panelu", it) }
@@ -1075,11 +1076,13 @@ fun Dialogs(ui: Ui, d: Dlg, close: () -> Unit) {
             val sc = ui.m.scale(pid)
             val enumSlider = r.dialog == "slider" && r.options != null && r.options.isNotEmpty() && r.options.all { it.label == it.v.toString() }   // w panelu suwak z liczbami (np. Kaskada, Palnik), nie lista radio
             if (r.options != null && !enumSlider) ChooseDialog(r.label, r.options, d.cur?.let { Math.round(it).toInt() }, err, close) { v -> scope.launch { val e = ui.src.write(pid, v.toDouble()); if (e == null) { d.done(v.toDouble()); ui.toast("Zapisano"); close() } else err = e } }
-            else if (enumSlider) NumberDialog(r.label, r.options!!.first().v.toDouble(), r.options.last().v.toDouble(), 1.0, d.cur ?: r.options.first().v.toDouble(), err, close) { v -> scope.launch { val e = ui.src.write(pid, v); if (e == null) { d.done(v); ui.toast("Zapisano"); close() } else err = e } }
-            else NumberDialog(r.label, r.min * sc, r.max * sc, (r.step * sc).let { if (it <= 0.0) 1.0 else it }, d.cur ?: (r.def * sc), err, close) { v -> scope.launch { val e = ui.src.write(pid, v); if (e == null) { d.done(v); ui.toast("Zapisano"); close() } else err = e } } }
+            else if (d.cur == null) WaitForValue(ui, close)   // wartosc jeszcze nie odczytana z kotla: nie podstawiamy fabrycznej, bo zapis poszedlby do kotla
+            else if (enumSlider) NumberDialog(r.label, r.options!!.first().v.toDouble(), r.options.last().v.toDouble(), 1.0, d.cur, err, close) { v -> scope.launch { val e = ui.src.write(pid, v); if (e == null) { d.done(v); ui.toast("Zapisano"); close() } else err = e } }
+            else NumberDialog(r.label, r.min * sc, r.max * sc, (r.step * sc).let { if (it <= 0.0) 1.0 else it }, d.cur, err, close) { v -> scope.launch { val e = ui.src.write(pid, v); if (e == null) { d.done(v); ui.toast("Zapisano"); close() } else err = e } } }
         is Dlg.EditCfg -> { val r = d.row; val cur = ui.n(r.pid) ?: CfgCache.m[r.pid]
             if (r.options != null) ChooseDialog(r.label, r.options, cur?.let { Math.round(it).toInt() }, err, close) { v -> scope.launch { val e = ui.src.write(r.pid, v.toDouble()); if (e == null) { ui.toast("Zapisano"); close() } else err = e } }
-            else { val sc = ui.m.scale(r.pid); NumberDialog(r.label, r.min * sc, r.max * sc, if (sc > 0.0) sc else 1.0, cur ?: (r.def * sc), err, close) { v -> scope.launch { val e = ui.src.write(r.pid, v); if (e == null) { ui.toast("Zapisano"); close() } else err = e } } } }
+            else if (cur == null) WaitForValue(ui, close)
+            else { val sc = ui.m.scale(r.pid); NumberDialog(r.label, r.min * sc, r.max * sc, if (sc > 0.0) sc else 1.0, cur, err, close) { v -> scope.launch { val e = ui.src.write(r.pid, v); if (e == null) { ui.toast("Zapisano"); close() } else err = e } } } }
         is Dlg.EditName -> { val r = d.row; val pids = CoName.partPids(r.pid!!); var txt by remember { mutableStateOf(d.cur) }
             AlertDialog(onDismissRequest = close, title = { Text(r.label) }, text = { Column {
                 OutlinedTextField(txt, { s -> txt = CoName.sanitize(s) }, singleLine = true, label = { Text("Nazwa obwodu (do ${CoName.MAX} znaków)") }, supportingText = { Text("ASCII 0x20-0x7E: litery, cyfry, symbole (jak edytor panelu)", fontSize = 11.sp) })   // systemowa klawiatura z filtrem znakow zamiast rolki panelu (decyzja Androida, nie-RE); pole startuje od biezacej nazwy (RE: prefill)
@@ -1091,6 +1094,10 @@ fun Dialogs(ui: Ui, d: Dlg, close: () -> Unit) {
                 dismissButton = { TextButton(close) { Text("Anuluj") } }) }
     }
 }
+
+/** Nastawa liczbowa bez odczytanej wartosci: komunikat zamiast okna edycji. */
+@Composable
+private fun WaitForValue(ui: Ui, close: () -> Unit) { LaunchedEffect(Unit) { ui.toast("Czekam na odczyt wartości z kotła. Spróbuj za chwilę."); close() } }
 
 @Composable
 fun ChooseDialog(title: String, opts: List<Opt>, cur: Int?, err: String, close: () -> Unit, pick: (Int) -> Unit) {
