@@ -2,7 +2,7 @@
 
 Osobna linia wersji (plik `versions/android`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
-## Niewydane — poprawki z audytu 2026-12-22
+## 0.5.57 — poprawki zegara, harmonogramu, temperatur i pracy w tle
 
 - **Zegar kotła:** synchronizacja wysyła czas lokalny. Wcześniej UTC, co cofało zegar kotła i harmonogramy o 1 h zimą i 2 h latem.
 - **Harmonogram:** edycja i zapis dopiero po odczycie dnia z kotła (wcześniej można było nadpisać dzień pustą maską); opis kolorów zgodny z motywem.
@@ -10,6 +10,10 @@ Osobna linia wersji (plik `versions/android`); historia wspolna wszystkich kompo
 - Harmonogram bez PIN-u (decyzja właściciela; w kartach i portalu też go nie ma).
 - Historia alarmów: gdy odczyt się nie uda, widać błąd i ponawianie zamiast „Brak alarmów”; znacznik alarmu nie znika przy chwilowym braku połączenia.
 - Ciepła woda: usunięty wiersz „Potrzebna” (panel nie ma go w nastawach). Informacje: prawdziwa wersja aplikacji.
+- **Nastawy liczbowe:** okno zmiany otwiera się dopiero po odczycie wartości z kotła (wcześniej pokazywało wartość fabryczną, którą można było przypadkiem zapisać).
+- PIN poziomu wygasa po 5 minutach bez dotykania ekranu, a nie 5 minut po wpisaniu.
+- Aplikacja w tle nie odpytuje modułu; po powrocie od razu odczytuje stan.
+- „Brak połączenia” dopiero po dwóch nieudanych odczytach z rzędu.
 
 ## 0.5.56 — kanał BETA firmware
 

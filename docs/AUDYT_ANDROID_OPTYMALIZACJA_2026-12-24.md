@@ -2,6 +2,8 @@
 
 Analiza bez zmian w kodzie (`android/`, gałąź `claude/project-thread-lcdzkv`). Etykiety: ZMIERZONE = uruchomione na kopii w chmurze, KOD = przeczytane w źródłach, RE = `ESTYMA_RE` (stan 8b09dc4). Niczego nie sprawdzono na telefonie ani na kotle.
 
+**Stan po analizie:** punkt 1 oraz B1, B2, O3 i O6 weszły do 0.5.57 (decyzja właściciela 2026-12-24).
+
 **Źródła:** wszystkie pliki `android/app/src/main/java/pl/tekla/pellet/` poza `Ble`, `ChartDialog`, `TabeleNastaw`, `UpdatesUi` i `InternetUi` (te tylko wyszukiwaniem); `API_ESP.md`, `AUDYT_APP_HA_2026-12-22.md`, `ANDROID_*.md`, `CHANGELOG_ANDROID.md`, `ZADANIA.md`, `PLAN_GLOWNY_2026-12-08.md` (część C–E); ESTYMA_RE: `ALARMY.md`, `AUDYT_SPOJNOSCI.md`, `MACIERZ_POKRYCIA.md`, `PARAMETRY_MARTWE.md` (część).
 
 ## 1. Poprawki gotowe, ale niewydane

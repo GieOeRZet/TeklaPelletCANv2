@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** Stan aplikacji (jedna instancja na proces): model, aktywne zrodlo danych (demo / ESP), obrazy z assets. */
@@ -31,6 +33,11 @@ object Ctl {
     val devices = mutableStateListOf<Paired>()
   var appUnlocked by mutableStateOf(false)
     var activeId by mutableStateOf<String?>(null)
+    /** Czy aplikacja jest na ekranie (onStart..onStop). W tle nie odpytujemy modulu: stan, alarmy i nastawy czekaja na powrot. */
+    private val visible = MutableStateFlow(true)
+    suspend fun awaitVisible() { visible.first { it } }
+    fun show() { visible.value = true; Discovery.start(ctx); (source as? RemoteSource)?.start() }
+    fun hide() { visible.value = false; (source as? RemoteSource)?.close(); Discovery.stop() }
     fun init(c: Context) {
         if (::ctx.isInitialized) return
         ctx = c.applicationContext; model = AppModel(ctx)
@@ -38,7 +45,7 @@ object Ctl {
         val act = DeviceStore.active(ctx)?.let { id -> devices.firstOrNull { it.id == id } }
         if (act != null) connectTo(act) else source = DemoSource(model, scope)   // bez sparowanego modulu: demo z przykladowymi wartosciami
     }
-    private fun connectTo(d: Paired) { source?.close(); activeId = d.id; DeviceStore.setActive(ctx, d.id); source = RemoteSource(d.host, scope, d.token, d.id).also { it.start() } }
+    private fun connectTo(d: Paired) { source?.close(); activeId = d.id; DeviceStore.setActive(ctx, d.id); source = RemoteSource(d.host, scope, d.token, d.id).also { if (visible.value) it.start() } }
     fun useDemo() { source?.close(); activeId = null; DeviceStore.setActive(ctx, null); source = DemoSource(model, scope) }
     /** Dodaje (lub aktualizuje po id) sparowany modul i przelacza na niego. */
     fun addPaired(p: Paired) { devices.removeAll { it.id == p.id }; devices.add(p); DeviceStore.save(ctx, devices); connectTo(p) }
@@ -85,6 +92,9 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         setContent { TeklaApp(); CrashDialog() }
     }
 
+    override fun onStart() { super.onStart(); Ctl.show() }
+    override fun onStop() { Ctl.hide(); super.onStop() }
+    override fun onUserInteraction() { super.onUserInteraction(); BoilerAccess.touch() }
     override fun onResume() { super.onResume(); Ctl.appUnlocked = !AppLock.isSet() }
     override fun onPause() { BoilerAccess.lock(); Ctl.appUnlocked = false; super.onPause() }
 }

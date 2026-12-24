@@ -137,7 +137,7 @@ fun TeklaApp() {
             val conn by src.connected.collectAsState()
             val tabs = navTabs(vals)
             var frame by remember { mutableIntStateOf(0) }
-            LaunchedEffect(Unit) { while (true) { delay(130); frame++ } }
+            LaunchedEffect(Unit) { while (true) { delay(130); Ctl.awaitVisible(); frame++ } }
             val stack = remember { mutableStateListOf("home").also { l -> Ctl.startScreen?.let { if (it != "home") l.add(it) } } }
             var dlg by remember { mutableStateOf<Dlg?>(null) }
             val hist = remember(src) { mutableStateListOf<Float>().also { l ->
@@ -1076,11 +1076,13 @@ fun Dialogs(ui: Ui, d: Dlg, close: () -> Unit) {
             val sc = ui.m.scale(pid)
             val enumSlider = r.dialog == "slider" && r.options != null && r.options.isNotEmpty() && r.options.all { it.label == it.v.toString() }   // w panelu suwak z liczbami (np. Kaskada, Palnik), nie lista radio
             if (r.options != null && !enumSlider) ChooseDialog(r.label, r.options, d.cur?.let { Math.round(it).toInt() }, err, close) { v -> scope.launch { val e = ui.src.write(pid, v.toDouble()); if (e == null) { d.done(v.toDouble()); ui.toast("Zapisano"); close() } else err = e } }
-            else if (enumSlider) NumberDialog(r.label, r.options!!.first().v.toDouble(), r.options.last().v.toDouble(), 1.0, d.cur ?: r.options.first().v.toDouble(), err, close) { v -> scope.launch { val e = ui.src.write(pid, v); if (e == null) { d.done(v); ui.toast("Zapisano"); close() } else err = e } }
-            else NumberDialog(r.label, r.min * sc, r.max * sc, (r.step * sc).let { if (it <= 0.0) 1.0 else it }, d.cur ?: (r.def * sc), err, close) { v -> scope.launch { val e = ui.src.write(pid, v); if (e == null) { d.done(v); ui.toast("Zapisano"); close() } else err = e } } }
+            else if (d.cur == null) WaitForValue(ui, close)   // wartosc jeszcze nie odczytana z kotla: nie podstawiamy fabrycznej, bo zapis poszedlby do kotla
+            else if (enumSlider) NumberDialog(r.label, r.options!!.first().v.toDouble(), r.options.last().v.toDouble(), 1.0, d.cur, err, close) { v -> scope.launch { val e = ui.src.write(pid, v); if (e == null) { d.done(v); ui.toast("Zapisano"); close() } else err = e } }
+            else NumberDialog(r.label, r.min * sc, r.max * sc, (r.step * sc).let { if (it <= 0.0) 1.0 else it }, d.cur, err, close) { v -> scope.launch { val e = ui.src.write(pid, v); if (e == null) { d.done(v); ui.toast("Zapisano"); close() } else err = e } } }
         is Dlg.EditCfg -> { val r = d.row; val cur = ui.n(r.pid) ?: CfgCache.m[r.pid]
             if (r.options != null) ChooseDialog(r.label, r.options, cur?.let { Math.round(it).toInt() }, err, close) { v -> scope.launch { val e = ui.src.write(r.pid, v.toDouble()); if (e == null) { ui.toast("Zapisano"); close() } else err = e } }
-            else { val sc = ui.m.scale(r.pid); NumberDialog(r.label, r.min * sc, r.max * sc, if (sc > 0.0) sc else 1.0, cur ?: (r.def * sc), err, close) { v -> scope.launch { val e = ui.src.write(r.pid, v); if (e == null) { ui.toast("Zapisano"); close() } else err = e } } } }
+            else if (cur == null) WaitForValue(ui, close)
+            else { val sc = ui.m.scale(r.pid); NumberDialog(r.label, r.min * sc, r.max * sc, if (sc > 0.0) sc else 1.0, cur, err, close) { v -> scope.launch { val e = ui.src.write(r.pid, v); if (e == null) { ui.toast("Zapisano"); close() } else err = e } } } }
         is Dlg.EditName -> { val r = d.row; val pids = CoName.partPids(r.pid!!); var txt by remember { mutableStateOf(d.cur) }
             AlertDialog(onDismissRequest = close, title = { Text(r.label) }, text = { Column {
                 OutlinedTextField(txt, { s -> txt = CoName.sanitize(s) }, singleLine = true, label = { Text("Nazwa obwodu (do ${CoName.MAX} znaków)") }, supportingText = { Text("ASCII 0x20-0x7E: litery, cyfry, symbole (jak edytor panelu)", fontSize = 11.sp) })   // systemowa klawiatura z filtrem znakow zamiast rolki panelu (decyzja Androida, nie-RE); pole startuje od biezacej nazwy (RE: prefill)
@@ -1092,6 +1094,10 @@ fun Dialogs(ui: Ui, d: Dlg, close: () -> Unit) {
                 dismissButton = { TextButton(close) { Text("Anuluj") } }) }
     }
 }
+
+/** Nastawa liczbowa bez odczytanej wartosci: komunikat zamiast okna edycji. */
+@Composable
+private fun WaitForValue(ui: Ui, close: () -> Unit) { LaunchedEffect(Unit) { ui.toast("Czekam na odczyt wartości z kotła. Spróbuj za chwilę."); close() } }
 
 @Composable
 fun ChooseDialog(title: String, opts: List<Opt>, cur: Int?, err: String, close: () -> Unit, pick: (Int) -> Unit) {

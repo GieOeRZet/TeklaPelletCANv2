@@ -69,5 +69,11 @@ object BoilerAccess {
         if (++fails >= 5) { until = now + 60000; fails = 0 }
         return 0
     }
+    /** Dotkniecie ekranu przedluza odblokowany poziom (blokada liczy sie od ostatniej aktywnosci, nie od wpisania PIN-u). */
+    fun touch() {
+        if (flow.value == 0) return
+        val now = System.currentTimeMillis(); val t = p().getLong("at", 0L)
+        if (now - t in 10_000L..AUTOLOCK_MS) p().edit().putLong("at", now).apply()
+    }
     fun lock() { dev = false; p().edit().putInt("level", 0).remove("at").apply(); flow.value = 0 }
 }
