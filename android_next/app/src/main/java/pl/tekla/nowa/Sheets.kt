@@ -69,11 +69,11 @@ fun warmSheet(b0: Boiler, k: Int) { Nav.sheet = { close -> val b = boiler; val s
                 IconBtn(Glyph.Minus, "Chłodniej", filled = true, enabled = ok && d > -10, size = 64.dp) { d-- }
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(if (d == 0) "Bez zmian" else if (d > 0) "Cieplej o $d°" else "Chłodniej o ${-d}°", color = if (d > 0) pal.ember else if (d < 0) pal.water else pal.ink, style = T.head)
-                    if (ok) Note("Przy ${num(out, 1)}° na dworze woda: ${num(water(pts))}°" + if (d != 0) " → ${num(water(Curve.shift(pts, d)))}°" else "") else Note("Czytam krzywą z kotła…")
+                    if (ok) Note("Średnio ${num(out, 1)}° na dworze, woda: ${num(water(pts))}°" + if (d != 0) " → ${num(water(Curve.shift(pts, d)))}°" else "") else Note("Czytam krzywą z kotła…")
                 }
                 IconBtn(Glyph.Plus, "Cieplej", filled = true, enabled = ok && d < 10, size = 64.dp) { d++ }
             }
-            if (ok) CurveChart(Curve.shift(pts, d), if (d != 0) pts else null, out, max, null, Modifier.fillMaxWidth().height(150.dp)) {}
+            if (ok) CurveChart(Curve.shift(pts, d), if (d != 0) pts else null, out, max, null, Modifier.fillMaxWidth().height(150.dp)) { _, _ -> }
             Note("Zmiana o 1–2° wystarcza, efekt w domu poczujesz po kilku godzinach.")
             Btn(if (d == 0) "Ustaw" else "Ustaw ${if (d > 0) "cieplej" else "chłodniej"}", Modifier.fillMaxWidth(), enabled = ok && d != 0) {
                 val ps = Curve.pids(k).toMap(); val new = Curve.shift(pts, d); val dd = d

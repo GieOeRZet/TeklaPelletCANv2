@@ -16,6 +16,10 @@ fun num(x: Double?, dec: Int = 0): String = when {
     else -> String.format(java.util.Locale.US, "%.${dec}f", x)
 }.replace('.', ',').replace('-', '−')
 
+fun hm(min: Int) = if (min < 60) "$min min" else if (min % 60 == 0) "${min / 60} h" else "${min / 60} h ${min % 60} min"
+/** Temperatura do pokazania; brak odczytu to sama kreska. */
+fun deg(x: Double?, dec: Int = 0): String = if (x == null || x.isNaN()) "–" else num(x, dec) + "°"
+
 /** Krzywa grzewcza: temperatura wody CO wg temperatury na dworze (interpolacja liniowa z ekstrapolacja, RE_OBIEG_CO pkt 1). */
 object Curve {
     val BASE = listOf(-20 to "0x22C5", -10 to "0x400C", 0 to "0x22C9", 10 to "0x22CD")

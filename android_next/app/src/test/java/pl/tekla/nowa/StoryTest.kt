@@ -47,7 +47,7 @@ class StoryTest {
         val lost = HELP.keys.filter { it !in pids }; assertTrue("opisy bez nastawy: $lost", lost.isEmpty())
     }
     @Test fun factoryValuesInsideLimits() {
-        for (r in model.lists.values.flatten()) for (code in listOf(null, 180)) { val f = model.factory(r, code)?.first ?: continue; if (r.max > r.min) assertTrue("${r.label} $f ${r.min}..${r.max} kod $code", f in r.min..r.max) }
+        for (r in model.lists.values.flatten()) for (code in listOf(null, 180)) { val sc = model.scale(r.pid ?: continue); val f = model.factory(r, code)?.first ?: continue; if (r.max > r.min) assertTrue("${r.label} $f ${r.min}..${r.max} kod $code", f in r.min * sc..r.max * sc) }
     }
     @Test fun feedTables() {
         val d = parseTables(File("../../data/tabele_nastaw.json").readText()); val m = d.groups[0].second[0]

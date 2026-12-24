@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3478 (dokumentów: 649, pozostałych: 2829).
+Pliki: 3527 (dokumentów: 652, pozostałych: 2875).
 
 ## Dokumenty (.md, .txt)
 
@@ -641,6 +641,14 @@ Pliki: 3478 (dokumentów: 649, pozostałych: 2829).
 |---|---|---|
 | `README.md` | Aplikacja Android (Kotlin + Jetpack Compose) | 2 KB |
 
+### `android_next/`
+
+| plik | tytuł | rozmiar |
+|---|---|---|
+| `FONT_OFL.txt` | Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans) | 4 KB |
+| `ICONS_LUCIDE_LICENSE.txt` | ISC License | 880 B |
+| `NOTES.md` | Pierwsza wersja testowa nowej aplikacji, napisanej od zera. Instaluje się obok obecnej i niczego w niej nie zm | 692 B |
+
 ### `archiwum_v1/PelletCAN_esphome/`
 
 | plik | tytuł | rozmiar |
@@ -942,7 +950,7 @@ Pliki: 3478 (dokumentów: 649, pozostałych: 2829).
 |---|---|---|---|
 | `(korzeń)` | 2 | 322 B | (bez) ×1, .json ×1 |
 | `.claude` | 1 | 144 B | .json ×1 |
-| `.github/workflows` | 8 | 36 KB | .yml ×8 |
+| `.github/workflows` | 9 | 40 KB | .yml ×9 |
 | `analiza` | 3 | 1986 KB | (bez) ×2, .bin ×1 |
 | `analiza/DOKUMENTACJA` | 1 | 3 KB | .tsv ×1 |
 | `analiza/NewEstyma` | 1 | 47 KB | .json ×1 |
@@ -968,6 +976,8 @@ Pliki: 3478 (dokumentów: 649, pozostałych: 2829).
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
 | `android/app` | 200 | 1046 KB | .png ×166, .kt ×19, .json ×5, .xml ×4 |
+| `android_next` | 6 | 1 KB | (bez) ×2, .kts ×2, .properties ×1, .sh ×1 |
+| `android_next/app` | 38 | 491 KB | .kt ×28, .xml ×7, .kts ×1, .pro ×1 |
 | `archiwum_v1` | 2 | 2 KB | (bez) ×1, .json ×1 |
 | `archiwum_v1/PelletCAN_esphome` | 1 | 2 KB | (bez) ×1 |
 | `archiwum_v1/PelletCAN_esphome/docs` | 28 | 2868 KB | .png ×25, .html ×3 |
@@ -1004,7 +1014,7 @@ Pliki: 3478 (dokumentów: 649, pozostałych: 2829).
 | `docs/zrzuty_karta_dev/re_edytory_2026-12-08` | 20 | 1372 KB | .png ×20 |
 | `docs/zrzuty_karta_dev/re_info_bufor_2026-12-08` | 18 | 2523 KB | .png ×18 |
 | `docs/zrzuty_karta_dev/warunkowe_widgety` | 17 | 793 KB | .png ×17 |
-| `docs/zrzuty_karta_modern` | 52 | 3933 KB | .png ×52 |
+| `docs/zrzuty_karta_modern` | 53 | 4141 KB | .png ×53 |
 | `docs/zrzuty_www_lite` | 9 | 657 KB | .png ×9 |
 | `esp` | 2 | 1 KB | .csv ×1, .defaults ×1 |
 | `esp/components` | 20 | 175 KB | .hpp ×13, .inc ×4, .cpp ×2, .sh ×1 |

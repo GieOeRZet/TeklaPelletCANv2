@@ -47,7 +47,7 @@ class AppModel(appJson: String, modelJson: String, presetsJson: String) {
     fun factory(r: SetRow, boilerCode: Int?): Pair<Double, Boolean>? {
         val pid = r.pid ?: return null
         presets[boilerCode?.toString()]?.get(pid)?.let { return it * scale(pid) to true }
-        return if (r.kind.isEmpty() && r.def == 0.0 && r.min > 0.0) null else r.def * scale(pid) to false
+        return if (r.kind.isEmpty() && r.def == 0.0 && r.min > 0.0) null else (r.def * scale(pid)).takeIf { r.max <= r.min || it in r.min * scale(pid)..r.max * scale(pid) }?.let { it to false }
     }
 
     val menu: List<MenuRow> = app.getJSONArray("menu").objs().map { m ->

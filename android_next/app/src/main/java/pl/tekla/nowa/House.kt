@@ -54,7 +54,8 @@ fun House(height: Dp, modifier: Modifier = Modifier) {
         val roomW = (if (water) .70f else wallR - wallL - .02f) / maxOf(n, 1)
         fun rx(i: Int) = wallL + .02f + roomW * i
         Canvas(Modifier.fillMaxSize()) {
-            val w = size.width; val h = size.height; fun pt(x: Float, y: Float) = Offset(x * w, y * h); val dp = 1.dp.toPx(); val f = t.value
+            val w = size.width; val h = size.height; fun pt(x: Float, y: Float) = Offset(x * w, y * h)
+            val dp = 1.dp.toPx(); val f = t.value
             // ziemia
             drawRoundRect(p.earth, pt(0f, ground), Size(w, h * (1 - ground)), CornerRadius(26 * dp))
             drawRect(p.earth, pt(0f, ground), Size(w, 30 * dp))
@@ -114,21 +115,21 @@ fun House(height: Dp, modifier: Modifier = Modifier) {
         @Composable fun spot(x: Float, y: Float, w: Float, h: Float, desc: String, go: () -> Unit, align: Alignment = Alignment.Center, content: @Composable BoxScope.() -> Unit) =
             Box(Modifier.offset(W * x, H * y).size(W * w, H * h).clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button) { go() }.semantics { contentDescription = desc }, contentAlignment = align, content = content)
         val outT = b.n("0x215F")
-        if (outT != null && !(b.n("0x3505") == 0.0)) Column(Modifier.offset(0.dp, 2.dp).widthIn(max = W * .3f)) { Text("${num(outT, 1)}°", color = pal.ink, style = figure(23.sp)); Text(if (b.on("0x3729")) "na dworze, lato" else "na dworze", color = pal.ink2, style = T.tiny) }
+        if (outT != null && !(b.n("0x3505") == 0.0)) Column(Modifier.offset(0.dp, 2.dp).widthIn(max = W * .3f)) { Text("${deg(outT, 1)}", color = pal.ink, style = figure(23.sp)); Text(if (b.on("0x3729")) "na dworze, lato" else "na dworze", color = pal.ink2, style = T.tiny) }
         for (i in 0 until n) {
             val temp = b.n(co("0x4001", i + 1)); val room = if (hasRoomSensor(i + 1, b.get)) b.n(co("0x2016", i + 1)) else null
             spot(rx(i), eave + .02f, roomW, ground - eave - .02f, "${b.circuitName(i + 1)}, ${if (room != null) "w pokoju ${num(room, 1)}" else "woda ${num(temp)}"} stopni", { Nav.go("co${i + 1}") }, Alignment.CenterStart) {
                 Column(Modifier.padding(start = W * (if (n <= 2) .155f else .02f)).offset(y = if (n <= 2) 0.dp else (-14).dp)) {
-                    Text(if (room != null) "${num(room, 1)}°" else "${num(temp)}°", color = pal.ink, style = figure(if (n <= 2) 30.sp else 21.sp), maxLines = 1)
-                    if (n <= 2) Text(if (room != null) "w pokoju, woda ${num(temp)}°" else if (n == 1) "woda w grzejnikach" else b.circuitName(i + 1), color = pal.ink2, style = T.tiny, maxLines = 2)
+                    Text(if (room != null) "${deg(room, 1)}" else "${deg(temp)}", color = pal.ink, style = figure(if (n <= 2) 30.sp else 21.sp), maxLines = 1)
+                    if (n <= 2) Text(if (room != null) "w pokoju, woda ${deg(temp)}" else if (n == 1) "woda w grzejnikach" else b.circuitName(i + 1), color = pal.ink2, style = T.tiny, maxLines = 2)
                 }
             }
         }
-        spot(xs.hopper - .02f, .60f, .17f, .37f, "Zasobnik peletu, ${num(fuel)} kilogramów", { fuelSheet(b) }) { Text(if (fuel == null) "–" else num(fuel), Modifier.offset(y = 2.dp), color = if (pal.dark) Color(0xFF1B1206) else Color(0xFF2A1C08), style = figure(18.sp, androidx.compose.ui.text.font.FontWeight.SemiBold)) }
-        spot(xs.boiler - .1f, .66f, .2f, .3f, "Kocioł ${num(tBoiler)} stopni", { Nav.pick(Tab.BOILER) }, Alignment.TopCenter) { Text("${num(tBoiler)}°", Modifier.padding(top = H * .035f), color = pal.ink, style = figure(25.sp, androidx.compose.ui.text.font.FontWeight.SemiBold)) }
-        if (buffer) spot(xs.buffer - .07f, .66f, .14f, .3f, "Bufor", { Nav.go("bufor") }) { Column(horizontalAlignment = Alignment.CenterHorizontally) { val c = if (pal.dark) Color(0xFF0D191D) else Color.White; Text("${num(b.n("0x2112"))}°", color = c, style = figure(16.sp)); Spacer(Modifier.height(H * .06f)); Text("${num(b.n("0x2113"))}°", color = c, style = figure(16.sp)) } }
-        if (water) spot(xs.tank - .1f, .66f, .2f, .3f, "Ciepła woda ${num(tWater)} stopni", { Nav.go("cwu") }) { Text("${num(tWater)}°", Modifier.padding(top = H * .02f), color = if (pal.dark) Color(0xFF06222E) else Color.White, style = figure(25.sp, androidx.compose.ui.text.font.FontWeight.SemiBold), textAlign = TextAlign.Center) }
-        if (solar) Box(Modifier.offset(W * .80f, 0.dp).width(W * .2f).clip(RoundedCornerShape(12.dp)).clickable { Nav.go("solary") }.padding(4.dp), contentAlignment = Alignment.TopEnd) { Column(horizontalAlignment = Alignment.End) { Text("${num(b.n("0x2109"))}°", color = pal.ink, style = figure(20.sp)); Text("kolektor", color = pal.ink2, style = T.tiny) } }
+        spot(xs.hopper - .02f, .60f, .17f, .37f, "Zasobnik peletu, ${num(fuel)} kilogramów", { fuelSheet(b) }) { }
+        spot(xs.boiler - .1f, .66f, .2f, .3f, "Kocioł ${num(tBoiler)} stopni", { Nav.pick(Tab.BOILER) }, Alignment.TopCenter) { Text("${deg(tBoiler)}", Modifier.padding(top = H * .035f), color = pal.ink, style = figure(25.sp, androidx.compose.ui.text.font.FontWeight.SemiBold)) }
+        if (buffer) spot(xs.buffer - .07f, .66f, .14f, .3f, "Bufor", { Nav.go("bufor") }) { Column(horizontalAlignment = Alignment.CenterHorizontally) { val c = if (pal.dark) Color(0xFF0D191D) else Color.White; Text("${deg(b.n("0x2112"))}", color = c, style = figure(16.sp)); Spacer(Modifier.height(H * .06f)); Text("${deg(b.n("0x2113"))}", color = c, style = figure(16.sp)) } }
+        if (water) spot(xs.tank - .1f, .66f, .2f, .3f, "Ciepła woda ${num(tWater)} stopni", { Nav.go("cwu") }) { Text("${deg(tWater)}", Modifier.padding(top = H * .02f), color = if (pal.dark) Color(0xFF06222E) else Color.White, style = figure(25.sp, androidx.compose.ui.text.font.FontWeight.SemiBold), textAlign = TextAlign.Center) }
+        if (solar) Box(Modifier.offset(W * .80f, 0.dp).width(W * .2f).clip(RoundedCornerShape(12.dp)).clickable { Nav.go("solary") }.padding(4.dp), contentAlignment = Alignment.TopEnd) { Column(horizontalAlignment = Alignment.End) { Text("${deg(b.n("0x2109"))}", color = pal.ink, style = figure(20.sp)); Text("kolektor", color = pal.ink2, style = T.tiny) } }
     }
 }
 

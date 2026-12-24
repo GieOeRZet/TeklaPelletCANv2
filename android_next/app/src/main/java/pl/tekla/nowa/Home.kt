@@ -33,7 +33,7 @@ fun nowDayHour(): Pair<Int, Int> { var c by remember { mutableStateOf(Calendar.g
 
 /** Co znaczy teraz wybrany tryb obiegu: "Komfort do 22:00". */
 fun modeNow(b: Boiler, id: String, mode: Int?, day: Int, hour: Int): String {
-    if (mode != 2) return when (mode) { 0 -> "Wyłączone"; 1 -> "Eko na stałe"; 3 -> "Komfort na stałe"; else -> "Czytam…" }
+    if (mode != 2) return when (mode) { 0 -> "Wyłączone"; 1 -> "Eko na stałe"; 3 -> "Komfort na stałe"; else -> if (b.connected) "Czytam…" else "Brak odczytu" }
     val masks = b.m.circuits.firstOrNull { it.id == id }?.pids?.map { b.raw(it)?.toInt() } ?: return "Wg planu"
     if (masks.any { it == null }) return "Wg planu"
     val ms = masks.map { it!! }; val now = if (Plan.on(ms[day], hour)) "Komfort" else "Eko"
@@ -59,8 +59,9 @@ fun HomeScreen() {
                 IconBtn(Glyph.Power, "Włącz lub wyłącz kocioł", filled = true) { powerSheet(b) }
             }
             b.alarm?.let { a -> AlarmBanner(a) }
+            if (!b.connected) Notice("Bez połączenia nic nie zmienisz.", Glyph.Module, pal.warn, "Sprawdź") { Nav.go("module") }
             if (b.src.isDemo) Notice("To są dane przykładowe.", Glyph.Module, pal.water, "Połącz z kotłem") { Nav.go("connect") }
-            House((tall - 500.dp).coerceIn(268.dp, 350.dp), Modifier.padding(vertical = 2.dp))
+            House((tall - (if (b.src.isDemo) 536.dp else 470.dp)).coerceIn(262.dp, 350.dp), Modifier.padding(vertical = 2.dp))
             FuelStrip()
             for (k in 1..n) HeatCard(k, day, hour)
             if (b.hasWater) WaterCard(day, hour)
@@ -114,11 +115,12 @@ private fun HeatCard(k: Int, day: Int, hour: Int) {
     val b = boiler; val pid = co("0x2064", k); val mode = b.i(pid); val by = heatBy(k, b.get)
     val status = b.i(co("0x22FD", k))?.let { b.m.statusTables["ch"]?.getOrNull(it) }?.takeIf { it.isNotBlank() }
     val eco = mode == 1 || (mode == 2 && modeNow(b, "co$k", 2, day, hour).startsWith("Eko"))
-    val target = when { mode == 0 -> null; by == HeatBy.ROOM -> b.n(co(if (eco) "0x2048" else "0x2032", k)); else -> b.n(co("0x22AD", k)) ?: b.n(co("0x22F5", k)) }
+    val target = when { mode == 0 -> null; by == HeatBy.ROOM -> b.n(co(if (eco) "0x2048" else "0x2032", k)); else -> (b.n(co("0x22AD", k)) ?: b.n(co("0x22F5", k)))?.takeIf { it > 7 } }   // 7 = sterownik nie chce ciepla
+
     Probe(listOf(co("0x22AD", k)))
     Panel(pad = 14.dp) {
         CardHead(b.circuitName(k), if (status == "Lato") "Lato: ogrzewanie wstrzymane" else modeNow(b, "co$k", mode, day, hour) + (status?.let { if (mode != 0 && it in listOf("Ochrona kotła", "Alarm", "Źródło blokuje", "Oczekiwanie")) ", ${it.lowercase()}" else "" } ?: ""), { Nav.go("co$k") }) {
-            TargetPill(if (target == null) "Off" else num(target, if (by == HeatBy.ROOM && target % 1.0 != 0.0) 1 else 0) + "°", "Cieplej lub chłodniej") { warmSheet(b, k) }
+            TargetPill(if (mode == 0) "Wył." else deg(target, if (by == HeatBy.ROOM && target != null && target % 1.0 != 0.0) 1 else 0), "Cieplej lub chłodniej") { warmSheet(b, k) }
         }
         Spacer(Modifier.height(11.dp)); Segments(MODES, mode, b.busy(pid)) { setMode(b, pid, b.circuitName(k), it) }
     }
@@ -129,19 +131,19 @@ private fun WaterCard(day: Int, hour: Int) {
     val b = boiler; val mode = b.i("0x2014"); val now = b.on("0x2210")
     Panel(pad = 14.dp) {
         CardHead("Ciepła woda", if (now) "Grzeje do ${num(b.n("0x2010"))}°, potem wróci do trybu" else modeNow(b, "cwu", mode, day, hour), { Nav.go("cwu") }) {
-            TargetPill(if (mode == 0 && !now) "Off" else "${num(b.n("0x201A"))}°", "Temperatury ciepłej wody") { waterSheet(b) }
+            val full = (b.n("0x2110") ?: 99.0) >= (b.n("0x2010") ?: 0.0)
+            if (!b.gone("0x2210") && (now || !full)) { IconBtn(if (now) Glyph.Close else Glyph.Zap, if (now) "Przerwij podgrzewanie" else "Zagrzej wodę teraz", filled = true, enabled = !b.busy("0x2210")) { heatNow(b) }; Spacer(Modifier.width(8.dp)) }
+            TargetPill(if (mode == 0 && !now) "Wył." else deg(b.n("0x201A")), "Temperatury ciepłej wody") { waterSheet(b) }
         }
         Spacer(Modifier.height(11.dp)); Segments(MODES, mode, b.busy("0x2014")) { setMode(b, "0x2014", "Ciepła woda", it) }
-        if (!b.gone("0x2210")) { Spacer(Modifier.height(10.dp)); HeatNow(Modifier.fillMaxWidth()) }
     }
 }
 
 @Composable
 fun HeatNow(modifier: Modifier = Modifier) {
     val b = boiler; val now = b.on("0x2210"); val full = (b.n("0x2110") ?: 0.0) >= (b.n("0x2010") ?: 99.0)
-    Btn(if (now) "Przerwij podgrzewanie" else if (full) "Woda ma już ${num(b.n("0x2110"))}°" else "Zagrzej teraz do ${num(b.n("0x2010"))}°", modifier, Look.SOFT, if (now) Glyph.Close else Glyph.Zap, enabled = now || !full, busy = b.busy("0x2210")) {
-        b.save("0x2210", if (now) 0.0 else 1.0, if (now) "Podgrzewanie przerwane" else "Grzeję wodę do ${num(b.n("0x2010"))}°")
-    }
+    Btn(if (now) "Przerwij podgrzewanie" else if (full) "Woda ma już ${num(b.n("0x2110"))}°" else "Zagrzej teraz do ${num(b.n("0x2010"))}°", modifier, Look.SOFT, if (now) Glyph.Close else Glyph.Zap, enabled = now || !full, busy = b.busy("0x2210")) { heatNow(b) }
 }
+fun heatNow(b: Boiler) { val now = b.on("0x2210"); b.save("0x2210", if (now) 0.0 else 1.0, if (now) "Podgrzewanie przerwane" else "Grzeję wodę do ${num(b.n("0x2010"))}°", undo = b.n("0x2210")) }
 
 fun ackAlarm(b: Boiler, a: AlarmRow) { Ctl.scope.launch { val e = b.src.alarmAck(a.n); if (e == null) Nav.say("Alarm potwierdzony") else Nav.say(e, bad = true) } }

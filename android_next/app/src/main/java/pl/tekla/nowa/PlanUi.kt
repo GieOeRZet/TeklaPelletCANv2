@@ -68,7 +68,7 @@ fun PlanScreen() {
                 HourGrid(mask(day), tint, if (day == today) hour else null) { m -> if (m != mask(day)) hap.performHapticFeedback(HapticFeedbackType.TextHandleMove); put(day, m) }
                 Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) { Box(Modifier.size(14.dp).clip(RoundedCornerShape(4.dp)).background(tint)); Note(onW); Spacer(Modifier.width(8.dp)); Box(Modifier.size(14.dp).clip(RoundedCornerShape(4.dp)).background(pal.raised)); Note(offW); Spacer(Modifier.weight(1f)); Note("Maluj palcem") }
                 Spacer(Modifier.height(14.dp)); Text("Skopiuj ten dzień na", color = pal.ink2, style = T.small); Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for ((l, ds) in listOf("Pn–Pt" to 0..4, "Sob i Nd" to 5..6, "Wszystkie" to 0..6)) Btn(l, Modifier.weight(1f), Look.SOFT) { val m = mask(day); for (d in ds) put(d, m); hap.performHapticFeedback(HapticFeedbackType.LongPress) } }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for ((l, ds) in listOf("Pn–Pt" to 0..4, "Sob i Nd" to 5..6, "Tydzień" to 0..6)) Btn(l, Modifier.weight(1f), Look.SOFT) { val m = mask(day); for (d in ds) put(d, m); hap.performHapticFeedback(HapticFeedbackType.LongPress) } }
             }
             if (draft.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Btn("Odrzuć", Modifier.weight(1f), Look.SOFT) { draft.clear() }

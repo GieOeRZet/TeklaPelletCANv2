@@ -20,7 +20,7 @@ jobs:
         with: { gradle-version: "8.9" }
       - name: Testy i obrazy ekranow (na atrapie modulu)
         run: |
-          node tools/mock/server.js & sleep 2
+          (cd tools/mock && npm ci --silent); node tools/mock/server.js & sleep 3
           cd android_next && SHOTS_DIR="$PWD/shots" MOCK_URL=127.0.0.1:8099 gradle --no-daemon testDebugUnitTest
       - uses: actions/upload-artifact@v4
         if: always()

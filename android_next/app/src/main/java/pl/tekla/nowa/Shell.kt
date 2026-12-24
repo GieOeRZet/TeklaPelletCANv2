@@ -120,7 +120,8 @@ fun Root() {
                 var alarms by remember(src) { mutableStateOf<List<AlarmRow>?>(null) }
                 LaunchedEffect(src) { while (true) { src.alarms()?.let { alarms = it }; delay(if (alarms == null) 2000 else 6000) } }
                 LaunchedEffect(Unit) { while (true) { BoilerAccess.level(); delay(5000) } }
-                val b = Boiler(src, vals, conn, level, absent, alarms)
+                var grace by remember(src) { mutableStateOf(!src.isDemo) }; LaunchedEffect(src) { delay(7000); grace = false }   // pierwsze sekundy: laczenie, nie awaria
+                val b = Boiler(src, vals, conn || grace, level, absent, alarms)
                 CompositionLocalProvider(LocalBoiler provides b) {
                     Watchers()
                     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {

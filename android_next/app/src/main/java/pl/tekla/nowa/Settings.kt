@@ -101,9 +101,12 @@ fun chartSheet(d: ChartDef) { Nav.sheet = { close -> val b = boiler; Probe(d.pid
     if (saved.any { it == null }) Note("Czytam z kotła…") else {
         val v = draft ?: saved.map { it!! }; val cur by rememberUpdatedState(v)
         fun set(i: Int, x: Double) { sel = i; draft = cur.mapIndexed { j, o -> if (j == i) x.coerceIn(0.0, 100.0) else o } }
-        Canvas(Modifier.fillMaxWidth().height(210.dp).pointerInput(Unit) { fun idx(x: Float) = (x / (size.width / 5f)).toInt().coerceIn(0, 4); fun lev(y: Float) = ((size.height - 28.dp.toPx() - y) / (size.height - 62.dp.toPx()) * 100).roundToInt().toDouble(); var i = 0
+        Canvas(Modifier.fillMaxWidth().height(210.dp).pointerInput(Unit) { fun idx(x: Float) = (x / (size.width / 5f)).toInt().coerceIn(0, 4)
+            fun lev(y: Float) = ((size.height - 28.dp.toPx() - y) / (size.height - 62.dp.toPx()) * 100).roundToInt().toDouble()
+            var i = 0
             detectDragGestures(onDragStart = { i = idx(it.x); sel = i }) { c, _ -> c.consume(); set(i, lev(c.position.y)) } }.pointerInput(Unit) { detectTapGestures { sel = (it.x / (size.width / 5f)).toInt().coerceIn(0, 4) } }) {
-            val sx = size.width / 5; val bot = size.height - 28.dp.toPx(); val top = 34.dp.toPx(); fun Y(x: Double) = (bot - x / 100 * (bot - top)).toFloat(); fun X(i: Int) = sx * (i + .5f)
+            val sx = size.width / 5; val bot = size.height - 28.dp.toPx(); val top = 34.dp.toPx(); fun Y(x: Double) = (bot - x / 100 * (bot - top)).toFloat()
+            fun X(i: Int) = sx * (i + .5f)
             drawLine(p.line, Offset(0f, bot), Offset(size.width, bot), 1.dp.toPx())
             drawPath(Path().apply { v.forEachIndexed { i, x -> if (i == 0) moveTo(X(i), Y(x)) else lineTo(X(i), Y(x)) } }, p.ink, style = Stroke(3.dp.toPx()))
             v.forEachIndexed { i, x -> val c = Offset(X(i), Y(x)); drawCircle(p.ink, (if (i == sel) 12 else 8).dp.toPx(), c); drawCircle(p.surface, 4.dp.toPx(), c); val l = tm.measure("${num(x)}%", fig); drawText(l, p.ink, Offset(c.x - l.size.width / 2, c.y - 36.dp.toPx())); val m = tm.measure("moc ${20 * (i + 1)}", lab); drawText(m, p.ink2, Offset(c.x - m.size.width / 2, bot + 8.dp.toPx())) }
@@ -120,7 +123,7 @@ fun SettingsHub() {
     Page("Nastawy kotła") {
         SearchField(q) { q = it; Search.q = it }
         if (q.isNotBlank()) SearchResults(q) else {
-            LineList(lists.map { k -> { Line(listTitle(k, b), LIST_SUB[k.substringAfter('|').substringBefore('|')], icon = listIcon(k), chevron = true, onClick = { Nav.go("set:$k") }) } } + listOf<@Composable () -> Unit> { Line("Konfiguracja", "Co jest podłączone do kotła", icon = Glyph.Hammer, chevron = true, onClick = { Nav.go("config") }) })
+            LineList(lists.map<String, @Composable () -> Unit> { k -> { Line(listTitle(k, b), LIST_SUB[k.substringAfter('|').substringBefore('|')], icon = listIcon(k), chevron = true, onClick = { Nav.go("set:$k") }) } } + listOf<@Composable () -> Unit>({ Line("Konfiguracja", "Co jest podłączone do kotła", icon = Glyph.Hammer, chevron = true, onClick = { Nav.go("config") }) }))
             Lines({ Line("Poziom dostępu", if (b.level > 0) "Poziom ${b.level} odblokowany na 5 minut" else "Nastawy instalatora są zablokowane", icon = if (b.level > 0) Glyph.Unlock else Glyph.Lock, end = { Text(if (b.level > 0) "Zablokuj" else "Podaj PIN", color = pal.ink, style = T.strong.copy(fontSize = 15.sp)) }) { if (b.level > 0) { BoilerAccess.lock(); Nav.say("Zablokowano") } else pinSheet(0) } })
             BoilerPanelRows()
         }

@@ -83,7 +83,7 @@ fun StatsScreen() {
 
 @Composable
 fun InfoScreen() {
-    val b = boiler; Probe(listOf("0x3664", "0x0004", "0x3718")); val ver = b.n("0x3664")?.toInt()?.let { if (it < 2100) "${it / 100}.%02d".format(it % 100) else "${it / 1000}.${it / 100 % 10}${it / 10 % 10}${it % 10}" }
+    val b = boiler; Probe(listOf("0x3664", "0x0004", "0x3718")); val ver = b.n("0x3664")?.toInt()?.takeIf { it > 0 }?.let { if (it < 2100) "${it / 100}.%02d".format(it % 100) else "${it / 1000}.${it / 100 % 10}${it / 10 % 10}${it % 10}" }
     val model = b.n("0x0004")?.toInt()?.let { b.m.modelNames[it.toString()] }; val service = b.n("0x3718")?.toLong()?.takeIf { it > 0 }?.let { val c = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")); c.timeInMillis = it * 1000; "${c.get(java.util.Calendar.DAY_OF_MONTH)}.${c.get(java.util.Calendar.MONTH) + 1}.${c.get(java.util.Calendar.YEAR)}" }
     Page("Informacje") {
         LineList(listOfNotNull<@Composable () -> Unit>({ Line("Aplikacja", "Nowa wersja testowa", value = BuildConfig.VERSION_NAME) }, model?.let { { Line("Model kotła", value = it) } }, ver?.let { { Line("Panel kotła", value = "igneoTouch $it") } }, service?.let { { Line("Następny serwis", value = it) } }, { Line("Dane", value = if (b.src.isDemo) "przykładowe" else "z modułu") }))
@@ -127,7 +127,7 @@ class TabData(val groups: List<Pair<String, List<TabModel>>>, val codes: Map<Str
 fun parseTables(json: String): TabData {
     val j = org.json.JSONObject(json); fun nums(a: org.json.JSONArray) = (0 until a.length()).map { a.getDouble(it) }
     val groups = j.getJSONArray("grupy").objs().map { g -> g.getString("grupa") to g.getJSONArray("modele").objs().map { m -> TabModel(m.getString("model"), m.getJSONArray("alt_models").strs(), m.getInt("strona"), nums(m.getJSONArray("test_kgh")), nums(m.getJSONArray("czas_s")),
-        listOf("Powietrze najmniejsze" to m.getString("powietrze_min"), "Powietrze największe" to m.getString("powietrze_max"), "Podawanie fabryczne" to num(m.getDouble("podawanie_fabryczne_s"), 1) + " s", "Moc najmniejsza" to m.get("moc_min").toString(), "Moc największa" to m.get("moc_max").toString(), "Próg foto" to m.get("prog_foto").toString(), "Dawka startowa" to m.get("dawka_startowa").toString()), m.str("uwagi")) } }
+        listOf("Powietrze najmniejsze" to m.getString("powietrze_min").replace('-', '–'), "Powietrze największe" to m.getString("powietrze_max").replace('-', '–'), "Podawanie fabryczne" to num(m.getDouble("podawanie_fabryczne_s"), 1) + " s", "Moc najmniejsza" to m.get("moc_min").toString(), "Moc największa" to m.get("moc_max").toString(), "Próg foto" to m.get("prog_foto").toString(), "Dawka startowa" to m.get("dawka_startowa").toString()), m.str("uwagi")) } }
     val kk = j.getJSONObject("kody_kotla"); return TabData(groups, kk.keys().asSequence().associateWith { k -> kk.getJSONObject(k).let { it.getString("nazwa") to it.str("model") } })
 }
 /** Czas podawania dla wyniku testu [kg/h]: tabela, a miedzy kolumnami interpolacja; poza zakresem skrajna kolumna i flaga. */

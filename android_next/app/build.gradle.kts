@@ -22,7 +22,7 @@ android {
     if (ks != null) signingConfigs { create("rel") { storeFile = file(ks); storePassword = System.getenv("TPC_KS_PASS"); keyAlias = System.getenv("TPC_KS_ALIAS") ?: "tekla"; keyPassword = System.getenv("TPC_KS_PASS") } }
     buildTypes { release { isMinifyEnabled = true; isShrinkResources = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard.pro"); if (ks != null) signingConfig = signingConfigs.getByName("rel") } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
-    kotlinOptions { jvmTarget = "17" }
+    kotlinOptions { jvmTarget = "17"; freeCompilerArgs += "-opt-in=androidx.compose.foundation.layout.ExperimentalLayoutApi" }
     buildFeatures { compose = true; buildConfig = true }
     sourceSets["main"].assets.srcDir(sharedAssets)
     packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
@@ -39,6 +39,7 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
     testImplementation("org.robolectric:robolectric:4.13")
     testImplementation(platform("androidx.compose:compose-bom:2024.09.03"))
     testImplementation("androidx.compose.ui:ui-test-junit4")

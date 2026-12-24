@@ -183,7 +183,7 @@ fun Dial(value: Double, lo: Double, hi: Double, step: Double, unit: String, tint
 }
 
 fun buildUnit(v: String, unit: String, size: androidx.compose.ui.unit.TextUnit, color: Color) = androidx.compose.ui.text.buildAnnotatedString {
-    append(v); if (unit.isNotEmpty()) { val tight = unit[0] in "°%:"; pushStyle(androidx.compose.ui.text.SpanStyle(fontSize = size, color = color)); append(if (tight) unit else " $unit"); pop() } }
+    append(v); if (unit.isNotEmpty()) { val tight = unit[0] in "°%:"; if (unit == "°") append(unit) else { pushStyle(androidx.compose.ui.text.SpanStyle(fontSize = size, color = color)); append(if (tight) unit else " $unit"); pop() } } }
 
 @Composable
 fun Dot(color: Color, size: Dp = 9.dp) = Box(Modifier.size(size).clip(CircleShape).background(color))

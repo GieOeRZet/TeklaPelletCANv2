@@ -45,7 +45,7 @@ fun BoilerScreen() {
     Probe(listOf("0x2208", "0x2291", "0x3715", "0x2120", "0x2123", "0x2119", "0x3606", "0x299D", "0x3629"))
     TabPage("Kocioł") {
         Panel {
-            Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text("${num(t, 1)}°", color = pal.ink, style = figure(58.sp)); Note(if (on) "zadane ${num(set)}°" else "kocioł wyłączony") }
+            Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text("${deg(t, 1)}", color = pal.ink, style = figure(58.sp)); Note(if (on) "zadane ${deg(set)}" else "kocioł wyłączony") }
                 Btn(if (on) "Praca" else "Włącz", look = if (on) Look.SOFT else Look.MAIN, icon = Glyph.Power) { powerSheet(b) } }
             if (t != null && set != null) { Spacer(Modifier.height(18.dp)); Scale(t, set, b.n("0x2208"), b.n("0x2291")) }
         }
@@ -53,8 +53,8 @@ fun BoilerScreen() {
         Panel {
             Row { Stat("${num(b.n("0x4005"))}%", "moc", Modifier.weight(1f)); Stat("${num(b.n("0x3706"), 1)} kW", "teraz", Modifier.weight(1.2f)); Stat("${num(b.n("0x3710"), 1)} kg/h", "pelet", Modifier.weight(1.3f)) }
             Spacer(Modifier.height(16.dp))
-            val extra = listOfNotNull("${num(b.n("0x2250"))}" to "jasność płomienia", "${num(b.n("0x226C"), 1)}°" to "palnik", if (b.on("0x350A")) "${num(b.n("0x4000"), 1)}°" to "powrót" else null, if (b.on("0x350D")) "${num(b.n("0x3333"))} mbar" to "ciśnienie" else null,
-                if (b.on("0x2123")) "${num(b.n("0x2120")?.div(100), 1)}%" to "tlen" else null, if (b.i("0x3606") == 2) "${num(b.n("0x2119"))}°" to "spaliny" else null, if (b.on("0x299D")) num(b.n("0x299C")) to "obroty" else null, if (b.on("0x3629")) "${num(b.n("0x3628"))} kWh" to "energia" else null)
+            val extra = listOfNotNull("${num(b.n("0x2250"))}" to "jasność płomienia", "${deg(b.n("0x226C"), 1)}" to "palnik", if (b.on("0x350A")) "${deg(b.n("0x4000"), 1)}" to "powrót" else null, if (b.on("0x350D")) "${num(b.n("0x3333"))} mbar" to "ciśnienie" else null,
+                if (b.on("0x2123")) "${num(b.n("0x2120")?.div(100), 1)}%" to "tlen" else null, if (b.i("0x3606") == 2) "${deg(b.n("0x2119"))}" to "spaliny" else null, if (b.on("0x299D")) num(b.n("0x299C")) to "obroty" else null, if (b.on("0x3629")) "${num(b.n("0x3628"))} kWh" to "energia" else null)
             for (row in extra.chunked(3)) { Row(Modifier.padding(bottom = 10.dp)) { for ((v, l) in row) Stat(v, l, Modifier.weight(1f), 21); repeat(3 - row.size) { Spacer(Modifier.weight(1f)) } } }
         }
         Section("Co teraz pracuje")
@@ -74,9 +74,10 @@ private fun Scale(t: Double, set: Double, hOn: Double?, hOff: Double?) {
     val p = pal; val tm = rememberTextMeasurer(); val lab = T.tiny; val lo = 20f; val hi = 90f; val start = hOn?.let { set - it }; val stop = hOff?.let { set + it }
     Column(Modifier.semantics { contentDescription = "Temperatura ${num(t)} stopni" }) {
         Canvas(Modifier.fillMaxWidth().height(50.dp)) {
-            fun X(v: Double) = ((v - lo) / (hi - lo)).toFloat().coerceIn(0f, 1f) * size.width; val y = 14.dp.toPx(); val bar = 12.dp.toPx()
+            fun X(v: Double) = ((v - lo) / (hi - lo)).toFloat().coerceIn(0f, 1f) * size.width
+            val y = 14.dp.toPx(); val bar = 12.dp.toPx()
             drawRoundRect(p.raised, Offset(0f, y), Size(size.width, bar), CornerRadius(bar)); drawRoundRect(Brush.horizontalGradient(listOf(p.heat(20.0), p.heat(45.0), p.heat(65.0)), 0f, X(65.0)), Offset(0f, y), Size(X(t), bar), CornerRadius(bar))
-            for ((v, l) in listOfNotNull(start?.let { it to "ruszy ${num(it)}°" }, stop?.let { it to "zgaśnie ${num(it)}°" })) { drawLine(p.ink, Offset(X(v), y - 5.dp.toPx()), Offset(X(v), y + bar + 5.dp.toPx()), 2.dp.toPx(), StrokeCap.Round)
+            for ((v, l) in listOfNotNull(start?.let { it to "ruszy ${deg(it)}" }, stop?.let { it to "zgaśnie ${deg(it)}" })) { drawLine(p.ink, Offset(X(v), y - 5.dp.toPx()), Offset(X(v), y + bar + 5.dp.toPx()), 2.dp.toPx(), StrokeCap.Round)
                 val m = tm.measure(l, lab); val left = v == start; drawText(m, p.ink2, Offset((if (left) X(v) - m.size.width + 4.dp.toPx() else X(v) - 4.dp.toPx()).coerceIn(0f, size.width - m.size.width), y + bar + 7.dp.toPx())) }
             drawCircle(p.surface, 11.dp.toPx(), Offset(X(t), y + bar / 2)); drawCircle(p.heat(t), 8.dp.toPx(), Offset(X(t), y + bar / 2))
         }
@@ -93,7 +94,7 @@ private fun Phases(st: Int) {
 private fun phaseText(st: Int, b: Boiler): String = when (st) {
     0, 9 -> if (b.n("0x2005") == 0.0) "Kocioł jest wyłączony." else "Palnik stoi i czeka, aż temperatura spadnie."
     7 -> "Oczyszcza palenisko przed rozpaleniem."; 1 -> "Zapalarka rozpala dawkę peletu. Sterownik próbuje do 3 razy, potem zgłasza alarm."; 2 -> "Płomień już jest. Palnik zwiększa żar przed normalną pracą."
-    3, 4, 5 -> "Palnik dobiera moc do potrzeb." + (b.n("0x3711")?.takeIf { it > 0 }?.let { " Czyszczenie za ${if (it >= 60) "${(it / 60).toInt()} h ${(it % 60).toInt()} min" else "${num(it)} min"} pracy." } ?: ""); 8 -> "Chwilowa przerwa z podtrzymaniem żaru."; 6 -> "Dopala resztę paliwa i chłodzi palenisko."
+    3, 4, 5 -> "Palnik dobiera moc do potrzeb." + (b.n("0x3711")?.takeIf { it > 0 }?.let { " Czyszczenie za ${hm(it.toInt())} pracy." } ?: ""); 8 -> "Chwilowa przerwa z podtrzymaniem żaru."; 6 -> "Dopala resztę paliwa i chłodzi palenisko."
     10 -> "Palnik zatrzymał alarm. Zobacz listę alarmów."; else -> "Czytam stan palnika…"
 }
 
@@ -101,11 +102,12 @@ private fun phaseText(st: Int, b: Boiler): String = when (st) {
 private fun TrendChart(pts: List<Trend.P>, set: Double?) {
     val p = pal; val tm = rememberTextMeasurer(); val lab = T.tiny; val t0 = pts.first().t; val span = (pts.last().t - t0).coerceAtLeast(1); val lo = Math.floor((pts.minOf { it.temp } - 2) / 5) * 5; val hi = Math.ceil((pts.maxOf { it.temp } + 2) / 5) * 5
     Canvas(Modifier.fillMaxWidth().height(150.dp).semantics { contentDescription = "Wykres temperatury kotła od ${num(pts.minOf { it.temp })} do ${num(pts.maxOf { it.temp })} stopni" }) {
-        val l = 30.dp.toPx(); val bot = size.height - 20.dp.toPx(); fun X(t: Long) = l + (t - t0).toFloat() / span * (size.width - l); fun Y(v: Double) = (bot - (v - lo) / (hi - lo) * (bot - 8.dp.toPx())).toFloat()
-        for (v in listOf(lo, (lo + hi) / 2, hi)) { drawLine(p.line.copy(alpha = .6f), Offset(l, Y(v)), Offset(size.width, Y(v)), 1.dp.toPx()); drawText(tm.measure("${num(v)}°", lab), p.ink3, Offset(0f, Y(v) - 8.dp.toPx())) }
+        val l = 30.dp.toPx(); val bot = size.height - 20.dp.toPx(); fun X(t: Long) = l + (t - t0).toFloat() / span * (size.width - l)
+        fun Y(v: Double) = (bot - (v - lo) / (hi - lo) * (bot - 8.dp.toPx())).toFloat()
+        for (v in listOf(lo, (lo + hi) / 2, hi)) { drawLine(p.line.copy(alpha = .6f), Offset(l, Y(v)), Offset(size.width, Y(v)), 1.dp.toPx()); drawText(tm.measure("${deg(v)}", lab), p.ink3, Offset(0f, Y(v) - 8.dp.toPx())) }
         for (i in 1 until pts.size) if (pts[i].burn) drawLine(p.ember.copy(alpha = .8f), Offset(X(pts[i - 1].t), bot + 4.dp.toPx()), Offset(X(pts[i].t), bot + 4.dp.toPx()), 4.dp.toPx())
         if (set != null && set in lo..hi) drawLine(p.ink3, Offset(l, Y(set)), Offset(size.width, Y(set)), 1.5.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f, 10f)))
         drawPath(Path().apply { pts.forEachIndexed { i, q -> if (i == 0) moveTo(X(q.t), Y(q.temp)) else lineTo(X(q.t), Y(q.temp)) } }, p.ink, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
-    val min = (span / 60000.0).roundToInt(); Note("Ostatnie ${if (min >= 60) "${min / 60} h ${min % 60} min" else "$min min"}. Pomarańczowy pasek: palnik pracował.")
+    val min = (span / 60000.0).roundToInt(); Note("Ostatnie ${hm(min)}. Pomarańczowy pasek: palnik pracował.")
 }

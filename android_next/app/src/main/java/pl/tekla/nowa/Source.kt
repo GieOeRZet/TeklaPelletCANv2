@@ -347,8 +347,8 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
         val j = call("GET", "/api/diag"); if (!j.optBoolean("ok")) return emptyList()
         fun t(sec: Long) = when { sec >= 86400 -> "${sec / 86400} d ${sec % 86400 / 3600} h"; sec >= 3600 -> "${sec / 3600} h ${sec % 3600 / 60} min"; else -> "${sec / 60} min" }
         return listOfNotNull("Wersja" to j.optString("fw"), if (j.has("rssi")) "Sygnał Wi‑Fi" to "${j.optInt("rssi")} dBm".replace('-', '−') else null, if (j.has("ssid")) "Sieć" to j.optString("ssid") else null,
-            if (j.has("uptime")) "Działa od" to t(j.optLong("uptime")) else null, if (j.has("reset")) "Ostatni start" to j.optString("reset") else null, if (j.has("can")) "Magistrala CAN" to j.optString("can") else null,
-            if (j.has("can_age_ms")) "Ostatnia ramka CAN" to "${j.optLong("can_age_ms")} ms temu" else null, if (j.has("heap_free")) "Wolna pamięć" to "${j.optLong("heap_free") / 1024} KB" else null)
+            if (j.has("uptime")) "Działa od" to t(j.optLong("uptime")) else null, if (j.has("reset")) "Ostatni start" to when (val r = j.optInt("reset")) { 1 -> "włączenie zasilania"; 3 -> "restart"; 4 -> "błąd programu"; 5, 6, 7 -> "zawieszenie"; 9 -> "spadek zasilania"; else -> "kod $r" } else null, if (j.has("can")) "Kocioł na magistrali" to if (j.optBoolean("can")) "odpowiada" else "brak odpowiedzi" else null,
+            if (j.has("can_age_ms")) "Ostatnia odpowiedź" to num(j.optLong("can_age_ms") / 1000.0, 1) + " s temu" else null, if (j.has("heap_free")) "Wolna pamięć" to "${j.optLong("heap_free") / 1024} KB" else null)
     }
 }
 
