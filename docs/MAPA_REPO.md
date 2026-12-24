@@ -977,8 +977,8 @@ Pliki: 3528 (dokumentów: 653, pozostałych: 2875).
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
 | `android/app` | 200 | 1046 KB | .png ×166, .kt ×19, .json ×5, .xml ×4 |
-| `android_next` | 6 | 1 KB | (bez) ×2, .kts ×2, .properties ×1, .sh ×1 |
-| `android_next/app` | 38 | 492 KB | .kt ×28, .xml ×7, .kts ×1, .pro ×1 |
+| `android_next` | 6 | 2 KB | (bez) ×2, .kts ×2, .properties ×1, .sh ×1 |
+| `android_next/app` | 38 | 493 KB | .kt ×28, .xml ×7, .kts ×1, .pro ×1 |
 | `archiwum_v1` | 2 | 2 KB | (bez) ×1, .json ×1 |
 | `archiwum_v1/PelletCAN_esphome` | 1 | 2 KB | (bez) ×1 |
 | `archiwum_v1/PelletCAN_esphome/docs` | 28 | 2868 KB | .png ×25, .html ×3 |
