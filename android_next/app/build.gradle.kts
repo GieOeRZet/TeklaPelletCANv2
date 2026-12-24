@@ -26,7 +26,7 @@ android {
     buildFeatures { compose = true; buildConfig = true }
     sourceSets["main"].assets.srcDir(sharedAssets)
     packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
-    testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = "3g"; it.systemProperty("robolectric.graphicsMode", "NATIVE"); it.systemProperty("shots", System.getenv("SHOTS_DIR") ?: ""); System.getenv("MOCK_URL")?.let { u -> it.systemProperty("mock", u) } } } }
+    testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = "3g"; it.systemProperty("robolectric.graphicsMode", "NATIVE"); it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2"); it.systemProperty("robolectric.dependency.repo.id", "mirror"); it.systemProperty("shots", System.getenv("SHOTS_DIR") ?: ""); System.getenv("MOCK_URL")?.let { u -> it.systemProperty("mock", u) } } } }
 }
 tasks.named("preBuild") { dependsOn(copyShared) }
 dependencies {

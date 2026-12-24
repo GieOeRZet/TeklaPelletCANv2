@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3527 (dokumentów: 652, pozostałych: 2875).
+Pliki: 3528 (dokumentów: 653, pozostałych: 2875).
 
 ## Dokumenty (.md, .txt)
 
@@ -648,6 +648,7 @@ Pliki: 3527 (dokumentów: 652, pozostałych: 2875).
 | `FONT_OFL.txt` | Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans) | 4 KB |
 | `ICONS_LUCIDE_LICENSE.txt` | ISC License | 880 B |
 | `NOTES.md` | Pierwsza wersja testowa nowej aplikacji, napisanej od zera. Instaluje się obok obecnej i niczego w niej nie zm | 692 B |
+| `README.md` | PelletCAN Nowa (`android_next/`) | 2 KB |
 
 ### `archiwum_v1/PelletCAN_esphome/`
 
@@ -977,7 +978,7 @@ Pliki: 3527 (dokumentów: 652, pozostałych: 2875).
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
 | `android/app` | 200 | 1046 KB | .png ×166, .kt ×19, .json ×5, .xml ×4 |
 | `android_next` | 6 | 1 KB | (bez) ×2, .kts ×2, .properties ×1, .sh ×1 |
-| `android_next/app` | 38 | 491 KB | .kt ×28, .xml ×7, .kts ×1, .pro ×1 |
+| `android_next/app` | 38 | 492 KB | .kt ×28, .xml ×7, .kts ×1, .pro ×1 |
 | `archiwum_v1` | 2 | 2 KB | (bez) ×1, .json ×1 |
 | `archiwum_v1/PelletCAN_esphome` | 1 | 2 KB | (bez) ×1 |
 | `archiwum_v1/PelletCAN_esphome/docs` | 28 | 2868 KB | .png ×25, .html ×3 |
