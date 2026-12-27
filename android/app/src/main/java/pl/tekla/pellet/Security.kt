@@ -2,6 +2,9 @@ package pl.tekla.pellet
 
 import android.content.Context
 import android.util.Base64
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import java.security.MessageDigest
 import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
@@ -53,7 +56,7 @@ object BoilerAccess {
             m to j.optJSONObject("dev")?.optString("pin")?.trimStart('0')
         } catch (e: Exception) { emptyMap<String, Int>() to null }
     }
-    @Volatile private var dev = false
+    private var dev by mutableStateOf(false)   // stan Compose: opcje deweloperskie pojawiaja sie i znikaja od razu
     /** Biezacy poziom dla interfejsu (odswiezany po wpisaniu PIN-u, blokadzie i auto-blokadzie). */
     val flow = kotlinx.coroutines.flow.MutableStateFlow(0)
     private var fails = 0; private var until = 0L

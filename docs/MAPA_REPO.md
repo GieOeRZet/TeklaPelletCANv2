@@ -738,14 +738,14 @@ Pliki: 3529 (dokumentów: 654, pozostałych: 2875).
 | `ANDROID_MODERN_GLASS.md` | Android — Modern Glass / Home | 5 KB |
 | `ANDROID_ZGODNOSC_RE.md` | Aplikacja Android: zgodnosc z panelem Estyma FW2213TK (RE) | 16 KB |
 | `API_ESP.md` | API modułu ESP (REST + WebSocket) - referencja zgodna z kodem | 28 KB |
-| `AUDYT_ANDROID_OPTYMALIZACJA_2026-12-24.md` | Aplikacja Android: optymalizacja i braki — 2026-12-24 | 6 KB |
+| `AUDYT_ANDROID_OPTYMALIZACJA_2026-12-24.md` | Aplikacja Android: optymalizacja i braki — 2026-12-24 | 7 KB |
 | `AUDYT_APP_HA_2026-12-22.md` | Audyt aplikacji Android i integracji HA — 2026-12-22 | 2 KB |
 | `AUDYT_CLASSIC_2026-12-07.md` | Audyt karty classic wzgledem RE i oryginalnego panelu (2026-12-07) | 19 KB |
 | `AUDYT_HA_ESP_2026-12-07.md` | Audyt integracji HA i modułu ESP — 2026-12-07 | 14 KB |
 | `BINARKA_JAK_OTWORZYC.md` | Binarka FW2213TK: jak ją otworzyć (instrukcja minimalna dla agenta) | 2 KB |
 | `CHANGELOG.md` | Changelog - indeks i historia wspolna (do 0.5.47) | 75 KB |
-| `CHANGELOG_ANDROID.md` | Changelog - aplikacja Android (TeklaPelletDROIDv2) | 6 KB |
-| `CHANGELOG_FIRMWARE.md` | Changelog - firmware modulu (TeklaPelletCANv2_flash) | 4 KB |
+| `CHANGELOG_ANDROID.md` | Changelog - aplikacja Android (TeklaPelletDROIDv2) | 7 KB |
+| `CHANGELOG_FIRMWARE.md` | Changelog - firmware modulu (TeklaPelletCANv2_flash) | 5 KB |
 | `CHANGELOG_HA.md` | Changelog - integracja HA i karty (TeklaPelletHA_v2) | 8 KB |
 | `DANE_MODEL_ZMIANY_2026-12-08.md` | Dane modelu: zmiany z RE 2026-12-08 i specyfikacja dla kart oraz Androida | 10 KB |
 | `ENCJE_HA_POKRYCIE.md` | Integracja HA — pokrycie encjami względem panelu Estyma (przegląd 2026-12-03, wersja 0.5.37) | 3 KB |

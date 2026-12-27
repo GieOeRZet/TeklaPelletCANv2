@@ -6,7 +6,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.IntState
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.runtime.getValue
@@ -41,7 +42,8 @@ val Warn: Color get() = if (Pal.dark) Color(0xFFFFC233) else Color(0xFFB5760A)
 val Bad: Color get() = if (Pal.dark) Color(0xFFE85C5C) else Color(0xFFC23A3A)
 val OnAcc: Color get() = if (Pal.dark) Color.Black else Color.White   // tekst na tle akcentu
 
-val LocalFrame = compositionLocalOf { 0 }
+/** Licznik klatek animacji (co 130 ms) jako stan: przebudowuje sie tylko to miejsce, ktore czyta `intValue`. */
+val LocalFrame = staticCompositionLocalOf<IntState> { mutableIntStateOf(0) }
 
 @Composable
 fun TeklaTheme(theme: TeklaGlassTheme = if (Pal.dark) TeklaGlassTheme() else TeklaGlassLight, content: @Composable () -> Unit) {
@@ -92,6 +94,15 @@ fun IndicatorImage(ind: IndicatorIcon, on: Boolean, sizeDp: Int = ind.dp) {
         Ic(ind.icon, sizeDp.dp, tint = if (ind.mono) ink else null)
         if (ind.overlay != null) Ic(ind.overlay, (sizeDp * .6f).dp, Modifier.align(androidx.compose.ui.Alignment.TopCenter))
     }
+}
+
+/** Wskaznik z animacja klatek: licznik klatek czyta tylko aktywna pompa / wyjscie (mieszacz, ruszt i nieaktywne sa statyczne). */
+@Composable
+fun LiveIndicator(m: AppModel, c: Cell, state: Int, sizeDp: (IndicatorIcon) -> Int) {
+    val on = state != 0
+    val frame = if (on && c.k != "mixer" && c.k != "grate") LocalFrame.current.intValue else 0
+    val ind = indicatorIcon(m, c, state, frame)
+    IndicatorImage(ind, on, sizeDp(ind))
 }
 
 /** Wskazniki wyjsc zalezne od konfiguracji kotla: pokazujemy tylko te, ktore kiedykolwiek byly aktywne (zapamietane per modul) - brak "duchow" nieistniejacych wyjsc

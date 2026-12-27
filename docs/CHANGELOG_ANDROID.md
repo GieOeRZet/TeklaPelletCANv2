@@ -2,6 +2,13 @@
 
 Osobna linia wersji (plik `versions/android`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.58 — płynniejsza praca i trzy razy mniejszy plik
+
+- **Płynność:** ekran nie przebudowuje się już 8 razy na sekundę. Animują się tylko ikony pracujących wyjść, reszta odświeża się, gdy zmienią się dane.
+- Cienie szklanych kafli liczone raz, a nie przy każdym rysowaniu. Wygląd bez zmian.
+- **Mniejszy plik aplikacji:** ok. 3 MB zamiast 9 MB (usunięty nieużywany kod i zasoby).
+- Opcje deweloperskie pojawiają się i znikają na ekranie od razu.
+
 ## 0.5.57 — poprawki zegara, harmonogramu, temperatur i pracy w tle
 
 - **Zegar kotła:** synchronizacja wysyła czas lokalny. Wcześniej UTC, co cofało zegar kotła i harmonogramy o 1 h zimą i 2 h latem.

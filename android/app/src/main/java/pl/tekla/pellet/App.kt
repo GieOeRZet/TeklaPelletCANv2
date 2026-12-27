@@ -136,8 +136,8 @@ fun TeklaApp() {
             val full by src.fullMode.collectAsState()
             val conn by src.connected.collectAsState()
             val tabs = navTabs(vals)
-            var frame by remember { mutableIntStateOf(0) }
-            LaunchedEffect(Unit) { while (true) { delay(130); Ctl.awaitVisible(); frame++ } }
+            val frame = remember { mutableIntStateOf(0) }   // klatke animacji czytaja tylko aktywne wskazniki (LiveIndicator); tu bez odczytu, zeby caly ekran nie przebudowywal sie co 130 ms
+            LaunchedEffect(Unit) { while (true) { delay(130); Ctl.awaitVisible(); frame.intValue++ } }
             val stack = remember { mutableStateListOf("home").also { l -> Ctl.startScreen?.let { if (it != "home") l.add(it) } } }
             var dlg by remember { mutableStateOf<Dlg?>(null) }
             val hist = remember(src) { mutableStateListOf<Float>().also { l ->
@@ -334,25 +334,12 @@ fun BoilerImage(ui: Ui) {
 fun BarView(ui: Ui, cells0: List<Cell>, compact: Boolean = false, start: Boolean = false, mini: Boolean = false) {
     val cells = cells0.filter { IndicatorMemory.visible(ui, it) }
     if (cells.isEmpty()) return
-    val frame = LocalFrame.current
     Row((if (compact) Modifier.fillMaxWidth().padding(top = 8.dp) else Modifier.fillMaxWidth().padding(top = 12.dp).background(Panel2, RoundedCornerShape(12.dp)).border(1.dp, Line, RoundedCornerShape(12.dp)).padding(10.dp).heightIn(min = 66.dp)), horizontalArrangement = if (mini) Arrangement.spacedBy(0.dp, Alignment.CenterHorizontally) else if (compact && !start) Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally) else Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
         for (c in cells) {
             val s = ui.n(c.p)?.toInt() ?: 0
-            val on = s != 0   // stan 0: statyczny blady slad ikony (jak wypalenie na wyswietlaczu), bez animacji
-            // stały układ komórki: linia opisu (14 dp) + kwadrat ikony (32 dp) wyśrodkowany => ikony zawsze na tej samej wysokości
-            var label = ""; var icon = 0; var isz = 30
-            when (c.k) {
-                "pump" -> { icon = ui.m.pumpFrames[if (on) frame % ui.m.pumpFrames.size else 0]; isz = 20 }
-                "mixer" -> { isz = 22 }
-                "grate" -> { icon = 59; isz = 28; label = if (!on) "" else if (s == 1) "◀◀◀" else "▶▶▶" }
-                else -> {
-                    if (c.n != null) { val x = ui.n(c.n) ?: 0.0; label = if (c.hm) { val mi = Math.round(x).toInt(); "${mi / 60}:${(mi % 60).toString().padStart(2, '0')}" } else if (c.nd) f1(x, 1) else if (x != 0.0) Math.round(x).toString() else "" }
-                    icon = c.fr[if (on) frame % c.fr.size else 0]
-                    if (!on) label = ""
-                }
-            }
+            // stan 0: statyczny blady slad ikony (jak wypalenie na wyswietlaczu), bez animacji; stały układ komórki => ikony zawsze na tej samej wysokości
             Column(Modifier.width(if (mini) 26.dp else 44.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.size(if (mini) 26.dp else 32.dp), contentAlignment = Alignment.Center) { val ind = indicatorIcon(ui.m, c, s, frame); IndicatorImage(ind, on, if (mini) minOf(ind.dp, 20) else ind.dp) }
+                Box(Modifier.size(if (mini) 26.dp else 32.dp), contentAlignment = Alignment.Center) { LiveIndicator(ui.m, c, s) { if (mini) minOf(it.dp, 20) else it.dp } }
             }
         }
     }

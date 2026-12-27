@@ -58,6 +58,13 @@ Analiza bez zmian w kodzie (`android/`, gałąź `claude/project-thread-lcdzkv`)
 - Błąd we wcześniejszych opisach (także w `android_next`): antylegionella działa w **środę** o 01:00, nie we wtorek (RE runda 98: panel zapisuje poniedziałek jako 0). Obecna aplikacja nie podaje dnia, więc nic w niej nie zmieniamy.
 - `RE_ALARMY_WARUNKI_2026-12-14.md`: warunek alarmu 203 jest błędny; wg RE to tlen < 5,0 % przez 15 min, a próg „cel − 2 %” jest osobną flagą.
 
+## 5a. Wykonane w 0.5.58 (2026-12-27)
+
+- **O1:** licznik klatek czytają tylko aktywne wskaźniki (`LiveIndicator` w `Theme.kt`). ZMIERZONE (Robolectric, 5 s bez zmian danych): Pulpit 38 → 0 przebudów ekranu i 304 → 0 kafli, Kocioł 38 → 0, Menu 38 → 0; ikony animują się jak wcześniej (114 klatek w obu wersjach). Kafle Pulpitu czytają wartości z `ui` (wcześniej odświeżały się tylko dzięki O1), a stan opcji deweloperskich i odblokowania serwisowego jest stanem Compose.
+- **O2:** `glassFace` na `drawWithCache`. ZMIERZONE: 17 obrazów ekranów (ciemny, jasny, przełączenie motywu, zmiana wartości) identycznych co do piksela z 0.5.57 (bez rozmycia tła Haze, którego to środowisko nie rysuje; rozmycie widać na zrzutach z emulatora CI).
+- **O4:** R8 + usuwanie zbędnych zasobów, bez zmiany nazw (`-dontobfuscate`, czytelny zapis awarii). Niepodpisany APK 2,92 MB. Zrzuty z emulatora w CI są robione na odmianie wydaniowej, nie debug.
+- Niesprawdzone na telefonie: parowanie, Bluetooth, biometria.
+
 ## 6. Proponowana kolejność
 
 1. **0.5.57:** punkt 1 oraz B1, B2, O3, O6.

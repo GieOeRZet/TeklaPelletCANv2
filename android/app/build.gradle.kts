@@ -19,7 +19,7 @@ android {
     // Podpis wydania: klucz z sekretow CI (TPC_KEYSTORE/TPC_KS_PASS); ten sam klucz przy kazdym wydaniu = aktualizacja APK "na wierzch" dziala
     val ksPath = System.getenv("TPC_KEYSTORE")
     if (ksPath != null) signingConfigs { create("rel") { storeFile = file(ksPath); storePassword = System.getenv("TPC_KS_PASS"); keyAlias = System.getenv("TPC_KS_ALIAS") ?: "tekla"; keyPassword = System.getenv("TPC_KS_PASS") } }
-    buildTypes { release { isMinifyEnabled = false; if (ksPath != null) signingConfig = signingConfigs.getByName("rel") } }
+    buildTypes { release { isMinifyEnabled = true; isShrinkResources = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard.pro"); if (ksPath != null) signingConfig = signingConfigs.getByName("rel") } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true; buildConfig = true }
