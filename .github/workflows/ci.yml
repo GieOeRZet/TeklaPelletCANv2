@@ -187,11 +187,12 @@ jobs:
       - name: Kompilacja aplikacji (debug APK)
         working-directory: android
         run: gradle --no-daemon assembleDebug
-      - name: APK jak w wydaniu (R8 i odchudzone zasoby), podpis kluczem debug - na nim robione sa zrzuty z emulatora
+      - name: APK jak w wydaniu (R8 i odchudzone zasoby), podpis jednorazowym kluczem probnym - na nim robione sa zrzuty z emulatora
         working-directory: android
-        env: { TPC_KS_PASS: android, TPC_KS_ALIAS: androiddebugkey }
+        env: { TPC_KS_PASS: probny, TPC_KS_ALIAS: probny }
         run: |
-          export TPC_KEYSTORE="${ANDROID_USER_HOME:-$HOME/.android}/debug.keystore"
+          export TPC_KEYSTORE="$RUNNER_TEMP/probny.jks"
+          keytool -genkeypair -keystore "$TPC_KEYSTORE" -storepass "$TPC_KS_PASS" -keypass "$TPC_KS_PASS" -alias "$TPC_KS_ALIAS" -keyalg RSA -validity 30 -dname "CN=CI probny"
           gradle --no-daemon assembleRelease
       - uses: actions/upload-artifact@v4
         with:
