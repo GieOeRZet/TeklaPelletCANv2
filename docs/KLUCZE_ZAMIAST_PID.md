@@ -5,7 +5,7 @@ Repo ma docelowo być **prywatne**, a klienci (integracja HA, karty, Android, WW
 Kontrakt API: `docs/API_ESP.md` sekcja 6a. Atrapa: `tools/mock/server.js` (+ `e2e.js`). Zadanie: `docs/ZADANIA.md` pkt 21.
 
 ## 1. Stan (etap 1 - tylko strona ESP, addytywnie)
-- Moduł rozumie klucze **obok** PID-ów; dotychczasowi klienci działają bez zmian (`/api/state`, `/api/params`, `/api/param/<pid>`, WS bez `fmt`).
+- (Do firmware 0.5.56; dziś sekcja 13.) Moduł rozumie klucze **obok** PID-ów; dotychczasowi klienci działają bez zmian (`/api/state`, `/api/params`, `/api/param/<pid>`, WS bez `fmt`).
 - Nowe punkty: `GET /api/keys`, `GET /api/v`, `GET /api/p?keys=a,b|group=g`, `PUT /api/p/<klucz>`, WS z `fmt:"keys"`; `GET /api/identity` ma `keys:2` (numer wersji słownika; do 0.5.54 było `1`).
 - Żadna odpowiedź API kluczy nie zawiera adresu rejestru (test e2e: wzorzec `0x[0-9A-Fa-f]{4}`; test rdzenia sprawdza też metadane każdego klucza).
 - Kod: `esp/components/tekla_core/include/tekla/keys.hpp` (wyszukiwanie binarne po kluczu i po PID, dekodowanie, zapis przez ten sam `plan_write`), `esp/main/web.cpp` (handlery), tabela `esp/components/tekla_core/gen/model_keys.inc` (ok. 28 KB flash przy 655 kluczach; zapas na slot ok. 460 KB, rozmiar całego obrazu sprawdza CI `idf-build`).
@@ -61,7 +61,7 @@ CI (`host-tests`) uruchamia `gen_esp_tables.py` i sprawdza `git diff --exit-code
 2. **Etap 2 (wydany w HA 0.5.59; sekcja 10):** integracja HA (`custom_components/pelletcan/`) i jej katalog (`catalog.json` generowany pod klucze; `coordinator`, usługi `read`/`write`/`probe` na kluczach, `unique_id` encji **bez zmian** - mapowanie stary PID -> klucz tylko w generatorze) + nowy `api.py`; wykrycie `identity.keys` **równego** wersji słownika klienta (inna wersja = ścieżka po numerach), dla starszego modułu zostaje ścieżka PID.
 3. **Etap 3:** karty classic/modern: `layout.json`, `rules.json`, `model*.json` generowane na klucze (`tools/gen_card_layout.py`), usunięcie mnożników i heurystyk `dc` z kart; zapis/odczyt przez WebSocket HA na kluczach.
 4. **Etap 4:** Android (`Source.kt`, modele, `Compat.kt` - bez własnego `/100` dla 0x2120 po potwierdzeniu RE).
-5. **Etap 5:** usunięcie PID-ów z plików klientów i z publicznych dokumentów (`analiza/`, `ui/gen/model.min.json` w obecnej postaci), moduł przestaje przyjmować PID (`/api/state`, `/api/params`, `/api/param/<pid>`, WS bez `fmt` -> 410/404), podniesienie `api` do 3, repo prywatne.
+5. **Etap 5 (zrobiony w innym zakresie, sekcja 13); plan pierwotny:** usunięcie PID-ów z plików klientów i z publicznych dokumentów (`analiza/`, `ui/gen/model.min.json` w obecnej postaci), moduł przestaje przyjmować PID (`/api/state`, `/api/params`, `/api/param/<pid>`, WS bez `fmt` -> 410/404), podniesienie `api` do 3, repo prywatne.
 
 Między etapami klucze się nie zmieniają (`gen_keys.py` zachowuje istniejące); klient wykrywa możliwości po `identity.keys`.
 
@@ -162,3 +162,14 @@ Przeczytane: `docs/KLUCZE_ZAMIAST_PID.md`, `docs/API_ESP.md` 6a, `custom_compone
 - **Porównanie starej i nowej aplikacji** (Robolectric, tekst 24 ekranów w 3 scenariuszach, także na poziomie 3): 0 różnic. Odczyt wszystkich 655 parametrów z atrapy modułu ze słownikiem 2 i 1: te same wartości; przy słowniku 2 aplikacja nie wysyła ani jednego numeru. Portal: 138 widoków, 0 różnic.
 - **CI:** `tools/test_klucze.py` pilnuje, że w kodzie i danych klientów nie ma numerów, a każda użyta nazwa jest w słowniku.
 - **Niesprawdzone:** z prawdziwym modułem i na telefonie właściciela.
+
+## 13. Etap 5: numery tylko w trybie serwisowym (firmware 0.5.57)
+Decyzja właściciela 2026-12-28: „Serwisowy tylko do odczytu”.
+- `GET /api/state` i `GET /api/params` działają tylko w sesji odblokowanej hasłem urządzenia (`POST /api/service/unlock`, 5 min); inaczej 403 `service_locked`, bez danych. Odblokowanie nie przechodzi na inne sesje.
+- `PUT /api/param/<pid>` zwraca zawsze 410 `keys_only`. Zapis istnieje wyłącznie po nazwie (`PUT /api/p/<klucz>`), z tym samym strażnikiem i odczytem zwrotnym.
+- `/ws` podaje tylko nazwy; klient bez `"fmt":"keys"` dostaje `{"t":"err","code":"keys_only"}`.
+- **`api` zostaje 2.** Integracja HA (dodawanie urządzenia) i Android (parowanie) wymagają dokładnie 2, więc 3 odcięłoby także wydane wersje, które pracują już po nazwach. Zgodność rozpoznaje się po `identity.keys`.
+- **Zgodność:** HA od 0.5.59, karty od 0.5.60, Android od 0.5.60. Starsi klienci nie odczytają danych. Kolejność u użytkownika: najpierw telefony i HA, na końcu moduł.
+- `keymap.json` w HA i Androidzie zostaje: jest potrzebny do modułów ze starszym firmware, a w HA także do migracji wpisów.
+- Diagnoza „numer kontra nazwa”: `tools/porownaj_klucze.py` sam odblokowuje tryb serwisowy.
+- Numery nie są tajne: zostają w repo, jego historii i w pliku firmware.

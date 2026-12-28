@@ -29,7 +29,7 @@ function keysStatic() {   // data/keys.json <-> model: kazdy PID ma dokladnie je
   const FZ = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'keys_freeze.json'), 'utf8')); ok(inc.includes('"' + KJ.catalog.hash + '"') && FZ.version === KJ.catalog.version && Object.keys(FZ.previous.renamed).every(k => !KJ.keys[k]), 'slownik: odcisk w firmware, stare nazwy usuniete');
   const groups = new Set(Object.keys(KJ.keys).map(k => k.split('.')[0])); for (const g of ['kociol', 'palnik', 'co1', 'co2', 'co3', 'co4', 'cwu', 'bufor', 'solary', 'kaskada', 'magazyn', 'statystyki', 'konfiguracja', 'alarmy', 'test_wyjsc', 'system']) ok(groups.has(g), 'grupa kluczy: ' + g);
 }
-async function keysTests(ro, rw) {
+async function keysTests(ro, rw, svc) {
   keysStatic(); let r = await call('GET', '/api/identity'); ok(r.j.keys === KJ.catalog.version && r.j.keys >= 2, 'identity.keys = wersja slownika');
   expect(await call('GET', '/api/keys'), 401, 'unauthorized', 'keys bez tokenu'); expect(await call('GET', '/api/v'), 401, 'unauthorized', 'v bez tokenu'); expect(await call('GET', '/api/p?keys=kociol.temp'), 401, 'unauthorized', 'p bez tokenu'); expect(await call('PUT', '/api/p/kociol.set_manual_temp', { value: 66 }), 401, 'unauthorized', 'PUT p bez tokenu');
   r = await call('GET', '/api/keys', undefined, ro.token); ok(r.j.ok && r.j.schema === 1 && r.j.version === KJ.catalog.version && r.j.hash === KJ.catalog.hash && r.j.count === KJ.count && r.j.keys.length === KJ.count, 'keys lista'); const F = ['key', 'type', 'unit', 'mode', 'min', 'max', 'step', 'kind', 'level_min', 'writable', 'stream', 'scale_unconfirmed'];
@@ -40,9 +40,9 @@ async function keysTests(ro, rw) {
   ok(km['system.default_settings_request'].writable === false && km['system.parameters_set_number'].writable === false, 'keys: 0x0004/0x0005 niezapisywalne'); ok(km[keyOf('0x2166')].scale_unconfirmed === false && km[keyOf('0x2166')].unit === '°C' && km[keyOf('0x2166')].max === 50, 'keys: 0x2166 skala 0.1 z konwencji nazw (STRONG), bez flagi niepotwierdzonej'); ok(r.j.keys.every(k => k.scale_unconfirmed === false) && km['palnik.lambda_oxygen'].step === 0.01 && km['palnik.lambda_oxygen_averaged'].step === 0.1, 'keys: slownik v2 bez niepotwierdzonych skal'); ok(KJ.scale_by_name_convention.includes(keyOf('0x2166')) && !KJ.scale_unconfirmed.includes(keyOf('0x2166')), 'keys.json: 0x2166 w scale_by_name_convention');
   r = await call('GET', '/api/keys?group=co2', undefined, ro.token); ok(r.j.ok && r.j.count === r.j.keys.length && r.j.count > 20 && r.j.keys.every(k => k.key.startsWith('co2.')), 'keys?group=co2'); expect(await call('GET', '/api/keys?group=a.b', undefined, ro.token), 400, 'bad_request', 'keys zla grupa');
   // /api/v: jak /api/state, ale w kluczach
-  r = await call('GET', '/api/v', undefined, ro.token); const st = (await call('GET', '/api/state', undefined, ro.token)).j.v; ok(r.j.ok && typeof r.j.v['kociol.temp'] === 'number' && Object.keys(r.j.v).every(k => KJ.keys[k]) && Object.keys(r.j.v).length === Object.keys(st).length, 'v: klucze zamiast PID, ta sama liczba pozycji co /api/state');
+  r = await call('GET', '/api/v', undefined, ro.token); const st = (await call('GET', '/api/state', undefined, svc.token)).j.v; ok(r.j.ok && typeof r.j.v['kociol.temp'] === 'number' && Object.keys(r.j.v).every(k => KJ.keys[k]) && Object.keys(r.j.v).length === Object.keys(st).length, 'v: klucze zamiast PID, ta sama liczba pozycji co /api/state');
   // odczyt wartosci (przeskalowane) i nieznane klucze
-  r = await call('GET', '/api/p?keys=kociol.set_manual_temp,co1.comf_temp_set,nie.istnieje,0x2003,kociol.temp', undefined, ro.token); ok(r.j.ok && r.j.values['kociol.set_manual_temp'] === 66 && r.j.values['co1.comf_temp_set'] === 21.1 && r.j.values['kociol.temp'] > 0 && !('nie.istnieje' in r.j.values) && JSON.stringify(r.j.unknown) === '["nie.istnieje"]', 'p keys: wartosc przeskalowana (21.1 degC zapisane wczesniej przez PID-owe API, nie 211), unknown bez adresow: ' + r.t);
+  r = await call('GET', '/api/p?keys=kociol.set_manual_temp,co1.comf_temp_set,nie.istnieje,0x2003,kociol.temp', undefined, ro.token); ok(r.j.ok && r.j.values['kociol.set_manual_temp'] === 66 && r.j.values['co1.comf_temp_set'] === 21.1 && r.j.values['kociol.temp'] > 0 && !('nie.istnieje' in r.j.values) && JSON.stringify(r.j.unknown) === '["nie.istnieje"]', 'p keys: wartosc przeskalowana (21.1 degC zapisane wczesniej, nie 211), unknown bez adresow: ' + r.t);
   expect(await call('GET', '/api/p', undefined, ro.token), 400, 'bad_request', 'p bez parametrow'); expect(await call('GET', '/api/p?group=a.b', undefined, ro.token), 400, 'bad_request', 'p zla grupa');
   r = await call('GET', '/api/p?group=co3', undefined, ro.token); ok(r.j.ok && Object.keys(r.j.values).length === Object.keys(KJ.keys).filter(k => k.startsWith('co3.')).length, 'p group=co3');
   for (const [k, v] of Object.entries(r.j.values)) if (km[k].writable && km[k].mode === 'setting' && km[k].kind === 'number' && !/schedule|circuit_name/.test(k)) ok(v >= km[k].min - 1e-9 && v <= km[k].max + 1e-9, `domyslna wartosc ${k}=${v} poza zakresem po skalowaniu ${km[k].min}..${km[k].max}`);   // skala odczytu = skala zakresu
@@ -75,24 +75,20 @@ async function keysTests(ro, rw) {
     expect(await call('POST', '/api/pair', { password: 'demo', name: 'a"b' }), 400, 'bad_name', 'pair bad_name');
     const ro = (await call('POST', '/api/pair', { password: 'demo', name: 'Tylko odczyt' })).j; ok(ro.ok && ro.token.length >= 43 && ro.write === false, 'pair ro');
     const rw = (await call('POST', '/api/pair', { password: 'demo', name: 'Zapis', write: true })).j; ok(rw.ok && rw.write === true, 'pair rw');
+    const rwsvc = (await call('POST', '/api/pair', { password: 'demo', name: 'Zapis serwis', write: true })).j; ok(rwsvc.ok, 'pair rwsvc');
     r = await call('GET', '/api/info', undefined, rw.token); ok(r.j.ok && r.j.client === true && r.j.write === true && r.j.can === 'ok' && r.j.api === 2, 'info');
-    r = await call('GET', '/api/state', undefined, ro.token); ok(r.j.ok && typeof r.j.v['0x2001'] === 'number', 'state');
-    // zapis: token tylko-odczyt
-    expect(await call('PUT', '/api/param/0x2003', { value: 66 }, ro.token), 403, 'read_only_client', 'PUT ro');
-    // zapis: guard (kody i statusy jak w web.cpp werr)
-    r = await call('PUT', '/api/param/0x2003', { value: 66 }, rw.token); ok(r.s === 200 && r.j.v === 66, 'PUT 0x2003 66');
-    expect(await call('PUT', '/api/param/0x2003', { value: 90 }, rw.token), 400, 'out_of_range', 'PUT zakres');
-    expect(await call('PUT', '/api/param/0x2001', { value: 20 }, rw.token), 409, 'not_writable', 'PUT live');
-    expect(await call('PUT', '/api/param/0x1234', { value: 1 }, rw.token), 404, 'unknown_pid', 'PUT nieznany');
-    expect(await call('PUT', '/api/param/0x0005', { value: 1 }, rw.token), 409, 'no_encoding', 'PUT reset fabryczny');
-    expect(await call('PUT', '/api/param/0x2003', { value: '66' }, rw.token), 400, 'bad_request', 'PUT wartosc tekstowa');
-    expect(await call('PUT', '/api/param/0x2003', 'to nie json', rw.token, true), 400, 'bad_request', 'PUT zly JSON');
-    for (const [pid, v, exp] of [['0x2032', 21.1, 21.1], ['0x2033', 15, 15], ['0x2034', 21.1, 21.1], ['0x2035', 30, 30], ['0x22C1', -2.5, -2.5], ['0x22C4', 3, 3], ['0x3747', -0.1, -0.1]]) { r = await call('PUT', '/api/param/' + pid, { value: v }, rw.token); ok(r.s === 200 && r.j.v === exp, `PUT skala ${pid}=${v}: ${JSON.stringify(r.j)}`); }
-    expect(await call('PUT', '/api/param/0x2034', { value: 14.9 }, rw.token), 400, 'out_of_range', 'PUT CO3 ponizej min');
-    r = await call('GET', '/api/params?pids=0x2034,0x2032,0x1234,0x2003', undefined, ro.token); ok(r.j.ok && r.j.values['0x2034'] === 21.1 && r.j.values['0x2003'] === 66 && !('0x1234' in r.j.values), 'params pids (nieznane pomijane)');
-    expect(await call('GET', '/api/params?list=nie-ma', undefined, ro.token), 404, 'unknown_list', 'params unknown_list');
+    // numery rejestrow: tylko odczyt i tylko po odblokowaniu serwisowym; odblokowanie dotyczy jednej sesji; zapis po numerze usuniety zawsze
+    const svc = (await call('POST', '/api/login', { password: 'demo' })).j; ok(svc.ok && svc.token, 'sesja z hasla');
+    for (const u of ['/api/state', '/api/state?all=1', '/api/params?pids=0x2003', '/api/params?list=0x00|KOCIOL|inst1']) for (const [t, w] of [[ro.token, 'ro'], [rw.token, 'rw'], [svc.token, 'haslo']]) { r = await call('GET', u, undefined, t); expect(r, 403, 'service_locked', u + ' bez odblokowania (' + w + ')'); ok(!('v' in r.j) && !('values' in r.j), 'odmowa bez danych ' + u); }
+    expect(await call('POST', '/api/service/unlock', { password: 'demo' }, svc.token), 200, undefined, 'unlock svc');
+    r = await call('GET', '/api/state', undefined, svc.token); ok(r.j.ok && typeof r.j.v['0x2001'] === 'number', 'state po odblokowaniu'); expect(await call('GET', '/api/state', undefined, rw.token), 403, 'service_locked', 'odblokowanie nie przechodzi na inne sesje');
+    expect(await call('PUT', '/api/param/0x2003', { value: 66 }), 401, 'unauthorized', 'PUT po numerze bez tokenu'); expect(await call('PUT', '/api/param/0x2003', { value: 66 }, svc.token), 410, 'keys_only', 'PUT po numerze w trybie serwisowym');
+    await call('POST', '/api/service/unlock', { password: 'demo' }, rwsvc.token); expect(await call('PUT', '/api/param/0x2003', { value: 66 }, rwsvc.token), 410, 'keys_only', 'PUT po numerze: token z zapisem i odblokowany serwis');
+    for (const [k, v] of [['kociol.set_manual_temp', 66], [keyOf('0x2032'), 21.1], [keyOf('0x2034'), 21.1]]) { r = await call('PUT', '/api/p/' + k, { value: v }, rw.token); ok(r.s === 200 && r.j.v === v, 'PUT ' + k + ' ' + r.t); }
+    r = await call('GET', '/api/params?pids=0x2034,0x2032,0x1234,0x2003', undefined, svc.token); ok(r.j.ok && r.j.values['0x2034'] === 21.1 && r.j.values['0x2003'] === 66 && !('0x1234' in r.j.values), 'params pids (nieznane pomijane)');
+    expect(await call('GET', '/api/params?list=nie-ma', undefined, svc.token), 404, 'unknown_list', 'params unknown_list');
     // ---- API kluczy (klucze opisowe zamiast PID; wartosci przeskalowane) - przed testami odbierajacymi uprawnienie zapisu
-    await keysTests(ro, rw);
+    await keysTests(ro, rw, svc);
     // alarmy
     r = await call('GET', '/api/alarms?n=3', undefined, ro.token); ok(r.j.ok && r.j.count === 3 && r.j.alarms.length === 3 && ['n', 'code', 'active', 'acked', 'unconfirmed', 'ts'].every(k => k in r.j.alarms[0]) && r.j.alarms[0].acked === !r.j.alarms[0].unconfirmed, 'alarms ksztalt');
     const unc = r.j.alarms.find(a => a.unconfirmed); ok(!!unc, 'jest niepotwierdzony alarm');
@@ -101,12 +97,12 @@ async function keysTests(ro, rw) {
     r = await call('POST', '/api/alarms/ack', { n: unc.n }, rw.token); ok(r.s === 200 && r.j.n === unc.n && !r.j.already && ((r.j.reg >>> 17) & 1) === 0, 'ack ok'); r = await call('POST', '/api/alarms/ack', { n: unc.n }, rw.token); ok(r.j.already === true, 'ack ponowny = already');
     // ---- parametry nieobecne w kotle (ABSENT): atrapa symuluje starszy firmware; PID bez odpowiedzi -> 'absent' po 3 probach (docs/PARAMETRY_NIEOBECNE.md)
     { const P = '0x400C', KP = keyOf(P), LP = '0x3749', LK = keyOf(LP), OK1 = 'kociol.set_manual_temp'; ok(KP && LK, 'absent: klucze 0x400C/0x3749');
-      r = await call('GET', '/api/params?pids=' + P + ',0x2003', undefined, ro.token); ok(r.j.ok && P in r.j.values && !('absent' in r.j), 'absent: kociol nowy -> wartosc jest, brak pola absent');
+      r = await call('GET', '/api/params?pids=' + P + ',0x2003', undefined, svc.token); ok(r.j.ok && P in r.j.values && !('absent' in r.j), 'absent: kociol nowy -> wartosc jest, brak pola absent');
       r = await call('POST', '/api/_mock/fw', { old: true }, ro.token); ok(r.j.ok && r.j.old === true, 'absent: starszy firmware wlaczony');
-      for (let i = 1; i <= 3; i++) { r = await call('GET', '/api/params?pids=' + P + ',0x2003', undefined, ro.token); ok(r.j.ok && !(P in r.j.values) && r.j.values['0x2003'] !== undefined, 'absent: params proba ' + i + ' - brak wartosci, reszta jest'); if (i < 3) ok(!('absent' in r.j), 'absent: params proba ' + i + ' - jeszcze PENDING (bez pola absent)'); else ok(Array.isArray(r.j.absent) && r.j.absent.length === 1 && r.j.absent[0] === P, 'absent: params po 3 probach -> absent:[0x400C] ' + r.t); }
+      for (let i = 1; i <= 3; i++) { r = await call('GET', '/api/params?pids=' + P + ',0x2003', undefined, svc.token); ok(r.j.ok && !(P in r.j.values) && r.j.values['0x2003'] !== undefined, 'absent: params proba ' + i + ' - brak wartosci, reszta jest'); if (i < 3) ok(!('absent' in r.j), 'absent: params proba ' + i + ' - jeszcze PENDING (bez pola absent)'); else ok(Array.isArray(r.j.absent) && r.j.absent.length === 1 && r.j.absent[0] === P, 'absent: params po 3 probach -> absent:[0x400C] ' + r.t); }
       r = await call('GET', '/api/p?keys=' + KP + ',' + OK1, undefined, ro.token); ok(r.j.ok && !(KP in r.j.values) && OK1 in r.j.values && r.j.absent && r.j.absent.length === 1 && r.j.absent[0] === KP, 'absent: /api/p -> absent:[klucz] ' + r.t);
       r = await call('GET', '/api/p?group=' + KP.split('.')[0], undefined, ro.token); ok(r.j.ok && r.j.absent && r.j.absent.includes(KP) && !(KP in r.j.values), 'absent: /api/p?group= tez');
-      for (let i = 1; i <= 3; i++) { r = await call('GET', '/api/state', undefined, ro.token); ok(r.j.ok && (i < 3 ? !('absent' in r.j) : (r.j.absent || []).join() === LP), 'absent: /api/state proba ' + i + ' ' + r.t); }
+      for (let i = 1; i <= 3; i++) { r = await call('GET', '/api/state', undefined, svc.token); ok(r.j.ok && (i < 3 ? !('absent' in r.j) : (r.j.absent || []).join() === LP), 'absent: /api/state proba ' + i + ' ' + r.t); }
       r = await call('GET', '/api/v', undefined, ro.token); ok(r.j.ok && (r.j.absent || []).join() === LK && !(LK in r.j.v), 'absent: /api/v -> absent:[klucz live] ' + r.t);
       // WS (klient kluczowy): po autoryzacji pelna lista; po aktualizacji firmware kotla - pusta lista
       await new Promise(res => { const ws = new WebSocket(`ws://127.0.0.1:${PORT}/ws`), got = []; const to = setTimeout(() => { ok(false, 'absent ws timeout ' + JSON.stringify(got)); ws.close(); res(); }, 5000); let st = 0;
@@ -114,7 +110,7 @@ async function keysTests(ro, rw) {
         ws.on('message', async d => { const m = JSON.parse(d); got.push(m); if (m.t !== 'absent') return;
           if (st === 0) { st = 1; ok(Array.isArray(m.keys) && m.keys.includes(KP) && m.keys.includes(LK) && !m.pids && !/0x[0-9a-f]{4}/i.test(JSON.stringify(m)), 'absent ws: ramka z kluczami po autoryzacji ' + JSON.stringify(m)); await call('POST', '/api/_mock/fw', { old: false }, ro.token); }
           else if (st === 1) { ok(Array.isArray(m.keys) && m.keys.length === 0, 'absent ws: po aktualizacji firmware lista pusta ' + JSON.stringify(m)); clearTimeout(to); ws.close(); res(); } }); });
-      r = await call('GET', '/api/params?pids=' + P, undefined, ro.token); ok(P in r.j.values && !('absent' in r.j), 'absent: powrot - po aktualizacji firmware wartosc jest, absent znika');
+      r = await call('GET', '/api/params?pids=' + P, undefined, svc.token); ok(P in r.j.values && !('absent' in r.j), 'absent: powrot - po aktualizacji firmware wartosc jest, absent znika');
       await call('POST', '/api/_mock/fw', { old: false }, ro.token); }
     // czas
     expect(await call('POST', '/api/time', { epoch: 1 }, rw.token), 422, 'range', 'time zakres'); expect(await call('POST', '/api/time', { epoch: 1800000000 }, ro.token), 403, 'read_only_client', 'time ro');
@@ -123,7 +119,7 @@ async function keysTests(ro, rw) {
     expect(await call('POST', '/api/clients/0', { write: false }, rw.token), 403, 'service_locked', 'clients bez odblokowania');
     expect(await call('POST', '/api/service/unlock', { password: 'zle' }, rw.token), 403, 'bad_password', 'unlock zle haslo'); expect(await call('POST', '/api/service/unlock', { password: 'demo' }, rw.token), 200, undefined, 'unlock');
     r = await call('GET', '/api/clients', undefined, rw.token); const iw = r.j.clients.findIndex(c => c.name === 'Zapis'); ok(iw >= 0 && r.j.clients[iw].write === true, 'clients lista');
-    expect(await call('POST', '/api/clients/' + iw, { write: false }, rw.token), 200, undefined, 'clients write=false'); expect(await call('PUT', '/api/param/0x2003', { value: 65 }, rw.token), 403, 'read_only_client', 'PUT po odebraniu zapisu');
+    expect(await call('POST', '/api/clients/' + iw, { write: false }, rw.token), 200, undefined, 'clients write=false'); expect(await call('PUT', '/api/p/kociol.set_manual_temp', { value: 65 }, rw.token), 403, 'read_only_client', 'PUT po odebraniu zapisu');
     expect(await call('POST', '/api/clients/99', { write: true }, rw.token), 404, 'unknown_client', 'clients nieznany');
     expect(await call('POST', '/api/ota/fw', 'x', rw.token, true), 400, 'bad_stream', 'OTA za maly plik');
     expect(await call('POST', '/api/dev/unlock', { password: 'x' }, rw.token), 403, 'bad_password', 'dev unlock bez hasla'); expect(await call('GET', '/api/dev/beta', undefined, rw.token), 403, 'dev_locked', 'beta zablokowane');
@@ -132,10 +128,11 @@ async function keysTests(ro, rw) {
     const tok = ro.token; await new Promise((res) => { const ws = new WebSocket(`ws://127.0.0.1:${PORT}/ws`); const got = []; const to = setTimeout(() => { ok(false, 'ws timeout ' + JSON.stringify(got)); ws.close(); res(); }, 4000);
       ws.on('open', () => ws.send(JSON.stringify({ t: 'auth', token: 'zly' }))); let step = 0;
       ws.on('message', d => { const m = JSON.parse(d); got.push(m.t);
-        if (step === 0) { ok(m.t === 'err', 'ws zly token -> err'); step = 1; ws.send(JSON.stringify({ t: 'auth', token: tok })); }
+        if (step === 0) { ok(m.t === 'err', 'ws zly token -> err'); step = 0.5; ws.send(JSON.stringify({ t: 'auth', token: tok })); }
+        else if (step === 0.5) { ok(m.t === 'err' && m.code === 'keys_only', 'ws bez fmt keys (stary klient) -> odmowa ' + d); step = 1; ws.send(JSON.stringify({ t: 'auth', token: tok, fmt: 'keys' })); }
         else if (step === 1 && m.t === 'hello') { step = 2; }
-        else if (step === 2 && m.t === 'live') { ok(typeof m.v['0x2001'] === 'number', 'ws live'); ws.send(JSON.stringify({ t: 'sub', sets: ['kociol'] })); step = 3; call('PUT', '/api/param/0x2003', { value: 64 }, rw.token).then(() => {}); const w2 = tok; }
-        else if (step === 3 && m.t === 'param') { ok(m.pid === '0x2003' && m.v === 64, 'ws param'); clearTimeout(to); ws.close(); res(); } });
+        else if (step === 2 && m.t === 'live') { ok(typeof m.v['kociol.temp'] === 'number', 'ws live'); ws.send(JSON.stringify({ t: 'sub', sets: ['kociol'] })); step = 3; call('PUT', '/api/p/kociol.set_manual_temp', { value: 64 }, rwsvc.token); }
+        else if (step === 3 && m.t === 'param') { ok(m.key === 'kociol.set_manual_temp' && m.v === 64, 'ws param'); clearTimeout(to); ws.close(); res(); } });
       // klient zapisu po odebraniu zapisu: przywroc
       call('POST', '/api/clients/' + iw, { write: true }, rw.token); });
   } finally { srv.kill(); }

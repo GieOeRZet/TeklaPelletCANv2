@@ -2,6 +2,15 @@
 
 Osobna linia wersji (plik `versions/firmware`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.57 — numery rejestrów tylko do odczytu w trybie serwisowym
+
+**Przed aktualizacją modułu zaktualizuj aplikację na każdym telefonie do 0.5.60 i integrację HA do 0.5.60.** Starsze wersje nie odczytają danych z tego modułu.
+
+- Moduł podaje i przyjmuje parametry wyłącznie po nazwach. Odczyt po numerach rejestrów działa tylko do diagnozy, przez 5 minut po odblokowaniu operacji serwisowych hasłem urządzenia.
+- Zapis po numerze rejestru jest usunięty, także w trybie serwisowym. Zmiana nastaw po nazwie działa jak dotąd, z tym samym sprawdzaniem zakresu i odczytem zwrotnym.
+- WebSocket modułu podaje tylko nazwy.
+- Numer API bez zmian (2). Wymaga aktualizacji modułu (OTA).
+
 ## 0.5.56 — strona WWW na nazwach parametrów
 
 - Strona WWW modułu odczytuje i zapisuje parametry po nazwach zamiast po numerach rejestrów. Wygląd i obsługa bez zmian.
