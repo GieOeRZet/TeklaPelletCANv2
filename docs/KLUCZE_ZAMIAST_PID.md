@@ -57,7 +57,7 @@ cd tools/mock && node e2e.js                 # kontrakt API kluczy na atrapie (o
 CI (`host-tests`) uruchamia `gen_esp_tables.py` i sprawdza `git diff --exit-code` także dla `data/keys.json`; nowy PID w modelu = nowy klucz w diffie do zatwierdzenia.
 
 ## 5. Plan migracji klientów
-1. **Etap 1 (zrobiony 2026-12-28 na gałęzi, niewydany; sekcja 9):** ESP + kontrakt + dane + atrapa. Nic u klientów.
+1. **Etap 1 (zrobiony 2026-12-28, wydany w firmware 0.5.55; sekcja 9):** ESP + kontrakt + dane + atrapa. Nic u klientów.
 2. **Etap 2:** integracja HA (`custom_components/pelletcan/`) i jej katalog (`catalog.json` generowany pod klucze; `coordinator`, usługi `read`/`write`/`probe` na kluczach, `unique_id` encji **bez zmian** - mapowanie stary PID -> klucz tylko w generatorze) + nowy `api.py`; wykrycie `identity.keys >= 2` (`1` = moduł ze starym słownikiem: traktować jak brak kluczy), dla starszego modułu zostaje ścieżka PID.
 3. **Etap 3:** karty classic/modern: `layout.json`, `rules.json`, `model*.json` generowane na klucze (`tools/gen_card_layout.py`), usunięcie mnożników i heurystyk `dc` z kart; zapis/odczyt przez WebSocket HA na kluczach.
 4. **Etap 4:** Android (`Source.kt`, modele, `Compat.kt` - bez własnego `/100` dla 0x2120 po potwierdzeniu RE).
@@ -136,4 +136,4 @@ Przeczytane: `docs/KLUCZE_ZAMIAST_PID.md`, `docs/API_ESP.md` 6a, `custom_compone
 - **Znana różnica:** `LK_D10` (0x226D, 0x3706, 0x3710) czyta u16 ze znakiem, a klucz bez znaku; różni się dopiero powyżej 3276,7, czyli poza realnym zakresem mocy, spalania i czasu.
 - **Bez znaczenia ustalonego (zostają `system.unnamed_NN`):** 0x3713, 0x3714, 0x372D, 0x372E (tylko skala), 0x3742-0x3746.
 - **Audyt A7:** gdy kocioł milczy ponad 5 s, `/api/params` i `/api/p` nie robią odczytów blokujących; poller w tle pyta dalej i sam wykrywa powrót kotła.
-- **Niesprawdzone na kotle.** Próba odczytu „nazwa kontra numer” na żywym module wymaga wydania firmware (decyzja właściciela).
+- **Niesprawdzone na kotle.** Próba odczytu „nazwa kontra numer” na żywym module: po aktualizacji modułu do 0.5.55.

@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3534 (dokumentów: 656, pozostałych: 2878).
+Pliki: 3535 (dokumentów: 656, pozostałych: 2879).
 
 ## Dokumenty (.md, .txt)
 
@@ -1023,7 +1023,7 @@ Pliki: 3534 (dokumentów: 656, pozostałych: 2878).
 | `esp` | 2 | 1 KB | .csv ×1, .defaults ×1 |
 | `esp/components` | 20 | 179 KB | .hpp ×13, .inc ×4, .cpp ×2, .sh ×1 |
 | `esp/main` | 18 | 139 KB | .cpp ×8, .hpp ×8, .yml ×1, .gz ×1 |
-| `tools` | 24 | 139 KB | .py ×19, .sh ×4, .yml ×1 |
+| `tools` | 25 | 144 KB | .py ×20, .sh ×4, .yml ×1 |
 | `tools/bg_base` | 3 | 31 KB | .webp ×2, .png ×1 |
 | `tools/card_dev` | 63 | 175 KB | .json ×28, .js ×22, .py ×11, .html ×2 |
 | `tools/mock` | 6 | 54 KB | .js ×2, .json ×2, (bez) ×1, .py ×1 |

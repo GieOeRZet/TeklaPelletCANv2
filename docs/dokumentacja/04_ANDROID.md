@@ -73,7 +73,7 @@ W ustawieniach aplikacji jest też opcja **automatycznej synchronizacji zegara k
 
 - Po starcie (po kilku sekundach) aplikacja sprawdza GitHub (najnowsze wydanie) i pyta moduł o jego wersję; jeśli jest nowsza wersja aplikacji lub firmware modułu, pokazuje powiadomienie (*Ustawienia → Aktualizacje*).
 - **Pobierz nową wersję aplikacji** - otwiera pobieranie APK z wydania.
-- **Zaktualizuj moduł** - telefon pobiera `tekla_pellet.bin` i wgrywa go do modułu (potrzebne hasło urządzenia; moduł nie potrzebuje internetu). Przycisku „Niech moduł pobierze sam” nie używaj: w obecnych wersjach modułu (do 0.5.54) kończy się błędem (znany błąd A1). Wybór wersji firmware jest możliwy. Po wgraniu moduł wraca do poprzedniego firmware, jeśli nie wystartuje zdrowo (ok. 30 s).
+- **Zaktualizuj moduł** - telefon pobiera `tekla_pellet.bin` i wgrywa go do modułu (potrzebne hasło urządzenia; moduł nie potrzebuje internetu). Przycisku „Niech moduł pobierze sam” nie używaj: w obecnych wersjach modułu (do 0.5.55) kończy się błędem (znany błąd A1). Wybór wersji firmware jest możliwy. Po wgraniu moduł wraca do poprzedniego firmware, jeśli nie wystartuje zdrowo (ok. 30 s).
 - Dziennik awarii aplikacji (crash log) jest lokalny; wysyłanie logów z aplikacji jest wstrzymane.
 
 ## Stan i ograniczenia
