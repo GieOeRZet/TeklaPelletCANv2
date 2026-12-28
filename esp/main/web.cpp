@@ -41,17 +41,17 @@ static const char* werr(WriteErr e, const char** st) {
     default: *st = "500 Internal Server Error"; return "error"; }
 }
 // ---- WebSocket
-struct Cli { int fd; bool auth; uint8_t mask; int client; bool keys; }; static Cli C[8];   // keys: klient chce ramek WS w kluczach opisowych (auth/sub z "fmt":"keys"), bez PID
+struct Cli { int fd; bool auth; uint8_t mask; int client; }; static Cli C[8];
 static uint8_t screen_mask(const char* n) { if (!strcmp(n, "kociol")) return LS_KOCIOL; if (!strcmp(n, "palnik")) return LS_PALNIK; if (n[0] == 'c' && n[1] == 'o' && n[2] >= '1' && n[2] <= '4') return LS_CO; if (!strcmp(n, "cwu")) return LS_CWU; if (!strcmp(n, "bufor")) return LS_BUFOR; if (!strcmp(n, "solary")) return LS_SOLAR; if (!strcmp(n, "magazyn")) return LS_MAGAZYN; return 0; }
-static Cli* cli(int fd) { for (auto& c : C) if (c.fd == fd) return &c; for (auto& c : C) if (!c.fd) { c = {fd, false, 0, -1, false}; return &c; } return nullptr; }
+static Cli* cli(int fd) { for (auto& c : C) if (c.fd == fd) return &c; for (auto& c : C) if (!c.fd) { c = {fd, false, 0, -1}; return &c; } return nullptr; }
 static void update_mask() { uint8_t m = 0; for (auto& c : C) if (c.fd && c.auth) m |= c.mask; bus::set_screen_mask(m); }
 static void ws_send(int fd, const char* s) { httpd_ws_frame_t f{}; f.type = HTTPD_WS_TYPE_TEXT; f.payload = (uint8_t*)s; f.len = strlen(s); httpd_ws_send_frame_async(g_srv, fd, &f); }
-// ramka {"t":"absent","pids"|"keys":[...]} = PELNA aktualna lista PID-ow nieobecnych w kotle (zastepuje poprzednia); dluzsza lista w kilku ramkach z "more":true (ostatnia bez "more")
+// ramka {"t":"absent","keys":[...]} = PELNA aktualna lista parametrow nieobecnych w kotle (zastepuje poprzednia); dluzsza lista w kilku ramkach z "more":true (ostatnia bez "more")
 static volatile bool g_absent_resend;   // nowy klient WS: zadanie ws wysle pelna liste absent (statyczne bufory ramek uzywa tylko ono)
-static void ws_send_absent(int fd, bool keys, bool even_empty) {
+static void ws_send_absent(int fd, bool even_empty) {
   static uint16_t ab[160]; static char pairs[900], frame[1000]; size_t n = bus::absent_pids(ab, 160, false), off = 0; if (!n && !even_empty) return;
-  do { size_t used = 0; size_t l = n ? (keys ? tekla::json_absent_keys(ab + off, n - off, pairs, sizeof pairs, &used, false) : tekla::json_absent_pids(ab + off, n - off, pairs, sizeof pairs, &used, false)) : 0; if (n && !used) break; off += used;
-    snprintf(frame, sizeof frame, "{\"t\":\"absent\",\"%s\":[%.*s]%s}", keys ? "keys" : "pids", (int)l, pairs, off < n ? ",\"more\":true" : ""); ws_send(fd, frame); } while (off < n);
+  do { size_t used = 0; size_t l = n ? tekla::json_absent_keys(ab + off, n - off, pairs, sizeof pairs, &used, false) : 0; if (n && !used) break; off += used;
+    snprintf(frame, sizeof frame, "{\"t\":\"absent\",\"keys\":[%.*s]%s}", (int)l, pairs, off < n ? ",\"more\":true" : ""); ws_send(fd, frame); } while (off < n);
 }
 // ramka 'live' w kluczach (jak /api/state, ale klucze zamiast PID-ow): klucze sa dluzsze od PID-ow, wiec zmiany dziela sie na kilka ramek
 static void ws_send_live_keys(int fd, const LiveItem* it, size_t n) {
@@ -64,10 +64,10 @@ static esp_err_t h_ws(httpd_req_t* r) {
   uint8_t buf[513]; f.payload = buf; if (httpd_ws_recv_frame(r, &f, f.len) != ESP_OK) return ESP_FAIL; buf[f.len] = 0;
   cJSON* j = cJSON_Parse((char*)buf); if (!j) return ESP_OK; int fd = httpd_req_to_sockfd(r); Cli* c = cli(fd); const cJSON* t = cJSON_GetObjectItem(j, "t");
   if (c && t && cJSON_IsString(t)) {
-    if (!strcmp(t->valuestring, "auth")) { const cJSON* tk = cJSON_GetObjectItem(j, "token"); auth::Session* as = (tk && cJSON_IsString(tk)) ? auth::find(tk->valuestring) : nullptr; c->auth = as != nullptr; c->client = as ? as->client : -1; { const cJSON* fm = cJSON_GetObjectItem(j, "fmt"); c->keys = fm && cJSON_IsString(fm) && !strcmp(fm->valuestring, "keys"); }   // "fmt":"keys" = ramki w kluczach (bez PID); domyslnie jak dotad (PID-y)
-      ws_send(fd, c->auth ? "{\"t\":\"hello\"}" : "{\"t\":\"err\"}");
-      if (c->auth) { static LiveItem it[96]; static char out[1800]; size_t n = bus::snapshot(it, 96); if (n) { if (c->keys) ws_send_live_keys(fd, it, n); else if (tekla::json_live(it, n, out, sizeof out)) ws_send(fd, out); } g_absent_resend = true; } }
-    else if (c->auth && !strcmp(t->valuestring, "sub")) { const cJSON* a = cJSON_GetObjectItem(j, "sets"); uint8_t m = 0; cJSON* e; cJSON_ArrayForEach(e, a) if (cJSON_IsString(e)) m |= screen_mask(e->valuestring); c->mask = m; const cJSON* fm = cJSON_GetObjectItem(j, "fmt"); if (fm && cJSON_IsString(fm)) c->keys = !strcmp(fm->valuestring, "keys"); update_mask(); }
+    if (!strcmp(t->valuestring, "auth")) { const cJSON* tk = cJSON_GetObjectItem(j, "token"); auth::Session* as = (tk && cJSON_IsString(tk)) ? auth::find(tk->valuestring) : nullptr; const cJSON* fm = cJSON_GetObjectItem(j, "fmt"); const bool keys = fm && cJSON_IsString(fm) && !strcmp(fm->valuestring, "keys"); c->auth = as && keys; c->client = c->auth ? as->client : -1;   // WS podaje wylacznie nazwy; klient bez "fmt":"keys" (stary, po numerach) dostaje jawna odmowe zamiast ramek, ktorych nie zrozumie
+      ws_send(fd, c->auth ? "{\"t\":\"hello\"}" : as ? "{\"t\":\"err\",\"code\":\"keys_only\"}" : "{\"t\":\"err\"}");
+      if (c->auth) { static LiveItem it[96]; size_t n = bus::snapshot(it, 96); if (n) ws_send_live_keys(fd, it, n); g_absent_resend = true; } }
+    else if (c->auth && !strcmp(t->valuestring, "sub")) { const cJSON* a = cJSON_GetObjectItem(j, "sets"); uint8_t m = 0; cJSON* e; cJSON_ArrayForEach(e, a) if (cJSON_IsString(e)) m |= screen_mask(e->valuestring); c->mask = m; update_mask(); }
   }
   cJSON_Delete(j); return ESP_OK;
 }
@@ -75,12 +75,12 @@ static void ws_task(void*) {                                                    
   for (;;) { vTaskDelay(pdMS_TO_TICKS(250));
     bool purged = false; for (auto& c : C) if (c.fd && httpd_ws_get_fd_info(g_srv, c.fd) != HTTPD_WS_CLIENT_WEBSOCKET) { c = {}; purged = true; }   // sprzatanie zamknietych gniazd takze bez zmian danych (maska zestawow i auth nie zostaja po rozlaczeniu)
     if (purged) update_mask();
-    { static uint32_t seen_av; uint32_t av = bus::absent_version(); if (av != seen_av || g_absent_resend) { seen_av = av; g_absent_resend = false; for (auto& c : C) if (c.fd && c.auth) ws_send_absent(c.fd, c.keys, true); } }   // zmiana stanu ABSENT: pelna lista do klientow
-    static LiveItem it[96]; size_t n = bus::changes(it, 96); if (!n) continue; static char out[1800]; bool okp = tekla::json_live(it, n, out, sizeof out);
-    for (auto& c : C) if (c.fd && c.auth) { if (c.keys) ws_send_live_keys(c.fd, it, n); else if (okp) ws_send(c.fd, out); } }
+    { static uint32_t seen_av; uint32_t av = bus::absent_version(); if (av != seen_av || g_absent_resend) { seen_av = av; g_absent_resend = false; for (auto& c : C) if (c.fd && c.auth) ws_send_absent(c.fd, true); } }   // zmiana stanu ABSENT: pelna lista do klientow
+    static LiveItem it[96]; size_t n = bus::changes(it, 96); if (!n) continue;
+    for (auto& c : C) if (c.fd && c.auth) ws_send_live_keys(c.fd, it, n); }
 }
-// zmiana parametru: klienci PID-owi dostaja {"t":"param","pid":..}, klienci kluczowi {"t":"param","key":..,"v":wartosc przeskalowana}
-static void ws_broadcast_param(uint16_t pid, double v, const KeyEntry* kk, uint32_t raw) { char b[64], kb[128] = ""; snprintf(b, sizeof b, "{\"t\":\"param\",\"pid\":\"0x%04X\",\"v\":%.10g}", pid, v); if (kk) snprintf(kb, sizeof kb, "{\"t\":\"param\",\"key\":\"%s\",\"v\":%.10g}", kk->key, key_decode(kk, raw)); for (auto& c : C) if (c.fd && c.auth) { if (c.keys) { if (*kb) ws_send(c.fd, kb); } else ws_send(c.fd, b); } }
+// zmiana parametru: {"t":"param","key":..,"v":wartosc przeskalowana}
+static void ws_broadcast_param(const KeyEntry* ke, uint32_t raw) { char b[128]; snprintf(b, sizeof b, "{\"t\":\"param\",\"key\":\"%s\",\"v\":%.10g}", ke->key, key_decode(ke, raw)); for (auto& c : C) if (c.fd && c.auth) ws_send(c.fd, b); }
 // ---- REST
 static esp_err_t h_login(httpd_req_t* r) { cJSON* j = body_json(r); const cJSON* p = j ? cJSON_GetObjectItem(j, "password") : nullptr; if (!p || !cJSON_IsString(p)) { cJSON_Delete(j); return jerr(r, "400 Bad Request", "bad_request"); }
   char tok[48]; int rc = auth::login(p->valuestring, peer_ip(r), tok); cJSON_Delete(j); if (rc == 2) return jerr(r, "429 Too Many Requests", "locked"); if (rc) return jerr(r, "401 Unauthorized", "bad_password");
@@ -90,8 +90,10 @@ static esp_err_t h_setup(httpd_req_t* r) { if (auth::configured()) return jerr(r
   bool ok = auth::setup(s("password")); if (ok && *s("recovery")) auth::recovery_set(s("recovery")); const char* ss = s("ssid"); if (ok && *ss) { nvs_handle_t h; if (nvs_open("wifi", NVS_READWRITE, &h) == ESP_OK) { nvs_set_str(h, "ssid", ss); nvs_set_str(h, "pass", s("wifi_pass")); nvs_commit(h); nvs_close(h); } }
   cJSON_Delete(j); if (ok) { jsend(r, "200 OK", "{\"ok\":true,\"reboot\":true}"); xTaskCreate(restart_later, "rst", 2048, nullptr, 5, nullptr); return ESP_OK; } return jerr(r, "400 Bad Request", "bad_request"); }
 #define NEED_SESSION auth::Session* S = session(r); if (!S) return jerr(r, "401 Unauthorized", "unauthorized")
+#define NEED_SERVICE if (!auth::service_ok(S)) return jerr(r, "403 Forbidden", "service_locked")
+// Numery rejestrow (PID) tylko do diagnozy i tylko do odczytu: /api/state i /api/params wymagaja odblokowania serwisowego (5 min). Klienci pracuja na nazwach: /api/v, /api/p, PUT /api/p/<klucz>
 static esp_err_t h_info(httpd_req_t* r) { NEED_SESSION; char b[330]; snprintf(b, sizeof b, "{\"ok\":true,\"id\":\"%s\",\"name\":\"%s\",\"fw\":\"%s\",\"api\":%d,\"node\":%d,\"can\":\"%s\",\"uptime\":%d,\"client\":%s,\"write\":%s}", device::id(), device::name(), cfg::kVersion, cfg::kApiVersion, cfg::kNodeId, bus::can_ok() ? "ok" : "brak odpowiedzi", (int)(esp_timer_get_time() / 1000000), S->client >= 0 ? "true" : "false", S->write ? "true" : "false"); return jsend(r, "200 OK", b); }
-static esp_err_t h_state(httpd_req_t* r) { NEED_SESSION; (void)S; bus::rest_all_sets(20000);   /* klient REST dostaje komplet danych (starsze wersje aplikacji nie wysylaja all=1); odpytywanie tylko gdy ktos pyta */ static LiveItem it[96]; size_t n = bus::snapshot(it, 96); static char out[1800], res[2300]; static uint16_t ab[48];
+static esp_err_t h_state(httpd_req_t* r) { NEED_SESSION; NEED_SERVICE; bus::rest_all_sets(20000);   /* komplet danych; odpytywanie tylko gdy ktos pyta */ static LiveItem it[96]; size_t n = bus::snapshot(it, 96); static char out[1800], res[2300]; static uint16_t ab[48];
   const char* v = (n && tekla::json_live(it, n, out, sizeof out)) ? strstr(out, "\"v\":") : nullptr; snprintf(res, sizeof res, "{\"ok\":true,%s", v ? v : "\"v\":{}}");
   size_t na = bus::absent_pids(ab, 48, true), L = strlen(res);   // "absent":[PID z zestawu live nieobecne w kotle] - tylko gdy sa takie (addytywnie)
   if (na && L > 1 && L < sizeof res - 400) { L--; memcpy(res + L, ",\"absent\":[", 11); L += 11; size_t used = 0; L += tekla::json_absent_pids(ab, na, res + L, sizeof res - L - 3, &used, false); res[L++] = ']'; res[L++] = '}'; res[L] = 0; }
@@ -113,12 +115,12 @@ static bool read_cached(uint16_t pid, uint32_t* raw, int& blocking) {
   if (can && blocking > 0) { blocking--; if (bus::read(pid, raw)) { bus::cache_put(pid, *raw); return true; } bus::cache_mark_fail(pid); }
   return false;
 }
-static esp_err_t h_params(httpd_req_t* r) { NEED_SESSION; (void)S; char q[512] = {}, key[320] = {}; httpd_req_get_url_query_str(r, q, sizeof q); if (httpd_query_key_value(q, "pids", key, sizeof key) == ESP_OK) { urldecode(key); httpd_resp_set_type(r, "application/json"); httpd_resp_sendstr_chunk(r, "{\"ok\":true,\"values\":{"); bool first = true; int blk = 2; size_t na = 0; char* sp = nullptr; for (char* t = strtok_r(key, ",", &sp); t; t = strtok_r(nullptr, ",", &sp)) { unsigned pid = 0; if (sscanf(t, "0x%x", &pid) != 1) continue; uint32_t raw; const PidEntry* e = find_pid((uint16_t)pid); char b[48]; if (e && read_cached((uint16_t)pid, &raw, blk)) { snprintf(b, sizeof b, "%s\"0x%04X\":%.10g", first ? "" : ",", pid, decode_raw(e, raw)); first = false; httpd_resp_sendstr_chunk(r, b); } else if (e && na < 128 && bus::pid_absent((uint16_t)pid)) g_abq[na++] = (uint16_t)pid; } httpd_resp_sendstr_chunk(r, "}"); send_absent(r, g_abq, na, false); httpd_resp_sendstr_chunk(r, "}"); return httpd_resp_sendstr_chunk(r, nullptr); } if (httpd_query_key_value(q, "list", key, sizeof key) != ESP_OK) return jerr(r, "400 Bad Request", "bad_request"); urldecode(key);
+static esp_err_t h_params(httpd_req_t* r) { NEED_SESSION; NEED_SERVICE; char q[512] = {}, key[320] = {}; httpd_req_get_url_query_str(r, q, sizeof q); if (httpd_query_key_value(q, "pids", key, sizeof key) == ESP_OK) { urldecode(key); httpd_resp_set_type(r, "application/json"); httpd_resp_sendstr_chunk(r, "{\"ok\":true,\"values\":{"); bool first = true; int blk = 2; size_t na = 0; char* sp = nullptr; for (char* t = strtok_r(key, ",", &sp); t; t = strtok_r(nullptr, ",", &sp)) { unsigned pid = 0; if (sscanf(t, "0x%x", &pid) != 1) continue; uint32_t raw; const PidEntry* e = find_pid((uint16_t)pid); char b[48]; if (e && read_cached((uint16_t)pid, &raw, blk)) { snprintf(b, sizeof b, "%s\"0x%04X\":%.10g", first ? "" : ",", pid, decode_raw(e, raw)); first = false; httpd_resp_sendstr_chunk(r, b); } else if (e && na < 128 && bus::pid_absent((uint16_t)pid)) g_abq[na++] = (uint16_t)pid; } httpd_resp_sendstr_chunk(r, "}"); send_absent(r, g_abq, na, false); httpd_resp_sendstr_chunk(r, "}"); return httpd_resp_sendstr_chunk(r, nullptr); } if (httpd_query_key_value(q, "list", key, sizeof key) != ESP_OK) return jerr(r, "400 Bad Request", "bad_request"); urldecode(key);
   const ListDef* L = nullptr; for (size_t i = 0; i < kListCount; i++) if (!strcmp(kLists[i].key, key)) L = &kLists[i]; if (!L) return jerr(r, "404 Not Found", "unknown_list");
   httpd_resp_set_type(r, "application/json"); httpd_resp_sendstr_chunk(r, "{\"ok\":true,\"values\":{"); int blk = 2; size_t na = 0; for (uint16_t i = 0; i < L->n; i++) { uint32_t raw; const PidEntry* e = find_pid(L->pids[i]); char b[48] = ""; if (e && read_cached(L->pids[i], &raw, blk)) snprintf(b, sizeof b, "%s\"0x%04X\":%.10g", i ? "," : "", L->pids[i], decode_raw(e, raw)); else if (e && na < 128 && bus::pid_absent(L->pids[i])) g_abq[na++] = L->pids[i]; if (*b) httpd_resp_sendstr_chunk(r, b); }
   httpd_resp_sendstr_chunk(r, "}"); send_absent(r, g_abq, na, false); httpd_resp_sendstr_chunk(r, "}"); return httpd_resp_sendstr_chunk(r, nullptr); }
-// Wspolna czesc zapisu (PUT /api/param/<pid> i PUT /api/p/<klucz>): straznik plan_write, ramka SDO, odczyt zwrotny. ke != nullptr = wartosc w jednostkach inzynierskich klucza (odpowiedz tez)
-static esp_err_t param_write(httpd_req_t* r, uint16_t pid, const KeyEntry* ke) {
+// Zapis parametru (PUT /api/p/<klucz>): straznik plan_write, ramka SDO, odczyt zwrotny; wartosc i odpowiedz w jednostkach inzynierskich klucza
+static esp_err_t param_write(httpd_req_t* r, const KeyEntry* ke) { const uint16_t pid = ke->pid;
   cJSON* j = body_json(r); const cJSON* v = j ? cJSON_GetObjectItem(j, "value") : nullptr; if (!v || !cJSON_IsNumber(v)) { cJSON_Delete(j); return jerr(r, "400 Bad Request", "bad_request"); } double dv = v->valuedouble; cJSON_Delete(j);
   WriteResult w = plan_write(Mode::Full, 0, cfg::kBoilerNode, (uint16_t)pid, dv); if (w.err != WriteErr::Ok) { const char* st; const char* c = werr(w.err, &st); return jerr(r, st, c); }
   const PidEntry* e = find_pid((uint16_t)pid); if (!bus::write((uint16_t)pid, w.raw, write_size(e))) return jerr(r, "502 Bad Gateway", "can_timeout");
@@ -128,8 +130,8 @@ static esp_err_t param_write(httpd_req_t* r, uint16_t pid, const KeyEntry* ke) {
   else verify();
   if (!okb && pid != 0x404E && bus::write((uint16_t)pid, w.raw, write_size(e))) verify();   // jedno powtorzenie tej samej wartosci; rozkazu nie wysylamy drugi raz (PID sprawdzany PRZED zapisem)
   if (!okb) { char d[140]; snprintf(d, sizeof d, "{\"ok\":false,\"code\":\"verify_failed\",\"sent\":%u,\"back\":%u,\"std\":true}", (unsigned)w.raw, (unsigned)back); return jsend(r, "502 Bad Gateway", d); }   // sent/back = diagnostyka
-  bus::cache_put((uint16_t)pid, back); double shown = decode_raw(e, back); const KeyEntry* kk = ke ? ke : key_for_pid((uint16_t)pid); char b[64]; snprintf(b, sizeof b, "{\"ok\":true,\"v\":%.10g}", ke ? key_decode(ke, back) : shown); ws_broadcast_param((uint16_t)pid, shown, kk, back); return jsend(r, "200 OK", b); }
-static esp_err_t h_param_put(httpd_req_t* r) { NEED_SESSION; if (!S->write) return jerr(r, "403 Forbidden", "read_only_client"); unsigned pid = 0; if (sscanf(r->uri, "/api/param/0x%x", &pid) != 1 || pid > 0xFFFF) return jerr(r, "400 Bad Request", "bad_request"); return param_write(r, (uint16_t)pid, nullptr); }
+  bus::cache_put((uint16_t)pid, back); char b[64]; snprintf(b, sizeof b, "{\"ok\":true,\"v\":%.10g}", key_decode(ke, back)); ws_broadcast_param(ke, back); return jsend(r, "200 OK", b); }
+static esp_err_t h_param_put(httpd_req_t* r) { NEED_SESSION; (void)S; return jerr(r, "410 Gone", "keys_only"); }   // zapis po numerze usuniety (takze w trybie serwisowym); trasa zostaje, zeby stary klient dostal czytelny kod
 // ---- API kluczy (klucze opisowe zamiast PID-ow; wartosci przeskalowane): GET /api/keys, GET /api/v, GET /api/p?keys=a,b | ?group=g, PUT /api/p/<klucz>. Adresy rejestrow nigdy nie opuszczaja modulu.
 static bool key_chars_ok(const char* s, size_t n) { for (size_t i = 0; i < n; i++) { char c = s[i]; if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '.')) return false; } return n > 0; }
 static bool key_in_group(const KeyEntry* e, const char* g, size_t gl) { return strncmp(e->key, g, gl) == 0 && e->key[gl] == '.'; }
@@ -159,7 +161,7 @@ static esp_err_t h_p(httpd_req_t* r) { NEED_SESSION; (void)S; static char q[1024
   if (nu) { httpd_resp_sendstr_chunk(r, ",\"unknown\":["); for (size_t i = 0; i < nu; i++) { char b[64]; snprintf(b, sizeof b, "%s\"%.47s\"", i ? "," : "", unk[i]); httpd_resp_sendstr_chunk(r, b); } httpd_resp_sendstr_chunk(r, "]"); }
   httpd_resp_sendstr_chunk(r, "}"); return httpd_resp_sendstr_chunk(r, nullptr); }
 static esp_err_t h_p_put(httpd_req_t* r) { NEED_SESSION; if (!S->write) return jerr(r, "403 Forbidden", "read_only_client"); const char* k = r->uri + 7; size_t kl = strcspn(k, "?");   // "/api/p/" = 7 znakow
-  const KeyEntry* ke = kl < 64 && key_chars_ok(k, kl) ? find_key(k, kl) : nullptr; if (!ke) return jerr(r, "404 Not Found", "unknown_key"); return param_write(r, ke->pid, ke); }
+  const KeyEntry* ke = kl < 64 && key_chars_ok(k, kl) ? find_key(k, kl) : nullptr; if (!ke) return jerr(r, "404 Not Found", "unknown_key"); return param_write(r, ke); }
 static esp_err_t h_alarms(httpd_req_t* r) { NEED_SESSION; (void)S;   // pierscien historii: 0x404C = nastepna pozycja (INFERENCE: najnowszy = poprzednia), 0x404D = liczba zapisanych, 0x4010+i = rejestr (bity 0-15 kod, 16 aktywny, 17 NIEPOTWIERDZONY, 18 zadanie potwierdzenia), 0x4024+i = czas
   char q[16] = {}, v[8] = {}; int want = 1; if (httpd_req_get_url_query_str(r, q, sizeof q) == ESP_OK && httpd_query_key_value(q, "n", v, sizeof v) == ESP_OK) want = atoi(v); if (want < 1) want = 1; if (want > 8) want = 8;
   uint32_t pos = 0, cnt = 0; if (!bus::read(0x404C, &pos) || !bus::read(0x404D, &cnt)) return jerr(r, "502 Bad Gateway", "no_can"); pos &= 0xFF; cnt &= 0xFF; int have = cnt > 20 ? 20 : (int)cnt; if (want > have) want = have;
@@ -202,7 +204,6 @@ static esp_err_t h_time(httpd_req_t* r) {
 // ---- modul: Wi-Fi, haslo, restart, reset, dziennik, siec
 static char g_log[64][96]; static int g_logn;
 static void logx(const char* m) { snprintf(g_log[g_logn++ % 64], sizeof g_log[0], "%ds %s", (int)(esp_timer_get_time() / 1000000), m); }
-#define NEED_SERVICE if (!auth::service_ok(S)) return jerr(r, "403 Forbidden", "service_locked")
 static void restart_later(void*) { vTaskDelay(pdMS_TO_TICKS(800)); esp_restart(); }
 static const cJSON* jstr(const cJSON* j, const char* k) { const cJSON* x = j ? cJSON_GetObjectItem(j, k) : nullptr; return x && cJSON_IsString(x) ? x : nullptr; }
 static esp_err_t h_identity(httpd_req_t* r) { char b[320]; snprintf(b, sizeof b, "{\"ok\":true,\"id\":\"%s\",\"name\":\"%s\",\"model\":\"TeklaPellet\",\"fw\":\"%s\",\"api\":%d,\"node\":%d,\"setup_needed\":%s,\"recovery\":%s,\"keys\":%d}", device::id(), device::name(), cfg::kVersion, cfg::kApiVersion, cfg::kNodeId, auth::configured() ? "false" : "true", auth::recovery_configured() ? "true" : "false", kKeyCatalogVersion); return jsend(r, "200 OK", b); }

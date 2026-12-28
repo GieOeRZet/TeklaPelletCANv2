@@ -116,7 +116,7 @@ Potwierdza alarm w kotle jak przycisk POTWIERDŹ w panelu. Pole opcjonalne `n` =
 Encja **Firmware modułu** (`update`) pokazuje wersję zainstalowaną i dostępną. HA sam sprawdza GitHub (HA zwykle ma internet, moduł w sieci IoT - nie). Przycisk **Zainstaluj** jest dostępny tylko przy trybie *Odczyt i zapis*.
 
 - **Z hasłem urządzenia w opcjach:** HA pobiera `tekla_pellet.bin` z ostatniego wydania, sprawdza podstawowo plik, wgrywa go do modułu przez sieć lokalną i czeka do 2 minut na nową wersję w odpowiedzi modułu. Moduł sam wraca do poprzedniego firmware, jeśli nie wystartuje zdrowo.
-- **Bez hasła:** HA prosi moduł, by sam pobrał aktualizację z GitHub. W obecnych wersjach modułu (do 0.5.56) to się nie udaje, także gdy moduł ma internet (znany błąd A1). **Ustaw hasło urządzenia w opcjach.**
+- **Bez hasła:** HA prosi moduł, by sam pobrał aktualizację z GitHub. W obecnych wersjach modułu (do 0.5.57) to się nie udaje, także gdy moduł ma internet (znany błąd A1). **Ustaw hasło urządzenia w opcjach.**
 
 *Wgrywanie z HA nie zostało jeszcze potwierdzone na sprzęcie.* Awaryjnie: aplikacja, portal modułu albo `tools/ota_upload.py` ([01_INSTALACJA_MODULU.md](01_INSTALACJA_MODULU.md#6-aktualizacje-firmware-ota)).
 

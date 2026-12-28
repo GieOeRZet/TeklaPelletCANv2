@@ -125,7 +125,7 @@ Ochroną OTA jest **hasło urządzenia** (bez podpisu kryptograficznego): kto je
 | **Skrypt `tools/ota_upload.py`** z Debiana/komputera | brak internetu w module, automatyzacja, plik własny | Python 3, hasło urządzenia |
 | **Portal modułu** → *Moduł → Aktualizacja* → plik `.bin` | z przeglądarki, plik `tekla_pellet.bin` pobrany ręcznie | hasło urządzenia |
 | **USB + web installer** | pierwsze wgranie, moduł „zbrickowany” | kabel USB |
-| Moduł „sam z GitHub” (przyciski „Niech moduł pobierze sam”, „Zainstaluj” w portalu) | **nie używaj w obecnych wersjach (do 0.5.56):** kończy się błędem `http_-1` także z internetem (znany błąd A1) | - |
+| Moduł „sam z GitHub” (przyciski „Niech moduł pobierze sam”, „Zainstaluj” w portalu) | **nie używaj w obecnych wersjach (do 0.5.57):** kończy się błędem `http_-1` także z internetem (znany błąd A1) | - |
 
 ### Skrypt z Debiana / komputera
 

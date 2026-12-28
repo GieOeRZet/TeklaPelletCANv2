@@ -761,7 +761,7 @@ Pliki: 3541 (dokumentów: 656, pozostałych: 2885).
 | `KARTA_MODERN.md` | Karta HA "Modern Glass" (`custom:pelletcan-modern-card`) | 7 KB |
 | `KARTA_MODERN_ZGODNOSC.md` | Karta modern: tabela zgodnosci z RE / karta classic | 15 KB |
 | `KARTA_POKRYCIE_RE.md` | Karta classic: pokrycie danych RE (element z inwentarza -> jest / brak / rozbiezny) | 31 KB |
-| `KLUCZE_ZAMIAST_PID.md` | Klucze zamiast PID-ów (decyzja właściciela 2026-12-07) | 22 KB |
+| `KLUCZE_ZAMIAST_PID.md` | Klucze zamiast PID-ów (decyzja właściciela 2026-12-07) | 24 KB |
 | `MAPA_REPO.md` | Mapa repozytorium (generowana: `python3 tools/gen_repo_map.py`) | (ta mapa) |
 | `OBSLUGA_INT_MCP2515.md` | Obsluga przerwania INT i diagnostyki MCP2515 (firmware ESP) | 6 KB |
 | `PARAMETRY_NIEOBECNE.md` | Parametry nieobecne w kotle (ABSENT) - opis dla klientów | 6 KB |
@@ -1022,8 +1022,8 @@ Pliki: 3541 (dokumentów: 656, pozostałych: 2885).
 | `docs/zrzuty_www_lite` | 9 | 3286 KB | .png ×9 |
 | `esp` | 2 | 1 KB | .csv ×1, .defaults ×1 |
 | `esp/components` | 20 | 179 KB | .hpp ×13, .inc ×4, .cpp ×2, .sh ×1 |
-| `esp/main` | 18 | 140 KB | .cpp ×8, .hpp ×8, .yml ×1, .gz ×1 |
-| `tools` | 27 | 155 KB | .py ×22, .sh ×4, .yml ×1 |
+| `esp/main` | 18 | 139 KB | .cpp ×8, .hpp ×8, .yml ×1, .gz ×1 |
+| `tools` | 27 | 156 KB | .py ×22, .sh ×4, .yml ×1 |
 | `tools/bg_base` | 3 | 31 KB | .webp ×2, .png ×1 |
 | `tools/card_dev` | 63 | 219 KB | .json ×28, .js ×22, .py ×11, .html ×2 |
 | `tools/mock` | 6 | 54 KB | .js ×2, .json ×2, (bez) ×1, .py ×1 |

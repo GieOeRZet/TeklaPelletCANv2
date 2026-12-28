@@ -82,7 +82,7 @@ Zapis nastaw działa na prawdziwym kotle (moduł 0.5.53). W starszych wersjach p
 
 ## Aktualizacje
 
-- **`http_-1` / „Moduł nie ma internetu”** przy aktualizacji przez moduł: w obecnych wersjach (do 0.5.56) moduł nie potrafi sam pobrać wydania z GitHub, nawet gdy ma internet (znany błąd A1). Użyj aktualizacji z HA (z hasłem urządzenia w opcjach), z aplikacji („Zaktualizuj moduł”), pliku w portalu modułu albo skryptu `tools/ota_upload.py` ([01_INSTALACJA_MODULU.md](01_INSTALACJA_MODULU.md#6-aktualizacje-firmware-ota)).
+- **`http_-1` / „Moduł nie ma internetu”** przy aktualizacji przez moduł: w obecnych wersjach (do 0.5.57) moduł nie potrafi sam pobrać wydania z GitHub, nawet gdy ma internet (znany błąd A1). Użyj aktualizacji z HA (z hasłem urządzenia w opcjach), z aplikacji („Zaktualizuj moduł”), pliku w portalu modułu albo skryptu `tools/ota_upload.py` ([01_INSTALACJA_MODULU.md](01_INSTALACJA_MODULU.md#6-aktualizacje-firmware-ota)).
 - **„Kocioł nie odpowiada - ostatnie wartości”** na karcie, „Kocioł nie odpowiada” w aplikacji: moduł działa, ale nie dostaje danych z magistrali. Zob. [wyżej](#kocioł-nie-odpowiada-can-can_timeout-no_can).
 - **„Nieprawidłowe hasło urządzenia w opcjach integracji”**: popraw hasło w *Opcjach*.
 - **Po OTA moduł wrócił do starej wersji**: nie wystartował zdrowo w 30 s (HTTP + CAN) - rollback zadziałał. Sprawdź dziennik modułu i spróbuj ponownie; w ostateczności USB + web installer.

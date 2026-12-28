@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Porownanie na zywym module: ta sama wartosc odczytana po numerze rejestru (/api/params) i po nazwie (/api/p). TYLKO ODCZYT.
-Loguje sie haslem urzadzenia (sesja z hasla nie ma prawa zapisu do kotla) i wysyla wylacznie zapytania GET. Uruchamiac w tej samej sieci co modul:
+Loguje sie haslem urzadzenia (sesja z hasla nie ma prawa zapisu do kotla), odblokowuje operacje serwisowe (od firmware 0.5.57 tylko wtedy modul odpowiada po numerach) i poza tym wysyla wylacznie zapytania GET. Uruchamiac w tej samej sieci co modul:
 
   python3 tools/porownaj_klucze.py --host 192.168.1.50        # haslo zapyta interaktywnie (albo TPC_PASSWORD)
 
@@ -45,8 +45,15 @@ def main():
     pick = sorted(n for n, e in keys.items() if e["stream"] or n in changed or int(e["pid"], 16) in lists | NEW_SCALE)
     ident = call(base, "/api/identity")
     if not isinstance(ident.get("keys"), int) or ident["keys"] < 2: stop("Modul ma firmware %s bez slownika nazw v2; potrzebny 0.5.55 lub nowszy." % ident.get("fw"))
-    login = call(base, "/api/login", body={"password": os.environ.get("TPC_PASSWORD") or getpass.getpass("Haslo urzadzenia: ")})
+    pw = os.environ.get("TPC_PASSWORD") or getpass.getpass("Haslo urzadzenia: ")
+    login = call(base, "/api/login", body={"password": pw})
     tok = login.get("token") or stop("Logowanie nieudane: %s" % login.get("code"))
+    unlocked = [0.0]
+    def unlock():
+        """Tryb serwisowy trwa 5 min: odnawiany co 4 min."""
+        if unlocked[0] and time.time() - unlocked[0] < 240: return
+        u = call(base, "/api/service/unlock", tok, {"password": pw}); unlocked[0] = time.time()
+        if not u.get("ok"): stop("Odblokowanie serwisowe nieudane: %s" % u.get("code"))
     info = call(base, "/api/info", tok)
     if info.get("can") != "ok": stop("Kociol nie odpowiada na magistrali CAN - nie ma czego porownac.")
     remote = call(base, "/api/keys?group=kociol", tok)
@@ -54,7 +61,7 @@ def main():
 
     def one_pass(names):
         """Odczyt numer -> nazwa -> numer: wartosc po nazwie musi lezec miedzy dwoma odczytami po numerze (temperatury zmieniaja sie w trakcie)."""
-        pids = urllib.parse.quote(",".join(keys[n]["pid"] for n in names), safe=",")
+        unlock(); pids = urllib.parse.quote(",".join(keys[n]["pid"] for n in names), safe=",")
         before = call(base, "/api/params?pids=" + pids, tok).get("values", {}); named = call(base, "/api/p?keys=" + ",".join(names), tok)
         after = call(base, "/api/params?pids=" + pids, tok).get("values", {}); good, bad, none = [], [], []
         for n in names:

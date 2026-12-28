@@ -39,13 +39,13 @@ sequenceDiagram
     participant A as Aplikacja Android
     E->>K: odczyt parametrów (SDO) - zestawy "na żywo" cyklicznie
     K-->>E: wartości
-    C->>E: GET /api/state (co ~5 s), /api/info, /api/diag, /api/alarms
+    C->>E: GET /api/v (co ~5 s), /api/info, /api/diag, /api/alarms
     W->>C: pelletcan/subscribe
     C-->>W: migawka wartości + stan połączenia
-    W->>C: pelletcan/read (PID-y spoza zestawu live)
-    C->>E: GET /api/params
+    W->>C: pelletcan/read (parametry spoza zestawu live)
+    C->>E: GET /api/p?keys=...
     W->>C: pelletcan/write (po OK w oknie)
-    C->>E: PUT /api/param/{pid} (token z zapisem)
+    C->>E: PUT /api/p/{nazwa} (token z zapisem)
     E->>K: zapis (kodowanie z modelu) + odczyt zwrotny
     E-->>C: wartość po odczycie / błąd (verify_failed, can_timeout...)
     A->>E: REST (co ~1 s) i zapisy z tokenem klienta
