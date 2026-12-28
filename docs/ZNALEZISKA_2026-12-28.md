@@ -1,6 +1,6 @@
 # Znaleziska z przeglądu całego projektu (2026-12-28)
 
-Uzupełnienie `AUDYT_3x3_2026-12-28.md`: błędy znalezione przy budowie bazy wiedzy, potwierdzone w kodzie. Poprawki niewydane; na kotle, module i telefonie niesprawdzone.
+Uzupełnienie `AUDYT_3x3_2026-12-28.md`: błędy znalezione przy budowie bazy wiedzy, potwierdzone w kodzie. Wydane w HA 0.5.58 i firmware 0.5.54 (M2 dotyczy `android_next`, bez wydania); na kotle, module i telefonie niesprawdzone.
 
 | Nr | Waga | Co było źle | Poprawka | Jak sprawdzono |
 |---|---|---|---|---|

@@ -2,6 +2,14 @@
 
 Osobna linia wersji (plik `versions/ha`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.58 — karta Modern: bezpieczny harmonogram i okno „Główny moduł IO”
+
+Po aktualizacji potrzebny restart HA i odświeżenie strony (Ctrl+F5).
+
+- **Harmonogram w karcie Modern:** dzień otwarty przed odczytem z kotła był traktowany jako pusty, a zapis kasował jego pozostałe godziny. Teraz zmiana, kopiowanie i zapis są możliwe dopiero po odczycie. Karta Classic nie miała tego błędu.
+- „Główny moduł IO” i „Moduł rozszerzający obwody CO” otwierają okno wyboru; zapis dopiero po OK.
+- Przełącznik, którego wartości jeszcze nie odczytano, pokazuje komunikat zamiast zapisywać.
+
 ## 0.5.57 — „Wyczyść alarmy” i koniec starych wartości
 
 Po aktualizacji potrzebny restart HA.
