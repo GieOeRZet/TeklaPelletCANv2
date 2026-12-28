@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Test porownawczy "numer czy nazwa": klient na PID-ach i klient na kluczach musza zobaczyc te sama wartosc (docs/KLUCZE_ZAMIAST_PID.md, sekcja 9).
-Strona PID = skala modulu (gen/model_pids.inc, zestaw 'na zywo' z live.hpp) razem z poprawkami, ktore klienci robia dzis sami (Compat.kt, karta classic, portal WWW, katalog HA). Strona kluczy = `div` z data/keys.json.
+Strona PID = skala modulu (gen/model_pids.inc, zestaw 'na zywo' z live.hpp) razem z poprawkami, ktore klienci robia dzis sami (Compat.kt, karta classic, portal WWW). Strona kluczy = `div` z data/keys.json.
 Dekodowanie i ramki zapisu dla wszystkich kluczy sprawdza osobno test_core.cpp. Uzycie: python3 tools/test_klucze.py (kod wyjscia 1 = rozbieznosc)."""
 import json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -28,13 +28,13 @@ factor = pids_in(re.search(r"val DISPLAY_FACTOR[^\n]*", compat).group(0))
 card = pids_in(re.search(r"const DISPLAY_FACTOR = \{[^}]*\}", rd("custom_components/pelletcan/www/pelletcan-classic-card.js")).group(0))
 portal = re.compile(re.search(r"const DC = /(.*?)/;", rd("ui/lite/src/app.js")).group(1))
 portal = {p for p in keys if portal.match("0x%04X" % p)}
-ha = {int(e["pid"], 16) for e in json.loads(rd("custom_components/pelletcan/catalog.json"))["pids"] if e.get("factor") == 0.1}
 if not (len(enc) == len(keys) and live and dc and factor): errors.append("nie odczytano tabel zrodlowych (PID %d, klucze %d, na zywo %d, dC %d, czynniki %d)" % (len(enc), len(keys), len(live), len(dc), len(factor)))
 if portal != dc: errors.append("portal WWW i Android dziela przez 10 inne PID-y: %s" % sorted(map(hex, portal ^ dc)))
-if not (factor == card == ha): errors.append("czynnik 0.1 rozni sie miedzy Androidem, karta i katalogiem HA")
+if factor != card: errors.append("czynnik 0.1 rozni sie miedzy Androidem i karta")
+if re.search("0x[0-9A-F]{4}", rd("custom_components/pelletcan/catalog.json"), re.I): errors.append("katalog integracji HA zawiera numer rejestru (ma byc tylko w keymap.json)")
 
 clients = {"Android": "".join(rd(os.path.relpath(os.path.join(d, f), ROOT)) for d, _, fs in os.walk(os.path.join(ROOT, "android/app/src/main/java")) for f in fs if f.endswith(".kt")),
-           "portal WWW": rd("ui/lite/src/app.js"), "karta classic": rd("custom_components/pelletcan/www/pelletcan-classic-card.js"), "karta modern": rd("custom_components/pelletcan/www/pelletcan-modern-card.js"), "katalog HA": rd("custom_components/pelletcan/catalog.json")}
+           "portal WWW": rd("ui/lite/src/app.js"), "karta classic": rd("custom_components/pelletcan/www/pelletcan-classic-card.js"), "karta modern": rd("custom_components/pelletcan/www/pelletcan-modern-card.js")}
 for name, text in clients.items():
     for pid in RAW_BY_PID:
         if re.search("0x%04X" % pid, text, re.I): errors.append("%s uzywa 0x%04X bez przeliczenia: ustal skale klienta" % (name, pid))

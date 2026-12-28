@@ -50,7 +50,7 @@ jobs:
           cmp data/tabele_nastaw.json android/app/src/main/assets/tabele_nastaw.json && python3 tools/gen_tabele_nastaw.py --check
           cmp data/access_levels.json custom_components/pelletcan/access_levels.json
           python3 tools/gen_ha_catalog.py
-          git diff --exit-code -- custom_components/pelletcan/catalog.json
+          git diff --exit-code -- custom_components/pelletcan/catalog.json custom_components/pelletcan/keymap.json
           node --check custom_components/pelletcan/www/pelletcan-classic-card.js
           node --check custom_components/pelletcan/www/pelletcan-modern-card.js
           W=custom_components/pelletcan/www
@@ -59,6 +59,19 @@ jobs:
         run: |
           sh esp/components/tekla_core/test/run.sh
           python3 tools/test_klucze.py   # numer rejestru i nazwa: ta sama wartosc u klientow
+  ha-tests:
+    # Integracja w prawdziwym rdzeniu Home Assistant: nowy i stary modul, migracja encji z 0.5.58 (commit 6f8000f) i cofniecie wersji
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: |
+          pip install -q pytest-homeassistant-custom-component==0.13.316
+          mkdir "$RUNNER_TEMP/stara" && git archive 6f8000f custom_components/pelletcan | tar x -C "$RUNNER_TEMP/stara"
+          python3 tools/test/ha_absent_test.py
+          PELLETCAN_OLD="$RUNNER_TEMP/stara" python3 -m pytest -q -p no:cacheprovider -o asyncio_mode=auto tools/test/ha_stale_test.py tools/test/ha_migracja_test.py
   idf-build:
     runs-on: ubuntu-latest
     container: espressif/idf:v5.4.1

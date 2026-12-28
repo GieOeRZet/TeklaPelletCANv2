@@ -71,7 +71,7 @@ Po zmianie danych/specyfikacji uruchom (CI sprawdza, że wyniki są aktualne, `g
 |---|---|
 | `python3 tools/gen_esp_tables.py` | `esp/components/tekla_core/gen/*.inc` (PID-y, kodowania zapisu, poziomy, listy) oraz `ui/gen/*` |
 | `python3 tools/gen_app_model.py` (+ `tools/app_spec.py`) | `ui/gen/app.json` i kopia dla Androida |
-| `python3 tools/gen_ha_catalog.py` | `custom_components/pelletcan/catalog.json` (katalog encji; po zmianie zestawu „na żywo” w `live.hpp`) |
+| `python3 tools/gen_ha_catalog.py` | `custom_components/pelletcan/catalog.json` (katalog encji, pod kluczami) i `keymap.json` (klucz ↔ numer, przejściowe; po zmianie zestawu „na żywo” w `live.hpp`) |
 | `python3 tools/gen_card_layout.py` | `www/layout.json` + `www/bm/` (inwentarze widgetów panelu) |
 | `python3 tools/gen_card_rules.py` | `www/rules.json` (reguły widgetów warunkowych) |
 | `python3 tools/gen_card_icons.py` | ikony do kart |

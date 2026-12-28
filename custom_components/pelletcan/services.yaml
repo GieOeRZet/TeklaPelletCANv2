@@ -1,11 +1,11 @@
 probe:
   name: Diagnostyka modułu
-  description: Odpytuje moduł (stan, informacje, diagnostyka, wybrane PID-y, dziennik) i zwraca czasy odpowiedzi oraz błędy. Tylko odczyt.
+  description: Odpytuje moduł (stan, informacje, diagnostyka, wybrane parametry, dziennik) i zwraca czasy odpowiedzi oraz błędy. Tylko odczyt.
   fields:
-    pids:
-      name: PID-y do odczytu
-      description: Opcjonalna lista rejestrów (np. 0x3709) do odczytu z modułu; bez niej sprawdzany jest stały zestaw. Tylko odczyt.
-      example: "[\"0x3709\", \"0x215A\"]"
+    keys:
+      name: Parametry do odczytu
+      description: Opcjonalna lista nazw parametrów (np. kociol.temp, atrybut „klucz” encji) do odczytu z modułu; bez niej sprawdzany jest stały zestaw. Tylko odczyt.
+      example: "[\"kociol.temp\", \"cwu.measured_temperature\"]"
       selector:
         object:
 confirm_alarm:

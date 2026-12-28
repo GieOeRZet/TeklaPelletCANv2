@@ -6,31 +6,27 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.restore_state import RestoreEntity
 
 from .api import TeklaError
-from .catalog import CATALOG, NAMES, is_writable
-from .const import CONF_PIDS, DOMAIN
-from .entity import TeklaEntity, TeklaPidEntity
+from .catalog import CATALOG, is_writable
+from .const import CONF_KEYS, DOMAIN
+from .entity import TeklaEntity, TeklaParamEntity
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
     c = hass.data[DOMAIN][entry.entry_id]
     async_add_entities([TeklaChannelSelect(c)])
-    async_add_entities([TeklaSelect(c, p) for p in entry.options.get(CONF_PIDS, []) if is_writable(entry.data, entry.options, p) and CATALOG[p]["kind"] in ("enum", "switch") and CATALOG[p].get("options")])
+    async_add_entities([TeklaSelect(c, p) for p in entry.options.get(CONF_KEYS, []) if is_writable(entry.data, entry.options, p) and CATALOG[p]["kind"] in ("enum", "switch") and CATALOG[p].get("options")])
 
 
-class TeklaSelect(TeklaPidEntity, SelectEntity):
-    def __init__(self, coordinator, pid: str) -> None:
-        super().__init__(coordinator)
-        e = CATALOG[pid]
-        self._pid = pid
+class TeklaSelect(TeklaParamEntity, SelectEntity):
+    def __init__(self, coordinator, key: str) -> None:
+        super().__init__(coordinator, key)
+        e = CATALOG[key]
         self._map = {int(k): v for k, v in e["options"].items()}
-        self._attr_unique_id = f"{self._dev}_{pid}"
-        self._attr_name = NAMES[pid]
-        self._attr_extra_state_attributes = {"pid": pid}
         self._attr_options = list(self._map.values())
 
     @property
     def current_option(self):
-        v = self.coordinator.values.get(self._pid)
+        v = self.coordinator.values.get(self._key)
         return self._map.get(int(v)) if v is not None else None
 
     async def async_select_option(self, option: str) -> None:
@@ -38,9 +34,9 @@ class TeklaSelect(TeklaPidEntity, SelectEntity):
         if raw is None:
             return
         try:
-            await self.coordinator.async_write(self._pid, raw)
+            await self.coordinator.async_write(self._key, raw)
         except TeklaError as e:
-            raise HomeAssistantError(f"Zapis {self._pid} nieudany: {e.code}") from e
+            raise HomeAssistantError(f"Zapis {self._key} nieudany: {e.code}") from e
 
 
 class TeklaChannelSelect(TeklaEntity, SelectEntity, RestoreEntity):

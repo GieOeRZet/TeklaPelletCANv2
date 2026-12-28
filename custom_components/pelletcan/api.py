@@ -3,19 +3,11 @@ from __future__ import annotations
 
 import asyncio
 import math
-import re
 from typing import Any
 
 import aiohttp
 
-
-_PID_RE = re.compile(r"0[xX][0-9A-Fa-f]{1,4}")
-
-
-def norm_pid(pid: object) -> str | None:
-    """Numer rejestru w postaci '0xABCD' albo None (chroni sciezke/zapytanie URL przed dowolnym tekstem)."""
-    s = str(pid).strip()
-    return f"0x{int(s, 16):04X}" if _PID_RE.fullmatch(s) else None
+from .keymap import VERSION as KEYS_VERSION, from_params, key_of, norm_pid, pid_of
 
 
 def _absent_list(j: dict) -> list[str] | None:
@@ -24,6 +16,11 @@ def _absent_list(j: dict) -> list[str] | None:
     if not isinstance(a, list):
         return None
     return [p for p in (norm_pid(x) for x in a) if p]
+
+
+def _absent_keys(j: dict) -> list[str] | None:
+    a = j.get("absent")
+    return [str(k) for k in a] if isinstance(a, list) else None
 
 
 class TeklaError(Exception):
@@ -39,6 +36,7 @@ class TeklaApi:
         self._s = session
         self.host = host
         self.token = token
+        self.use_keys = False   # modul ma ten sam slownik kluczy co integracja (ustawia koordynator przez detect); inaczej zapytania ida po numerach i sa tlumaczone tutaj
 
     @property
     def base(self) -> str:
@@ -62,19 +60,48 @@ class TeklaApi:
     async def identity(self) -> dict[str, Any]:
         return await self.call("GET", "/api/identity")
 
+    async def detect(self) -> None:
+        """Slownik musi miec DOKLADNIE te sama wersje: 1 = stare nazwy i skale, nowsza = nazwy, ktorych integracja moze nie znac."""
+        self.use_keys = (await self.identity()).get("keys") == KEYS_VERSION
+
     async def pair(self, password: str, name: str, write: bool = False) -> dict[str, Any]:
         return await self.call("POST", "/api/pair", {"password": password, "name": name, "write": write})
 
     async def state_ex(self) -> tuple[dict[str, float], list[str] | None]:
-        """Stan zestawu 'na zywo' + lista PID uznanych przez modul za nieobecne w kotle (None = starszy modul bez pola 'absent')."""
-        j = await self.call("GET", "/api/state?all=1")
-        return {k: float(v) for k, v in (j.get("v") or {}).items()}, _absent_list(j)
+        """Stan zestawu 'na zywo' (klucz -> wartosc) + lista kluczy uznanych przez modul za nieobecne w kotle (None = starszy modul bez pola 'absent')."""
+        if self.use_keys:
+            j = await self.call("GET", "/api/v")
+            return {k: float(v) for k, v in (j.get("v") or {}).items()}, _absent_keys(j)
+        j = await self.call("GET", "/api/state?all=1")   # w /api/state wartosci sa juz przeliczone (inaczej niz w /api/params)
+        ab = _absent_list(j)
+        return {k: float(v) for p, v in (j.get("v") or {}).items() if (k := key_of(p))}, None if ab is None else [k for p in ab if (k := key_of(p))]
 
     async def state(self) -> dict[str, float]:
         return (await self.state_ex())[0]
 
     async def info(self) -> dict[str, Any]:
         return await self.call("GET", "/api/info")
+
+    async def read_ex(self, keys: list[str]) -> tuple[dict[str, float], list[str] | None]:
+        """Odczyt parametrow po kluczach + lista 'absent' (klucze nieobecne w kotle; None = starszy modul bez tego pola)."""
+        if not self.use_keys:
+            vals, ab = await self.params_ex([p for k in keys if (p := pid_of(k))])
+            return {k: from_params(k, v) for p, v in vals.items() if (k := key_of(p))}, None if ab is None else [k for p in ab if (k := key_of(p))]
+        out: dict[str, float] = {}
+        absent: list[str] = []
+        for i in range(0, len(keys), 12):   # 12 kluczy po maks. 63 znaki miesci sie w limicie zapytania modulu (960 znakow)
+            j = await self.call("GET", "/api/p?keys=" + ",".join(keys[i : i + 12]), timeout=15)
+            out.update({k: float(v) for k, v in (j.get("values") or {}).items()})
+            absent += _absent_keys(j) or []
+        return out, absent
+
+    async def write_key(self, key: str, value: float) -> float:
+        """Zapis parametru po kluczu (tylko token z uprawnieniem zapisu); zwraca wartosc po odczycie zwrotnym."""
+        if not self.use_keys:
+            return await self.write(pid_of(key), value)   # parametry zapisywalne maja po numerze i po kluczu te same jednostki (sprawdza to generator)
+        if pid_of(key) is None or not math.isfinite(float(value)):
+            raise TeklaError("bad_request", "niepoprawny klucz albo wartosc")
+        return float((await self.call("PUT", f"/api/p/{key}", {"value": float(value)}, timeout=12)).get("v", value))
 
     async def params_ex(self, pids: list[str]) -> tuple[dict[str, float], list[str] | None]:
         """Odczyt PID-ow + lista 'absent' (PID-y nieobecne w kotle wg modulu; None = starszy modul bez tego pola).

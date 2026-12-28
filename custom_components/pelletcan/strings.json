@@ -21,14 +21,14 @@
         "title": "Encje",
         "description": "Wybierz parametry kotła, które mają być encjami w Home Assistancie (możesz pominąć i dodać później w Opcjach lub Rekonfiguruj). Karta panelu działa niezależnie od tego wyboru.",
         "data": {
-          "pids": "Parametry jako encje"
+          "keys": "Parametry jako encje"
         }
       },
       "reconfigure": {
         "title": "Rekonfiguracja",
         "description": "Zmień wybór encji. Zaznacz „Zmień uprawnienie”, aby ponownie sparować moduł hasłem urządzenia i zmienić tryb (tylko odczyt / odczyt i zapis).",
         "data": {
-          "pids": "Parametry jako encje",
+          "keys": "Parametry jako encje",
           "change_access": "Zmień uprawnienie (nowe parowanie)"
         }
       }
@@ -57,7 +57,7 @@
         "description": "Częstotliwość odświeżania danych i wybór parametrów kotła jako encji.",
         "data": {
           "scan_interval": "Odświeżanie danych",
-          "pids": "Parametry jako encje",
+          "keys": "Parametry jako encje",
           "ota_password": "Hasło urządzenia (do aktualizacji firmware z HA)"
         },
         "data_description": {

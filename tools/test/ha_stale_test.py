@@ -10,35 +10,46 @@ from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from custom_components.pelletcan import coordinator as cm   # noqa: E402
-from custom_components.pelletcan.const import CONF_ID, CONF_PIDS, CONF_TOKEN, DOMAIN   # noqa: E402
+from custom_components.pelletcan import coordinator as cm, keymap   # noqa: E402
+from custom_components.pelletcan.api import TeklaApi, TeklaError   # noqa: E402
+from custom_components.pelletcan.const import CONF_ID, CONF_KEYS, CONF_TOKEN, DOMAIN   # noqa: E402
 
 
-class Api:
-    """Atrapa TeklaApi: wspolny stan modulu."""
+K = keymap.key_of
+
+
+class Api(TeklaApi):
+    """Prawdziwy TeklaApi, podmienione tylko HTTP: modul w dwoch odmianach (`slownik` = wartosc identity.keys; None = firmware bez API kluczy). Wspolny stan modulu, wartosci zapisane jak w /api/state i /api/params (po numerach)."""
     can = True
+    slownik: int | None = 2
     vals = {"0x2001": 61.5}
-    params = {"0x2003": 66.0, "0x2032": 20.0}
+    params_ = {"0x2003": 66.0, "0x2032": 20.0}
     asked: list = []
+    paths: list = []
 
-    base = "http://x"
-
-    def __init__(self, *a): pass
-    async def state_ex(self): return dict(self.vals), []
-    async def info(self): return {"ok": True, "fw": "0.0.0", "can": "ok" if self.can else "brak odpowiedzi"}
-    async def diag(self): return {"can": self.can}
-    async def alarms(self, n=8): return {"count": 0, "alarms": []}
-    async def update_info(self): return {}
-    async def write(self, pid, v): self.params[pid] = v; return v
-
-    async def params_ex(self, pids):
-        Api.asked.append(list(pids))
-        return {p: self.params[p] for p in pids if p in self.params}, []
+    async def call(self, method, path, body=None, timeout=8):
+        Api.paths.append(f"{method} {path}")
+        url, _, q = path.partition("?")
+        if url == "/api/identity": return {"ok": True, "api": 2, **({"keys": self.slownik} if self.slownik else {})}
+        if url == "/api/info": return {"ok": True, "fw": f"0.0.{self.slownik or 0}", "can": "ok" if self.can else "brak odpowiedzi"}
+        if url == "/api/diag": return {"ok": True, "can": self.can}
+        if url == "/api/alarms": return {"ok": True, "count": 0, "alarms": []}
+        if url == "/api/state": return {"ok": True, "v": dict(self.vals), "absent": []}
+        if url == "/api/params":
+            p = q.split("=")[1].split(","); Api.asked.append(p); return {"ok": True, "values": {x: self.params_[x] for x in p if x in self.params_}, "absent": []}
+        if url.startswith("/api/param/"): self.params_[url[11:]] = body["value"]; return {"ok": True, "v": body["value"]}
+        if self.slownik:
+            if url == "/api/v": return {"ok": True, "v": {K(p): v for p, v in self.vals.items()}, "absent": []}
+            if url == "/api/p":
+                p = [keymap.pid_of(k) for k in q.split("=")[1].split(",")]; Api.asked.append(p)
+                return {"ok": True, "values": {K(x): keymap.from_params(K(x), self.params_[x]) for x in p if x in self.params_}, "absent": []}
+            if url.startswith("/api/p/"): self.params_[keymap.pid_of(url[7:])] = body["value"]; return {"ok": True, "v": body["value"]}
+        raise TeklaError("not_found")
 
 
 @pytest.fixture(autouse=True)
 def _custom(enable_custom_integrations):
-    Api.can = True; Api.asked = []
+    Api.can = True; Api.asked = []; Api.paths = []; Api.slownik = 2; Api.vals = {"0x2001": 61.5}; Api.params_ = {"0x2003": 66.0, "0x2032": 20.0}
     yield
 
 
@@ -47,7 +58,7 @@ async def _setup(hass):
         assert await async_setup_component(hass, "http", {})
         assert await async_setup_component(hass, "websocket_api", {})
         hass.config.components.add("frontend")
-        e = MockConfigEntry(domain=DOMAIN, title="Kociol", unique_id="tp-1", data={"host": "x", CONF_TOKEN: "t", CONF_ID: "tp-1", "write": True, "name": "Kociol"}, options={CONF_PIDS: ["0x2001"]})
+        e = MockConfigEntry(domain=DOMAIN, title="Kociol", unique_id="tp-1", data={"host": "x", CONF_TOKEN: "t", CONF_ID: "tp-1", "write": True, "name": "Kociol"}, options={CONF_KEYS: ["kociol.temp"]}, version=2)
         e.add_to_hass(hass)
         assert await hass.config_entries.async_setup(e.entry_id)
         await hass.async_block_till_done()
@@ -60,7 +71,9 @@ def _api():
         yield
 
 
-async def test_reload_i_zapis(hass, hass_ws_client):
+@pytest.mark.parametrize("slownik", [2, 1, None])
+async def test_reload_i_zapis(hass, hass_ws_client, slownik):
+    Api.slownik = slownik   # 2 = zapytania po nazwach; 1 (stary slownik) i brak = po numerach; karta i encje maja widziec to samo
     e = await _setup(hass)
     ws = await hass_ws_client(hass)
     await ws.send_json({"id": 1, "type": "pelletcan/subscribe"})
@@ -78,20 +91,33 @@ async def test_reload_i_zapis(hass, hass_ws_client):
     while (ev := (await ws.receive_json())["event"])["values"]["0x2001"] != 70.0:
         pass   # karta dostaje dane nowego koordynatora
 
-    await c.async_write("0x2032", 25.0)
-    assert c.values["0x2032"] == 25.0
-    Api.params["0x2032"] = 30.0   # zmiana na panelu kotla po zapisie z HA
+    assert c.api.use_keys is (slownik == 2)
+    await c.async_write("co1.comf_temp_set", 25.0)
+    assert c.values["co1.comf_temp_set"] == 25.0 and c.pid_values["0x2032"] == 25.0 and Api.params_["0x2032"] == 25.0
+    Api.params_["0x2032"] = 30.0   # zmiana na panelu kotla po zapisie z HA
     for _ in range(cm.EXTRA_EVERY):
         await c.async_refresh()
-    assert c.values["0x2032"] == 30.0
-    c._written["0x2032"] -= cm.WRITTEN_TTL + 1
+    assert c.values["co1.comf_temp_set"] == 30.0
+    c._written["co1.comf_temp_set"] -= cm.WRITTEN_TTL + 1
     for _ in range(2):
         await c.async_refresh()
-    assert "0x2032" not in c.values and c.values["0x2003"] == 66.0
+    assert "co1.comf_temp_set" not in c.values and c.values["kociol.set_manual_temp"] == 66.0
     assert all("0x2001" not in q for q in Api.asked)
 
-    await ws.send_json({"id": 2, "type": "unsubscribe_events", "subscription": 1})
-    while (await ws.receive_json()).get("id") != 2:
+    if slownik == 2:
+        assert not any("0x" in p for p in Api.paths)   # nowy modul: zadnego numeru w zapytaniach integracji
+    await ws.send_json({"id": 5, "type": "pelletcan/write", "pid": "0x2032", "value": 22.0})   # karty: nadal po numerach
+    while (m := await ws.receive_json()).get("id") != 5:
+        pass
+    assert m["success"] and m["result"] == {"value": 22.0} and c.values["co1.comf_temp_set"] == 22.0
+    Api.params_["0x2016"] = 234.0
+    await ws.send_json({"id": 6, "type": "pelletcan/read", "pids": ["0x2016", "0x2032"]})
+    while (m := await ws.receive_json()).get("id") != 6:
+        pass
+    assert m["result"] == {"0x2016": 234.0, "0x2032": 22.0, "_absent": []}   # karta dostaje wartosc surowa, jak dotad
+
+    await ws.send_json({"id": 12, "type": "unsubscribe_events", "subscription": 1})
+    while (await ws.receive_json()).get("id") != 12:
         pass
     assert not hass.data[f"{DOMAIN}_subs"]
 
@@ -114,3 +140,49 @@ async def test_kociol_milczy(hass):
         await c.async_refresh()
     await hass.async_block_till_done()
     assert hass.states.get(ent.entity_id).state != "unavailable"
+
+
+async def test_zmiana_firmware_w_locie(hass):
+    """Aktualizacja albo cofniecie firmware modulu bez restartu HA: integracja sama przechodzi miedzy nazwami i numerami."""
+    Api.slownik = 1
+    e = await _setup(hass)
+    c = hass.data[DOMAIN][e.entry_id]
+    assert not c.api.use_keys
+    Api.slownik = 2
+    for _ in range(13):
+        await c.async_refresh()
+    assert c.last_update_success and c.api.use_keys and c.values["kociol.temp"] == 61.5
+    Api.slownik = None   # cofniecie: /api/v znika, pierwszy odczyt sie nie uda, nastepny rozpoznaje modul od nowa
+    await c.async_refresh()
+    await c.async_refresh()
+    assert c.last_update_success and not c.api.use_keys and c.values["kociol.temp"] == 61.5
+
+
+async def test_skala_wartosci_spoza_zestawu(hass):
+    """Sredni tlen: modul po numerze oddaje 127, encja ma pokazac 12.7 na nowym i starym module, a karta nadal dostac 127."""
+    for slownik in (2, None):
+        Api.slownik = slownik; Api.params_["0x3613"] = 127.0
+        e = await _setup(hass)
+        hass.config_entries.async_update_entry(e, options={CONF_KEYS: ["statystyki.average_oxygen_for_30pct_pwr"]})
+        await hass.async_block_till_done()
+        c = hass.data[DOMAIN][e.entry_id]
+        assert c.values["statystyki.average_oxygen_for_30pct_pwr"] == 12.7 and c.pid_values["0x3613"] == 127.0
+        assert [s.attributes["klucz"] for s in hass.states.async_all("sensor") if s.state == "12.7"] == ["statystyki.average_oxygen_for_30pct_pwr"]
+        assert await hass.config_entries.async_remove(e.entry_id)
+        await hass.async_block_till_done()
+
+
+async def test_opcje_i_zapis_encja(hass):
+    """Okno Opcji oddaje klucze, a encja number zapisuje po nazwie; numerow nie widac w stanie ani w bledzie."""
+    e = await _setup(hass)
+    f = await hass.config_entries.options.async_init(e.entry_id)
+    assert "0x" not in str(f["data_schema"].schema[CONF_KEYS].config)
+    f = await hass.config_entries.options.async_configure(f["flow_id"], {"scan_interval": 5, CONF_KEYS: ["co1.comf_temp_set", "kociol.temp"]})
+    await hass.async_block_till_done()
+    assert f["type"] == "create_entry" and e.options[CONF_KEYS] == ["co1.comf_temp_set", "kociol.temp"]
+    n = hass.states.async_all("number")[0]
+    assert n.attributes["klucz"] == "co1.comf_temp_set" and n.attributes["min"] == 15 and n.attributes["max"] == 30 and "pid" not in n.attributes
+    await hass.services.async_call("number", "set_value", {"entity_id": n.entity_id, "value": 21.5}, blocking=True)
+    assert "PUT /api/p/co1.comf_temp_set" in Api.paths and hass.states.get(n.entity_id).state == "21.5"
+    r = await hass.services.async_call(DOMAIN, "probe", {}, blocking=True, return_response=True)
+    assert r["modules"][e.entry_id]["coordinator"]["by_name"] and r["modules"][e.entry_id]["api"]["params"]["ok"]

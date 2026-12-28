@@ -94,7 +94,7 @@ Dostępne w *Narzędzia deweloperskie → Usługi*:
 
 Odpytuje moduł i zwraca stan: wersje, czasy odpowiedzi każdego punktu API, stan koordynatora, dziennik modułu, ostatnie alarmy. **Niczego nie zapisuje do kotła.**
 
-- pole opcjonalne **`pids`** - lista rejestrów do odczytu (dla diagnostyki ukrytych/nietypowych parametrów); bez niego sprawdzany jest stały zestaw. Rejestry wskazuje się w zapisie szesnastkowym - zob. [docs/API_ESP.md](../API_ESP.md) (opis szczegółowy jest tam; ten dokument celowo nie wymienia adresów).
+- pole opcjonalne **`pids`** - lista rejestrów do odczytu (numery szesnastkowe, zob. [docs/API_ESP.md](../API_ESP.md)); bez niego sprawdzany jest stały zestaw. Od następnego wydania integracji: pole **`keys`** z nazwami parametrów (atrybut `klucz` encji), a `pids` działa jeszcze przejściowo;
 - odpowiedź zawiera m.in. `fw`, `can`, `uptime`, wartości z koordynatora i wyniki testów punktów API. Pole „nie odpowiada” przy parametrze = kocioł nie obsługuje tego rejestru.
 
 ### `pelletcan.confirm_alarm` - potwierdź alarm

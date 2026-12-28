@@ -8,7 +8,6 @@ import json
 import logging
 import asyncio
 import math
-import re
 import time
 from pathlib import Path
 
@@ -24,11 +23,12 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
-from .api import TeklaApi, TeklaError, norm_pid
+from .api import TeklaApi, TeklaError
 from .catalog import platform_for
-from .const import CONF_ID, CONF_PIDS, CONF_TOKEN, DOMAIN, URL_BASE, VERSION
+from .const import CONF_ID, CONF_KEYS, CONF_PIDS, CONF_TOKEN, DOMAIN, ENTRY_VERSION, URL_BASE, VERSION
 from .coordinator import TeklaCoordinator
 from .diag_sensor import DIAG_KEYS
+from .keymap import key_of, norm_pid, pid_of
 
 _LOGGER = logging.getLogger(__name__)
 _PID = vol.All(str, vol.Match(r"^0[xX][0-9A-Fa-f]{1,4}$"))
@@ -65,6 +65,29 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     return True
 
 
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Wersja 1 -> 2: numery rejestrow w unique_id encji i w opcjach zamienione na klucze. Encje zostaja te same (entity_id, nazwa, obszar, historia): zmienia sie tylko unique_id w rejestrze.
+    Dziala bez modulu (tabela keymap.json) i mozna ja przerwac: przy ponowieniu przeniesione encje sa pomijane. Starsza integracja nie uruchomi wpisu w wersji 2, wiec po cofnieciu wersji nic nie usunie."""
+    if entry.version > ENTRY_VERSION:
+        return False
+    if entry.version == 1:
+        reg = er.async_get(hass)
+        dev = entry.data[CONF_ID]
+        for e in er.async_entries_for_config_entry(reg, entry.entry_id):
+            if not e.unique_id.startswith(f"{dev}_0x") or (key := key_of(e.unique_id[len(dev) + 1:])) is None:
+                continue
+            new = f"{dev}_{key}"
+            if (other := reg.async_get_entity_id(e.domain, DOMAIN, new)) is not None:
+                _LOGGER.warning("%s: parametr %s ma juz encje %s - pomijam", e.entity_id, key, other)
+                continue
+            reg.async_update_entity(e.entity_id, new_unique_id=new)
+        old = entry.options.get(CONF_PIDS, [])
+        keys = list(dict.fromkeys(k for p in old if (k := key_of(p))))
+        hass.config_entries.async_update_entry(entry, options={**{k: v for k, v in entry.options.items() if k != CONF_PIDS}, CONF_KEYS: keys}, version=2)
+        _LOGGER.info("Wpis %s przeniesiony na nazwy parametrow: %d", entry.title, len(keys))
+    return True
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     api = TeklaApi(async_get_clientsession(hass), entry.data[CONF_HOST_KEY], entry.data[CONF_TOKEN])
     coord = TeklaCoordinator(hass, entry, api)
@@ -72,14 +95,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data[DOMAIN][entry.entry_id] = coord
     _subs_attach(hass, entry.entry_id)   # otwarte karty: po przeladowaniu integracji przepnij je na nowy koordynator
     # usun encje, ktorych nie wybrano w konfiguratorze (zostaje czujnik polaczenia)
-    keep = {f"{entry.data[CONF_ID]}_{p}" for p in entry.options.get(CONF_PIDS, [])} | {f"{entry.data[CONF_ID]}_connected", f"{entry.data[CONF_ID]}_update", f"{entry.data[CONF_ID]}_fw_channel", f"{entry.data[CONF_ID]}_alarm", f"{entry.data[CONF_ID]}_last_alarm"} | {f"{entry.data[CONF_ID]}_diag_{k}" for k in DIAG_KEYS}
+    params = {f"{entry.data[CONF_ID]}_{k}": k for k in entry.options.get(CONF_KEYS, [])}
+    keep = set(params) | {f"{entry.data[CONF_ID]}_{x}" for x in ("can", "version_fw", "version_integration")} | {f"{entry.data[CONF_ID]}_connected", f"{entry.data[CONF_ID]}_update", f"{entry.data[CONF_ID]}_fw_channel", f"{entry.data[CONF_ID]}_alarm", f"{entry.data[CONF_ID]}_last_alarm"} | {f"{entry.data[CONF_ID]}_diag_{k}" for k in DIAG_KEYS}
     reg = er.async_get(hass)
-    prefix = f"{entry.data[CONF_ID]}_0x"
     for e in er.async_entries_for_config_entry(reg, entry.entry_id):
         if e.unique_id not in keep:
             reg.async_remove(e.entity_id)
-        elif e.unique_id.startswith(prefix) and platform_for(entry.data, entry.options, e.unique_id[len(prefix) - 2:]) != e.domain:
-            reg.async_remove(e.entity_id)   # PID zmienil platforme (np. zmiana uprawnienia odczyt <-> zapis albo poprawka katalogu): stara encja zostalaby osierocona
+        elif e.unique_id in params and platform_for(entry.data, entry.options, params[e.unique_id]) != e.domain:
+            reg.async_remove(e.entity_id)   # parametr zmienil platforme (np. zmiana uprawnienia odczyt <-> zapis albo poprawka katalogu): stara encja zostalaby osierocona
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_reload))
     return True
@@ -99,7 +122,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 CONF_HOST_KEY = "host"
-_PROBE_PIDS = ["0x2001", "0x2002", "0x2105", "0x2106", "0x2107", "0x2108", "0x3729"]
+_PROBE_KEYS = ["kociol.temp", "kociol.program", "konfiguracja.heating_configuration", "konfiguracja.hot_water_configuration", "konfiguracja.buffer_configuration", "konfiguracja.solar_configuration", "system.is_summer_time"]
 
 
 async def _timed(name: str, coro) -> dict:
@@ -113,6 +136,10 @@ async def _timed(name: str, coro) -> dict:
         return {"ok": False, "ms": round((time.monotonic() - t0) * 1000), "code": type(e).__name__, "msg": str(e)}
 
 
+async def _values(coro) -> dict:
+    return (await coro)[0]
+
+
 async def _probe(call: ServiceCall) -> dict:
     """Narzedzie diagnostyczne: odpytuje modul (czas i wynik kazdego punktu API), pokazuje stan koordynatora. Tylko odczyt; nic nie zapisuje do kotla."""
     out: dict = {"integration": VERSION, "modules": {}}
@@ -121,11 +148,12 @@ async def _probe(call: ServiceCall) -> dict:
         state = await _timed("state", a.state())
         info = await _timed("info", a.info())
         diag = await _timed("diag", a.diag())
-        extra = [str(p) for p in (call.data.get("pids") or []) if re.fullmatch(r"0x[0-9A-Fa-f]{1,4}", str(p))][:40]   # opcjonalnie: dowolne PID-y do odczytu (tylko odczyt, modul czyta je w tle i odpowiada przy kolejnym zapytaniu)
-        params = await _timed("params", a.params(extra or _PROBE_PIDS))
+        ask = [str(k) for k in (call.data.get("keys") or [])] + [key_of(p) for p in (call.data.get("pids") or [])]   # `pids` = dawna postac (numery), tlumaczona na klucze
+        extra = [k for k in dict.fromkeys(ask) if k and pid_of(k)][:40]   # opcjonalnie: dowolne parametry do odczytu (tylko odczyt, modul czyta je w tle i odpowiada przy kolejnym zapytaniu)
+        params = await _timed("params", _values(a.read_ex(extra or _PROBE_KEYS)))
         if extra:
             await asyncio.sleep(4)
-            params = await _timed("params", a.params(extra))
+            params = await _timed("params", _values(a.read_ex(extra)))
         log = await _timed("log", a.log())
         upd = await _timed("update", a.update_info())
         alm = await _timed("alarms", a.alarms(3))
@@ -134,7 +162,7 @@ async def _probe(call: ServiceCall) -> dict:
         out["modules"][eid] = {
             "title": c.entry.title, "host": a.host, "write_token": bool(c.entry.data.get("write")),
             "coordinator": {"last_update_success": c.last_update_success, "interval_s": c.update_interval.total_seconds() if c.update_interval else None,
-                            "values": len(c.values), "stats": c.stats, "pids": {k: c.values[k] for k in sorted(c.values)}},
+                            "values": len(c.values), "stats": c.stats, "by_name": a.use_keys, "params": {k: c.values[k] for k in sorted(c.values)}},
             "api": {"state": {**state, "data": (len(state["data"]) if state.get("ok") else None)}, "info": info, "diag": diag, "params": params, "update": upd, "alarms": alm, "log": log},
         }
     return out
@@ -148,8 +176,8 @@ def _coord(hass: HomeAssistant, entry_id: str | None) -> TeklaCoordinator | None
 
 
 def _snapshot(c: TeklaCoordinator) -> dict:
-    return {"values": c.values, "connected": bool(c.last_update_success), "level": 0, "name": c.entry.title,
-            "fw": (c.info or {}).get("fw"), "can": (c.info or {}).get("can"), "boiler": c.boiler_ok, "absent": sorted(c.absent)}
+    return {"values": c.pid_values, "connected": bool(c.last_update_success), "level": 0, "name": c.entry.title,
+            "fw": (c.info or {}).get("fw"), "can": (c.info or {}).get("can"), "boiler": c.boiler_ok, "absent": sorted(c.absent_pids)}
 
 
 _SUBS = f"{DOMAIN}_subs"   # aktywne subskrypcje kart (osobny klucz: hass.data[DOMAIN] zawiera wylacznie koordynatory)
@@ -236,7 +264,7 @@ async def ws_read(hass, connection, msg):
     pids = msg["pids"][:40]
     vals = await c.read_now(pids)
     # plaski slownik pid->wartosc (jak dotad) + '_absent': PID-y z zapytania, ktorych kociol nie ma (karty je ukrywaja)
-    connection.send_result(msg["id"], {**vals, "_absent": sorted({p for p in (norm_pid(x) for x in pids) if p} & c.absent)})
+    connection.send_result(msg["id"], {**vals, "_absent": sorted({p for p in (norm_pid(x) for x in pids) if p} & c.absent_pids)})
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/write", vol.Required("pid"): _PID, vol.Required("value"): vol.All(vol.Coerce(float), _finite), vol.Optional("entry_id"): str})
@@ -251,7 +279,7 @@ async def ws_write(hass, connection, msg):
         connection.send_error(msg["id"], "read_only", "Zapis jest wyłączony w konfiguracji integracji (Ustawienia → Urządzenia → PelletCAN → Rekonfiguruj → uprawnienie).")
         return
     try:
-        v = await c.async_write(msg["pid"], msg["value"])
+        v = await c.async_write_pid(msg["pid"], msg["value"])
     except TeklaError as e:
         connection.send_error(msg["id"], e.code or "error", str(e))
         return
