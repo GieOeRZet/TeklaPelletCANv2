@@ -89,7 +89,8 @@ def _states(hass, ids):
 
 
 def _card(hass, entry):
-    s = sys.modules["custom_components.pelletcan"]._snapshot(hass.data["pelletcan"][entry.entry_id])
+    snap = sys.modules["custom_components.pelletcan"]._snapshot; args = (hass.data["pelletcan"][entry.entry_id], False)
+    s = snap(*args[: snap.__code__.co_argcount])   # stara wersja integracji nie ma wyboru nazwy/numery
     assert len(s["values"]) >= len(ALL)
     return s
 

@@ -1,4 +1,4 @@
-"""Koordynator danych: jeden odczyt zestawow 'na zywo' + rzadszy odczyt wybranych parametrow spoza tego zestawu. Wszystko pod kluczami (np. `kociol.temp`); numery rejestrow widza tylko karty (pid_values, read_now, async_write_pid)."""
+"""Koordynator danych: jeden odczyt zestawow 'na zywo' + rzadszy odczyt wybranych parametrow spoza tego zestawu. Wszystko pod kluczami (np. `kociol.temp`); po numerach pytaja juz tylko karty sprzed etapu 3 (pid_values, read_now, async_write_pid)."""
 from __future__ import annotations
 
 import logging
@@ -50,7 +50,7 @@ class TeklaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Klucze, ktorych kociol realnie nie ma (modul: >= 3 nieudane proby przy zywej magistrali). Parametr z wartoscia nie jest nieobecny."""
         return (self._abs_state | self._abs_extra | self._abs_read) - set(self.values)
 
-    # ---- widok dla kart (do etapu 3 pytaja po numerach i same przeliczaja wartosci spoza zestawu 'na zywo')
+    # ---- widok po numerach: tylko dla kart sprzed etapu 3, ktore przegladarka trzyma jeszcze w pamieci (znika w etapie 5)
     @property
     def pid_values(self) -> dict[str, float]:
         return {pid_of(k): v if CATALOG.get(k, {}).get("live") else to_params(k, v) for k, v in self.values.items() if pid_of(k)}
@@ -81,8 +81,18 @@ class TeklaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return prev
         return (prev - set(queried)) | set(got)
 
+    async def read_keys(self, keys: list[str]) -> dict[str, float]:
+        """Odczyt wskazanych parametrow z kotla (dla karty: ekrany list); aktualizuje zbior nieobecnych."""
+        try:
+            vals, ab = await self.api.read_ex(keys)
+        except TeklaError:
+            return {}
+        self._abs_read = self._merge_absent(self._abs_read, keys, ab) - set(vals)
+        self._forget(set(ab or []) - set(vals))
+        return vals
+
     async def read_now(self, pids: list[str]) -> dict[str, float]:
-        """Odczyt wskazanych PID-ow z kotla (dla karty: ekrany list); aktualizuje zbior nieobecnych."""
+        """Jak read_keys, ale po numerach (karta sprzed etapu 3)."""
         try:
             vals, ab = await self.api.params_ex(pids)
         except TeklaError:
@@ -107,7 +117,7 @@ class TeklaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return v
 
     async def async_write_pid(self, pid: str, value: float) -> float:
-        """Zapis z karty (po numerze)."""
+        """Zapis z karty sprzed etapu 3 (po numerze)."""
         v = await self.api.write(pid, value)
         if (key := key_of(pid)) is not None:
             self._stored(key, from_params(key, v))
