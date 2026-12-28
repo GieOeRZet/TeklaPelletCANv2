@@ -58,24 +58,24 @@ sealed class Dlg {
     object Power : Dlg()
     class EditRow(val row: SetRow, val cur: Double?, val done: (Double) -> Unit) : Dlg()
     class EditCfg(val row: CfgRow, val done: (Double) -> Unit) : Dlg()
-    object ClearAlarms : Dlg()   // rozkaz 0x404E "Wyczyść alarmy" (z potwierdzeniem)
+    object ClearAlarms : Dlg()   // rozkaz konfiguracja.request_reset_alarm_memory "Wyczyść alarmy" (z potwierdzeniem)
     class EditName(val row: SetRow, val cur: String, val done: (List<Pair<String, Double>>) -> Unit) : Dlg()
 }
 
 class Ui(val src: DataSource, val v: Map<String, Double>, val level: Int, val full: Boolean, val go: (String) -> Unit, val open: (Dlg) -> Unit, val toast: (String) -> Unit, val alarmActive: Boolean = false, val hist: List<Float> = emptyList(), val absent: Set<String> = emptySet()) {
     val m get() = Ctl.model
     /** PID nieobecny w kotle (wg modulu) - pozycja ma byc ukryta calkowicie. */
-    fun gone(p: String?): Boolean = p != null && absent.isNotEmpty() && normPid(p) in absent
+    fun gone(p: String?): Boolean = p != null && absent.isNotEmpty() && p in absent
     fun rowGone(r: SetRow): Boolean = r.pid != null && gone(r.pid)   // wiersz "Nazwa" (3 czesci) znika tylko gdy brak 1. czesci (pid wiersza) - jak w karcie HA
     fun n(p: String?): Double? = if (p == null) null else v[p]
 }
 
-/** Liczba obwodow CO z konfiguracji kotla (0x2105). Jeden obwod = "CO" / okno "Ogrzewanie"; wiecej = numerowane ("CO 1", "Ogrzewanie - obwod 1"). */
-fun coCount(v: Map<String, Double>): Int = (v["0x2105"] ?: 1.0).toInt().coerceIn(0, 4)
+/** Liczba obwodow CO z konfiguracji kotla (konfiguracja.heating_configuration). Jeden obwod = "CO" / okno "Ogrzewanie"; wiecej = numerowane ("CO 1", "Ogrzewanie - obwod 1"). */
+fun coCount(v: Map<String, Double>): Int = (v["konfiguracja.heating_configuration"] ?: 1.0).toInt().coerceIn(0, 4)
 fun coLabel(i: Int, v: Map<String, Double>): String = if (coCount(v) <= 1) "CO" else "CO $i"
 fun fixCoTitle(t: String, v: Map<String, Double>): String { val m = Regex("^Ogrzewanie (\\d)$").matchEntire(t) ?: return t; return if (coCount(v) <= 1) "Ogrzewanie" else "Ogrzewanie - obwód ${m.groupValues[1]}" }
 
-/** Kafelek zadanej jak w panelu Estyma (Home): liczba + ikona trybu wg RE (kociol 0x2002: 0 = zegar A bm133, 1 = zegar M bm135, 2 = AUTO bm122, 3 = MAN bm128; MEASURED, uzupelnienia_edytory_progi.json mode_labels_home; CO/CWU: ikona i nazwa trybu z program_modes).
+/** Kafelek zadanej jak w panelu Estyma (Home): liczba + ikona trybu wg RE (kociol kociol.program: 0 = zegar A bm133, 1 = zegar M bm135, 2 = AUTO bm122, 3 = MAN bm128; MEASURED, uzupelnienia_edytory_progi.json mode_labels_home; CO/CWU: ikona i nazwa trybu z program_modes).
  *  Podpis (AUTO/MAN dla kotla, nazwa trybu dla CO/CWU) jest NASZ (nie-RE; panel ma tylko ikony): sluzy jako opis dostepnosci i zostaje.
  *  Ten sam kafelek na wszystkich ekranach podrzednych; dotkniecie = to samo co wiersz "Tryb pracy" ponizej (okno wyboru trybu). */
 @Composable
@@ -89,25 +89,25 @@ fun SetBadge(value: Double, icon: Int?, caption: String?, onClick: (() -> Unit)?
     }
 }
 
-/** Tryb pracy ekranu: PID, tabela trybow i aktualny tryb (kociol: 0x2002 z wlasna tabela ikon panelu; CO/CWU: s.mode i program_modes). Wspolne dla kafelka zadanej i wiersza "Tryb pracy". */
+/** Tryb pracy ekranu: PID, tabela trybow i aktualny tryb (kociol: kociol.program z wlasna tabela ikon panelu; CO/CWU: s.mode i program_modes). Wspolne dla kafelka zadanej i wiersza "Tryb pracy". */
 fun screenModes(ui: Ui, s: ScreenDef): Triple<String?, List<ProgramMode>, Int?> {
-    val pid = s.mode ?: if (s.id == "kociol") "0x2002" else null
+    val pid = s.mode ?: if (s.id == "kociol") "kociol.program" else null
     val modes = if (s.id == "kociol") BoilerModes else ui.m.programModes
     return Triple(pid, modes, pid?.let { ui.n(it)?.toInt() })
 }
 fun screenModeRow(pid: String?, modes: List<ProgramMode>): SetRow? = pid?.let { SetRow(it, "Tryb pracy", 0, 0.0, 3.0, 1.0, 0.0, modes.map { m -> Opt(m.v, m.label) }) }
 
-/** Zadana kotla przy strzalce: wynikowa 0x2004 (zakres 60..150), a gdy kociol zwraca wartosc spoza zakresu (postoj: 7) - zadana reczna 0x2003 (decyzja wlasciciela). */
-fun boilerSet(v: Map<String, Double>, pid: String?): Double? { val x = v[pid ?: return null]; return if (pid == "0x2004" && (x == null || x < 60.0)) v["0x2003"] else x }
+/** Zadana kotla przy strzalce: wynikowa kociol.set_result_temp (zakres 60..150), a gdy kociol zwraca wartosc spoza zakresu (postoj: 7) - zadana reczna kociol.set_manual_temp (decyzja wlasciciela). */
+fun boilerSet(v: Map<String, Double>, pid: String?): Double? { val x = v[pid ?: return null]; return if (pid == "kociol.set_result_temp" && (x == null || x < 60.0)) v["kociol.set_manual_temp"] else x }
 
 fun f1(x: Double?, d: Int = 1): String = if (x == null || x.isNaN()) "--" else if (d == 0) Math.round(x).toString() else String.format(java.util.Locale.US, "%.${d}f", x)
 val PROGICON = listOf(133, 135, 122, 128, 120)
 fun navTabs(v: Map<String, Double>): List<Triple<String, String, String>> {
     val out = mutableListOf(Triple("kociol", "Kocioł", "60"), Triple("palnik", "Palnik", "61"))
-    val co = (v["0x2105"] ?: 1.0).toInt().coerceIn(0, 4)
+    val co = (v["konfiguracja.heating_configuration"] ?: 1.0).toInt().coerceIn(0, 4)
     if (co >= 1) out += Triple("co1", if (co >= 2) "CO1" else "CO", "62")
     if (co >= 2) out += Triple("co2", "CO2", "63")
-    if ((v["0x2106"] ?: 0.0) != 0.0) out += Triple("cwu", "CWU", "66")
+    if ((v["konfiguracja.hot_water_configuration"] ?: 0.0) != 0.0) out += Triple("cwu", "CWU", "66")
     out += Triple("more", "Menu", "≡")
     return out
 }
@@ -144,11 +144,11 @@ fun TeklaApp() {
             var dlg by remember { mutableStateOf<Dlg?>(null) }
             val hist = remember(src) { mutableStateListOf<Float>().also { l ->
                 if (src.isDemo) {
-                    val base = (src.values.value["0x2001"] ?: 60.0).toFloat()
+                    val base = (src.values.value["kociol.temp"] ?: 60.0).toFloat()
                     for (i in 0 until 120) l.add(base + 3.5f * kotlin.math.sin((i - 119) / 11.0).toFloat() - 1.5f)
                 }
             } }
-            LaunchedEffect(src) { while (true) { delay(15000); src.values.value["0x2001"]?.let { hist.add(it.toFloat()); while (hist.size > 120) hist.removeAt(0) } } }
+            LaunchedEffect(src) { while (true) { delay(15000); src.values.value["kociol.temp"]?.let { hist.add(it.toFloat()); while (hist.size > 120) hist.removeAt(0) } } }
             LaunchedEffect(src) {   // powiadomienie o nowej wersji (raz na uruchomienie): aplikacja i firmware modulu
                 delay(6000); val a = Updates.latest()
                 if (Updates.appUpdate(a)) Ctl.notify("Dostępna nowa wersja aplikacji ${a!!.version} (Ustawienia › Dostęp › Aktualizacje)")
@@ -328,7 +328,7 @@ fun Body(ui: Ui, screen: String) {
 
 @Composable
 fun BoilerImage(ui: Ui) {
-    val id = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12
+    val id = ui.m.boilerImages[ui.n("kociol.image_selector")?.toInt() ?: 2] ?: 12
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Ic(id, 170.dp) }
 }
 
@@ -518,7 +518,7 @@ fun HopperIcon(
 
 @Composable
 fun FuelTile(ui: Ui, modifier: Modifier) {
-    val fuel = ui.n("0x3601") ?: 0.0; val cap = ui.n("0x3600") ?: 0.0; val empty = FuelRe.reserve(ui.n("0x3602"), fuel, ui.n("0x3603")); val level = FuelRe.level(fuel, cap, empty)
+    val fuel = ui.n("statystyki.how_much_fuel_left_in_tank") ?: 0.0; val cap = ui.n("konfiguracja.tank_capacity") ?: 0.0; val empty = FuelRe.reserve(ui.n("magazyn.is_fuel_reserve"), fuel, ui.n("konfiguracja.fuel_reserve")); val level = FuelRe.level(fuel, cap, empty)
     Tile("Paliwo", null, if (empty) Acc2 else null, modifier, { ui.open(Dlg.Fuel) }, listOf(IxData(if (empty) "rezerwa" else "z ${f1(cap, 0)} kg", "", empty, Acc2))) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { HopperIcon(level, empty); BigNum(f1(fuel, 0), "kg") }
     }
@@ -526,7 +526,7 @@ fun FuelTile(ui: Ui, modifier: Modifier) {
 
 @Composable
 fun PowerTile(ui: Ui, modifier: Modifier, wide: Boolean = false) {
-    val on = ui.n("0x2005") != 0.0; val prog = PROGICON[if (on) min((ui.n("0x2002") ?: 0.0).toInt(), 4) else 4]
+    val on = ui.n("kociol.on_off") != 0.0; val prog = PROGICON[if (on) min((ui.n("kociol.program") ?: 0.0).toInt(), 4) else 4]
     if (wide) { GlowCard(modifier, if (on) Okc else null, { ui.go("kociol") }) {   // samotny kafel w ostatnim wierszu: jedna kompaktowa linia
         Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) { Text("ZASILANIE", color = Mut, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.4.sp); Text(if (on) "Włączone" else "Wyłączone", color = Txt, fontSize = 19.sp, fontWeight = FontWeight.Medium) }
@@ -570,11 +570,11 @@ fun Spark(hist: List<Float>, set: Float?, modifier: Modifier) {
 
 @Composable
 fun HomeView(ui: Ui) {
-    val t = ui.n("0x2001"); val set = ui.n("0x2004"); val bs = ui.n("0x2007")?.toInt() ?: 0
-    val on = ui.n("0x2005") != 0.0; val prog = PROGICON[if (on) min((ui.n("0x2002") ?: 0.0).toInt(), 4) else 4]
-    val run = bs in 1..8; val solar = (ui.n("0x2108") ?: 0.0) != 0.0; val buffer = (ui.n("0x2107") ?: 0.0) != 0.0
-    val fuel = ui.n("0x3601") ?: 0.0; val cap = ui.n("0x3600") ?: 0.0; 
-    val (dots, emptyFuel) = fuelDots(fuel, cap, ui.n("0x3602"), ui.n("0x3603")); val wx = ui.n("0x215F")
+    val t = ui.n("kociol.temp"); val set = ui.n("kociol.set_result_temp"); val bs = ui.n("palnik.state")?.toInt() ?: 0
+    val on = ui.n("kociol.on_off") != 0.0; val prog = PROGICON[if (on) min((ui.n("kociol.program") ?: 0.0).toInt(), 4) else 4]
+    val run = bs in 1..8; val solar = (ui.n("konfiguracja.solar_configuration") ?: 0.0) != 0.0; val buffer = (ui.n("konfiguracja.buffer_configuration") ?: 0.0) != 0.0
+    val fuel = ui.n("statystyki.how_much_fuel_left_in_tank") ?: 0.0; val cap = ui.n("konfiguracja.tank_capacity") ?: 0.0; 
+    val (dots, emptyFuel) = fuelDots(fuel, cap, ui.n("magazyn.is_fuel_reserve"), ui.n("konfiguracja.fuel_reserve")); val wx = ui.n("konfiguracja.outside_temperature")
     val mode = ui.m.statusTables["burner"]?.getOrNull(bs) ?: "—"
     val entries = (visibleTileIds(ui).filter { it != "kociol" && it != "palnik" } + listOf("fuel")).distinct()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -593,13 +593,13 @@ fun HomeView(ui: Ui) {
                     Canvas(Modifier.fillMaxSize().padding(4.dp)){val sw=size.width*.055f;val d=size.minDimension-sw;val frac=(((t?:20.0)-20.0)/70.0).coerceIn(.02,1.0).toFloat();drawArc(Color(0xFF1D1D23),135f,270f,false,Offset(sw/2,sw/2),Size(d,d),style=Stroke(sw,cap=androidx.compose.ui.graphics.StrokeCap.Round));drawArc(Brush.sweepGradient(listOf(Acc,Warn,Acc)),135f,270f*frac,false,Offset(sw/2,sw/2),Size(d,d),style=Stroke(sw,cap=androidx.compose.ui.graphics.StrokeCap.Round))}
                     Column(horizontalAlignment=Alignment.CenterHorizontally){Row(verticalAlignment=Alignment.Top){Text(f1(t,1),color=Txt,fontSize=44.sp,fontWeight=FontWeight.Light);Text("°C",color=Acc,fontSize=12.sp,modifier=Modifier.padding(top=5.dp,start=2.dp))};Text(mode,color=Acc2,fontSize=14.sp,fontWeight=FontWeight.SemiBold);Text("zadana " + f1(set,0) + " °C",color=Mut,fontSize=10.sp)}
                 }
-                Column(Modifier.weight(.95f).padding(end=4.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){KvRow("Moc palnika",f1(ui.n("0x4005"),0)+" %");KvRow("Spalanie",f1(ui.n("0x3710"),1)+" kg/h");if((ui.n("0x350A")?:0.0)!=0.0)KvRow("Powrót",f1(ui.n("0x4000"),1)+" °C");if((ui.n("0x350D")?:0.0)!=0.0)KvRow("Ciśnienie",f1(ui.n("0x3333"),0)+" mbar");KvRow("Palnik",f1(ui.n("0x226C"),0)+" °C")}
+                Column(Modifier.weight(.95f).padding(end=4.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){KvRow("Moc palnika",f1(ui.n("palnik.power"),0)+" %");KvRow("Spalanie",f1(ui.n("palnik.fuel_consumption"),1)+" kg/h");if((ui.n("konfiguracja.return_to_boiler_temperature_sensor")?:0.0)!=0.0)KvRow("Powrót",f1(ui.n("kociol.return_temp"),1)+" °C");if((ui.n("konfiguracja.pressure_sensor")?:0.0)!=0.0)KvRow("Ciśnienie",f1(ui.n("kociol.pressure"),0)+" mbar");KvRow("Palnik",f1(ui.n("palnik.feeder_temperature"),0)+" °C")}
             }
             Spacer(Modifier.height(5.dp));IxRow(ui.m.screens.getValue("palnik").bar.mapNotNull{barIx(ui,it,"palnik")}+ui.m.screens.getValue("kociol").bar.filter{it.k!="anim"}.mapNotNull{barIx(ui,it,"kociol")})
             if(ui.hist.size>=2){Spacer(Modifier.height(5.dp));Row(Modifier.fillMaxWidth()){Text("Temperatura kotła",color=Mut,fontSize=10.sp,modifier=Modifier.weight(1f));Text("trend",color=Color(0xFF5D5D68),fontSize=10.sp)};Spark(ui.hist,set?.toFloat(),Modifier.fillMaxWidth().height(32.dp))}
         }
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
-            GlowCard(Modifier.weight(1f).height(92.dp),null,null){Text("ZEWN.",color=Mut,fontSize=9.sp,letterSpacing=.8.sp);BigNum(f1(wx,0),"°C",27);Text(if((ui.n("0x3729")?:0.0)==1.0)"AUTO" else "RĘCZNY",color=OnAcc,fontSize=9.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=8.dp,vertical=3.dp).background(Acc,RoundedCornerShape(6.dp)))}
+            GlowCard(Modifier.weight(1f).height(92.dp),null,null){Text("ZEWN.",color=Mut,fontSize=9.sp,letterSpacing=.8.sp);BigNum(f1(wx,0),"°C",27);Text(if((ui.n("system.is_summer_time")?:0.0)==1.0)"AUTO" else "RĘCZNY",color=OnAcc,fontSize=9.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=8.dp,vertical=3.dp).background(Acc,RoundedCornerShape(6.dp)))}
             GlowCard(Modifier.weight(1f).height(92.dp),if(on)Okc else null,{ui.go("kociol")} ){Text("ZASILANIE",color=Mut,fontSize=9.sp,letterSpacing=.8.sp);Text(if(on)"Włączone" else "Wyłączone",color=Txt,fontSize=18.sp,fontWeight=FontWeight.Medium);Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)){Ix(IxData("Kocioł","",on,Okc));Ic(prog,20.dp)}}
         }
         if(entries.isNotEmpty())TileGrid(ui,entries,112.dp)
@@ -612,10 +612,10 @@ fun Led(t: String, on: Boolean, c: Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) { Box(Modifier.size(34.dp, 7.dp).background(if (on) c else Mut.copy(alpha = .35f), RoundedCornerShape(4.dp))); Text(t, color = Mut, fontSize = 11.sp) }
 }
 
-/** Grafika ekranu jak w panelu Estyma (kociol wg 0x370A, palnik, grzejnik CO, zasobnik CWU/bufor, solary, magazyn). */
+/** Grafika ekranu jak w panelu Estyma (kociol wg kociol.image_selector, palnik, grzejnik CO, zasobnik CWU/bufor, solary, magazyn). */
 @Composable
 fun PanelArt(ui: Ui, s: ScreenDef, artH: Int = 130) {
-    if (s.image) { val id = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12; Ic(id, artH.dp); return }
+    if (s.image) { val id = ui.m.boilerImages[ui.n("kociol.image_selector")?.toInt() ?: 2] ?: 12; Ic(id, artH.dp); return }
     val res = when {
         s.id == "palnik" -> R.drawable.panel_burner
         s.id.startsWith("co") -> R.drawable.panel_radiator
@@ -659,10 +659,10 @@ fun ScreenTile(ui: Ui, s: ScreenDef) {
                 val statusText = when {
                     s.state != null -> null
                     s.status != null -> ui.m.statusTables["ch"]?.getOrNull(ui.n(s.status)?.toInt() ?: 0)
-                    s.image -> ui.m.statusTables["burner"]?.getOrNull((ui.n("0x2007") ?: 0.0).toInt())?.takeIf { it.isNotBlank() } ?: "Wyłączony"   // nazwa stanu palnika wg tabeli panelu
+                    s.image -> ui.m.statusTables["burner"]?.getOrNull((ui.n("palnik.state") ?: 0.0).toInt())?.takeIf { it.isNotBlank() } ?: "Wyłączony"   // nazwa stanu palnika wg tabeli panelu
                     else -> null
                 }
-                val burnerIdle = s.image && (ui.n("0x2007") ?: 0.0).toInt() !in 1..8   // kociol: dioda szara poza stanami 1-8
+                val burnerIdle = s.image && (ui.n("palnik.state") ?: 0.0).toInt() !in 1..8   // kociol: dioda szara poza stanami 1-8
                 val statusRow: @Composable () -> Unit = {
                     if (!statusText.isNullOrBlank()) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Box(Modifier.size(10.dp).clip(CircleShape).background(if (burnerIdle) Mut.copy(alpha = .5f) else Okc)); Text(statusText, color = if (burnerIdle) Mut else Okc, fontSize = 16.sp, fontWeight = FontWeight.Medium)
@@ -688,10 +688,10 @@ fun ScreenTile(ui: Ui, s: ScreenDef) {
     }
 }
 
-/** Wiersz wskaznika w kaflu: czujniki Magazynu (0x3524 poziom, 0x352A rezerwa) jako kropka szara (0) / zielona (!= 0) wg RE (bm29 / bm30); pozostale jako tekst "etykieta: wartosc". */
+/** Wiersz wskaznika w kaflu: czujniki Magazynu (magazyn.level_sens_state poziom, magazyn.reserve_sens_state rezerwa) jako kropka szara (0) / zielona (!= 0) wg RE (bm29 / bm30); pozostale jako tekst "etykieta: wartosc". */
 @Composable
 fun KvLine(ui: Ui, k: Kv) {
-    if (k.pid == "0x3524" || k.pid == "0x352A") {
+    if (k.pid == "magazyn.level_sens_state" || k.pid == "magazyn.reserve_sens_state") {
         val x = ui.rn(k.pid)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (x != null) Box(Modifier.size(10.dp).clip(CircleShape).background(if (x != 0.0) Okc else Mut.copy(alpha = .5f)))
@@ -706,7 +706,7 @@ private val BoilerModes = listOf(ProgramMode(0, "Harmonogram auto", 133), Progra
 @Composable
 fun ScreenSettings(ui: Ui, s: ScreenDef) {
     // Nastawy: tryb pracy zmienia kafelek zadanej na gorze ekranu (nie wiersz); gdy tryb zwiazany z harmonogramem (kociol: zawsze) - ponizej wiersz "Harmonogram"
-    val (_, _, curMode) = screenModes(ui, s)   // 0x2002 = "Boiler program" (u16 0..3) - program kotla
+    val (_, _, curMode) = screenModes(ui, s)   // kociol.program = "Boiler program" (u16 0..3) - program kotla
     // Kociol ma wlasna tabele trybow (MEASURED, ikony panelu 133/135/122/128): 0 harmonogram auto, 1 harmonogram reczny, 2 AUTO, 3 MAN; obwody CO/CWU: Wylaczony/Eko/Harmonogram/Komfort
     val showSched = s.sched != null && (if (s.id == "kociol") curMode == 0 || curMode == 1 else curMode == 2)
     AbsentProbe(ui, readoutPids(s))
@@ -714,7 +714,7 @@ fun ScreenSettings(ui: Ui, s: ScreenDef) {
         // Wskazniki wg RE, ktorych kafel nie pokazuje (Kociol/CO/CWU/Bufor: wszystkie; Palnik i inne: od 6. oraz warunkowe Tlen/Spaliny/Tmax/Termostat); brak odczytu = "…"
         val ro = screenReadouts(ui, s, s.big == null || s.state != null)
         if (ro.isNotEmpty()) { for (r in ro) if (r.nodata) NoDataRow(r.label, r.value, ui.m.noDataBlinkMs) else RowItem(r.label, r.value) }   // wiersze same rysuja kreske; karta ma juz naglowek "Nastawy", wiec bez drugiego separatora "NASTAWY" (byl dubel)
-        // Wiersza "Tryb pracy" (wyl./eko/harmonogram/komfort, kociol: harmonogram/AUTO/MAN) tu NIE MA: tryb zmienia sie z klikanego kafelka zadanej na gorze (wlasciciel 2026-12-09); wiersz "Tryb pracy" reczny/pogodowy (0x2142) jest z modelu panelu i zostaje
+        // Wiersza "Tryb pracy" (wyl./eko/harmonogram/komfort, kociol: harmonogram/AUTO/MAN) tu NIE MA: tryb zmienia sie z klikanego kafelka zadanej na gorze (wlasciciel 2026-12-09); wiersz "Tryb pracy" reczny/pogodowy (co1.mode) jest z modelu panelu i zostaje
         if (showSched) RowItem("Harmonogram", "›") { ui.go("sched:" + s.sched) }
     })
 }
@@ -727,7 +727,7 @@ fun AbsentProbe(ui: Ui, pids: List<String>) {
     LaunchedEffect(key) {
         if (pids.isEmpty()) return@LaunchedEffect
         val got = HashSet<String>(); var tries = 0
-        while (true) { val rd = ui.src.read(pids); ReCache.put(ui.src, rd); got += rd.keys; val ab = ui.src.absent.value; val pending = pids.any { normPid(it) !in got && normPid(it) !in ab }; delay(if (pending && tries < 8) 1200L else 10000L); tries++ }
+        while (true) { val rd = ui.src.read(pids); ReCache.put(ui.src, rd); got += rd.keys; val ab = ui.src.absent.value; val pending = pids.any { it !in got && it !in ab }; delay(if (pending && tries < 8) 1200L else 10000L); tries++ }
     }
 }
 
@@ -764,8 +764,7 @@ fun ListView(ui: Ui, key: String, readOnly: Boolean = false, top: (@Composable C
                 if (r.kind == "chart") { val cd = chartDefs.values.first { it.label == r.label }; RowItem(r.label, "›", false, if (readOnly) null else { { ui.open(Dlg.Chart(cd.label, cd.pids)) } }); continue }
                 val pid = r.pid ?: continue
                 val cur = lv[pid]
-                val fac = ui.m.dispFactor(pid)
-                val shown = if (cur == null) "…" else r.options?.firstOrNull { it.v == Math.round(cur).toInt() }?.label ?: f1(cur * fac, if (ui.m.scale(pid) * fac < 1.0) 1 else 0)
+                val shown = if (cur == null) "…" else r.options?.firstOrNull { it.v == Math.round(cur).toInt() }?.label ?: f1(cur, if (ui.m.scale(pid) < 1.0) 1 else 0)
                 if (r.text) { val parts = CoName.partPids(pid); val nm = CoName.decode(parts.map { lv[it] })
                     RowItem(r.label, nm ?: "…", false, if (readOnly || nm == null) null else { { ui.open(Dlg.EditName(r, nm) { ws -> lv = lv + ws }) } }) }   // wartosc jako TEKST (3 x u32 BE); dotkniecie = okno edycji tekstu
                 else if (pid == CLEAR_ALARMS) RowItem(r.label, "›", false, if (readOnly) null else { { ui.open(Dlg.ClearAlarms) } })
@@ -820,8 +819,8 @@ fun ConfigView(ui: Ui) {
     }
 }
 
-/** "Wyczyść alarmy" w listach nastaw i konfiguracji: rozkaz kasujacy cala pamiec alarmow kotla, a nie ustawienie wl./wyl. (kociol sam zeruje 0x404E po wykonaniu). */
-const val CLEAR_ALARMS = "0x404E"
+/** "Wyczyść alarmy" w listach nastaw i konfiguracji: rozkaz kasujacy cala pamiec alarmow kotla, a nie ustawienie wl./wyl. (kociol sam zeruje konfiguracja.request_reset_alarm_memory po wykonaniu). */
+const val CLEAR_ALARMS = "konfiguracja.request_reset_alarm_memory"
 
 /** Ostatnio odczytane wartosci parametrow konfiguracji (dla okna edycji, gdy PID nie jest w zestawie "na zywo"). */
 object CfgCache { val m = HashMap<String, Double>() }
@@ -885,7 +884,7 @@ fun InfoView(ui: Ui) {
     Card("Informacje o programie") {
         RowItem("Aplikacja", "PelletCAN " + BuildConfig.VERSION_NAME); RowItem("Źródło danych", if (ui.src.isDemo) "demo (dane przykładowe)" else "urządzenie ESP")
         RowItem("Tryb", if (ui.full) "pełna kontrola" else "tylko odczyt"); RowItem("Poziom PIN", ui.level.toString())
-        // Ekran INFO panelu (RE, patrz InfoRe w Compat.kt): wersja panelu, nazwa modelu kotla (tabela 23 wg PID 0x0004), data nastepnego serwisu; wiersz pokazany dopiero po odczycie wartosci
+        // Ekran INFO panelu (RE, patrz InfoRe w Compat.kt): wersja panelu, nazwa modelu kotla (tabela 23 wg PID system.parameters_set_number), data nastepnego serwisu; wiersz pokazany dopiero po odczycie wartosci
         InfoRe.version(ui)?.let { RowItem("Oprogramowanie panelu", it) }
         InfoRe.model(ui)?.let { (name, red) -> RowItemV("Model kotła", name, false, null, if (red) Color(0xFFFF0000) else null) }
         InfoRe.serviceDate(ui)?.let { RowItem("Następny serwis", it) }
@@ -893,17 +892,17 @@ fun InfoView(ui: Ui) {
 }
 
 // Test wyjsc wg oryginalu (outputs_test.json, MEASURED): 22 wyjscia, przy kazdym trzy pola A (auto) / OFF / ON = zapis PID testowego 0/1/2;
-// ruszt i mieszacze: A / CLOSE / OPEN; dmuchawa i wentylator wyciagowy maja dodatkowo suwak mocy 0..100 (PID 0x2288 / 0x2298).
+// ruszt i mieszacze: A / CLOSE / OPEN; dmuchawa i wentylator wyciagowy maja dodatkowo suwak mocy 0..100 (PID test_wyjsc.blower_test_power / test_wyjsc.exhaust_fan_test_power).
 // Zapis tylko po stuknieciu przez uzytkownika (token z zapisem); aplikacja niczego nie wysyla sama.
 private data class OutRow(val label: String, val pid: String, val cmd: String = "OFF/ON", val power: String? = null)
 private val OUT_ROWS = listOf(
-    OutRow("Pompa CWU", "0x2296"), OutRow("Pompa cyrkulacyjna CWU", "0x374A"), OutRow("Pompa kotłowa", "0x2286"), OutRow("Pompa solarna", "0x311F"),
-    OutRow("Podajnik", "0x2259"), OutRow("Ruszt", "0x2279", "CLOSE/OPEN"), OutRow("Wymiennik", "0x2285"), OutRow("Zapalarka", "0x2284"), OutRow("Podajnik palnika", "0x2295"),
-    OutRow("Magazyn paliwa transport(1)", "0x351E"), OutRow("Magazyn paliwa podajnik(2)", "0x351F"),
-    OutRow("Dm. (dmuchawa)", "0x2283", power = "0x2288"), OutRow("WentWyc (wentylator wyciągowy)", "0x2293", power = "0x2298"),
-    OutRow("Pompa CO1", "0x229D"), OutRow("Pompa CO2", "0x229E"), OutRow("Pompa CO3", "0x229F"), OutRow("Pompa CO4", "0x22A0"),
-    OutRow("Mieszacz CO1", "0x214A", "CLOSE/OPEN"), OutRow("Mieszacz CO2", "0x214B", "CLOSE/OPEN"), OutRow("Mieszacz CO3", "0x214C", "CLOSE/OPEN"), OutRow("Mieszacz CO4", "0x214D", "CLOSE/OPEN"),
-    OutRow("Mieszacz powrotu", "0x216D", "CLOSE/OPEN"))
+    OutRow("Pompa CWU", "test_wyjsc.hw1_pump"), OutRow("Pompa cyrkulacyjna CWU", "test_wyjsc.hw1_circular_pump"), OutRow("Pompa kotłowa", "test_wyjsc.boiler_pump"), OutRow("Pompa solarna", "test_wyjsc.solar_pump"),
+    OutRow("Podajnik", "test_wyjsc.storage_feeder"), OutRow("Ruszt", "test_wyjsc.grate", "CLOSE/OPEN"), OutRow("Wymiennik", "test_wyjsc.exchanger_cleaner"), OutRow("Zapalarka", "test_wyjsc.igniter"), OutRow("Podajnik palnika", "test_wyjsc.feeder"),
+    OutRow("Magazyn paliwa transport(1)", "test_wyjsc.external_fuel_storage_motor_1"), OutRow("Magazyn paliwa podajnik(2)", "test_wyjsc.external_fuel_storage_motor_2"),
+    OutRow("Dm. (dmuchawa)", "test_wyjsc.blower", power = "test_wyjsc.blower_test_power"), OutRow("WentWyc (wentylator wyciągowy)", "test_wyjsc.exhaust_fan", power = "test_wyjsc.exhaust_fan_test_power"),
+    OutRow("Pompa CO1", "test_wyjsc.co1_pump"), OutRow("Pompa CO2", "test_wyjsc.co2_pump"), OutRow("Pompa CO3", "test_wyjsc.co3_pump"), OutRow("Pompa CO4", "test_wyjsc.co4_pump"),
+    OutRow("Mieszacz CO1", "test_wyjsc.co1_mixer", "CLOSE/OPEN"), OutRow("Mieszacz CO2", "test_wyjsc.co2_mixer", "CLOSE/OPEN"), OutRow("Mieszacz CO3", "test_wyjsc.co3_mixer", "CLOSE/OPEN"), OutRow("Mieszacz CO4", "test_wyjsc.co4_mixer", "CLOSE/OPEN"),
+    OutRow("Mieszacz powrotu", "test_wyjsc.boiler_return_mixer", "CLOSE/OPEN"))
 
 /** Przelacznik 3-polowy o stalej szerokosci (te same wymiary w kazdym wierszu): A (auto) / OFF / ON albo A / CLOSE / OPEN. */
 @Composable
@@ -923,15 +922,15 @@ private fun OutSegments(names: List<String>, cur: Int, onPick: (Int) -> Unit) {
 fun OutTestView(ui: Ui) {
     val scope = rememberCoroutineScope(); val sel = remember { mutableStateMapOf<String, Int>() }; val pw = remember { mutableStateMapOf<String, Float>() }
     fun send(pid: String, v: Double, onFail: () -> Unit = {}) { scope.launch { val e = ui.src.write(pid, v); if (e != null) { onFail(); ui.toast(e) } } }
-    val coN = ((ui.n("0x2105") ?: 4.0).toInt()).coerceIn(0, 4); val cwuOn = (ui.n("0x2106") ?: 1.0) != 0.0
+    val coN = ((ui.n("konfiguracja.heating_configuration") ?: 4.0).toInt()).coerceIn(0, 4); val cwuOn = (ui.n("konfiguracja.hot_water_configuration") ?: 1.0) != 0.0
     AbsentProbe(ui, OUT_ROWS.flatMap { listOfNotNull(it.pid, it.power) })   // wiersze/PID nieobecne w kotle znikaja
     // grupy wg ekranow panelu; obwody CO ponad liczbe z konfiguracji i CWU bez zbiornika sa ukryte
     fun visible(r: OutRow): Boolean { val m = Regex("CO([1-4])$").find(r.label); if (m != null) return m.groupValues[1].toInt() <= coN; return cwuOn || !r.label.contains("CWU") }
     val groups = listOf(
-        "Pompy" to listOf("0x2296", "0x374A", "0x2286", "0x311F", "0x229D", "0x229E", "0x229F", "0x22A0"),
-        "Palnik" to listOf("0x2259", "0x2279", "0x2285", "0x2284", "0x2295", "0x2283", "0x2293"),
-        "Magazyn paliwa" to listOf("0x351E", "0x351F"),
-        "Mieszacze" to listOf("0x214A", "0x214B", "0x214C", "0x214D", "0x216D"))
+        "Pompy" to listOf("test_wyjsc.hw1_pump", "test_wyjsc.hw1_circular_pump", "test_wyjsc.boiler_pump", "test_wyjsc.solar_pump", "test_wyjsc.co1_pump", "test_wyjsc.co2_pump", "test_wyjsc.co3_pump", "test_wyjsc.co4_pump"),
+        "Palnik" to listOf("test_wyjsc.storage_feeder", "test_wyjsc.grate", "test_wyjsc.exchanger_cleaner", "test_wyjsc.igniter", "test_wyjsc.feeder", "test_wyjsc.blower", "test_wyjsc.exhaust_fan"),
+        "Magazyn paliwa" to listOf("test_wyjsc.external_fuel_storage_motor_1", "test_wyjsc.external_fuel_storage_motor_2"),
+        "Mieszacze" to listOf("test_wyjsc.co1_mixer", "test_wyjsc.co2_mixer", "test_wyjsc.co3_mixer", "test_wyjsc.co4_mixer", "test_wyjsc.boiler_return_mixer"))
     for ((title, pids) in groups) {
         val rows = pids.mapNotNull { p -> OUT_ROWS.firstOrNull { it.pid == p } }.filter { visible(it) && !ui.gone(it.pid) }
         if (rows.isEmpty()) continue
@@ -944,7 +943,7 @@ fun OutTestView(ui: Ui) {
                         Column(Modifier.weight(1f).padding(end = 8.dp)) { Text(main, color = Txt, fontSize = 15.sp, maxLines = 2); if (sub != null) Text(sub, color = Mut, fontSize = 11.sp, maxLines = 1) }
                         OutSegments(names, cur) { i -> val old = cur; sel[r.pid] = i; send(r.pid, i.toDouble()) { sel[r.pid] = old } }
                     }
-                    if (r.power != null && !ui.gone(r.power)) { val p = r.power; val v = pw[p] ?: (if (p == "0x2288") 100f else 50f)
+                    if (r.power != null && !ui.gone(r.power)) { val p = r.power; val v = pw[p] ?: (if (p == "test_wyjsc.blower_test_power") 100f else 50f)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("Moc", color = Mut, fontSize = 12.sp, modifier = Modifier.width(40.dp))
                             Slider(v, { pw[p] = it }, valueRange = 0f..100f, onValueChangeFinished = { send(p, Math.round(pw[p] ?: v).toDouble()) }, modifier = Modifier.weight(1f))
@@ -1003,11 +1002,11 @@ fun Dialogs(ui: Ui, d: Dlg, close: () -> Unit) {
             AlertDialog(onDismissRequest = close, title = { Text("PIN poziomu") }, text = { Column { OutlinedTextField(pin, { pin = it }, singleLine = true, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)); if (err.isNotEmpty()) Text(err, color = Bad, fontSize = 13.sp) } },
                 confirmButton = { TextButton({ scope.launch { val level = BoilerAccess.unlock(pin); ui.toast(when { level > 0 -> "Poziom $level"; level == -1 -> "Opcje deweloperskie włączone"; level == -2 -> "Zbyt wiele prób - spróbuj za minutę"; else -> "Błędny PIN" }); if (level != 0 && level != -2) close() } }) { Text("OK") } }, dismissButton = { TextButton(close) { Text("Anuluj") } }) }
         is Dlg.Chart -> ChartDialog(ui, d, close)
-        is Dlg.Fuel -> { val fuelLive = ui.n("0x3601") ?: 0.0; var shown by remember { mutableStateOf<Double?>(null) }
-            val cap = (ui.n("0x3600") ?: 0.0).let { if (it > 0.0) it else 135.0 }; val res = ui.n("0x3603") ?: 0.0
-            val fuel = shown ?: fuelLive; val empty = FuelRe.reserve(if (shown == null) ui.n("0x3602") else null, fuel, res); val level = FuelRe.level(fuel, cap, empty)   // RE: ikona = px/29 (FuelRe); w oknie po lokalnej zmianie flaga 0x3602 jest nieaktualna, wiec liczymy starsza regula
-            // okno paliwa (wzor: panel Estyma): zbiornik z poziomem, suwak 0..pojemnosc (0x3600 z konfiguracji kotla), przyciski -15/-1/+1/+15 kg; kazda zmiana = zapis licznika 0x3601 przez modul (token z zapisem) z odczytem zwrotnym
-            fun commit(nv0: Double) { shown = nv0.coerceIn(0.0, cap) }   // jak w panelu: zmiana lokalna, zapis 0x3601 dopiero po OK
+        is Dlg.Fuel -> { val fuelLive = ui.n("statystyki.how_much_fuel_left_in_tank") ?: 0.0; var shown by remember { mutableStateOf<Double?>(null) }
+            val cap = (ui.n("konfiguracja.tank_capacity") ?: 0.0).let { if (it > 0.0) it else 135.0 }; val res = ui.n("konfiguracja.fuel_reserve") ?: 0.0
+            val fuel = shown ?: fuelLive; val empty = FuelRe.reserve(if (shown == null) ui.n("magazyn.is_fuel_reserve") else null, fuel, res); val level = FuelRe.level(fuel, cap, empty)   // RE: ikona = px/29 (FuelRe); w oknie po lokalnej zmianie flaga magazyn.is_fuel_reserve jest nieaktualna, wiec liczymy starsza regula
+            // okno paliwa (wzor: panel Estyma): zbiornik z poziomem, suwak 0..pojemnosc (konfiguracja.tank_capacity z konfiguracji kotla), przyciski -15/-1/+1/+15 kg; kazda zmiana = zapis licznika statystyki.how_much_fuel_left_in_tank przez modul (token z zapisem) z odczytem zwrotnym
+            fun commit(nv0: Double) { shown = nv0.coerceIn(0.0, cap) }   // jak w panelu: zmiana lokalna, zapis statystyki.how_much_fuel_left_in_tank dopiero po OK
             AlertDialog(onDismissRequest = close, text = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                     Text("Paliwo", color = Txt, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
@@ -1023,26 +1022,26 @@ fun Dialogs(ui: Ui, d: Dlg, close: () -> Unit) {
                         for ((lbl, dv) in listOf("−15" to -15.0, "−1" to -1.0, "+1" to 1.0, "+15" to 15.0)) OutlinedButton({ commit(fuel + dv) }, Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 2.dp)) { Text(lbl, fontSize = 16.sp, maxLines = 1, softWrap = false) }
                     }
                     Text("rezerwa " + f1(res, 0) + " kg (z konfiguracji kotła)", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
-                    // "Podaj paliwo" jak w panelu i na karcie HA (widget 0x2001adf8, MEASURED): dotkniecie ustawia 0x2259 = 2 (test podajnika zasobnika), dalej steruje kociol; licznik 0x2267 = czas podawania, ktory pozostal [s], odczyt co 1 s
+                    // "Podaj paliwo" jak w panelu i na karcie HA (widget 0x2001adf8, MEASURED): dotkniecie ustawia test_wyjsc.storage_feeder = 2 (test podajnika zasobnika), dalej steruje kociol; licznik palnik.storage_feeder_left_time_during_refueling = czas podawania, ktory pozostal [s], odczyt co 1 s
                     var feeding by remember { mutableStateOf(false) }; var feedLeft by remember { mutableStateOf<Int?>(null) }
-                    LaunchedEffect(feeding) { if (feeding) { val t0 = System.currentTimeMillis(); var seen = 0; while (true) { val n = ui.src.read(listOf("0x2267"))["0x2267"]; if (n != null) { feedLeft = Math.round(n).toInt(); if (n > seen) seen = Math.round(n).toInt() }
+                    LaunchedEffect(feeding) { if (feeding) { val t0 = System.currentTimeMillis(); var seen = 0; while (true) { val n = ui.src.read(listOf("palnik.storage_feeder_left_time_during_refueling"))["palnik.storage_feeder_left_time_during_refueling"]; if (n != null) { feedLeft = Math.round(n).toInt(); if (n > seen) seen = Math.round(n).toInt() }
                         val el = (System.currentTimeMillis() - t0) / 1000; if ((seen > 0 && n != null && n <= 0.0) || el > maxOf(seen, 30) + 10) break; delay(1000) }; feeding = false } }
-                    OutlinedButton({ if (!ui.full) ui.toast("Sterowanie wymaga tokenu z uprawnieniem zapisu") else scope.launch { val e = ui.src.write("0x2259", 2.0); if (e != null) ui.toast(e) else feeding = true } }, Modifier.fillMaxWidth().padding(top = 10.dp), enabled = !feeding) {
+                    OutlinedButton({ if (!ui.full) ui.toast("Sterowanie wymaga tokenu z uprawnieniem zapisu") else scope.launch { val e = ui.src.write("test_wyjsc.storage_feeder", 2.0); if (e != null) ui.toast(e) else feeding = true } }, Modifier.fillMaxWidth().padding(top = 10.dp), enabled = !feeding) {
                         Text(if (feeding) "Podawanie…" + (feedLeft?.let { " ${it}s" } ?: "") else "Podaj paliwo", fontSize = 15.sp, maxLines = 1)
                     }
                 }
-            }, confirmButton = { TextButton({ val nv = shown; if (nv == null) close() else scope.launch { val e = ui.src.write("0x3601", nv); if (e == null) { ui.toast("Zapisano"); close() } else ui.toast(e) } }) { Text("OK") } }, dismissButton = { TextButton(close) { Text("Anuluj") } }) }
-        is Dlg.Power -> { // okno Zasilanie jak w panelu: Kociol (przelacznik wl./wyl., wylaczenie z potwierdzeniem) + po wierszu trybow na kazdy obwod (CO 1..n: 0x2064.., CWU: 0x2014)
+            }, confirmButton = { TextButton({ val nv = shown; if (nv == null) close() else scope.launch { val e = ui.src.write("statystyki.how_much_fuel_left_in_tank", nv); if (e == null) { ui.toast("Zapisano"); close() } else ui.toast(e) } }) { Text("OK") } }, dismissButton = { TextButton(close) { Text("Anuluj") } }) }
+        is Dlg.Power -> { // okno Zasilanie jak w panelu: Kociol (przelacznik wl./wyl., wylaczenie z potwierdzeniem) + po wierszu trybow na kazdy obwod (CO 1..n, CWU)
             var confirmOff by remember { mutableStateOf(false) }
             val pendModes = remember { mutableStateMapOf<String, Int>() }; var pendPower by remember { mutableStateOf<Boolean?>(null) }   // jak w panelu: zmiany zbierane lokalnie, zapis dopiero po OK (zamkniecie okna = anulowanie)
-            val on = pendPower ?: ((ui.n("0x2005") ?: 0.0) > 0.0); val coN = ((ui.n("0x2105") ?: 1.0).toInt()).coerceIn(0, 4); val cwuOn = (ui.n("0x2106") ?: 0.0) != 0.0
-            AbsentProbe(ui, listOf("0x2005") + (1..coN).map { "0x" + (0x2064 + it - 1).toString(16).uppercase() } + (if (cwuOn) listOf("0x2014") else emptyList()))   // tryby obwodow nieobecne w kotle znikaja z okna
+            val on = pendPower ?: ((ui.n("kociol.on_off") ?: 0.0) > 0.0); val coN = ((ui.n("konfiguracja.heating_configuration") ?: 1.0).toInt()).coerceIn(0, 4); val cwuOn = (ui.n("konfiguracja.hot_water_configuration") ?: 0.0) != 0.0
+            AbsentProbe(ui, listOf("kociol.on_off") + (1..coN).map { "co$it.program" } + (if (cwuOn) listOf("cwu.program") else emptyList()))   // tryby obwodow nieobecne w kotle znikaja z okna
             fun setPower(want: Boolean) { pendPower = want }
             fun applyAll() { if (!ui.full) { ui.toast("Sterowanie wymaga tokenu z uprawnieniem zapisu"); close(); return }
-                scope.launch { var fail: String? = null; pendPower?.let { w -> if (w != ((ui.n("0x2005") ?: 0.0) > 0.0)) fail = ui.src.write("0x2005", if (w) 1.0 else 0.0) }
+                scope.launch { var fail: String? = null; pendPower?.let { w -> if (w != ((ui.n("kociol.on_off") ?: 0.0) > 0.0)) fail = ui.src.write("kociol.on_off", if (w) 1.0 else 0.0) }
                     for ((pid, v) in pendModes) if (fail == null) fail = ui.src.write(pid, v.toDouble())
                     ui.toast(fail ?: if (pendPower != null || pendModes.isNotEmpty()) "Zapisano" else ""); close() } }
-            if (confirmOff) AlertDialog(onDismissRequest = { confirmOff = false }, title = { Text("Wyłączyć kocioł?") }, text = { Text("Kocioł zostanie wyłączony (zasilanie 0x2005 = 0).") },
+            if (confirmOff) AlertDialog(onDismissRequest = { confirmOff = false }, title = { Text("Wyłączyć kocioł?") }, text = { Text("Kocioł zostanie wyłączony.") },
                 confirmButton = { TextButton({ confirmOff = false; setPower(false) }) { Text("Wyłącz") } }, dismissButton = { TextButton({ confirmOff = false }) { Text("Anuluj") } })
             @Composable fun modeRow(label: String, pid: String) {
                 val cur = pendModes[pid] ?: ui.n(pid)?.toInt()
@@ -1060,8 +1059,8 @@ fun Dialogs(ui: Ui, d: Dlg, close: () -> Unit) {
             AlertDialog(onDismissRequest = close, modifier = Modifier.fillMaxWidth(.95f), properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false), title = { Text("Zasilanie") }, text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) { Text("Kocioł", color = Txt, fontSize = 16.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f)); Switch(checked = on, onCheckedChange = { want -> if (want) setPower(true) else confirmOff = true }) }
-                    for (i in 1..coN) { if (ui.gone("0x" + (0x2064 + i - 1).toString(16).uppercase())) continue; HorizontalDivider(color = Line, modifier = Modifier.padding(top = 6.dp)); modeRow(if (coN > 1) "Ogrzewanie $i" else "Ogrzewanie", "0x" + (0x2064 + i - 1).toString(16).uppercase()) }
-                    if (cwuOn && !ui.gone("0x2014")) { HorizontalDivider(color = Line, modifier = Modifier.padding(top = 6.dp)); modeRow("Woda użytkowa", "0x2014") }
+                    for (i in 1..coN) { if (ui.gone("co$i.program")) continue; HorizontalDivider(color = Line, modifier = Modifier.padding(top = 6.dp)); modeRow(if (coN > 1) "Ogrzewanie $i" else "Ogrzewanie", "co$i.program") }
+                    if (cwuOn && !ui.gone("cwu.program")) { HorizontalDivider(color = Line, modifier = Modifier.padding(top = 6.dp)); modeRow("Woda użytkowa", "cwu.program") }
                 }
             }, confirmButton = { TextButton({ applyAll() }) { Text("OK") } }, dismissButton = { TextButton(close) { Text("Anuluj") } }) }
         is Dlg.Mode -> { AlertDialog(onDismissRequest = close, title = { Text("Dostęp ESP") }, text = { Text("ESP pracuje w trybie Full. Uprawnienia zapisu są kontrolowane lokalnie przez poziom dostępu aplikacji oraz walidację modelu urządzenia.") }, confirmButton = { TextButton(close) { Text("OK") } }) }
@@ -1251,26 +1250,26 @@ fun ModuleView(ui: Ui) {
     }
 }
 
-/** Wiersz menu panelu "Jezyk (Language)", poziom 1 (PID 0x0003, 8 jezykow; panel przelacza cyklicznie). Zapis po wyborze i OK; indeks jezyka = INFERENCE (kolejnosc tablic tekstow PL EN LT SK CZ ES RO EST). */
+/** Wiersz menu panelu "Jezyk (Language)", poziom 1 (PID system.language, 8 jezykow; panel przelacza cyklicznie). Zapis po wyborze i OK; indeks jezyka = INFERENCE (kolejnosc tablic tekstow PL EN LT SK CZ ES RO EST). */
 @Composable
 fun LanguageRow(ui: Ui) {
     var cur by remember { mutableStateOf<Int?>(null) }; var open by remember { mutableStateOf(false) }; var err by remember { mutableStateOf("") }; val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) { cur = ui.src.read(listOf("0x0003"))["0x0003"]?.let { Math.round(it).toInt() } }
-    if (ui.gone("0x0003")) return
+    LaunchedEffect(Unit) { cur = ui.src.read(listOf("system.language"))["system.language"]?.let { Math.round(it).toInt() } }
+    if (ui.gone("system.language")) return
     Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(enabled = cur != null) { open = true }.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text("Język (Language)", color = Txt, fontSize = 15.sp, modifier = Modifier.weight(1f)); Text(cur?.let { PANEL_LANGUAGES.getOrNull(it) ?: it.toString() } ?: "…", color = Mut, fontSize = 13.sp)
     }
-    if (open) ChooseDialog("Język (Language)", PANEL_LANGUAGES.mapIndexed { i, n -> Opt(i, n) }, cur, err, { open = false }) { v -> scope.launch { val e = ui.src.write("0x0003", v.toDouble()); if (e == null) { cur = v; open = false } else err = e } }
+    if (open) ChooseDialog("Język (Language)", PANEL_LANGUAGES.mapIndexed { i, n -> Opt(i, n) }, cur, err, { open = false }) { v -> scope.launch { val e = ui.src.write("system.language", v.toDouble()); if (e == null) { cur = v; open = false } else err = e } }
 }
 
-/** Wiersz menu panelu "Alarm dźwiękowy" (przełącznik, PID 0x3506, poziom 1). */
+/** Wiersz menu panelu "Alarm dźwiękowy" (przełącznik, PID system.sound_alarm_activation, poziom 1). */
 @Composable
 fun BeepRow(ui: Ui) {
     var on by remember { mutableStateOf<Boolean?>(null) }; val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) { on = ui.src.read(listOf("0x3506"))["0x3506"]?.let { it != 0.0 } }
-    if (ui.gone("0x3506")) return
+    LaunchedEffect(Unit) { on = ui.src.read(listOf("system.sound_alarm_activation"))["system.sound_alarm_activation"]?.let { it != 0.0 } }
+    if (ui.gone("system.sound_alarm_activation")) return
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text("Alarm dźwiękowy", color = Txt, fontSize = 15.sp, modifier = Modifier.weight(1f))
-        Switch(on == true, { v -> scope.launch { val e = ui.src.write("0x3506", if (v) 1.0 else 0.0); if (e == null) on = v else ui.toast(e) } }, enabled = on != null)
+        Switch(on == true, { v -> scope.launch { val e = ui.src.write("system.sound_alarm_activation", if (v) 1.0 else 0.0); if (e == null) on = v else ui.toast(e) } }, enabled = on != null)
     }
 }

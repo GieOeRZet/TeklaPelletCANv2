@@ -18,12 +18,12 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
 // Wiersze-wykresy list NASTAW (RE; jak karty HA): Kociol idx 3 "Wentylator wspomagajacy [%]" (exh. fan char. 1..5) i Palnik idx 5 "Moc dmuchawy modulacja [%]" (blower char. 1..5 = krzywa modulacji dmuchawy,
-// HARD: raw-BIN trace MULTIPASS-15 A2: wykres 0x48520, punkty 0x4A..0x4E -> 0x2261..0x2265; w emulatorze panelu okno sie nie otwiera, wlaczone decyzja wlasciciela 2026-12-09).
+// HARD: raw-BIN trace MULTIPASS-15 A2: wykres 0x48520, punkty 0x4A..0x4E -> palnik.blower_char_1..5; w emulatorze panelu okno sie nie otwiera, wlaczone decyzja wlasciciela 2026-12-09).
 // 5 punktow przy mocy kotla 20/40/60/80/100 %; wartosc 0..100, zapis zmienionych PID-ow dopiero po OK (token z zapisem).
 class ChartDef(val label: String, val level: Int, val pids: List<String>)
 val CHART_ROWS: Map<String, Map<Int, ChartDef>> = mapOf(
-    "0x00|KOCIOL|inst1" to mapOf(3 to ChartDef("Wentylator wspomagający [%]", 1, listOf("0x2268", "0x226E", "0x226F", "0x2275", "0x227A"))),
-    "0x0A|PALNIK|inst1" to mapOf(5 to ChartDef("Moc dmuchawy modulacja [%]", 1, listOf("0x2261", "0x2262", "0x2263", "0x2264", "0x2265"))),
+    "0x00|KOCIOL|inst1" to mapOf(3 to ChartDef("Wentylator wspomagający [%]", 1, listOf("palnik.exh_fan_char_1", "palnik.exh_fan_char_2", "palnik.exh_fan_char_3", "palnik.exh_fan_char_4", "palnik.exh_fan_char_5"))),
+    "0x0A|PALNIK|inst1" to mapOf(5 to ChartDef("Moc dmuchawy modulacja [%]", 1, listOf("palnik.blower_char_1", "palnik.blower_char_2", "palnik.blower_char_3", "palnik.blower_char_4", "palnik.blower_char_5"))),
 )
 
 @Composable

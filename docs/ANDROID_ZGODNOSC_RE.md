@@ -27,7 +27,7 @@ Zasada: poziom 0 zawsze, po PIN-ie dochodza grupy "poziom N" (kolejnosc RE jest 
 | Kaskada (9) | wszystkie | w RE suwak z liczbami (enum "slider") | POPRAWIONO: dotad okno radio, teraz suwak (`enumSlider`); dotyczy tez Palnik "Czas wygaszania", "Liczba czyszczen rusztu" |
 | Palnik (28) | wszystkie, poziomy 0/1/2 | slider; wiersz "Moc dmuchawy modulacja" (0x2254, PM_LIVE) = okno charakterystyki 5 punktow 0x2261..0x2265 (2026-12-09, `ChartDialog.kt`; jak Kociol "Wentylator wspomagajacy" 0x2268/0x226E/0x226F/0x2275/0x227A) | |
 | Konfiguracja (26, 25 z etykieta) | 0x299D bez etykiety (L2) pominiety (OPEN) | przelaczniki w wierszu; 0x3500 BIG/STD i 0x3502 STD/MINI = radio | POPRAWIONO: byly przelacznikami; 0x3747 (kalibracja czujnika zew., skala 0.1) mial okno 5-25 z krokiem 1 i wartosc w calkach: teraz skala x0.1, -3.0..3.0 |
-| Statystyki (13, tylko odczyt) | wszystkie | - | POPRAWIONO: "Sredni tlen 30/50/70/90 %" (0x3613..16) panel pokazuje raw/10 z 1 miejscem (MEASURED list_scales), model aplikacji ma skale 1 -> `DISPLAY_FACTOR` w `Compat.kt` (wygasa, gdy model dostanie skale) |
+| Statystyki (13, tylko odczyt) | wszystkie | - | POPRAWIONO: "Sredni tlen 30/50/70/90 %" (0x3613..16) panel pokazuje raw/10 z 1 miejscem (MEASURED list_scales), od przejscia na nazwy parametrow modul podaje wartosc juz przeliczona, a skala 0.1 jest w danych aplikacji (`tools/gen_client_data.py`) |
 
 Wartosc niedostepna z modulu w listach i Konfiguracji = "…". Na kaflach glownych brak odczytu = "--" (istniejaca konwencja, nie zmieniana).
 
@@ -66,7 +66,7 @@ Przelaczniki 0/1 w wierszach list (SwitchRow) zapisuja od razu po dotknieciu - w
 
 ## 6. Dane zrodlowe do poprawy (poza android/**)
 1. **ESP / generator**: `tools/gen_esp_tables.py` bierze skale tylko z `panel_write.encoding`; dla CO3/CO4 `panel_write` jest puste, wiec 0x2034, 0x2035, 0x204A, 0x204B, 0x22BF, 0x22C0, 0x22C3, 0x22C4 dostaja `WE_PLAIN, 1.0` (w `esp/.../gen/model_pids.inc`), a model aplikacji i RE (list_scales MEASURED, `format.scale` = 0.1) maja 0.1. Skutek: modul oddaje/przyjmuje dla CO3/CO4 liczby 10x wieksze niz aplikacja zaklada (komfort, eko, histereza, kalibracja). Poprawka: gdy brak `panel_write`, uzyc `format.scale` (WE_SCALED) - po stronie generatora/ESP.
-2. `data/device_model.json` -> `format` dla 0x3613..0x3616: `scale: null, decimals: 1`; ratios RE 0.1. Najlepiej nadac `scale: 0.1` w analizie (wtedy `DISPLAY_FACTOR` w aplikacji przestaje dzialac automatycznie).
+2. `data/device_model.json` -> `format` dla 0x3613..0x3616: `scale: null, decimals: 1`; ratios RE 0.1. Najlepiej nadac `scale: 0.1` w analizie.
 3. `app.json`: kv Kociola "Energia" ma PID 0x3628, a RE card_bindings wiaze etykiete z 0x3629 (typ pomiaru energii); karta classic uzywa 0x3628 != 0. ZAMKNIETE 2026-12-09 (MEASURED w emulatorze: wiersz "Energia lacznie [kWh]" jest widoczny wg typu licznika `0x3629` != 0, a nie wg wartosci `0x3628`; `0x3629=2` i `0x3628=0` -> "=0" widoczne, `0x3629=0` i `0x3628=12345` -> ukryte): karty i aplikacja warunkuja po 0x3629, wartosc z 0x3628; test `tools/card_dev/energia_click.js`.
 4. `app.json` `config` nie niesie pola `dialog` (radio/slider); aplikacja rozpoznaje przelacznik 0/1 po etykiecie opcji "Wylaczone".
 
@@ -104,5 +104,5 @@ Zrodla (przeczytane w calosci): `docs/DANE_MODEL_ZMIANY_2026-12-08.md` (pkt 3-5)
 | MAGAZYN | "Czujnik poziomu" (0x3524) i "Czujnik rezerwy" (0x352A) jako kropka szara (0) / zielona (!= 0) zamiast liczby; rezerwa tylko gdy 0x3529 != 0 | FACT-STATIC / MEASURED (bm29 / bm30) |
 | MAGAZYN podajniki 0x3522/3 | bez zmian: wskaznik na dolnym pasku kafla (wygaszony slad, gdy 0) - istniejaca decyzja wygladu (`IndicatorMemory`) | ROZBIEZNY (swiadomie), RE: widoczne tylko gdy != 0 |
 **Mechanizm odczytu (zmiana przekrojowa).** `/api/state` niesie tylko zestaw "na zywo"; PID-y spoza niego (0x3171-4, 0x2211, 0x2281, 0x351A, 0x200A-C, 0x3529, 0x0004, 0x3718, a takze dotad 0x2280/0x2115/0x299D...) czytal `AbsentProbe`, ale wyniki odrzucal, wiec wskazniki z nich pokazywaly "…". Teraz `AbsentProbe` zapisuje wyniki do `ReCache` (RAM), a wskazniki ekranow (`kvVisible`, `kvText`, `screenReadouts`) czytaja `ui.rn(pid)` = dane na zywo, a gdy ich brak - `ReCache`. Dane na zywo maja pierwszenstwo.
-**Demo:** `DemoSource` mnozy 0x3171-3 x 10 (jak surowa odpowiedz modulu); wstrzykiwanie do zrzutow CI jest surowe (`--es inject "0x3171=551"`).
-**OPEN:** temperatura MASTER i wymagana temp. slave w Kaskadzie (aplikacja ich nie ma); wiersz radiowy na Pulpicie (wciaz do decyzji); `5xx` klucze: po przejsciu na API kluczy zniknie dzielenie /10 i `DC_PIDS`; okres migania w ms niezmierzony.
+**Demo:** wstrzykiwanie do zrzutow CI po nazwie i w jednostkach z ekranu (`--es inject "bufor.t1_measured_temperature=55.1"`).
+**OPEN:** temperatura MASTER i wymagana temp. slave w Kaskadzie (aplikacja ich nie ma); wiersz radiowy na Pulpicie (wciaz do decyzji); okres migania w ms niezmierzony.

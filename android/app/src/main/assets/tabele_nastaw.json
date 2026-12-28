@@ -1,6 +1,6 @@
 {
  "zrodlo": "Tekla, 'Tabele nastaw kotlow serii BIO', 02/2025, str. 6-14 (PDF teklakotly.pl; przepisane recznie, sprawdzone iloczynem czas*kg/h)",
- "procedura": "Wazenie paliwa przy kotle OFF: podawanie 600 s (10 min), zwazyc paliwo [kg] i pomnozyc x6 = test wydajnosci [kg/h]; z tabeli odczytac 'Wyliczony czas podawania' [s] i wpisac w Podawanie max (kociol: Palnik/Serwis/Podawanie max, rejestr 0x2257, zapis w 0.1 s). Tabele przyjeto dla peletu 6 mm.",
+ "procedura": "Wazenie paliwa przy kotle OFF: podawanie 600 s (10 min), zwazyc paliwo [kg] i pomnozyc x6 = test wydajnosci [kg/h]; z tabeli odczytac 'Wyliczony czas podawania' [s] i wpisac w Podawanie max (kociol: Palnik/Serwis/Podawanie max, parametr palnik.max_feeding, zapis w 0.1 s). Tabele przyjeto dla peletu 6 mm.",
  "kody_kotla": {
   "10": {
    "nazwa": "Bio Compact 10kW",

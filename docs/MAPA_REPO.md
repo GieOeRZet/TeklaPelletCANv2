@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3539 (dokumentów: 656, pozostałych: 2883).
+Pliki: 3540 (dokumentów: 656, pozostałych: 2884).
 
 ## Dokumenty (.md, .txt)
 
@@ -761,7 +761,7 @@ Pliki: 3539 (dokumentów: 656, pozostałych: 2883).
 | `KARTA_MODERN.md` | Karta HA "Modern Glass" (`custom:pelletcan-modern-card`) | 7 KB |
 | `KARTA_MODERN_ZGODNOSC.md` | Karta modern: tabela zgodnosci z RE / karta classic | 15 KB |
 | `KARTA_POKRYCIE_RE.md` | Karta classic: pokrycie danych RE (element z inwentarza -> jest / brak / rozbiezny) | 31 KB |
-| `KLUCZE_ZAMIAST_PID.md` | Klucze zamiast PID-ów (decyzja właściciela 2026-12-07) | 20 KB |
+| `KLUCZE_ZAMIAST_PID.md` | Klucze zamiast PID-ów (decyzja właściciela 2026-12-07) | 22 KB |
 | `MAPA_REPO.md` | Mapa repozytorium (generowana: `python3 tools/gen_repo_map.py`) | (ta mapa) |
 | `OBSLUGA_INT_MCP2515.md` | Obsluga przerwania INT i diagnostyki MCP2515 (firmware ESP) | 6 KB |
 | `PARAMETRY_NIEOBECNE.md` | Parametry nieobecne w kotle (ABSENT) - opis dla klientów | 6 KB |
@@ -928,7 +928,7 @@ Pliki: 3539 (dokumentów: 656, pozostałych: 2883).
 
 | plik | tytuł | rozmiar |
 |---|---|---|
-| `README.md` | tools | 861 B |
+| `README.md` | tools | 1 KB |
 
 ### `tools/card_dev/`
 
@@ -979,7 +979,7 @@ Pliki: 3539 (dokumentów: 656, pozostałych: 2883).
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
-| `android/app` | 201 | 1052 KB | .png ×166, .kt ×19, .json ×5, .xml ×4 |
+| `android/app` | 201 | 1080 KB | .png ×166, .kt ×19, .json ×5, .xml ×4 |
 | `android_next` | 6 | 2 KB | (bez) ×2, .kts ×2, .properties ×1, .sh ×1 |
 | `android_next/app` | 38 | 494 KB | .kt ×28, .xml ×7, .kts ×1, .pro ×1 |
 | `archiwum_v1` | 2 | 2 KB | (bez) ×1, .json ×1 |
@@ -1005,7 +1005,7 @@ Pliki: 3539 (dokumentów: 656, pozostałych: 2883).
 | `archiwum_v1/web/img` | 194 | 1038 KB | .png ×190, .webp ×3, .svg ×1 |
 | `archiwum_v1/web/js` | 7 | 123 KB | .js ×7 |
 | `archiwum_v1/web/test` | 8 | 71 KB | .js ×5, .html ×1, .py ×1, .json ×1 |
-| `custom_components/pelletcan` | 444 | 2145 KB | .png ×394, .json ×27, .py ×16, .woff2 ×2 |
+| `custom_components/pelletcan` | 444 | 2192 KB | .png ×394, .json ×27, .py ×16, .woff2 ×2 |
 | `data` | 7 | 713 KB | .json ×7 |
 | `docs` | 1 | 852 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
@@ -1022,14 +1022,14 @@ Pliki: 3539 (dokumentów: 656, pozostałych: 2883).
 | `docs/zrzuty_www_lite` | 9 | 3286 KB | .png ×9 |
 | `esp` | 2 | 1 KB | .csv ×1, .defaults ×1 |
 | `esp/components` | 20 | 179 KB | .hpp ×13, .inc ×4, .cpp ×2, .sh ×1 |
-| `esp/main` | 18 | 139 KB | .cpp ×8, .hpp ×8, .yml ×1, .gz ×1 |
-| `tools` | 26 | 151 KB | .py ×21, .sh ×4, .yml ×1 |
+| `esp/main` | 18 | 140 KB | .cpp ×8, .hpp ×8, .yml ×1, .gz ×1 |
+| `tools` | 27 | 155 KB | .py ×22, .sh ×4, .yml ×1 |
 | `tools/bg_base` | 3 | 31 KB | .webp ×2, .png ×1 |
-| `tools/card_dev` | 63 | 175 KB | .json ×28, .js ×22, .py ×11, .html ×2 |
+| `tools/card_dev` | 63 | 219 KB | .json ×28, .js ×22, .py ×11, .html ×2 |
 | `tools/mock` | 6 | 54 KB | .js ×2, .json ×2, (bez) ×1, .py ×1 |
-| `tools/test` | 5 | 33 KB | .py ×4, .js ×1 |
+| `tools/test` | 5 | 35 KB | .py ×4, .js ×1 |
 | `ui/assets` | 156 | 259 KB | .png ×156 |
 | `ui/gen` | 2 | 123 KB | .json ×2 |
-| `ui/lite` | 6 | 177 KB | .js ×3, .html ×2, .css ×1 |
+| `ui/lite` | 6 | 190 KB | .js ×3, .html ×2, .css ×1 |
 | `versions` | 3 | 21 B | (bez) ×3 |
 | `web_installer` | 1 | 9 KB | .html ×1 |

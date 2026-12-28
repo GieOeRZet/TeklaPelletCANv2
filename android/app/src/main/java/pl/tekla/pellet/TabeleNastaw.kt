@@ -25,7 +25,7 @@ class TabModel(val name: String, val alt: List<String>, val page: Int, val kgh: 
     val title: String get() = name + (if (alt.isNotEmpty()) " / " + alt.joinToString(" / ") else "")
 }
 class TabGroup(val name: String, val models: List<TabModel>)
-class TabData(val groups: List<TabGroup>, val codes: Map<String, Pair<String, String?>>)   // codes: kod z rejestru 0x0004 -> (nazwa z katalogu panelu, model z tabel albo null)
+class TabData(val groups: List<TabGroup>, val codes: Map<String, Pair<String, String?>>)   // codes: kod z parametru system.parameters_set_number -> (nazwa z katalogu panelu, model z tabel albo null)
 
 fun loadTabele(ctx: android.content.Context): TabData {
     val j = JSONObject(ctx.assets.open("tabele_nastaw.json").bufferedReader().use { it.readText() })
@@ -75,23 +75,23 @@ fun TabeleNastawView(ui: Ui) {
     val g = groups[gi.coerceIn(0, groups.lastIndex)]; val m = g.models[mi.coerceIn(0, g.models.lastIndex)]
     var kg by rememberSaveable { mutableStateOf("") }; var kgh by rememberSaveable { mutableStateOf("") }   // dwa pola: waga z 10 min [kg] (x6) i wynik [kg/h]; zmiana jednego przelicza drugie
     val x = parseNum(kgh)
-    // Typ kotla z rejestru 0x0004 ("Parameters set Number", katalog 23 modeli panelu): gdy da sie dopasowac do tabel, model wybiera sie sam (mozna zmienic recznie)
+    // Typ kotla z parametru system.parameters_set_number ("Parameters set Number", katalog 23 modeli panelu): gdy da sie dopasowac do tabel, model wybiera sie sam (mozna zmienic recznie)
     var detected by rememberSaveable { mutableStateOf<String?>(null) }; var autoDone by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         if (autoDone) return@LaunchedEffect
-        val v = try { ui.src.read(listOf("0x0004"))["0x0004"] } catch (e: Exception) { null }; autoDone = true
+        val v = try { ui.src.read(listOf("system.parameters_set_number"))["system.parameters_set_number"] } catch (e: Exception) { null }; autoDone = true
         val code = v?.let { Math.round(it).toInt().toString() }; val e = code?.let { data.codes[it] } ?: return@LaunchedEffect
         detected = e.first + (if (e.second == null) " (brak odpowiednika w tabelach – wybierz model ręcznie)" else "")
         if (e.second != null) groups.forEachIndexed { a, gr -> gr.models.forEachIndexed { b, mo -> if (mo.name == e.second) { gi = a; mi = b } } }
     }
-    // Aktualne nastawy w kotle (tylko odczyt): "Podawanie max" 0x2257 [s] i "Test wydajnosci" 0x2272 [kg/h] - skale 0,1 z modelu (RE: presety "Max Feeding [s]" w 0,1 s, "Feeder rate [dkg/h]")
+    // Aktualne nastawy w kotle (tylko odczyt): "Podawanie max" palnik.max_feeding [s] i "Test wydajnosci" palnik.feeder_rate [kg/h] - skale 0,1 z modelu (RE: presety "Max Feeding [s]" w 0,1 s, "Feeder rate [dkg/h]")
     var boilerFeed by remember { mutableStateOf<Double?>(null) }; var boilerRate by remember { mutableStateOf<Double?>(null) }
-    LaunchedEffect(Unit) { val r = try { ui.src.read(listOf("0x2257", "0x2272")) } catch (e: Exception) { emptyMap() }; boilerFeed = r["0x2257"]; boilerRate = r["0x2272"] }
+    LaunchedEffect(Unit) { val r = try { ui.src.read(listOf("palnik.max_feeding", "palnik.feeder_rate")) } catch (e: Exception) { emptyMap() }; boilerFeed = r["palnik.max_feeding"]; boilerRate = r["palnik.feeder_rate"] }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Card("KOCIOŁ") {
             PickerRow("Typ kotła", g.name, groups.map { it.name }) { gi = it; mi = 0 }
             PickerRow("Model", m.title, g.models.map { it.title }) { mi = it }
-            if (detected != null) Text("Z kotła (rejestr 0x0004): " + detected, color = Mut, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp, bottom = 6.dp))
+            if (detected != null) Text("Z kotła: " + detected, color = Mut, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp, bottom = 6.dp))
         }
         Card("KALKULATOR CZASU PODAWANIA") {
             Text("Kocioł wyłączony (OFF): podawanie z zasobnika 600 s (10 min), zważ paliwo i wpisz poniżej.", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(bottom = 6.dp))

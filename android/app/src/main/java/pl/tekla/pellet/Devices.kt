@@ -45,7 +45,8 @@ object DeviceStore {
     }
     fun active(c: Context): String? = prefs(c).getString("active", null)
     fun setActive(c: Context, id: String?) { prefs(c).edit().putString("active", id).apply() }
-    fun cacheGet(c: Context, id: String): Map<String, Double> = try { val o = JSONObject(prefs(c).getString("cache_$id", "{}") ?: "{}"); o.keys().asSequence().associateWith { o.getDouble(it) } } catch (e: Exception) { emptyMap() }
+    fun cacheGet(c: Context, id: String): Map<String, Double> = try { val o = JSONObject(prefs(c).getString("cache_$id", "{}") ?: "{}"); o.keys().asSequence().filter { "." in it }.associateWith { o.getDouble(it) } }   // tylko nazwy parametrow (starsza aplikacja zapisywala numery)
+        catch (e: Exception) { emptyMap() }
     fun cachePut(c: Context, id: String, m: Map<String, Double>) { val o = JSONObject(); for ((k, v) in m) if (!v.isNaN()) o.put(k, v); prefs(c).edit().putString("cache_$id", o.toString()).apply() }
 }
 

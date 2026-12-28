@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Dane kart HA pod nazwami parametrow (docs/KLUCZE_ZAMIAST_PID.md, etap 3): zamienia numery rejestrow na klucze ze slownika data/keys.json.
-www/app.json i www/model.min.json powstaja z ui/gen/, a www/rules.json i www/model.json sa tlumaczone w miejscu (gen_card_rules.py zapisuje reguly po numerach i na koncu wola ten skrypt; ponowne uruchomienie niczego nie zmienia).
+"""Dane klientow (karty HA i Android) pod nazwami parametrow (docs/KLUCZE_ZAMIAST_PID.md, etapy 3 i 4): zamienia numery rejestrow na klucze ze slownika data/keys.json.
+Zrodla z numerami to ui/gen/app.json i ui/gen/model.min.json; stad powstaja kopie w www/ kart i w assets/ Androida (portal WWW sklada tools/build_lite.py). www/rules.json i www/model.json sa tlumaczone w miejscu (gen_card_rules.py zapisuje reguly po numerach i na koncu wola ten skrypt; ponowne uruchomienie niczego nie zmienia).
 Wartosci pod nazwami sa juz w jednostkach z ekranu, wiec z regul znika przelicznik surowego odczytu (`k`), a statystyki tlenu dostaja skale 0.1 (jedno miejsce po przecinku).
 Uzycie: python3 tools/gen_client_data.py [--check]   (--check: kod wyjscia 1, gdy pliki sa nieaktualne)"""
 import json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WWW = os.path.join(ROOT, "custom_components", "pelletcan", "www")
+ANDROID = os.path.join(ROOT, "android", "app", "src", "main", "assets")
 PID = re.compile(r"\b0x[0-9A-Fa-f]{4}\b")
 
 
@@ -39,19 +40,22 @@ def model_min():
 
 
 def main():
-    key, mm = key_map(), model_min()
-    out = {"app.json": translate(load("ui", "gen", "app.json"), key), "model.min.json": mm,
-           "model.json": translate(load(WWW, "model.json"), key),
-           "rules.json": drop_raw_scale(translate(load(WWW, "rules.json"), key))}
-    stale = []
-    for name, data in out.items():
-        text, path = json.dumps(data, ensure_ascii=False, separators=(",", ":")), os.path.join(WWW, name)
+    key, app, mm = key_map(), translate(load("ui", "gen", "app.json"), key_map()), model_min()
+    out = {(WWW, "app.json"): app, (WWW, "model.min.json"): mm, (ANDROID, "app.json"): app, (ANDROID, "model.min.json"): mm,
+           (WWW, "model.json"): translate(load(WWW, "model.json"), key),
+           (WWW, "rules.json"): drop_raw_scale(translate(load(WWW, "rules.json"), key))}
+    out = {k: json.dumps(v, ensure_ascii=False, separators=(",", ":")) for k, v in out.items()}
+    for name, text in out.items():
         left = PID.search(text)
-        if left: sys.exit("%s: numer %s nie ma nazwy w data/keys.json" % (name, left.group(0)))
-        if open(path, encoding="utf-8").read() != text:
-            stale.append(name)
+        if left: sys.exit("%s: numer %s nie ma nazwy w data/keys.json" % (name[1], left.group(0)))
+    out[(ANDROID, "keymap.json")] = open(os.path.join(ROOT, "custom_components", "pelletcan", "keymap.json"), encoding="utf-8").read()   # numery dla modulow ze starszym slownikiem (do etapu 5)
+    stale = []
+    for (folder, name), text in out.items():
+        path = os.path.join(folder, name)
+        if not os.path.exists(path) or open(path, encoding="utf-8").read() != text:
+            stale.append(os.path.relpath(path, ROOT))
             if "--check" not in sys.argv: open(path, "w", encoding="utf-8").write(text)
-    print("dane kart:", ("nieaktualne: " if "--check" in sys.argv else "zapisane: ") + ", ".join(stale) if stale else "aktualne")
+    print("dane klientow:", ("nieaktualne: " if "--check" in sys.argv else "zapisane: ") + ", ".join(stale) if stale else "aktualne")
     if stale and "--check" in sys.argv: sys.exit(1)
 
 

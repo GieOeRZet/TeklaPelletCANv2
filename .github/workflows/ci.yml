@@ -54,7 +54,8 @@ jobs:
           node --check custom_components/pelletcan/www/pelletcan-classic-card.js
           node --check custom_components/pelletcan/www/pelletcan-modern-card.js
           W=custom_components/pelletcan/www
-          cmp ui/gen/app.json $W/app.json && cmp ui/gen/model.min.json $W/model.min.json && cmp data/access_levels.json $W/access_levels.json && diff -rq ui/assets/ic $W/ic
+          python3 tools/gen_client_data.py --check   # dane kart i Androida pod nazwami parametrow
+          cmp data/access_levels.json $W/access_levels.json && diff -rq ui/assets/ic $W/ic
       - name: Testy rdzenia (natywne)
         run: |
           sh esp/components/tekla_core/test/run.sh
@@ -194,10 +195,9 @@ jobs:
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.9" }
-      - name: Spojnosc zasobow Androida z WWW (app.json, model, ikony)
+      - name: Spojnosc zasobow Androida (dane pod nazwami parametrow, ikony)
         run: |
-          cmp ui/gen/app.json android/app/src/main/assets/app.json
-          cmp ui/gen/model.min.json android/app/src/main/assets/model.min.json
+          python3 tools/gen_client_data.py --check
           diff -rq ui/assets/ic android/app/src/main/assets/ic
       - name: Kompilacja aplikacji (debug APK)
         working-directory: android
