@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3531 (dokumentów: 655, pozostałych: 2876).
+Pliki: 3535 (dokumentów: 657, pozostałych: 2878).
 
 ## Dokumenty (.md, .txt)
 
@@ -738,7 +738,7 @@ Pliki: 3531 (dokumentów: 655, pozostałych: 2876).
 | `ANDROID_MODERN_GLASS.md` | Android — Modern Glass / Home | 5 KB |
 | `ANDROID_ZGODNOSC_RE.md` | Aplikacja Android: zgodnosc z panelem Estyma FW2213TK (RE) | 16 KB |
 | `API_ESP.md` | API modułu ESP (REST + WebSocket) - referencja zgodna z kodem | 29 KB |
-| `AUDYT_3x3_2026-12-28.md` | Audyt 3×3 całego projektu (2026-12-28) | 21 KB |
+| `AUDYT_3x3_2026-12-28.md` | Audyt 3×3 całego projektu (2026-12-28) | 22 KB |
 | `AUDYT_ANDROID_OPTYMALIZACJA_2026-12-24.md` | Aplikacja Android: optymalizacja i braki — 2026-12-24 | 7 KB |
 | `AUDYT_APP_HA_2026-12-22.md` | Audyt aplikacji Android i integracji HA — 2026-12-22 | 2 KB |
 | `AUDYT_CLASSIC_2026-12-07.md` | Audyt karty classic wzgledem RE i oryginalnego panelu (2026-12-07) | 19 KB |
@@ -762,6 +762,8 @@ Pliki: 3531 (dokumentów: 655, pozostałych: 2876).
 | `KARTA_MODERN_ZGODNOSC.md` | Karta modern: tabela zgodnosci z RE / karta classic | 15 KB |
 | `KARTA_POKRYCIE_RE.md` | Karta classic: pokrycie danych RE (element z inwentarza -> jest / brak / rozbiezny) | 31 KB |
 | `KLUCZE_ZAMIAST_PID.md` | Klucze zamiast PID-ów (decyzja właściciela 2026-12-07) | 14 KB |
+| `MAPA_REPO.md` | Mapa repozytorium (generowana: `python3 tools/gen_repo_map.py`) | (ta mapa) |
+| `MAPA_REPO.md` | Mapa repozytorium (generowana: `python3 tools/gen_repo_map.py`) | (ta mapa) |
 | `MAPA_REPO.md` | Mapa repozytorium (generowana: `python3 tools/gen_repo_map.py`) | (ta mapa) |
 | `OBSLUGA_INT_MCP2515.md` | Obsluga przerwania INT i diagnostyki MCP2515 (firmware ESP) | 6 KB |
 | `PARAMETRY_NIEOBECNE.md` | Parametry nieobecne w kotle (ABSENT) - opis dla klientów | 6 KB |
@@ -974,7 +976,7 @@ Pliki: 3531 (dokumentów: 655, pozostałych: 2876).
 | `analiza/rejestry/archiwum` | 1 | 130 KB | .csv ×1 |
 | `analiza/software/model` | 1 | 4 KB | .py ×1 |
 | `analiza/software/re_harness` | 8 | 8 KB | .py ×8 |
-| `analiza/tools` | 286 | 926 KB | .py ×282, .sh ×3, .js ×1 |
+| `analiza/tools` | 287 | 929 KB | .py ×283, .sh ×3, .js ×1 |
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
@@ -1026,7 +1028,7 @@ Pliki: 3531 (dokumentów: 655, pozostałych: 2876).
 | `tools/bg_base` | 3 | 31 KB | .webp ×2, .png ×1 |
 | `tools/card_dev` | 63 | 173 KB | .json ×28, .js ×22, .py ×11, .html ×2 |
 | `tools/mock` | 6 | 54 KB | .js ×2, .json ×2, (bez) ×1, .py ×1 |
-| `tools/test` | 3 | 15 KB | .py ×2, .js ×1 |
+| `tools/test` | 4 | 19 KB | .py ×3, .js ×1 |
 | `ui/assets` | 156 | 259 KB | .png ×156 |
 | `ui/gen` | 2 | 123 KB | .json ×2 |
 | `ui/lite` | 6 | 177 KB | .js ×3, .html ×2, .css ×1 |
