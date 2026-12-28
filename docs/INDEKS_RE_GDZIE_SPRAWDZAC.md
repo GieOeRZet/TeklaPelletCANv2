@@ -70,6 +70,44 @@ Czas podajnika (PID `0x226D`) w karcie classic był pokazywany, gdy sama wartoś
 | Krzywa modulacji dmuchawy `0x2261..0x2265` (Palnik) i „Wentylator wspomagający” (Kocioł) | `analiza/analiza_archiwum/FW2213TK-2026-11-20/MULTIPASS-15-GRAPH-056-057-2261-227A-HARD-TRACE-2026-11-20.md` (HARD), `AUDYT_CLASSIC_2026-12-07.md`, test `chart_click.js` |
 | „Energia” na Kotle (widoczna wg `0x3629`) | `ANDROID_ZGODNOSC_RE.md`, test `energia_click.js` |
 | Tabele nastaw Tekla, presety modeli, katalog `0x0004` | `TABELE_NASTAW.md`, `analiza/NewEstyma/KODY_SPECJALNE_I_TABELA23_2026-12-03.md`, `tabela23_presety_pid.csv` |
+| Pomiar pełnego cyklu palnika na prawdziwym kotle (stany, czasy, dmuchawa, wygaszanie) | `RE_CYKL_PALNIKA_POMIAR_2026-12-16.md` |
+| Palnik i decyzja kotła z kodu: `mode` (progi ostre, mode 1, ochrona 7 °C), selektor stanów, tick (maks. czas pracy `0x2999`, podaj paliwo, księgowanie paliwa) | `RE_PALNIK_Z_KODU_2026-12-16.md` |
+| Obieg CO z kodu: krzywa grzewcza (punkty −20/−10/0/+10 °C, `0x22CD` = +10 °C), `0x22AD`, zapotrzebowanie `0x22F5`; zadana `0x2004` i agregator | `RE_OBIEG_CO_Z_KODU_2026-12-16.md`, `RE_PALNIK_Z_KODU_2026-12-16.md` §6 |
+| CWU z kodu: temperatura wynikowa, ładowanie i `0x2111`, pompa, cyrkulacja, antylegionella (wtorek 01:00, 3 h), alarm 30 | `RE_CWU_Z_KODU_2026-12-16.md` |
+| Bufor z kodu: czujniki i alarmy 31/32, energia `0x3174`, ładowanie i `0x2211`, żądanie mocy, pompa, zezwolenie poboru | `RE_BUFOR_Z_KODU_2026-12-16.md` |
+| Regulator mocy PID z kodu: okres 60 s, rampa zadanej, wybór nastaw, wzór przyrostowy, anty-windup | `RE_REGULATOR_MOCY_Z_KODU_2026-12-16.md` |
+| Temperatura zewnętrzna i sezon lato/zima z kodu (`0x215F`, `0x3721`, `0x3729`, `0x372A`, histereza 2 °C, predykat `0x0806EAF0`) | `RE_SEZON_I_TEMP_ZEWN_Z_KODU_2026-12-16.md` |
+| Sterowniki generyczne: pompa (tryby, ćwiczenie 432001/51), mieszacz 3-drogowy (krok co 31, martwa strefa ±1 °C) | `RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md` |
+| Solar z kodu: reguły pompy i statusu `0x3120` (1/0/5/7/3/4), moc `0x2101`, alarmy 40–42 | `RE_SOLAR_Z_KODU_2026-12-16.md` |
+| Kaskada z kodu: dyspozytor co 1 s, podniesienie/obniżenie poziomu (energia, góra, czasy), wartości dla slave | `RE_KASKADA_Z_KODU_2026-12-16.md` |
+| Mapa 22 wyjść testowych → bity ramek RPDO (`0x256/0x356/0x456/0x201/0x556/0x240/0x340/0x440/0x27x/0x445`), pomiar na naszym emulatorze | `RE_WYJSCIA_RPDO_2026-12-17.md`, `outputs_rpdo_map.json`, `analiza/tools/outtest_rpdo_map.py` |
 | Kto zapisuje który rekord PID w kodzie panelu | `analiza/tools/bin_pid_users.py` (brak odwołań ≠ brak zapisu: dostęp bywa przez ogólne API rekordów) |
 | Warunki wyzwalania alarmów (paliwo 50/51, czujniki palnika 4/6, serwis 52, magazyn 150/151) i klucz do adresów (`site_runtime` = adres w `decompiled.c` + `0x10000`) | `RE_ALARMY_WARUNKI_2026-12-14.md` |
 | Plan pełnej specyfikacji sterownika (warstwy, stan RE, kolejność prac; cel: ewentualny sterownik zastępczy) | `STEROWNIK_ZASTEPCZY_PLAN_RE.md` |
+| Jak otworzyć binarkę (format, baza adresów `0x08010000`, narzędzia) | `BINARKA_JAK_OTWORZYC.md` |
+
+| **Zintegrowany graf funkcjonalny FW2213TK** (CAN RX → rekordy PID → odbiorniki → agregator → kocioł/palnik/PID → kanały/wyjścia; wraz z lukami G01–G12 i kryterium zamknięcia) | `docs/RE_GRAF_FUNKCJONALNY_FIRMWARE_2026-12-17.md` |
+| **Który tick (klasa/instancja) czyta/zapisuje który PID** (automatycznie z kodu; 228 instancji, test prawdy), PID → piszący/czytający | `graf_funkcjonalny/18_ANALIZATOR_PID_RW_2026-12-17.md`, `pid_rw_by_class_v2.csv`, `pid_readers_writers_v2.csv` (generuje `analiza/tools/fwgraph.py`) |
+| **Wyjścia: kanał → moduł → bufor ramki RPDO (bajt/bit), nadawanie przy zmianie** (61 kanałów) | `graf_funkcjonalny/19_SCIEZKA_WYJSC_KANALY_2026-12-17.md`, `output_channels_v2.csv` |
+| **Odzyskiwanie ustawień 0x3722/0x3723** (handler, licznik, SDO do node 4) | `graf_funkcjonalny/20_ODZYSKIWANIE_USTAWIEN_POLLER_2026-12-17.md` |
+| **Kaskada: zapotrzebowanie → SDO 0x3004:01 do slave (0x605..607), odczyt 0x2001:01** | `graf_funkcjonalny/21_KASKADA_ZAPOTRZEBOWANIE_SDO_2026-12-17.md` |
+| **Publikacja lokalna 0x584: publisher → adapter TX → queue-send, bramka adaptera** | `graf_funkcjonalny/22_PUBLIKACJA_LOKALNA_TRACE_2026-12-17.md` |
+| **STATUS grafu (liczby, rejestr luk G01-G16) — generowany, obowiązuje przy rozbieżnościach** | `graf_funkcjonalny/STATUS.md` (generuje `analiza/tools/graph_export.py`) |
+| **Katalog 260 PID ↔ 655 rekordów runtime ↔ klasa sidecar (guard zapisu użytkownika: klasy 1/3)** | `graf_funkcjonalny/23_KATALOG_PID_RUNTIME_KLASY_2026-12-17.md`, `pid_catalog_runtime_v2.csv` |
+| **Alarmy: reset pamięci (0x404E), next/count (0x404C/0x404D), RTC obiektu alarmów** | `graf_funkcjonalny/24_ALARMY_RESET_PAMIECI_RTC_2026-12-17.md` |
+| **Wszystkie miejsca raise/clear/active/unconfirmed alarmów w binarce (kod, funkcja, podsystem)** | `graf_funkcjonalny/25_KATALOG_PRODUCENTOW_ALARMOW_2026-12-17.md`, `alarm_producers_v2.csv` |
+| **Kody PIN panelu (6666/1992/23 presety modelu), żądanie 0x0005, profil→moduły CAN (0x3500/0x3502/0x2105/0x350B)** | `graf_funkcjonalny/26_KONFIGURACJA_PROFIL_RESET_KODY_2026-12-17.md`, `profile_module_enable_v2.csv` |
+| **Magazyn paliwa zewn.: obiekt monitora, silnik, wejścia (0x20022238), klasy wejść modułów CAN** | `graf_funkcjonalny/27_MAGAZYN_PALIWA_MONITOR_WEJSCIA_2026-12-17.md` |
+| **Agregator zadanej kotła: lista 7 odbiorników (CWU, CO1-4, bufor, wirtualny), struktura rekordu** | `graf_funkcjonalny/28_AGREGATOR_LISTA_ODBIORNIKOW_2026-12-17.md` |
+| **Konstruktory schedulera: this→funkcja-konstruktor dla 228 instancji (trace startu)** | `graf_funkcjonalny/29_KONSTRUKTORY_SCHEDULERA_TRACE_2026-12-17.md`, `scheduler_ctor_trace_v2.csv` |
+| **Kanały wejściowe modułów CAN (48: moduł, selektor, konwersja, węzeł) i wyjściowe (61)** | `graf_funkcjonalny/30_PROVIDERY_WEJSCIA_I_WYJSCIA_MODULOW_2026-12-17.md`, `input_channels_v2.csv` |
+| **Użycie każdego z 655 PID w całej binarce (funkcje, podsystemy), rodziny indeksowane** | `graf_funkcjonalny/31_UZYCIE_PID_W_CALEJ_BINARCE_2026-12-17.md`, `pid_usage_all_v2.csv` |
+| **Kto woła pętlę schedulera: zadanie RTOS 0x08072C94, co 10. iterację (okres 0,1 s)** | `graf_funkcjonalny/32_ZEWNETRZNY_WOLAJACY_SCHEDULERA_2026-12-17.md` |
+| **Kto ustawia 0x3722: wiersz KONFIGURACJA #23 „Kopiuj nastawy z innego sterownika”, bramka dostępu poller+0x10** | `graf_funkcjonalny/33_USTAWIENIE_0x3722_Z_UI_2026-12-18.md` |
+| **Co w dokumentach grafu 19–33 jest nowe, a co powtórzone (audyt pochodzenia)** | `graf_funkcjonalny/34_AUDYT_POCHODZENIA_2026-12-21.md` |
+| Wnioski z grafu dla ESP/klientów (bramka adaptera, ruch SDO panelu, kaskada) | `docs/GRAF_WNIOSKI_DLA_ESP_2026-12-21.md` |
+| **Porównanie naszego grafu z estyma_re FLOW_GRAF (zgodności, nowe wskazówki)** | `graf_funkcjonalny/35_PORWNANIE_Z_ESTYMA_RE_FLOW_GRAF_2026-12-21.md` |
+| **Potwierdzenie wniosków grafu odczytami z prawdziwego kotła (0x0004=180, ring alarmów, 0x2211=7)** | `graf_funkcjonalny/36_WERYFIKACJA_ODCZYTAMI_Z_KOTLA_2026-12-21.md` |
+| **NVM: format zapisu parametrów (2 strony 16 KB, rekord 4 B, klucze 2·idx), brak CRC** | `graf_funkcjonalny/37_NVM_FORMAT_ZAPISU_PARAMETROW_2026-12-21.md` |
+| **Alarmy z kodem liczonym (moduły CAN 100-123, obwody CO 20-27/80-83/251-254), czujniki 30-42: warunki** | `graf_funkcjonalny/38_ALARMY_TABLICOWE_WARUNKI_2026-12-21.md` |
+| **Harmonogramy tygodniowe: maska u32 na dzień, bit = godzina, funkcja 0x08069714** | `graf_funkcjonalny/39_HARMONOGRAMY_TYGODNIOWE_2026-12-21.md` |

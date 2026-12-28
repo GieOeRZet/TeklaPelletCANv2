@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3374 (dokumentów: 593, pozostałych: 2781).
+Pliki: 3481 (dokumentów: 650, pozostałych: 2831).
 
 ## Dokumenty (.md, .txt)
 
@@ -11,7 +11,7 @@ Pliki: 3374 (dokumentów: 593, pozostałych: 2781).
 
 | plik | tytuł | rozmiar |
 |---|---|---|
-| `CLAUDE.md` | TeklaPelletCANv2 - zasady pracy | 4 KB |
+| `CLAUDE.md` | TeklaPelletCANv2 - zasady pracy | 5 KB |
 | `README.md` | TeklaPelletCANv2 | 12 KB |
 
 ### `analiza/`
@@ -728,19 +728,23 @@ Pliki: 3374 (dokumentów: 593, pozostałych: 2781).
 | `ANDROID_HOME_BASELINE.md` | Stan wyjściowy Pulpitu Androida (Modern Glass) — 2026-11-29 | 1 KB |
 | `ANDROID_MODERN_GLASS.md` | Android — Modern Glass / Home | 5 KB |
 | `ANDROID_ZGODNOSC_RE.md` | Aplikacja Android: zgodnosc z panelem Estyma FW2213TK (RE) | 16 KB |
-| `API_ESP.md` | API modułu ESP (REST + WebSocket) - referencja zgodna z kodem | 27 KB |
+| `API_ESP.md` | API modułu ESP (REST + WebSocket) - referencja zgodna z kodem | 28 KB |
+| `AUDYT_ANDROID_OPTYMALIZACJA_2026-12-24.md` | Aplikacja Android: optymalizacja i braki — 2026-12-24 | 7 KB |
+| `AUDYT_APP_HA_2026-12-22.md` | Audyt aplikacji Android i integracji HA — 2026-12-22 | 2 KB |
 | `AUDYT_CLASSIC_2026-12-07.md` | Audyt karty classic wzgledem RE i oryginalnego panelu (2026-12-07) | 19 KB |
 | `AUDYT_HA_ESP_2026-12-07.md` | Audyt integracji HA i modułu ESP — 2026-12-07 | 14 KB |
+| `BINARKA_JAK_OTWORZYC.md` | Binarka FW2213TK: jak ją otworzyć (instrukcja minimalna dla agenta) | 2 KB |
 | `CHANGELOG.md` | Changelog - indeks i historia wspolna (do 0.5.47) | 75 KB |
-| `CHANGELOG_ANDROID.md` | Changelog - aplikacja Android (TeklaPelletDROIDv2) | 5 KB |
-| `CHANGELOG_FIRMWARE.md` | Changelog - firmware modulu (TeklaPelletCANv2_flash) | 4 KB |
-| `CHANGELOG_HA.md` | Changelog - integracja HA i karty (TeklaPelletHA_v2) | 7 KB |
+| `CHANGELOG_ANDROID.md` | Changelog - aplikacja Android (TeklaPelletDROIDv2) | 7 KB |
+| `CHANGELOG_FIRMWARE.md` | Changelog - firmware modulu (TeklaPelletCANv2_flash) | 5 KB |
+| `CHANGELOG_HA.md` | Changelog - integracja HA i karty (TeklaPelletHA_v2) | 8 KB |
 | `DANE_MODEL_ZMIANY_2026-12-08.md` | Dane modelu: zmiany z RE 2026-12-08 i specyfikacja dla kart oraz Androida | 10 KB |
 | `ENCJE_HA_POKRYCIE.md` | Integracja HA — pokrycie encjami względem panelu Estyma (przegląd 2026-12-03, wersja 0.5.37) | 3 KB |
 | `ESP_API_V2.md` | ESP_API_V2 - specyfikacja (WERSJA ROBOCZA do akceptacji przez wlasciciela) | 15 KB |
-| `HANDOFF_2026-12-10.md` | Przekazanie sesji (2026-12-10) | 20 KB |
+| `GRAF_WNIOSKI_DLA_ESP_2026-12-21.md` | Wnioski z grafu funkcjonalnego dla bramki ESP i klientów (2026-12-21) | 2 KB |
+| `HANDOFF_2026-12-10.md` | Przekazanie sesji (2026-12-10) | 22 KB |
 | `HA_ABSENT.md` | Ukrywanie nieobecnych parametrow: Home Assistant i WWW lite | 2 KB |
-| `INDEKS_RE_GDZIE_SPRAWDZAC.md` | Indeks RE: gdzie sprawdzać, zanim zmienimy zachowanie | 8 KB |
+| `INDEKS_RE_GDZIE_SPRAWDZAC.md` | Indeks RE: gdzie sprawdzać, zanim zmienimy zachowanie | 14 KB |
 | `INSTRUKCJA_BUDOWY_NIEZALEZNEJ.md` | Instrukcja: jak złożyć własną aplikację / oprogramowanie z zasobów tego repozytorium | 10 KB |
 | `KARTA_ABSENT.md` | Karty HA: ukrywanie parametrow nieobecnych w kotle | 5 KB |
 | `KARTA_MIRROR.md` | Opcja karty `mirror: true` (tryb LUSTRA) | 4 KB |
@@ -752,26 +756,39 @@ Pliki: 3374 (dokumentów: 593, pozostałych: 2781).
 | `OBSLUGA_INT_MCP2515.md` | Obsluga przerwania INT i diagnostyki MCP2515 (firmware ESP) | 6 KB |
 | `PARAMETRY_NIEOBECNE.md` | Parametry nieobecne w kotle (ABSENT) - opis dla klientów | 6 KB |
 | `PLAN_GLOWNY_2026-12-08.md` | Plan główny (stan 2026-12-08) | 11 KB |
+| `PLAN_GRAF_FUNKCJONALNY_2026-12-17.md` | Plan: pełny graf funkcjonalny FW2213TK (wejście CAN → logika → wyjścia i parametry publikowane) | 6 KB |
 | `PROMPT_DLA_AGENTA.md` | Polecenie startowe dla agenta (do wklejenia) | 3 KB |
 | `PRZEWODNIK_PRACY.md` | Przewodnik pracy — jak ruszyć, jak szukać, jak sprawdzać, jak wydawać | 15 KB |
 | `README.md` | Dokumentacja PelletCAN | 4 KB |
-| `RE_ALARMY_WARUNKI_2026-12-14.md` | RE: warunki wyzwalania alarmów (z kodu binarki FW2213TK) | 9 KB |
+| `RE_ALARMY_WARUNKI_2026-12-14.md` | RE: warunki wyzwalania alarmów (z kodu binarki FW2213TK) | 15 KB |
 | `RE_BINARKA_PELNA_FUNKCJE.md` | RE binarki pelnej: KATALOG FUNKCJI (etap 2) | 5 KB |
 | `RE_BINARKA_PELNA_MARTWE.md` | RE binarki pelnej: MARTWE I NIEUZYWANE (etap 4) | 10 KB |
 | `RE_BINARKA_PELNA_ODKRYCIA.md` | RE binarki pelnej: ODKRYCIA ZNACZACE (etap 5) | 6 KB |
 | `RE_BINARKA_PELNA_PODSUMOWANIE.md` | RE binarki pelnej: PODSUMOWANIE (etap 6) | 4 KB |
 | `RE_BINARKA_PELNA_POKRYCIE.md` | RE binarki pelnej: MAPA POKRYCIA (etap 1) | 11 KB |
 | `RE_BINARKA_PELNA_ROZNICE.md` | RE binarki pelnej: ROZNICE binarka vs model produktowy (etap 3) | 4 KB |
+| `RE_BUFOR_Z_KODU_2026-12-16.md` | Bufor ciepła — odczyt z kodu FW2213TK (2026-12-16) | 4 KB |
 | `RE_CAN_PANEL_PARAMETRY_2026-12-08.md` | RE: ustawienia CAN panelu Estyma (FW2213TK) a nasz modul (2026-12-08) | 15 KB |
+| `RE_CWU_Z_KODU_2026-12-16.md` | CWU (ciepła woda użytkowa) — odczyt z kodu FW2213TK (2026-12-16) | 5 KB |
+| `RE_CYKL_PALNIKA_POMIAR_2026-12-16.md` | Pomiar pełnego cyklu palnika na prawdziwym kotle (2026-12-16) | 6 KB |
+| `RE_GRAF_FUNKCJONALNY_FIRMWARE_2026-12-17.md` | Graf funkcjonalny firmware Estyma FW2213TK — integracja warstw (2026-12-17) | 22 KB |
+| `RE_KASKADA_Z_KODU_2026-12-16.md` | Kaskada kotłów — odczyt z kodu FW2213TK (2026-12-16) | 4 KB |
+| `RE_OBIEG_CO_Z_KODU_2026-12-16.md` | Obieg CO: krzywa grzewcza i zapotrzebowanie dla kotła — z kodu FW2213TK (2026-12-16) | 4 KB |
+| `RE_PALNIK_Z_KODU_2026-12-16.md` | Palnik i decyzja kotła — odczyt wprost z kodu FW2213TK (2026-12-16) | 22 KB |
+| `RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md` | Sterowniki generyczne: pompa i mieszacz — odczyt z kodu FW2213TK (2026-12-16) | 7 KB |
+| `RE_REGULATOR_MOCY_Z_KODU_2026-12-16.md` | Regulator mocy palnika (PID) — odczyt z kodu FW2213TK (2026-12-16) | 3 KB |
+| `RE_SEZON_I_TEMP_ZEWN_Z_KODU_2026-12-16.md` | Temperatura zewnętrzna i sezon lato/zima — odczyt z kodu FW2213TK (2026-12-16) | 2 KB |
+| `RE_SOLAR_Z_KODU_2026-12-16.md` | Solar — odczyt z kodu FW2213TK (2026-12-16) | 2 KB |
 | `RE_UZUPELNIENIA_EDYTORY_PROGI_2026-12-08.md` | RE: edytory tekstu, progi i reguly (uzupelnienie 2026-12-08) | 12 KB |
 | `RE_UZUPELNIENIA_KASKADA_MAGAZYN_INFO_BUFOR_2026-12-08.md` | RE: Kaskada, Magazyn, Info (linie 2-3), Bufor T1-T3 (uzupelnienie 2026-12-08) | 11 KB |
+| `RE_WYJSCIA_RPDO_2026-12-17.md` | Mapa wyjść testowych → ramki RPDO (pomiar na naszym emulatorze, 2026-12-17) | 5 KB |
 | `STATUS.md` | Status prac (aktualizacja: 2026-12-03, wersja 0.5.34) | 8 KB |
-| `STEROWNIK_ZASTEPCZY_PLAN_RE.md` | Plan RE: pełna specyfikacja sterownika Estyma igneoTouch (FW2213TK) pod ewentualny sterownik zastępczy | 3 KB |
+| `STEROWNIK_ZASTEPCZY_PLAN_RE.md` | Plan RE: pełna specyfikacja sterownika Estyma igneoTouch (FW2213TK) pod ewentualny sterownik zastępczy | 10 KB |
 | `TABELE_NASTAW.md` | Tabele nastaw kotłów Tekla i kalkulator czasu podawania (aplikacja Android) | 5 KB |
 | `TEST_SPRZETOWY_2026-11-26.md` | Test sprzętowy ESP32-C6 + Android — 2026-11-26 | 3 KB |
 | `UI_ZASADY.md` | Zasady interfejsu (WWW i Android) | 1 KB |
-| `WEB_INSTALLER.md` | Web Installer — TeklaPelletCANv2 | 5 KB |
-| `WWW_LITE.md` | WWW lite - lekki interfejs jednej strony (eksperyment) | 7 KB |
+| `WEB_INSTALLER.md` | Web Installer — TeklaPelletCANv2 | 6 KB |
+| `WWW_LITE.md` | Portal WWW modułu PelletCAN | 4 KB |
 | `ZADANIA.md` | Zadania (priorytety) — aktualizacja 2026-12-03 | 6 KB |
 | `ZGLOSZENIA_WLASCICIELA.md` | Zgłoszenia właściciela do poprawy (zbierane, 2026-11-30) | 2 KB |
 | `ZMIANA_NAZW_PELLETCAN.md` | Zmiana nazw: TeklaPelletCANv2 -> PelletCAN (Home Assistant) | 4 KB |
@@ -808,6 +825,51 @@ Pliki: 3374 (dokumentów: 593, pozostałych: 2781).
 | `10_RE_PANELU.md` | 10. Skąd dane: analiza panelu Estyma (RE) | 5 KB |
 | `11_SLOWNIK.md` | 11. Słownik pojęć | 6 KB |
 
+### `docs/graf_funkcjonalny/`
+
+| plik | tytuł | rozmiar |
+|---|---|---|
+| `02_PARAMETER_MANAGER_CAN_GRAPH.md` | Graf funkcjonalny — przebieg 2: parameter manager, scheduler i granica CAN TX | 8 KB |
+| `03_PARAMETER_CATALOG_RUNTIME.md` | Graf funkcjonalny — przebieg 3: model danych parametrów i rozdzielenie indeksów | 5 KB |
+| `04_TX_PUBLICATION_PATH_AUDIT.md` | Graf funkcjonalny — przebieg 4: audyt sprzeczności ścieżki TX 0x0584/0x42 | 8 KB |
+| `05_TX_CALLER_TRACE_PROCEDURE.md` | Następny eksperyment: trace callerów publikacji TX | 3 KB |
+| `06_UI_MENU_PAGE_WIDGET_GRAPH.md` | Graf funkcjonalny — przebieg 6: MenuTree → capability → page/widget → PID | 6 KB |
+| `07_PROVIDER_SLOT4.md` | Graf funkcjonalny — przebieg 7: provider vtable slot +0x10 | 4 KB |
+| `08_RUNTIME_SCHEDULER_OBJECT_INVENTORY.md` | 08 — Audyt inwentarza obiektów runtime i schedulera | 29 KB |
+| `09_PID_RUNTIME_MATRIX_AUDIT.md` | 09 — Audyt macierzy PID/runtime 655 | 4 KB |
+| `10_RPDO_TEST_COVERAGE_REAUDIT.md` | 10 — Ponowny audyt pokrycia mapy testów wyjść RPDO | 2 KB |
+| `11_CAN_IO_AND_CASCADE_SDO_AUDIT.md` | 11 — CAN IO i SDO kaskady: domknięcie mapowania źródeł i slave | 4 KB |
+| `12_ALARM_SUPERVISION_GRAPH_AUDIT.md` | 12 — Alarmy i nadzór bezpieczeństwa: włączenie do grafu funkcjonalnego | 6 KB |
+| `13_TX_PUBLISHER_CONFLICT_RECONCILIATION.md` | 13 — Reconciliacja sprzeczności publishera 0x0584/0x42 i adaptera TX | 6 KB |
+| `14_SERVICE_RESET_AND_PROFILE_AUDIT.md` | 14 — Reset, odzyskiwanie ustawień i profil sprzętowy | 5 KB |
+| `15_GRAPH_CONSISTENCY_AUDIT.md` | 15 — Audyt spójności grafu v2 i eksportów | 17 KB |
+| `16_AUDYT_NIEZALEZNY_2026-12-17.md` | Niezależny audyt grafu funkcjonalnego (2026-12-17) | 5 KB |
+| `17_EVIDENCE_CLOSURE_MATRIX_2026-12-17.md` | Reconciliacja dowodów i rejestru luk grafu funkcjonalnego — 2026-12-17 | 14 KB |
+| `18_ANALIZATOR_PID_RW_2026-12-17.md` | 18. Automatyczna mapa odczytów/zapisów PID z kodu (fwgraph.py) — 2026-12-17 | 4 KB |
+| `19_SCIEZKA_WYJSC_KANALY_2026-12-17.md` | 19. Normalna ścieżka wyjść: kanał → moduł → ramka RPDO (G03) — 2026-12-17 | 5 KB |
+| `20_ODZYSKIWANIE_USTAWIEN_POLLER_2026-12-17.md` | 20. Odzyskiwanie ustawień (PID 0x3722/0x3723) — handler i licznik (G07) — 2026-12-17 | 4 KB |
+| `21_KASKADA_ZAPOTRZEBOWANIE_SDO_2026-12-17.md` | 21. Kaskada: wyliczone zapotrzebowanie → SDO do slave'ów (G05) — 2026-12-17 | 6 KB |
+| `22_PUBLIKACJA_LOKALNA_TRACE_2026-12-17.md` | 22. Publikacja lokalnej zmiany parametru → adapter TX → kolejka (G06) — 2026-12-17 | 3 KB |
+| `23_KATALOG_PID_RUNTIME_KLASY_2026-12-17.md` | 23. Katalog PID ↔ rekordy runtime ↔ klasy sidecar i guardy zapisu (G08) — 2026-12-17 | 2 KB |
+| `24_ALARMY_RESET_PAMIECI_RTC_2026-12-17.md` | 24. Menedżer alarmów: reset pamięci (PID 0x404E), źródło next/count, wskaźnik RTC (G10) — 2026-12-17 | 3 KB |
+| `25_KATALOG_PRODUCENTOW_ALARMOW_2026-12-17.md` | 25. Katalog producentów alarmów (G09) — 2026-12-17 | 3 KB |
+| `26_KONFIGURACJA_PROFIL_RESET_KODY_2026-12-17.md` | 26. Konfiguracja panelu: profil/moduły CAN, żądanie ustawień domyślnych, kody (G11) — 2026-12-17 | 4 KB |
+| `27_MAGAZYN_PALIWA_MONITOR_WEJSCIA_2026-12-17.md` | 27. Monitor magazynu paliwa zewnętrznego: obiekt RAM i wskaźniki kanałów (G12) — 2026-12-17 | 2 KB |
+| `28_AGREGATOR_LISTA_ODBIORNIKOW_2026-12-17.md` | 28. Lista odbiorników agregatora kotła: czy bufor jest elementem (G04) — 2026-12-17 | 2 KB |
+| `29_KONSTRUKTORY_SCHEDULERA_TRACE_2026-12-17.md` | 29. Konstruktory schedulera: this→RAM dla wszystkich 228 instancji (G13/G14/G15) — 2026-12-17 | 2 KB |
+| `30_PROVIDERY_WEJSCIA_I_WYJSCIA_MODULOW_2026-12-17.md` | 30. Providery: kanały wejściowe/wyjściowe modułów CAN i ich węzły (G16) — 2026-12-17 | 2 KB |
+| `31_UZYCIE_PID_W_CALEJ_BINARCE_2026-12-17.md` | 31. Użycie PID w całej binarce, nie tylko w tickach (G02) — 2026-12-17 | 2 KB |
+| `32_ZEWNETRZNY_WOLAJACY_SCHEDULERA_2026-12-17.md` | 32. Zewnętrzny wołający pętli schedulera: zadanie RTOS sterujące (G01) — 2026-12-17 | 2 KB |
+| `33_USTAWIENIE_0x3722_Z_UI_2026-12-18.md` | 33. Kto ustawia `0x3722` („Start settings recovery”) — UI (G07) — 2026-12-18 | 3 KB |
+| `34_AUDYT_POCHODZENIA_2026-12-21.md` | 34. Audyt pochodzenia dokumentów 19–33 (2026-12-21) | 3 KB |
+| `35_PORWNANIE_Z_ESTYMA_RE_FLOW_GRAF_2026-12-21.md` | 35. Porównanie z `estyma_re/docs/FLOW_GRAF.md` (2026-12-21) | 4 KB |
+| `36_WERYFIKACJA_ODCZYTAMI_Z_KOTLA_2026-12-21.md` | 36. Weryfikacja wniosków grafu odczytami z prawdziwego kotła (2026-12-21, wyłącznie odczyt) | 3 KB |
+| `37_NVM_FORMAT_ZAPISU_PARAMETROW_2026-12-21.md` | 37. Trwałość parametrów (NVM): format zapisu we flash (warstwa 10) — 2026-12-21 | 3 KB |
+| `38_ALARMY_TABLICOWE_WARUNKI_2026-12-21.md` | 38. Alarmy „tablicowe”: kody liczone z indeksu/węzła i ich warunki (G09) — 2026-12-21 | 4 KB |
+| `39_HARMONOGRAMY_TYGODNIOWE_2026-12-21.md` | 39. Harmonogramy tygodniowe: format masek i test aktywności (warstwa 8) — 2026-12-21 | 2 KB |
+| `README.md` | Graf funkcjonalny FW2213TK — aktualny stan v2 | 22 KB |
+| `STATUS.md` | STATUS grafu funkcjonalnego FW2213TK (GENEROWANY - nie edytowac) | 4 KB |
+
 ### `docs/zrzuty_karta_dev/przeglad_1do1/`
 
 | plik | tytuł | rozmiar |
@@ -843,7 +905,7 @@ Pliki: 3374 (dokumentów: 593, pozostałych: 2781).
 
 | plik | tytuł | rozmiar |
 |---|---|---|
-| `CMakeLists.txt` | Wersja firmware z pliku versions/firmware (osobna linia wersji; aplikacja i HA maja wlasne pliki w versions/) | 600 B |
+| `CMakeLists.txt` | Wersja firmware z pliku versions/firmware (osobna linia wersji; aplikacja i HA maja wlasne pliki w versions/) | 698 B |
 
 ### `ha/`
 
@@ -881,13 +943,13 @@ Pliki: 3374 (dokumentów: 593, pozostałych: 2781).
 |---|---|---|---|
 | `(korzeń)` | 2 | 322 B | (bez) ×1, .json ×1 |
 | `.claude` | 1 | 144 B | .json ×1 |
-| `.github/workflows` | 7 | 30 KB | .yml ×7 |
+| `.github/workflows` | 8 | 37 KB | .yml ×8 |
 | `analiza` | 3 | 1986 KB | (bez) ×2, .bin ×1 |
 | `analiza/DOKUMENTACJA` | 1 | 3 KB | .tsv ×1 |
 | `analiza/NewEstyma` | 1 | 47 KB | .json ×1 |
 | `analiza/NewEstyma/porzadek` | 4 | 198 KB | .csv ×4 |
 | `analiza/NewEstyma/porzadek_lokalny` | 3 | 219 KB | .csv ×3 |
-| `analiza/analiza_archiwum/FW2213TK-2026-11-22` | 789 | 49615 KB | .png ×410, .json ×283, .csv ×87, .bin ×6 |
+| `analiza/analiza_archiwum/FW2213TK-2026-11-22` | 791 | 49641 KB | .png ×410, .json ×284, .csv ×87, .bin ×6 |
 | `analiza/analiza_archiwum/FW2213TK-2026-11-24` | 6 | 356 KB | .json ×6 |
 | `analiza/docs/img` | 4 | 810 KB | .png ×4 |
 | `analiza/docs/install` | 2 | 4 KB | .html ×1, .json ×1 |
@@ -902,11 +964,11 @@ Pliki: 3374 (dokumentów: 593, pozostałych: 2781).
 | `analiza/rejestry/archiwum` | 1 | 130 KB | .csv ×1 |
 | `analiza/software/model` | 1 | 4 KB | .py ×1 |
 | `analiza/software/re_harness` | 8 | 8 KB | .py ×8 |
-| `analiza/tools` | 263 | 803 KB | .py ×259, .sh ×3, .js ×1 |
+| `analiza/tools` | 286 | 926 KB | .py ×282, .sh ×3, .js ×1 |
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
-| `android/app` | 200 | 1045 KB | .png ×166, .kt ×19, .json ×5, .xml ×4 |
+| `android/app` | 201 | 1049 KB | .png ×166, .kt ×19, .json ×5, .xml ×4 |
 | `archiwum_v1` | 2 | 2 KB | (bez) ×1, .json ×1 |
 | `archiwum_v1/PelletCAN_esphome` | 1 | 2 KB | (bez) ×1 |
 | `archiwum_v1/PelletCAN_esphome/docs` | 28 | 2868 KB | .png ×25, .html ×3 |
@@ -930,10 +992,11 @@ Pliki: 3374 (dokumentów: 593, pozostałych: 2781).
 | `archiwum_v1/web/img` | 194 | 1038 KB | .png ×190, .webp ×3, .svg ×1 |
 | `archiwum_v1/web/js` | 7 | 123 KB | .js ×7 |
 | `archiwum_v1/web/test` | 8 | 71 KB | .js ×5, .html ×1, .py ×1, .json ×1 |
-| `custom_components/pelletcan` | 442 | 2100 KB | .png ×394, .json ×26, .py ×15, .woff2 ×2 |
-| `data` | 6 | 689 KB | .json ×6 |
+| `custom_components/pelletcan` | 442 | 2101 KB | .png ×394, .json ×26, .py ×15, .woff2 ×2 |
+| `data` | 7 | 702 KB | .json ×7 |
 | `docs` | 1 | 822 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
+| `docs/graf_funkcjonalny` | 27 | 680 KB | .csv ×20, .mmd ×5, .json ×2 |
 | `docs/ikona` | 1 | 1640 KB | .png ×1 |
 | `docs/zrzuty_karta_dev` | 5 | 1368 KB | .png ×5 |
 | `docs/zrzuty_karta_dev/audyt_2026-12-07` | 7 | 558 KB | .png ×7 |
@@ -942,18 +1005,18 @@ Pliki: 3374 (dokumentów: 593, pozostałych: 2781).
 | `docs/zrzuty_karta_dev/re_edytory_2026-12-08` | 20 | 1372 KB | .png ×20 |
 | `docs/zrzuty_karta_dev/re_info_bufor_2026-12-08` | 18 | 2523 KB | .png ×18 |
 | `docs/zrzuty_karta_dev/warunkowe_widgety` | 17 | 793 KB | .png ×17 |
-| `docs/zrzuty_karta_modern` | 52 | 3224 KB | .png ×52 |
-| `docs/zrzuty_www_lite` | 16 | 9548 KB | .png ×16 |
+| `docs/zrzuty_karta_modern` | 53 | 4141 KB | .png ×53 |
+| `docs/zrzuty_www_lite` | 9 | 657 KB | .png ×9 |
 | `esp` | 2 | 1 KB | .csv ×1, .defaults ×1 |
 | `esp/components` | 20 | 175 KB | .hpp ×13, .inc ×4, .cpp ×2, .sh ×1 |
-| `esp/main` | 18 | 122 KB | .hpp ×9, .cpp ×8, .yml ×1 |
-| `tools` | 23 | 133 KB | .py ×18, .sh ×4, .yml ×1 |
+| `esp/main` | 18 | 138 KB | .cpp ×8, .hpp ×8, .yml ×1, .gz ×1 |
+| `tools` | 24 | 138 KB | .py ×19, .sh ×4, .yml ×1 |
 | `tools/bg_base` | 3 | 31 KB | .webp ×2, .png ×1 |
-| `tools/card_dev` | 63 | 172 KB | .json ×28, .js ×22, .py ×11, .html ×2 |
-| `tools/mock` | 6 | 52 KB | .js ×2, .json ×2, (bez) ×1, .py ×1 |
+| `tools/card_dev` | 63 | 173 KB | .json ×28, .js ×22, .py ×11, .html ×2 |
+| `tools/mock` | 6 | 53 KB | .js ×2, .json ×2, (bez) ×1, .py ×1 |
 | `tools/test` | 3 | 15 KB | .py ×2, .js ×1 |
 | `ui/assets` | 156 | 259 KB | .png ×156 |
 | `ui/gen` | 2 | 123 KB | .json ×2 |
-| `ui/lite` | 6 | 114 KB | .html ×2, .js ×2, .gz ×1, .css ×1 |
+| `ui/lite` | 6 | 174 KB | .js ×3, .html ×2, .css ×1 |
 | `versions` | 3 | 21 B | (bez) ×3 |
 | `web_installer` | 1 | 9 KB | .html ×1 |

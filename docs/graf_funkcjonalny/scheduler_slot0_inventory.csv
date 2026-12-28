@@ -1,0 +1,52 @@
+slot0_project,slot0_runtime,vptr_candidate_rows,executed_rows,unexecuted_rows,unique_vtables,unique_base_ctor_callsites,known_role,classification
+0x800d9ee,0x801d9ef,1,1,0,1,1,unknown boot tick A,Unique slot0 target; semantics may be incomplete
+0x800daba,0x801dabb,3,3,0,2,2,unknown boot method,Unique slot0 target; semantics may be incomplete
+0x800dbd2,0x801dbd3,1,1,0,1,1,unknown boot method,Unique slot0 target; semantics may be incomplete
+0x800dc6c,0x801dc6d,1,1,0,1,1,unknown boot tick B,Unique slot0 target; semantics may be incomplete
+0x800ebc4,0x801ebc5,1,1,0,1,1,unknown boot method,Unique slot0 target; semantics may be incomplete
+0x800ecb8,0x801ecb9,1,1,0,1,1,unknown boot method,Unique slot0 target; semantics may be incomplete
+0x800ed10,0x801ed11,1,1,0,1,1,unknown boot method,Unique slot0 target; semantics may be incomplete
+0x800ede0,0x801ede1,1,1,0,1,1,unknown boot method,Unique slot0 target; semantics may be incomplete
+0x800ee60,0x801ee61,1,1,0,1,1,unknown boot method,Unique slot0 target; semantics may be incomplete
+0x800eec8,0x801eec9,1,1,0,1,1,unknown boot method,Unique slot0 target; semantics may be incomplete
+0x800ef4e,0x801ef4f,1,1,0,1,1,unknown boot method,Unique slot0 target; semantics may be incomplete
+0x800f06a,0x801f06b,1,1,0,1,1,unknown boot method,Unique slot0 target; semantics may be incomplete
+0x800f224,0x801f225,1,1,0,1,1,unknown boot method,Unique slot0 target; semantics may be incomplete
+0x800f868,0x801f869,1,1,0,1,1,unknown boot method,Unique slot0 target; semantics may be incomplete
+0x800fea4,0x801fea5,1,1,0,1,1,unknown boot method,Unique slot0 target; semantics may be incomplete
+0x80104a4,0x80204a5,1,1,0,1,1,unknown boot method,Unique slot0 target; semantics may be incomplete
+0x8010924,0x8020925,1,1,0,1,1,unknown NVM method,Unique slot0 target; semantics may be incomplete
+0x80109be,0x80209bf,1,1,0,1,1,unknown NVM method,Unique slot0 target; semantics may be incomplete
+0x8010b10,0x8020b11,1,1,0,1,1,unknown NVM method,Unique slot0 target; semantics may be incomplete
+0x8010b9c,0x8020b9d,1,0,1,1,1,unknown NVM method,Unique slot0 target; semantics may be incomplete
+0x8010bfc,0x8020bfd,1,1,0,1,1,unknown NVM method,Unique slot0 target; semantics may be incomplete
+0x8010fce,0x8020fcf,1,1,0,1,1,parameter manager tick,Unique slot0 target; semantics may be incomplete
+0x8014e6c,0x8024e6d,1,1,0,1,1,unknown controller method,Unique slot0 target; semantics may be incomplete
+0x80158d8,0x80258d9,1,1,0,1,1,unknown controller method,Unique slot0 target; semantics may be incomplete
+0x8016384,0x8026385,1,1,0,1,1,unknown controller method,Unique slot0 target; semantics may be incomplete
+0x80164f4,0x80264f5,1,1,0,1,1,buffer tick,Unique slot0 target; semantics may be incomplete
+0x80180fc,0x80280fd,2,2,0,1,2,unknown controller method,Unique slot0 target; semantics may be incomplete
+0x80181ec,0x80281ed,1,1,0,1,1,unknown controller method,Unique slot0 target; semantics may be incomplete
+0x8054010,0x8064011,1,1,0,1,1,fuel/alarms method,Unique slot0 target; semantics may be incomplete
+0x8054104,0x8064105,1,1,0,1,1,fuel monitor tick,Unique slot0 target; semantics may be incomplete
+0x805426c,0x806426d,1,1,0,1,1,alarm-related method,Unique slot0 target; semantics may be incomplete
+0x805926c,0x806926d,1,1,0,1,1,power regulator tick,Unique slot0 target; semantics may be incomplete
+0x8059428,0x8069429,1,1,0,1,1,generic mixer tick,Unique slot0 target; semantics may be incomplete
+0x805967c,0x806967d,1,1,0,1,1,generic pump tick,Unique slot0 target; semantics may be incomplete
+0x805e3c4,0x806e3c5,1,0,1,1,1,CO1 tick,Unique slot0 target; semantics may be incomplete
+0x805ea62,0x806ea63,1,1,0,1,1,unknown CO/season method,Unique slot0 target; semantics may be incomplete
+0x8061d38,0x8071d39,1,1,0,1,1,CWU1 tick,Unique slot0 target; semantics may be incomplete
+0x8062638,0x8072639,1,1,0,1,1,RTC tick,Unique slot0 target; semantics may be incomplete
+0x80629fc,0x80729fd,1,1,0,1,1,CAN parameter poller tick,Unique slot0 target; semantics may be incomplete
+0x8063798,0x8073799,1,1,0,1,1,solar tick,Unique slot0 target; semantics may be incomplete
+0x8063d38,0x8073d39,1,1,0,1,1,unknown scheduled control method,Unique slot0 target; semantics may be incomplete
+0x8063ecc,0x8073ecd,1,1,0,1,1,unknown scheduled control method,Unique slot0 target; semantics may be incomplete
+0x8063fd0,0x8073fd1,1,1,0,1,1,,Unique slot0 target; semantics may be incomplete
+0x806423c,0x807423d,1,1,0,1,1,fuel-store monitor tick,Unique slot0 target; semantics may be incomplete
+0x8065630,0x8075631,1,1,0,1,1,,Unique slot0 target; semantics may be incomplete
+0x80656ee,0x80756ef,1,1,0,1,1,unknown output method,Unique slot0 target; semantics may be incomplete
+0x8065d50,0x8075d51,1,1,0,1,1,unknown controller method,Unique slot0 target; semantics may be incomplete
+0x806de58,0x807de59,1,1,0,1,1,output/control method candidate,Unique slot0 target; semantics may be incomplete
+0x80958d6,0x80a58d7,1,1,0,1,1,,Unique slot0 target; semantics may be incomplete
+0x8095b38,0x80a5b39,16,16,0,13,16,,SHARED_SLOT0_TARGET; semantics unresolved; likely common base/no-op method candidate
+0x80960bc,0x80a60bd,1,1,0,1,1,,Unique slot0 target; semantics may be incomplete

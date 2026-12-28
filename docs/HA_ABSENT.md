@@ -10,9 +10,5 @@ Decyzja wlasciciela 2026-12-07: parametr, ktorego kociol realnie nie ma (np. `0x
 - Diagnostyka (pobierana z HA) ma pole `absent`.
 - Test: `python3 tools/test/ha_absent_test.py` (atrapy `homeassistant.*`).
 
-## WWW lite (`ui/lite`)
-- `S.abs` (z `/api/params`, PID-y zapytane wychodza ze zbioru, wchodza te z `absent`) i `S.absL` (z `/api/state`, zastepowany co odczyt). Wartosc ma pierwszenstwo.
-- Ukrywane: wiersze nastaw (listy, Konfiguracja, Statystyki), wiersze wartosci biezacych (kv), uwaga o ukrytych poziomach nie liczy ich; grupa bez wierszy (i licznik grupy) znika.
-- Odczyt cykliczny otwartych grup (co ok. 10 s) obejmuje tez nieobecne PID-y, wiec po odpowiedzi wiersz wraca.
-- Atrapa przegladarkowa: `?absent=0x400C,..` (odpowiedz `/api/params`), `?abslive=..` (`/api/state`).
-- Test: `ui/lite/e2e.js` (sekcja 8); zrzuty `docs/zrzuty_www_lite/15_absent_przed_wiersz_widoczny.png`, `16_absent_po_wiersz_ukryty.png`.
+## Portal WWW (`ui/lite`)
+Wiersz z PID w `absent` znika (etykieta i wartość), po odpowiedzi wraca. Opis: `docs/WWW_LITE.md`; test: `ui/lite/e2e.js`.

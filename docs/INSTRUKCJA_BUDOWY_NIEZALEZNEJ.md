@@ -13,7 +13,7 @@ Kocioł na pellet z panelem Estyma igneoTouch (oprogramowanie sterownika **FW221
 | `analiza/` | **całe środowisko analizy** (opis: `analiza/README.md`): `FW2213TK_kopia.bin` (firmware sterownika), `firmware/FW2213TK-ghidra/` (dekompilacja), `tools/` (~230 narzędzi: emulacja Cortex‑M, skany, budowa modelu), `analiza_archiwum/FW2213TK-2026-11-22/data/` (dowody: CSV/JSON, `ui_model/` = modele ekranów, `bitmaps/` = **pełny zestaw bitmap panelu**, atlas zrzutów prawdziwych ekranów), raporty kolejnych przejść, `NewEstyma/` (metodyka, plan, backlog, audyty), `rejestry/` (rejestry CAN, przewodnik Ghidry) | dowody, odtwarzalność, szczegóły, gdy model w `data/` nie wystarcza |
 | `archiwum_v1/` | stary produkt v1 + dane sprzętowe PelletCAN (ESPHome, piny, tożsamość węzła) | tylko historia |
 | `tools/` | generatory i testy v2 (pkt 7) | budowa |
-| `esp/` | firmware ESP32‑C6 (ESP‑IDF 5.4): most CAN↔API + mała strona serwisowa, **bez UI**; rdzeń testowalny na hoście (`esp/components/tekla_core`) | moduł |
+| `esp/` | firmware ESP32‑C6 (ESP‑IDF 5.4): most CAN↔API + lekki portal WWW; rdzeń testowalny na hoście (`esp/components/tekla_core`) | moduł |
 | `ui/` | klient WWW (JS bez bibliotek; **nie serwowany z ESP**), `ui/gen/*.json` (model wspólny), ikony `ui/assets/ic/` | klient referencyjny / baza pod Windows |
 | `android/` | aplikacja Kotlin + Compose (CI buduje APK) | klient Android |
 | `docs/API_ESP.md` | **aktualny kontrakt REST/WebSocket modułu ESP** (starszy szkic: `ESP_API_V2.md`) (uwierzytelnianie, tryby, endpointy, formaty) | integracja |

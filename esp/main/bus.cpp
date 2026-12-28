@@ -22,10 +22,11 @@ static volatile int64_t g_rest_until; static uint8_t eff_mask(int64_t now) { ret
 static double g_val[kLiveCount]; static bool g_known[kLiveCount], g_dirty[kLiveCount]; static int64_t g_next_us[kLiveCount]; static uint8_t g_fail[kLiveCount]; static SemaphoreHandle_t g_mu;   // g_fail: kolejne nieudane odczyty PID-u przy zywej magistrali (backoff)
 static tekla::BusLiveness g_bl; static tekla::Availability g_av[kLiveCount]; static volatile uint32_t g_av_ver; static tekla::SdoOutcome g_out; static bool g_out_valid;   // dostepnosc PID-ow (ABSENT/PENDING, tekla/absent.hpp); g_bl/g_out/g_out_valid tylko w zadaniu magistrali; g_av i CEnt::av pod g_mu
 // Widziane wezly CAN (pasywnie, bez nadawania): heartbeat 0x700+n i odpowiedzi SDO 0x580+n kazdego odebranego pakietu; tylko zadanie magistrali zapisuje, /api/network czyta (liczby 32-bit, odczyt atomowy)
-static uint32_t g_node_ms[128], g_node_n[128];
+static uint32_t g_node_ms[128], g_node_n[128], g_conflicts;
 static void note_node(const CanFrame& f) {
   uint32_t id = f.id; int n = -1; if (id >= 0x701u && id <= 0x77Fu) n = (int)(id - 0x700u); else if (id >= 0x581u && id <= 0x5FFu) n = (int)(id - 0x580u);
-  if (n <= 0 || n == cfg::kNodeId) return; g_node_ms[n] = (uint32_t)(esp_timer_get_time() / 1000) | 1u; g_node_n[n]++;
+  if (n == cfg::kNodeId) { g_conflicts++; return; }   // C8: nasze wlasne ramki nie wracaja do odbiornika MCP2515, wiec heartbeat 0x700+n / odpowiedz SDO 0x580+n naszego wezla oznacza OBCY wezel o tym samym ID (bez nadawania; do diagnostyki)
+  if (n <= 0) return; g_node_ms[n] = (uint32_t)(esp_timer_get_time() / 1000) | 1u; g_node_n[n]++;
 }
 static bool transact(const CanFrame& tx, uint16_t pid, uint32_t* raw) {                // wyslij, czekaj na 0x580+node z tym samym indeksem; wynik rozrozniony w g_out (OK / brak odpowiedzi / SDO abort)
   g_out_valid = false; if (!mcp::send(tx, 50)) return false; int64_t end = esp_timer_get_time() + (int64_t)cfg::kSdoTimeoutMs * 1000;
@@ -153,6 +154,7 @@ void rest_all_sets(uint32_t ttl_ms) { g_rest_until = esp_timer_get_time() + (int
 size_t changes(LiveItem* out, size_t cap) { size_t n = 0; xSemaphoreTake(g_mu, portMAX_DELAY); for (size_t i = 0; i < kLiveCount && n < cap; i++) if (g_dirty[i]) { out[n++] = {kLive[i].pid, g_val[i]}; g_dirty[i] = false; } xSemaphoreGive(g_mu); return n; }
 size_t snapshot(LiveItem* out, size_t cap) { size_t n = 0; xSemaphoreTake(g_mu, portMAX_DELAY); for (size_t i = 0; i < kLiveCount && n < cap; i++) if (g_known[i]) out[n++] = {kLive[i].pid, g_val[i]}; xSemaphoreGive(g_mu); return n; }
 tekla::CanStats can_stats() { return mcp::stats(); }
+uint32_t node_conflicts() { return g_conflicts; }
 size_t nodes(NodeSeen* out, size_t cap) {
   size_t k = 0; uint32_t now = (uint32_t)(esp_timer_get_time() / 1000);
   for (int n = 1; n < 128 && k < cap; n++) if (g_node_ms[n]) { out[k].node = (uint8_t)n; out[k].age_s = (now - g_node_ms[n]) / 1000u; out[k].frames = g_node_n[n]; k++; }

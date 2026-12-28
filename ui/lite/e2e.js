@@ -1,141 +1,69 @@
-// Test e2e + zrzuty (Playwright). Uzycie: NODE_PATH=$(npm root -g) node ui/lite/e2e.js
-// Dziala na ui/lite/dist/index.html (file://, atrapa ?mock=1); zrzuty do docs/zrzuty_www_lite/.
-const { chromium } = require('playwright');
-const path = require('path'), fs = require('fs');
-const ROOT = path.resolve(__dirname, '..', '..'), OUT = path.join(ROOT, 'docs', 'zrzuty_www_lite');
-const URL = 'file://' + path.join(__dirname, 'dist', 'index.html');
-fs.mkdirSync(OUT, { recursive: true });
-let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
+// Test portalu WWW na atrapie modulu z prawdziwym kontraktem API (tools/mock/server.js serwuje TEN SAM plik, ktory jest w firmware: esp/main/portal.html.gz).
+// Uzycie: python3 tools/build_lite.py && NODE_PATH=$(npm root -g) node ui/lite/e2e.js [--shots]   (--shots: zrzuty strony demo do docs/zrzuty_www_lite/)
+const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), { spawn } = require('child_process');
+const ROOT = path.resolve(__dirname, '..', '..'), SHOT = path.join(ROOT, 'docs', 'zrzuty_www_lite'), wait = ms => new Promise(r => setTimeout(r, ms));
+let fails = 0, n = 0; const ok = (c, m) => { n++; if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') + m); };
+const srv = (port, env) => new Promise(r => { const p = spawn('node', ['server.js'], { cwd: path.join(ROOT, 'tools', 'mock'), env: Object.assign({}, process.env, { PORT: port }, env) }); p.stdout.on('data', () => r(p)); p.stderr.on('data', d => console.log(String(d))); });
 (async () => {
-  const br = await chromium.launch();
-  const errs = [];
-  async function page(q, vp) {
-    const ctx = await br.newContext({ viewport: vp || { width: 390, height: 844 }, deviceScaleFactor: 2 });
-    const p = await ctx.newPage();
-    p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', e => errs.push(String(e)));
-    p.on('dialog', d => d.accept());
-    await p.goto(URL + '?mock=1' + (q || '')); await p.waitForSelector('.sec .bar'); await p.waitForTimeout(700);
-    return p;
-  }
-  const sec = (p, t) => p.locator('.sec', { has: p.locator('.bar b', { hasText: new RegExp('^' + t + '$') }) });
-  const open = async (p, t) => { const s = sec(p, t); if (!(await s.getAttribute('class')).includes('open')) await s.locator('.bar').click(); await p.waitForTimeout(400); return s; };
-  const grp = async (s, t) => { const g = s.locator('.gh', { hasText: t }).first(); if (!((await g.locator('xpath=..').getAttribute('class')) || '').includes('open')) await g.click(); await s.page().waitForTimeout(500); };
-  const shot = (p, n, full) => p.screenshot({ path: path.join(OUT, n + '.png'), fullPage: !!full });
-
-  // 1. pelna konfiguracja (CO1+CO2, CWU, bufor, solary), poziom 0, mobilnie
-  let p = await page();
-  const titles = await p.locator('.bar b').allTextContents();
-  ok(JSON.stringify(titles) === JSON.stringify(['Kocioł', 'Palnik', 'Ogrzewanie 1', 'Ogrzewanie 2', 'Ciepła woda', 'Bufor', 'Solary', 'Alarmy', 'Info', 'Konfiguracja']), 'sekcje poziom 0 wg konfiguracji: ' + titles.join(','));
-  await shot(p, '01_mobil_poziom0_zwiniete');
-  let k = await open(p, 'Kocioł'); await grp(k, 'Nastawy');
-  ok(await k.locator('button.row .lb', { hasText: 'Temperatura zadana' }).count() === 1, 'Kociol: Nastawy poziom 0 widoczne');
-  ok(await k.locator('.gh', { hasText: 'poziom 1' }).count() === 0, 'poziom 1 ukryty bez PIN');
-  await shot(p, '02_mobil_kociol_nastawy', true);
-  // 2. edycja liczby
-  await k.locator('button.row', { hasText: 'Temperatura zadana' }).click(); await p.waitForSelector('.sh');
-  await shot(p, '03_mobil_edycja_liczby');
-  const before = await p.locator('.sh input[type=number]').inputValue();
-  await p.locator('.adj button', { hasText: '+' }).click();
-  const after = await p.locator('.sh input[type=number]').inputValue();
-  ok(+after === +before + 1, 'przycisk + zwieksza (' + before + ' -> ' + after + ')');
-  await p.locator('.sh .pri').click(); await p.waitForTimeout(700);
-  ok(await p.locator('.sh').count() === 0, 'okno zamkniete po zapisie');
-  ok((await k.locator('button.row', { hasText: 'Temperatura zadana' }).locator('.vl').textContent()).startsWith(String(+after)), 'wartosc po zapisie = ' + after);
-  // poza zakresem
-  await k.locator('button.row', { hasText: 'Temperatura zadana' }).click();
-  await p.locator('.sh input[type=number]').fill('99'); await p.locator('.sh .pri').click(); await p.waitForTimeout(300);
-  ok((await p.locator('.sh .er').textContent()).includes('poza zakresem'), 'walidacja zakresu w oknie');
-  await p.locator('.sh .ft .btn').first().click();
-  // tryb kotla i zasilanie
-  await k.locator('.seg button', { hasText: 'MAN' }).click(); await p.waitForTimeout(800);
-  ok((await k.locator('.seg button.on').textContent()) === 'MAN', 'tryb kotla MAN zapisany (atrapa)');
-  // 3. CO / CWU: tryb, przelacznik
-  const co1 = await open(p, 'Ogrzewanie 1'); await co1.locator('.seg button', { hasText: 'Eko' }).click(); await p.waitForTimeout(800);
-  ok((await co1.locator('.seg button.on').textContent()) === 'Eko', 'CO1 tryb Eko');
-  const cwu = await open(p, 'Ciepła woda'); await grp(cwu, 'Nastawy');
-  await cwu.locator('button.row', { hasText: 'Zagrzej teraz' }).click(); await p.waitForSelector('.sh');
-  await shot(p, '04_mobil_edycja_przelacznika');
-  await p.locator('.sh input[type=checkbox]').check(); await p.locator('.sh .pri').click(); await p.waitForTimeout(700);
-  ok((await cwu.locator('button.row', { hasText: 'Zagrzej teraz' }).locator('.vl').textContent()) === 'Włączone', 'przelacznik Zagrzej teraz = Wlaczone');
-  // 4. PIN
-  await p.locator('.top .btn').click(); await p.waitForSelector('.sh');
-  await p.locator('.sh input.pin').fill('1111'); await p.locator('.sh .pri').click();
-  ok((await p.locator('.sh .er').textContent()).includes('Nieprawidłowy'), 'zly PIN odrzucony');
-  await p.locator('.sh input.pin').fill('900'); await p.locator('.sh .pri').click(); await p.waitForTimeout(500);
-  ok((await p.locator('.top .btn').textContent()) === 'Poziom 1', 'PIN 900 -> poziom 1');
-  const tt = await p.locator('.bar b').allTextContents(); ok(tt.includes('Test wyjść') && tt.includes('Statystyki') && tt.includes('Sieć'), 'sekcje poziomu 1 widoczne');
-  const pal = await open(p, 'Palnik'); await grp(pal, 'poziom 1');
-  ok(await pal.locator('.gh', { hasText: 'poziom 2' }).count() === 0, 'poziom 2 nadal ukryty na poziomie 1');
-  await shot(p, '05_mobil_palnik_poziom1', true);
-  // wybor z listy (CO1 Czujnik pokojowy, poziom 1)
-  await grp(co1, 'poziom 1');
-  await co1.locator('button.row', { hasText: 'Czujnik pokojowy' }).click(); await p.waitForSelector('.sh');
-  await shot(p, '06_mobil_edycja_wyboru');
-  await p.locator('.sh label.opt', { hasText: 'CAN' }).locator('input').check(); await p.locator('.sh .pri').click(); await p.waitForTimeout(700);
-  ok((await co1.locator('button.row', { hasText: 'Czujnik pokojowy' }).locator('.vl').textContent()) === 'CAN', 'wybor z listy zapisany');
-  // poziom 3
-  await p.locator('.top .btn').click(); await p.locator('.sh input.pin').fill('7153'); await p.locator('.sh .pri').click(); await p.waitForTimeout(400);
-  await grp(pal, 'poziom 2'); ok(await pal.locator('.gh', { hasText: 'poziom 2' }).count() === 1 && await pal.locator('.gh', { hasText: 'poziom 3' }).count() === 0, 'poziom 2 po PIN 7153; poziom 3: brak wierszy w danych RE (OPEN), grupa nie powstaje');
-  await shot(p, '07_mobil_palnik_poziom3', true);
-  // test wyjsc / statystyki / siec
-  const tw = await open(p, 'Test wyjść'); await shot(p, '08_mobil_test_wyjsc', true);
-  ok(await tw.locator('.tst').count() === 16, 'Test wyjsc: wiersze wg konfiguracji (' + await tw.locator('.tst').count() + ')');
-  const stt = await open(p, 'Statystyki'); await grp(stt, 'Wartości');
-  ok(await stt.locator('div.row').count() === 13, 'Statystyki: 13 wierszy tylko do odczytu');
-  await open(p, 'Sieć'); await p.waitForTimeout(400); await shot(p, '09_mobil_siec_statystyki', true);
-  // 5. alarmy + info
-  const al = await open(p, 'Alarmy'); await p.waitForTimeout(500);
-  ok(await al.locator('.al').count() === 3 && (await al.locator('.al').first().textContent()).includes('Uszkodzenie czujnika powrotu'), 'Alarmy: lista z tekstem z modelu');
-  await open(p, 'Info');
-  await p.evaluate(() => scrollTo(0, 0)); await shot(p, '10_mobil_alarmy_info', true);
-  // konfiguracja
-  const cf = await open(p, 'Konfiguracja'); await grp(cf, 'Nastawy'); await shot(p, '11_mobil_konfiguracja', true);
-  await p.context().close();
-
-  // 6. blad zapisu (token tylko do odczytu) i blad weryfikacji
-  p = await page('&ro=1'); k = await open(p, 'Kocioł'); await grp(k, 'Nastawy');
-  await k.locator('button.row', { hasText: 'Histereza załączenia' }).click(); await p.locator('.adj button', { hasText: '+' }).click(); await p.locator('.sh .pri').click(); await p.waitForTimeout(700);
-  const er = await p.locator('.sh .er').textContent(); ok(er.includes('read_only_client') && er.includes('403'), 'blad zapisu z kodem: ' + er);
-  await shot(p, '12_mobil_blad_zapisu'); await p.context().close();
-
-  // 7. kaskada + magazyn (konfiguracja jak w karcie), desktop
-  p = await page('&kas=1&mag=1&co=3&cwu=0&buf=0&sol=0', { width: 1280, height: 800 });
-  const t2 = await p.locator('.bar b').allTextContents(); ok(t2.includes('Kaskada') && t2.includes('Dodatkowy magazyn paliwa') && t2.includes('Ogrzewanie 3') && !t2.includes('Ciepła woda') && !t2.includes('Bufor') && !t2.includes('Solary'), 'konfiguracja 3xCO + kaskada + magazyn: ' + t2.join(','));
-  await open(p, 'Kaskada'); await open(p, 'Dodatkowy magazyn paliwa'); await open(p, 'Ogrzewanie 3');
-  await shot(p, '13_desktop_kaskada_magazyn_co3', true); await p.context().close();
-  // desktop pelny
-  p = await page('', { width: 1280, height: 800 }); await open(p, 'Bufor'); await open(p, 'Solary'); await grp(sec(p, 'Solary'), 'Nastawy'); await shot(p, '14_desktop_bufor_solary', true);
-  ok(await p.locator('.sec').first().evaluate(e => e.getBoundingClientRect().width) <= 760, 'desktop: kolumna max 760 px');
-  // brak poziomej przewijalnosci na mobilnym
-  await p.context().close();
-  p = await page(); const sw = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok(sw <= 0, 'mobil: brak przewijania poziomego (' + sw + ')'); await p.context().close();
-  // 8. nieobecne parametry (docs/HA_ABSENT.md): wiersz znika calkowicie (etykieta i wartosc), po odpowiedzi PID wraca
-  const CO10 = 'Temperatura CO dla -10';
-  p = await page(); let c1 = await open(p, 'Ogrzewanie 1'); await grp(c1, 'Nastawy');
-  const nBefore = +(await c1.locator('.gh', { hasText: 'Nastawy' }).first().locator('em').textContent());
-  ok(await c1.locator('button.row', { hasText: CO10 }).count() === 1, 'przed: wiersz "' + CO10 + '" widoczny (Ogrzewanie 1)');
-  await p.evaluate(() => scrollTo(0, 0)); await shot(p, '15_absent_przed_wiersz_widoczny', true); await p.context().close();
-  p = await page('&absent=0x400C'); c1 = await open(p, 'Ogrzewanie 1'); await grp(c1, 'Nastawy'); await p.waitForTimeout(400);
-  ok(await c1.locator('.row', { hasText: CO10 }).count() === 0 && !(await c1.textContent()).includes('-10'), 'absent 0x400C: wiersz znika calkowicie (etykieta i wartosc)');
-  ok(+(await c1.locator('.gh', { hasText: 'Nastawy' }).first().locator('em').textContent()) === nBefore - 1, 'licznik grupy pomniejszony o 1');
-  const c2 = await open(p, 'Ogrzewanie 2'); await grp(c2, 'Nastawy'); ok(await c2.locator('button.row', { hasText: CO10 }).count() === 1, 'CO2 (inny PID 0x400D) bez zmian');
-  await p.evaluate(() => scrollTo(0, 0)); await shot(p, '16_absent_po_wiersz_ukryty', true);
-  await p.evaluate(() => api.absent.clear()); await p.waitForTimeout(11500);   // odczyt cykliczny otwartej grupy (co ~10 s) wykrywa powrot parametru
-  ok(await c1.locator('button.row', { hasText: CO10 }).count() === 1, 'po odpowiedzi PID wiersz wraca (odczyt cykliczny)');
-  await p.context().close();
-  // /api/state z 'absent' (zestaw live): wiersz kv "Energia" w Kotle znika
-  p = await page('&abslive=0x3628'); k = await open(p, 'Kocioł');
-  ok(await k.locator('.row', { hasText: 'Energia' }).count() === 0 && await k.locator('.row', { hasText: 'Ciśnienie' }).count() === 1, 'abslive: wiersz zywy "Energia" ukryty, "Ciśnienie" zostaje');
-  await p.context().close();
-  // grupa, w ktorej wszystkie wiersze sa nieobecne, znika (Statystyki, poziom 1)
-  p = await page(); const stPids = await p.evaluate(() => D.lists.stat.map(r => r[0]).join(',')); await p.context().close();
-  p = await page('&absent=' + stPids); await p.locator('.top .btn').click(); await p.locator('.sh input.pin').fill('900'); await p.locator('.sh .pri').click(); await p.waitForTimeout(400);
-  const sts = await open(p, 'Statystyki'); ok(await sts.locator('.gh').count() === 1, 'przed odczytem grupa jest (PENDING)'); await sts.locator('.gh').click(); await p.waitForTimeout(700);
-  ok(await sts.locator('.gh').count() === 0, 'grupa bez wierszy (wszystko nieobecne) znika'); await p.context().close();
-  // starszy modul bez pola 'absent': bez zmian
-  p = await page(); await p.evaluate(() => { const o = api.params; api.params = async q => { const r = await o(q); return { values: r.values }; }; });
-  c1 = await open(p, 'Ogrzewanie 1'); await grp(c1, 'Nastawy'); ok(await c1.locator('button.row', { hasText: CO10 }).count() === 1, 'odpowiedz bez pola absent: zachowanie bez zmian');
-  await p.context().close();
-  ok(errs.length === 0, 'brak bledow konsoli' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
-  await br.close(); console.log(fails ? 'BLEDY: ' + fails : 'WSZYSTKO OK'); process.exit(fails ? 1 : 0);
+  const A = await srv(8161, { MOCK_ABSENT: '1' }), B = await srv(8162, { MOCK_SETUP: '1' }), br = await chromium.launch(), errs = [];
+  const page = async (url, vp) => { const p = await (await br.newContext({ viewport: vp || { width: 390, height: 844 } })).newPage(); p.reqs = []; p.on('pageerror', e => errs.push(e.message)); p.on('request', r => p.reqs.push(r.method() + ' ' + new URL(r.url()).pathname)); await p.goto(url); return p; };
+  const go = async (p, r) => { await p.evaluate(x => go(x), r); await wait(700); }, row = (p, t) => p.locator('#app .row', { has: p.locator('.lb', { hasText: t }) }).first(), txt = p => p.locator('#app').innerText();
+  const see = async (l, ms) => { try { await l.waitFor({ timeout: ms || 6000 }); return true; } catch (e) { return false; } };
+  const toast = (p, t) => see(p.locator('#toast.on', { hasText: t }));
+  try {
+    // ---- pierwsza konfiguracja (bez tokenu)
+    let p = await page('http://localhost:8162/'); ok(await see(p.getByText('Pierwsza konfiguracja')), 'modul nieskonfigurowany: kreator');
+    await p.getByRole('button', { name: 'Szukaj sieci' }).click(); ok(await see(p.locator('select[aria-label="Znalezione sieci"]')), 'kreator: lista sieci bez tokenu');
+    const pws = p.locator('input[type=password]'); await pws.nth(0).fill('wifi'); await pws.nth(1).fill('haslo123'); await pws.nth(2).fill('inne1234'); await p.getByRole('button', { name: 'Zapisz i uruchom' }).click(); ok(await toast(p, 'różnią'), 'kreator: rozne hasla odrzucone');
+    await pws.nth(2).fill('haslo123'); await p.getByRole('button', { name: 'Zapisz i uruchom' }).click(); ok(await see(p.locator('.code')) && /^([A-Z2-9]{4}-){4}[A-Z2-9]{4}$/.test(await p.locator('.code').innerText()), 'kreator: kod odzyskiwania pokazany');
+    // ---- logowanie tylko do odczytu
+    p = await page('http://localhost:8161/'); await see(p.locator('.pri')); await p.fill('input[type=password]', 'zle'); await p.click('.pri'); ok(await see(p.getByText('Błędne hasło.')), 'zle haslo: komunikat');
+    await p.fill('input[type=password]', 'demo'); await p.click('.pri'); ok(await see(p.locator('.hero .num')), 'logowanie: pulpit'); await wait(3500);
+    ok(!p.reqs.some(r => /^(PUT|DELETE)/.test(r) || (/^POST/.test(r) && !/login/.test(r))), 'podglad niczego nie zapisuje');
+    ok(await p.locator('.tile', { hasText: 'Ogrzewanie 2' }).count() === 1 && await p.locator('.tile', { hasText: 'Ogrzewanie 3' }).count() === 0, 'kafle wg konfiguracji kotla');
+    await go(p, 's/kociol'); await row(p, 'Temperatura zadana').click(); await p.locator('.sh .pri').waitFor(); await p.getByRole('button', { name: '+', exact: true }).click(); await p.click('.sh .pri'); ok(await see(p.locator('.er', { hasText: 'tylko odczyt' })), 'zapis bez uprawnienia: jasny komunikat'); await p.keyboard.press('Escape');
+    ok(await p.evaluate(() => !localStorage.tpc_tok && !!sessionStorage.tpc_tok), 'sesja tylko na czas karty');
+    // ---- parowanie z zapisem
+    await go(p, 'mod'); await p.locator('summary', { hasText: 'Dostęp' }).click(); await p.locator('details[open] input[type=password]').fill('demo'); await p.getByRole('button', { name: 'Zezwól na zmiany' }).click(); ok(await toast(p, 'może zmieniać'), 'parowanie z zapisem');
+    ok(await p.evaluate(() => !!localStorage.tpc_tok && !sessionStorage.tpc_tok), 'token klienta zapamietany'); await wait(500);
+    await go(p, 's/kociol'); await see(row(p, 'Temperatura zadana')); await wait(1500); const v0 = await row(p, 'Temperatura zadana').locator('.vl').innerText();
+    await row(p, 'Temperatura zadana').click(); await p.getByRole('button', { name: '+', exact: true }).click(); await p.click('.sh .pri'); ok(await toast(p, 'Zapisano'), 'zapis nastawy'); await wait(300);
+    const v1 = await row(p, 'Temperatura zadana').locator('.vl').innerText(); ok(parseInt(v1) === parseInt(v0) + 1, 'wartosc po zapisie ' + v0 + ' -> ' + v1);
+    await row(p, 'Temperatura zadana').click(); await p.locator('.sh input[type=number]').fill('999'); await p.click('.sh .pri'); ok(await see(p.locator('.er', { hasText: 'poza zakresem' })), 'walidacja zakresu'); await p.keyboard.press('Escape');
+    // ---- poziomy PIN
+    ok(!(await txt(p)).includes('Wybieg pompy'), 'poziom 1 ukryty bez PIN'); await p.locator('#hd button', { hasText: 'PIN' }).click(); await p.fill('.sh input', '1111'); await p.click('.sh .pri'); ok(await see(p.locator('.er', { hasText: 'nieprawidłowy PIN' })), 'bledny PIN');
+    await p.fill('.sh input', '900'); await p.click('.sh .pri'); ok(await see(row(p, 'Wybieg pompy')), 'PIN 900: nastawy poziomu 1'); ok((await txt(p)).includes('Wentylator wspomagający'), 'wiersz wykresu jako 5 punktow');
+    await go(p, 's/palnik'); ok(!(await txt(p)).includes('Bezwładność'), 'poziom 2 dalej ukryty'); await go(p, 's/cwu'); ok(!(await txt(p)).includes('Potrzebna'), 'CWU bez wiersza Potrzebna');
+    // ---- CO2 = wlasne rejestry (baza + 1), nieobecne parametry znikaja
+    await go(p, 's/co2'); await see(row(p, 'Temperatura komfortowa')); await wait(1500); const w = p.waitForRequest(r => r.method() === 'PUT'); await row(p, 'Temperatura komfortowa').click(); await p.getByRole('button', { name: '+', exact: true }).click(); await p.click('.sh .pri'); ok((await w).url().endsWith('/0x2033'), 'CO2 zapisuje 0x2033, nie rejestr CO1');
+    await wait(9000); ok(!(await txt(p)).includes('dla -10'), 'parametr nieobecny w kotle zniknal');
+    // ---- harmonogram
+    await go(p, 'sch/co1'); await see(p.locator('.hrs')); const before = p.reqs.filter(r => /^PUT/.test(r)).length; await p.locator('.hrs button').nth(3).click(); await p.getByRole('button', { name: 'Kopiuj na cały' }).click(); ok(p.reqs.filter(r => /^PUT/.test(r)).length === before, 'harmonogram: edycja lokalna'); await p.getByRole('button', { name: 'Zapisz (7)' }).click(); ok(await toast(p, 'Zapisano'), 'harmonogram: zapis 7 dni'); ok(p.reqs.filter(r => /^PUT/.test(r)).length === before + 7, 'harmonogram: dokladnie 7 zapisow');
+    // ---- alarmy, menu, ekrany poziomu 1
+    await go(p, 'alarm'); await p.getByRole('button', { name: 'Potwierdź' }).first().click(); ok(await toast(p, 'potwierdzony'), 'potwierdzenie alarmu');
+    await go(p, 'menu'); const m = await txt(p); ok(['Język panelu', 'Alarm dźwiękowy', 'Test wyjść', 'Statystyki', 'Sieć CAN', 'Internet kotła'].every(x => m.includes(x)), 'menu poziomu 1 kompletne');
+    for (const [r, t] of [['test', 'Pompa kotłowa'], ['stat', 'tlen'], ['net', 'Kocioł'], ['inet', 'SSID'], ['info', 'igneoTouch'], ['cfg', 'Ilość obwodów']]) { await go(p, r); ok(await see(p.locator('#app', { hasText: t })), 'ekran ' + r); }
+    await go(p, 'test'); const q0 = p.reqs.length; await p.locator('.seg').first().getByRole('button', { name: 'ON', exact: true }).click(); ok(await see(p.locator('.sh', { hasText: 'Wymusić' })) && !p.reqs.slice(q0).some(r => /^PUT/.test(r)), 'test wyjsc pyta przed zapisem'); await p.locator('.sh .btn').first().click();
+    // ---- modul
+    await go(p, 'mod'); const D = t => p.locator('details', { has: p.locator('summary', { hasText: t }) });
+    await D('Aktualizacja').locator('summary').click(); ok(await see(p.getByText('Dostępna wersja 0.3.1')), 'aktualizacja: wykryte wydanie');
+    await D('Zegar').locator('summary').click(); const tq = p.waitForRequest(r => r.method() === 'POST' && r.url().endsWith('/api/time')); await p.getByRole('button', { name: 'Ustaw czas' }).click(); const ep = JSON.parse((await tq).postData()).epoch; ok(Math.abs(ep - (Date.now() / 1000 - new Date().getTimezoneOffset() * 60)) < 5, 'zegar: czas lokalny');
+    await D('Nazwa').locator('summary').click(); await D('Nazwa').locator('input').fill('Kotlownia'); await p.getByRole('button', { name: 'Zapisz nazwę' }).click(); ok(await see(p.locator('.sh', { hasText: 'Hasło modułu' })), 'operacja serwisowa pyta o haslo'); await p.fill('.sh input', 'demo'); await p.click('.sh .pri'); ok(await toast(p, 'Zapisano'), 'nazwa zapisana'); ok(await see(D('Kotlownia')), 'nowa nazwa widoczna');
+    await D('Sparowani').locator('summary').click(); ok(await see(p.locator('details .row', { hasText: 'WWW' })), 'lista klientow');
+    await D('Adres IP').locator('summary').click(); await wait(500); await D('Adres IP').locator('input[type=checkbox]').uncheck(); await p.getByRole('button', { name: 'Zastosuj' }).click(); ok(await see(p.locator('a[href*="#ip="]')), 'zmiana IP: odnosnik do potwierdzenia');
+    await D('Diagnostyka').locator('summary').click(); ok(await see(p.getByText('Wolna pamięć')), 'diagnostyka');
+    const dev = p.locator('summary', { hasText: 'Konto DEV' }); ok(await dev.count() === 0, 'DEV/BETA ukryte bez PIN-u deweloperskiego');
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'brak przewijania w poziomie');
+    // potwierdzenie IP z kotwicy
+    const tk = await p.evaluate(() => localStorage.tpc_tok); const p2 = await page('http://localhost:8161/#ip=' + encodeURIComponent(tk)); ok(await toast(p2, 'adres potwierdzony') && !p2.url().includes(tk), 'nowy adres potwierdzony, token usuniety z paska'); await wait(300); ok(p2.reqs.includes('POST /api/net/confirm'), 'net/confirm wyslane');
+    // odwolany token
+    await p2.evaluate(() => { tok = 'x'.repeat(43); }); ok(await see(p2.locator('h2', { hasText: 'Logowanie' }), 8000), 'odwolany token: powrot do logowania');
+    ok(!errs.length, 'brak bledow JS: ' + errs.join('; '));
+    if (process.argv.includes('--shots')) {
+      fs.rmSync(SHOT, { recursive: true, force: true }); fs.mkdirSync(SHOT, { recursive: true });
+      const shot = async (theme, vp, L) => { const q = await (await br.newContext({ viewport: vp, deviceScaleFactor: 2, colorScheme: theme })).newPage(); await q.goto('file://' + path.join(__dirname, 'dist', 'index.html')); await q.fill('input[type=password]', 'demo'); await q.check('input[type=checkbox]'); await q.click('.pri'); await wait(1500); for (const [r, nm] of L) { await q.evaluate(x => { S.lvl = 1; S.lvlAt = Date.now(); go(x); }, r); await wait(1800); if (r === 'mod') await q.locator('summary', { hasText: 'Diagnostyka' }).click(); await wait(300); await q.screenshot({ path: path.join(SHOT, nm + '.png') }); } };
+      await shot('dark', { width: 390, height: 844 }, [['home', '01_pulpit'], ['s/kociol', '02_kociol'], ['s/co1', '03_ogrzewanie'], ['sch/co1', '04_harmonogram'], ['menu', '05_menu'], ['test', '06_test_wyjsc'], ['mod', '07_modul']]); await shot('light', { width: 1100, height: 760 }, [['home', '08_pulpit_jasny_komputer'], ['mod', '09_modul_jasny_komputer']]);
+    }
+  } catch (e) { ok(false, 'przerwane: ' + e.message.split('\n')[0]); }
+  await br.close(); A.kill(); B.kill(); console.log('sprawdzen: ' + n + ', bledow: ' + fails); process.exit(fails ? 1 : 0);
 })();

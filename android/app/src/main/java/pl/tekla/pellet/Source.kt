@@ -1,5 +1,8 @@
 package pl.tekla.pellet
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -170,7 +173,7 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
     private var job: Job? = null
     private var timeSynced = false
     private var lastTimeAttempt = 0L
-    private var svcPw: String? = null
+    private var svcPw by mutableStateOf<String?>(null)   // stan Compose: karta aktualizacji od razu widzi odblokowanie
     override val serviceUnlocked: Boolean get() = svcPw != null
     private fun base() = (if (host.startsWith("http")) host else "http://$host").trimEnd('/')
 

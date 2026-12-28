@@ -330,12 +330,12 @@ private fun GlassHomeModuleGrid(
                 val left = row.getOrNull(0)
                 val right = row.getOrNull(1)
                 if (left != null) {
-                    GlassModuleTile(left, Modifier.weight(1f)) { if (left.id == "fuel") ui.open(Dlg.Fuel) else ui.go(left.id) }
+                    GlassModuleTile(ui, left, Modifier.weight(1f)) { if (left.id == "fuel") ui.open(Dlg.Fuel) else ui.go(left.id) }
                 } else {
                     Spacer(Modifier.weight(1f))
                 }
                 if (right != null) {
-                    GlassModuleTile(right, Modifier.weight(1f)) { if (right.id == "fuel") ui.open(Dlg.Fuel) else ui.go(right.id) }
+                    GlassModuleTile(ui, right, Modifier.weight(1f)) { if (right.id == "fuel") ui.open(Dlg.Fuel) else ui.go(right.id) }
                 } else {
                     Spacer(Modifier.weight(1f))
                 }
@@ -384,18 +384,15 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    val frame = LocalFrame.current
                     for (cell in cells) {
                         val raw = ui.n(cell.p)?.toInt() ?: 0
-                        val on = raw != 0
-                        val ind = indicatorIcon(ui.m, cell, raw, frame)
                         Column(
                             Modifier.weight(1f).fillMaxHeight(),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
                             // Oryginalne bitmapy panelu Estyma: aktywny = animacja klatek panelu, nieaktywny = statyczny blady slad (bez animacji)
-                            IndicatorImage(ind, on, ind.dp - 6)
+                            LiveIndicator(ui.m, cell, raw) { it.dp - 6 }
                         }
                     }
                 }
@@ -407,7 +404,7 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
 
 
 @Composable
-private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Unit) {
+private fun GlassModuleTile(ui: Ui, m: GlassModule, modifier: Modifier, click: () -> Unit) {
     val t = LocalTeklaGlassTheme.current
     GlassTileTemplate(
         modifier = modifier,
@@ -420,9 +417,9 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
             // common orange light trapped under the glass.
             val iconTint = t.textSecondary
             if (m.id == "fuel") {
-                val fuel = Ctl.source?.values?.value?.get("0x3601") ?: 0.0
-                val cap = Ctl.source?.values?.value?.get("0x3600") ?: 0.0
-                val empty = FuelRe.reserve(Ctl.source?.values?.value?.get("0x3602"), fuel, Ctl.source?.values?.value?.get("0x3603"))   // RE: rezerwa = 0x3602 != 0 (FuelRe)
+                val fuel = ui.n("0x3601") ?: 0.0
+                val cap = ui.n("0x3600") ?: 0.0
+                val empty = FuelRe.reserve(ui.n("0x3602"), fuel, ui.n("0x3603"))   // RE: rezerwa = 0x3602 != 0 (FuelRe)
                 val level = FuelRe.level(fuel, cap, empty)   // RE: px = floor(29*floor(100*kg/cap)/100)
                 HopperIcon(level, empty, 38.dp, 44.dp)
             } else GlassGlyphIcon(m.glyph, 38.dp, iconTint)
@@ -430,12 +427,12 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
         body = {
             Text(m.title, color = t.text, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1)
             m.valuePid?.let { pid ->
-                val value = Ctl.source?.values?.value?.get(pid)
+                val value = ui.n(pid)
                 val unit = if (m.id == "fuel") " kg" else " °C"
                 Text(androidx.compose.ui.text.buildAnnotatedString { append(f1(value)); withStyle(androidx.compose.ui.text.SpanStyle(fontSize = 13.sp, fontWeight = FontWeight.Normal)) { append(unit) } }, color = t.text, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)   // jednostka mniejsza => "13.0 kg" miesci sie w jednej linii
             }
             m.secondPid?.let { pid ->
-                val value = Ctl.source?.values?.value?.get(pid)
+                val value = ui.n(pid)
                 val secondary = when (m.id) {
                     "fuel" -> "≈ ${f1(value)} kg"
                     "bufor" -> "${f1(value)} °C"
@@ -445,7 +442,7 @@ private fun GlassModuleTile(m: GlassModule, modifier: Modifier, click: () -> Uni
                 Text(secondary, color = t.textSecondary, fontSize = 12.sp)
             }
             m.setPid?.let { pid ->
-                Text("→ ${f1(Ctl.source?.values?.value?.get(pid), 1)} °C", color = t.accent, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                Text("→ ${f1(ui.n(pid), 1)} °C", color = t.accent, fontSize = 13.sp, fontWeight = FontWeight.Medium)
             }
         },
         trailing = {

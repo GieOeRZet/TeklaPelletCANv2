@@ -1,0 +1,160 @@
+flowchart TD
+  subgraph INPUTS["WEJŚCIA / CZAS"]
+    CAN["CAN2 · PDO/SDO"] --> IO["CAN IO · 0x40 / 0x45 / 0x46 / 0x56–57 / 0x78 / 0x7A–0x7D"]
+    IO --> PIDS["PID wejściowe"]
+    IO --> LAMBDA["Lambda node 0x50"] --> PIDS
+    IO --> AF1["Airflowmeter node 0x54"] --> PIDS
+    IO --> AF2["Airflowmeter node 0x55"] --> PIDS
+    PIDS --> WX["Źródło temperatury zewnętrznej"]
+    WX --> SEASON["Sezon · lato/zima"]
+  end
+  subgraph LOADS["ODBIORNIKI I ZAPOTRZEBOWANIE"]
+    PIDS --> CO["CO1"]
+    PIDS --> CWU["CWU1"]
+    PIDS --> BUF["Bufor"]
+    PIDS --> SOL["Solar"]
+    CO --> DCO["Rekord CO · 0x22F5"]
+    CWU --> DCWU["Żądanie CWU · 0x2111"]
+    BUF --> DBUF["Żądanie bufora · 0x2211"]
+    DCO --> AGG["Agregator · 0x08020CD2"]
+    DCWU --> AGG
+    DBUF -. "instancja w liście: INFERENCE" .-> AGG
+    BUF --> CAS["Kaskada · 0x2002435C"]
+    PIDS --> CAS
+    CAS --> CD["Zapotrzebowanie master/slave"]
+    CAS --> CSDO["SDO slave nodes 5/6/7"]
+    CSDO --> SDMD["SDO 0x3004:01 · wartość testowa 0"]
+    CSDO --> REMOTE["Remote temps · 0x200A/B/C"]
+    CD -. "korelacja z SDO 0x3004:01: OPEN" .-> SDMD
+    SEASON --> CO
+    SEASON --> CWU
+  end
+  subgraph BOILER["KOCIOŁ / PALNIK"]
+    AGG --> BOILER_T["Kocioł · 0x08068A68"]
+    BOILER_T -->|"embedded pump +0xD0"| PUMP
+    BOILER_T -->|"embedded mixer +0xE8"| MIX
+    BOILER_T -->|"embedded power PID +0x118"| POWERPID
+    BOILER_T --> MODE["Mode palnika · BO+0xF2"]
+    MODE --> BURNER["Palnik"]
+    BURNER --> SELECT["Selektor stanów"]
+    SELECT --> STATES["Stany pelletu"]
+    STATES --> PID["Regulator mocy"]
+    PID --> POUT["Moc palnika"]
+    POUT --> BLOWER["Dmuchawa"]
+    STATES --> FEED["Dozowanie"]
+  end
+  subgraph SCHED["RUNTIME SCHEDULER"]
+    SG["Scheduler state · 0x200246E8"] --> LOOP["Scheduler loop · 0x080147C8"]
+    SNAP["RAM snapshot · 228 instancji / 54 klasy / 51 slot0"] -. "MEASURED · EMULATED" .-> LOOP
+    LOOP --> TICK["Global scheduler counter · 0x200248DC"]
+    LOOP -->|"base ctor + vptr slot0 confirmed"| BOILER_T
+    LOOP -. "udział pollera: MEASURED/EMULATED" .-> POLLER["CAN poller · 0x2002466C"]
+    POLLER --> SDO["Slot 0 · READ poller 0x080629FC"]
+    LOOP --> PM["Parameter manager · 0x20008D84"]
+    LOOP --> RTC["RTC · 0x20008D1C"]
+    LOOP -->|"4 live class instances · labels CO2–CO4 unresolved"| CO1["CO class · tick 0x0805E3C4"]
+    LOOP --> CWU["CWU1 tick · 0x08061D38"]
+    LOOP --> BUF["Buffer tick · 0x080164F4"]
+    LOOP --> SOLAR["Solar tick · 0x08063798"]
+    LOOP --> PUMP["Sterownik pompy · tick 0x0805967C · 8 instancji"]
+    LOOP --> MIXER["Sterownik mieszacza · tick 0x08059428 · 5 instancji"]
+    LOOP --> POWERPID["Power PID · 0x0805926C"]
+    TICK -->|"gate: co 600 przebiegów"| POWERPID
+    LOOP --> BURNER
+    LOOP --> ALR
+    LOOP --> CAS
+    LOOP --> SEASON
+    LOOP --> PW["Provider state writer · 61 · vptr 0x080A1CA0"]
+    PW -->|"slot1/2 → provider methods +0x20/+0x1C and +0x18/+0x24"| PROVIDER_IF
+    LOOP --> PCACHE["Provider parameter cache · 48 · vptr 0x080A1BD8"]
+    PCACHE -->|"provider GET +0x08/+0x0C"| PROVIDER_IF
+    LOOP --> CALLBACK["Periodic callback dispatcher · 1 · every 10 ticks"]
+    LOOP --> AUXCLS["Auxiliary scheduler class · 1 · role OPEN"]
+    LOOP --> ALMON["Alarm state monitor · 7 · vptr 0x0808B810"]
+    LOOP --> CANWD["CAN module watchdog · 9 · vptr 0x0808B7A0"]
+    LOOP --> CANIN["CAN input value tracker · 5 · vptr 0x080A1C00"]
+    PW -->|"61 pointer groups → 9 CAN IO objects + 3 unresolved class targets"| IO
+    PCACHE -->|"48 samplers → 9 CAN IO objects"| IO
+    ALMON -->|"same RAM objects: 0x78, 0x7A–0x7D"| IO
+    CANWD -->|"same RAM objects: 0x40, 0x45, 0x46, 0x56/57"| IO
+    LOOP --> FUELMON["Fuel monitor · 0x08054104 · RAM 0x20022300"]
+    LOOP --> FUELSTORE["Fuel store monitor · 0x0806423C · RAM 0x20022238"]
+    FUELSTORE --> API
+    PM --> PROVIDER["Concrete provider · RAM 0x20008D64 · vtable 0x080A31F0"]
+    PROVIDER --> PROVIDER_IF["Provider virtual interface · offsets +0x08/+0x0C/+0x18/+0x1C/+0x20/+0x24"]
+    PM --> SINK["Publication sink"]
+    PM --> LP["Local-change publisher · 0x0801117C"]
+    LP --> LF["Frame · 0x0584/0x42"]
+    LP --> SINK
+    SINK --> ADAPT["TX adapter · 0x0806E59C · conditional gate 0x0604"]
+    POLLER -->|"acceptance gate flags +0x09/+0x0A"| ADAPT
+    SDO --> ADAPT
+    ADAPT -->|"passes handle loaded from slot 0x200244EC"| Q["TX queue handle slot · 0x200244EC"]
+    LF -. "record observed; event caller/R0 not captured" .-> GQ["Generic RTOS queue-send · 0x08057224"]
+    GQ -. "probe did not capture caller/R0 for this event" .-> Q
+    LF -->|"0x0584 accepted only if poller[+9]=0 and [+10]=1; otherwise 0x0604 required"| ADAPT
+    EXTRA["Extra queue callsites · 0x08056A1C / 0x08056A44 (producer unclassified)"] --> GQ
+    Q --> TXTASK["CanTxTask · 0x080654A8"] --> CAN
+  end
+  subgraph SAFETY["ALARMY / NADZÓR"]
+    API["Alarm API · raise/clear/active/ack"] --> ALR["Rejestr alarmów · bit16/bit17"]
+    FUEL["Paliwo · alarmy 50/51"] --> API
+    FUELMON -->|"monitor: 50/51"| FUEL
+    CWU -->|"sensor alarm 30"| API
+    BUF -->|"sensor alarms 31/32"| API
+    SOLAR -->|"sensor alarms 40/41/42"| API
+    BURNER -->|"supervision: 4/6/200/201/203"| API
+    SELECT -->|"state-machine: 131/139/140"| API
+    BOILER_T -->|"boiler alarms 1/2/3/5/53"| API
+    WX --> API
+    BLA["Warunki alarmów kotła · 1/2/3/5/53"] --> API
+    ALR --> SUP["Nadzorca palnika · alarmy 4/6/51/200/201"]
+    SUP --> API
+    SUP --> STATES
+    ALR --> HIST["Alarm history ring · 20 slots"]
+    HIST --> PRES["Presenter · 0x08047448"] --> HISTUI["Historia alarmów"]
+    ACK["POTWIERDŹ · ACK"] --> ALR
+    RESET["Reset memory · 0x404E · OPEN"] -.-> ALR
+    RTC --> ALR
+    ALR --> MODE
+  end
+  subgraph SERVICE["RESET / PROFIL / SERWIS"]
+    PIN["PIN 6666 / tabela 23"] --> DEF["Default settings request · 0x0005"]
+    DEF --> HOME["Home UI · kolor modelu / 0x3728 status"]
+    DEF -. "pełne skutki resetu: OPEN" .-> PM
+    REC["Settings recovery flow · handler OPEN"] -. "lokalna procedura" .-> PM
+    REC_CMD["Start settings recovery · PID 0x3722 / T2:0x0133"] -. "trigger not traced" .-> REC
+    HOME_UI["Home presenter"] -->|"count PID 0x3723 / T2:0x0134"| REC_COUNT["Settings recovered count · 0x20024672"]
+    REC -. "writer not traced" .-> REC_COUNT
+    REC -. "flash source unproven" .-> FSTORE
+    REC -. "pomijane przez CAN RX 0x08072B38" .-> CAN
+    PROFILE["Hardware identity · 0x3500/0x3502/0x350B"] -. "wariant 1..7: OPEN/CONFLICT" .-> VARIANT["Variant selection"]
+    MASTER["Cascade master flag · 0x350C"] --> MENU["Menu resolver · class 8"]
+    MASTER --> CAS
+  end
+  subgraph OUTPUTS["WYJŚCIA / GRANICA DOWODU"]
+    CO -->|"embedded pump +0x30"| PUMP["Sterownik pompy"]
+    CO --> MIX["Sterownik mieszacza"]
+    PUMP -->|"virtual setter slot2 · 0x080596B6"| PCH["Kanał pompy"]
+    CWU -->|"embedded pump +0x24, +0x3C"| PUMP
+    SOLAR -->|"embedded pump +0x24"| PUMP
+    MIX --> MCH["Kanał mieszacza"]
+    FEED --> FCH["Kanał podajnika"]
+    BLOWER --> BVAL["Wartość dmuchawy"]
+    PCH -. "encoder RPDO OPEN" .-> ODISP["Dispatcher/encoder RPDO"]
+    MCH -. "encoder RPDO OPEN" .-> ODISP
+    FCH -. "encoder RPDO OPEN" .-> ODISP
+    BVAL -. "encoder RPDO OPEN" .-> ODISP
+    ODISP -. "normalny call-chain OPEN" .-> RPDO["CAN RPDO"]
+    TEST["Testy wyjść · 20/22 różnic ramek, 2 baseline-only"] -. "tylko mapa testowa" .-> RPDO
+  end
+
+  subgraph PERSIST["FLASH PERSISTENCE · PROVIDER BACKEND"]
+    PROVIDER -->|"slot 0 · persistent GET"| PGET["GET · 0x0800DB30"]
+    PROVIDER -->|"slot 1 · persistent SET"| PSET["SET · 0x0800DB78"]
+    PGET --> LOOKUP["Flash lookup · 0x08014BBA ×2"]
+    LOOKUP --> FSTORE["Flash table · 0x08008000 / 0x0800C000"]
+    PSET --> FUPDATE["Typed write · 0x08014C14 → 0x08014CC0"]
+    FUPDATE --> FSTATE["Validate/commit · 0x08014C58 / 0x08014888"]
+    FSTATE --> FSTORE
+  end

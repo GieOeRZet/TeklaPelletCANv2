@@ -24,5 +24,6 @@ tekla::CanStats can_stats();                               // liczniki diagnosty
 bool can_ok(); uint32_t last_reply_age_ms();
 struct NodeSeen { uint8_t node; uint32_t age_s; uint32_t frames; };
 size_t nodes(NodeSeen* out, size_t cap);                   // wezly widziane na magistrali (heartbeat 0x700+n, odpowiedzi SDO 0x580+n); pasywnie
+uint32_t node_conflicts();                                 // C8: ile razy odebrano ramke zarezerwowana dla NASZEGO wezla (0x700+id / 0x580+id) = obcy wezel o tym samym ID; 0 = brak konfliktu
 const char* node_name(uint8_t node);                       // nazwa wg tablicy panelu (UNKNOWN gdy brak)
 }

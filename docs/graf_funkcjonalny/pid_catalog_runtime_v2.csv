@@ -1,0 +1,664 @@
+pid,name,storage,type,min,max,default,sidecar_class,class_meaning,user_writable,in_catalog260,catalog_idx,catalog_mode,tick_usage
+0x3500,Main module type,0x20021FAB,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,248,setting,READER_ONLY
+0x3502,CH expansion module type,0x20021FAC,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,249,setting,READER_ONLY
+0x350B,Profile number,0x20021FB8,u8,1,3,2,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x0003,Language,0x20021FAA,u8,0,30,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x0004,Parameters set Number,0x20021FBA,u16,0,65535,10,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,WRITER_ONLY
+0x215F,Outside temperature,0x2002463C,s16,-500,1000,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,200,live,WRITER+READER
+0x3721,Outside temperature averaged,0x2002463E,s16,-500,1000,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,201,live,WRITER+READER
+0x3747,Outside calibration [dC],0x20024640,s16,-30,30,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,202,setting,READER_ONLY
+0x4006,Power regulator [%],0x20021002,s16,0,65535,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x3724,Out temp. radio sensor batt. volt [mV],0x200222A4,u16,0,65535,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,203,live,NIE_WYSTEPUJE_W_TICKACH
+0x3725,Out temp. radio sensor signal [%],0x200222B8,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,204,live,NIE_WYSTEPUJE_W_TICKACH
+0x3726,Out temp. radio sensor time since lasr rec.,0x200222B6,u16,0,65535,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,205,live,WRITER+READER
+0x372B,Out temp. radio sensor sw. ver. before dot,0x200222C8,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,209,live,NIE_WYSTEPUJE_W_TICKACH
+0x372C,Out temp. radio sensor sw. ver. after dot,0x200222C9,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,210,live,NIE_WYSTEPUJE_W_TICKACH
+0x3729,Is summer time,0x2002464C,u8,0,1,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,206,live,WRITER+READER
+0x372A,Summer time threshold temp. [C],0x2002464D,u8,5,25,18,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,207,setting,READER_ONLY
+0x2161,Weather forecast 0,0x20024644,u16,0,65535,5678,1,command (zapis uzytkownika dozwolony),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2162,Weather forecast 1,0x20024646,u16,0,65535,5678,1,command (zapis uzytkownika dozwolony),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2163,Weather forecast 2,0x20024648,u16,0,65535,5678,1,command (zapis uzytkownika dozwolony),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2164,Weather validity left time [min],0x20024643,u8,0,255,5678,1,command (zapis uzytkownika dozwolony),tak,tak,208,command,WRITER+READER
+0x2207,Boiler minimal pump temperature,0x20020F6E,u16,20,70,45,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,6,setting,READER_ONLY
+0x2208,Boiler on histeresis,0x200210DA,u16,0,20,10,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,8,setting,READER_ONLY
+0x2291,Boiler off histeresis,0x200210DC,u16,0,20,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,9,setting,READER_ONLY
+0x3333,Boiler pressure[mbar],0x20020F54,u16,0,65535,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,2,live,WRITER+READER
+0x2001,Boiler temp[dC],0x20020F50,s16,0,1500,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,1,live,WRITER+READER
+0x200A,Remote boiler 1 temp[dC],0x20024420,s16,0,1500,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,35,live,WRITER+READER
+0x200B,Remote boiler 2 temp[dC],0x2002444C,s16,0,1500,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,36,live,WRITER+READER
+0x200C,Remote boiler 3 temp[dC],0x20024478,s16,0,1500,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,37,live,WRITER+READER
+0x200D,Remote boiler 1 requested temp[C],0x20024414,u16,0,255,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,38,live,WRITER+READER
+0x200E,Remote boiler 2 requested temp[C],0x20024440,u16,0,255,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,39,live,WRITER+READER
+0x200F,Remote boiler 3 requested temp[C],0x2002446C,u16,0,255,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,40,live,WRITER+READER
+0x2004,Boiler set result temp[C],0x200210FA,u16,60,150,7,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,3,live,WRITER+READER
+0x2003,Boiler set manual temp[C],0x200210B6,u16,60,80,65,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,4,setting,READER_ONLY
+0x2002,Boiler program,0x200210B8,u16,0,3,2,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,5,setting,READER_ONLY
+0x2005,Boiler on/off,0x20020F5B,u8,0,1,1,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,0,setting,READER_ONLY
+0x2286,Boiler pump test,0x20020FB0,u8,0,2,0,1,command (zapis uzytkownika dozwolony),tak,tak,218,command,READER_ONLY
+0x2209,Boiler schedule monday,0x200210BC,u32,0,16777215,507967,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,13,setting,NIE_WYSTEPUJE_W_TICKACH
+0x220A,Boiler schedule tuesday,0x200210C0,u32,0,16777215,507967,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,14,setting,NIE_WYSTEPUJE_W_TICKACH
+0x220B,Boiler schedule wednesday,0x200210C4,u32,0,16777215,131071,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,15,setting,NIE_WYSTEPUJE_W_TICKACH
+0x220C,Boiler schedule thursday,0x200210C8,u32,0,16777215,131071,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,16,setting,NIE_WYSTEPUJE_W_TICKACH
+0x220D,Boiler schedule friday,0x200210CC,u32,0,16777215,131071,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,17,setting,NIE_WYSTEPUJE_W_TICKACH
+0x220E,Boiler schedule saturday,0x200210D0,u32,0,16777215,131071,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,18,setting,NIE_WYSTEPUJE_W_TICKACH
+0x220F,Boiler schedule sunday,0x200210D4,u32,0,16777215,131071,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,19,setting,NIE_WYSTEPUJE_W_TICKACH
+0x2277,Boiler pump state,0x20020FAA,u8,0,1,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,20,live,WRITER+READER
+0x2285,Exchanger cleaner test,0x20024656,u8,0,2,0,1,command (zapis uzytkownika dozwolony),tak,tak,216,command,WRITER+READER
+0x2293,Exhaust fan test,0x200210AD,u8,0,2,0,1,command (zapis uzytkownika dozwolony),tak,tak,219,command,WRITER+READER
+0x2298,Exhaust fan test power,0x20021051,u8,0,100,50,1,command (zapis uzytkownika dozwolony),tak,tak,24,command,READER_ONLY
+0x228C,Exhaust fan power,0x2002104E,u8,0,100,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,25,live,WRITER+READER
+0x216A,Exchanger cleaning request,0x20024657,u8,0,1,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,21,live,WRITER+READER
+0x216B,Exchanger silence mode,0x200210F6,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,22,setting,READER_ONLY
+0x216C,Boiler minimal return temperature,0x200210D8,u16,35,75,50,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,23,setting,READER_ONLY
+0x216D,Boiler return mixer test,0x20020FDE,u8,0,2,0,1,command (zapis uzytkownika dozwolony),tak,tak,26,command,READER_ONLY
+0x216E,Boiler mixer opening time [s],0x20020FE6,u16,15,360,180,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,27,setting,READER_ONLY
+0x216F,CH mixer state,0x20020FEA,u8,0,2,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,28,live,WRITER+READER
+0x4000,Boiler return temp [dC],0x20020F56,s16,0,1500,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,29,live,WRITER+READER
+0x2006,Burner external permission,0x20020F80,u8,0,1,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x3121,Exchanger cleaning duration [s],0x20024668,u16,0,30,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,31,setting,READER_ONLY
+0x3122,Exchanger cleaning interval [min],0x20020F70,u16,10,600,180,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,30,setting,READER_ONLY
+0x3124,,0x200210DE,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,43,setting,READER_ONLY
+0x3123,,0x200210DF,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,42,setting,READER_ONLY
+0x3127,Clean burner monit period [kg],0x200210E0,u16,0,65535,300,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,READER_ONLY
+0x3128,Clean exchanger monit period [kg],0x200210E2,u16,0,65535,1500,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,READER_ONLY
+0x3125,,0x200210E8,u32,0,4294967295,0,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x3126,,0x200210E4,u32,0,4294967295,0,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x2119,Exhaust gas temperature (2) [C],0x20014490,s16,-50,350,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,48,live,WRITER_ONLY
+0x4009,Exhaust gas temperature (2) [C],0x20014490,s16,-50,350,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,49,live,NIE_WYSTEPUJE_W_TICKACH
+0x3129,Boiler min hydraulic pressure [0.1bar],0x200210F7,u8,1,15,1,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,33,setting,READER_ONLY
+0x312A,Boiler max hydraulic pressure [0.1bar],0x200210F8,u8,4,25,20,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,34,setting,READER_ONLY
+0x3701,Min EGT required [C],0x20014432,u16,70,120,90,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,44,setting,NIE_WYSTEPUJE_W_TICKACH
+0x299E,Boiler pump work mode,0x200210B0,u8,0,2,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,7,setting,READER_ONLY
+0x3708,Boiler pump overrun [min],0x20020F3A,u8,0,120,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,11,setting,READER_ONLY
+0x371C,Boiler efficiency [d%],0x20020DB6,u16,0,65535,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,100,live,NIE_WYSTEPUJE_W_TICKACH
+0x3750,Sweep mode,0x20021104,u8,0,1,0,1,command (zapis uzytkownika dozwolony),tak,tak,10,command,WRITER+READER
+0x2007,Burner state,0x20020F6C,u8,0,100,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,46,live,WRITER_ONLY
+0x2251,Burner storage feeder,0x20020C5A,u8,0,100,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,53,live,WRITER+READER
+0x2252,Burner burner feeder,0x20020C7A,u8,0,100,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,57,live,WRITER+READER
+0x2253,Burner igniter,0x20020D64,u16,0,100,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,50,live,WRITER+READER
+0x2254,Burner blower,0x20020C9E,u8,0,100,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,51,live,WRITER+READER
+0x226D,Burner storage feeding time [dS],0x20020C5E,u16,0,1000,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,56,live,WRITER+READER
+0x4007,Blower power [%],0x20020C9A,u8,0,255,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x4005,Burner power [%],0x20020D3C,u16,0,100,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,75,live,WRITER+READER
+0x2273,Burner blower corretion,0x20020D94,s16,-10,40,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,79,setting,READER_ONLY
+0x2256,Pellet predose [s],0x20020D40,u16,10,200,15,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,68,setting,READER_ONLY
+0x370E,Pellet predose [g],0x20020D44,u16,0,500,100,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,69,setting,NIE_WYSTEPUJE_W_TICKACH
+0x2257,Max Feeding [s],0x20020D46,u16,10,150,30,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,70,setting,READER_ONLY
+0x3710,Fuel consumption [Dkg/h],0x20020D8E,u16,0,65535,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,94,live,WRITER_ONLY
+0x3711,Time to grate cleaning [min],0x20020D90,u16,0,65535,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,95,live,WRITER_ONLY
+0x228B,Grate full move time [s],0x20020D08,u16,3,500,120,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x218A,Is grate cleaning on,0x20020D0A,u8,1,1,1,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,142,setting,READER_ONLY
+0x360A,State on closing actuator out in stop,0x20020D25,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x3709,Nominal power [kW],0x20020D48,u16,4,200,10,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,71,setting,NIE_WYSTEPUJE_W_TICKACH
+0x2276,Grate move indicator,0x20020D07,u8,0,2,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,74,live,WRITER_ONLY
+0x2258,Grate cleaning number,0x20020D76,u8,1,3,1,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,72,setting,READER_ONLY
+0x3700,Storage feeder period [s],0x20020EBE,u16,5,180,20,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,124,setting,READER_ONLY
+0x2272,Feeder rate [dkg/h],0x20020D4A,u16,50,1000,130,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,107,setting,READER_ONLY
+0x2259,Burner storage feeder test,0x20020C6B,u8,0,2,0,1,command (zapis uzytkownika dozwolony),tak,tak,211,command,WRITER+READER
+0x2279,Burner grate test,0x20020D18,u8,0,2,0,1,command (zapis uzytkownika dozwolony),tak,tak,212,command,READER_ONLY
+0x3712,Blower type,0x20020CFC,u8,0,255,3,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,READER_ONLY
+0x2284,Igniter test,0x20024208,u8,0,2,0,1,command (zapis uzytkownika dozwolony),tak,tak,217,command,WRITER+READER
+0x2295,Burner feeder test,0x20020D4C,u8,0,2,0,1,command (zapis uzytkownika dozwolony),tak,tak,220,command,READER_ONLY
+0x2283,Blower test,0x20020CF9,u8,0,2,0,1,command (zapis uzytkownika dozwolony),tak,tak,214,command,WRITER+READER
+0x2288,Blower test power,0x20020C9D,u8,0,100,100,1,command (zapis uzytkownika dozwolony),tak,tak,215,command,READER_ONLY
+0x2266,Refueling need request,0x20020D4D,u8,0,1,0,1,command (zapis uzytkownika dozwolony),tak,tak,54,command,WRITER+READER
+0x2260,Burner storage feeder work time during refuling [s],0x20020D50,u16,0,3600,30,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x2267,Burner storage feeder left time during refuling [s],0x20020D52,u16,0,3600,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,55,live,WRITER_ONLY
+0x2261,blower char. 1,0x20020D6C,u16,0,100,30,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,58,setting,READER_ONLY
+0x2262,blower char. 2,0x20020D6E,u16,0,100,35,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,59,setting,READER_ONLY
+0x2263,blower char. 3,0x20020D70,u16,0,100,40,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,60,setting,READER_ONLY
+0x2264,blower char. 4,0x20020D72,u16,0,100,47,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,61,setting,READER_ONLY
+0x2265,blower char. 5,0x20020D74,u16,0,100,55,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,62,setting,READER_ONLY
+0x2268,exh. fan char. 1,0x200210EC,u16,0,100,20,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,63,setting,READER_ONLY
+0x226E,exh. fan char. 2,0x200210EE,u16,0,100,30,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,64,setting,READER_ONLY
+0x226F,exh. fan char. 3,0x200210F0,u16,0,100,40,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,65,setting,READER_ONLY
+0x2275,exh. fan char. 4,0x200210F2,u16,0,100,50,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,66,setting,READER_ONLY
+0x227A,exh. fan char. 5,0x200210F4,u16,0,100,60,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,67,setting,READER_ONLY
+0x2289,Blower power during fire up,0x20020D56,u8,20,100,30,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,111,setting,READER_ONLY
+0x2290,Incandescing time [min],0x20020D5A,u8,1,10,1,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,112,setting,READER_ONLY
+0x2292,Fuel calorific [kWh/kg],0x20020D77,u8,20,100,50,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,80,setting,READER_ONLY
+0x3605,Lambda oxygen control,0x20020D9C,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,102,setting,READER_ONLY
+0x214E,Oxygen for 30% of power [%],0x20020D78,u8,60,150,120,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,103,setting,READER_ONLY
+0x2152,Oxygen for 100% of power [%],0x20020D79,u8,80,150,80,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,104,setting,READER_ONLY
+0x215A,Airflow speed for 30% of power [m/s],0x20020D7A,u16,5,500,50,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,105,setting,NIE_WYSTEPUJE_W_TICKACH
+0x215B,Airflow speed for 100% of power [m/s],0x20020D7C,u16,10,500,150,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,106,setting,NIE_WYSTEPUJE_W_TICKACH
+0x2153,Burner inertia [min],0x20020D5C,u8,1,60,5,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,122,setting,READER_ONLY
+0x2151,Grate silence mode,0x20020D92,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,123,setting,READER_ONLY
+0x3702,Nominal exhaust gas temp. [C],0x20020D9E,u16,90,240,120,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,131,setting,NIE_WYSTEPUJE_W_TICKACH
+0x3703,Max exhaust gas temp. [C],0x20020DA0,u16,180,280,220,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,45,setting,NIE_WYSTEPUJE_W_TICKACH
+0x299D,HALL Activated,0x20020CA6,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,125,setting,READER_ONLY
+0x300E,Burner blower minimal RPM [*100],0x20020CA2,u16,0,5,5,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,137,setting,READER_ONLY
+0x3013,Burner blower max RPM,0x20020CA4,u16,500,5000,2750,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x3713,,0x20020DB8,u16,30,240,60,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,138,setting,NIE_WYSTEPUJE_W_TICKACH
+0x3714,,0x20020DBA,u8,1,30,5,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,139,setting,NIE_WYSTEPUJE_W_TICKACH
+0x226A,Brightness threshold,0x20014441,u8,5,100,20,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,126,setting,READER_ONLY
+0x2250,Burner brightness,0x2001443E,u16,0,100,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,47,live,WRITER+READER
+0x226B,Burning off time [min],0x20020D5D,u8,2,6,3,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,127,setting,READER_ONLY
+0x226C,Burner feeder temperature [dC],0x20020D5E,s16,0,1500,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,128,live,WRITER+READER
+0x299C,Burner blower RPM,0x20020CA0,u16,0,65535,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,129,live,WRITER+READER
+0x2999,Burner max continuous work time [h],0x20020D88,u16,1,12,3,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,130,setting,READER_ONLY
+0x299A,Incandenscing fuel [%],0x20020DC5,u8,20,50,20,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,113,setting,READER_ONLY
+0x299F,Burning type,0x20020E10,u8,0,2,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,81,setting,WRITER+READER
+0x4008,Burning type active,0x20020E11,u8,0,2,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,82,live,WRITER+READER
+0x3704,Blower power in incandescing [%],0x20020DC6,u8,30,100,40,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,85,setting,READER_ONLY
+0x3001,Start burning wood,0x20021FB9,u8,0,1,5678,1,command (zapis uzytkownika dozwolony),tak,tak,90,command,WRITER+READER
+0x300B,Stop burning wood,0x20020E17,u8,0,1,5678,1,command (zapis uzytkownika dozwolony),tak,tak,135,command,WRITER+READER
+0x3705,Blower power in hold/pause [%],0x20020DC7,u8,10,100,20,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,89,setting,NIE_WYSTEPUJE_W_TICKACH
+0x3003,Grate move in modulation [0.1s],0x20020D96,u16,0,200,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,114,setting,READER_ONLY
+0x3010,Grate move interval in modulation [kg],0x20020D98,u8,1,20,5,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,115,setting,NIE_WYSTEPUJE_W_TICKACH
+0x3012,Grate move interval in modulation [min],0x20020D9A,u16,1,720,10,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,116,setting,NIE_WYSTEPUJE_W_TICKACH
+0x3706,Current burner power [dkW],0x20020D7E,u16,0,65535,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,76,live,WRITER_ONLY
+0x371D,Oxygen target [0.1%],0x20020DA4,s16,-32768,32767,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,96,live,WRITER+READER
+0x371F,Lambda oxygen averaged [%],0x200242C8,s16,-32768,32767,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,77,live,WRITER+READER
+0x372E,[m%],0x20020D84,u32?,70000,130000,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,78,live,WRITER_ONLY
+0x370B,Burner feeder % of stor. feeder,0x20020D60,u16,50,500,400,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,92,setting,READER_ONLY
+0x3727,Burner feeder absolut work time [s],0x20020D62,u8,0,60,10,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,93,setting,NIE_WYSTEPUJE_W_TICKACH
+0x3748,Storage feeder pause in predose[s],0x20020D42,u8,1,8,2,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,91,setting,NIE_WYSTEPUJE_W_TICKACH
+0x3000,Modulation blower power on wood [%],0x20020E15,u8,10,100,70,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,83,setting,READER_ONLY
+0x3005,Fireup blower power on wood [%],0x20020E13,u8,5,100,20,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,84,setting,READER_ONLY
+0x3006,Incandescing blower power on wood [%],0x20020E14,u8,1,100,30,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,86,setting,READER_ONLY
+0x3007,Pause blower power on wood [%],0x20020E16,u8,0,50,20,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,87,setting,READER_ONLY
+0x300C,Blower power in burning off [%],0x20020D57,u8,25,100,50,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,88,setting,READER_ONLY
+0x3008,Sec. air modulation MIN [%],0x20020DAA,u8,1,100,20,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,132,setting,NIE_WYSTEPUJE_W_TICKACH
+0x3009,Sec. air modulation MAX [%],0x20020DAB,u8,1,100,80,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,133,setting,NIE_WYSTEPUJE_W_TICKACH
+0x300A,Sec. air mixer position [%],0x20020DAC,u8,0,100,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,134,live,NIE_WYSTEPUJE_W_TICKACH
+0x2120,Lambda oxygen [%],0x200242E0,u16,0,65535,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,97,live,NIE_WYSTEPUJE_W_TICKACH
+0x2270,Min power,0x20020FF2,u8,30,100,50,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,108,setting,WRITER+READER
+0x2271,Max power,0x20020FF3,u8,30,100,100,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,109,setting,READER_ONLY
+0x227B,Pwr reg. Kp,0x20020FF4,u16,0,2000,60,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x227C,Pwr reg. Ki,0x20020FF6,u16,0,2000,8,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x227D,Pwr reg. Kd,0x20020FF8,u16,0,10000,400,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x228A,Pwr reg. Kp 2,0x20020FFA,u16,0,2000,150,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x227E,Pwr reg. Ki 2,0x20020FFC,u16,0,2000,40,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x227F,Pwr reg. Kd 2,0x20020FFE,u16,0,10000,1400,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x225A,Pwr reg. speed,0x20021000,u8,2,30,10,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,110,setting,READER_ONLY
+0x370C,Min fire up time [min],0x20020D5B,u8,1,6,1,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,136,setting,READER_ONLY
+0x370D,Igniter preheat time [s],0x20020D66,u16,0,300,30,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,117,setting,READER_ONLY
+0x370F,Burning off burner feeder work time [s],0x20020D58,u16,0,180,60,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,118,setting,READER_ONLY
+0x3715,Burner pause time [min],0x20020DB2,u8,0,120,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,119,setting,READER_ONLY
+0x3716,Burner pause power [%],0x20020DB3,u8,0,30,10,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,120,setting,READER_ONLY
+0x3717,Burner pause blower power [%],0x20020DB4,u8,0,50,20,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,121,setting,READER_ONLY
+0x372D,,0x20020D63,u8,0,1,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,101,live,NIE_WYSTEPUJE_W_TICKACH
+0x371B,Min airflow (blower 100%) [dm/s],0x20020DC0,u16,10,1000,20,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x374D,Burner plug disc. possible,0x20020DC9,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x371A,Airflowmeter 1 flow,0x200222D4,u16,0,65535,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,98,live,WRITER+READER
+0x371E,Airflowmeter 2 flow,0x20008CF0,u16,0,65535,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,99,live,WRITER+READER
+0x2110,Hot water 1 measured temperature,0x200221D2,s16,-100,1500,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,146,live,WRITER+READER
+0x2010,Hot water 1 comfort temperature,0x2002219C,u16,20,70,45,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,147,setting,READER_ONLY
+0x2012,Hot water 1 economical temperature,0x2002219E,u16,20,70,30,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,148,setting,READER_ONLY
+0x201A,Hot water 1 result temperature,0x200221D4,u16,0,500,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,149,live,WRITER+READER
+0x2014,Hot water 1 program,0x200221A0,u8,0,3,1,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,150,setting,READER_ONLY
+0x201C,Hot water 1 temperature max,0x200221A9,u8,40,80,70,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,151,setting,READER_ONLY
+0x2210,Hot water 1 heat now,0x200221A6,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,145,setting,WRITER+READER
+0x2212,Hot water 1 histeresis,0x200221A4,u16,5,30,5,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,152,setting,READER_ONLY
+0x2214,Hot water 1 source,0x200221A7,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,155,setting,READER_ONLY
+0x2216,Hot water 1 delta source,0x200221A8,u8,2,30,5,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,153,setting,READER_ONLY
+0x2218,Hot water 1 delta min temperature,0x200221AA,u8,2,20,5,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,154,setting,READER_ONLY
+0x2278,Hot water pump state,0x20022172,u8,0,1,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,168,live,WRITER+READER
+0x2296,HW1 pump test,0x20022178,u8,0,2,0,1,command (zapis uzytkownika dozwolony),tak,tak,221,command,READER_ONLY
+0x3749,Hot water circular pump state,0x2002218A,u8,0,1,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,169,live,WRITER+READER
+0x374A,HW1 circular pump test,0x20022190,u8,0,2,0,1,command (zapis uzytkownika dozwolony),tak,tak,222,command,READER_ONLY
+0x2297,HW1 anti legionella,0x200221A1,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,156,setting,READER_ONLY
+0x374B,Hot water 1 circular pump fork time,0x200221AC,u8,0,10,2,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,158,setting,READER_ONLY
+0x374C,Hot water 1 circular pump pause time,0x200221AD,u8,0,60,10,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,159,setting,READER_ONLY
+0x2111,Hot water 1 needed temp. [C],0x20022150,u16,0,150,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,157,live,WRITER+READER
+0x300D,Hot water priority,0x2002215A,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,160,setting,READER_ONLY
+0x2154,Hot water 1 schedule monday,0x200221B4,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,161,setting,NIE_WYSTEPUJE_W_TICKACH
+0x2155,Hot water 1 schedule tuesday,0x200221B8,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,162,setting,NIE_WYSTEPUJE_W_TICKACH
+0x2156,Hot water 1 schedule wednesday,0x200221BC,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,163,setting,NIE_WYSTEPUJE_W_TICKACH
+0x2157,Hot water 1 schedule thursday,0x200221C0,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,164,setting,NIE_WYSTEPUJE_W_TICKACH
+0x2158,Hot water 1 schedule friday,0x200221C4,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,165,setting,NIE_WYSTEPUJE_W_TICKACH
+0x2159,Hot water 1 schedule saturday,0x200221C8,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,166,setting,NIE_WYSTEPUJE_W_TICKACH
+0x2160,Hot water 1 schedule sunday,0x200221CC,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,167,setting,NIE_WYSTEPUJE_W_TICKACH
+0x400A,Virt. energy consumer set temp [C],0x20008CD8,u16,7,150,7,1,command (zapis uzytkownika dozwolony),tak,tak,41,command,WRITER_ONLY
+0x3004,Virt. energy consumer requested temp [C],0x20008CE4,u8,7,150,7,1,command (zapis uzytkownika dozwolony),tak,nie,,,WRITER+READER
+0x300F,Virt. consumer maximal power,0x20008CDB,u8,0,100,100,1,command (zapis uzytkownika dozwolony),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x351E,External fuel storage motor 1 test,0x20024518,u8,0,2,0,1,command (zapis uzytkownika dozwolony),tak,tak,223,command,READER_ONLY
+0x351F,External fuel storage motor 2 test,0x20022263,u8,0,2,0,1,command (zapis uzytkownika dozwolony),tak,tak,224,command,WRITER+READER
+0x3522,External fuel storage motor 1 state,0x20024512,u8,0,1,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,225,live,WRITER+READER
+0x3523,External fuel storage motor 2 state,0x20022253,u8,0,1,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,226,live,WRITER+READER
+0x3524,External fuel storage level sens. state,0x20022281,u8,0,1,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,227,live,WRITER+READER
+0x3520,Ext. fuel storage motor 1 transport. time [s],0x20024522,u16,5,60,30,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,228,setting,READER_ONLY
+0x3526,Ext. fuel storage motor 1 overrun time [s],0x20024524,u16,3,15,5,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,229,setting,READER_ONLY
+0x3521,Ext. fuel storage time [s] to empty transport. hose,0x20024526,u16,0,30,15,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,230,setting,READER_ONLY
+0x3527,Ext. fuel storage feeder work time [s],0x2002226C,u16,1,60,10,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,231,setting,READER_ONLY
+0x3528,Ext. fuel storage feeder pause time [s],0x2002226E,u16,0,30,10,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,232,setting,READER_ONLY
+0x3529,Ext. fuel storage reserve sensor,0x20022270,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,233,setting,READER_ONLY
+0x352A,Ext. fuel stor. reserve sens. state,0x20022282,u8,0,1,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,234,live,WRITER+READER
+0x352B,Ext. fuel storage max cycles no.,0x20022283,u8,5,100,15,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,235,setting,READER_ONLY
+0x3511,Cascade master power level,0x2002436F,u8,1,4,1,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,236,setting,READER_ONLY
+0x3512,Cascade slave 1 power level,0x20024370,u8,1,4,2,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,237,setting,READER_ONLY
+0x3513,Cascade slave 2 power level,0x20024371,u8,1,4,3,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,238,setting,READER_ONLY
+0x3514,Cascade slave 3 power level,0x20024372,u8,1,4,4,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,239,setting,READER_ONLY
+0x3515,Cascade minimal energy [%],0x20024373,u8,0,100,50,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,240,setting,READER_ONLY
+0x3516,Cascade maximal energy [%],0x20024374,u8,0,100,80,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,241,setting,READER_ONLY
+0x3517,Cascade time to inc power lvel [min],0x20024375,u8,0,240,30,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,242,setting,READER_ONLY
+0x3518,Cascade time to dec power lvel [min],0x20024376,u8,0,240,30,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,243,setting,READER_ONLY
+0x351B,Cascade timer to inc power lvel [s],0x2002437A,u16,0,65535,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,244,live,WRITER+READER
+0x351C,Cascade timer to dec power lvel [s],0x2002437C,u16,0,65535,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,245,live,WRITER+READER
+0x3519,Cascade current power lvel,0x20024377,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,246,live,WRITER+READER
+0x351A,Cascade slaves number,0x20024364,u8,1,3,1,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,247,setting,READER_ONLY
+0x2032,CH comf temp set [dC],0x20020964,u16,150,300,210,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x2048,CH eco temp set [dC],0x20020966,u16,100,300,180,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x2166,CH res [dC],0x20020968,s16,0,500,5678,1,command (zapis uzytkownika dozwolony),tak,nie,,,WRITER+READER
+0x2064,CH program,0x2002096E,u8,0,3,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x2016,Room measured temp,0x20020914,s16,-100,1500,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x2299,CH pump state,0x20020922,u8,0,1,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x229D,CH pump test,0x20020928,u8,0,2,0,1,command (zapis uzytkownika dozwolony),tak,nie,,,READER_ONLY
+0x22A1,Room temp sensor type,0x20020974,u8,0,5,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22A5,CH sensor use,0x20020975,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,WRITER+READER
+0x4001,CH temp measured,0x20020916,s16,-100,1500,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x22AD,CH temp calc,0x2002096C,s16,10,90,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x22B1,CH delta source [C],0x20020987,u8,0,30,10,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x2126,CH schedule monday,0x200209A8,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x212A,CH schedule tuesday,0x200209AC,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x212E,CH schedule wednesday,0x200209B0,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2132,CH schedule thursday,0x200209B4,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2136,CH schedule friday,0x200209B8,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x213A,CH schedule saturday,0x200209BC,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x213E,CH schedule sunday,0x200209C0,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2142,CH mode,0x20020976,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x2146,Tch set manual [C],0x20020977,u8,20,80,50,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x214A,CH mixer test,0x20020956,u8,0,2,0,1,command (zapis uzytkownika dozwolony),tak,nie,,,READER_ONLY
+0x22B5,CH mixer opening time [s],0x2002095E,u16,60,360,180,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22B9,CH mixer state,0x20020962,u8,0,2,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x22BD,Room temp hysteresis [C],0x2002096A,u8,0,50,5,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22C1,Room sensor cal [C],0x20020970,s16,-30,30,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22C5,CH temp for -20C [C],0x2002097A,u8,20,80,55,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x400C,CH temp for -10C [C],0x2002097B,u8,20,80,50,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22C9,CH temp for 0C [C],0x2002097C,u8,20,80,45,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22CD,CH temp for -20C [C],0x2002097D,u8,20,80,30,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22D1,CH source,0x20020986,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22D5,CH max temp [C],0x2002097E,u8,30,80,70,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22D9,CH correction factor [C],0x2002097F,u8,0,20,6,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22E5,CH temp lowering [C],0x20020982,u8,0,40,5,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22E9,Min CH temp for pump [C],0x20020983,u8,20,60,20,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22F1,Permament pump,0x20020985,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22F5,CH needed temp. [C],0x200208F4,u16,0,150,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER_ONLY
+0x22F9,Tch lowering for energ. consumption reduction,0x20020990,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22FD,CH status,0x200209A0,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER_ONLY
+0x2301,CH thermostat state,0x2002096F,u8,0,1,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x2305,CH room set temp. adjustment [dC],0x20020972,s16,-110,40,5678,1,command (zapis uzytkownika dozwolony),tak,nie,,,WRITER+READER
+0x2309,Room temp. radio sensor batt. volt [mV],0x20010B64,u16,0,65535,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x230D,Room temp. radio sensor signal [%],0x20010B78,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2311,Room temp. radio sensor time since lasr rec.,0x20010B76,u16,0,65535,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x2319,Room temp. radio sensor soft. ver. before dot,0x20010B88,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x231D,Room temp. radio sensor soft. ver. after dot,0x20010B89,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2315,Automatic summer recognition,0x20020991,u8,0,1,1,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x2321,CH circuit name part1,0x20020994,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2325,CH circuit name part2,0x20020998,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2329,CH circuit name part3,0x2002099C,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2033,CH comf temp set [dC],0x20020A3C,u16,150,300,210,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x2049,CH eco temp set [dC],0x20020A3E,u16,100,300,180,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x2167,CH res [dC],0x20020A40,s16,0,500,5678,1,command (zapis uzytkownika dozwolony),tak,nie,,,WRITER+READER
+0x2065,CH program,0x20020A46,u8,0,3,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x2017,Room measured temp,0x200209EC,s16,-100,1500,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x229A,CH pump state,0x200209FA,u8,0,1,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x229E,CH pump test,0x20020A00,u8,0,2,0,1,command (zapis uzytkownika dozwolony),tak,nie,,,READER_ONLY
+0x22A2,Room temp sensor type,0x20020A4C,u8,0,5,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22A6,CH sensor use,0x20020A4D,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x4002,CH temp measured,0x200209EE,s16,-100,1500,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x22AE,CH temp calc,0x20020A44,s16,10,90,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x22B2,CH delta source [C],0x20020A5F,u8,0,30,10,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x2127,CH schedule monday,0x20020A80,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x212B,CH schedule tuesday,0x20020A84,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x212F,CH schedule wednesday,0x20020A88,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2133,CH schedule thursday,0x20020A8C,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2137,CH schedule friday,0x20020A90,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x213B,CH schedule saturday,0x20020A94,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x213F,CH schedule sunday,0x20020A98,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2143,CH mode,0x20020A4E,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x2147,Tch set manual [C],0x20020A4F,u8,20,80,50,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x214B,CH mixer test,0x20020A2E,u8,0,2,0,1,command (zapis uzytkownika dozwolony),tak,nie,,,READER_ONLY
+0x22B6,CH mixer opening time [s],0x20020A36,u16,60,360,180,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22BA,CH mixer state,0x20020A3A,u8,0,2,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x22BE,Room temp hysteresis [C],0x20020A42,u8,0,50,5,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22C2,Room sensor cal [C],0x20020A48,s16,-30,30,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22C6,CH temp for -20C [C],0x20020A52,u8,20,80,55,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x400D,CH temp for -10C [C],0x20020A53,u8,20,80,50,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22CA,CH temp for 0C [C],0x20020A54,u8,20,80,45,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22CE,CH temp for -20C [C],0x20020A55,u8,20,80,30,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22D2,CH source,0x20020A5E,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22D6,CH max temp [C],0x20020A56,u8,30,80,70,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22DA,CH correction factor [C],0x20020A57,u8,0,20,6,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22E6,CH temp lowering [C],0x20020A5A,u8,0,40,5,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22EA,Min CH temp for pump [C],0x20020A5B,u8,20,60,20,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22F2,Permament pump,0x20020A5D,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22F6,CH needed temp. [C],0x200209CC,u16,0,150,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER_ONLY
+0x22FA,Tch lowering for energ. consumption reduction,0x20020A68,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22FE,CH status,0x20020A78,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER_ONLY
+0x2302,CH thermostat state,0x20020A47,u8,0,1,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x2306,CH room set temp. adjustment [dC],0x20020A4A,s16,-110,40,5678,1,command (zapis uzytkownika dozwolony),tak,nie,,,WRITER+READER
+0x230A,Room temp. radio sensor batt. volt [mV],0x20010BA8,u16,0,65535,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x230E,Room temp. radio sensor signal [%],0x20010BBC,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2312,Room temp. radio sensor time since lasr rec.,0x20010BBA,u16,0,65535,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x231A,Room temp. radio sensor soft. ver. before dot,0x20010BCC,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x231E,Room temp. radio sensor soft. ver. after dot,0x20010BCD,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2316,Automatic summer recognition,0x20020A69,u8,0,1,1,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x2322,CH circuit name part1,0x20020A6C,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2326,CH circuit name part2,0x20020A70,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x232A,CH circuit name part3,0x20020A74,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2034,CH comf temp set [dC],0x20020B14,u16,150,300,210,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x204A,CH eco temp set [dC],0x20020B16,u16,100,300,180,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x2168,CH res [dC],0x20020B18,s16,0,500,5678,1,command (zapis uzytkownika dozwolony),tak,nie,,,WRITER+READER
+0x2066,CH program,0x20020B1E,u8,0,3,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x2018,Room measured temp,0x20020AC4,s16,-100,1500,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x229B,CH pump state,0x20020AD2,u8,0,1,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x229F,CH pump test,0x20020AD8,u8,0,2,0,1,command (zapis uzytkownika dozwolony),tak,nie,,,READER_ONLY
+0x22A3,Room temp sensor type,0x20020B24,u8,0,5,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22A7,CH sensor use,0x20020B25,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x4003,CH temp measured,0x20020AC6,s16,-100,1500,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x22AF,CH temp calc,0x20020B1C,s16,10,90,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x22B3,CH delta source [C],0x20020B37,u8,0,30,10,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x2128,CH schedule monday,0x20020B58,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x212C,CH schedule tuesday,0x20020B5C,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2130,CH schedule wednesday,0x20020B60,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2134,CH schedule thursday,0x20020B64,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2138,CH schedule friday,0x20020B68,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x213C,CH schedule saturday,0x20020B6C,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2140,CH schedule sunday,0x20020B70,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2144,CH mode,0x20020B26,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x2148,Tch set manual [C],0x20020B27,u8,20,80,50,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x214C,CH mixer test,0x20020B06,u8,0,2,0,1,command (zapis uzytkownika dozwolony),tak,nie,,,READER_ONLY
+0x22B7,CH mixer opening time [s],0x20020B0E,u16,60,360,180,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22BB,CH mixer state,0x20020B12,u8,0,2,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x22BF,Room temp hysteresis [C],0x20020B1A,u8,0,50,5,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22C3,Room sensor cal [C],0x20020B20,s16,-30,30,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22C7,CH temp for -20C [C],0x20020B2A,u8,20,80,55,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x400E,CH temp for -10C [C],0x20020B2B,u8,20,80,50,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22CB,CH temp for 0C [C],0x20020B2C,u8,20,80,45,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22CF,CH temp for -20C [C],0x20020B2D,u8,20,80,30,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22D3,CH source,0x20020B36,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22D7,CH max temp [C],0x20020B2E,u8,30,80,70,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22DB,CH correction factor [C],0x20020B2F,u8,0,20,6,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22E7,CH temp lowering [C],0x20020B32,u8,0,40,5,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22EB,Min CH temp for pump [C],0x20020B33,u8,20,60,20,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22F3,Permament pump,0x20020B35,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22F7,CH needed temp. [C],0x20020AA4,u16,0,150,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER_ONLY
+0x22FB,Tch lowering for energ. consumption reduction,0x20020B40,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22FF,CH status,0x20020B50,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER_ONLY
+0x2303,CH thermostat state,0x20020B1F,u8,0,1,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x2307,CH room set temp. adjustment [dC],0x20020B22,s16,-110,40,5678,1,command (zapis uzytkownika dozwolony),tak,nie,,,WRITER+READER
+0x230B,Room temp. radio sensor batt. volt [mV],0x20010BEC,u16,0,65535,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x230F,Room temp. radio sensor signal [%],0x20010C00,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2313,Room temp. radio sensor time since lasr rec.,0x20010BFE,u16,0,65535,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x231B,Room temp. radio sensor soft. ver. before dot,0x20010C10,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x231F,Room temp. radio sensor soft. ver. after dot,0x20010C11,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2317,Automatic summer recognition,0x20020B41,u8,0,1,1,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x2323,CH circuit name part1,0x20020B44,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2327,CH circuit name part2,0x20020B48,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x232B,CH circuit name part3,0x20020B4C,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2035,CH comf temp set [dC],0x20020BEC,u16,150,300,210,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x204B,CH eco temp set [dC],0x20020BEE,u16,100,300,180,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x2169,CH res [dC],0x20020BF0,s16,0,500,5678,1,command (zapis uzytkownika dozwolony),tak,nie,,,WRITER+READER
+0x2067,CH program,0x20020BF6,u8,0,3,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x2019,Room measured temp,0x20020B9C,s16,-100,1500,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x229C,CH pump state,0x20020BAA,u8,0,1,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x22A0,CH pump test,0x20020BB0,u8,0,2,0,1,command (zapis uzytkownika dozwolony),tak,nie,,,READER_ONLY
+0x22A4,Room temp sensor type,0x20020BFC,u8,0,5,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22A8,CH sensor use,0x20020BFD,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x4004,CH temp measured,0x20020B9E,s16,-100,1500,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x22B0,CH temp calc,0x20020BF4,s16,10,90,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x22B4,CH delta source [C],0x20020C0F,u8,0,30,10,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x2129,CH schedule monday,0x20020C30,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x212D,CH schedule tuesday,0x20020C34,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2131,CH schedule wednesday,0x20020C38,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2135,CH schedule thursday,0x20020C3C,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2139,CH schedule friday,0x20020C40,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x213D,CH schedule saturday,0x20020C44,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2141,CH schedule sunday,0x20020C48,u32,0,16777215,4194240,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2145,CH mode,0x20020BFE,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x2149,Tch set manual [C],0x20020BFF,u8,20,80,50,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x214D,CH mixer test,0x20020BDE,u8,0,2,0,1,command (zapis uzytkownika dozwolony),tak,nie,,,READER_ONLY
+0x22B8,CH mixer opening time [s],0x20020BE6,u16,60,360,180,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22BC,CH mixer state,0x20020BEA,u8,0,2,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x22C0,Room temp hysteresis [C],0x20020BF2,u8,0,50,5,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22C4,Room sensor cal [C],0x20020BF8,s16,-30,30,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22C8,CH temp for -20C [C],0x20020C02,u8,20,80,55,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x400F,CH temp for -10C [C],0x20020C03,u8,20,80,50,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22CC,CH temp for 0C [C],0x20020C04,u8,20,80,45,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22D0,CH temp for -20C [C],0x20020C05,u8,20,80,30,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22D4,CH source,0x20020C0E,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22D8,CH max temp [C],0x20020C06,u8,30,80,70,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22DC,CH correction factor [C],0x20020C07,u8,0,20,6,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22E8,CH temp lowering [C],0x20020C0A,u8,0,40,5,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22EC,Min CH temp for pump [C],0x20020C0B,u8,20,60,20,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22F4,Permament pump,0x20020C0D,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x22F8,CH needed temp. [C],0x20020B7C,u16,0,150,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER_ONLY
+0x22FC,Tch lowering for energ. consumption reduction,0x20020C18,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x2300,CH status,0x20020C28,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER_ONLY
+0x2304,CH thermostat state,0x20020BF7,u8,0,1,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x2308,CH room set temp. adjustment [dC],0x20020BFA,s16,-110,40,5678,1,command (zapis uzytkownika dozwolony),tak,nie,,,WRITER+READER
+0x230C,Room temp. radio sensor batt. volt [mV],0x20010C30,u16,0,65535,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2310,Room temp. radio sensor signal [%],0x20010C44,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2314,Room temp. radio sensor time since lasr rec.,0x20010C42,u16,0,65535,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x231C,Room temp. radio sensor soft. ver. before dot,0x20010C54,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2320,Room temp. radio sensor soft. ver. after dot,0x20010C55,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2318,Automatic summer recognition,0x20020C19,u8,0,1,1,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x2324,CH circuit name part1,0x20020C1C,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2328,CH circuit name part2,0x20020C20,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x232C,CH circuit name part3,0x20020C24,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3011,Burner pwr. depend of buf. energy level,0x20022135,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,170,setting,READER_ONLY
+0x2112,Buffer top measured temperature,0x2002213C,s16,0,1500,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,171,live,WRITER+READER
+0x2113,Buffer bottom measured temperature,0x2002213E,s16,0,1500,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,172,live,WRITER+READER
+0x2114,Buffer top set temperature,0x2002212C,u16,7,80,45,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,173,setting,READER_ONLY
+0x2115,Buffer bottom set temperature,0x2002212E,u16,7,80,65,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,174,setting,READER_ONLY
+0x2280,Buffer top set temperature,0x2002213A,u16,25,80,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,175,live,WRITER+READER
+0x2281,Buffer minimal pump temperature,0x20022133,u8,15,60,25,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,177,setting,READER_ONLY
+0x2282,Buffer is automatic top temperature,0x20022134,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,176,setting,READER_ONLY
+0x2211,,0x200220FA,u16,0,150,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,182,live,WRITER+READER
+0x299B,,0x20022131,u8,3,30,20,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,183,setting,READER_ONLY
+0x3170,Buffer pump delta min temperature,0x20022132,u8,2,20,5,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,184,setting,READER_ONLY
+0x3171,Buffer T1 measured temperature,0x20022140,s16,-300,1500,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,178,live,WRITER_ONLY
+0x3172,Buffer T2 measured temperature,0x20022142,s16,-300,1500,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,179,live,WRITER_ONLY
+0x3173,Buffer T3 measured temperature,0x20022144,s16,-300,1500,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,180,live,WRITER_ONLY
+0x3174,Buffer internal energy [%],0x20022146,s16,-100,200,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,181,live,WRITER+READER
+0x2109,Solar temperature 1 [C],0x2002221C,s16,0,1500,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,186,live,WRITER+READER
+0x2102,Solar temperature 2 [C],0x2002221E,s16,0,1500,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,187,live,WRITER+READER
+0x2103,Solar temperature 3 [C],0x20022220,s16,0,1500,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,188,live,WRITER+READER
+0x2104,Solar temperature 4 [C],0x20022222,s16,0,1500,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,189,live,WRITER_ONLY
+0x2101,Solar power [W],0x20022228,u16,0,10000,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,190,live,WRITER_ONLY
+0x2116,Solar flow [l/min],0x2002222A,s16,7,200,40,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,191,setting,READER_ONLY
+0x3116,Solar delta on [C],0x2002222C,u8,0,20,3,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,192,setting,READER_ONLY
+0x3117,Solar delta off [C],0x2002222D,u8,0,10,2,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,193,setting,READER_ONLY
+0x3118,Solar liquid specific heat [kJ/(kg * C)],0x2002222E,u16,15,60,25,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,194,setting,READER_ONLY
+0x3119,Solar temperature water max [C],0x20022230,s16,70,95,70,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,195,setting,READER_ONLY
+0x311A,Solar temperature alarm max[C],0x20022232,s16,90,145,90,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,196,setting,READER_ONLY
+0x311B,Solar temperature alarm min[C],0x20022234,s16,-40,0,-34,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,197,setting,READER_ONLY
+0x311C,Solar pump state,0x2002220A,u8,0,1,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,198,live,WRITER+READER
+0x311F,Solar pump test,0x20022210,u8,0,2,0,1,command (zapis uzytkownika dozwolony),tak,tak,199,command,READER_ONLY
+0x3120,Solar status,0x20022200,u8,0,1,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,185,live,WRITER+READER
+0x3501,Autoconfig activation,0x20021FA9,u8,0,1,1,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,255,setting,WRITER+READER
+0x3505,Outside temperature sensor configuration,0x20021FAD,u8,0,2,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,250,setting,READER_ONLY
+0x2105,Heating configuration,0x20021FAF,u8,0,4,1,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,251,setting,WRITER+READER
+0x2106,Hot water configuration,0x20021FB0,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,252,setting,WRITER+READER
+0x2107,Buffer configuration,0x20021FB1,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,253,setting,WRITER+READER
+0x2108,Solar configuration,0x20021FB2,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,254,setting,WRITER+READER
+0x2123,Lambda module presence,0x20021FB3,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,256,setting,WRITER+READER
+0x3506,Sound alarm activation,0x20021FB4,u8,0,1,1,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,257,setting,READER_ONLY
+0x350A,Return to boiler temperature sensor,0x20021FB5,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,WRITER+READER
+0x3508,Silence hours from,0x20021FB6,u8,0,24,22,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x3509,Silence hours to,0x20021FB7,u8,0,24,6,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x350C,Is this device cascade master,0x20024362,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x350D,Pressure sensor,0x20021FBF,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x3525,Additional fuel storage,0x20021FBE,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x3707,EGT sensor type,0x20021FC0,u8,0,1,1,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3629,Energy meter type,0x20021FC1,u8,0,2,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x362B,Airflow meter,0x20021FC2,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x370A,Boiler image selector,0x20021FA6,u8,1,3,3,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,259,setting,NIE_WYSTEPUJE_W_TICKACH
+0x3718,Next service date timestamp,0x20021FC4,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x3719,Confirm. service date timestamp,0x20021FC8,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,WRITER+READER
+0x3720,Outside temp. averaging period [h],0x20021FAE,u8,0,48,12,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x372F,Is automatic time synchronization,0x20021FD0,u8,0,1,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3722,Start settings recovery,0x20024674,u8,0,1,0,1,command (zapis uzytkownika dozwolony),tak,nie,,,WRITER+READER
+0x3723,Settings recovered count,0x20024672,u16,0,65535,0,1,command (zapis uzytkownika dozwolony),tak,nie,,,WRITER_ONLY
+0x3730,SSID part 1,0x20021FD4,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3731,SSID part 2,0x20021FD8,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3732,SSID part 3,0x20021FDC,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3733,SSID part 4,0x20021FE0,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3734,SSID part 5,0x20021FE4,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3735,SSID part 6,0x20021FE8,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3736,KEY part 1,0x20021FEC,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3737,KEY part 2,0x20021FF0,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3738,KEY part 3,0x20021FF4,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3739,KEY part 4,0x20021FF8,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x373A,KEY part 5,0x20021FFC,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x373B,KEY part 6,0x20022000,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2125,Device type,0x20022088,u32,0,4294967295,1000070001,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x2170,VideRoom PIN,0x2002208C,u16,0,65535,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER_ONLY
+0x3600,Tank capacity [kg],0x20022310,u16,10,1500,135,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x3601,How much fuel left in tank [kg],0x20022312,u16,0,65535,180,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,WRITER+READER
+0x3603,Fuel reserve [kg],0x2002231E,u16,0,100,40,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x3602,Is fuel reserve,0x20022322,u8,0,1,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x3604,Fuel reserve [kg],0x20022320,u16,0,100,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x3606,Input IN17 config,0x20022306,u8,0,2,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,tak,258,setting,READER_ONLY
+0x3607,Reserve sensor state,0x20022325,u8,0,1,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x3507,Total fuel counter[kg],0x20022314,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,WRITER+READER
+0x2124,Total fuel counter[hg],0x20022318,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,WRITER_ONLY
+0x2294,User fuel counter[kg],0x2002231C,u16,0,65535,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,WRITER+READER
+0x2122,Compatibility igneo solar pump state,0x20008D24,u32,0,4294967295,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x2165,Compatibility timestamp,0x20008D28,u32,0,4294967295,5678,1,command (zapis uzytkownika dozwolony),tak,nie,,,WRITER+READER
+0x3608,Statistics - Ignition cnt,0x40024002,u16,0,65535,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3609,Statistics - Avg ignition time [s],0x4002404E,u16,0,65535,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3610,Statistics - Avg burner power [%],0x40024018,u8,0,100,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3611,Feeder 1 total work time [h],0x40024050,u32,0,4294967295,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3612,Feeder 2 total work time [h],0x40024058,u32,0,4294967295,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3613,Average oxygen for 30% pwr [%],0x40024060,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3614,Average oxygen for 50% pwr [%],0x40024061,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3615,Average oxygen for 70% pwr [%],0x40024062,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3616,Average oxygen for 90% pwr [%],0x40024063,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3617,Statistics - Grate cleaning count,0x40024064,u32,0,4294967295,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3618,Statistics - Exchanger cleaning count,0x40024068,u32,0,65535,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3619,Statistics - Boiler overheat count,0x4002406E,u16,0,65535,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3628,Statistics - total energy produced [kWh],0x4002414C,u32,0,4294967295,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,tak,12,live,NIE_WYSTEPUJE_W_TICKACH
+0x362A,Statistics - reset count,0x40024150,u16,0,65535,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x362C,Total grate unblock try count,0x4002406C,u16,0,65535,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3627,Inside temp [C] CAN IO 0,0x2002147E,s16,-32768,32767,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3626,Inside temp [C] CAN IO 1,0x200215EE,s16,-32768,32767,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3625,Inside temp [C] CAN IO 2,0x2002175E,s16,-32768,32767,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3624,Inside temp [C] CAN IO 3,0x200218CE,s16,-32768,32767,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3623,Inside temp [C] CAN IO 4,0x20021A3E,s16,-32768,32767,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3620,Inside temp [C] CAN IO 5,0x20021BAE,s16,-32768,32767,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3621,Inside temp [C] CAN IO 6,0x20021D1E,s16,-32768,32767,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3622,Inside temp [C] CAN IO 7,0x20021E8E,s16,-32768,32767,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3630,CAN IO 0 sw. ver. before dot,0x20021326,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3631,CAN IO 1 sw. ver. before dot,0x20021496,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3632,CAN IO 2 sw. ver. before dot,0x20021606,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3633,CAN IO 3 sw. ver. before dot,0x20021776,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3634,CAN IO 4 sw. ver. before dot,0x200218E6,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3635,CAN IO 5 sw. ver. before dot,0x20021A56,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3636,CAN IO 6 sw. ver. before dot,0x20021BC6,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3637,CAN IO 7 sw. ver. before dot,0x20021D36,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3638,CAN IO 0 sw. ver. after dot,0x20021327,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3639,CAN IO 1 sw. ver. after dot,0x20021497,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x363A,CAN IO 2 sw. ver. after dot,0x20021607,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x363B,CAN IO 3 sw. ver. after dot,0x20021777,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x363C,CAN IO 4 sw. ver. after dot,0x200218E7,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x363D,CAN IO 5 sw. ver. after dot,0x20021A57,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x363E,CAN IO 6 sw. ver. after dot,0x20021BC7,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x363F,CAN IO 7 sw. ver. after dot,0x20021D37,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3640,Inside temp [C] CAN IO Mini 0,0x20024184,s16,-32768,32767,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3648,CAN IO Mini 0 sw. ver. before dot,0x20024186,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3650,CAN IO Mini 0 sw. ver. after dot,0x20024187,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3658,CAN IO Big sw. ver. before dot,0x20023F6A,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3659,CAN IO Big sw. ver. after dot,0x20023F6B,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x365A,Lambda module sw. ver. before dot,0x200242DE,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x365B,Lambda module sw. ver. after dot,0x200242DF,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x366A,RadioGateway sw. ver. before dot,0x200114E4,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x366B,RadioGateway sw. ver. after dot,0x200114E5,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3666,Airflowmeter 1 sw. ver. before dot,0x200222F4,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3667,Airflowmeter 1 sw. ver. after dot,0x200222F5,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x373C,,0x20024534,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER_ONLY
+0x373D,,0x20024535,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER_ONLY
+0x3746,,0x20024536,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER_ONLY
+0x3744,,0x2002453B,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER_ONLY
+0x3745,,0x2002453C,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER_ONLY
+0x373F,,0x20024540,u32,0,4294967295,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER_ONLY
+0x3740,,0x20024544,u32,0,4294967295,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER_ONLY
+0x3741,,0x2002453A,u8,0,255,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x373E,,0x20024539,u8,0,255,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3742,,0x20024537,u8,0,255,0,1,command (zapis uzytkownika dozwolony),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3743,,0x20024538,u8,0,255,0,1,command (zapis uzytkownika dozwolony),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x365C,Vide room 1 sw. ver. before dot,0x200241F4,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x365D,Vide room 2 sw. ver. before dot,0x200114D8,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x365E,Vide room 3 sw. ver. before dot,0x200246AC,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x365F,Vide room 4 sw. ver. before dot,0x200246C4,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3660,Vide room 1 sw. ver. after dot,0x200241F5,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3661,Vide room 2 sw. ver. after dot,0x200114D9,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3662,Vide room 3 sw. ver. after dot,0x200246AD,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3663,Vide room 4 sw. ver. after dot,0x200246C5,u8,0,255,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3664,soft. version,0x200114E8,u16,0,65535,2213,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x3665,igneTouch boiler short name,0x20008D4C,u32,0,4294967295,5678,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4010,Alarm register,0x20021E9C,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,WRITER+READER
+0x4024,Alarm date timestamp,0x20021EA0,u32,0,4294967295,0,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x4038,Alarm confirm timestamp,0x20021EA4,u32,0,4294967295,5678,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,WRITER_ONLY
+0x4011,Alarm register,0x20021EA8,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,WRITER+READER
+0x4025,Alarm date timestamp,0x20021EAC,u32,0,4294967295,0,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,WRITER_ONLY
+0x4039,Alarm confirm timestamp,0x20021EB0,u32,0,4294967295,5678,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,WRITER_ONLY
+0x4012,Alarm register,0x20021EB4,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x4026,Alarm date timestamp,0x20021EB8,u32,0,4294967295,0,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x403A,Alarm confirm timestamp,0x20021EBC,u32,0,4294967295,5678,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4013,Alarm register,0x20021EC0,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,READER_ONLY
+0x4027,Alarm date timestamp,0x20021EC4,u32,0,4294967295,0,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x403B,Alarm confirm timestamp,0x20021EC8,u32,0,4294967295,5678,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4014,Alarm register,0x20021ECC,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4028,Alarm date timestamp,0x20021ED0,u32,0,4294967295,0,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x403C,Alarm confirm timestamp,0x20021ED4,u32,0,4294967295,5678,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4015,Alarm register,0x20021ED8,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4029,Alarm date timestamp,0x20021EDC,u32,0,4294967295,0,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x403D,Alarm confirm timestamp,0x20021EE0,u32,0,4294967295,5678,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4016,Alarm register,0x20021EE4,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x402A,Alarm date timestamp,0x20021EE8,u32,0,4294967295,0,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x403E,Alarm confirm timestamp,0x20021EEC,u32,0,4294967295,5678,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4017,Alarm register,0x20021EF0,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x402B,Alarm date timestamp,0x20021EF4,u32,0,4294967295,0,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x403F,Alarm confirm timestamp,0x20021EF8,u32,0,4294967295,5678,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4018,Alarm register,0x20021EFC,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x402C,Alarm date timestamp,0x20021F00,u32,0,4294967295,0,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4040,Alarm confirm timestamp,0x20021F04,u32,0,4294967295,5678,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4019,Alarm register,0x20021F08,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x402D,Alarm date timestamp,0x20021F0C,u32,0,4294967295,0,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4041,Alarm confirm timestamp,0x20021F10,u32,0,4294967295,5678,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x401A,Alarm register,0x20021F14,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x402E,Alarm date timestamp,0x20021F18,u32,0,4294967295,0,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4042,Alarm confirm timestamp,0x20021F1C,u32,0,4294967295,5678,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x401B,Alarm register,0x20021F20,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x402F,Alarm date timestamp,0x20021F24,u32,0,4294967295,0,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4043,Alarm confirm timestamp,0x20021F28,u32,0,4294967295,5678,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x401C,Alarm register,0x20021F2C,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4030,Alarm date timestamp,0x20021F30,u32,0,4294967295,0,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4044,Alarm confirm timestamp,0x20021F34,u32,0,4294967295,5678,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x401D,Alarm register,0x20021F38,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4031,Alarm date timestamp,0x20021F3C,u32,0,4294967295,0,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4045,Alarm confirm timestamp,0x20021F40,u32,0,4294967295,5678,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x401E,Alarm register,0x20021F44,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4032,Alarm date timestamp,0x20021F48,u32,0,4294967295,0,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4046,Alarm confirm timestamp,0x20021F4C,u32,0,4294967295,5678,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x401F,Alarm register,0x20021F50,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4033,Alarm date timestamp,0x20021F54,u32,0,4294967295,0,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4047,Alarm confirm timestamp,0x20021F58,u32,0,4294967295,5678,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4020,Alarm register,0x20021F5C,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4034,Alarm date timestamp,0x20021F60,u32,0,4294967295,0,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4048,Alarm confirm timestamp,0x20021F64,u32,0,4294967295,5678,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4021,Alarm register,0x20021F68,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4035,Alarm date timestamp,0x20021F6C,u32,0,4294967295,0,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4049,Alarm confirm timestamp,0x20021F70,u32,0,4294967295,5678,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4022,Alarm register,0x20021F74,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4036,Alarm date timestamp,0x20021F78,u32,0,4294967295,0,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x404A,Alarm confirm timestamp,0x20021F7C,u32,0,4294967295,5678,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4023,Alarm register,0x20021F80,u32,0,4294967295,0,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x4037,Alarm date timestamp,0x20021F84,u32,0,4294967295,0,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x404B,Alarm confirm timestamp,0x20021F88,u32,0,4294967295,5678,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,NIE_WYSTEPUJE_W_TICKACH
+0x404C,Alarm next index,0x20021F8C,u8,0,19,1,2,klasa 2 (zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x404D,Number of alarms,0x20021F8D,u8,0,20,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER+READER
+0x404E,Request reset alarm memory,0x20021F94,u8,0,1,0,1,command (zapis uzytkownika dozwolony),tak,nie,,,WRITER+READER
+0x3728,Is reset required,0x20021FA8,u8,0,1,0,0,live (odczyt; zapis uzytkownika zabroniony),nie,nie,,,WRITER_ONLY
+0x0005,Default settings request,0x20021FA7,u8,0,1,1,3,setting (zapis uzytkownika dozwolony; provider GET/SET),tak,nie,,,WRITER+READER
+0x211A,,,,,,,,brak rekordu runtime (tw. in_runtime=0),,tak,32,,
+0x218B,,,,,,,,brak rekordu runtime (tw. in_runtime=0),,tak,143,,
+0x218C,,,,,,,,brak rekordu runtime (tw. in_runtime=0),,tak,144,,
+0x2269,,,,,,,,brak rekordu runtime (tw. in_runtime=0),,tak,73,,
+0x228D,,,,,,,,brak rekordu runtime (tw. in_runtime=0),,tak,213,,
+0x228E,,,,,,,,brak rekordu runtime (tw. in_runtime=0),,tak,140,,
+0x228F,,,,,,,,brak rekordu runtime (tw. in_runtime=0),,tak,141,,
+0x3002,,,,,,,,brak rekordu runtime (tw. in_runtime=0),,tak,52,,

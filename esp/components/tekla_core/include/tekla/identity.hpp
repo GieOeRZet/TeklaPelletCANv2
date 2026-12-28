@@ -9,7 +9,7 @@ inline CanFrame nmt_bootup_frame(uint8_t node) { CanFrame f{}; f.id = 0x700u + n
 inline CanFrame nmt_heartbeat_frame(uint8_t node) { CanFrame f{}; f.id = 0x700u + node; f.len = 1; f.data[0] = 0x05; return f; }   // 0x05 = operational
 class IdentityResponder {
  public:
-  IdentityResponder(uint8_t node, const char* name, const char* version, uint32_t product) : node_(node), product_(product) { strncpy(name_, name, sizeof name_ - 1); strncpy(ver_, version, sizeof ver_ - 1); }
+  IdentityResponder(uint8_t node, const char* name, const char* version, uint32_t product) : node_(node), product_(product) { copy(name_, sizeof name_, name); copy(ver_, sizeof ver_, version); }
   // Przetwarza ramke odebrana z magistrali; zwraca true i wypelnia *out, gdy trzeba odpowiedziec (0x580+node).
   bool handle(const CanFrame& rx, CanFrame* out) {
     if (rx.id != 0x600u + node_ || rx.len < 4) return false;
@@ -28,12 +28,13 @@ class IdentityResponder {
     *out = r; return true;
   }
  private:
+  static void copy(char* d, size_t cap, const char* s) { size_t i = 0; for (; s[i] && i + 1 < cap; i++) d[i] = s[i]; d[i] = 0; }   // swiadome obciecie (strncpy: blad kompilacji -Wstringop-truncation przy dluzszej wersji BETA)
   void exp(CanFrame& r, uint32_t v, int n) { r.data[0] = 0x43 | ((4 - n) << 2); for (int i = 0; i < n; i++) r.data[4 + i] = (v >> (8 * i)) & 0xFF; }
   void str(CanFrame& r, const char* t) {
     size_t l = strlen(t);
     if (l <= 4) { r.data[0] = 0x43 | ((4 - l) << 2); for (size_t i = 0; i < l; i++) r.data[4 + i] = (uint8_t)t[i]; }
     else { strncpy(seg_, t, sizeof seg_ - 1); seg_len_ = l; seg_pos_ = 0; r.data[0] = 0x41; for (int i = 0; i < 4; i++) r.data[4 + i] = (l >> (8 * i)) & 0xFF; }
   }
-  uint8_t node_; uint32_t product_; char name_[24] = {}, ver_[16] = {}; char seg_[24] = {}; size_t seg_len_ = 0, seg_pos_ = 0;
+  uint8_t node_; uint32_t product_; char name_[24] = {}, ver_[24] = {}; char seg_[24] = {}; size_t seg_len_ = 0, seg_pos_ = 0;
 };
 }  // namespace tekla

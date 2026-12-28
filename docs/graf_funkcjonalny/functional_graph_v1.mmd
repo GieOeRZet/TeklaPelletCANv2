@@ -1,0 +1,36 @@
+flowchart TD
+  subgraph IN["WEJŚCIA CAN"]
+    CAN["CAN2 · 125 kbit/s"] --> PDO["PDO · node 0x56 / 0x45"]
+    PDO --> IO56["CAN IO BIG · 0x56"]
+    PDO --> IO45["CAN IO 5 · 0x45"]
+    IO56 --> PIDS["PID pomiarowe"]
+    IO45 --> PIDS
+  end
+  subgraph LOADS["ODBIORNIKI"]
+    PIDS --> CO["CO1 · tick 0x0806E3C4"]
+    PIDS --> CWU["CWU1 · tick 0x08071D38"]
+    PIDS --> BUF["Bufor · tick 0x080264F4"]
+    PIDS --> SOL["Solar · tick 0x08073798"]
+    CO --> DCO["Rekord CO1 · 0x22F5"]
+    CWU --> DCWU["Żądanie CWU · 0x2111"]
+    BUF --> DBUF["Żądanie bufora · 0x2211"]
+    DCO --> AGG["Agregator · 0x08020CD2"]
+    DCWU --> AGG
+    DBUF -. "integracja instancji do potwierdzenia" .-> AGG
+  end
+  subgraph BOILER["KOCIOŁ I PALNIK"]
+    AGG --> BOILER_TICK["Kocioł · 0x08068A68"]
+    BOILER_TICK --> SET["Zadana kotła · 0x2004"]
+    BOILER_TICK --> MODE["Mode · BO+0xF2"]
+    MODE --> BURNER["Palnik · 0x08062B0C"]
+    BURNER --> SELECT["Selektor stanów · 0x08063240"]
+    SELECT --> STATES["Stany pelletu 0/1/2/5/6/7/8/10"]
+    STATES --> PID["Regulator mocy"]
+    PID --> BLOWER["Dmuchawa · 0x08063F24"]
+    STATES --> FEED["Dozowanie paliwa"]
+  end
+  subgraph OUT["WYJŚCIA"]
+    TEST["Mapa testów wyjść · 22/22 emulator"] -. "nie dowodzi automatycznej ścieżki" .-> RPDO["CAN RPDO · 0x256/0x356/0x456/0x201/0x556"]
+    BLOWER -. "mapowanie kanału do RPDO OPEN" .-> RPDO
+    FEED -. "mapowanie kanału do RPDO OPEN" .-> RPDO
+  end

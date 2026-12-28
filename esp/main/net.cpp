@@ -14,12 +14,12 @@
 #include <cstring>
 namespace net {
 static const char* TAG = "net";
-static volatile bool g_up, g_ap; static int g_retry; static volatile int64_t g_down_since, g_up_since; static esp_netif_t* g_sta;
+static volatile bool g_up, g_ap; static volatile int64_t g_down_since, g_up_since; static esp_netif_t* g_sta;
 static volatile bool g_ip_pending, g_ip_confirmed; static IpCfg g_ip_prev; static IpCfg g_ip_new; static char g_new_ssid[33], g_new_pass[65]; static volatile bool g_wifi_busy;
 static void on_event(void*, esp_event_base_t b, int32_t id, void*) {
   if (b == WIFI_EVENT && id == WIFI_EVENT_STA_START) { g_down_since = esp_timer_get_time(); esp_wifi_connect(); }
-  else if (b == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) { g_up = false; if (!g_down_since) g_down_since = esp_timer_get_time(); if (g_retry++ < 100000) esp_wifi_connect(); }
-  else if (b == IP_EVENT && id == IP_EVENT_STA_GOT_IP) { g_up = true; g_retry = 0; g_down_since = 0; g_up_since = esp_timer_get_time(); }
+  else if (b == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) { g_up = false; if (!g_down_since) g_down_since = esp_timer_get_time(); esp_wifi_connect(); }   // bez limitu prob: po dowolnie dlugim zaniku sieci modul sam wraca (wczesniej 100000 prob = kilka dni, potem tylko restart)
+  else if (b == IP_EVENT && id == IP_EVENT_STA_GOT_IP) { g_up = true; g_down_since = 0; g_up_since = esp_timer_get_time(); }
 }
 bool connected() { return g_up; }
 int64_t down_s() { return g_up || !g_down_since ? 0 : (esp_timer_get_time() - g_down_since) / 1000000; }

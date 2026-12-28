@@ -4,7 +4,7 @@
 set -eu
 # diagnostyka: przy kazdym wyjsciu wypisz koncowke logcat (przyczyna zawieszen/crashy w CI)
 trap 'echo "--- LOGCAT (koniec) ---"; timeout 40 adb logcat -d -t 400 2>&1 | grep -E "AndroidRuntime|FATAL|ANR|tekla|Process: pl.tekla" | tail -80 || true' EXIT
-APK=android/app/build/outputs/apk/debug/app-debug.apk
+APK=android/app/build/outputs/apk/release/app-release.apk   # ta sama odmiana co w wydaniu (R8), podpisana kluczem probnym CI
 
 timeout 60 adb wait-for-device
 # Screenshot gate must always start from a clean app state so HOME is the built-in DEMO when no real device is paired.

@@ -44,16 +44,30 @@ jobs:
           idf.py build
           SIZE=$(stat -c %s build/tekla_pellet.bin); echo "rozmiar tekla_pellet.bin: $SIZE (slot 1900544)"
           [ "$SIZE" -lt 1900544 ] || { echo "::error::Obraz wiekszy niz slot OTA"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beta-firmware
+          path: |
+            esp/build/tekla_pellet.bin
+            versions/firmware
+          retention-days: 7
+  publish:   # osobno: obraz kontenera ESP-IDF nie ma programu gh
+    needs: beta
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: beta-firmware, path: art }
       - name: Publikacja przedwydania 'beta' w repo publicznym
-        if: ${{ !inputs.dry_run }}
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
         run: |
           set -e
           [ -n "$GH_TOKEN" ] || { echo "::error::Brak sekretu PUBLISH_TOKEN"; exit 1; }
+          BETA_VERSION=$(tr -d '[:space:]' < art/versions/firmware)
           mkdir out
-          cp esp/build/tekla_pellet.bin out/tekla_pellet_beta.bin
+          cp art/esp/build/tekla_pellet.bin out/tekla_pellet_beta.bin
           printf '{"version":"%s","fw":"tekla_pellet_beta.bin"}' "$BETA_VERSION" > out/beta.json
           printf 'BETA %s (galaz %s, commit %s). Przedwydanie do testow; stabilne wydania to v*.\n' "$BETA_VERSION" "$GITHUB_REF_NAME" "$GITHUB_SHA" > notes.md
           gh release delete beta --repo "$PUB_REPO" --yes --cleanup-tag || true
