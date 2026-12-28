@@ -15,7 +15,7 @@
 using namespace tekla;
 namespace bus {
 static const char* TAG = "bus";
-struct Req { bool write; uint16_t pid; uint32_t raw; uint32_t* out; bool* ok; SemaphoreHandle_t done; uint8_t ws; };   // ws: 0 = zapis jak panel (0x42), 1/2/4 = standardowy SDO download (0x2F/0x2B/0x23, jak stary TeklaPelletCAN v1)
+struct Req { bool write; uint16_t pid; uint32_t raw; uint32_t* out; bool* ok; SemaphoreHandle_t done; uint8_t size; };   // size: bajty danych zapisu (1/2/4 -> 0x2F/0x2B/0x23)
 static QueueHandle_t q; static tekla::IdentityResponder g_ident(cfg::kNodeId, cfg::kName, cfg::kVersion, cfg::kProduct); static bool g_booted; static int64_t g_hb_us;
 static bool g_can_ok; static int64_t g_last_reply_us; static volatile uint8_t g_mask = LS_BASE;
 static volatile int64_t g_rest_until; static uint8_t eff_mask(int64_t now) { return g_mask | (now < g_rest_until ? 0xFE : 0); }
@@ -28,9 +28,9 @@ static void note_node(const CanFrame& f) {
   if (n == cfg::kNodeId) { g_conflicts++; return; }   // C8: nasze wlasne ramki nie wracaja do odbiornika MCP2515, wiec heartbeat 0x700+n / odpowiedz SDO 0x580+n naszego wezla oznacza OBCY wezel o tym samym ID (bez nadawania; do diagnostyki)
   if (n <= 0) return; g_node_ms[n] = (uint32_t)(esp_timer_get_time() / 1000) | 1u; g_node_n[n]++;
 }
-static bool transact(const CanFrame& tx, uint16_t pid, uint32_t* raw) {                // wyslij, czekaj na 0x580+node z tym samym indeksem; wynik rozrozniony w g_out (OK / brak odpowiedzi / SDO abort)
+static bool transact(const CanFrame& tx, uint16_t pid, uint32_t* raw) { const bool rd = tx.data[0] == 0x40;               // wyslij, czekaj na 0x580+node z tym samym indeksem; wynik rozrozniony w g_out (OK / brak odpowiedzi / SDO abort)
   g_out_valid = false; if (!mcp::send(tx, 50)) return false; int64_t end = esp_timer_get_time() + (int64_t)cfg::kSdoTimeoutMs * 1000;
-  while (esp_timer_get_time() < end) { CanFrame f; if (mcp::recv(&f)) { note_node(f); if (f.id == 0x600u + cfg::kNodeId) { CanFrame o; if (g_ident.handle(f, &o)) mcp::send(o, 20); continue; } SdoReply r = sdo_parse_reply(cfg::kBoilerNode, f); if (r.ok && r.index == pid) { g_last_reply_us = esp_timer_get_time(); g_can_ok = true; g_bl.on_reply(pid, g_last_reply_us); g_out = SO_OK; g_out_valid = true; if (raw) *raw = r.value; return true; } if (r.abort && r.index == pid) { g_last_reply_us = esp_timer_get_time(); g_can_ok = true; g_bl.on_reply(pid, g_last_reply_us); g_out = sdo_outcome_from_abort(r.value); g_out_valid = true; return false; } } else mcp::wait_rx(1); }   // z INT: budzi ramka (min. 1 tick); bez INT: vTaskDelay(1) jak dawniej
+  while (esp_timer_get_time() < end) { CanFrame f; if (mcp::recv(&f)) { note_node(f); if (f.id == 0x600u + cfg::kNodeId) { CanFrame o; if (g_ident.handle(f, &o)) mcp::send(o, 20); continue; } SdoReply r = sdo_parse_reply(cfg::kBoilerNode, f); if (rd && r.write_ack) continue;   /* spoznione potwierdzenie zapisu nie jest wartoscia */ if (r.ok && r.index == pid) { g_last_reply_us = esp_timer_get_time(); g_can_ok = true; g_bl.on_reply(pid, g_last_reply_us); g_out = SO_OK; g_out_valid = true; if (raw) *raw = r.value; return true; } if (r.abort && r.index == pid) { g_last_reply_us = esp_timer_get_time(); g_can_ok = true; g_bl.on_reply(pid, g_last_reply_us); g_out = sdo_outcome_from_abort(r.value); g_out_valid = true; return false; } } else mcp::wait_rx(1); }   // z INT: budzi ramka (min. 1 tick); bez INT: vTaskDelay(1) jak dawniej
   mcp::abort_tx();   // timeout: niech MCP2515 nie powtarza zapytania do ACK (R5)
   g_can_ok = esp_timer_get_time() - g_last_reply_us < 5000000; g_out = SO_TIMEOUT; g_out_valid = true; return false;
 }
@@ -38,10 +38,6 @@ static bool transact(const CanFrame& tx, uint16_t pid, uint32_t* raw) {         
 static double plain_value(uint16_t pid, uint32_t raw) {
   const PidEntry* e = find_pid(pid); if (!e) return (double)(raw & 0xFFFF);
   switch (e->type) { case TT_U8: return (double)(raw & 0xFF); case TT_S16: return (double)(int16_t)(raw & 0xFFFF); case TT_U32: return (double)raw; default: return (double)(raw & 0xFFFF); }
-}
-static CanFrame std_write_frame(uint16_t pid, uint32_t raw, uint8_t size) {   // standardowy zapis SDO (expedited download), sub=1
-  CanFrame f{}; f.id = 0x600u + cfg::kBoilerNode; f.len = 8; f.data[0] = size == 1 ? 0x2F : size == 4 ? 0x23 : 0x2B; f.data[1] = pid & 0xFF; f.data[2] = pid >> 8; f.data[3] = 1;
-  for (uint8_t i = 0; i < size; i++) f.data[4 + i] = (raw >> (8 * i)) & 0xFF; return f;
 }
 static void service() {                                      // tozsamosc wezla: odpowiedzi SDO na zapytania panelu + boot-up/heartbeat NMT
   CanFrame f, o; for (int i = 0; i < 32 && mcp::recv(&f); i++) { note_node(f); if (f.id == 0x600u + cfg::kNodeId && g_ident.handle(f, &o)) mcp::send(o, 20); }   // limit iteracji: serie ramek panelu nie zablokuja watku
@@ -83,7 +79,7 @@ static void task(void*) {
   for (;;) {
     service();
     Req r; if (xQueueReceive(q, &r, 0) == pdTRUE) {
-      uint32_t v = 0; bool ok = r.write ? transact(r.ws ? std_write_frame(r.pid, r.raw, r.ws) : sdo_write_frame(cfg::kBoilerNode, r.pid, r.raw), r.pid, &v) : transact(sdo_read_frame(cfg::kBoilerNode, r.pid), r.pid, &v);
+      uint32_t v = 0; bool ok = r.write ? transact(sdo_write_frame(cfg::kBoilerNode, r.pid, r.raw, r.size), r.pid, nullptr) : transact(sdo_read_frame(cfg::kBoilerNode, r.pid), r.pid, &v);
       if (!r.write) av_note(r.pid, -1);
       if (r.out) *r.out = v; if (r.ok) *r.ok = ok; xSemaphoreGive(r.done); continue;
     }
@@ -112,8 +108,8 @@ bool start() {
   if (!mcp::init(p, cfg::kOsc16MHz ? mcp::Osc::MHz16 : mcp::Osc::MHz8, mo)) { ESP_LOGE(TAG, "MCP2515 init nieudany"); return false; }
   q = xQueueCreate(16, sizeof(Req)); g_mu = xSemaphoreCreateMutex(); for (size_t l = 0; l < kListCount; l++) for (uint16_t i = 0; i < kLists[l].n; i++) if (!is_live(kLists[l].pids[i])) c_find(kLists[l].pids[i], true); xTaskCreate(task, "bus", 4096, nullptr, 5, nullptr); return true;
 }
-static bool submit(bool wr, uint16_t pid, uint32_t raw, uint32_t* out, uint8_t ws = 0) {
-  Req r{wr, pid, raw, out, nullptr, xSemaphoreCreateBinary(), ws}; bool ok = false; r.ok = &ok;
+static bool submit(bool wr, uint16_t pid, uint32_t raw, uint32_t* out, uint8_t size = 0) {
+  Req r{wr, pid, raw, out, nullptr, xSemaphoreCreateBinary(), size}; bool ok = false; r.ok = &ok;
   if (xQueueSend(q, &r, pdMS_TO_TICKS(200)) != pdTRUE) { vSemaphoreDelete(r.done); return false; }
   xSemaphoreTake(r.done, portMAX_DELAY); vSemaphoreDelete(r.done); return ok;     // zadanie magistrali ZAWSZE oddaje semafor (timeout transakcji = ok=false), wskazniki na stos pozostaja wazne
 }
@@ -138,14 +134,13 @@ size_t absent_pids(uint16_t* out, size_t cap, bool live_only) {
 }
 uint32_t absent_version() { return g_av_ver; }
 bool read(uint16_t pid, uint32_t* raw) { return submit(false, pid, 0, raw); }
-bool write(uint16_t pid, uint32_t raw, uint8_t std_size) { return submit(true, pid, raw, nullptr, std_size); }
+bool write(uint16_t pid, uint32_t raw, uint8_t size) { return submit(true, pid, raw, nullptr, size); }
 bool sync_time(uint32_t epoch, uint32_t* confirmed) {
   // Estyma: 0x372F włącza automatyczną synchronizację RTC z Compatibility timestamp 0x2165.
   // 0x2165 jest komendą u32, więc nie przechodzi przez zwykły guard WE_*.
-  if (!submit(true, 0x372F, 1, nullptr)) return false;
-  uint32_t rb = 0;
-  if (!submit(true, 0x2165, epoch, &rb)) return false;   // brak potwierdzenia zapisu (ack SDO) = blad; sama wartosc w ack moze nie byc zwracana przez kociol
-  uint32_t back = 0; if (submit(false, 0x2165, 0, &back)) rb = back;   // potwierdzenie wartosci: odczyt zwrotny (gdy kociol go nie zwroci, zostaje wartosc z ack)
+  if (!submit(true, 0x372F, 1, nullptr, 1)) return false;
+  if (!submit(true, 0x2165, epoch, nullptr, 4)) return false;   // brak potwierdzenia zapisu (ack SDO) = blad
+  uint32_t rb = 0; if (!submit(false, 0x2165, 0, &rb)) rb = 0;   // potwierdzenie wartosci: tylko odczyt zwrotny (ack zapisu nie niesie wartosci); 0 = nie udalo sie odczytac
   if (confirmed) *confirmed = rb;
   return true;
 }

@@ -7,7 +7,7 @@ D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'analiz
 J = lambda f: json.load(open(os.path.join(D, f), encoding='utf-8'))
 card = json.load(open(sys.argv[1])); LS, LD, SC, LB, MT, EN = J('lists.json')['lists'], J('list_dialogs.json')['lists'], J('list_scales.json')['lists'], J('list_labels_pl.json')['lists'], J('menu_tree.json')['lists_by_level'], J('enum_labels.json')['lists']
 problems = []
-LABEL_MEAS = {'0x404E': 'Wyczyść alarmy'}   # MEASURED w emulatorze L2 (zrzuty listy Konfiguracja): model ma tu bledna etykiete 'Dmuchawa z HALL' (nalezy do 0x299D)
+LABEL_MEAS = {}   # wyjatki: etykieta zmierzona rozna od modelu (0x404E poprawione w danych zrodlowych 2026-12-28)
 CHART = {('0x00', 3), ('0x0A', 5)}        # wiersze-wykresy (ikona bm 55, bez edytora): karta rysuje je jako chart (bez PID)
 def P(*a): problems.append(' '.join(str(x) for x in a))
 num = lambda s: float(str(s).replace(',', '.').strip())

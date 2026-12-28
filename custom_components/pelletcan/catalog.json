@@ -2254,7 +2254,7 @@
 },
 {
 "pid":"0x299D",
-"name":"HALL Activated",
+"name":"Dmuchawa z HALL",
 "unit":null,
 "level_min":2,
 "live":false,
@@ -3643,7 +3643,7 @@
 },
 {
 "pid":"0x404E",
-"name":"Dmuchawa z HALL",
+"name":"Wyczyść alarmy",
 "unit":null,
 "level_min":2,
 "live":false,

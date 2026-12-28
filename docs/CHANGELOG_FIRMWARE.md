@@ -2,6 +2,15 @@
 
 Osobna linia wersji (plik `versions/firmware`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.53 — zapis do kotła, zegar i potwierdzanie alarmów
+
+- **Zapis do kotła od razu właściwą ramką** (standardowy SDO `0x2F/0x2B/0x23` wg typu parametru). Wcześniej pierwsza próba niczego nie zapisywała i nastawa zmieniała się dopiero przy powtórce, ok. 0,5 s później.
+- **Ustawianie zegara kotła i potwierdzanie alarmów** poprawione (NP1, C1). Sprawdzone w emulacji panelu, na kotle jeszcze nie.
+- „Wyczyść alarmy” (`0x404E`): moduł czeka, aż kocioł wykona rozkaz.
+- Spóźnione potwierdzenie zapisu nie jest już brane za odczytaną wartość.
+- Portal: „Wyczyść alarmy” zamiast błędnej nazwy „Dmuchawa z HALL”, z pytaniem przed wysłaniem; ostrzeżenie, gdy kocioł nie odpowiada na magistrali CAN.
+- API bez zmian (2). Wymaga aktualizacji modułu (OTA).
+
 ## 0.5.52 — portal WWW w module, trwałe łączenie z Wi‑Fi
 
 - **Portal WWW pod adresem modułu** (`docs/WWW_LITE.md`): pulpit, ekrany kotła z nastawami wg poziomów PIN, harmonogramy, alarmy, test wyjść, konfiguracja i aktualizacja modułu; zastępuje stronę serwisową. 27 KB we flash.

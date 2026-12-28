@@ -1782,7 +1782,7 @@
   "0x404E": {
    "list": "0x10",
    "idx": 25,
-   "label_pl": "Dmuchawa z HALL",
+   "label_pl": "Wyczyść alarmy",
    "dialog": "nie_otwarto",
    "status": "brak_ramki",
    "note": "OPEN: brak ramki zapisu (przelacznik wymaga potwierdzenia/zagniezdzony wiersz); nie ustalono"

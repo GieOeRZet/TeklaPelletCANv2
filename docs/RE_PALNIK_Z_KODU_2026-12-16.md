@@ -10,7 +10,7 @@ Kocioł zapisuje tryb w swoim polu `+0x99`; jedyny zapis do palnika: `0x08068C72
 Kolejność (ostatni zapis wygrywa):
 1. **mode 0** i kocioł `+0x88 = 1`, gdy: kocioł `+0x84 = 0` albo alarm 2 aktywny albo kocioł `+0x86 = 0` albo alarm 5 aktywny (`0x08068EE0..0x08068F0A`). Pola `+0x84`/`+0x86`/`+0x88`: OPEN (wg kontekstu: stan czujnika / zezwolenie / wymuszenie pomp).
 2. **mode 0**, gdy alarm 5 lub 2 jest **niepotwierdzony** (`0x08025134` = bit 17 wpisu: ustawiany przy zgłoszeniu, zerowany potwierdzeniem), albo alarm 53 aktywny (`0x08068F20..0x08068F40`).
-3. Tryb kominiarza `0x3750` = 1 → **mode 3** (`0x08068F44`).
+3. Tryb kominiarza `0x3750` = 1 → **mode 3** (`0x08068F44`), sprawdzany po alarmach 2, 5 i 53 (one nadal zatrzymują palnik). Skutki [STRONG]: zadana kotła = górna granica `0x2003` (pole kotła +0x1DE, `0x08068BAC`; 80 °C wg ESTYMA_RE), wymuszone pompy i odbiór ciepła (`0x08068D84..0x08068DBC`), moc narasta 0,1 % na sekundę (`0x08068AEE..0x08068B08`, `0x08068C10`). Kończy się sam: po ponad 7200 s (2 h) albo gdy `0x2005` = 0, wtedy `0x3750` := 0 (`0x08068AD4..0x08068AE2`). Moduł przyjmuje zapis `0x3750` z tokenem zapisu; na kotle nie sprawdzono.
 4. Inaczej, Z = `0x2004`, T = `0x2001` [dC]:
    - `T < 10·(Z − 0x2208)` → **mode 3** (grzej), próg ostry (`0x08068F62`);
    - inaczej `T > 10·(Z + 0x2291)` albo `T ≥ 851` (85,1 °C) → **mode 2** (gaś) (`0x08068F78`, `0x08068F80`), próg ostry;
@@ -171,6 +171,8 @@ Dla typu 1 i 2 tick (`0x08062B0C`, §2) ustawia BO+0x1C6 := 1 i przy stanie 0 `0
 Zamyka AUDYT C1 (nie otwarte już „wyjście ze stanu 8 na drewnie”): ze stanu 8 wychodzi tylko zmiana mode (m = 3 → 5, m ∈ {0, 1} → 0).
 Dane właściciela: `0x299F` = 0 (pellet) — ścieżka drewna nie pracuje na tym kotle; parametry `0x3000`, `0x3001`, `0x3005`, `0x300B` w backupie 2026-12-10 „brak odpowiedzi” (starszy firmware), `0x3006` = 30, `0x3007` = 20.
 
+**Uruchamianie drewna (`0x3001`, blokada `0x300B`) [MEASURED w emulacji funkcji]:** po starcie sterownika blokada `0x300B` = 1 (konstruktor `0x0801F34E`), chyba że po zaniku zasilania wracamy do stanu 1, 2, 5 lub 8 (`0x08063FE0..0x08063FF6`). Zapis `0x3001` = 1 działa jak przełącznik: wywołuje `0x08063F88`, po czym `0x3001` := 0 (`0x08028310..0x08028324`). Przy `0x299F` ≠ 0 i mode ≠ 0 wymusza stan 1 i odwraca `0x300B`: 1→0 = start, 0→1 = stop. Po odblokowaniu kolejne starty są automatyczne: gdy zapotrzebowanie zniknie i wróci (mode 3), palnik przechodzi 0→1 bez ponownego `0x3001`. Po braku ognia (BO+0x15A = 1) sam nie rusza; wtedy pierwsze `0x3001` ustawia blokadę, a dopiero drugie uruchamia stan 1. **Detektor `0x080209BE`:** 1 = przyrost temperatury kotła > 0,5 °C między próbkami co 60 s; 2 = T ≥ 50 °C bez przyrostu; 0 = T < 50 °C bez przyrostu przez 18001 tików (30 min). Przejście 2→5 wymaga wyniku 1; po 18000 tikach stanu 2 za ogień uznawany jest każdy wynik ≠ 0. Kocioł właściciela ma `0x299F` = 0 (pellet), więc go to nie dotyczy.
+
 ## 13. Regulacja tlenu (lambda) — odczyt z kodu (2026-12-17)
 Włączana przez **`0x3605` „Lambda oxygen control” = 1**; wywoływana z modulacji (stan 5) **co 30 s** (§10). Wejście: obiekt lambdy `[BO+0x194]` (pola +0xA, +0xB = flagi obecności/ważności, +6 = zmierzone O₂, s16).
 - **Cel O₂** `0x371D` (BO+0x158, „Oxygen target [0.1%]”) = interpolacja liniowa **od mocy** `BO+0xEE` w przedziale 30–100 % między `0x214E` „Oxygen for 30% of power” a `0x2152` „Oxygen for 100% of power” (`0x0802647A`, funkcja interpolacji `0x080252D6` bez ekstrapolacji, wynik obcięty do końców); zapis co 30 s.
@@ -179,7 +181,7 @@ Włączana przez **`0x3605` „Lambda oxygen control” = 1**; wywoływana z mod
   - e ≥ 2 (za mało tlenu) → **BO+0x156 += 1**, o ile ≤ górnej granicy (BO+0x163);
   - e ∈ {0, 1}: strefa nieczułości, bez zmiany.
   Korekta BO+0x156 jest dodawana do wyjścia dmuchawy (§4, `RE_CYKL_PALNIKA_POMIAR` pkt 5). Przy `0x3605` ≠ 1 korekta := 0.
-- Granice BO+0x162/0x163: **ZAMKNIĘTE 2026-12-21** — ustawia je konstruktor palnika `0x0802617C` (`0x080261CC..E2`): `BO+0x162 = −15`, `BO+0x163 = +15` (oraz drugi komplet `BO+0x164 = −15`, `BO+0x165 = +15`), stałe niezwiązane z PID; migawka RAM po starcie potwierdza (241 = −15 i 15). Korekta O₂ dmuchawy jest więc ograniczona do ±15 punktów %. Skalowanie jednostek (`0x214E/0x2152` w %, `0x371D` w 0,1 %) — OPEN: kod interpoluje wartości bez widocznego mnożenia ×10.
+- Granice BO+0x162/0x163: **ZAMKNIĘTE 2026-12-21** — ustawia je konstruktor palnika `0x0802617C` (`0x080261CC..E2`): `BO+0x162 = −15`, `BO+0x163 = +15` (oraz drugi komplet `BO+0x164 = −15`, `BO+0x165 = +15`), stałe niezwiązane z PID; migawka RAM po starcie potwierdza (241 = −15 i 15). Korekta O₂ dmuchawy jest więc ograniczona do ±15 punktów %. Skalowanie jednostek **ZAMKNIĘTE 2026-12-28:** `0x214E` i `0x2152` są surowo w 0,1 % O₂ mimo „[%]” w nazwie (`0x214E`: 60–150, domyślnie 120 = 12,0 %; `0x2152`: 80–150, domyślnie 80 = 8,0 %), czyli w tej samej jednostce co `0x371D`, dlatego kod nie mnoży przez 10 [MEASURED w danych].
 - Alarm **203** (niski tlen): `RE_ALARMY_WARUNKI_2026-12-14.md`. Statystyki `0x3613..0x3616` (średnie O₂ dla 30/50/70/90 % mocy): `0x080207E0` w §10 po 900 s w stanie 5.
 - U właściciela: brak modułu lambdy (`0x2123` bez wartości, `0x3605` bez odpowiedzi w backupie), `0x371D` = 0 — regulacja tlenu nie pracuje.
 

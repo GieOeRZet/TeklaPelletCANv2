@@ -46,7 +46,7 @@ Jeśli karta pokazuje „Custom element doesn't exist”, zasób nie został za�
 | `max_width` | classic | liczba (piksele) | maksymalna szerokość karty |
 | `mirror` | obie | `true` \| `false` (domyślnie `false`) | **tryb lustra** (podgląd tylko do odczytu, np. tablet na ścianie): poziom 0 na stałe (`level` i PIN ignorowane, ekrany poziomu 1 i wyższych - np. Test wyjść, Sieć, Internet, Statystyki - niedostępne także przez `screen`), dotknięcie elementów zapisu nic nie robi, brak przycisku POTWIERDŹ alarmu. Z karty nie wychodzi żadna komenda zapisu. Opis: [KARTA_MIRROR.md](../KARTA_MIRROR.md) |
 
-> **Status `mirror`:** opcja została dodana po wydaniu 0.5.45 (w CHANGELOG jako „Niewydane”) i **do następnego wydania nie jest dostępna w zainstalowanej wersji**; sprawdzona tylko w trybie DEV na atrapie. Sprawdź numer wersji w [CHANGELOG](../CHANGELOG.md). Zapisu w trybie lustra nie wykonuje karta; **prawdziwym zabezpieczeniem jest token tylko do odczytu** (parowanie w trybie *Tylko odczyt*) - karta lustra nie zastępuje tego uprawnienia, bo użytkownik HA może przecież użyć innej karty lub usług.
+> **Status `mirror`:** opcja jest dostępna od wydania 0.5.46; sprawdzona tylko w trybie DEV na atrapie. Sprawdź numer wersji w [CHANGELOG](../CHANGELOG.md). Zapisu w trybie lustra nie wykonuje karta; **prawdziwym zabezpieczeniem jest token tylko do odczytu** (parowanie w trybie *Tylko odczyt*) - karta lustra nie zastępuje tego uprawnienia, bo użytkownik HA może przecież użyć innej karty lub usług.
 
 ## Przykłady YAML
 

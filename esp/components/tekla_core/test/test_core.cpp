@@ -24,8 +24,12 @@ int main() {
   CanFrame a{0x584, 8, {0x43, 0x77, 0x22, 0x01, 0x01, 0x01, 0, 0}}; SdoReply rp = sdo_parse_reply(4, a);
   CHECK(rp.ok && rp.index == 0x2277 && rp.value == 257 && output_state(rp.value) == 1);
   CHECK(!sdo_parse_reply(5, a).ok);
-  // ramka zapisu panelu (MEASURED): PID 0x2003 raw 66 -> 42 03 20 01 42 00 00 00
-  CanFrame w = sdo_write_frame(4, 0x2003, 66); const uint8_t exp[8] = {0x42, 0x03, 0x20, 0x01, 0x42, 0, 0, 0}; CHECK(w.id == 0x604 && memcmp(w.data, exp, 8) == 0);
+  // zapis = standardowy SDO download wg typu PID (MEASURED w emulacji FW2213TK 2026-12-28: 2F/2B/23 zapisuja, 42 jest odczytem)
+  { auto fr = [](uint16_t pid, double v) { return plan_write(Mode::Full, 0, 4, pid, v).frame; };
+    const uint8_t e2[8] = {0x2B, 0x03, 0x20, 0x01, 0x42, 0, 0, 0}, e1[8] = {0x2F, 0x4E, 0x40, 0x01, 1, 0, 0, 0}, e4[8] = {0x23, 0x12, 0x40, 0x01, 0x69, 0, 0x07, 0};
+    CanFrame w = fr(0x2003, 66); CHECK(w.id == 0x604 && w.len == 8 && memcmp(w.data, e2, 8) == 0); w = fr(0x404E, 1); CHECK(memcmp(w.data, e1, 8) == 0); w = fr(0x4012, (double)0x00070069u); CHECK(memcmp(w.data, e4, 8) == 0);
+    CHECK(write_size(find_pid(0x372F)) == 1 && write_size(find_pid(0x2165)) == 4); }
+  { CanFrame k{0x584, 8, {0x60, 0x2F, 0x37, 0x01, 0xFF, 0x03, 0x16, 0x02}}; SdoReply s = sdo_parse_reply(4, k); CHECK(s.ok && s.write_ack); CHECK(!rp.write_ack); }   // potwierdzenie zapisu niesie przypadkowe bajty: nie jest odczytem
   // model: liczba PID i wyszukiwanie
   CHECK(kPidCount == 655); CHECK(find_pid(0x2003) && find_pid(0x2003)->min == 60 && find_pid(0x2003)->max == 80); CHECK(!find_pid(0x1234));
   // zapis nie zalezy od poziomu PIN ani trybu; ograniczenia wynikaja z modelu PID
@@ -38,8 +42,8 @@ int main() {
   for (uint16_t pid : {0x2296, 0x2279, 0x214A, 0x2002, 0x2005}) CHECK(plan_write(Mode::Full, 0, 4, pid, (double)find_pid(pid)->min).err == WriteErr::Ok);
   { auto p = plan_write(Mode::Full, 0, 4, 0x2321, 1111638594.0); CHECK(p.err == WriteErr::Ok); }   // nazwa obwodu CO: tekst w u32 (0x42444444 itp.) zapisywany wprost, nie jako indeks opcji
   CHECK(plan_write(Mode::Full, 0, 4, 0x2288, 50).err == WriteErr::Ok); CHECK(plan_write(Mode::Full, 0, 4, 0x0005, 1).err == WriteErr::NoEncoding);
-  // potwierdzenie alarmu: zapis rejestru 0x4012 z wyzerowanym bitem 17 (MEASURED panel: 0x4012 = 0x00010069)
-  { WriteResult a = plan_write(Mode::Full, 0, 4, 0x4012, (double)0x00010069u); CHECK(a.err == WriteErr::Ok && a.raw == 0x00010069u); }
+  // potwierdzenie alarmu: zapis rejestru 0x4012 z ustawionym bitem 18 (zadanie potwierdzenia)
+  { WriteResult a = plan_write(Mode::Full, 0, 4, 0x4012, (double)0x00070069u); CHECK(a.err == WriteErr::Ok && a.raw == 0x00070069u); }
   { WriteResult a = plan_write(Mode::Full, 0, 4, 0x2034, 21.0); CHECK(a.err == WriteErr::Ok && a.raw == 210); WriteResult b = plan_write(Mode::Full, 0, 4, 0x2032, 21.0); CHECK(b.err == WriteErr::Ok && b.raw == 210); }   // CO3 (0x2034) skaluje jak CO1 (0x2032): 21.0 C -> raw 210
   // AUDYT 2026-12-07: NaN/Inf nie moze ominac zakresu (porownania z NaN sa fałszywe), skala 0.1 bez szumu float, dekodowanie ze znakiem
   CHECK(plan_write(Mode::Full, 0, 4, 0x2003, std::nan("")).err == WriteErr::OutOfRange); CHECK(plan_write(Mode::Full, 0, 4, 0x2003, INFINITY).err == WriteErr::OutOfRange); CHECK(plan_write(Mode::Full, 0, 4, 0x2032, -INFINITY).err == WriteErr::OutOfRange);

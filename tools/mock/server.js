@@ -61,7 +61,8 @@ function plan(pidStr, v) {
   const inv = e.enc === 'WE_SCALED' ? Math.round(1 / e.scale) : 1; const raw = Math.floor(v * inv + 0.5); if (!(raw >= e.min && raw <= e.max)) return { code: 'out_of_range' };
   return { ok: true, raw, v: raw / inv };
 }
-// pierscien alarmow (jak /api/alarms): rejestr 0x4010+n, bit 16 = aktywny, bit 17 = NIEPOTWIERDZONY
+// pierscien alarmow (jak /api/alarms): rejestr 0x4010+n, bit 16 = aktywny, bit 17 = NIEPOTWIERDZONY, bit 18 = zadanie potwierdzenia (kociol zeruje 17 i 18)
+const CAN_OK = () => process.env.MOCK_CAN !== '0';   // MOCK_CAN=0: modul dziala, kociol milczy
 const ALARMS = { pos: 3, count: 3, reg: [0x00010069, 0x0000000C, 0x00020000 | 0x45, ...Array(17).fill(0)], ts: [1700000100, 1700000200, 1700000300, ...Array(17).fill(0)] };
 
 // ---- tozsamosc / parowanie / serwis / IP / DEV (zgodnie z docs/API_ESP.md; stan w pamieci, bez trwalosci)
@@ -108,7 +109,7 @@ const srv = http.createServer(async (req, res) => {
   if (p === '/api/dev/set' && req.method === 'POST') { if (SVC()) return; if (DEV.devPw && !okDev(tok)) return json(res, 403, { ok: false, code: 'dev_locked' }); const b = await body(req); if (!b.password || b.password.length < 8) return json(res, 400, { ok: false, code: 'bad_request' }); DEV.devPw = b.password; return json(res, 200, { ok: true }); }
   if (p === '/api/dev/unlock' && req.method === 'POST') { const b = await body(req); if (!DEV.devPw || b.password !== DEV.devPw) return json(res, 403, { ok: false, code: 'bad_password' }); DEV.dev.set(tok, Date.now() + 300000); return json(res, 200, { ok: true, valid_s: 300 }); }
   if (p === '/api/dev/beta' && req.method === 'GET') { if (!okDev(tok)) return json(res, 403, { ok: false, code: 'dev_locked' }); return json(res, 200, { ok: true, version: 'v0.3.0-beta.1', current: 'v0.2' }); }
-  if (p === '/api/info') return json(res, 200, { ok: true, id: DEV.id, name: DEV.name, fw: '0.3.0', api: 2, node: 95, can: 'ok', uptime: Math.floor(process.uptime()), client: !!ses.client, write: !!ses.write });
+  if (p === '/api/info') return json(res, 200, { ok: true, id: DEV.id, name: DEV.name, fw: '0.3.0', api: 2, node: 95, can: CAN_OK() ? 'ok' : 'timeout', uptime: Math.floor(process.uptime()), client: !!ses.client, write: !!ses.write });
   if (p === '/api/state' || p === '/api/v') { for (const q of LIVE_PIDS) readable(q); const ab = absentPids(true), keys = p === '/api/v'; const o = { ok: true, v: keys ? toKeys(live()) : live() }; if (ab.length) o.absent = absentOut(ab, keys); return json(res, 200, o); }
   if (p === '/api/keys') { const g = u.searchParams.get('group'); if (g !== null && (!isKeyChars(g) || g.includes('.') || g.length > 23)) return json(res, 400, { ok: false, code: 'bad_request' }); const ks = Object.keys(KEYS).sort().filter(k => g === null || k.startsWith(g + '.')); return json(res, 200, { ok: true, schema: 1, count: ks.length, keys: ks.map(KMETA) }); }
   if (p === '/api/p' && req.method === 'GET') {
@@ -135,7 +136,7 @@ const srv = http.createServer(async (req, res) => {
   if (p === '/api/update' && req.method === 'GET') return json(res, 200, { ok: true, current: '0.3.0', latest: '0.3.1', available: true });
   if (p === '/api/update' && req.method === 'POST') { if (!ses.write) return json(res, 403, { ok: false, code: 'read_only_client' }); return json(res, 200, { ok: true }); }
   if (p === '/api/update/status') return json(res, 200, { ok: true, state: 0, pct: 0, msg: '' });
-  if (p === '/api/diag') return json(res, 200, { ok: true, fw: '0.3.0', idf: 'v5.4.1', built: 'mock', slot: 'ota_0', reset: 1, uptime: Math.floor(process.uptime()), heap_free: 120000, heap_min: 90000, rssi: -58, ssid: 'mock', wifi_up_s: 1000, can: true, can_age_ms: 200, api: 2, can_eflg: 0, can_tec: 0, can_rec: 0, can_rx0ovr: 0, can_rx1ovr: 0, can_int: 1200, can_rx_frames: 1500, can_poll_timeouts: 40, can_tx_abort: 0, can_int_en: true });
+  if (p === '/api/diag') return json(res, 200, { ok: true, fw: '0.3.0', idf: 'v5.4.1', built: 'mock', slot: 'ota_0', reset: 1, uptime: Math.floor(process.uptime()), heap_free: 120000, heap_min: 90000, rssi: -58, ssid: 'mock', wifi_up_s: 1000, can: CAN_OK(), can_age_ms: CAN_OK() ? 200 : 600000, api: 2, can_eflg: 0, can_tec: 0, can_rec: 0, can_rx0ovr: 0, can_rx1ovr: 0, can_int: 1200, can_rx_frames: 1500, can_poll_timeouts: 40, can_tx_abort: 0, can_int_en: true });
   if (p === '/api/log') return json(res, 200, { ok: true, lines: ['start modułu', 'CAN: kocioł odpowiada (węzeł 4)', 'Wi-Fi: połączono'] });
   if ((p === '/api/restart' || p === '/api/factory_reset' || p === '/api/password' || p === '/api/recovery') && req.method === 'POST') { if (!okSvc(tok)) return json(res, 403, { ok: false, code: 'service_locked' }); return json(res, 200, { ok: true }); }
   if (p === '/api/params') { if (!model.lists[u.searchParams.get('list')]) return json(res, u.searchParams.has('list') ? 404 : 400, { ok: false, code: u.searchParams.has('list') ? 'unknown_list' : 'bad_request' }); const rows = model.lists[u.searchParams.get('list')]; const values = {}, ab = []; for (const r of rows) if (r.pid) { if (readable(r.pid)) values[r.pid] = settings[r.pid.toLowerCase()]; else if (isAbsent(r.pid)) ab.push(norm(r.pid)); } return json(res, 200, Object.assign({ ok: true, values }, ab.length ? { absent: ab } : {})); }
@@ -151,7 +152,7 @@ const srv = http.createServer(async (req, res) => {
   }
   if (p === '/api/time') { if (req.method === 'POST') { if (!ses.write) return json(res, 403, { ok: false, code: 'read_only_client' }); const b = await body(req); if (typeof b.epoch !== 'number') return json(res, 400, { ok: false, code: 'bad_request' }); if (b.epoch < 1700000000 || b.epoch > 4102444800) return json(res, 422, { ok: false, code: 'range' }); S.boilerTs = Math.trunc(b.epoch); return json(res, 200, { ok: true, epoch: S.boilerTs, boiler_timestamp: S.boilerTs, synced: true }); } return json(res, 200, { ok: true, boiler_timestamp: S.boilerTs || 0, available: true }); }
   const m = p.match(/^\/api\/param\/(0x[0-9a-fA-F]{1,4})$/);
-  if (m && req.method === 'PUT') { if (!ses.write) return json(res, 403, { ok: false, code: 'read_only_client' }); const b = await body(req); if (typeof b.value !== 'number') return json(res, 400, { ok: false, code: 'bad_request' }); const r = plan(m[1], b.value); if (!r.ok) return json(res, ST[r.code] || 500, { ok: false, code: r.code }); settings[m[1].toLowerCase()] = r.v; dirty.add(m[1].toLowerCase()); bcast(m[1], r.v); return json(res, 200, { ok: true, v: r.v }); }
+  if (m && req.method === 'PUT') { if (!ses.write) return json(res, 403, { ok: false, code: 'read_only_client' }); const b = await body(req); if (typeof b.value !== 'number') return json(res, 400, { ok: false, code: 'bad_request' }); const r = plan(m[1], b.value); if (!r.ok) return json(res, ST[r.code] || 500, { ok: false, code: r.code }); if (norm(m[1]) === '0x404E' && r.raw === 1) { ALARMS.reg.fill(0); ALARMS.ts.fill(0); ALARMS.pos = ALARMS.count = 0; r.v = 0; }   /* "Wyczysc alarmy": kociol kasuje historie i sam zeruje rejestr */ settings[m[1].toLowerCase()] = r.v; dirty.add(m[1].toLowerCase()); bcast(m[1], r.v); return json(res, 200, { ok: true, v: r.v }); }
   json(res, 404, { ok: false, code: 'not_found' });
 });
 const wss = new WebSocketServer({ server: srv, path: '/ws' });

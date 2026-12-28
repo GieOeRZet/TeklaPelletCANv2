@@ -19,7 +19,7 @@ flowchart LR
     M <-- "Wi-Fi / HTTP" --> A["Aplikacja Android"]
 ```
 
-- **Moduł ESP** to tylko **bramka**: tłumaczy CAN na REST/WebSocket. Interfejsu użytkownika nie serwuje - robią to klienci.
+- **Moduł ESP** to bramka CAN na REST/WebSocket i **lekki portal WWW** (podgląd, nastawy, ustawienia modułu; [opis](docs/WWW_LITE.md)). Pełne interfejsy robią klienci (Android, Home Assistant).
 - **Domyślnie tylko odczyt.** Zapis do kotła wymaga tokenu z osobnym uprawnieniem, odbywa się po potwierdzeniu w oknie (OK) i jest weryfikowany odczytem zwrotnym. Żadnych automatycznych zapisów.
 - **Dwie karty HA:** *classic* (1:1 z oryginalnym panelem 480x272) i *modern* (te same ekrany i poziomy PIN w wyglądzie „Modern Glass”).
 - **Wszystko lokalnie**, bez chmury; aktualizacje przez GitHub Releases, HACS, OTA.
@@ -47,14 +47,14 @@ Więcej: [zrzuty Androida](https://github.com/GieOeRZet/teklapelletcanv2/tree/sc
 
 1. **Wgraj firmware do modułu** przez przeglądarkę (Chrome/Edge): [web installer](https://gieoerzet.github.io/TeklaPelletCANv2/installer/) ([opis](docs/WEB_INSTALLER.md)).
 2. **Skonfiguruj moduł** (Wi-Fi, hasło urządzenia, kod odzyskiwania - zapisz go!) aplikacją Android przez Bluetooth albo stroną serwisową ([instrukcja](docs/dokumentacja/01_INSTALACJA_MODULU.md)).
-3. **Home Assistant:** HACS → ⋮ → Własne repozytoria → `https://github.com/GieOeRZet/teklapelletcanv2` (Integracja) → pobierz → **restart HA** → *Dodaj integrację → PelletCAN* → hasło urządzenia, uprawnienie *Tylko odczyt* (domyślnie) lub *Odczyt i zapis* ([instrukcja](docs/dokumentacja/02_HOME_ASSISTANT.md)).
+3. **Home Assistant:** HACS → ⋮ → Własne repozytoria → `https://github.com/GieOeRZet/TeklaPelletHA_v2` (Integracja) → pobierz → **restart HA** → *Dodaj integrację → PelletCAN* → hasło urządzenia, uprawnienie *Tylko odczyt* (domyślnie) lub *Odczyt i zapis* ([instrukcja](docs/dokumentacja/02_HOME_ASSISTANT.md)).
 4. **Dodaj kartę** na pulpicie ([karty](docs/dokumentacja/03_KARTY_HA.md)):
 
    ```yaml
    type: custom:pelletcan-classic-card          # albo custom:pelletcan-modern-card
    ```
 
-5. **Android:** pobierz `TeklaPellet.apk` z [wydania](https://github.com/GieOeRZet/TeklaPelletCANv2/releases/latest) i sparuj moduł ([instrukcja](docs/dokumentacja/04_ANDROID.md)).
+5. **Android:** pobierz `TeklaPellet.apk` z [wydania](https://github.com/GieOeRZet/TeklaPelletDROIDv2/releases/latest) i sparuj moduł ([instrukcja](docs/dokumentacja/04_ANDROID.md)).
 6. Pierwszy zapis do kotła wykonaj **świadomie, przy kotle** ([bezpieczeństwo](docs/dokumentacja/05_UZYTKOWANIE.md#zasada-nr-1-bezpieczeństwo-kotła)).
 
 Wymagania: Seeed XIAO ESP32-C6 + MCP2515, Home Assistant 2025.1.0+, Android 8.0+. Szczegóły: [00_START.md](docs/dokumentacja/00_START.md#wymagania-sprzętowe).
@@ -129,7 +129,7 @@ Kocioł jest prawdziwy. Moduł jest bramką: zapis tylko tokenem z uprawnieniem 
 | `custom_components/pelletcan/` | integracja Home Assistant i karty (`www/`) |
 | `android/` | aplikacja Android (Kotlin + Compose) |
 | `data/` | model urządzenia (`device_model.json`), menu, poziomy dostępu |
-| `ui/` | modele wspólne klientów, bitmapy panelu, prototyp lekkiego WWW (ESP go nie serwuje) |
+| `ui/` | modele wspólne klientów, bitmapy panelu, lekki portal WWW (`lite/`), wkompilowany w firmware |
 | `tools/` | generatory, `ota_upload.py`, atrapa API (`mock/`), DEV karty (`card_dev/`) |
 | `web_installer/` | strona do pierwszego wgrania (Web Serial) |
 | `analiza/` | analiza panelu: firmware sterownika, dekompilacja, emulator, ~230 narzędzi, dowody |

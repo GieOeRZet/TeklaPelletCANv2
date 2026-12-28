@@ -13,6 +13,7 @@ const NODE2ID = { KOCIOL: "kociol", PALNIK: "palnik", OGRZEWANIE1: "co1", OGRZEW
 const ID2NODE = {}; Object.keys(NODE2ID).forEach(k => { ID2NODE[NODE2ID[k]] = k; });
 const MIR_BLOCK = new Set(["mode", "fuel", "pin", "clock", "edit", "day", "ot", "inettg", "inetedit", "ack"]), MIR_WS = /^pelletcan\/(read|alarms|network|devices)$/;   // LUSTRO: akcje zapisujace/otwierajace okna zapisu (neutralizowane po renderze) i jedyne komendy ws dozwolone w lustrze
 const OPS = { ">=": (a, b) => a >= b, "!=": (a, b) => a != b, "==": (a, b) => a == b, "<=": (a, b) => a <= b, ">": (a, b) => a > b, "<": (a, b) => a < b };
+const CLEAR_ALARMS = "0x404E";   // "Wyczyść alarmy" = rozkaz kasujacy cala pamiec alarmow kotla, nie ustawienie: zapis dopiero po potwierdzeniu
 const CFG_DEFAULT = { "0x2105": 2, "0x2106": 1, "0x2107": 0, "0x2108": 0, "0x350C": 0, "0x3525": 0 };
 const KMUL = { "0x2016": .1, "0x2017": .1, "0x2018": .1, "0x2019": .1, "0x200A": .1, "0x200B": .1, "0x200C": .1, "0x2120": .01 };   // modul oddaje przez 'read' surowe liczby (dC / setne) dla PID spoza zestawu live
 const LANGS = ["PL", "EN", "LT", "SK", "CZ", "ES", "RO", "EST"];
@@ -153,7 +154,7 @@ class PelletCANModernCard extends HTMLElement {
   _subscribe() {
     if (!this._hass || this._unsub || !this._hass.connection) return;
     const msg = { type: "pelletcan/subscribe" }; if (this._cfg && this._cfg.entry_id) msg.entry_id = this._cfg.entry_id;
-    this._unsub = this._hass.connection.subscribeMessage(ev => { this._live = ev.values || {}; this._conn = !!ev.connected; this._tick(); }, msg);
+    this._unsub = this._hass.connection.subscribeMessage(ev => { this._live = ev.values || {}; this._conn = !!ev.connected; this._noBoiler = ev.boiler === false; this._tick(); }, msg);
     this._unsub.catch(() => { this._unsub = null; this._conn = null; });
   }
   get level() { if (this.mirror) return 0; if (this._cfg && this._cfg.level !== undefined && this._cfg.level !== null && this._cfg.level !== "") return +this._cfg.level; if (this._lvl > 0 && Date.now() - this._lvlAt > 300000) this._lvl = 0; return this._lvl || 0; }
@@ -234,7 +235,7 @@ class PelletCANModernCard extends HTMLElement {
   _build(force) {
     if (!this._d || !this._view) return; const cur = this._cur(); let html = "";
     try { html = this._viewHtml(cur); } catch (e) { html = `<div class="ph">Błąd widoku: ${esc(e.message)}</div>`; }
-    const st = this._conn === false ? "offline - ostatnie wartości" : this._conn === null ? "brak danych z modułu" : "", full = html + "|" + st + "|" + this.level + "|" + (this._almAny ? 1 : 0);
+    const st = this._conn === false ? "offline - ostatnie wartości" : this._conn === null ? "brak danych z modułu" : this._noBoiler ? "kocioł nie odpowiada - ostatnie wartości" : "", full = html + "|" + st + "|" + this.level + "|" + (this._almAny ? 1 : 0);
     if (!force && full === this._last) return; this._last = full;
     const keep = [...this._view.querySelectorAll(".sc")].map(e => e.scrollTop); this._view.innerHTML = html + (st ? `<div class="st">${st}</div>` : "");
     this._view.querySelectorAll(".sc").forEach((e, i) => { if (keep[i]) e.scrollTop = keep[i]; }); this._anims = [...this._view.querySelectorAll("[data-fr]")]; this._anim(); if (this.mirror) this._mirrorStrip();
@@ -251,7 +252,7 @@ class PelletCANModernCard extends HTMLElement {
     const f0 = frames[0]; return `<div class="slot"><i class="led${on ? " on" : ""}" style="--m:url(${ledImg(f0)})" data-fr="${frames.join(",")}" data-per="${per}" ${on ? 'data-an="1"' : ""}></i>${extra || ""}<span class="lb">${esc(label || "")}</span></div>`;
   }
   _hdHtml(title, sub) {
-    const home = title === null, conn = this._conn === true, lv = this.level, w1 = this._v("0x215F"), w2 = this._v("0x3721"), wx = home && (this._v("0x3505") ?? 1) !== 0 && w1 !== undefined ? `<span style="margin-right:12px">${this._season() ? "☀" : "❄"} ${fx(w1)}°C${w2 !== undefined ? " · śr. " + fx(w2) + "°C" : ""}</span>` : "";   // pogoda (jak Home panelu): 0x215F, srednia 0x3721, pora roku 0x3729
+    const home = title === null, conn = this._conn === true && !this._noBoiler, lv = this.level, w1 = this._v("0x215F"), w2 = this._v("0x3721"), wx = home && (this._v("0x3505") ?? 1) !== 0 && w1 !== undefined ? `<span style="margin-right:12px">${this._season() ? "☀" : "❄"} ${fx(w1)}°C${w2 !== undefined ? " · śr. " + fx(w2) + "°C" : ""}</span>` : "";   // pogoda (jak Home panelu): 0x215F, srednia 0x3721, pora roku 0x3729
     // WSKAZNIKI HOME wg RE (home_indicators.json: reset_wymagany_0x3728, wifi_0x373D_0x373C, czujnik_radiowy_zewn; uzupelnienia_edytory_progi.json home_indicators): (a) 0x3728 != 0 -> ikona bm156 'reset wymagany' (MEASURED); (b) WiFi: 0x373D 0 ukryta, 1 animacja laczenia bm153..155 (tempo INFERENCE), 2 wg sily 0x373C: <33 bm155, 33..65 bm154, >=66 bm153 (MEASURED + STRONG); (c) przy 0x3505 == 2 wiersz czujnika radiowego: 0x3725 %, 0x3724 mV, 0x3726 s, wersja 0x372B.0x372C (MEASURED). Uklad modern wlasny (naglowek), dane z RE.
     const ind = [], icn = (bm, extra, col) => `<i class="led on" ${extra || ""} style="${col ? "background:" + col + ";" : ""}--m:url(${ledImg(bm)});display:inline-block;width:16px;height:16px;margin:0 8px 0 0;vertical-align:middle"></i>`;
     if (home) { if ((this._v("0x3728") ?? 0) !== 0) ind.push(icn(156, 'title="Reset wymagany"', "var(--bad)"));
@@ -259,7 +260,7 @@ class PelletCANModernCard extends HTMLElement {
       if (this._v("0x3505") === 2) { const g = p => this._v(p), a = g("0x3725"), b = g("0x3724"), c = g("0x3726"), d1 = g("0x372B"), d2 = g("0x372C"); if (a !== undefined || b !== undefined || c !== undefined) ind.push(`<span style="margin-right:12px" title="Czujnik radiowy">${a === undefined ? "…" : R(a) + "%"} ${b === undefined ? "…" : R(b) + "mV"} ${c === undefined ? "…" : R(c) + "s"}${d1 !== undefined && d2 !== undefined ? " v" + R(d1) + "." + R(d2) : ""}</span>`); } }
     const now = new Date(), clk = home ? `<span class="clk" data-a="clock" data-k="czas" style="margin:0 8px 0 12px;font-size:15px;font-weight:600">${now.getHours()}:${String(now.getMinutes()).padStart(2, "0")}</span><span class="clk mu" data-a="clock" data-k="data" style="font-size:11px">${["Niedziela", "Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota"][now.getDay()]}</span>` : "";   // zegar i dzien tygodnia jak w naglowku Home panelu; klik = okna Ustaw czas / Ustaw date
     const left = home ? `<img class="logo" src="${BASE}img/ergie_logo.png" alt="">${clk}` : `<div class="ib g clk" data-a="back">${svg("back")}</div>`;
-    const mid = home ? `<div class="ttl" style="text-align:right;font-size:11px;font-weight:400;color:var(--tx2)">${ind.join("")}${wx}<span class="dot ${conn ? "ok" : this._conn === false ? "bad" : ""}"></span>${conn ? "Połączono" : this._conn === false ? "Brak połączenia" : "Czekam na moduł"}</div>` : `<div class="ttl">${esc(title)}${sub ? `<span class="sub">${esc(sub)}</span>` : ""}</div>`;
+    const mid = home ? `<div class="ttl" style="text-align:right;font-size:11px;font-weight:400;color:var(--tx2)">${ind.join("")}${wx}<span class="dot ${conn ? "ok" : this._conn === false || this._noBoiler ? "bad" : ""}"></span>${conn ? "Połączono" : this._noBoiler && this._conn ? "Kocioł nie odpowiada" : this._conn === false ? "Brak połączenia" : "Czekam na moduł"}</div>` : `<div class="ttl">${esc(title)}${sub ? `<span class="sub">${esc(sub)}</span>` : ""}</div>`;
     return `<div class="hd">${left}${mid}${lv > 0 ? `<div class="ib g clk" data-a="pin">${svg("key")}${lv}</div>` : ""}${home ? "" : `<div class="ib g clk" data-a="home">${svg("home")}</div>`}<div class="ib g clk" data-a="go" data-s="ALM">${svg("bell")}${this._almAny ? '<i class="rd"></i>' : ""}</div></div>`;
   }
   _fuelPx() {   // KROPKI PALIWA wg RE (uzupelnienia_edytory_progi.json fuel_dots, MEASURED + STRONG, setter 0x0802DA54): pct = floor(100*0x3601/0x3600) (calkowite; cap 0 -> 0), px = floor(29*pct/100); bitmapa 52 (34x29) odslaniana od dolu px wierszy => liczba kropek (0-2 px: 0, 3-6: 2, 7-10: 5, 11-15: 9, 16/17-20: 14, 21/22-24: 19, 25-29: 24; granice +-1). Zastepuje progi kg INFERENCE (nie uwzglednialy pojemnosci).
@@ -480,7 +481,7 @@ class PelletCANModernCard extends HTMLElement {
     const rows = this._listRows(cur), ro = cur === "STAT"; if (!rows) { this._mm().then(() => this._build(true)); return `<div class="ph">Ładowanie…</div>`; }
     this._rowsCur = rows; let html = "";
     [0, 1, 2, 3].forEach(lv => { const g = rows.map((n, i) => [n, i]).filter(([n]) => (n.level || 0) === lv && !this._rowAbsent(n)); if (!g.length) return; if (lv > 0) html += `<div class="sp">${svg("key")}poziom ${lv}</div>`;
-      g.forEach(([n, i]) => { const v = this._read[n.pid] ?? this._live[n.pid], sw = n.kind === "switch" && !(n.opts && n.dialog === "radio"); html += `<div class="it${ro ? " ro" : ""}" ${ro ? "" : `data-a="edit" data-i="${i}"`}><span>${esc(n.label)}</span>${sw ? `<span class="sw${v ? " on" : ""}"></span>` : `<span class="vl">${esc(n.chart ? "›" : n.text ? this._nameText(n.pid) : this._fmtRow(n, v))}</span>`}</div>`; }); });
+      g.forEach(([n, i]) => { const v = this._read[n.pid] ?? this._live[n.pid], sw = n.kind === "switch" && n.pid !== CLEAR_ALARMS && !(n.opts && n.dialog === "radio"); html += `<div class="it${ro ? " ro" : ""}" ${ro ? "" : `data-a="edit" data-i="${i}"`}><span>${esc(n.label)}</span>${sw ? `<span class="sw${v ? " on" : ""}"></span>` : `<span class="vl">${esc(n.chart || n.pid === CLEAR_ALARMS ? "›" : n.text ? this._nameText(n.pid) : this._fmtRow(n, v))}</span>`}</div>`; }); });
     return `<div class="sc g" style="left:8px;top:48px;width:464px;height:178px"><div class="lst">${html || '<div class="ph" style="position:static;padding:30px">Brak pozycji</div>'}</div></div>`;
   }
   /* ---------- okna (zapis do kotla dopiero po OK; zamkniecie poza oknem = anulowanie) ---------- */
@@ -497,6 +498,7 @@ class PelletCANModernCard extends HTMLElement {
     const after = () => this._build(true);
     if (n.chart) return this._chartDlg(n, after);
     if (n.text) return this._nameDlg(n, after);
+    if (n.pid === CLEAR_ALARMS) { this._modal(n.label, `<div style="text-align:center;font-size:13px;margin:6px 0 10px">Skasować całą pamięć alarmów kotła? Znikną też alarmy aktywne i ich blokady.</div>`, [["Anuluj"], ["Wyczyść", () => { this._write(n.pid, 1).then(e => { if (e) this._err(e); else { this._read[n.pid] = 0; after(); } }); }, 1]]); return; }
     if (n.kind === "switch" && !(n.opts && n.dialog === "radio")) { const cur = this._read[n.pid] ?? this._live[n.pid] ?? 0; this._write(n.pid, cur ? 0 : 1).then(e => { if (e) this._err(e); else after(); }); return; }
     if (n.opts) return this._optDlg(n, after); return this._numDlg(n, after);
   }

@@ -5,7 +5,7 @@ const ROOT = path.resolve(__dirname, '..', '..'), SHOT = path.join(ROOT, 'docs',
 let fails = 0, n = 0; const ok = (c, m) => { n++; if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') + m); };
 const srv = (port, env) => new Promise(r => { const p = spawn('node', ['server.js'], { cwd: path.join(ROOT, 'tools', 'mock'), env: Object.assign({}, process.env, { PORT: port }, env) }); p.stdout.on('data', () => r(p)); p.stderr.on('data', d => console.log(String(d))); });
 (async () => {
-  const A = await srv(8161, { MOCK_ABSENT: '1' }), B = await srv(8162, { MOCK_SETUP: '1' }), br = await chromium.launch(), errs = [];
+  const A = await srv(8161, { MOCK_ABSENT: '1' }), B = await srv(8162, { MOCK_SETUP: '1' }), C = await srv(8163, { MOCK_CAN: '0' }), br = await chromium.launch(), errs = [];
   const page = async (url, vp) => { const p = await (await br.newContext({ viewport: vp || { width: 390, height: 844 } })).newPage(); p.reqs = []; p.on('pageerror', e => errs.push(e.message)); p.on('request', r => p.reqs.push(r.method() + ' ' + new URL(r.url()).pathname)); await p.goto(url); return p; };
   const go = async (p, r) => { await p.evaluate(x => go(x), r); await wait(700); }, row = (p, t) => p.locator('#app .row', { has: p.locator('.lb', { hasText: t }) }).first(), txt = p => p.locator('#app').innerText();
   const see = async (l, ms) => { try { await l.waitFor({ timeout: ms || 6000 }); return true; } catch (e) { return false; } };
@@ -58,6 +58,10 @@ const srv = (port, env) => new Promise(r => { const p = spawn('node', ['server.j
     const tk = await p.evaluate(() => localStorage.tpc_tok); const p2 = await page('http://localhost:8161/#ip=' + encodeURIComponent(tk)); ok(await toast(p2, 'adres potwierdzony') && !p2.url().includes(tk), 'nowy adres potwierdzony, token usuniety z paska'); await wait(300); ok(p2.reqs.includes('POST /api/net/confirm'), 'net/confirm wyslane');
     // odwolany token
     await p2.evaluate(() => { tok = 'x'.repeat(43); }); ok(await see(p2.locator('h2', { hasText: 'Logowanie' }), 8000), 'odwolany token: powrot do logowania');
+    // ---- "Wyczysc alarmy" (0x404E) = rozkaz: pyta, dopiero potem zapisuje; kociol milczy = ostrzezenie zamiast pozornie biezacych wartosci
+    await p.goto('http://localhost:8161/'); await see(p.locator('.hero .num')); await p.evaluate(() => { S.lvl = 2; S.lvlAt = Date.now(); }); await go(p, 'cfg'); const ca = row(p, 'Wyczyść alarmy'); ok(await see(ca) && await ca.getAttribute('role') !== 'switch' && await see(row(p, 'Dmuchawa z HALL')), 'Wyczysc alarmy: akcja, nie przelacznik');
+    const qc = p.reqs.length; await ca.click(); ok(await see(p.locator('.sh', { hasText: 'całą pamięć alarmów' })) && !p.reqs.slice(qc).some(r => /^PUT/.test(r)), 'Wyczysc alarmy pyta przed zapisem'); await p.click('.sh .pri'); ok(await toast(p, 'wyczyszczone') && p.reqs.slice(qc).filter(r => /^PUT .*0x404E/.test(r)).length === 1, 'Wyczysc alarmy: jeden zapis 0x404E');
+    const p3 = await page('http://localhost:8163/'); await see(p3.locator('.pri')); await p3.fill('input[type=password]', 'demo'); await p3.click('.pri'); ok(await see(p3.locator('.ban.bad', { hasText: 'Kocioł nie odpowiada' }), 12000) && await p3.locator('#hd .dot.bad').count() === 1, 'kociol milczy: ostrzezenie i czerwona kropka');
     ok(!errs.length, 'brak bledow JS: ' + errs.join('; '));
     if (process.argv.includes('--shots')) {
       fs.rmSync(SHOT, { recursive: true, force: true }); fs.mkdirSync(SHOT, { recursive: true });
@@ -65,5 +69,5 @@ const srv = (port, env) => new Promise(r => { const p = spawn('node', ['server.j
       await shot('dark', { width: 390, height: 844 }, [['home', '01_pulpit'], ['s/kociol', '02_kociol'], ['s/co1', '03_ogrzewanie'], ['sch/co1', '04_harmonogram'], ['menu', '05_menu'], ['test', '06_test_wyjsc'], ['mod', '07_modul']]); await shot('light', { width: 1100, height: 760 }, [['home', '08_pulpit_jasny_komputer'], ['mod', '09_modul_jasny_komputer']]);
     }
   } catch (e) { ok(false, 'przerwane: ' + e.message.split('\n')[0]); }
-  await br.close(); A.kill(); B.kill(); console.log('sprawdzen: ' + n + ', bledow: ' + fails); process.exit(fails ? 1 : 0);
+  await br.close(); A.kill(); B.kill(); C.kill(); console.log('sprawdzen: ' + n + ', bledow: ' + fails); process.exit(fails ? 1 : 0);
 })();

@@ -15,14 +15,14 @@ const mnow = () => { const d = new Date(); return Math.floor(d / 1000) - d.getTi
 async function mockNet(m, path, b) {
   await new Promise(r => setTimeout(r, 90)); b = b || {}; const u = new URL(path, 'http://m'), p = u.pathname, ok = (j, s) => ({ status: s || 200, j: Object.assign({ ok: true }, j) }), no = (c, s) => ({ status: s || 400, j: { ok: false, code: c } });
   const adm = f => Date.now() < msvc ? f() : no('service_locked', 403), G = m === 'GET';
-  if (p === '/api/identity') return ok({ id: 'tp-00000000demo', name: mname, fw: '0.5.52', api: 2, setup_needed: mset, recovery: true, keys: 1 });
+  if (p === '/api/identity') return ok({ id: 'tp-00000000demo', name: mname, fw: '0.5.53', api: 2, setup_needed: mset, recovery: true, keys: 1 });
   if (p === '/api/setup') { mset = false; return ok({}); }
   if (p === '/api/login' || p === '/api/pair') { mwrite = p === '/api/pair' && b.write; return ok({ token: 'demo', write: mwrite }); }
   if (p === '/api/recover') return ok({});
-  if (p === '/api/info') return ok({ id: 'tp-00000000demo', name: mname, fw: '0.5.52', api: 2, node: 95, can: 'ok', uptime: 263000 + Math.floor((Date.now() - mt0) / 1000), client: true, write: mwrite });
+  if (p === '/api/info') return ok({ id: 'tp-00000000demo', name: mname, fw: '0.5.53', api: 2, node: 95, can: 'ok', uptime: 263000 + Math.floor((Date.now() - mt0) / 1000), client: true, write: mwrite });
   if (p === '/api/state') { const v = {}, w = Math.sin((Date.now() - mt0) / 9000); mlive.forEach(q => { if (!mab.has(q)) v[q] = mv[q]; }); ['0x2001', '0x2110', '0x4001', '0x4002', '0x2112', '0x2109'].forEach(q => { v[q] = Math.round((v[q] + w * .6) * 10) / 10; }); return ok({ v, absent: [...mab] }); }
   if (p === '/api/params') { const v = {}, a = []; u.searchParams.get('pids').split(',').forEach(q => { if (mab.has(q)) a.push(q); else v[q] = mv[q] === undefined ? 0 : mv[q]; }); return ok({ values: v, absent: a }); }
-  if (p.startsWith('/api/param/')) { const q = p.slice(11), r = mreg[q]; if (!mwrite) return no('read_only_client', 403); if (MQ.get('fail') === '1') return no('verify_failed', 502); if (r && r[3] === 0 && (b.value < r[5] - 1e-9 || b.value > r[6] + 1e-9)) return no('out_of_range'); mv[q] = b.value; return ok({ v: b.value }); }
+  if (p.startsWith('/api/param/')) { const q = p.slice(11), r = mreg[q]; if (!mwrite) return no('read_only_client', 403); if (MQ.get('fail') === '1') return no('verify_failed', 502); if (r && r[3] === 0 && (b.value < r[5] - 1e-9 || b.value > r[6] + 1e-9)) return no('out_of_range'); mv[q] = q === '0x404E' ? 0 : b.value; return ok({ v: b.value }); }
   if (p === '/api/alarms') return ok({ pos: 3, count: 3, alarms: mal.map((a, i) => Object.assign({ active: false, unconfirmed: false, acked: !a.unconfirmed, ts: mnow() - 5400 - i * 412000 }, a)) });
   if (p === '/api/alarms/ack') { if (!mwrite) return no('read_only_client', 403); mal.forEach(a => { if (a.n === b.n) { a.unconfirmed = a.active = false; } }); return ok({ n: b.n }); }
   if (p === '/api/time') { if (G) return ok({ boiler_timestamp: mnow() - 240, available: true }); return mwrite ? ok({ epoch: b.epoch, boiler_timestamp: b.epoch, synced: true }) : no('read_only_client', 403); }
@@ -34,8 +34,8 @@ async function mockNet(m, path, b) {
   if (p === '/api/clients') return ok({ clients: mcl.map((c, i) => Object.assign({ i }, c)) });
   if (p.startsWith('/api/clients/')) return adm(() => { const i = +p.slice(13); if (m === 'DELETE') mcl.splice(i, 1); else mcl[i].write = b.write; return ok({}); });
   if (p === '/api/device') return adm(() => { mname = b.name; return ok({}); });
-  if (p === '/api/update') return G ? ok({ current: '0.5.52', latest: '0.5.52', available: false }) : ok({});
-  if (p === '/api/diag') return ok({ fw: '0.5.52', idf: 'v5.4.1', built: 'demo', slot: 'ota_0', reset: 1, heap_free: 122880, heap_min: 92160, rssi: -58, can: true, can_age_ms: 210, can_tec: 0, can_rec: 0, can_rx0ovr: 0, can_rx1ovr: 0, node_conflict: 0 });
+  if (p === '/api/update') return G ? ok({ current: '0.5.53', latest: '0.5.53', available: false }) : ok({});
+  if (p === '/api/diag') return ok({ fw: '0.5.53', idf: 'v5.4.1', built: 'demo', slot: 'ota_0', reset: 1, heap_free: 122880, heap_min: 92160, rssi: -58, can: true, can_age_ms: 210, can_tec: 0, can_rec: 0, can_rx0ovr: 0, can_rx1ovr: 0, node_conflict: 0 });
   if (p === '/api/log') return ok({ lines: ['0s start modułu', '3s Wi-Fi: połączono', '4s CAN: kocioł odpowiada'] });
   if (p === '/api/dev') return ok({ configured: true, unlocked: false, beta_url: '' });
   return adm(() => ok({}));

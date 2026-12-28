@@ -30,7 +30,7 @@ Pomiar M = `0x2110` [dC], wynikowa W = `0x201A`:
 Aktywna, gdy program = 3 albo (program = 2 i harmonogram aktywny) i M ≥ 400 (40,0 °C). Licznik this+0x66 liczy do 600·(`0x374B` + `0x374C`) ticków: przez pierwsze 600·`0x374C` ticków wyjście (this+0x89) = 0 (pauza), potem = 1 (praca). Poza warunkiem licznik i wyjście := 0. W backupie z 2026-12-10 `0x374B/C` są „nieobecne w kotle” (starszy firmware).
 
 ## 6. Antylegionella (`0x08072066`, co 10 ticków przy `0x2297` ≠ 0)
-Start flagi (this+0x5A := 1) gdy dzień tygodnia z RTC (reszta z dzielenia przez 7) = 2 i czas 01:00:00 (godzina = 1, minuty = sekundy = 0) — RTC numeruje 1 = poniedziałek, więc **wtorek 01:00**. Flaga wygasa po 10801 wywołaniach (`0x2A31`; wywołania co 1 s → ok. 3 h) albo wcześniej po osiągnięciu `0x201C` (§3).
+Start flagi (this+0x5A := 1) gdy dzień tygodnia z RTC (reszta z dzielenia przez 7) = 2 i czas 01:00:00 (godzina = 1, minuty = sekundy = 0) . Panel zapisuje do RTC poniedziałek = 0 (`(dow+6) mod 7`, `0x08049346..0x0804935E`; także przy synchronizacji `0x2165`), więc jest to **środa 01:00** [MEASURED w emulacji; poprawione 2026-12-28]. Flaga wygasa po 10801 wywołaniach (`0x2A31`; wywołania co 1 s → ok. 3 h) albo wcześniej po osiągnięciu `0x201C` (§3).
 
 ## 7. Weryfikacja na backupie 2026-12-10
 `0x2014` = 3 → W = `0x2010` = 55 (backup `0x201A` = 55 ✔); M = 535 (53,5 °C), `0x2212` = 5 → próg startu 50,0 °C, próg końca 55,0 °C: M w paśmie histerezy, ładowanie trwa → `0x2111` = 55 + `0x2216` (5) = **60** ✔ (backup 60). `0x2218` = 6, `0x201C` = 60 (nastawa użytkownika, domyślnie 70), `0x2297` = 1.

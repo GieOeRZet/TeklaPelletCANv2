@@ -12,7 +12,7 @@ Pracujesz w samodzielnym repozytorium **TeklaPelletCANv2** (monorepo): kocioł n
 
 ## Co możesz sprawdzić lokalnie, a co tylko CI
 - **Lokalnie (bez sprzętu):** `sh esp/components/tekla_core/test/run.sh` (rdzeń ESP, g++), `python3 analiza/tools/validate_ui_model.py`, `python3 tools/gen_esp_tables.py && python3 tools/gen_app_model.py`, serwer‑atrapa API + test klienta WWW (`tools/mock/`: `npm i && node server.js`, `node e2e.js`; patrz `tools/mock/README.md`).
-- **Tylko w CI (GitHub Actions, `.github/workflows/ci.yml`):** kompilacja firmware (kontener `espressif/idf:v5.4.1`), budowa APK Androida, uruchomienie aplikacji w emulatorze i zrzuty ekranów do `docs/zrzuty_android/`. Na własnym koncie włącz Actions w swoim forku/repozytorium i sprawdzaj wyniki zakładki Actions (workflow ma `concurrency`, kolejny push anuluje poprzedni bieg).
+- **Tylko w CI (GitHub Actions, `.github/workflows/ci.yml`):** kompilacja firmware (kontener `espressif/idf:v5.4.1`), budowa APK Androida, uruchomienie aplikacji w emulatorze i zrzuty ekranów na gałąź `screenshots`. Na własnym koncie włącz Actions w swoim forku/repozytorium i sprawdzaj wyniki zakładki Actions (workflow ma `concurrency`, kolejny push anuluje poprzedni bieg).
 - **Wymaga sprzętu i właściciela:** wszystko z listy w `docs/STATUS.md` → „Czego NIE sprawdzono”.
 
 ## Praca na własnym koncie

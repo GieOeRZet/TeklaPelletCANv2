@@ -50,7 +50,7 @@ cd tools/mock && npm i && node server.js   # serwer‑atrapa API (hasło: demo; 
 cd android && gradle assembleDebug         # APK (JDK 17, Gradle 8.9, SDK 34)
 cd esp && idf.py set-target esp32c6 && idf.py build   # ESP‑IDF v5.4.1
 ```
-CI: `.github/workflows/ci.yml` (testy, kompilacja ESP, APK, zrzuty z emulatora do `docs/zrzuty_android/`). Spójność kopii zasobów Androida z `ui/gen` i `ui/assets/ic` jest sprawdzana w CI.
+CI: `.github/workflows/ci.yml` (testy, kompilacja ESP, APK, zrzuty z emulatora na gałąź `screenshots`). Spójność kopii zasobów Androida z `ui/gen` i `ui/assets/ic` jest sprawdzana w CI.
 
 ## 8. Moduł ESP: API
 Pełny kontrakt: `docs/API_ESP.md`. W skrócie: wykrywanie (mDNS `_teklapellet._tcp`, `/api/identity`, stały `id`), **pierwsze parowanie hasłem → stały token klienta** (`POST /api/pair`), potem `Authorization: Bearer`; `/api/state` + `/ws` (na żywo), `/api/params?list=|pids=`, `PUT /api/param/{pid}` (zapis z odczytem zwrotnym); tryb `readonly`/`full` i PIN-y poziomów wymuszane w ESP; operacje serwisowe po odblokowaniu hasłem (Wi‑Fi, IP z potwierdzeniem, nazwa, hasło, klienci, OTA, restart, reset); konto DEV i OTA z kanału BETA.

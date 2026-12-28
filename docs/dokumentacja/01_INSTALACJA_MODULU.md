@@ -86,7 +86,7 @@ Po błędnych próbach hasła obowiązuje blokada (5 prób na minutę na adres I
 
 ## 5. Strona serwisowa modułu
 
-Od następnego wydania firmware pod tym adresem jest **portal WWW**: podgląd i nastawy kotła oraz ustawienia modułu w zakładce **Moduł** (opis: `docs/WWW_LITE.md`).
+Od firmware 0.5.52 pod tym adresem jest **portal WWW**: podgląd i nastawy kotła oraz ustawienia modułu w zakładce **Moduł** (opis: `docs/WWW_LITE.md`).
 
 `http://<adres-modułu>/` (bez uwierzytelnienia sama strona, operacje wymagają hasła urządzenia). Po odblokowaniu serwisowym (ważnym 5 minut) możesz:
 
