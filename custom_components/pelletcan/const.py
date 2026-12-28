@@ -1,6 +1,6 @@
 """Stale integracji PelletCAN."""
 DOMAIN = "pelletcan"
-VERSION = "0.5.56"
+VERSION = "0.5.57"
 URL_BASE = "/pelletcan"
 CONF_TOKEN = "token"
 CONF_ID = "device_id"

@@ -2,7 +2,7 @@
 
 Osobna linia wersji (plik `versions/ha`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
-## Niewydane
+## 0.5.57 — „Wyczyść alarmy” i koniec starych wartości
 
 Po aktualizacji potrzebny restart HA.
 

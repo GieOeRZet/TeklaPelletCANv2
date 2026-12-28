@@ -2,7 +2,7 @@
 
 Osobna linia wersji (plik `versions/android`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
-## Niewydane
+## 0.5.59 — „Wyczyść alarmy” i koniec starych wartości
 
 - „Wyczyść alarmy” zamiast błędnej nazwy „Dmuchawa z HALL”, z pytaniem przed wysłaniem do kotła.
 - „Kocioł nie odpowiada” zamiast „Połączono”, gdy moduł działa, a kocioł milczy.
