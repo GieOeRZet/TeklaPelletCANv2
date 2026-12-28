@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3530 (dokumentów: 654, pozostałych: 2876).
+Pliki: 3531 (dokumentów: 655, pozostałych: 2876).
 
 ## Dokumenty (.md, .txt)
 
@@ -738,6 +738,7 @@ Pliki: 3530 (dokumentów: 654, pozostałych: 2876).
 | `ANDROID_MODERN_GLASS.md` | Android — Modern Glass / Home | 5 KB |
 | `ANDROID_ZGODNOSC_RE.md` | Aplikacja Android: zgodnosc z panelem Estyma FW2213TK (RE) | 16 KB |
 | `API_ESP.md` | API modułu ESP (REST + WebSocket) - referencja zgodna z kodem | 29 KB |
+| `AUDYT_3x3_2026-12-28.md` | Audyt 3×3 całego projektu (2026-12-28) | 19 KB |
 | `AUDYT_ANDROID_OPTYMALIZACJA_2026-12-24.md` | Aplikacja Android: optymalizacja i braki — 2026-12-24 | 7 KB |
 | `AUDYT_APP_HA_2026-12-22.md` | Audyt aplikacji Android i integracji HA — 2026-12-22 | 2 KB |
 | `AUDYT_CLASSIC_2026-12-07.md` | Audyt karty classic wzgledem RE i oryginalnego panelu (2026-12-07) | 19 KB |
