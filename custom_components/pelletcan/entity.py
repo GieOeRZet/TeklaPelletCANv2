@@ -19,7 +19,7 @@ class TeklaEntity(CoordinatorEntity[TeklaCoordinator]):
 
 
 class TeklaPidEntity(TeklaEntity):
-    """Encja jednego PID: gdy kociol go nie ma (zbior 'absent' koordynatora) - stan 'unavailable' z atrybutem powodu; po odpowiedzi PID wraca. Encji nie usuwamy z rejestru."""
+    """Encja jednego PID: gdy kociol go nie ma (zbior 'absent' koordynatora) - stan 'unavailable' z atrybutem powodu; tak samo, gdy modul zyje, a kociol milczy na CAN (stara wartosc nie udaje biezacej); po odpowiedzi PID wraca. Encji nie usuwamy z rejestru."""
     _pid: str
 
     @property
@@ -28,11 +28,13 @@ class TeklaPidEntity(TeklaEntity):
 
     @property
     def available(self) -> bool:
-        return self.coordinator.last_update_success and not self.pid_absent
+        return self.coordinator.last_update_success and self.coordinator.boiler_ok and not self.pid_absent
 
     @property
     def extra_state_attributes(self):
         a = {"pid": self._pid}
         if self.pid_absent:
             a["powod"] = "parametr nieobecny w kotle (starszy firmware sterownika?) - ukryty do czasu odpowiedzi"
+        elif not self.coordinator.boiler_ok:
+            a["powod"] = "kocioł nie odpowiada na magistrali CAN"
         return a

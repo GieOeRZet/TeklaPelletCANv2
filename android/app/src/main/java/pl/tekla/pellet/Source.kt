@@ -29,6 +29,8 @@ interface DataSource {
     val isDemo: Boolean
     val values: StateFlow<Map<String, Double>>
     val connected: StateFlow<Boolean>
+    /** false = modul odpowiada, ale kociol milczy na magistrali CAN (GET /api/info, pole "can"): wartosci na ekranie sa nieaktualne. */
+    val boilerOk: StateFlow<Boolean>
     val level: StateFlow<Int>
     val fullMode: StateFlow<Boolean>
     /** PID uznane przez modul za nieobecne w kotle (np. starszy firmware kotla): pole "absent" z GET /api/params. Tylko w pamieci (nie zapisywane), aktualizowane przy kazdym odczycie; starszy modul bez pola = zawsze puste. */
@@ -77,6 +79,7 @@ class DemoSource(private val model: AppModel, private val scope: CoroutineScope)
     private val _values = MutableStateFlow<Map<String, Double>>(emptyMap())
     override val values: StateFlow<Map<String, Double>> = _values
     override val connected = MutableStateFlow(true)
+    override val boilerOk = MutableStateFlow(true)
     override val level = MutableStateFlow(BoilerAccess.level())
     override val fullMode = MutableStateFlow(true)
     override val absent = MutableStateFlow<Set<String>>(Ctl.injectedAbsent)   // demo: symulacja przez --es absent "0x400C,0x372A" (zrzuty CI)
@@ -154,6 +157,8 @@ val ERR = mapOf(
     "unauthorized" to "Sesja wygasła - połącz ponownie.", "read_only_client" to "Ten telefon jest sparowany tylko do odczytu.", "dev_locked" to "Konto DEV zablokowane - podaj hasło DEV.",
 )
 
+private const val BOILER_SET = "0x2003"
+private const val WRITTEN_TTL = 60_000L
 const val OFFLINE_MSG = "Moduł jest offline – zmiana niemożliwa. Pokazuję ostatnie znane wartości."
 
 /** Urzadzenie ESP: REST (docs/API_ESP.md). Autoryzacja tokenem klienta (POST /api/pair, raz). Dane na zywo przez odpytywanie /api/state co 1 s; ostatnie znane wartosci sa zapamietywane
@@ -166,6 +171,10 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
     private val _values = MutableStateFlow<Map<String, Double>>(if (deviceId.isNotEmpty()) DeviceStore.cacheGet(Ctl.ctx, deviceId) else emptyMap())
     override val values: StateFlow<Map<String, Double>> = _values
     override val connected = MutableStateFlow(false)
+    override val boilerOk = MutableStateFlow(true)
+    private var canFails = 0; private var nextInfo = 0L; private var nextSet = 0L
+    private var fresh = false   // false = _values moze zawierac wartosci z pamieci telefonu albo sprzed utraty polaczenia
+    private val written = java.util.concurrent.ConcurrentHashMap<String, Long>()   // zapisany PID -> czas; spoza /api/state wygasa po WRITTEN_TTL (nie wisi zamrozony)
     override val level = MutableStateFlow(0)
     override val fullMode = MutableStateFlow(true)
     private val _absent = MutableStateFlow<Set<String>>(emptySet())   // tylko w pamieci: po aktualizacji firmware kotla parametry maja wrocic
@@ -210,7 +219,7 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
         if (!force && boiler > 0L && kotlin.math.abs(phone - boiler) <= 120L) return null
         val p = call("POST", "/api/time", JSONObject().put("epoch", phone))
         if (!p.optBoolean("ok")) return (if (p.optString("code") == "read_only_client") "Ten telefon jest sparowany tylko do odczytu (zmień w Moduł ESP › Sparowani klienci)." else "Nie udało się zsynchronizować zegara kotła: " + err(p)).also { Ctl.notify(it) }
-        if (p.optLong("boiler_timestamp", 0L) != phone) return "Kocioł nie potwierdził synchronizacji zegara.".also { Ctl.notify(it) }
+        if (p.optLong("boiler_timestamp", 0L) - phone !in 0L..5L) return "Kocioł nie potwierdził synchronizacji zegara.".also { Ctl.notify(it) }
         Ctl.notify("Zegar kotła zsynchronizowany z telefonem."); return null
     }
     override suspend fun syncClockNow(): String? { offline()?.let { return it }; return syncPhoneTime(true) }
@@ -252,10 +261,20 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
     private var pollFails = 0
     private suspend fun poll(): Boolean {
         val j = call("GET", "/api/state?all=1")   // REST: bez all=1 modul zwraca tylko zestaw podstawowy (CO/CWU/paliwo = "--")
-        if (!j.optBoolean("ok")) { if (++pollFails >= 2 || j.optString("code") == "unauthorized") connected.value = false   // pojedynczy nieudany odczyt to jeszcze nie offline
+        if (!j.optBoolean("ok")) { if (++pollFails >= 2 || j.optString("code") == "unauthorized") { connected.value = false; fresh = false }   // pojedynczy nieudany odczyt to jeszcze nie offline
             if (j.optString("code") == "unauthorized" && !authNotified) { authNotified = true; Ctl.notify("Moduł odwołał to połączenie - sparuj go ponownie w Ustawieniach.") }; return false }
-        pollFails = 0; connected.value = true; fullMode.value = true; val v = j.optJSONObject("v") ?: return true; val m = HashMap(_values.value)
-        for (k in v.keys()) m[normPid(k)] = v.getDouble(k); _values.value = m
+        pollFails = 0; connected.value = true; fullMode.value = true; val v = j.optJSONObject("v") ?: return true
+        val now = System.currentTimeMillis(); val got = HashMap<String, Double>(); for (k in v.keys()) got[normPid(k)] = v.getDouble(k)
+        val m = HashMap(_values.value)
+        if (!fresh) { fresh = true; m.keys.retainAll { it in got || written.containsKey(it) || it == BOILER_SET } }   // po (ponownym) polaczeniu: wartosci, ktorych modul nie podaje, nie udaja biezacych
+        for ((p, t) in written.entries.toList()) if (now - t > WRITTEN_TTL) { written.remove(p); if (p !in got && p != BOILER_SET) m.remove(p) }
+        m.putAll(got)
+        if (BOILER_SET !in got && now >= nextSet) { nextSet = now + 15000   // zadana reczna kotla (pokazywana na postoju) nie nalezy do zestawu "na zywo"
+            val o = call("GET", "/api/params?pids=$BOILER_SET").optJSONObject("values"); if (o != null) for (k in o.keys()) if (normPid(k) == BOILER_SET) m[BOILER_SET] = o.getDouble(k) }
+        _values.value = m
+        if (now >= nextInfo) { val i = call("GET", "/api/info")   // stan magistrali CAN co 15 s; dwa kolejne odczyty bez kotla = komunikat
+            if (i.has("can")) { canFails = if (i.optString("can") == "ok") 0 else canFails + 1; boilerOk.value = canFails < 2 }
+            nextInfo = now + (if (canFails == 1) 5000 else 15000) }
         if (_absent.value.isNotEmpty()) _absent.value = _absent.value - m.keys   // PID, ktory dostal wartosc, wraca do list
         
         return true
@@ -273,7 +292,7 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
     override suspend fun write(pid: String, v: Double): String? {
         offline()?.let { return it }
         val j = call("PUT", "/api/param/" + fmtPid(pid), JSONObject().put("value", v)); if (!j.optBoolean("ok")) return err(j)
-        _values.value = HashMap(_values.value).also { it[fmtPid(pid)] = j.optDouble("v", v) }; return null
+        written[fmtPid(pid)] = System.currentTimeMillis(); _values.value = HashMap(_values.value).also { it[fmtPid(pid)] = j.optDouble("v", v) }; return null
     }
 
     override suspend fun alarms(): List<AlarmRow>? = Ctl.awaitVisible().let { call("GET", "/api/alarms?n=8") }.takeIf { it.optBoolean("ok") }?.optJSONArray("alarms")?.objs()?.map {

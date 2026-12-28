@@ -13,9 +13,12 @@ from homeassistant.util import dt as dt_util
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import TeklaApi, TeklaError, norm_pid
+from .catalog import CATALOG
 from .const import CONF_PIDS, CONF_SCAN, DEFAULT_SCAN, DOMAIN, EXTRA_EVERY
 
 _LOGGER = logging.getLogger(__name__)
+ALWAYS = ("0x2003",)   # zadana reczna kotla: karty pokazuja ja na postoju (0x2004 < 60), a nie ma jej w zestawie "na zywo"
+WRITTEN_TTL = 300      # s: PID zapisany z HA, spoza zestawu "na zywo" i opcji, jest tyle czasu doczytywany; potem znika z wartosci (zamiast wisiec zamrozony)
 
 
 class TeklaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
@@ -31,6 +34,8 @@ class TeklaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._abs_state: set[str] = set()   # PID-y zestawu 'na zywo' nieobecne w kotle (z /api/state; tylko w pamieci, nie zapisywane)
         self._abs_extra: set[str] = set()   # j.w. dla PID-ow z opcji (/api/params)
         self._abs_read: set[str] = set()    # j.w. dla odczytow z kart (ws read)
+        self._written: dict[str, float] = {}   # PID zapisany z HA -> czas (monotonic)
+        self._can_bad = 0   # kolejne odczyty diag z can=false
         self._n = 0
         self.stats: dict[str, Any] = {"updates": 0, "failures": 0, "last_error": None, "last_ms": None, "last_ok": None, "last_fail": None}
 
@@ -42,6 +47,21 @@ class TeklaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def absent(self) -> set[str]:
         """PID-y, ktorych kociol realnie nie ma (modul: >= 3 nieudane proby przy zywej magistrali). PID z wartoscia nie jest nieobecny."""
         return (self._abs_state | self._abs_extra | self._abs_read) - set(self.values)
+
+    @property
+    def boiler_ok(self) -> bool:
+        """False = modul zyje, ale kociol nie odpowiada na magistrali CAN (dwa kolejne odczyty diagnostyki, ok. 30 s): wartosci sa nieaktualne."""
+        return self._can_bad < 2
+
+    def _extra_pids(self, live: dict[str, float]) -> list[str]:
+        """PID-y doczytywane przez /api/params: z opcji, stale i ostatnio zapisane. Bez PID-ow zestawu 'na zywo': /api/params zwraca czesc z nich w innej skali (np. 505 zamiast 50,5)."""
+        now = time.monotonic()
+        for p in [p for p, t in self._written.items() if now - t > WRITTEN_TTL]:
+            del self._written[p]
+        want = dict.fromkeys([*self.entry.options.get(CONF_PIDS, []), *ALWAYS, *self._written])
+        for p in set(self.extra) - set(want):
+            del self.extra[p]
+        return [p for p in want if p not in live and not CATALOG.get(p, {}).get("live")]
 
     def is_absent(self, pid: str) -> bool:
         return pid in self.absent
@@ -75,7 +95,9 @@ class TeklaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Zapis do kotla przez modul (odczyt zwrotny po stronie ESP); aktualizuje dane od razu."""
         pid = norm_pid(pid) or pid   # klucz jak w /api/state (0xABCD, wielkie litery)
         v = await self.api.write(pid, value)
-        self.extra[pid] = v
+        if not CATALOG.get(pid, {}).get("live"):
+            self.extra[pid] = v
+            self._written[pid] = time.monotonic()
         if self.data is not None:
             self.async_set_updated_data({"v": {**self.data["v"], pid: v}})
         return v
@@ -91,6 +113,7 @@ class TeklaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if self._n % 3 == 0:   # diagnostyka (m.in. stan CAN dla czujnika "Kociol (CAN)") co ok. 15 s
                 try:
                     self.diag = await self.api.diag()
+                    self._can_bad = self._can_bad + 1 if self.diag.get("can") is False else 0
                 except TeklaError:   # starsze firmware bez /api/diag
                     pass
             if self._n % 6 == 0:   # co ok. 30 s (przy odswiezaniu 5 s): najnowszy alarm z historii kotla
@@ -101,7 +124,7 @@ class TeklaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     self.alarm = {**lst[0], "count": aj.get("count", 0)} if lst else {"code": 0, "active": False, "acked": False, "ts": 0, "count": aj.get("count", 0)}
                 except TeklaError:
                     pass
-            sel = [p for p in self.entry.options.get(CONF_PIDS, []) if p not in v]
+            sel = self._extra_pids(v)
             if sel and self._n % EXTRA_EVERY == 0:
                 got, ab = await self.api.params_ex(sel)
                 self.extra.update(got)

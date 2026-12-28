@@ -120,12 +120,13 @@ static esp_err_t h_params(httpd_req_t* r) { NEED_SESSION; (void)S; char q[512] =
 static esp_err_t param_write(httpd_req_t* r, uint16_t pid, const KeyEntry* ke) {
   cJSON* j = body_json(r); const cJSON* v = j ? cJSON_GetObjectItem(j, "value") : nullptr; if (!v || !cJSON_IsNumber(v)) { cJSON_Delete(j); return jerr(r, "400 Bad Request", "bad_request"); } double dv = v->valuedouble; cJSON_Delete(j);
   WriteResult w = plan_write(Mode::Full, 0, cfg::kBoilerNode, (uint16_t)pid, dv); if (w.err != WriteErr::Ok) { const char* st; const char* c = werr(w.err, &st); return jerr(r, st, c); }
-  const PidEntry* e = find_pid((uint16_t)pid); if (!bus::write((uint16_t)pid, w.raw)) return jerr(r, "502 Bad Gateway", "can_timeout");
-  uint32_t back = 0; bool okb = false, std_retry = false;   // odczyt zwrotny; kociol potrafi zatwierdzic zapis z opoznieniem (do 4 prob co 150 ms)
+  const PidEntry* e = find_pid((uint16_t)pid); if (!bus::write((uint16_t)pid, w.raw, write_size(e))) return jerr(r, "502 Bad Gateway", "can_timeout");
+  uint32_t back = 0; bool okb = false;   // odczyt zwrotny; kociol potrafi zatwierdzic zapis z opoznieniem (do 4 prob co 150 ms)
   auto verify = [&]() { for (int t = 0; t < 4 && !okb; t++) { if (t) vTaskDelay(pdMS_TO_TICKS(150)); if (bus::read((uint16_t)pid, &back)) okb = e->type == TT_U8 ? (back & 0xFF) == (w.raw & 0xFF) : e->type == TT_U32 ? back == w.raw : (back & 0xFFFF) == (w.raw & 0xFFFF); } };
-  verify();
-  if (!okb) { std_retry = true; if (bus::write((uint16_t)pid, w.raw, e->type == TT_U8 ? 1 : e->type == TT_U32 ? 4 : 2)) verify(); }   // ta sama wartosc (po straznikach), kodowanie jak w v1 (standardowy SDO), gdy ramka jak panel nie zadzialala
-  if (!okb) { char d[140]; snprintf(d, sizeof d, "{\"ok\":false,\"code\":\"verify_failed\",\"sent\":%u,\"back\":%u,\"std\":%s}", (unsigned)w.raw, (unsigned)back, std_retry ? "true" : "false"); return jsend(r, "502 Bad Gateway", d); }   // sent/back = diagnostyka
+  if (pid == 0x404E) { for (int t = 0; t < 10 && !okb; t++) { vTaskDelay(pdMS_TO_TICKS(150)); if (bus::read((uint16_t)pid, &back)) okb = (back & 0xFF) == 0; } }   // "Wyczysc alarmy" to rozkaz: kociol wykonuje go w ciagu 1 s i sam zeruje rejestr (MEASURED w emulacji), wiec sukces = powrot do 0
+  else verify();
+  if (!okb && bus::write((uint16_t)pid, w.raw, write_size(e)) && pid != 0x404E) verify();   // jedno powtorzenie tej samej wartosci (nie dla rozkazu)
+  if (!okb) { char d[140]; snprintf(d, sizeof d, "{\"ok\":false,\"code\":\"verify_failed\",\"sent\":%u,\"back\":%u,\"std\":true}", (unsigned)w.raw, (unsigned)back); return jsend(r, "502 Bad Gateway", d); }   // sent/back = diagnostyka
   bus::cache_put((uint16_t)pid, back); double shown = decode_raw(e, back); const KeyEntry* kk = ke ? ke : key_for_pid((uint16_t)pid); char b[64]; snprintf(b, sizeof b, "{\"ok\":true,\"v\":%.10g}", ke ? key_decode(ke, back) : shown); ws_broadcast_param((uint16_t)pid, shown, kk, back); return jsend(r, "200 OK", b); }
 static esp_err_t h_param_put(httpd_req_t* r) { NEED_SESSION; if (!S->write) return jerr(r, "403 Forbidden", "read_only_client"); unsigned pid = 0; if (sscanf(r->uri, "/api/param/0x%x", &pid) != 1 || pid > 0xFFFF) return jerr(r, "400 Bad Request", "bad_request"); return param_write(r, (uint16_t)pid, nullptr); }
 // ---- API kluczy (klucze opisowe zamiast PID-ow; wartosci przeskalowane): GET /api/keys, GET /api/v, GET /api/p?keys=a,b | ?group=g, PUT /api/p/<klucz>. Adresy rejestrow nigdy nie opuszczaja modulu.
@@ -158,22 +159,22 @@ static esp_err_t h_p(httpd_req_t* r) { NEED_SESSION; (void)S; static char q[1024
   httpd_resp_sendstr_chunk(r, "}"); return httpd_resp_sendstr_chunk(r, nullptr); }
 static esp_err_t h_p_put(httpd_req_t* r) { NEED_SESSION; if (!S->write) return jerr(r, "403 Forbidden", "read_only_client"); const char* k = r->uri + 7; size_t kl = strcspn(k, "?");   // "/api/p/" = 7 znakow
   const KeyEntry* ke = kl < 64 && key_chars_ok(k, kl) ? find_key(k, kl) : nullptr; if (!ke) return jerr(r, "404 Not Found", "unknown_key"); return param_write(r, ke->pid, ke); }
-static esp_err_t h_alarms(httpd_req_t* r) { NEED_SESSION; (void)S;   // pierscien historii: 0x404C = nastepna pozycja (INFERENCE: najnowszy = poprzednia), 0x404D = liczba zapisanych, 0x4010+i = rejestr (bity 0-15 kod, 16 aktywny, 17 potwierdzony), 0x4024+i = czas
+static esp_err_t h_alarms(httpd_req_t* r) { NEED_SESSION; (void)S;   // pierscien historii: 0x404C = nastepna pozycja (INFERENCE: najnowszy = poprzednia), 0x404D = liczba zapisanych, 0x4010+i = rejestr (bity 0-15 kod, 16 aktywny, 17 NIEPOTWIERDZONY, 18 zadanie potwierdzenia), 0x4024+i = czas
   char q[16] = {}, v[8] = {}; int want = 1; if (httpd_req_get_url_query_str(r, q, sizeof q) == ESP_OK && httpd_query_key_value(q, "n", v, sizeof v) == ESP_OK) want = atoi(v); if (want < 1) want = 1; if (want > 8) want = 8;
   uint32_t pos = 0, cnt = 0; if (!bus::read(0x404C, &pos) || !bus::read(0x404D, &cnt)) return jerr(r, "502 Bad Gateway", "no_can"); pos &= 0xFF; cnt &= 0xFF; int have = cnt > 20 ? 20 : (int)cnt; if (want > have) want = have;
   static char out[1200]; size_t k = snprintf(out, sizeof out, "{\"ok\":true,\"pos\":%u,\"count\":%u,\"alarms\":[", (unsigned)pos, (unsigned)cnt);
   for (int j = 0; j < want; j++) { int i = ((int)(pos % 20) + 19 - j) % 20; uint32_t reg = 0, ts = 0; if (!bus::read((uint16_t)(0x4010 + i), &reg)) break; bus::read((uint16_t)(0x4024 + i), &ts);
     k += snprintf(out + k, sizeof out - k, "%s{\"n\":%d,\"code\":%u,\"active\":%s,\"acked\":%s,\"unconfirmed\":%s,\"ts\":%u}", j ? "," : "", i, (unsigned)(reg & 0xFFFF), (reg >> 16 & 1) ? "true" : "false", (reg >> 17 & 1) ? "false" : "true", (reg >> 17 & 1) ? "true" : "false", (unsigned)ts); }   // RE (MEASURED w emulatorze): bit 17 = NIEPOTWIERDZONY, wiec acked = !bit17
   snprintf(out + k, sizeof out - k, "]}"); return jsend(r, "200 OK", out); }
-static esp_err_t h_alarm_ack(httpd_req_t* r) {   // POTWIERDZ alarm jak panel: zeruje bit 17 rejestru alarmu 0x4010+n (MEASURED: ramka 0x4012 = 0x00010069), z odczytem zwrotnym; tylko token z zapisem
+static esp_err_t h_alarm_ack(httpd_req_t* r) {   // POTWIERDZ alarm jak panel (GUI 0x08047426): ustawia bit 18 (zadanie potwierdzenia) w 0x4010+n; menedzer alarmow kotla (co 0,1 s) sam zeruje bity 17 i 18, a dla kodow z tablicy 0x08025230 takze bit 16 (MEASURED w emulacji). Tylko token z zapisem
   NEED_SESSION; if (!S->write) return jerr(r, "403 Forbidden", "read_only_client");
   cJSON* j = body_json(r); const cJSON* nn = j ? cJSON_GetObjectItem(j, "n") : nullptr; if (!nn || !cJSON_IsNumber(nn)) { cJSON_Delete(j); return jerr(r, "400 Bad Request", "bad_request"); }
   int n = (int)nn->valuedouble; cJSON_Delete(j); if (n < 0 || n > 19) return jerr(r, "422 Unprocessable Entity", "range");
   const uint16_t pid = (uint16_t)(0x4010 + n); uint32_t reg = 0; if (!bus::read(pid, &reg)) return jerr(r, "502 Bad Gateway", "no_can");
   char b[96]; if (!(reg >> 17 & 1)) { snprintf(b, sizeof b, "{\"ok\":true,\"n\":%d,\"already\":true}", n); return jsend(r, "200 OK", b); }
-  const uint32_t nv = reg & ~(1u << 17); WriteResult w = plan_write(Mode::Full, 0, cfg::kBoilerNode, pid, (double)nv); if (w.err != WriteErr::Ok) { const char* st; const char* c = werr(w.err, &st); return jerr(r, st, c); }
-  if (!bus::write(pid, w.raw)) return jerr(r, "502 Bad Gateway", "can_timeout");
-  uint32_t back = reg; bool ok = false; for (int t = 0; t < 4 && !ok; t++) { if (t) vTaskDelay(pdMS_TO_TICKS(150)); if (bus::read(pid, &back) && !(back >> 17 & 1)) ok = true; }
+  const uint32_t nv = reg | (1u << 18); WriteResult w = plan_write(Mode::Full, 0, cfg::kBoilerNode, pid, (double)nv); if (w.err != WriteErr::Ok) { const char* st; const char* c = werr(w.err, &st); return jerr(r, st, c); }
+  if (!bus::write(pid, w.raw, write_size(find_pid(pid)))) return jerr(r, "502 Bad Gateway", "can_timeout");
+  uint32_t back = reg; bool ok = false; for (int t = 0; t < 4 && !ok; t++) { if (t) vTaskDelay(pdMS_TO_TICKS(150)); if (bus::read(pid, &back) && !(back >> 17 & 3)) ok = true; }
   if (!ok) return jerr(r, "502 Bad Gateway", "verify_failed");
   bus::cache_put(pid, back); snprintf(b, sizeof b, "{\"ok\":true,\"n\":%d,\"reg\":%u}", n, (unsigned)back); return jsend(r, "200 OK", b); }
 static void logx(const char* m);
@@ -188,7 +189,7 @@ static esp_err_t h_time(httpd_req_t* r) {
     if (d < 1700000000.0 || d > 4102444800.0) return jerr(r, "422 Unprocessable Entity", "range");
     uint32_t epoch = (uint32_t)d, confirmed = 0;
     if (!bus::sync_time(epoch, &confirmed)) return jerr(r, "502 Bad Gateway", "can_timeout");
-    char b[160]; snprintf(b, sizeof b, "{\"ok\":true,\"epoch\":%" PRIu32 ",\"boiler_timestamp\":%" PRIu32 ",\"synced\":%s}", epoch, confirmed, confirmed == epoch ? "true" : "false");
+    char b[160]; snprintf(b, sizeof b, "{\"ok\":true,\"epoch\":%" PRIu32 ",\"boiler_timestamp\":%" PRIu32 ",\"synced\":%s}", epoch, confirmed, (confirmed >= epoch && confirmed - epoch <= 5) ? "true" : "false");   // zegar moze ruszyc przed odczytem zwrotnym
     logx("synchronizacja czasu z telefonu");
     return jsend(r, "200 OK", b);
   }

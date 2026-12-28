@@ -57,7 +57,8 @@ sealed class Dlg {
     class Chart(val label: String, val pids: List<String>) : Dlg()   // okno charakterystyki 5 punktow (ChartDialog.kt)
     object Power : Dlg()
     class EditRow(val row: SetRow, val cur: Double?, val done: (Double) -> Unit) : Dlg()
-    class EditCfg(val row: CfgRow) : Dlg()
+    class EditCfg(val row: CfgRow, val done: (Double) -> Unit) : Dlg()
+    object ClearAlarms : Dlg()   // rozkaz 0x404E "Wyczyść alarmy" (z potwierdzeniem)
     class EditName(val row: SetRow, val cur: String, val done: (List<Pair<String, Double>>) -> Unit) : Dlg()
 }
 
@@ -135,6 +136,7 @@ fun TeklaApp() {
             LaunchedEffect(Unit) { while (true) { BoilerAccess.level(); delay(5000) } }
             val full by src.fullMode.collectAsState()
             val conn by src.connected.collectAsState()
+            val boilerOk by src.boilerOk.collectAsState()
             val tabs = navTabs(vals)
             val frame = remember { mutableIntStateOf(0) }   // klatke animacji czytaja tylko aktywne wskazniki (LiveIndicator); tu bez odczytu, zeby caly ekran nie przebudowywal sie co 130 ms
             LaunchedEffect(Unit) { while (true) { delay(130); Ctl.awaitVisible(); frame.intValue++ } }
@@ -177,7 +179,7 @@ fun TeklaApp() {
                     CompositionLocalProvider(LocalHazeState provides homeHaze, LocalHazeOpt provides homeHaze) {
                         Scaffold(
                             containerColor = Color.Transparent,
-                            topBar = { if (screen == "home") GlassHomeHeader(ui, conn) else TopBar(ui, screen, conn, src.isDemo) },
+                            topBar = { if (screen == "home") GlassHomeHeader(ui, conn, boilerOk) else TopBar(ui, screen, conn, src.isDemo, boilerOk) },
                             bottomBar = {
                                 if (screen != "home") GlassBottomBar(ui, screen, Modifier.padding(horizontal = 10.dp).offset(y = (-15).dp))   // jak na Pulpicie: 10 dp z boku i ta sama wysokosc paska (zmierzone na zrzutach CI)
                             }
@@ -216,7 +218,7 @@ fun TeklaApp() {
 }
 
 @Composable
-fun TopBar(ui: Ui, screen: String, conn: Boolean, demo: Boolean) {
+fun TopBar(ui: Ui, screen: String, conn: Boolean, demo: Boolean, boilerOk: Boolean) {
     if (screen == "home") return
     val title = when {
         screen == "more" -> "Menu"
@@ -245,7 +247,7 @@ fun TopBar(ui: Ui, screen: String, conn: Boolean, demo: Boolean) {
         if (ui.level in 1..3) Box(Modifier.glassFace(RoundedCornerShape(20.dp), radius = 16.dp).clickable { ui.open(Dlg.Pin) }.padding(horizontal = 12.dp, vertical = 5.dp)) { Ic(90 + ui.level, 24.dp, tint = if (!Pal.dark) Color(0xFF3F4E5A) else null) }
         else Box(Modifier.size(44.dp, 34.dp).clickable { ui.open(Dlg.Pin) })
         Spacer(Modifier.width(6.dp))
-        Chip(if (demo) "Demo" else if (conn) "Połączono" else "Brak połączenia", if (demo) Warn else if (conn) Okc else Bad) { ui.go("appset") }   // stan polaczenia: zolty = tryb demo (brak sparowanego modulu), zielony = polaczono, czerwony = brak polaczenia
+        Chip(if (demo) "Demo" else if (!conn) "Brak połączenia" else if (!boilerOk) "Kocioł nie odpowiada" else "Połączono", if (demo) Warn else if (conn && boilerOk) Okc else Bad) { ui.go("appset") }   // stan polaczenia: zolty = tryb demo (brak sparowanego modulu), zielony = polaczono, czerwony = brak polaczenia
 
     }
 }
@@ -582,7 +584,7 @@ fun HomeView(ui: Ui) {
             LaunchedEffect(Unit){while(true){delay(1000);now=System.currentTimeMillis()}}
             Column(Modifier.weight(1f)){Text(if(ui.src.isDemo)"TeklaPellet" else Ctl.activeName(),color=Txt,fontSize=14.sp,fontWeight=FontWeight.SemiBold,maxLines=1);Text(java.text.SimpleDateFormat("EEE, d MMM",java.util.Locale("pl")).format(now),color=Mut,fontSize=10.sp)}
             if(ui.alarmActive){Ic(78,17.dp);Spacer(Modifier.width(8.dp))}
-            Box(Modifier.size(8.dp).background(if(ui.src.isDemo)Warn else if(Ctl.source?.connected?.value==true)Okc else Bad,RoundedCornerShape(4.dp)));Spacer(Modifier.width(10.dp))
+            Box(Modifier.size(8.dp).background(if(ui.src.isDemo)Warn else if(Ctl.source?.connected?.value==true&&ui.src.boilerOk.value)Okc else Bad,RoundedCornerShape(4.dp)));Spacer(Modifier.width(10.dp))
             Text(java.text.SimpleDateFormat("HH:mm",java.util.Locale("pl")).format(now),color=Acc2,fontSize=19.sp,fontWeight=FontWeight.SemiBold)
         }
         GlowCard(Modifier.fillMaxWidth().heightIn(min=300.dp,max=340.dp),if(run)Warn else null,{ui.go("kociol")}){
@@ -675,7 +677,7 @@ fun ScreenTile(ui: Ui, s: ScreenDef) {
                     }
                 }
                 val pillRow: @Composable () -> Unit = {
-                    if (s.pill != null && (boilerSet(ui.v, s.pill) != null || s.mode != null)) { val (mp, mm, mc) = screenModes(ui, s); val cm = mm.firstOrNull { it.v == mc }; val mrow = screenModeRow(mp, mm)
+                    if (s.pill != null && (boilerSet(ui.v, s.pill) != null || s.mode != null || s.id == "kociol")) { val (mp, mm, mc) = screenModes(ui, s); val cm = mm.firstOrNull { it.v == mc }; val mrow = screenModeRow(mp, mm)
                         SetBadge(boilerSet(ui.v, s.pill) ?: Double.NaN, cm?.icon, if (s.id == "kociol") (if (mc == 1 || mc == 3) "MAN" else "AUTO") else cm?.label, if (mrow != null) { { ui.open(Dlg.EditRow(mrow, mc?.toDouble()) { }) } } else null) }
                 }
                 if (kvMode) pillRow() else Box(Modifier.fillMaxWidth().height(36.dp), contentAlignment = Alignment.CenterStart) { pillRow() }
@@ -766,6 +768,7 @@ fun ListView(ui: Ui, key: String, readOnly: Boolean = false, top: (@Composable C
                 val shown = if (cur == null) "…" else r.options?.firstOrNull { it.v == Math.round(cur).toInt() }?.label ?: f1(cur * fac, if (ui.m.scale(pid) * fac < 1.0) 1 else 0)
                 if (r.text) { val parts = CoName.partPids(pid); val nm = CoName.decode(parts.map { lv[it] })
                     RowItem(r.label, nm ?: "…", false, if (readOnly || nm == null) null else { { ui.open(Dlg.EditName(r, nm) { ws -> lv = lv + ws }) } }) }   // wartosc jako TEKST (3 x u32 BE); dotkniecie = okno edycji tekstu
+                else if (pid == CLEAR_ALARMS) RowItem(r.label, "›", false, if (readOnly) null else { { ui.open(Dlg.ClearAlarms) } })
                 else if (!readOnly && r.kind == "switch" && r.dialog != "radio") SwitchRow(ui, r.label, pid, cur) { nv -> lv = lv + (pid to nv) }   // jak w oryginale: przelacznik w wierszu, bez okna z suwakiem 0-1
                 else RowItem(r.label, shown, false, if (readOnly) null else { { ui.open(Dlg.EditRow(r, cur) { nv -> lv = lv + (pid to nv) }) } })
             }
@@ -809,12 +812,16 @@ fun ConfigView(ui: Ui) {
             for (r in grp) {
                 val cur = lv[r.pid] ?: ui.n(r.pid); val csc = ui.m.scale(r.pid)
                 val onOff = r.min == 0.0 && r.max == 1.0 && r.options != null && r.options.firstOrNull()?.label == "Wyłączone"   // BIG/STD i STD/MINI to w panelu listy radio, nie przelaczniki
-                if (onOff) SwitchRow(ui, r.label, r.pid, cur) { nv -> lv = lv + (r.pid to nv); CfgCache.m[r.pid] = nv }
-                else RowItem(r.label, if (cur == null) "…" else r.options?.firstOrNull { it.v == Math.round(cur).toInt() }?.label ?: f1(cur, if (csc < 1.0) 1 else 0), false) { ui.open(Dlg.EditCfg(r)) }
+                if (r.pid == CLEAR_ALARMS) RowItem(r.label, "›", false) { ui.open(Dlg.ClearAlarms) }
+                else if (onOff) SwitchRow(ui, r.label, r.pid, cur) { nv -> lv = lv + (r.pid to nv); CfgCache.m[r.pid] = nv }
+                else RowItem(r.label, if (cur == null) "…" else r.options?.firstOrNull { it.v == Math.round(cur).toInt() }?.label ?: f1(cur, if (csc < 1.0) 1 else 0), false) { ui.open(Dlg.EditCfg(r) { nv -> lv = lv + (r.pid to nv); CfgCache.m[r.pid] = nv }) }
             }
         }
     }
 }
+
+/** "Wyczyść alarmy" w listach nastaw i konfiguracji: rozkaz kasujacy cala pamiec alarmow kotla, a nie ustawienie wl./wyl. (kociol sam zeruje 0x404E po wykonaniu). */
+const val CLEAR_ALARMS = "0x404E"
 
 /** Ostatnio odczytane wartosci parametrow konfiguracji (dla okna edycji, gdy PID nie jest w zestawie "na zywo"). */
 object CfgCache { val m = HashMap<String, Double>() }
@@ -1066,10 +1073,13 @@ fun Dialogs(ui: Ui, d: Dlg, close: () -> Unit) {
             else if (d.cur == null) WaitForValue(ui, close)   // wartosc jeszcze nie odczytana z kotla: nie podstawiamy fabrycznej, bo zapis poszedlby do kotla
             else if (enumSlider) NumberDialog(r.label, r.options!!.first().v.toDouble(), r.options.last().v.toDouble(), 1.0, d.cur, err, close) { v -> scope.launch { val e = ui.src.write(pid, v); if (e == null) { d.done(v); ui.toast("Zapisano"); close() } else err = e } }
             else NumberDialog(r.label, r.min * sc, r.max * sc, (r.step * sc).let { if (it <= 0.0) 1.0 else it }, d.cur, err, close) { v -> scope.launch { val e = ui.src.write(pid, v); if (e == null) { d.done(v); ui.toast("Zapisano"); close() } else err = e } } }
-        is Dlg.EditCfg -> { val r = d.row; val cur = ui.n(r.pid) ?: CfgCache.m[r.pid]
-            if (r.options != null) ChooseDialog(r.label, r.options, cur?.let { Math.round(it).toInt() }, err, close) { v -> scope.launch { val e = ui.src.write(r.pid, v.toDouble()); if (e == null) { ui.toast("Zapisano"); close() } else err = e } }
+        is Dlg.ClearAlarms -> { var busy by remember { mutableStateOf(false) }
+            AlertDialog(onDismissRequest = close, title = { Text("Wyczyścić alarmy?") }, text = { Column { Text("Skasuje całą pamięć alarmów kotła. Znikną też alarmy aktywne i ich blokady."); if (err.isNotEmpty()) Text(err, color = Bad, fontSize = 13.sp) } },
+                confirmButton = { TextButton({ busy = true; scope.launch { val e = ui.src.write(CLEAR_ALARMS, 1.0); busy = false; if (e == null) { ui.toast("Alarmy wyczyszczone"); close() } else err = e } }, enabled = !busy) { Text("Wyczyść") } }, dismissButton = { TextButton(close) { Text("Anuluj") } }) }
+        is Dlg.EditCfg -> { val r = d.row; val cur = CfgCache.m[r.pid] ?: ui.n(r.pid)
+            if (r.options != null) ChooseDialog(r.label, r.options, cur?.let { Math.round(it).toInt() }, err, close) { v -> scope.launch { val e = ui.src.write(r.pid, v.toDouble()); if (e == null) { d.done(v.toDouble()); ui.toast("Zapisano"); close() } else err = e } }
             else if (cur == null) WaitForValue(ui, close)
-            else { val sc = ui.m.scale(r.pid); NumberDialog(r.label, r.min * sc, r.max * sc, if (sc > 0.0) sc else 1.0, cur, err, close) { v -> scope.launch { val e = ui.src.write(r.pid, v); if (e == null) { ui.toast("Zapisano"); close() } else err = e } } } }
+            else { val sc = ui.m.scale(r.pid); NumberDialog(r.label, r.min * sc, r.max * sc, if (sc > 0.0) sc else 1.0, cur, err, close) { v -> scope.launch { val e = ui.src.write(r.pid, v); if (e == null) { d.done(v); ui.toast("Zapisano"); close() } else err = e } } } }
         is Dlg.EditName -> { val r = d.row; val pids = CoName.partPids(r.pid!!); var txt by remember { mutableStateOf(d.cur) }
             AlertDialog(onDismissRequest = close, title = { Text(r.label) }, text = { Column {
                 OutlinedTextField(txt, { s -> txt = CoName.sanitize(s) }, singleLine = true, label = { Text("Nazwa obwodu (do ${CoName.MAX} znaków)") }, supportingText = { Text("ASCII 0x20-0x7E: litery, cyfry, symbole (jak edytor panelu)", fontSize = 11.sp) })   // systemowa klawiatura z filtrem znakow zamiast rolki panelu (decyzja Androida, nie-RE); pole startuje od biezacej nazwy (RE: prefill)

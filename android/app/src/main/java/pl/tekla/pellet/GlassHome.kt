@@ -195,7 +195,7 @@ private fun ErgieLogo(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun GlassHomeHeader(ui: Ui, connected: Boolean) {
+fun GlassHomeHeader(ui: Ui, connected: Boolean, boilerOk: Boolean) {
     val t = LocalTeklaGlassTheme.current
     // Jeden rzad (44 dp, jak naglowek ekranow podrzednych): logo z lewej, z prawej stan polaczenia (kropka + napis) i ikona powiadomien
     Row(
@@ -210,8 +210,8 @@ fun GlassHomeHeader(ui: Ui, connected: Boolean) {
             if (!ui.gone("0x3728") && (ui.n("0x3728") ?: 0.0) != 0.0) Ic(156, 20.dp)
             val wifiState = if (ui.gone("0x373D")) 0 else (ui.n("0x373D") ?: 0.0).toInt()
             if (wifiState != 0) Ic(wifiIconRe(wifiState, (ui.n("0x373C") ?: 0.0).toInt()), 22.dp, Modifier.alpha(if (wifiState == 1) .55f else 1f))
-            Box(Modifier.size(9.dp).clip(CircleShape).background(if (connected) t.activeGreen else t.alarm))
-            Text(if (connected) "Połączono" else "Brak połączenia", color = t.textSecondary, fontSize = 12.sp, maxLines = 1, softWrap = false)
+            Box(Modifier.size(9.dp).clip(CircleShape).background(if (connected && boilerOk) t.activeGreen else t.alarm))
+            Text(if (!connected) "Brak połączenia" else if (!boilerOk) "Kocioł nie odpowiada" else "Połączono", color = t.textSecondary, fontSize = 12.sp, maxLines = 1, softWrap = false)
         }
         Box(Modifier.size(42.dp).clickable { ui.go("alarms") }, contentAlignment = Alignment.Center) {
             SimpleHomeGlyph("alarm", 28.dp, t.textSecondary)

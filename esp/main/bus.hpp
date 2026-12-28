@@ -6,7 +6,7 @@
 namespace bus {
 bool start();                                              // MCP2515 + zadanie magistrali (kolejka zlecen + poller)
 bool read(uint16_t pid, uint32_t* raw);                    // blokujaco (<= kSdoTimeoutMs), zlecenia maja priorytet nad pollerem
-bool write(uint16_t pid, uint32_t raw, uint8_t std_size = 0);   // std_size 0 = ramka jak panel (0x42); 1/2/4 = standardowy SDO download                    // wywolywac TYLKO po tekla::plan_write (straznik)
+bool write(uint16_t pid, uint32_t raw, uint8_t size);       // standardowy SDO download, size = tekla::write_size (1/2/4 B); wywolywac TYLKO po tekla::plan_write (straznik)
 bool cache_get(uint16_t pid, uint32_t* raw);                // nastawy z pamieci podrecznej (odczyt w tle); false = jeszcze nie ma
 void cache_put(uint16_t pid, uint32_t raw);                // po zapisie/odczycie zwrotnym
 bool cache_unreachable(uint16_t pid);                      // PID bez odpowiedzi kotla (np. starszy firmware): nie robic blokujacych odczytow, odswieza w tle

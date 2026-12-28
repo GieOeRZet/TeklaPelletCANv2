@@ -346,7 +346,7 @@
     "kind_inferred": "przelacznik"
    },
    "25": {
-    "label": "Dmuchawa z HALL",
+    "label": "Wyczyść alarmy",
     "pid": "0x404E",
     "texts": [],
     "fonts": [],

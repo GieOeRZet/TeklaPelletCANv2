@@ -92,10 +92,12 @@ async function readPids(ps) {
   }
 }
 const CFGP = D.cfgp.concat(['0x0004', '0x2003', '0x3602', '0x3603']);
+let infoAt = 0, noCan = 0;
+const silent = () => S.conn && noCan > 1;   // modul dziala, kociol milczy: wartosci sa nieaktualne
 async function poll() {
   try {
     const j = await call('GET', '/api/state'); S.live = j.v; S.absL = new Set(j.absent || []); S.conn = true;
-    if (!S.info) S.info = await call('GET', '/api/info');
+    if (!S.info || Date.now() - infoAt > (noCan === 1 ? 5000 : 15000)) { S.info = await call('GET', '/api/info'); infoAt = Date.now(); noCan = S.info.can && S.info.can !== 'ok' ? noCan + 1 : 0; }   // stan magistrali CAN: dwa kolejne odczyty bez kotla = komunikat
   } catch (e) { S.conn = false; }
 }
 let tries = 0, lastRead = 0, lastAl = 0, looping = 0;
@@ -137,6 +139,7 @@ const btn = (t, fn, c) => { const b = h('button', { c: 'btn ' + (c || ''), type:
 function rowEl(r, ro) {
   if (pidsOf(r).slice(0, 1).some(gone)) return null;
   if (ro || r[9]) return line(r[1], fmt(r));
+  if (r[0] === '0x404E') return link(r[1], '›', () => ask('Wyczyścić alarmy?', 'Skasuje całą pamięć alarmów kotła. Znikną też alarmy aktywne i ich blokady.', 'Wyczyść', async () => { await boiler(r[0], 1); lastAl = 0; toast('Alarmy wyczyszczone'); }));   // rozkaz, nie ustawienie
   if (r[3] === 1) return toggle(r[1], raw(r[0]), async () => { try { await boiler(r[0], raw(r[0]) ? 0 : 1); toast('Zapisano'); } catch (e) { toast(errT(e), 1); } render(); });
   return link(r[1], fmt(r), () => edit(r));
 }
@@ -491,19 +494,19 @@ const valid = r => { const a = r.split('/'); return a[0] === 's' ? SEC[a[1]] ? r
 function swap(el, kids) { const n = h('div', null, kids), s = n.innerHTML; if (el._s === s) return; const f = [...el.querySelectorAll('button,input,a')].indexOf(document.activeElement); el._s = s; el.replaceChildren(...n.childNodes); if (f >= 0) { const e = el.querySelectorAll('button,input,a')[f]; if (e) e.focus({ preventScroll: true }); } }
 function render() {
   if (!S.id) return; const r = S.route.split('/'), lg = /^(login|setup|recover)$/.test(r[0]), lv = level();
-  const title = r[0] === 's' ? SEC[r[1]].t : r[0] === 'sch' ? 'Harmonogram' : TT[r[0]] || S.id.name, sub = r[0] === 'sch' ? SEC[r[1]].t : lg ? S.id.name + ' · ' + S.id.fw : S.conn === false ? 'brak połączenia z modułem' : S.info && S.info.can && S.info.can !== 'ok' ? 'kocioł nie odpowiada' : r[0] === 'home' ? 'moduł ' + S.id.fw : model();
-  swap($('#hd'), [r[0] !== 'home' && !lg && h('button', { c: 'btn back', type: 'button', 'aria-label': 'Wstecz', t: '‹', onclick: () => go(r[0] === 'sch' ? 's/' + r[1] : /^(s|menu|mod)$/.test(r[0]) ? 'home' : 'menu') }), h('h1', null, [title, h('small', { t: sub })]), !lg && h('span', { c: 'dot ' + (S.conn ? 'ok' : S.conn === false ? 'bad' : ''), title: S.conn ? 'połączono' : 'brak połączenia' }), !lg && h('button', { c: 'btn', type: 'button', t: lv ? 'Poziom ' + lv : 'PIN', onclick: pinDlg })]);
+  const title = r[0] === 's' ? SEC[r[1]].t : r[0] === 'sch' ? 'Harmonogram' : TT[r[0]] || S.id.name, sub = r[0] === 'sch' ? SEC[r[1]].t : lg ? S.id.name + ' · ' + S.id.fw : S.conn === false ? 'brak połączenia z modułem' : silent() ? 'kocioł nie odpowiada' : r[0] === 'home' ? 'moduł ' + S.id.fw : model();
+  swap($('#hd'), [r[0] !== 'home' && !lg && h('button', { c: 'btn back', type: 'button', 'aria-label': 'Wstecz', t: '‹', onclick: () => go(r[0] === 'sch' ? 's/' + r[1] : /^(s|menu|mod)$/.test(r[0]) ? 'home' : 'menu') }), h('h1', null, [title, h('small', { t: sub })]), !lg && h('span', { c: 'dot ' + (S.conn === false || silent() ? 'bad' : S.conn ? 'ok' : ''), title: silent() ? 'kocioł nie odpowiada' : S.conn ? 'połączono' : 'brak połączenia' }), !lg && h('button', { c: 'btn', type: 'button', t: lv ? 'Poziom ' + lv : 'PIN', onclick: pinDlg })]);
   const T = [['home', 'Pulpit'], ['s/kociol', 'Kocioł'], raw('0x2105') >= 1 && ['s/co1', 'CO'], raw('0x2106') && ['s/cwu', 'CWU'], ['menu', 'Menu'], ['mod', 'Moduł']].filter(Boolean);
   swap($('#nav'), lg ? [] : T.map(t => h('button', { type: 'button', c: S.route === t[0] ? 'on' : '', 'aria-current': S.route === t[0] ? 'page' : null, t: t[1], onclick: () => go(t[0]) })));
   const app = $('#app');
   if (STATIC[r[0]]) { const k = r[0] + (r[0] === 'mod' ? S.dev + '|' + !!S.info + (S.info || {}).write : ''); if (shown !== k) { shown = k; app._s = null; app.replaceChildren(...STATIC[r[0]]()); } return; }
   shown = '';
   if (app.contains(document.activeElement) && document.activeElement.type === 'range') return;   // trwa przesuwanie suwaka
-  const b = []; if (S.conn === false) b.push(h('div', { c: 'ban bad' }, [h('span', { t: 'Brak połączenia z modułem. Widzisz ostatnie znane wartości.' })])); else if (S.conn === null) b.push(h('p', { c: 'mut', t: 'Łączę z modułem…' }));
+  const b = []; if (S.conn === false) b.push(h('div', { c: 'ban bad' }, [h('span', { t: 'Brak połączenia z modułem. Widzisz ostatnie znane wartości.' })])); else if (silent()) b.push(h('div', { c: 'ban bad' }, [h('span', { t: 'Kocioł nie odpowiada na magistrali CAN. Widzisz ostatnie znane wartości.' })])); else if (S.conn === null) b.push(h('p', { c: 'mut', t: 'Łączę z modułem…' }));
   swapLive(app, b.concat(V[r[0]](r[1])));
 }
 function swapLive(app, kids) { kids = kids.filter(Boolean); if (kids.length) swap(app, kids); }
-async function start() { S.info = null; S.conn = null; S.id = await call('GET', '/api/identity'); if (!S.id.setup_needed && tok) S.info = await call('GET', '/api/info'); }
+async function start() { S.info = null; S.conn = null; noCan = 0; S.id = await call('GET', '/api/identity'); if (!S.id.setup_needed && tok) S.info = await call('GET', '/api/info'); }
 async function boot() {
   const m = location.hash.match(/^#ip=(.+)$/); if (m) { setTok(decodeURIComponent(m[1]), 1); history.replaceState(null, '', location.pathname + location.search); }   // wejscie z nowego adresu IP: token w kotwicy (nie trafia do serwera), od razu usuwany z paska
   try { await start(); } catch (e) { if (!S.id) { $('#app').replaceChildren(h('div', { c: 'ban bad', style: 'margin-top:16px' }, [h('span', { t: errT(e) }), btn('Ponów', boot)])); return; } }

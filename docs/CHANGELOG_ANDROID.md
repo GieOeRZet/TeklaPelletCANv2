@@ -2,6 +2,15 @@
 
 Osobna linia wersji (plik `versions/android`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## Niewydane
+
+- „Wyczyść alarmy” zamiast błędnej nazwy „Dmuchawa z HALL”, z pytaniem przed wysłaniem do kotła.
+- „Kocioł nie odpowiada” zamiast „Połączono”, gdy moduł działa, a kocioł milczy.
+- Po ponownym połączeniu i po zapisie nastawy stare wartości nie wyglądają już na bieżące.
+- Zadana temperatura kotła widoczna także na postoju.
+- Okno edycji w Konfiguracji zaczyna od wartości pokazanej na liście.
+- Synchronizacja zegara nie zgłasza błędu, gdy zegar kotła zdążył ruszyć o sekundę.
+
 ## 0.5.58 — płynniejsza praca i trzy razy mniejszy plik
 
 - **Płynność:** ekran nie przebudowuje się już 8 razy na sekundę. Animują się tylko ikony pracujących wyjść, reszta odświeża się, gdy zmienią się dane.

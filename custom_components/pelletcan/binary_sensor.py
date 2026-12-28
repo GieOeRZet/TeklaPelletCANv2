@@ -84,7 +84,7 @@ class TeklaAlarm(TeklaEntity, BinarySensorEntity):
 
     @property
     def available(self) -> bool:
-        return self.coordinator.last_update_success and self.coordinator.alarm is not None
+        return self.coordinator.last_update_success and self.coordinator.boiler_ok and self.coordinator.alarm is not None
 
     @property
     def is_on(self) -> bool | None:

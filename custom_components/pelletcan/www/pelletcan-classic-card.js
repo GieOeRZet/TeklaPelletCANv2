@@ -13,8 +13,7 @@ const OPS = {">=":(a,b)=>a>=b,"!=":(a,b)=>a!=b,"==":(a,b)=>a==b,"<=":(a,b)=>a<=b
 const DISPLAY_FACTOR = { "0x3613": 0.1, "0x3614": 0.1, "0x3615": 0.1, "0x3616": 0.1 };   // Statystyki: sredni tlen - panel pokazuje surowa/10 (list_scales.json 0x11, MEASURED: raw 127 -> "12.7"); modul oddaje surowa liczbe (WE_NONE, skala 1) - czynnik tylko gdy model nie ma wlasnej skali
 // Wiersze-wykresy list NASTAW (RE, MEASURED w emulatorze L2: Kociol "Wentylator wspomagajacy [%]" i Palnik "Moc dmuchawy modulacja [%]" maja po prawej ikone wykresu bm 55 zamiast wartosci; firmware_row_table: typ 5, opcja STATYSTYKI). Klucz 0x48 (Kociol, idx 3) nie ma PID-u w modelu, wiec etykieta stad.
 const CHART_ROWS = { "0x00|KOCIOL|inst1": { 3: { label: "Wentylator wspomagający [%]", level: 1, pids: ["0x2268", "0x226E", "0x226F", "0x2275", "0x227A"] } }, "0x0A|PALNIK|inst1": { 5: { label: "Moc dmuchawy modulacja [%]", level: 1, pids: ["0x2261", "0x2262", "0x2263", "0x2264", "0x2265"] } } };   // pids = 5 punktow charakterystyki (moc palnika 20/40/60/80/100 %): Kociol "exh. fan char. 1..5" (MEASURED: okno pokazuje 20/30/40/50/60 = domyslne wartosci tych PID-ow, zapis po OK trafil w 0x226F). Palnik "blower char. 1..5" = 0x2261..0x2265 (krzywa modulacji dmuchawy; HARD: raw-BIN trace MULTIPASS-15 A2, konstruktor wykresu 0x48520 punkty 0x4A..0x4E -> 0x2261..0x2265 przy mocy kotla 20/40/60/80/100 %). Emulator L2: dotkniecie wiersza NIE otwiera okna (MEASURED negatywnie, 4 proby), ale wlasciciel na prawdziwym kotle ma te wartosci w kotle (krzywa 30/38/48/54/61, Draco Bio Compact FII 18) i chce je ustawiac - okno wlaczone decyzja wlasciciela 2026-12-09
-// Etykiety wierszy 24 i 25 listy Konfiguracja (poziom 2) - MEASURED w emulatorze (zrzuty listy L2: separator "2", potem "Dmuchawa z HALL" i "Wyczyść alarmy", oba przelaczniki). Model mial wiersz 24 (0x299D HALL Activated) bez etykiety, a "Dmuchawa z HALL" przypisane bledem do 0x404E ("Request reset alarm memory" = "Wyczyść alarmy")
-const LABEL_FIX = { "0x299D": "Dmuchawa z HALL", "0x404E": "Wyczyść alarmy" };
+const CLEAR_ALARMS = "0x404E";   // "Wyczyść alarmy" = rozkaz kasujacy cala pamiec alarmow kotla (takze aktywnych), nie ustawienie: wiersz bez przelacznika, zapis dopiero po potwierdzeniu
 const OUT_ROWS = [["Pompa CWU", "0x2296"], ["Pompa cyrkulacyjna CWU", "0x374A"], ["Pompa kotłowa", "0x2286"], ["Pompa solarna", "0x311F"], ["Podajnik", "0x2259"], ["Ruszt", "0x2279", 1], ["Wymiennik", "0x2285"], ["Zapalarka", "0x2284"], ["Podajnik palnika", "0x2295"], ["Magazyn paliwa transport(1)", "0x351E"], ["Magazyn paliwa podajnik(2)", "0x351F"], ["Dm.", "0x2283", 0, "0x2288", 100], ["WentWyc", "0x2293", 0, "0x2298", 50], ["Pompa CO1", "0x229D"], ["Pompa CO2", "0x229E"], ["Pompa CO3", "0x229F"], ["Pompa CO4", "0x22A0"], ["Mieszacz CO1", "0x214A", 1], ["Mieszacz CO2", "0x214B", 1], ["Mieszacz CO3", "0x214C", 1], ["Mieszacz CO4", "0x214D", 1], ["Mieszacz powrotu", "0x216D", 1]];   // Test wyjsc wg outputs_test.json (MEASURED): [podpis, PID testowy, 1 = pola A/CLOSE/OPEN, PID mocy suwaka, domyslna moc]
 // Kody bledow modulu (docs/API_ESP.md, tabela bledow) -> komunikaty dla uzytkownika; kod nieznany = tekst z integracji
 const ERR_PL = { can_timeout: "Kocioł nie odpowiedział (limit czasu CAN). Spróbuj ponownie.", no_can: "Moduł nie ma połączenia z kotłem (CAN).", read_only_client: "Moduł odrzucił zapis: token tylko do odczytu (włącz zapis dla tego klienta w ustawieniach modułu).", verify_failed: "Kocioł nie potwierdził zapisu (odczyt zwrotny różny od wysłanej wartości).", out_of_range: "Wartość poza zakresem dozwolonym przez moduł.", blocked: "Zapis tego parametru jest zablokowany.", no_encoding: "Moduł nie zna kodowania zapisu tego parametru (zaktualizuj moduł).", not_writable: "Parametr tylko do odczytu.", unknown_pid: "Nieznany parametr.", read_only_mode: "Moduł jest w trybie tylko do odczytu.", network: "Brak łączności z modułem.", bad_response: "Niepoprawna odpowiedź modułu." };
@@ -50,7 +49,7 @@ class PelletCANClassicCard extends HTMLElement {
   _subscribe() {
     if (!this._hass || this._unsub || !this._hass.connection) return;
     const msg = { type: "pelletcan/subscribe" }; if (this._cfg && this._cfg.entry_id) msg.entry_id = this._cfg.entry_id;
-    this._unsub = this._hass.connection.subscribeMessage(ev => { this._live = ev.values || {}; this._conn = !!ev.connected; this._tick(); }, msg);
+    this._unsub = this._hass.connection.subscribeMessage(ev => { this._live = ev.values || {}; this._conn = !!ev.connected; this._noBoiler = ev.boiler === false; this._tick(); }, msg);
     this._unsub.catch(() => { this._unsub = null; this._conn = null; });
   }
   getCardSize() { return 6; }
@@ -79,7 +78,7 @@ class PelletCANClassicCard extends HTMLElement {
     this._alarmMark();
     if (this._d && this._stack[this._stack.length - 1].startsWith("SCR:HOME")) this._home(this._stage); else if (this._d) this._rerender();
     this._stage.querySelectorAll(".dyn").forEach(e => { e.textContent = this._text(e._f); });
-    let st = this._wrap.querySelector(".st"); const txt = this._conn === false ? "offline - ostatnie wartości" : this._conn === null ? "brak danych z modułu" : "";
+    let st = this._wrap.querySelector(".st"); const txt = this._conn === false ? "offline - ostatnie wartości" : this._conn === null ? "brak danych z modułu" : this._noBoiler ? "kocioł nie odpowiada - ostatnie wartości" : "";
     if (txt) { if (!st) { st = document.createElement("div"); st.className = "st"; this._wrap.append(st); } st.textContent = txt; } else if (st) st.remove();
   }
   _go(stack) { this._stack = stack; this._render(); }
@@ -278,6 +277,7 @@ class PelletCANClassicCard extends HTMLElement {
     if (this.level < n.level) { this._pinDialog(); return; }
     if (n.text) { this._nameDialog(n, after); return; }
     const err = this._el("div", "er"), save = async v => { err.textContent = ""; const e = await this._write(n.pid, v); if (e) { err.textContent = e; return false; } after && after(); return true; };
+    if (n.pid === CLEAR_ALARMS) { let ov = null; ov = this._dlg(n.label, this._el("div", "er", { color: "#fff", position: "absolute", left: "40px", top: "70px", width: "400px", fontSize: "24px" }, "Skasować całą pamięć alarmów kotła? Znikną też alarmy aktywne i ich blokady."), [["OK", () => { this._write(n.pid, 1).then(e => { if (e) this._dlg(n.label, this._el("div", "er", null, e), [["OK", () => true]]); else { ov && ov.remove(); this._read[n.pid] = 0; after && after(); } }); return false; }]]); return; }
     if (n.kind === "switch" && !(n.opts && n.dialog === "radio")) { const cur = this._read[n.pid] ?? this._live[n.pid]; if (cur === undefined) return; this._write(n.pid, cur ? 0 : 1).then(e => { if (e) this._dlg(n.label, this._el("div", "er", null, e), [["OK", () => true]]); else after && after(); }); return; }
     if (n.opts) { const w = this._modeBox(), keys = Object.keys(n.opts); let cur = Math.round(this._read[n.pid] ?? this._live[n.pid] ?? -1); const err2 = this._el("div", "er", { position: "absolute", left: "40px", top: "236px" }), rad = [];   // wybor jak w panelu: kolka (bitmapa 151 puste / 152 zaznaczone) i etykiety 26 px, OK zamyka
       const paint = () => rad.forEach(([k, im]) => { im.src = this._bm(+k === cur ? 152 : 151); });
@@ -292,7 +292,7 @@ class PelletCANClassicCard extends HTMLElement {
   _rowsView(s, cur, title, rows, readPids, left, leftCb, ro) {
     ro = ro || this.mirror;   // LUSTRO: listy tylko do odczytu (dotkniecie wiersza nic nie robi, przelaczniki nieklikalne)
    // przelacznik bez odczytu = "…" (nie rysujemy stanu "wylaczony" z powietrza)
-    const draw = () => this._plist(s, { left: left || "< MENU", leftCb: leftCb || (() => this._go(this._stack.slice(0, -1))), title, rows: [].concat(...[0, 1, 2, 3].map(lv => { const g = rows.filter(n => (n.level || 0) === lv && !this._rowAbsent(n)).map(n => { if (n.chart) return { label: n.label, chart: true, cb: ro ? null : () => this._chartRow(n) }; const v = this._read[n.pid] ?? this._live[n.pid], sw = n.kind === "switch" && !(n.opts && n.dialog === "radio"), unk = v === undefined; return { label: n.label, value: n.text ? this._nameText(n.pid) : sw && !unk ? undefined : this._fmtRow(n, v), toggle: sw && !unk ? (v ? 1 : 0) : undefined, cb: ro ? null : () => this._editRow(n, draw) }; }); return g.length && lv > 0 ? [{ sep: lv }].concat(g) : g; })) });
+    const draw = () => this._plist(s, { left: left || "< MENU", leftCb: leftCb || (() => this._go(this._stack.slice(0, -1))), title, rows: [].concat(...[0, 1, 2, 3].map(lv => { const g = rows.filter(n => (n.level || 0) === lv && !this._rowAbsent(n)).map(n => { if (n.chart) return { label: n.label, chart: true, cb: ro ? null : () => this._chartRow(n) }; const v = this._read[n.pid] ?? this._live[n.pid], sw = n.kind === "switch" && n.pid !== CLEAR_ALARMS && !(n.opts && n.dialog === "radio"), unk = v === undefined; return { label: n.label, value: n.pid === CLEAR_ALARMS ? "" : n.text ? this._nameText(n.pid) : sw && !unk ? undefined : this._fmtRow(n, v), toggle: sw && !unk ? (v ? 1 : 0) : undefined, cb: ro ? null : () => this._editRow(n, draw) }; }); return g.length && lv > 0 ? [{ sep: lv }].concat(g) : g; })) });
     draw();
     if (this._hass) { const chunks = []; for (let i = 0; i < readPids.length; i += 12) chunks.push(readPids.slice(i, i + 12)); const poll = (n) => { chunks.forEach(c => this._hass.callWS(Object.assign({ type: "pelletcan/read", pids: c }, this._cfg.entry_id ? { entry_id: this._cfg.entry_id } : {})).then(v => { this._merge(v); if (this._stack[this._stack.length - 1] === cur && !this._stage.querySelector(".dlgx")) draw(); }).catch(() => {})); if (n < (this._absSeen ? 10 : 6)) setTimeout(() => { if (this._stack[this._stack.length - 1] === cur) poll(n + 1); }, 1500); }; poll(0); }
   }
@@ -306,7 +306,7 @@ class PelletCANClassicCard extends HTMLElement {
   }
   _cfgView(s) {   // KONFIGURACJA = lista 0x10 z modelu RE (26 wierszy, jak NASTAWY: edytor wg list_dialogs - suwak / wybor radio / przelacznik); poprzednio z app.json (bez pola dialog: Glowny modul IO i Modul rozszerzajacy CO bledne jako przelaczniki, Ilosc obwodow i Numer profilu jako okna wyboru, brak wiersza 0x299D)
     if (!this._d.MM) { s.innerHTML = "<div class='list'><div class='mut'>Ładowanie…</div></div>"; this._mm().then(() => { if (this._stack[this._stack.length - 1] === "CFG") this._render(); }); return; }
-    const rows = (this._d.MM.lists["0x10|KONFIGURACJA|inst1"] || []).filter(r => r.pid && (r.level_min || 0) <= this.level).map(r => this._norm(LABEL_FIX[r.pid] ? Object.assign({}, r, { label_pl: LABEL_FIX[r.pid] }) : r));
+    const rows = (this._d.MM.lists["0x10|KONFIGURACJA|inst1"] || []).filter(r => r.pid && (r.level_min || 0) <= this.level).map(r => this._norm(r));
     this._rowsView(s, "CFG", "KONFIGURACJA", rows, rows.map(r => r.pid));
   }
   // ===== Ekrany podrzedne skladane warstwowo (Kociol, Palnik, Ogrzewanie, CWU, Bufor, Solary, Magazyn, Kaskada) =====
@@ -370,7 +370,7 @@ class PelletCANClassicCard extends HTMLElement {
     const modeBadge = (top, iconX, iconY, numRect) => {
       const b = this._pic(box, bm(6), 348, top); const m = this._pic(box, "", iconX, iconY);
       U(m, "img", () => { const p = prog(); const i = id === "kociol" ? ({ 0: 133, 1: 135, 2: 122, 3: 128 })[p] : (A.program_modes.find(x => x.v === p) || {}).icon; return i ? bm(i) : ""; });
-      if (numRect) { const n = this._rt(box, numRect, 3, 1); U(n, "t", () => { if (id === "kociol") { const r4 = pv("0x2004"), v = r4 !== undefined && r4 >= 60 ? r4 : pv("0x2003"); return v === undefined ? "0" : String(Math.round(v)); } return pv(def.pill) === undefined ? "0" : String(Math.round(pv(def.pill))); }); n.style.pointerEvents = "none"; }
+      if (numRect) { const n = this._rt(box, numRect, 3, 1); U(n, "t", () => { if (id === "kociol") { const r4 = pv("0x2004"), v = r4 !== undefined && r4 >= 60 ? r4 : pv("0x2003"); return v === undefined ? "--" : String(Math.round(v)); } return pv(def.pill) === undefined ? "0" : String(Math.round(pv(def.pill))); }); n.style.pointerEvents = "none"; }
       [b, m].forEach(e => { e.style.cursor = this.mirror && modePid ? "default" : "pointer"; if (modePid && !this.mirror) e.onclick = () => this._modeDialog(id, modePid, prog()); }); m.style.pointerEvents = "none";
     };
     // harmonogram dobowy (widget 347,112): tlo 6, linijka 158 (366,127), czerwone odcinki z maski dnia: 4 px na godzine od x=367, y=119, wys. 8

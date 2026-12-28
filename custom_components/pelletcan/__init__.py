@@ -70,6 +70,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coord = TeklaCoordinator(hass, entry, api)
     await coord.async_config_entry_first_refresh()
     hass.data[DOMAIN][entry.entry_id] = coord
+    _subs_attach(hass, entry.entry_id)   # otwarte karty: po przeladowaniu integracji przepnij je na nowy koordynator
     # usun encje, ktorych nie wybrano w konfiguratorze (zostaje czujnik polaczenia)
     keep = {f"{entry.data[CONF_ID]}_{p}" for p in entry.options.get(CONF_PIDS, [])} | {f"{entry.data[CONF_ID]}_connected", f"{entry.data[CONF_ID]}_update", f"{entry.data[CONF_ID]}_fw_channel", f"{entry.data[CONF_ID]}_alarm", f"{entry.data[CONF_ID]}_last_alarm"} | {f"{entry.data[CONF_ID]}_diag_{k}" for k in DIAG_KEYS}
     reg = er.async_get(hass)
@@ -91,7 +92,9 @@ async def _reload(hass: HomeAssistant, entry: ConfigEntry) -> None:
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if ok:
-        hass.data[DOMAIN].pop(entry.entry_id, None)
+        c = hass.data[DOMAIN].pop(entry.entry_id, None)
+        if c is not None:
+            _subs_detach(hass, c)
     return ok
 
 
@@ -146,7 +149,52 @@ def _coord(hass: HomeAssistant, entry_id: str | None) -> TeklaCoordinator | None
 
 def _snapshot(c: TeklaCoordinator) -> dict:
     return {"values": c.values, "connected": bool(c.last_update_success), "level": 0, "name": c.entry.title,
-            "fw": (c.info or {}).get("fw"), "can": (c.info or {}).get("can"), "absent": sorted(c.absent)}
+            "fw": (c.info or {}).get("fw"), "can": (c.info or {}).get("can"), "boiler": c.boiler_ok, "absent": sorted(c.absent)}
+
+
+_SUBS = f"{DOMAIN}_subs"   # aktywne subskrypcje kart (osobny klucz: hass.data[DOMAIN] zawiera wylacznie koordynatory)
+
+
+class _Sub:
+    """Subskrypcja karty. Koordynator zmienia sie przy kazdym przeladowaniu integracji, wiec subskrypcja nie moze byc przywiazana do jednego obiektu."""
+
+    def __init__(self, connection, msg_id: int, entry_id: str | None) -> None:
+        self.connection, self.msg_id, self.entry_id = connection, msg_id, entry_id
+        self.coord: TeklaCoordinator | None = None
+        self._off = None
+
+    @callback
+    def push(self) -> None:
+        if self.coord is not None:
+            self.connection.send_message(websocket_api.event_message(self.msg_id, _snapshot(self.coord)))
+
+    @callback
+    def attach(self, c: TeklaCoordinator) -> None:
+        self.detach()
+        self.coord, self.entry_id = c, c.entry.entry_id
+        self._off = c.async_add_listener(self.push)
+
+    @callback
+    def detach(self) -> None:
+        if self._off is not None:
+            self._off()
+        self._off = self.coord = None
+
+
+@callback
+def _subs_detach(hass: HomeAssistant, c: TeklaCoordinator) -> None:
+    for s in [s for s in hass.data.get(_SUBS, ()) if s.coord is c]:
+        s.connection.send_message(websocket_api.event_message(s.msg_id, {**_snapshot(c), "connected": False}))   # karta pokazuje "offline" do czasu powrotu
+        s.detach()
+
+
+@callback
+def _subs_attach(hass: HomeAssistant, entry_id: str) -> None:
+    c = hass.data[DOMAIN][entry_id]
+    for s in list(hass.data.get(_SUBS, ())):
+        if s.coord is None and (s.entry_id == entry_id or hass.config_entries.async_get_entry(s.entry_id) is None):   # ten sam wpis albo wpis usuniety i dodany od nowa
+            s.attach(c)
+            s.push()
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/devices"})
@@ -163,13 +211,19 @@ def ws_subscribe(hass, connection, msg):
         connection.send_error(msg["id"], "not_found", "Brak skonfigurowanego modułu")
         return
 
-    @callback
-    def push() -> None:
-        connection.send_message(websocket_api.event_message(msg["id"], _snapshot(c)))
+    sub = _Sub(connection, msg["id"], c.entry.entry_id)
+    subs = hass.data.setdefault(_SUBS, set())
+    subs.add(sub)
+    sub.attach(c)
 
-    connection.subscriptions[msg["id"]] = c.async_add_listener(push)
+    @callback
+    def unsubscribe() -> None:
+        subs.discard(sub)
+        sub.detach()
+
+    connection.subscriptions[msg["id"]] = unsubscribe
     connection.send_result(msg["id"])
-    push()
+    sub.push()
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/read", vol.Required("pids"): [_PID], vol.Optional("entry_id"): str})

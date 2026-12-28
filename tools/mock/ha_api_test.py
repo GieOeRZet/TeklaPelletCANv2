@@ -36,6 +36,7 @@ async def main():
             except api.TeklaError as e: ok(e.code == "not_writable", "live -> not_writable")
             al = await a.alarms(3); ok(al["count"] == 3 and len(al["alarms"]) == 3, "alarms")
             un = next(x for x in al["alarms"] if x["unconfirmed"]); r = await a.alarm_ack(un["n"]); ok(r["n"] == un["n"], "alarm_ack")
+            ok(await a.write("0x404E", 1) == 0 and (await a.alarms(3))["count"] == 0, "Wyczysc alarmy: rejestr wraca do 0, historia pusta")
             ok("fw" in await a.diag() and isinstance(await a.log(), list), "diag/log")
             a.token = "zly"
             try: await a.state(); ok(False, "zly token")

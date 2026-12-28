@@ -2,6 +2,18 @@
 
 Osobna linia wersji (plik `versions/ha`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## Niewydane
+
+Po aktualizacji potrzebny restart HA.
+
+- **Zmiana nazw dwóch encji** (identyfikatory zostają): `0x404E` „Dmuchawa z HALL” → „Wyczyść alarmy”, `0x299D` „HALL Activated” → „Dmuchawa z HALL”.
+- Karty pytają przed „Wyczyść alarmy”.
+- Otwarte karty działają dalej po przeładowaniu integracji (wcześniej zamierały na starych wartościach).
+- Gdy moduł działa, a kocioł milczy ok. 30 s, encje stają się niedostępne, a karty piszą „kocioł nie odpowiada - ostatnie wartości”.
+- Wartość zapisana z HA jest potem doczytywana z kotła, zamiast zostawać na stałe.
+- Zadana temperatura kotła widoczna także na postoju.
+- Koniec skoków temperatur o 10 razy dla encji spoza ekranów.
+
 ## 0.5.56 — kafle według faktycznej pracy, poprawki z audytu
 
 Po aktualizacji potrzebny restart HA. Moduł nie wymaga aktualizacji.

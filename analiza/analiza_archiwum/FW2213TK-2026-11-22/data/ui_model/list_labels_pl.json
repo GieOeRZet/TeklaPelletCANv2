@@ -1272,11 +1272,15 @@
      "pid": "0x3722",
      "how": "ekstrapolowany (ostatnia kotwica)"
     },
-    "25": {
-     "slot": 26,
+    "24": {
      "label_pl": "Dmuchawa z HALL",
+     "pid": "0x299D",
+     "how": "firmware_row_table.json (tekst wiersza z binarki wg PID)"
+    },
+    "25": {
+     "label_pl": "Wyczyść alarmy",
      "pid": "0x404E",
-     "how": "ekstrapolowany (ostatnia kotwica)"
+     "how": "firmware_row_table.json (tekst wiersza z binarki wg PID)"
     }
    }
   },
