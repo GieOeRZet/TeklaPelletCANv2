@@ -6,7 +6,7 @@
 
 ## Zacznij od tego
 
-1. **Sprawdź wersję modułu** (`fw` w *Połączenie* → atrybuty, albo w aplikacji w ekranie modułu). Wiele poprawek działa dopiero po aktualizacji firmware modułu - po wydaniu nowej wersji integracji lub aplikacji **zaktualizuj też moduł** (zob. uwagi „Moduł ESP: OTA zalecane” w [CHANGELOG](../CHANGELOG.md)).
+1. **Sprawdź wersję modułu** (`fw` w *Połączenie* → atrybuty, albo w aplikacji w ekranie modułu). Wiele poprawek działa dopiero po aktualizacji firmware modułu - po wydaniu nowej wersji integracji lub aplikacji **zaktualizuj też moduł** (changelogi: [moduł](../CHANGELOG_FIRMWARE.md), [aplikacja](../CHANGELOG_ANDROID.md), [HA](../CHANGELOG_HA.md)).
 2. Sprawdź dwa wskaźniki w HA: **Połączenie** (HA ↔ moduł) i **Kocioł (CAN)** (moduł ↔ kocioł). Pierwszy włączony i drugi wyłączony to inny problem niż oba wyłączone.
 3. Uruchom `pelletcan.probe` i obejrzyj wynik (czasy, błędy, dziennik).
 
@@ -16,9 +16,9 @@
 |---|---|
 | „Połączenie” = wyłączone, strona `http://<adres>/` się nie otwiera | moduł bez zasilania, poza zasięgiem Wi-Fi albo zmienił adres IP. Sprawdź listę DHCP routera; moduł ma stałą nazwę `teklapellet-<6 znaków MAC>.local`. Jeśli HA wykrył moduł po mDNS, adres zaktualizuje się sam |
 | Strona działa z komputera, ale nie z HA | firewall/VLAN między HA a modułem: zezwól na TCP 80 z HA do modułu |
-| Moduł nie łączy się z Wi-Fi po zmianie sieci | po ok. 40 s moduł wraca do poprzedniej sieci; po ponad 3 min bez Wi-Fi włącza awaryjny AP `TeklaPellet-<xxxxxx>` (strona serwisowa `http://192.168.4.1/`) |
+| Moduł nie łączy się z Wi-Fi po zmianie sieci | po ok. 40 s moduł wraca do poprzedniej sieci; po ponad 3 min bez Wi-Fi włącza awaryjny AP `TeklaPellet-<xxxxxx>` (portal modułu `http://192.168.4.1/`) |
 | Po ustawieniu stałego IP moduł „zniknął” | zmiana IP wymaga potwierdzenia z nowego adresu w 60 s; bez niego wraca do poprzednich ustawień. Zmieniono podsieć? Wpisz poprawną maskę i bramę |
-| Sporadyczne zrywanie | sygnał Wi-Fi (czujnik diagnostyczny „Sygnał Wi-Fi modułu” - włącz go w rejestrze encji), antena XIAO (firmware przełącza antenę zewnętrzną U.FL - sprawdź, czy jest podłączona), zasilanie |
+| Sporadyczne zrywanie | sygnał Wi-Fi (czujnik diagnostyczny „Sygnał Wi-Fi modułu” - włącz go w rejestrze encji), antena (firmware używa anteny wbudowanej w XIAO; zewnętrzna U.FL jest wyłączona), zasilanie |
 
 ## Kocioł nie odpowiada (CAN): `can_timeout`, `no_can`
 
@@ -27,7 +27,7 @@ Moduł działa, ale encja **Kocioł (CAN)** jest wyłączona albo zapisy kończ�
 1. Czy kocioł jest zasilony i sterownik działa?
 2. Okablowanie magistrali CAN (CANH/CANL), zasilanie MCP2515, kwarc zgodny z ustawieniem firmware (domyślnie 16 MHz), połączenia SPI - zob. [00_START.md](00_START.md#wymagania-sprzętowe).
 3. Prędkość magistrali: 125 kbit/s.
-4. Numer węzła modułu (domyślnie 95) **nie może** kolidować z innym urządzeniem na magistrali; wykrywanie konfliktu nie jest zaimplementowane.
+4. Numer węzła modułu (domyślnie 95) **nie może** kolidować z innym urządzeniem na magistrali; od firmware 0.5.52 diagnostyka modułu ma licznik `node_conflict` (więcej niż 0 = obce urządzenie z naszym numerem).
 5. `can_timeout` pojedynczo (np. przy zapisie) bywa chwilowy - spróbuj ponownie; stałe `can_timeout` = brak odpowiedzi kotła.
 6. Sprawdź `diag` w wyniku `probe` (wiek ostatniej odpowiedzi kotła) i dziennik modułu.
 
@@ -40,7 +40,7 @@ Starszy firmware kotła **nie zwraca części parametrów**. W takim przypadku:
 - w `probe` (pole `pids`) taki parametr zgłasza „nie odpowiada”;
 - niektóre ekrany (np. tlen, spaliny, obroty, pogoda, czas do czyszczenia rusztu) pojawiają się tylko, gdy kocioł podaje potrzebne dane lub konfiguracja ich wymaga.
 
-Siedem „ukrytych” parametrów serwisowych sprawdzonych na kotle nie odpowiada; dwa odpowiadają wartościami domyślnymi ([docs/STATUS.md](../STATUS.md)).
+Siedem „ukrytych” parametrów serwisowych sprawdzonych na kotle nie odpowiada; dwa odpowiadają wartościami domyślnymi (pomiar z 2026-12-03, przed aktualizacją firmware kotła).
 
 ## HA nie widzi modułu
 
@@ -48,7 +48,7 @@ Siedem „ukrytych” parametrów serwisowych sprawdzonych na kotle nie odpowiad
 - Integracja nie pojawia się w liście „Dodaj integrację”: po instalacji przez HACS **zrestartuj HA**.
 - „Niezgodna wersja API”: integracja i moduł mają różne wersje kontraktu - zaktualizuj oba.
 - „Moduł nie jest skonfigurowany”: wykonaj pierwszą konfigurację ([01_INSTALACJA_MODULU.md](01_INSTALACJA_MODULU.md#2-pierwsza-konfiguracja-wi-fi-i-hasło)).
-- „Moduł ma już 8 sparowanych klientów”: usuń nieużywanych na stronie serwisowej modułu.
+- „Moduł ma już 8 sparowanych klientów”: usuń nieużywanych w portalu modułu (*Moduł → Sparowani klienci*).
 - Po zmianie adresu IP modułu HA używa stałego ID, więc przy wykryciu mDNS wpis sam się poprawia; bez mDNS zmień adres przez ponowną konfigurację.
 - Token odwołany (np. po usunięciu klienta w module): HA poprosi o ponowne parowanie (reautoryzacja).
 
@@ -67,7 +67,7 @@ Komunikaty w kartach/aplikacji (po polsku) i ich znaczenie:
 | Komunikat (skrót) | Kod | Co zrobić |
 |---|---|---|
 | „Zapis jest wyłączony w konfiguracji integracji” | `read_only` (HA) | integracja sparowana jako *Tylko odczyt*; włącz zapis: *Rekonfiguruj → Zmień uprawnienie* |
-| „Moduł odrzucił zapis: token tylko do odczytu” | `read_only_client` | moduł odebrał tokenowi zapis; włącz zapis dla klienta na stronie serwisowej modułu lub sparuj ponownie |
+| „Moduł odrzucił zapis: token tylko do odczytu” | `read_only_client` | moduł odebrał tokenowi zapis; włącz zapis dla klienta w portalu modułu lub sparuj ponownie |
 | „Kocioł nie potwierdził zapisu (odczyt zwrotny różny…)” | `verify_failed` | kocioł nie przyjął wartości (np. odrzucił ją albo parametr chwilowo niedostępny). Odczytaj wartość w panelu kotła; powtórz; zgłoś wartości `sent`/`back` z komunikatu modułu, jeśli się powtarza |
 | „Kocioł nie odpowiedział (limit czasu CAN)” | `can_timeout` | zob. [wyżej](#kocioł-nie-odpowiada-can-can_timeout-no_can) |
 | „Moduł nie ma połączenia z kotłem (CAN)” | `no_can` | j.w. |
@@ -78,11 +78,12 @@ Komunikaty w kartach/aplikacji (po polsku) i ich znaczenie:
 | „Brak łączności z modułem” | `network` | zob. [Brak połączenia](#brak-połączenia-z-modułem) |
 | „Zbyt wiele prób” | `locked` (HTTP 429) | odczekaj minutę |
 
-Zapisy po wersji 0.5.28 nie zostały jeszcze potwierdzone przez właściciela na kotle. Jeśli zapis „nie działa”, zapisz dokładny komunikat i `sent`/`back` - to cenne dane.
+Zapis nastaw działa na prawdziwym kotle (moduł 0.5.53). W starszych wersjach pierwsza próba zapisu niczego nie zmieniała, a zegar i potwierdzanie alarmów najpewniej nie działały, więc najpierw zaktualizuj moduł. Jeśli zapis „nie działa”, zapisz dokładny komunikat i `sent`/`back` - to cenne dane.
 
 ## Aktualizacje
 
-- **`http_-1` / „Moduł nie ma internetu”** przy aktualizacji przez moduł: moduł w sieci IoT nie ma dostępu do GitHub. Użyj aktualizacji z HA (z hasłem urządzenia w opcjach), z aplikacji („Zaktualizuj moduł”) albo skryptu `tools/ota_upload.py` ([01_INSTALACJA_MODULU.md](01_INSTALACJA_MODULU.md#6-aktualizacje-firmware-ota)).
+- **`http_-1` / „Moduł nie ma internetu”** przy aktualizacji przez moduł: w obecnych wersjach (do 0.5.54) moduł nie potrafi sam pobrać wydania z GitHub, nawet gdy ma internet (znany błąd A1). Użyj aktualizacji z HA (z hasłem urządzenia w opcjach), z aplikacji („Zaktualizuj moduł”), pliku w portalu modułu albo skryptu `tools/ota_upload.py` ([01_INSTALACJA_MODULU.md](01_INSTALACJA_MODULU.md#6-aktualizacje-firmware-ota)).
+- **„Kocioł nie odpowiada - ostatnie wartości”** na karcie, „Kocioł nie odpowiada” w aplikacji: moduł działa, ale nie dostaje danych z magistrali. Zob. [wyżej](#kocioł-nie-odpowiada-can-can_timeout-no_can).
 - **„Nieprawidłowe hasło urządzenia w opcjach integracji”**: popraw hasło w *Opcjach*.
 - **Po OTA moduł wrócił do starej wersji**: nie wystartował zdrowo w 30 s (HTTP + CAN) - rollback zadziałał. Sprawdź dziennik modułu i spróbuj ponownie; w ostateczności USB + web installer.
 - **APK nie instaluje się „na wierzch”**: inny podpis niż poprzednia wersja - odinstaluj starą wersję ([04_ANDROID.md](04_ANDROID.md#instalacja-apk)).
@@ -92,7 +93,7 @@ Zapisy po wersji 0.5.28 nie zostały jeszcze potwierdzone przez właściciela na
 
 - **Zapomniane hasło urządzenia**: w aplikacji *Nie pamiętam hasła* + kod odzyskiwania + nowe hasło. Bez kodu odzyskiwania: ponowne wgranie firmware przez USB (kasuje konfigurację).
 - **Zbyt wiele błędnych prób**: blokada 1 minuta (5 prób/min na adres IP).
-- **Po zmianie hasła klienci dalej działają** (tokeny zostają) - tak ma być; odwołaj tokeny na stronie serwisowej, jeśli trzeba.
+- **Po zmianie hasła klienci dalej działają** (tokeny zostają) - tak ma być; odwołaj tokeny w portalu modułu, jeśli trzeba.
 
 ## Zgłoszenie błędu
 

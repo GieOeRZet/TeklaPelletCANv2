@@ -12,7 +12,7 @@ Pliki: 3485 (dokumentów: 652, pozostałych: 2833).
 | plik | tytuł | rozmiar |
 |---|---|---|
 | `CLAUDE.md` | TeklaPelletCANv2 - zasady pracy | 5 KB |
-| `README.md` | TeklaPelletCANv2 | 12 KB |
+| `README.md` | TeklaPelletCANv2 | 14 KB |
 
 ### `analiza/`
 
@@ -723,7 +723,7 @@ Pliki: 3485 (dokumentów: 652, pozostałych: 2833).
 
 | plik | tytuł | rozmiar |
 |---|---|---|
-| `AKTUALIZACJE.md` | Wersje i aktualizacje | 6 KB |
+| `AKTUALIZACJE.md` | Wersje i aktualizacje | 7 KB |
 | `ANDROID_ABSENT.md` | Android: ukrywanie parametrów nieobecnych w kotle | 4 KB |
 | `ANDROID_HOME_BASELINE.md` | Stan wyjściowy Pulpitu Androida (Modern Glass) — 2026-11-29 | 1 KB |
 | `ANDROID_MODERN_GLASS.md` | Android — Modern Glass / Home | 5 KB |
@@ -760,7 +760,7 @@ Pliki: 3485 (dokumentów: 652, pozostałych: 2833).
 | `PLAN_GRAF_FUNKCJONALNY_2026-12-17.md` | Plan: pełny graf funkcjonalny FW2213TK (wejście CAN → logika → wyjścia i parametry publikowane) | 6 KB |
 | `PROMPT_DLA_AGENTA.md` | Polecenie startowe dla agenta (do wklejenia) | 3 KB |
 | `PRZEWODNIK_PRACY.md` | Przewodnik pracy — jak ruszyć, jak szukać, jak sprawdzać, jak wydawać | 15 KB |
-| `README.md` | Dokumentacja PelletCAN | 4 KB |
+| `README.md` | Dokumentacja PelletCAN | 5 KB |
 | `RE_ALARMY_WARUNKI_2026-12-14.md` | RE: warunki wyzwalania alarmów (z kodu binarki FW2213TK) | 17 KB |
 | `RE_BINARKA_PELNA_FUNKCJE.md` | RE binarki pelnej: KATALOG FUNKCJI (etap 2) | 5 KB |
 | `RE_BINARKA_PELNA_MARTWE.md` | RE binarki pelnej: MARTWE I NIEUZYWANE (etap 4) | 10 KB |
@@ -815,14 +815,14 @@ Pliki: 3485 (dokumentów: 652, pozostałych: 2833).
 | plik | tytuł | rozmiar |
 |---|---|---|
 | `00_START.md` | 00. Start: co to jest PelletCAN | 7 KB |
-| `01_INSTALACJA_MODULU.md` | 01. Instalacja i uruchomienie modułu ESP | 12 KB |
-| `02_HOME_ASSISTANT.md` | 02. Integracja Home Assistant | 11 KB |
+| `01_INSTALACJA_MODULU.md` | 01. Instalacja i uruchomienie modułu ESP | 13 KB |
+| `02_HOME_ASSISTANT.md` | 02. Integracja Home Assistant | 12 KB |
 | `03_KARTY_HA.md` | 03. Karty Home Assistant: classic i modern | 10 KB |
-| `04_ANDROID.md` | 04. Aplikacja Android | 8 KB |
+| `04_ANDROID.md` | 04. Aplikacja Android | 9 KB |
 | `05_UZYTKOWANIE.md` | 05. Użytkowanie: jak obsługiwać kocioł | 8 KB |
 | `06_BEZPIECZENSTWO.md` | 06. Bezpieczeństwo | 8 KB |
-| `07_ROZWIAZYWANIE_PROBLEMOW.md` | 07. Rozwiązywanie problemów (FAQ) | 9 KB |
-| `08_ARCHITEKTURA.md` | 08. Architektura (dla dewelopera) | 13 KB |
+| `07_ROZWIAZYWANIE_PROBLEMOW.md` | 07. Rozwiązywanie problemów (FAQ) | 10 KB |
+| `08_ARCHITEKTURA.md` | 08. Architektura (dla dewelopera) | 14 KB |
 | `09_WYDANIA.md` | 09. Procedura wydania | 13 KB |
 | `10_RE_PANELU.md` | 10. Skąd dane: analiza panelu Estyma (RE) | 5 KB |
 | `11_SLOWNIK.md` | 11. Słownik pojęć | 6 KB |
@@ -889,7 +889,7 @@ Pliki: 3485 (dokumentów: 652, pozostałych: 2833).
 | plik | tytuł | rozmiar |
 |---|---|---|
 | `CMakeLists.txt` | gesty styl jednolinijkowcow: ostrzezenie misleading-indentation nie jest bledem | 418 B |
-| `README.md` | esp - firmware ESP32-C6 (XIAO) + MCP2515 | 3 KB |
+| `README.md` | esp: firmware modułu (XIAO ESP32-C6 + MCP2515) | 2 KB |
 
 ### `esp/components/mcp2515/`
 
@@ -913,7 +913,7 @@ Pliki: 3485 (dokumentów: 652, pozostałych: 2833).
 
 | plik | tytuł | rozmiar |
 |---|---|---|
-| `README.md` | Home Assistant: integracja PelletCAN + karty pelletcan-classic-card i pelletcan-modern-card | 4 KB |
+| `README.md` | Home Assistant: gdzie co jest | 1 KB |
 
 ### `tools/`
 
@@ -937,7 +937,7 @@ Pliki: 3485 (dokumentów: 652, pozostałych: 2833).
 
 | plik | tytuł | rozmiar |
 |---|---|---|
-| `README.md` | ui - klient WWW (czysty JS) i modele wspólne | 1 KB |
+| `README.md` | ui: modele wspólne klientów i portal WWW modułu | 802 B |
 
 ## Pozostałe pliki (dane, kod, grafiki): podsumowanie katalogów
 
@@ -1007,8 +1007,8 @@ Pliki: 3485 (dokumentów: 652, pozostałych: 2833).
 | `docs/zrzuty_karta_dev/re_edytory_2026-12-08` | 20 | 1372 KB | .png ×20 |
 | `docs/zrzuty_karta_dev/re_info_bufor_2026-12-08` | 18 | 2523 KB | .png ×18 |
 | `docs/zrzuty_karta_dev/warunkowe_widgety` | 17 | 793 KB | .png ×17 |
-| `docs/zrzuty_karta_modern` | 53 | 4141 KB | .png ×53 |
-| `docs/zrzuty_www_lite` | 9 | 657 KB | .png ×9 |
+| `docs/zrzuty_karta_modern` | 53 | 3488 KB | .png ×53 |
+| `docs/zrzuty_www_lite` | 9 | 3286 KB | .png ×9 |
 | `esp` | 2 | 1 KB | .csv ×1, .defaults ×1 |
 | `esp/components` | 20 | 176 KB | .hpp ×13, .inc ×4, .cpp ×2, .sh ×1 |
 | `esp/main` | 18 | 138 KB | .cpp ×8, .hpp ×8, .yml ×1, .gz ×1 |

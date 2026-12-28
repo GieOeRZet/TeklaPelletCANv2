@@ -32,7 +32,7 @@
 | **Web installer** | strona do wgrania firmware przez przeglądarkę (Web Serial, esptool-js) |
 | **mDNS / zeroconf** | wykrywanie modułu w sieci lokalnej (usługa `_teklapellet._tcp`) |
 | **BLE** | Bluetooth LE; używany tylko do pierwszej konfiguracji/awarii Wi-Fi |
-| **Strona serwisowa** | mała strona HTML modułu (`http://<adres>/`) do konfiguracji; nie jest interfejsem kotła |
+| **Portal WWW** | lekka strona w module (`http://<adres>/`): podgląd i nastawy kotła oraz ustawienia modułu; od firmware 0.5.52 zastępuje dawną **stronę serwisową** ([WWW_LITE.md](../WWW_LITE.md)) |
 | **Koordynator (HA)** | komponent integracji cyklicznie odpytujący moduł i rozsyłający dane encjom i kartom |
 | **Encja** | element HA (sensor, number, select, switch, update, binary_sensor) |
 | **Karta classic / modern** | karty Lovelace: `custom:pelletcan-classic-card` (1:1 z panelem) i `custom:pelletcan-modern-card` (Modern Glass) |

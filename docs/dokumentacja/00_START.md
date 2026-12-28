@@ -9,7 +9,7 @@
 
 PelletCAN to **dodatkowy moduł** (ESP32-C6 + kontroler CAN MCP2515) podłączany do magistrali CAN kotła na pellet ze sterownikiem **Estyma igneoTouch** (firmware panelu FW2213TK) oraz oprogramowanie, które pozwala podejrzeć i - jeśli właściciel na to pozwoli - zmieniać nastawy kotła:
 
-- **moduł ESP** - most między magistralą CAN kotła a siecią domową (REST + WebSocket, mDNS, mała strona serwisowa);
+- **moduł ESP** - most między magistralą CAN kotła a siecią domową (REST + WebSocket, mDNS) z lekkim [portalem WWW](../WWW_LITE.md) pod adresem modułu;
 - **integracja Home Assistant** (instalacja przez HACS) z dwiema kartami interfejsu: **classic** (wierna kopia ekranów panelu Estyma, 480x272) i **modern** (ta sama zawartość w wyglądzie „Modern Glass”);
 - **aplikacja Android** (Kotlin + Compose) z pulpitem, ekranami kotła, nastawami, alarmami i aktualizacjami.
 
@@ -60,21 +60,25 @@ Schemat okablowania i montażu sprzętowego nie jest częścią tej dokumentacji
 
 ## Co działa, a co nie
 
-Stan na wersję **0.5.45**. Pełny, aktualizowany stan i legenda: [docs/STATUS.md](../STATUS.md). Poniżej uproszczona wersja dla czytelnika dokumentacji.
+Stan na **2026-12-28**: moduł 0.5.54, integracja HA z kartami 0.5.58, aplikacja 0.5.59. Szczegóły i znane błędy: [AUDYT_3x3_2026-12-28.md](../AUDYT_3x3_2026-12-28.md), [ZNALEZISKA_2026-12-28.md](../ZNALEZISKA_2026-12-28.md).
 
-**Sprawdzone na prawdziwym kotle (właściciel, 2026-12-03):** odczyt wartości (około 70 na żywo, odświeżanie co 5 s), tożsamość modułu, parowanie tokenem z zapisem, historia alarmów (odczyt), diagnostyka, odczyt trybów pracy, parametrów i większości nastaw; OTA modułu przez skrypt (do wersji 0.5.29).
+**Sprawdzone na prawdziwym kotle:**
 
-**Skompilowane i sprawdzone w testach/emulatorze, ale NIESPRAWDZONE na kotle:**
+- odczyt wartości na żywo, historia alarmów (odczyt), diagnostyka, parowanie tokenem z zapisem;
+- zmiana nastaw (właściciel, moduł 0.5.53);
+- ustawienie zegara kotła z telefonu (odczyt po zmianie zgodny, moduł 0.5.53);
+- integracja HA na działającym Home Assistant.
 
-- zapisy po wersji 0.5.28: Test wyjść, tryb kotła/CWU/CO, włącznik kotła, „Podaj paliwo”, suwak paliwa;
-- potwierdzanie alarmów, zapis zegara kotła;
-- aktualizacja modułu z poziomu Home Assistanta i z aplikacji Android;
-- wykrywanie modułu przez mDNS w sieci IoT (zeroconf w HA);
-- zmiana Wi-Fi/IP z automatycznym cofnięciem, awaryjny AP, kanał BETA po HTTPS;
-- aplikacja Android z prawdziwym modułem po ostatnich zmianach (kompilacja i zrzuty z emulatora są w CI);
-- karty HA na żywym HA widziane przez właściciela tylko częściowo (ekran główny, Kocioł, Palnik, CO).
+**Sprawdzone tylko w testach lub emulatorze, NIEPOTWIERDZONE na kotle:**
 
-**Znane luki:** ekrany Kaskada i Magazyn (brak własnych danych w analizie panelu), edytor tekstu w ekranie Internet, zapis zegara z karty (tylko podgląd), klient Windows (nie rozpoczęty), interfejs WWW osadzony w ESP (nie ma - decyzja projektowa). Lista otwartych zadań: [docs/ZADANIA.md](../ZADANIA.md).
+- Test wyjść i „Podaj paliwo”;
+- potwierdzanie alarmów (poprawione w module 0.5.53; w starszych najpewniej nie działało);
+- portal WWW na prawdziwym module;
+- aktualizacja modułu z poziomu Home Assistanta;
+- wykrywanie modułu przez mDNS między sieciami (zeroconf w HA);
+- zmiana Wi-Fi/IP z automatycznym cofnięciem, awaryjny AP, kanał BETA.
+
+**Znane luki i błędy:** moduł nie potrafi sam pobrać aktualizacji z GitHub (błąd A1; wgrywaj z HA, z aplikacji albo z pliku), zapis zegara z kart HA (tylko podgląd; użyj aplikacji lub portalu), klient Windows (nie rozpoczęty). Pełna lista: [AUDYT_3x3, rozdz. 3](../AUDYT_3x3_2026-12-28.md).
 
 > **Uczciwa zasada tej dokumentacji:** jeśli coś nie zostało sprawdzone na sprzęcie, jest to napisane wprost. Nie zakładaj, że „skompilowane” znaczy „działa na kotle”.
 

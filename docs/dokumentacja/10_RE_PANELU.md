@@ -9,7 +9,7 @@ Producent nie udostępnia opisu protokołu ani menu panelu. Wszystko, co klienci
 1. **Plik firmware sterownika** (kopia właściciela, `analiza/FW2213TK_kopia.bin`) - wejście dla dekompilacji (Ghidra) i **emulacji**: firmware panelu uruchamiany offline w emulatorze, z możliwością „dotykania” ekranów, wpisywania PIN-ów i obserwacji ramek CAN, które panel wysyła i odbiera.
 2. **Dekompilacja i skany statyczne** - tablice parametrów, menu, teksty, bitmapy, listy nastaw.
 3. **Pomiary w emulatorze** (metodyka: kontrola bez akcji → akcja → powtórzenie; wynik zaliczany tylko, gdy zmiana ≠ 0 w akcji i = 0 w kontroli), opis w `analiza/NewEstyma/METODYKA_EMULATOR.md`.
-4. **Obserwacje z prawdziwego kotła** (odczyty z modułu) tam, gdzie je mamy - zob. [docs/STATUS.md](../STATUS.md).
+4. **Obserwacje z prawdziwego kotła** (odczyty z modułu) tam, gdzie je mamy - zob. [00_START.md](00_START.md#co-działa-a-co-nie).
 
 > **Nigdy nie wysyła się niczego do prawdziwego kotła z narzędzi RE.** Emulator jest odizolowany od magistrali.
 
@@ -42,7 +42,7 @@ Zasady procesu: model poprawia się **w `analiza/`** (narzędzia `analiza/tools/
 
 ## Znane luki analizy (OPEN)
 
-Stan na 2026-12-03 (analiza ok. 90% - [STATUS](../STATUS.md)): reakcja kotła na reset fabryczny i zmianę numeru zestawu (nie zapisujemy), część elementów Pulpitu za bramką poziomu, nazwa kotła w Informacjach, kilka parametrów bez ekranu, edytor tekstu (kursor/kasowanie), brak własnych inwentarzy ekranów Kaskada/Magazyn. Najnowsze wpisy: `analiza/NewEstyma/RAPORT_POSTEPU.md`, otwarte pozycje: `analiza/NewEstyma/BACKLOG.md`.
+Stan na 2026-12-28: reakcja kotła na reset fabryczny i zmianę numeru zestawu (nie zapisujemy), część elementów Pulpitu za bramką poziomu, nazwa kotła w Informacjach, kilka parametrów bez ekranu. Ekrany Kaskada i Magazyn oraz edytory tekstu zostały opisane 2026-12-08 (`docs/RE_UZUPELNIENIA_*`). Logika sterownika odczytana z kodu: `docs/RE_*_Z_KODU_2026-12-16.md`. Najnowsze wpisy: `analiza/NewEstyma/RAPORT_POSTEPU.md`, otwarte pozycje: `analiza/NewEstyma/BACKLOG.md`.
 
 ## Gdzie czytać dalej
 

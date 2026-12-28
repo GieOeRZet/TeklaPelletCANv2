@@ -30,7 +30,7 @@ Chronimy przede wszystkim **prawdziwy kocioł**: błędny zapis nastawy może wp
 
 - Klient paruje się hasłem raz i dostaje **stały token** (43 znaki, pokazany tylko raz; w module tylko SHA-256). Maks. 8 klientów.
 - Token ma jedno z dwóch uprawnień: **odczyt** (domyślnie) albo **odczyt i zapis**. Zapis tokenem tylko do odczytu → HTTP 403 `read_only_client`.
-- Sesja zalogowana hasłem (strona serwisowa) **nigdy** nie zapisuje do kotła.
+- Sesja zalogowana samym hasłem (portal WWW) **nigdy** nie zapisuje do kotła.
 - Uprawnienie można zmienić/odebrać po odblokowaniu serwisowym, działa natychmiast; usunięty token przestaje działać od razu.
 - **Home Assistant:** token żyje w konfiguracji integracji. Jeśli integracja ma zapis, **każdy użytkownik HA z dostępem do karty może zapisywać** (HA nie rozróżnia użytkowników na poziomie komend WebSocket tej integracji). Zabezpiecz konta HA i ogranicz widoczność kart.
 - **Poziomy PIN panelu** (1-3) i PIN deweloperski to **stała polityka klientów** w [data/access_levels.json](../../data/access_levels.json). Chronią przed przypadkowym wejściem w nastawy serwisowe; **nie są zabezpieczeniem sieciowym** (PIN-y są jawne w repozytorium z decyzji właściciela, 2026-11-29). PIN deweloperski odblokowuje tylko widoczność opcji BETA/OTA i niczego nie omija.
@@ -70,7 +70,8 @@ Dokumentacja tego projektu **nie podaje haseł ani adresów rejestrów** - szcze
 
 - brak TLS i parowania bez jawnego hasła (zadanie na przyszłość);
 - brak podpisu firmware (patrz wyżej);
-- brak wykrywania konfliktu węzła CAN (dwa urządzenia o tym samym numerze węzła);
+- konflikt węzła CAN (dwa urządzenia o tym samym numerze) jest tylko wykrywany biernie (licznik `node_conflict` w diagnostyce, od 0.5.52), moduł sam mu nie zapobiega;
+- reset fabryczny modułu może zostawić w pamięci dane Wi-Fi (znany błąd A4); przed oddaniem modułu komuś skasuj całą pamięć przez USB;
 - brak niezależnego audytu bezpieczeństwa; wszystkie punkty API są niesprawdzone na sprzęcie w całości ([API_ESP.md, pkt 14](../API_ESP.md));
 - moduł **nie jest** zabezpieczeniem kotła ani zamiennikiem sterownika.
 

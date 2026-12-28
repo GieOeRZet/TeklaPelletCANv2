@@ -6,17 +6,18 @@
 - **Podpis APK**: aby nowy APK instalował się „na wierzch”, wydania muszą być podpisane tym samym kluczem. Dodaj sekrety repo `ANDROID_KEYSTORE_B64` (plik `.jks` w base64), `ANDROID_KEYSTORE_PASS` (alias klucza: `tekla`). Bez nich APK jest podpisany kluczem debug (CI ostrzega) i trzeba odinstalować starą wersję. Najprościej: u siebie (Debian) uruchom `tools/android_keystore.sh` — tworzy klucz, ustawia oba sekrety przez `gh` i wypisuje hasło; **plik `.jks` i hasło zachowaj poza repo** (utrata = konieczność odinstalowania aplikacji przy kolejnej wersji). Klucza nigdy nie wkładaj do repo.
 
 ## Powiadomienia
-- **Aplikacja Android**: po starcie (po ok. 6 s) sprawdza GitHub (`releases/latest`) i pyta moduł (`GET /api/update`); jeśli jest nowsza wersja aplikacji lub firmware, pokazuje komunikat. Ekran *Ustawienia → Aktualizacje*: przycisk **Pobierz nową wersję aplikacji** (otwiera APK) i **Zaktualizuj moduł** (moduł sam pobiera i wgrywa firmware; wymaga tokenu z zapisem; po 30 s zdrowego startu wersja zostaje, inaczej automatyczny powrót).
+- **Aplikacja Android**: po starcie (po ok. 6 s) sprawdza GitHub (`releases/latest`) i pyta moduł (`GET /api/update`); jeśli jest nowsza wersja aplikacji lub firmware, pokazuje komunikat. Ekran *Ustawienia → Aktualizacje*: przycisk **Pobierz nową wersję aplikacji** (otwiera APK) i **Zaktualizuj moduł** (telefon pobiera firmware i wgrywa je do modułu; wymaga hasła urządzenia; po 30 s zdrowego startu wersja zostaje, inaczej automatyczny powrót).
 - **Home Assistant**: encja `update` „Firmware modułu” (powiadomienie w interfejsie HA; przycisk *Zainstaluj* przy trybie „odczyt i zapis”).
-- Moduł musi mieć dostęp do internetu (HTTPS do github.com). Bez internetu: pobierz plik i wgraj ręcznie (niżej).
+- Moduł **nie potrzebuje internetu**: wydania sprawdzają i pobierają HA oraz telefon. Samodzielne pobieranie przez moduł w obecnych wersjach (do 0.5.54) nie działa (`http_-1`, błąd A1 w `AUDYT_3x3_2026-12-28.md`).
 
 ## Jak zaktualizować moduł
 | Sposób | Kiedy |
 |---|---|
 | Aplikacja Android: „Zaktualizuj moduł” | **telefon pobiera plik z GitHub i wgrywa go do modułu** (moduł nie potrzebuje internetu; wymaga hasła urządzenia) |
-| Aplikacja / HA: „Niech moduł pobierze sam” | zwykła aktualizacja, moduł ma internet |
+| Home Assistant: encja „Firmware modułu” → *Zainstaluj* | HA pobiera plik i wgrywa go po sieci lokalnej (hasło urządzenia w opcjach integracji, token z zapisem) |
+| „Niech moduł pobierze sam” | nie używaj do czasu naprawy błędu A1 |
 | `tools/ota_upload.py` z Debiana/komputera | brak internetu w module, albo plik własny: `python3 tools/ota_upload.py --host IP --latest` (albo plik `tekla_pellet.bin`); pyta o hasło urządzenia |
-| Strona serwisowa modułu (`http://IP/`) → wgraj plik | j.w., z przeglądarki |
+| Portal modułu (`http://IP/`) → *Moduł → Aktualizacja* → plik `.bin` | j.w., z przeglądarki |
 | USB + web installer / `esptool` z `tekla_pellet_flash.bin` | pierwsze wgranie, moduł „ceglą”, zmiana układu partycji |
 
 ## Aktualizacja ze starego firmware PelletCAN v1 (bez kabla) — NAJPROŚCIEJ

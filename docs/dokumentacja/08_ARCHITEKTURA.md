@@ -8,7 +8,7 @@
 
 | Katalog | Zawartość |
 |---|---|
-| `esp/` | firmware ESP32-C6 (ESP-IDF 5.4); `main/` (REST/WS `web.cpp`, `bus.*` CAN, `auth.*`, `ota.*`, `net.*`, `ble.*`, strona serwisowa), `components/mcp2515/` (sterownik SPI), `components/tekla_core/` (rdzeń **testowalny natywnie**: ramki SDO, model, strażnik zapisu, live, JSON, tożsamość); tabele modelu są **generowane** (`tekla_core/gen/`) |
+| `esp/` | firmware ESP32-C6 (ESP-IDF 5.4); `main/` (REST/WS `web.cpp`, `bus.*` CAN, `auth.*`, `ota.*`, `net.*`, `ble.*`, portal WWW `portal.html.gz`), `components/mcp2515/` (sterownik SPI), `components/tekla_core/` (rdzeń **testowalny natywnie**: ramki SDO, model, strażnik zapisu, live, JSON, tożsamość); tabele modelu są **generowane** (`tekla_core/gen/`) |
 | `custom_components/pelletcan/` | integracja HA (config flow, koordynator, platformy, usługi, komendy WebSocket) i **karty** (`www/`) |
 | `android/` | aplikacja Kotlin + Compose (`app/src/main/java/pl/tekla/pellet/`) |
 | `data/` | produktowy model (`device_model.json`, `menu_rows.json`), `access_levels.json` |
@@ -20,7 +20,13 @@
 | `archiwum_v1/` | historia (poprzedni produkt PelletCAN v1), tylko do odczytu |
 | `ha/` | opis integracji (README) |
 
-Projekt jest **samodzielny**: nie korzysta z żadnych innych repozytoriów.
+Projekt jest **samodzielny**: do budowy nie potrzebuje żadnych innych repozytoriów. Rozwój odbywa się tylko tutaj, a CI publikuje gotowe wydania do trzech publicznych repozytoriów (kodu i dokumentacji komponentu nie zmienia się tam ręcznie; wyjątkiem są ich `README.md` i `img/`):
+
+| Repozytorium wydań | Zawartość | Co nadpisuje wydanie |
+|---|---|---|
+| [TeklaPelletCANv2_flash](https://github.com/GieOeRZet/TeklaPelletCANv2_flash) | firmware modułu | pliki wydania, `CHANGELOG.md` |
+| [TeklaPelletDROIDv2](https://github.com/GieOeRZet/TeklaPelletDROIDv2) | aplikacja (APK) | plik wydania, `CHANGELOG.md` |
+| [TeklaPelletHA_v2](https://github.com/GieOeRZet/TeklaPelletHA_v2) | integracja HA i **obie karty** (jedna paczka) | `custom_components/`, `hacs.json`, `CHANGELOG.md` |
 
 ## Przepływ danych
 
@@ -117,9 +123,10 @@ Workflow w `.github/workflows/`:
 
 | Plik | Uruchamia się | Co robi |
 |---|---|---|
-| `ci.yml` | push zmieniający kod/dane (filtr ścieżek; **zmiana samej dokumentacji nie uruchamia CI**), PR, ręcznie | host-tests (zgodność modelu, generatory, kompilacja Pythona, składnia kart, zgodność kopii, testy rdzenia), kompilacja ESP-IDF (esp32c6), kompilacja APK, zrzuty Androida z emulatora (commit „CI: zrzuty…” `[skip ci]` do `docs/zrzuty_android/`), publikacja wydania `beta` z gałęzi `beta` |
+| `ci.yml` | push zmieniający kod/dane (filtr ścieżek; **zmiana samej dokumentacji nie uruchamia CI**), PR, ręcznie | host-tests (zgodność modelu, generatory, kompilacja Pythona, składnia kart, zgodność kopii, testy rdzenia), kompilacja ESP-IDF (esp32c6), kompilacja APK, testy kart prawdziwą myszą, zrzuty Androida z emulatora (na gałąź `screenshots`) |
+| `beta.yml` | ręcznie | przedwydanie `beta` firmware w `TeklaPelletCANv2_flash` |
 | `release.yml` | push na `main` zmieniający `versions/*` (albo ręcznie, domyślnie dry run) | wydanie per komponent w repo publicznym: firmware → `…_flash`, Android → `DROIDv2`, HA → `HA_v2` (patrz [09_WYDANIA.md](09_WYDANIA.md)) |
-| `firmware-installer.yml` | push na `main` (i gałąź roboczą) zmieniający `esp/`, `tools/` lub `data/` (albo ręcznie) | buduje obraz do web installera i publikuje wydanie `installer-latest` |
+| `firmware-installer.yml` | push na `main` zmieniający `esp/`, `tools/` lub `data/` (albo ręcznie) | buduje obraz do web installera i publikuje wydanie `installer-latest` |
 | `pages-installer.yml` | zmiany w `web_installer/` | publikuje web installer na GitHub Pages |
 | `pages.yml` | ręcznie | podgląd lekkiego WWW z atrapą API |
 

@@ -83,7 +83,7 @@ Osobno (do czasu przeniesienia instalatora, [WEB_INSTALLER.md](../WEB_INSTALLER.
 
 ## Po wydaniu
 
-Powiadom właściciela, **co musi zrobić po swojej stronie** (restart HA, OTA modułu, nowy APK) i **czego nie sprawdzono** (zapisy na kotle). Zaktualizuj [docs/STATUS.md](../STATUS.md), jeśli zmienił się stan weryfikacji.
+Powiadom właściciela, **co musi zrobić po swojej stronie** (restart HA, OTA modułu, nowy APK) i **czego nie sprawdzono** (zapisy na kotle). Zaktualizuj tabelę *Status* w [README](../../README.md#status) i [00_START.md](00_START.md#co-działa-a-co-nie), jeśli zmieniły się wersje lub stan weryfikacji. Po zmianie wyglądu kart, aplikacji lub portalu odśwież też zrzuty: `docs/zrzuty_karta_modern/` (`tools/card_dev/modern_shot.js`), `docs/zrzuty_www_lite/` (`ui/lite/e2e.js --shots`) oraz `img/` w repozytoriach wydań (CI ich nie nadpisuje).
 
 ## Kanał BETA
 

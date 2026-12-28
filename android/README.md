@@ -1,18 +1,25 @@
 # Aplikacja Android (Kotlin + Jetpack Compose)
 
-Natywna aplikacja (bez WebView), grafiki panelu wbudowane w `app/src/main/assets/ic/` (niezależna od sieci). Ten sam model ekranów co strona WWW: `assets/app.json` i `assets/model.min.json` są **kopiami** `ui/gen/*` (CI sprawdza zgodność; kopiuj po `python3 tools/gen_app_model.py`).
+Natywna aplikacja (bez WebView), na telefonie jako **TeklaPellet**. minSdk 26 (Android 8.0), targetSdk 34. Rozmawia z modułem PelletCAN w sieci lokalnej (REST, [kontrakt](../docs/API_ESP.md)).
+
+- **Instrukcja użytkownika:** [docs/dokumentacja/04_ANDROID.md](../docs/dokumentacja/04_ANDROID.md)
+- **Gotowe APK:** [TeklaPelletDROIDv2, wydania](https://github.com/GieOeRZet/TeklaPelletDROIDv2/releases/latest)
+- **Zrzuty ekranu:** gałąź [`screenshots`](https://github.com/GieOeRZet/teklapelletcanv2/tree/screenshots) (robi je CI z emulatora w trybie demo)
+- **Zmiany:** [CHANGELOG_ANDROID.md](../docs/CHANGELOG_ANDROID.md)
+
+## Dane w `app/src/main/assets/`
+
+`app.json` i `model.min.json` to **kopie** z `ui/gen/`, a `access_levels.json` kopia z `data/`. Nie edytuj ich tutaj: popraw źródło, uruchom generator (`tools/gen_app_model.py`) i skopiuj; CI sprawdza zgodność. `ic/` to grafiki panelu, `tabele_nastaw.json` to tabele nastaw kotłów Tekla ([opis](../docs/TABELE_NASTAW.md)).
 
 ## Tryby
-- **Demo (domyślny)**: dane przykładowe + cykl pracy palnika; Konfiguracja kotła (obwody, CWU, bufor, solary, kaskada, magazyn) zmienia menu i ekrany jak w oryginale. PIN-y demo: 1111/2222/3333.
-- **ESP**: Ustawienia aplikacji → adres + hasło urządzenia (jeszcze **nie** parowanie tokenem); dane przez REST (`/api/state` co 1 s), zapisy przez `PUT /api/param/{pid}` (tryb „pełna kontrola” + PIN). Docelowo: parowanie hasłem raz → stały token, wiele urządzeń, mDNS (`../docs/ZADANIA.md` pkt 1-2).
 
-## Ekrany
-Pulpit, Kocioł, Palnik, Ogrzewanie 1–4, Woda, Bufor, Solary, Magazyn, Kaskada (zależnie od konfiguracji), Nastawy (listy z tabel panelu), Konfiguracja, Harmonogramy (24 h × 7 dni), Alarmy, Informacje, Statystyki, Sieć, Test wyjść (podgląd), Ustawienia aplikacji.
-
-## Status (uczciwie)
-- Kompilacja: tylko w CI (`android-build`); lokalnie brak SDK. **Nie uruchamiane na telefonie.**
-- Nie ma jeszcze: parowania tokenem, listy wielu urządzeń, wykrywania mDNS, dostosowania ekranu modułu do odblokowania serwisowego (`POST /api/service/unlock`), odcisku palca. Jest PIN aplikacji i ekran modułu w starym wzorcu.
-- Zapis harmonogramów nie był sprawdzony na prawdziwym kotle.
+- **Demo** (domyślny po instalacji): dane przykładowe, bez połączenia z kotłem.
+- **Moduł**: parowanie hasłem urządzenia (raz), potem stały token z prawem odczytu albo odczytu i zapisu. Można sparować kilka modułów, wykrywać je w sieci (mDNS) i skonfigurować nowy przez Bluetooth.
 
 ## Budowa
-`cd android && gradle assembleDebug` (Gradle 8.9, JDK 17, Android SDK 34). APK jest artefaktem CI (`tekla-android-debug`).
+
+`cd android && gradle assembleDebug` (Gradle 8.9, JDK 17, Android SDK 34). W CI robi to zadanie `android-build`; wydanie z podpisem opisuje [09_WYDANIA.md](../docs/dokumentacja/09_WYDANIA.md).
+
+## Stan
+
+Na prawdziwym module i kotle potwierdzono zmianę nastaw i ustawienie zegara (2026-12-28). Test wyjść, „Podaj paliwo” i potwierdzanie alarmów nie są potwierdzone. Znane błędy: [AUDYT_3x3_2026-12-28.md](../docs/AUDYT_3x3_2026-12-28.md).
