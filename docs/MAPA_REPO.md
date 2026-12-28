@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3484 (dokumentów: 651, pozostałych: 2833).
+Pliki: 3485 (dokumentów: 652, pozostałych: 2833).
 
 ## Dokumenty (.md, .txt)
 
@@ -728,7 +728,7 @@ Pliki: 3484 (dokumentów: 651, pozostałych: 2833).
 | `ANDROID_HOME_BASELINE.md` | Stan wyjściowy Pulpitu Androida (Modern Glass) — 2026-11-29 | 1 KB |
 | `ANDROID_MODERN_GLASS.md` | Android — Modern Glass / Home | 5 KB |
 | `ANDROID_ZGODNOSC_RE.md` | Aplikacja Android: zgodnosc z panelem Estyma FW2213TK (RE) | 16 KB |
-| `API_ESP.md` | API modułu ESP (REST + WebSocket) - referencja zgodna z kodem | 29 KB |
+| `API_ESP.md` | API modułu ESP (REST + WebSocket) - referencja zgodna z kodem | 30 KB |
 | `AUDYT_3x3_2026-12-28.md` | Audyt 3×3 całego projektu (2026-12-28) | 22 KB |
 | `AUDYT_ANDROID_OPTYMALIZACJA_2026-12-24.md` | Aplikacja Android: optymalizacja i braki — 2026-12-24 | 7 KB |
 | `AUDYT_APP_HA_2026-12-22.md` | Audyt aplikacji Android i integracji HA — 2026-12-22 | 2 KB |
@@ -737,8 +737,8 @@ Pliki: 3484 (dokumentów: 651, pozostałych: 2833).
 | `BINARKA_JAK_OTWORZYC.md` | Binarka FW2213TK: jak ją otworzyć (instrukcja minimalna dla agenta) | 2 KB |
 | `CHANGELOG.md` | Changelog - indeks i historia wspolna (do 0.5.47) | 75 KB |
 | `CHANGELOG_ANDROID.md` | Changelog - aplikacja Android (TeklaPelletDROIDv2) | 7 KB |
-| `CHANGELOG_FIRMWARE.md` | Changelog - firmware modulu (TeklaPelletCANv2_flash) | 5 KB |
-| `CHANGELOG_HA.md` | Changelog - integracja HA i karty (TeklaPelletHA_v2) | 9 KB |
+| `CHANGELOG_FIRMWARE.md` | Changelog - firmware modulu (TeklaPelletCANv2_flash) | 6 KB |
+| `CHANGELOG_HA.md` | Changelog - integracja HA i karty (TeklaPelletHA_v2) | 10 KB |
 | `DANE_MODEL_ZMIANY_2026-12-08.md` | Dane modelu: zmiany z RE 2026-12-08 i specyfikacja dla kart oraz Androida | 10 KB |
 | `ENCJE_HA_POKRYCIE.md` | Integracja HA — pokrycie encjami względem panelu Estyma (przegląd 2026-12-03, wersja 0.5.37) | 3 KB |
 | `ESP_API_V2.md` | ESP_API_V2 - specyfikacja (WERSJA ROBOCZA do akceptacji przez wlasciciela) | 15 KB |
@@ -793,6 +793,7 @@ Pliki: 3484 (dokumentów: 651, pozostałych: 2833).
 | `ZADANIA.md` | Zadania (priorytety) — aktualizacja 2026-12-03 | 6 KB |
 | `ZGLOSZENIA_WLASCICIELA.md` | Zgłoszenia właściciela do poprawy (zbierane, 2026-11-30) | 2 KB |
 | `ZMIANA_NAZW_PELLETCAN.md` | Zmiana nazw: TeklaPelletCANv2 -> PelletCAN (Home Assistant) | 4 KB |
+| `ZNALEZISKA_2026-12-28.md` | Znaleziska z przeglądu całego projektu (2026-12-28) | 2 KB |
 
 ### `docs/archiwum/`
 
@@ -993,7 +994,7 @@ Pliki: 3484 (dokumentów: 651, pozostałych: 2833).
 | `archiwum_v1/web/img` | 194 | 1038 KB | .png ×190, .webp ×3, .svg ×1 |
 | `archiwum_v1/web/js` | 7 | 123 KB | .js ×7 |
 | `archiwum_v1/web/test` | 8 | 71 KB | .js ×5, .html ×1, .py ×1, .json ×1 |
-| `custom_components/pelletcan` | 442 | 2106 KB | .png ×394, .json ×26, .py ×15, .woff2 ×2 |
+| `custom_components/pelletcan` | 442 | 2107 KB | .png ×394, .json ×26, .py ×15, .woff2 ×2 |
 | `data` | 7 | 702 KB | .json ×7 |
 | `docs` | 1 | 852 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
@@ -1013,7 +1014,7 @@ Pliki: 3484 (dokumentów: 651, pozostałych: 2833).
 | `esp/main` | 18 | 138 KB | .cpp ×8, .hpp ×8, .yml ×1, .gz ×1 |
 | `tools` | 24 | 138 KB | .py ×19, .sh ×4, .yml ×1 |
 | `tools/bg_base` | 3 | 31 KB | .webp ×2, .png ×1 |
-| `tools/card_dev` | 63 | 173 KB | .json ×28, .js ×22, .py ×11, .html ×2 |
+| `tools/card_dev` | 63 | 175 KB | .json ×28, .js ×22, .py ×11, .html ×2 |
 | `tools/mock` | 6 | 54 KB | .js ×2, .json ×2, (bez) ×1, .py ×1 |
 | `tools/test` | 4 | 19 KB | .py ×3, .js ×1 |
 | `ui/assets` | 156 | 259 KB | .png ×156 |

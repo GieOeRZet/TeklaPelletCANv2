@@ -2,6 +2,11 @@
 
 Osobna linia wersji (plik `versions/firmware`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.54 — „Wyczyść alarmy” wysyłane raz
+
+- „Wyczyść alarmy” (`0x404E`) nie jest wysyłane drugi raz, gdy kocioł nie potwierdzi wykonania w ok. 1,5 s.
+- Nazwa sieci Wi-Fi o długości 32 znaków i klucz 64-znakowy nie są już obcinane o ostatni znak.
+
 ## 0.5.53 — zapis do kotła, zegar i potwierdzanie alarmów
 
 - **Zapis do kotła od razu właściwą ramką** (standardowy SDO `0x2F/0x2B/0x23` wg typu parametru). Wcześniej pierwsza próba niczego nie zapisywała i nastawa zmieniała się dopiero przy powtórce, ok. 0,5 s później.

@@ -31,7 +31,7 @@ spec = {
   "magistrala": "CAN 125 kbit/s, CANopen",
   "wezly": {"kociol": 4, "modul_esp_domyslny": 95},
   "sdo_odczyt": {"id_zapytania": "0x600+wezel (kociol: 0x604)", "dane": "40 idx_lo idx_hi 01 00 00 00 00", "id_odpowiedzi": "0x580+wezel (0x584)", "odpowiedz": "4 bajty danych; stan wyjscia = mlodszy bajt"},
-  "sdo_zapis": {"dane": "42 idx_lo idx_hi 01 <u32 little endian>", "uwaga": "tylko PID z panel_write; kodowanie w pids.items[pid].panel_write.encoding; zawsze odczyt zwrotny"},
+  "sdo_zapis": {"dane": "2F (u8/s8) | 2B (u16/s16) | 23 (u32/s32), potem idx_lo idx_hi 01 <wartosc little endian, reszta zer>", "uwaga": "nie uzywac 42 (dla sterownika to odczyt, niczego nie zapisuje); tylko PID z panel_write; kodowanie w pids.items[pid].panel_write.encoding; zawsze odczyt zwrotny"},
   "tozsamosc_wezla": {"heartbeat_nmt_ms": 1000, "sdo": ["0x1000", "0x1008", "0x100A", "0x1018"]},
   "sprzet_modulu": {"plytka": "Seeed XIAO ESP32-C6", "kontroler_can": "MCP2515 16 MHz, SPI 1 MHz", "piny": {"SCK": 19, "MISO": 20, "MOSI": 18, "CS": 17, "INT": None}, "antena": {"przelacznik_GPIO": 3, "zewnetrzna_GPIO": 14}},
  },
