@@ -133,7 +133,7 @@ Przeczytane: `docs/KLUCZE_ZAMIAST_PID.md`, `docs/API_ESP.md` 6a, `custom_compone
 | `system.unnamed_16` | `system.remote_changes_enable` |
 
 - **Jednostki:** uzupełnione °C przy temperaturach bez jednostki, `C` → `°C`, kg przy sumie paliwa; usunięte °C z przełącznika `bufor.is_automatic_top_temperature`.
-- **Test porównawczy „numer czy nazwa”** (CI `host-tests`): `test_core.cpp` dla wszystkich 655 kluczy sprawdza, że ta sama wartość surowa daje tę samą wartość, zestaw „na żywo” zgadza się z kluczem, a zapis po numerze i po nazwie daje identyczną ramkę CAN albo identyczną odmowę. `tools/test_klucze.py` porównuje skalę klucza z przeliczeniami, które Android, portal, karta classic i katalog HA robią dziś same.
+- **Test porównawczy „numer czy nazwa”** (CI `host-tests`): `test_core.cpp` dla wszystkich 655 kluczy sprawdza, że ta sama wartość surowa daje tę samą wartość, zestaw „na żywo” zgadza się z kluczem, a zapis po numerze i po nazwie daje identyczną ramkę CAN albo identyczną odmowę. `tools/test_klucze.py` porównywał skalę klucza z przeliczeniami, które klienci robili sami (od etapu 4: patrz sekcja 12).
 - **Znana różnica:** `LK_D10` (0x226D, 0x3706, 0x3710) czyta u16 ze znakiem, a klucz bez znaku; różni się dopiero powyżej 3276,7, czyli poza realnym zakresem mocy, spalania i czasu.
 - **Bez znaczenia ustalonego (zostają `system.unnamed_NN`):** 0x3713, 0x3714, 0x372D, 0x372E (tylko skala), 0x3742-0x3746.
 - **Audyt A7:** gdy kocioł milczy ponad 5 s, `/api/params` i `/api/p` nie robią odczytów blokujących; poller w tle pyta dalej i sam wykrywa powrót kotła.
@@ -145,4 +145,20 @@ Przeczytane: `docs/KLUCZE_ZAMIAST_PID.md`, `docs/API_ESP.md` 6a, `custom_compone
 - **Migracja (`async_migrate_entry`, wpis 1 → 2):** zmienia `unique_id` w rejestrze encji; `entity_id`, nazwy i historia zostają. Działa bez modułu, odporna na przerwanie.
 - **Cofnięcie wersji:** 0.5.58 i starsze nie znają wpisu w wersji 2, więc HA go nie uruchamia (`MIGRATION_ERROR`) i **nic nie usuwa** z rejestru. Praca na starej wersji wymaga przywrócenia kopii HA.
 - **Testy (prawdziwy rdzeń HA, CI `ha-tests`):** `ha_stale_test.py` (moduł nowy, ze słownikiem v1 i bez kluczy; zmiana firmware w locie; opcje i zapis), `ha_migracja_test.py` (268 encji z wersji 0.5.58 → nowa → 0.5.58 → nowa: te same encje, wartości i dane dla kart; tryb odczytu i zapisu).
-- **Niesprawdzone:** na HA właściciela i z prawdziwym modułem.
+- **Sprawdzone u właściciela 2026-12-28:** 21 z 21 encji, te same `entity_id`, historia ciągła, bez błędów w logu.
+
+## 11. Etap 3: karty HA (2026-12-28, wydane w HA 0.5.60)
+- **Karty classic i modern** używają tylko nazw, w kodzie i w danych (`www/app.json`, `model.json`, `model.min.json`, `rules.json`). Pola `pid`/`pids` w danych zachowały nazwę, ale zawierają klucze. Obwody: `inst(key, n)` zamienia `co1.*` na `co{n}.*`; koniec z dodawaniem do numerów.
+- **Dane** robi `tools/gen_client_data.py` z `ui/gen/` (tam numery zostają jako postać pośrednia do etapu 5); `--check` w CI.
+- **WebSocket HA:** `subscribe` z `names: true`, `read` z `keys`, `write` z `key`. Stare formy z numerami zostają dla kart zapamiętanych przez przeglądarkę; stary moduł obsługuje integracja (`keymap.json`).
+- **Przeliczenia usunięte** (`DISPLAY_FACTOR`, `k` w regułach): wartości po nazwie są w jednostkach z ekranu. Przy okazji znikają dwa błędy: w karcie modern średni tlen w Statystykach był 10 razy za duży, a temperatury solarów 2 i 3 z prawdziwego modułu były pokazywane w dziesiątych stopnia.
+- **Porównanie starych i nowych kart** (tekst i bitmapy, po 30 ekranów na scenariusz, 9 scenariuszy): jedyna różnica to poprawiony średni tlen w karcie modern.
+
+## 12. Etap 4: portal WWW i Android (2026-12-28, wydane w firmware 0.5.56 i Androidzie 0.5.60)
+- **Portal** jest wkompilowany w firmware, więc zawsze zna ten sam słownik co moduł: tylko `/api/v`, `/api/p`, WS z `fmt: keys`, bez obsługi numerów. `tools/build_lite.py` wkłada dane pod nazwami.
+- **Android:** cała aplikacja (ekrany, model, tryb demo, pamięć ostatnich wartości) działa na nazwach. Numery zna tylko `KeyMap` w `Source.kt` (`assets/keymap.json`), dla modułów z inną wersją słownika (firmware do 0.5.54). Wybór: `identity.keys` równe wersji w `keymap.json`, sprawdzane przy połączeniu i po każdej przerwie. Zapamiętane wartości ze starszej aplikacji (po numerach) są pomijane do pierwszego połączenia.
+- **Usunięte przeliczenia:** `DC_PIDS`, `DISPLAY_FACTOR`, tlen / 100. „Brak danych” czujnika (surowo 20022) to po nazwie 2002,2 (`Ui.noSensor`).
+- **Zrzuty CI:** `--es inject` i `--es absent` przyjmują nazwy, a wartości w jednostkach z ekranu (`co1.temp_measured=85`).
+- **Porównanie starej i nowej aplikacji** (Robolectric, tekst 24 ekranów w 3 scenariuszach, także na poziomie 3): 0 różnic. Odczyt wszystkich 655 parametrów z atrapy modułu ze słownikiem 2 i 1: te same wartości; przy słowniku 2 aplikacja nie wysyła ani jednego numeru. Portal: 138 widoków, 0 różnic.
+- **CI:** `tools/test_klucze.py` pilnuje, że w kodzie i danych klientów nie ma numerów, a każda użyta nazwa jest w słowniku.
+- **Niesprawdzone:** z prawdziwym modułem i na telefonie właściciela.

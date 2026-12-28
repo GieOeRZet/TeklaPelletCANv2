@@ -33,7 +33,7 @@ interface DataSource {
     val boilerOk: StateFlow<Boolean>
     val level: StateFlow<Int>
     val fullMode: StateFlow<Boolean>
-    /** PID uznane przez modul za nieobecne w kotle (np. starszy firmware kotla): pole "absent" z GET /api/params. Tylko w pamieci (nie zapisywane), aktualizowane przy kazdym odczycie; starszy modul bez pola = zawsze puste. */
+    /** Parametry uznane przez modul za nieobecne w kotle (np. starszy firmware kotla): pole "absent" odpowiedzi. Tylko w pamieci (nie zapisywane), aktualizowane przy kazdym odczycie; starszy modul bez pola = zawsze puste. */
     val absent: StateFlow<Set<String>>
     suspend fun read(pids: List<String>): Map<String, Double>
     suspend fun write(pid: String, v: Double): String?            // null = OK, inaczej komunikat bledu
@@ -54,7 +54,7 @@ interface DataSource {
     suspend fun setClientWrite(i: Int, write: Boolean): String?   // uprawnienie zapisu tokenu klienta (odblokowanie serwisowe)
     suspend fun setDeviceName(name: String): String?
     suspend fun setRecovery(code: String): String?
-    suspend fun syncClockNow(): String?                          // reczne ustawienie zegara kotla z telefonu (zapis 0x372F/0x2165; wymaga tokenu z zapisem)
+    suspend fun syncClockNow(): String?                          // reczne ustawienie zegara kotla z telefonu (wymaga tokenu z zapisem)
     suspend fun devUnlock(password: String): String?            // konto DEV (osobne haslo modulu) - opcje BETA/OTA
     suspend fun fwUpdateInfo(): Triple<String, String, Boolean>?   // (wersja modulu, ostatnie wydanie, dostepna aktualizacja)
     suspend fun fwUpdateStart(): String?                           // modul sam pobiera wydanie (wymaga tokenu z zapisem); null = rozpoczeto
@@ -70,8 +70,6 @@ interface DataSource {
     fun close()
 }
 
-private fun fmtPid(p: String) = normPid(p)
-
 /** Demo: dane przykladowe + cykl pracy palnika (jak serwer-atrapa WWW). Konfiguracja kotla (obwody, CWU, bufor...) jest edytowalna i zmienia menu. */
 class DemoSource(private val model: AppModel, private val scope: CoroutineScope) : DataSource {
     override val isDemo = true
@@ -82,15 +80,14 @@ class DemoSource(private val model: AppModel, private val scope: CoroutineScope)
     override val boilerOk = MutableStateFlow(true)
     override val level = MutableStateFlow(BoilerAccess.level())
     override val fullMode = MutableStateFlow(true)
-    override val absent = MutableStateFlow<Set<String>>(Ctl.injectedAbsent)   // demo: symulacja przez --es absent "0x400C,0x372A" (zrzuty CI)
+    override val absent = MutableStateFlow<Set<String>>(Ctl.injectedAbsent)   // demo: symulacja przez --es absent "nazwa,nazwa" (zrzuty CI)
     private var tick = Ctl.startTick
     private var job: Job? = null
 
     init {
         for (rows in model.lists.values) for (r in rows) if (r.pid != null) { store[r.pid] = r.def * model.scale(r.pid); if (r.text) CoName.partPids(r.pid).forEach { store.putIfAbsent(it, 0.0) } }
         store.putAll(model.demoValues); store.putAll(model.demoConfig)
-        for (p in DC_PIDS) store[p]?.let { store[p] = it * 10.0 }   // demo odtwarza odpowiedz modulu na /api/params: te PID-y sa SUROWE w dC (RE: T1-T3 Bufora, slave Kaskady); app.json niesie degC
-        store["0x2002"] = 2.0   // demo: program kotla = Harmonogram
+        store["kociol.program"] = 2.0   // demo: program kotla = Harmonogram
         for (c in model.circuits) for (p in c.pids) store[p] = model.defaultMask.toDouble()
         publish()
         job = scope.launch { while (isActive) { delay(1000); tick++; publish() } }
@@ -100,17 +97,17 @@ class DemoSource(private val model: AppModel, private val scope: CoroutineScope)
         val m = HashMap(store); m.keys.removeAll(absent.value); if (Ctl.freeze) { m.putAll(Ctl.injected); _values.value = m; return }
         val ph = (tick / 8) % 8; val bs = intArrayOf(0, 1, 2, 5, 5, 6, 7, 0)[ph]; val run = bs in 1..8
         fun w(a: Double, b: Double) = Math.round((a + sin(tick / 6.0) * b) * 10) / 10.0
-        m["0x2007"] = bs.toDouble(); m["0x2001"] = w(62.0, 3.0); m["0x4000"] = w(41.0, 1.0); m["0x4001"] = w(48.0, 2.0); m["0x2110"] = w(53.0, 1.0)
-        m["0x4005"] = if (run) 30.0 else 0.0; m["0x3706"] = if (run) 5.2 else 0.0; m["0x3710"] = if (run) 1.4 else 0.0; m["0x2250"] = if (run) 100.0 else 0.0
-        m["0x226C"] = if (run) 31.0 else 0.0; m["0x299C"] = if (run) 52.0 else 0.0
-        m["0x2254"] = if (run) 1.0 else 0.0; m["0x2251"] = if (run && tick % 6 < 3) 1.0 else 0.0
-        m["0x2252"] = if (bs == 1 || bs == 5) 1.0 else 0.0; m["0x2253"] = if (bs == 1) 1.0 else 0.0; m["0x2276"] = if (bs == 7) 1.0 else 0.0
-        m["0x22B9"] = if (ph == 2) 2.0 else if (ph == 5) 1.0 else 0.0
+        m["palnik.state"] = bs.toDouble(); m["kociol.temp"] = w(62.0, 3.0); m["kociol.return_temp"] = w(41.0, 1.0); m["co1.temp_measured"] = w(48.0, 2.0); m["cwu.measured_temperature"] = w(53.0, 1.0)
+        m["palnik.power"] = if (run) 30.0 else 0.0; m["palnik.current_burner_power"] = if (run) 5.2 else 0.0; m["palnik.fuel_consumption"] = if (run) 1.4 else 0.0; m["palnik.brightness"] = if (run) 100.0 else 0.0
+        m["palnik.feeder_temperature"] = if (run) 31.0 else 0.0; m["palnik.blower_rpm"] = if (run) 52.0 else 0.0
+        m["palnik.blower"] = if (run) 1.0 else 0.0; m["palnik.storage_feeder"] = if (run && tick % 6 < 3) 1.0 else 0.0
+        m["palnik.burner_feeder"] = if (bs == 1 || bs == 5) 1.0 else 0.0; m["palnik.igniter"] = if (bs == 1) 1.0 else 0.0; m["palnik.grate_move_indicator"] = if (bs == 7) 1.0 else 0.0
+        m["co1.mixer_state"] = if (ph == 2) 2.0 else if (ph == 5) 1.0 else 0.0
         m.putAll(Ctl.injected); m.keys.removeAll(absent.value); _values.value = m
     }
 
-    override suspend fun read(pids: List<String>): Map<String, Double> = pids.filter { fmtPid(it) !in absent.value }.mapNotNull { p -> store[fmtPid(p)]?.let { fmtPid(p) to it } }.toMap()
-    override suspend fun write(pid: String, v: Double): String? { store[fmtPid(pid)] = v; publish(); return null }
+    override suspend fun read(pids: List<String>): Map<String, Double> = pids.filter { it !in absent.value }.mapNotNull { p -> store[p]?.let { p to it } }.toMap()
+    override suspend fun write(pid: String, v: Double): String? { store[pid] = v; publish(); return null }
     override suspend fun alarms() = listOf(AlarmRow(1, 12, "Przykładowy alarm (dane demo)", "potwierdzony"))
     override suspend fun alarmAck(n: Int): String? = null
     override suspend fun network() = listOf(NodeRow(4, "Kocioł", "pracuje"), NodeRow(95, "TeklaPellet (ten moduł)", "pracuje"))
@@ -148,7 +145,7 @@ val ERR = mapOf(
     "blocked" to "Parametr zablokowany (poza listami panelu).",
     "out_of_range" to "Wartość poza zakresem.",
     "not_writable" to "Parametr tylko do odczytu.",
-    "unknown_pid" to "Nieznany parametr.",
+    "unknown_pid" to "Nieznany parametr.", "unknown_key" to "Nieznany parametr.",
     "no_encoding" to "Zapis tego parametru nie jest obsługiwany.",
     "bad_password" to "Błędne hasło.",
     "locked" to "Zbyt wiele prób - spróbuj za chwilę.",
@@ -157,9 +154,21 @@ val ERR = mapOf(
     "unauthorized" to "Sesja wygasła - połącz ponownie.", "read_only_client" to "Ten telefon jest sparowany tylko do odczytu.", "dev_locked" to "Konto DEV zablokowane - podaj hasło DEV.",
 )
 
-private const val BOILER_SET = "0x2003"
+private const val BOILER_SET = "kociol.set_manual_temp"
 private const val WRITTEN_TTL = 60_000L
 const val OFFLINE_MSG = "Moduł jest offline – zmiana niemożliwa. Pokazuję ostatnie znane wartości."
+
+/** Slownik nazw parametrow (assets/keymap.json: nazwa -> [numer rejestru, dzielnik surowej wartosci z /api/params]); jedyne miejsce z numerami.
+ *  Sluzy wylacznie modulom z inna wersja slownika niz aplikacja (firmware do 0.5.54); znika razem z obsluga numerow (etap 5, docs/KLUCZE_ZAMIAST_PID.md). */
+private object KeyMap {
+    private val o = JSONObject(Ctl.ctx.assets.open("keymap.json").bufferedReader().use { it.readText() })
+    val version: Int = o.getInt("version")
+    private val num = HashMap<String, String>(); private val div = HashMap<String, Double>(); private val name = HashMap<String, String>()
+    init { val k = o.getJSONObject("keys"); for (key in k.keys()) { val e = k.getJSONArray(key); val p = e.getString(0); num[key] = p; div[key] = e.getDouble(1); name[p.uppercase()] = key } }
+    fun pid(key: String): String? = num[key]
+    fun key(pid: String): String? = name[pid.uppercase()]
+    fun fromParams(key: String, v: Double): Double = v / (div[key] ?: 1.0)
+}
 
 /** Urzadzenie ESP: REST (docs/API_ESP.md). Autoryzacja tokenem klienta (POST /api/pair, raz). Dane na zywo przez odpytywanie /api/state co 1 s; ostatnie znane wartosci sa zapamietywane
  *  (modul offline = widac ostatni stan, a proba zmiany daje komunikat). */
@@ -174,7 +183,7 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
     override val boilerOk = MutableStateFlow(true)
     private var canFails = 0; private var nextInfo = 0L; private var nextSet = 0L
     private var fresh = false   // false = _values moze zawierac wartosci z pamieci telefonu albo sprzed utraty polaczenia
-    private val written = java.util.concurrent.ConcurrentHashMap<String, Long>()   // zapisany PID -> czas; spoza /api/state wygasa po WRITTEN_TTL (nie wisi zamrozony)
+    private val written = java.util.concurrent.ConcurrentHashMap<String, Long>()   // zapisany parametr -> czas; spoza zestawu na zywo wygasa po WRITTEN_TTL (nie wisi zamrozony)
     override val level = MutableStateFlow(0)
     override val fullMode = MutableStateFlow(true)
     private val _absent = MutableStateFlow<Set<String>>(emptySet())   // tylko w pamieci: po aktualizacji firmware kotla parametry maja wrocic
@@ -214,7 +223,7 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
     private var authNotified = false
     /** null = zrobione/nie trzeba; inaczej komunikat. Automat (force=false) koryguje zegar tylko przy roznicy > 2 min; reczny (force=true) zawsze. */
     private suspend fun syncPhoneTime(force: Boolean): String? {
-        val now = System.currentTimeMillis(); val phone = (now + java.util.TimeZone.getDefault().getOffset(now)) / 1000L   // zegar kotla NIE zna strefy: timestamp = czas LOKALNY zapisany jak UTC (RE PASS 62; odczyt 0x2165 z kotla 2026-12-22 = czas lokalny). Wyslanie UTC cofaloby zegar i harmonogramy o 1-2 h
+        val now = System.currentTimeMillis(); val phone = (now + java.util.TimeZone.getDefault().getOffset(now)) / 1000L   // zegar kotla NIE zna strefy: timestamp = czas LOKALNY zapisany jak UTC (RE PASS 62; odczyt system.compatibility_timestamp z kotla 2026-12-22 = czas lokalny). Wyslanie UTC cofaloby zegar i harmonogramy o 1-2 h
         val j = call("GET", "/api/time"); val boiler = j.optLong("boiler_timestamp", 0L)
         if (!force && boiler > 0L && kotlin.math.abs(phone - boiler) <= 120L) return null
         val p = call("POST", "/api/time", JSONObject().put("epoch", phone))
@@ -259,40 +268,50 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
     override suspend fun betaStatus(): Pair<Int, String>? { val j = call("GET", "/api/dev/beta/status"); return if (j.optBoolean("ok")) j.optInt("state") to j.optString("msg") else null }
 
     private var pollFails = 0
+    /** Zapytania po nazwach tylko przy DOKLADNIE tej samej wersji slownika (1 = stare nazwy i skale); null = jeszcze nie sprawdzono (po kazdej przerwie pytamy od nowa, bo modul mogl dostac inny firmware). */
+    @Volatile private var byName: Boolean? = null
+    private suspend fun names(): Boolean = byName ?: call("GET", "/api/identity").let { i -> if (i.optBoolean("ok")) (i.optInt("keys") == KeyMap.version).also { byName = it } else false }
+    /** Odczyt jednej paczki: wartosci pod nazwami w jednostkach z ekranu + parametry nieobecne w kotle (null = starszy modul bez pola "absent"). */
+    private suspend fun fetch(keys: List<String>): Pair<Map<String, Double>, Set<String>?>? {
+        val n = names()
+        val j = call("GET", if (n) "/api/p?keys=" + keys.joinToString(",") else "/api/params?pids=" + keys.mapNotNull { KeyMap.pid(it) }.joinToString(","))
+        val v = j.optJSONObject("values") ?: return null
+        val got = HashMap<String, Double>(); for (k in v.keys()) { if (n) got[k] = v.getDouble(k) else KeyMap.key(k)?.let { got[it] = KeyMap.fromParams(it, v.getDouble(k)) } }
+        return got to j.optJSONArray("absent")?.strs()?.mapNotNull { if (n) it else KeyMap.key(it) }?.toSet()
+    }
     private suspend fun poll(): Boolean {
-        val j = call("GET", "/api/state?all=1")   // REST: bez all=1 modul zwraca tylko zestaw podstawowy (CO/CWU/paliwo = "--")
-        if (!j.optBoolean("ok")) { if (++pollFails >= 2 || j.optString("code") == "unauthorized") { connected.value = false; fresh = false }   // pojedynczy nieudany odczyt to jeszcze nie offline
+        val n = names()
+        val j = call("GET", if (n) "/api/v" else "/api/state?all=1")   // po numerach: bez all=1 modul zwraca tylko zestaw podstawowy (CO/CWU/paliwo = "--"); wartosci sa juz przeliczone (inaczej niz w /api/params)
+        if (!j.optBoolean("ok")) { byName = null; if (++pollFails >= 2 || j.optString("code") == "unauthorized") { connected.value = false; fresh = false }   // pojedynczy nieudany odczyt to jeszcze nie offline
             if (j.optString("code") == "unauthorized" && !authNotified) { authNotified = true; Ctl.notify("Moduł odwołał to połączenie - sparuj go ponownie w Ustawieniach.") }; return false }
         pollFails = 0; connected.value = true; fullMode.value = true; val v = j.optJSONObject("v") ?: return true
-        val now = System.currentTimeMillis(); val got = HashMap<String, Double>(); for (k in v.keys()) got[normPid(k)] = v.getDouble(k)
+        val now = System.currentTimeMillis(); val got = HashMap<String, Double>(); for (k in v.keys()) { if (n) got[k] = v.getDouble(k) else KeyMap.key(k)?.let { got[it] = v.getDouble(k) } }
         val m = HashMap(_values.value)
         if (!fresh) { fresh = true; m.keys.retainAll { it in got || written.containsKey(it) || it == BOILER_SET } }   // po (ponownym) polaczeniu: wartosci, ktorych modul nie podaje, nie udaja biezacych
         for ((p, t) in written.entries.toList()) if (now - t > WRITTEN_TTL) { written.remove(p); if (p !in got && p != BOILER_SET) m.remove(p) }
         m.putAll(got)
         if (BOILER_SET !in got && now >= nextSet) { nextSet = now + 15000   // zadana reczna kotla (pokazywana na postoju) nie nalezy do zestawu "na zywo"
-            val o = call("GET", "/api/params?pids=$BOILER_SET").optJSONObject("values"); if (o != null) for (k in o.keys()) if (normPid(k) == BOILER_SET) m[BOILER_SET] = o.getDouble(k) }
+            fetch(listOf(BOILER_SET))?.first?.get(BOILER_SET)?.let { m[BOILER_SET] = it } }
         _values.value = m
         if (now >= nextInfo) { val i = call("GET", "/api/info")   // stan magistrali CAN co 15 s; dwa kolejne odczyty bez kotla = komunikat
             if (i.has("can")) { canFails = if (i.optString("can") == "ok") 0 else canFails + 1; boilerOk.value = canFails < 2 }
             nextInfo = now + (if (canFails == 1) 5000 else 15000) }
-        if (_absent.value.isNotEmpty()) _absent.value = _absent.value - m.keys   // PID, ktory dostal wartosc, wraca do list
+        if (_absent.value.isNotEmpty()) _absent.value = _absent.value - m.keys   // parametr, ktory dostal wartosc, wraca do list
         
         return true
     }
     override suspend fun read(pids: List<String>): Map<String, Double> {
         Ctl.awaitVisible(); val out = HashMap<String, Double>()
-        for (chunk in pids.chunked(12)) {
-            val j = call("GET", "/api/params?pids=" + chunk.joinToString(",")); val v = j.optJSONObject("values") ?: continue
-            val got = HashSet<String>(); for (k in v.keys()) { out[normPid(k)] = v.getDouble(k); got += normPid(k) }
-            val ab = j.optJSONArray("absent")   // brak pola (starszy modul) = zachowanie bez zmian; PID bez wartosci i bez wpisu w absent = jeszcze nie odczytany (PENDING)
-            if (ab != null) { val a = HashSet<String>(); for (i in 0 until ab.length()) a += normPid(ab.optString(i)); _absent.value = (_absent.value - chunk.map { normPid(it) }.toSet()) + (a - got) }
+        for (chunk in pids.chunked(12)) {   // 12 nazw po maks. 63 znaki miesci sie w limicie zapytania modulu
+            val (got, ab) = fetch(chunk) ?: continue; out.putAll(got)
+            if (ab != null) _absent.value = (_absent.value - chunk.toSet()) + (ab - got.keys)   // brak pola (starszy modul) = zachowanie bez zmian; parametr bez wartosci i bez wpisu w absent = jeszcze nie odczytany (PENDING)
         }
         return out
     }
     override suspend fun write(pid: String, v: Double): String? {
         offline()?.let { return it }
-        val j = call("PUT", "/api/param/" + fmtPid(pid), JSONObject().put("value", v)); if (!j.optBoolean("ok")) return err(j)
-        written[fmtPid(pid)] = System.currentTimeMillis(); _values.value = HashMap(_values.value).also { it[fmtPid(pid)] = j.optDouble("v", v) }; return null
+        val j = call("PUT", if (names()) "/api/p/$pid" else "/api/param/" + (KeyMap.pid(pid) ?: return ERR["unknown_key"]), JSONObject().put("value", v)); if (!j.optBoolean("ok")) return err(j)
+        written[pid] = System.currentTimeMillis(); _values.value = HashMap(_values.value).also { it[pid] = j.optDouble("v", v) }; return null
     }
 
     override suspend fun alarms(): List<AlarmRow>? = Ctl.awaitVisible().let { call("GET", "/api/alarms?n=8") }.takeIf { it.optBoolean("ok") }?.optJSONArray("alarms")?.objs()?.map {

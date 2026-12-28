@@ -204,12 +204,12 @@ fun GlassHomeHeader(ui: Ui, connected: Boolean, boilerOk: Boolean) {
     ) {
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) { ErgieLogo(Modifier.height(28.dp).aspectRatio(600f / 118f)) }
         // Wskazniki Pulpitu wg RE (home_indicators.json, uzupelnienia_edytory_progi.json; MEASURED + STRONG), stylem aplikacji (bitmapy panelu 156/153-155 jako male ikony):
-        // "reset wymagany" bm156 gdy 0x3728 != 0; WiFi kotla wg 0x373D (0 ukryta, 1 laczenie, 2 gotowa) i sygnalu 0x373C (<33 -> bm155, 33..65 -> bm154, >=66 -> bm153).
-        // Wiersz czujnika radiowego (0x3505 == 2, 0x3725/0x3724/0x3726) nie ma w aplikacji odpowiednika na Pulpicie (brak elementu "temperatura zewn."), nie dodawany.
+        // "reset wymagany" bm156 gdy system.is_reset_required != 0; WiFi kotla wg system.wifi_connection_state (0 ukryta, 1 laczenie, 2 gotowa) i sygnalu system.wifi_signal_strength (<33 -> bm155, 33..65 -> bm154, >=66 -> bm153).
+        // Wiersz czujnika radiowego (konfiguracja.outside_temperature_sensor_configuration == 2, konfiguracja.out_temp_radio_sensor_signal/konfiguracja.out_temp_radio_sensor_batt_volt/konfiguracja.out_temp_radio_sensor_time_since_last_rec) nie ma w aplikacji odpowiednika na Pulpicie (brak elementu "temperatura zewn."), nie dodawany.
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (!ui.gone("0x3728") && (ui.n("0x3728") ?: 0.0) != 0.0) Ic(156, 20.dp)
-            val wifiState = if (ui.gone("0x373D")) 0 else (ui.n("0x373D") ?: 0.0).toInt()
-            if (wifiState != 0) Ic(wifiIconRe(wifiState, (ui.n("0x373C") ?: 0.0).toInt()), 22.dp, Modifier.alpha(if (wifiState == 1) .55f else 1f))
+            if (!ui.gone("system.is_reset_required") && (ui.n("system.is_reset_required") ?: 0.0) != 0.0) Ic(156, 20.dp)
+            val wifiState = if (ui.gone("system.wifi_connection_state")) 0 else (ui.n("system.wifi_connection_state") ?: 0.0).toInt()
+            if (wifiState != 0) Ic(wifiIconRe(wifiState, (ui.n("system.wifi_signal_strength") ?: 0.0).toInt()), 22.dp, Modifier.alpha(if (wifiState == 1) .55f else 1f))
             Box(Modifier.size(9.dp).clip(CircleShape).background(if (connected && boilerOk) t.activeGreen else t.alarm))
             Text(if (!connected) "Brak połączenia" else if (!boilerOk) "Kocioł nie odpowiada" else "Połączono", color = t.textSecondary, fontSize = 12.sp, maxLines = 1, softWrap = false)
         }
@@ -349,12 +349,12 @@ private fun GlassHomeModuleGrid(
 @Composable
 private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
     val t = LocalTeklaGlassTheme.current
-    val temp = ui.n("0x2001")
-    val state = ui.n("0x2007")?.toInt() ?: 0
+    val temp = ui.n("kociol.temp")
+    val state = ui.n("palnik.state")?.toInt() ?: 0
     val running = state in 1..8
-    val kw = ui.n("0x3706") ?: 0.0   // moc palnika [kW] (panel: moc[kW] = 0x3706); wczesniej blednie 0x4005 w %
-    val burn = ui.n("0x3710") ?: 0.0
-    val image = ui.m.boilerImages[ui.n("0x370A")?.toInt() ?: 2] ?: 12
+    val kw = ui.n("palnik.current_burner_power") ?: 0.0   // moc palnika [kW] (panel: moc[kW] = palnik.current_burner_power); wczesniej blednie palnik.power w %
+    val burn = ui.n("palnik.fuel_consumption") ?: 0.0
+    val image = ui.m.boilerImages[ui.n("kociol.image_selector")?.toInt() ?: 2] ?: 12
 
     GlassSurface(modifier.clickable { ui.go("kociol") }) {
         Column(Modifier.fillMaxSize()) {
@@ -372,7 +372,7 @@ private fun GlassBoilerCard(ui: Ui, modifier: Modifier = Modifier) {
                             Box(Modifier.size(10.dp).clip(CircleShape).background(if (state == 10) stCol else if (running) t.activeGreen else t.idleLed))
                             Text(ui.m.statusTables["burner"]?.getOrNull(state)?.takeIf { it.isNotBlank() } ?: "Wyłączony", color = stCol, fontSize = 20.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)   // nazwa stanu palnika wg tabeli panelu
                         }
-                        Text("${f1(kw, 1)} kW · ${f1(burn, 1)} kg/h", color = t.textSecondary, fontSize = 13.sp, maxLines = 1, softWrap = false, modifier = Modifier.padding(top = 2.dp))   // moc palnika 0x3706, zuzycie 0x3710
+                        Text("${f1(kw, 1)} kW · ${f1(burn, 1)} kg/h", color = t.textSecondary, fontSize = 13.sp, maxLines = 1, softWrap = false, modifier = Modifier.padding(top = 2.dp))   // moc palnika palnik.current_burner_power, zuzycie palnik.fuel_consumption
                     }
                 }
             }
@@ -417,9 +417,9 @@ private fun GlassModuleTile(ui: Ui, m: GlassModule, modifier: Modifier, click: (
             // common orange light trapped under the glass.
             val iconTint = t.textSecondary
             if (m.id == "fuel") {
-                val fuel = ui.n("0x3601") ?: 0.0
-                val cap = ui.n("0x3600") ?: 0.0
-                val empty = FuelRe.reserve(ui.n("0x3602"), fuel, ui.n("0x3603"))   // RE: rezerwa = 0x3602 != 0 (FuelRe)
+                val fuel = ui.n("statystyki.how_much_fuel_left_in_tank") ?: 0.0
+                val cap = ui.n("konfiguracja.tank_capacity") ?: 0.0
+                val empty = FuelRe.reserve(ui.n("magazyn.is_fuel_reserve"), fuel, ui.n("konfiguracja.fuel_reserve"))   // RE: rezerwa = magazyn.is_fuel_reserve != 0 (FuelRe)
                 val level = FuelRe.level(fuel, cap, empty)   // RE: px = floor(29*floor(100*kg/cap)/100)
                 HopperIcon(level, empty, 38.dp, 44.dp)
             } else GlassGlyphIcon(m.glyph, 38.dp, iconTint)
@@ -555,12 +555,12 @@ private fun glassModules(ui: Ui): List<GlassModule> {
     // Demo configuration is the authoritative module visibility source; live values remain the value source.
     fun cfg(pid: String): Double? = if (demo && !Ctl.injected.containsKey(pid)) ui.m.demoConfig[pid] else v[pid]   // wstrzykniete (CI) wartosci maja pierwszenstwo
     val out = mutableListOf<GlassModule>()
-    val co = (cfg("0x2105") ?: 0.0).toInt()
+    val co = (cfg("konfiguracja.heating_configuration") ?: 0.0).toInt()
     val coSpecs = listOf(
-        Triple("co1", "CO1", arrayOf("0x4001", "0x22F5", "0x2064")),
-        Triple("co2", "CO2", arrayOf("0x4002", "0x22F6", "0x2065")),
-        Triple("co3", "CO3", arrayOf("0x4003", "0x22F7", "0x2066")),
-        Triple("co4", "CO4", arrayOf("0x4004", "0x22F8", "0x2067"))
+        Triple("co1", "CO1", arrayOf("co1.temp_measured", "co1.needed_temp", "co1.program")),
+        Triple("co2", "CO2", arrayOf("co2.temp_measured", "co2.needed_temp", "co2.program")),
+        Triple("co3", "CO3", arrayOf("co3.temp_measured", "co3.needed_temp", "co3.program")),
+        Triple("co4", "CO4", arrayOf("co4.temp_measured", "co4.needed_temp", "co4.program"))
     )
     for (i in 0 until co.coerceIn(0, 4)) {
         val spec = coSpecs[i]
@@ -574,12 +574,12 @@ private fun glassModules(ui: Ui): List<GlassModule> {
             accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0))
         )
     }
-    if ((cfg("0x2106") ?: 0.0) != 0.0) out += GlassModule("cwu", "CWU", GlassGlyph.Water, "0x2110", "0x201A", active = (v["0x2014"] ?: 0.0) > 0, accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0)))
-    out += GlassModule("fuel", "Paliwo", GlassGlyph.Fuel, "0x3601", null, secondPid = "0x3600", secondLabel = "pojemność", accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0)))
-    if ((demo && !Ctl.injected.containsKey("0x2107")) || (cfg("0x2107") ?: 0.0) != 0.0) out += GlassModule("bufor", "Bufor", GlassGlyph.Buffer, "0x2112", null, secondPid = "0x2113", secondLabel = "dół", accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0)))
-    if ((demo && !Ctl.injected.containsKey("0x2108")) || (cfg("0x2108") ?: 0.0) != 0.0) out += GlassModule("solary", "Solary", GlassGlyph.Solar, "0x2109", null, secondPid = "0x2101", secondLabel = "moc", accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0)))
-    if ((cfg("0x350C") ?: 0.0) != 0.0) out += GlassModule("kaskada", "Kaskada", GlassGlyph.Cascade, null, null, accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0)))
-    if ((cfg("0x3525") ?: 0.0) != 0.0) out += GlassModule("magazyn", "Magazyn paliwa", GlassGlyph.Warehouse, null, null, accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0)))
+    if ((cfg("konfiguracja.hot_water_configuration") ?: 0.0) != 0.0) out += GlassModule("cwu", "CWU", GlassGlyph.Water, "cwu.measured_temperature", "cwu.result_temperature", active = (v["cwu.program"] ?: 0.0) > 0, accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0)))
+    out += GlassModule("fuel", "Paliwo", GlassGlyph.Fuel, "statystyki.how_much_fuel_left_in_tank", null, secondPid = "konfiguracja.tank_capacity", secondLabel = "pojemność", accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0)))
+    if ((demo && !Ctl.injected.containsKey("konfiguracja.buffer_configuration")) || (cfg("konfiguracja.buffer_configuration") ?: 0.0) != 0.0) out += GlassModule("bufor", "Bufor", GlassGlyph.Buffer, "bufor.top_measured_temperature", null, secondPid = "bufor.bottom_measured_temperature", secondLabel = "dół", accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0)))
+    if ((demo && !Ctl.injected.containsKey("konfiguracja.solar_configuration")) || (cfg("konfiguracja.solar_configuration") ?: 0.0) != 0.0) out += GlassModule("solary", "Solary", GlassGlyph.Solar, "solary.temperature_1", null, secondPid = "solary.power", secondLabel = "moc", accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0)))
+    if ((cfg("konfiguracja.is_this_device_cascade_master") ?: 0.0) != 0.0) out += GlassModule("kaskada", "Kaskada", GlassGlyph.Cascade, null, null, accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0)))
+    if ((cfg("konfiguracja.additional_fuel_storage") ?: 0.0) != 0.0) out += GlassModule("magazyn", "Magazyn paliwa", GlassGlyph.Warehouse, null, null, accent = (if (Pal.dark) Color(0xFF8AB4F8) else Color(0xFF1F7AA0)))
     return out
 }
 
@@ -588,12 +588,12 @@ fun GlassBottomBar(ui: Ui, screen: String, modifier: Modifier = Modifier) {
     val t = LocalTeklaGlassTheme.current
     val scope = rememberCoroutineScope()
     val v = ui.v
-    val co = (v["0x2105"] ?: 0.0).toInt()
+    val co = (v["konfiguracja.heating_configuration"] ?: 0.0).toInt()
     val tabs = buildList {
         add(Triple("home", "Pulpit", 0))
         add(Triple("kociol", "Kocioł", 1))
         if (co >= 1) add(Triple("co1", "CO", 2))
-        if ((v["0x2106"] ?: 0.0) != 0.0) add(Triple("cwu", "CWU", 3))
+        if ((v["konfiguracja.hot_water_configuration"] ?: 0.0) != 0.0) add(Triple("cwu", "CWU", 3))
         add(Triple("power", "Power", 4))
         add(Triple("more", "Menu", 5))
     }.take(6)
@@ -615,7 +615,7 @@ fun GlassBottomBar(ui: Ui, screen: String, modifier: Modifier = Modifier) {
                         1 -> SimpleHomeGlyph("boiler", 25.dp, if (selected) t.accent else t.textSecondary)
                         2 -> GlassGlyphIcon(GlassGlyph.Heating, 25.dp, if (selected) t.accent else t.textSecondary)
                         3 -> GlassGlyphIcon(GlassGlyph.Water, 25.dp, if (selected) t.accent else t.textSecondary)
-                        4 -> SimpleHomeGlyph("power", 25.dp, if ((v["0x2005"] ?: 0.0) > 0) t.activeGreen else t.alarm)
+                        4 -> SimpleHomeGlyph("power", 25.dp, if ((v["kociol.on_off"] ?: 0.0) > 0) t.activeGreen else t.alarm)
                         5 -> SimpleHomeGlyph("menu", 25.dp, if (selected) t.accent else t.textSecondary)
                     }
                     Text(title, color = if (selected) t.accent else t.textSecondary, fontSize = 10.sp, maxLines = 1)

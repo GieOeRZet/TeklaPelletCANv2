@@ -52,7 +52,7 @@ KODY = {"10": ("Bio Compact 10kW", None), "18": ("Bio Compact 18kW", "Draco Bio 
   "500": ("Draco Bio D 50kW", "Draco D Bio 50"), "1550": ("Draco Bio Lux 15kW", "Draco D Bio 15"), "1220": ("Draco Bio Lux 22kW", "Draco D Bio 22"), "1300": ("Draco Bio Lux 30kW", "Draco D Bio 30")}
 def build():
     out = dict(zrodlo="Tekla, 'Tabele nastaw kotlow serii BIO', 02/2025, str. 6-14 (PDF teklakotly.pl; przepisane recznie, sprawdzone iloczynem czas*kg/h)",
-               procedura="Wazenie paliwa przy kotle OFF: podawanie 600 s (10 min), zwazyc paliwo [kg] i pomnozyc x6 = test wydajnosci [kg/h]; z tabeli odczytac 'Wyliczony czas podawania' [s] i wpisac w Podawanie max (kociol: Palnik/Serwis/Podawanie max, rejestr 0x2257, zapis w 0.1 s). Tabele przyjeto dla peletu 6 mm.",
+               procedura="Wazenie paliwa przy kotle OFF: podawanie 600 s (10 min), zwazyc paliwo [kg] i pomnozyc x6 = test wydajnosci [kg/h]; z tabeli odczytac 'Wyliczony czas podawania' [s] i wpisac w Podawanie max (kociol: Palnik/Serwis/Podawanie max, parametr palnik.max_feeding, zapis w 0.1 s). Tabele przyjeto dla peletu 6 mm.",
                kody_kotla={k: dict(nazwa=v[0], model=v[1]) for k, v in KODY.items()}, grupy=[])
     warn = []
     for gname, ms in G:

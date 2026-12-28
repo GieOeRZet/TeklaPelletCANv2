@@ -11,8 +11,8 @@ const CARDS = [
     const open = async q => { const p = await b.newPage({ viewport: { width: C.vp[0], height: C.vp[1] } }); p.on('pageerror', e => { console.log('PAGEERROR', e.message); fail++; }); await p.goto(C.url + '?s=chart&w=' + C.vp[0] + q); await p.waitForTimeout(1500); return p; };
     const rowsTxt = p => p.evaluate(sel => [...document.getElementById('c').shadowRoot.querySelectorAll(sel)].map(e => e.textContent.replace(/\s+/g, ' ').trim()), C.rows);
     const click = async (p, sel, i = 0, fx = 0.5) => { const pt = await p.evaluate(([sel, i, fx]) => { const e = [...document.getElementById('c').shadowRoot.querySelectorAll(sel)][i]; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.x + r.width * fx, r.y + r.height / 2]; }, [sel, i, fx]); await p.mouse.click(pt[0], pt[1]); await p.waitForTimeout(300); };
-    const calls = p => p.evaluate(() => CALLS.filter(c => c.type.endsWith('/write')).map(c => c.pid + '=' + c.value));
-    for (const [scr, label, pids, vals] of [['palnik:nastawy', 'Moc dmuchawy modulacja', ['0x2261', '0x2262', '0x2263', '0x2264', '0x2265'], [30, 38, 48, 54, 61]], ['kociol:nastawy', 'Wentylator wspomagaj', ['0x2268', '0x226E', '0x226F', '0x2275', '0x227A'], [20, 30, 40, 50, 60]]]) {
+    const calls = p => p.evaluate(() => CALLS.filter(c => c.type.endsWith('/write')).map(c => c.key + '=' + c.value));
+    for (const [scr, label, pids, vals] of [['palnik:nastawy', 'Moc dmuchawy modulacja', ['palnik.blower_char_1', 'palnik.blower_char_2', 'palnik.blower_char_3', 'palnik.blower_char_4', 'palnik.blower_char_5'], [30, 38, 48, 54, 61]], ['kociol:nastawy', 'Wentylator wspomagaj', ['palnik.exh_fan_char_1', 'palnik.exh_fan_char_2', 'palnik.exh_fan_char_3', 'palnik.exh_fan_char_4', 'palnik.exh_fan_char_5'], [20, 30, 40, 50, 60]]]) {
       // poziom 0: wiersz nie istnieje (poziom 1)
       let p = await open('&level=0&screen=' + scr); let t = await rowsTxt(p); ok(!t.some(x => x.includes(label)), `${C.n} ${scr}: poziom 0 - brak wiersza "${label}"`); await p.close();
       p = await open('&level=1&screen=' + scr); t = await rowsTxt(p); const i = t.findIndex(x => x.includes(label));
@@ -25,7 +25,7 @@ const CARDS = [
       ok(vals.every(v => nums.includes(String(v))), `${C.n} ${scr}: okno pokazuje 5 wartosci ${vals.join('/')} (widoczne: ${nums.join(',')})`);
       await p.close();
     }
-    // zapis: Palnik, wybierz punkt 3 (60 %), +1 x2, OK -> zapis tylko 0x2263 = 50
+    // zapis: Palnik, wybierz punkt 3 (60 %), +1 x2, OK -> zapis tylko palnik.blower_char_3 = 50
     let p = await open('&level=1&screen=palnik:nastawy'); const t = await rowsTxt(p); const i = t.findIndex(x => x.includes('Moc dmuchawy modulacja'));
     await click(p, C.rows, i);
     if (C.n === 'modern') {
@@ -41,7 +41,7 @@ const CARDS = [
       const okb = await ctr(() => { const i = document.getElementById('c')._root.querySelector('.dlgx .btns img'); const r = i.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); await p.mouse.click(okb[0], okb[1]);
     }
     await p.waitForTimeout(500); const w = await calls(p);
-    ok(w.length === 1 && w[0] === '0x2263=50', `${C.n}: zapis tylko zmienionego punktu: ${JSON.stringify(w)} (oczek. ["0x2263=50"])`);
+    ok(w.length === 1 && w[0] === 'palnik.blower_char_3=50', `${C.n}: zapis tylko zmienionego punktu: ${JSON.stringify(w)} (oczek. ["palnik.blower_char_3=50"])`);
     await p.close();
   }
   await b.close(); console.log(fail ? 'BLEDY: ' + fail : 'WSZYSTKO OK'); process.exit(fail ? 1 : 0); })();

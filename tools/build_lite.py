@@ -16,12 +16,16 @@ Uzycie: python3 tools/build_lite.py   (z korzenia repo)
 """
 import gzip, json, os, re, sys
 
+import gen_client_data
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 J = lambda *p: json.load(open(os.path.join(ROOT, *p), encoding="utf-8"))
 
-MM = J("ui", "gen", "model.min.json")
-APP = J("ui", "gen", "app.json")
+KEY = gen_client_data.key_map()   # portal zna tylko nazwy parametrow (docs/KLUCZE_ZAMIAST_PID.md, etap 4)
+MM = gen_client_data.model_min()
+APP = gen_client_data.translate(J("ui", "gen", "app.json"), KEY)
 DM = J("data", "device_model.json")
+DM["outputs_test"] = gen_client_data.translate(DM["outputs_test"], KEY)
 LV = J("data", "access_levels.json")
 FULL = J("tools", "card_dev", "scen", "full.json")
 PID = MM["pids"]
@@ -45,7 +49,7 @@ def split_unit(label):
 
 
 def row(r, from_cfg=False):
-    """[pid, etykieta, jednostka, rodzaj(0 liczba,1 przelacznik,2 wybor,3 nazwa CO,4 wykres), poziom, min, max, krok, opcje|0 (4: lista PID), flagi(1=tylko odczyt), domyslna, czynnik wyswietlania]"""
+    """[pid, etykieta, jednostka, rodzaj(0 liczba,1 przelacznik,2 wybor,3 nazwa CO,4 wykres), poziom, min, max, krok, opcje|0 (4: lista PID), flagi(1=tylko odczyt), domyslna]"""
     pid = r["pid"]
     if not pid or r.get("kind") == "chart_or_special":
         return None
@@ -85,9 +89,8 @@ def row(r, from_cfg=False):
 
 
 # wiersze-wykresy (5 punktow 20..100 %), jak CHART_ROWS w Androidzie i kartach: {lista: {idx: (etykieta, poziom, pidy)}}
-CHARTS = {"0x00|KOCIOL|inst1": {3: ("Wentylator wspomagający", 1, ["0x2268", "0x226E", "0x226F", "0x2275", "0x227A"])},
-          "0x0A|PALNIK|inst1": {5: ("Moc dmuchawy modulacja", 1, ["0x2261", "0x2262", "0x2263", "0x2264", "0x2265"])}}
-FACTOR = {"0x3613": 0.1, "0x3614": 0.1, "0x3615": 0.1, "0x3616": 0.1}   # sredni tlen: modul oddaje surowe, panel /10 (MEASURED)
+CHARTS = {"0x00|KOCIOL|inst1": {3: ("Wentylator wspomagający", 1, ["palnik.exh_fan_char_1", "palnik.exh_fan_char_2", "palnik.exh_fan_char_3", "palnik.exh_fan_char_4", "palnik.exh_fan_char_5"])},
+          "0x0A|PALNIK|inst1": {5: ("Moc dmuchawy modulacja", 1, ["palnik.blower_char_1", "palnik.blower_char_2", "palnik.blower_char_3", "palnik.blower_char_4", "palnik.blower_char_5"])}}
 
 
 def rows(key):
@@ -99,8 +102,6 @@ def rows(key):
             continue
         x = row(r)
         if x:
-            if x[0] in FACTOR:
-                x.append(FACTOR[x[0]])
             out.append(x)
     return out
 
@@ -117,8 +118,8 @@ for sid in ORDER:
     for k in ("big", "pill", "status", "state", "stateP", "mode", "kv", "sched"):
         if k in d:
             s[k] = d[k]
-    if sid == "cwu":   # 0x2111: panel pokazuje je tylko na ekranie WODA (bez podpisu, od poziomu 1), nie w nastawach; decyzja wlasciciela 2026-12-22: nie pokazujemy
-        s["kv"] = [k for k in s["kv"] if k[1] != "0x2111"]
+    if sid == "cwu":   # cwu.needed_temp: panel pokazuje je tylko na ekranie WODA (bez podpisu, od poziomu 1), nie w nastawach; decyzja wlasciciela 2026-12-22: nie pokazujemy
+        s["kv"] = [k for k in s["kv"] if k[1] != "cwu.needed_temp"]
     s["bar"] = [{k: b[k] for k in ("k", "p", "l", "c") if k in b} for b in d.get("bar", [])]
     secs.append(s)
     if not sid.startswith("co") or sid == "co1":
@@ -142,13 +143,13 @@ for r in DM["outputs_test"]["rows"]:
     cond = None
     m = re.search(r"CO(\d)$", lab)
     if m:
-        cond = ["0x2105", ">=", int(m.group(1))]
+        cond = ["konfiguracja.heating_configuration", ">=", int(m.group(1))]
     elif "CWU" in lab:
-        cond = ["0x2106", "!=", 0]
+        cond = ["konfiguracja.hot_water_configuration", "!=", 0]
     elif "solarna" in lab:
-        cond = ["0x2108", "!=", 0]
+        cond = ["konfiguracja.solar_configuration", "!=", 0]
     elif lab.startswith("Magazyn"):
-        cond = ["0x3525", "!=", 0]
+        cond = ["konfiguracja.additional_fuel_storage", "!=", 0]
     sl = r.get("slider")
     tests.append([PL.get(lab, lab), r["test_pid"], 1 if r["columns"][1] == "CLOSE" else 0,
                   sl["pid"] if sl else 0, cond or 0])
@@ -158,13 +159,13 @@ sched = {p for c in APP["schedules"]["circuits"] for p in c["pids"].values()}
 demo = dict(APP["demo"]["values"])
 demo.update({k: v for k, v in FULL.items() if k not in sched})
 demo.update(APP["demo"]["config"])
-demo["0x3664"] = 2213     # wersja sterownika (INFO), przyklad z RE: 2213 -> v2.213
+demo["system.soft_version"] = 2213     # wersja sterownika (INFO), przyklad z RE: 2213 -> v2.213
 
-cfgp = sorted({"0x2105", "0x2106", "0x2107", "0x2108", "0x350C", "0x3525", "0x3664"} |
+cfgp = sorted({"konfiguracja.heating_configuration", "konfiguracja.hot_water_configuration", "konfiguracja.buffer_configuration", "konfiguracja.solar_configuration", "konfiguracja.is_this_device_cascade_master", "konfiguracja.additional_fuel_storage", "system.soft_version"} |
               {k[4] for s in secs for k in s.get("kv", []) if len(k) > 4})
-# warunki kv CO: pokojowa zalezy od 0x22A1+n-1
+# warunki kv CO: pokojowa zalezy od rodzaju czujnika
 for n in range(1, 5):
-    cfgp.append("0x%04X" % (0x22A1 + n - 1))
+    cfgp.append("co%d.room_temp_sensor_type" % n)
 cfgp = sorted(set(cfgp))
 
 D = {

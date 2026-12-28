@@ -17,7 +17,7 @@ function h(t, a, k) {
 }
 const nf = (v, d) => v == null || isNaN(v) ? '–' : (+v).toFixed(d || 0).replace('.', ',');
 const decOf = s => s < 1 ? (String(s).split('.')[1] || '').length || 1 : 0;
-const hx = n => '0x' + n.toString(16).toUpperCase().padStart(4, '0'), off = (p, n) => hx(parseInt(p, 16) + n);
+const inst = (key, n) => key.replace(/^co1\./, 'co' + n + '.');   // parametr obwodu CO1 -> ten sam parametr obwodu n
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const two = n => String(n).padStart(2, '0');
 // zegar kotla nie zna strefy: znacznik = czas lokalny zapisany jak UTC
@@ -38,9 +38,8 @@ const fail = c => Object.assign(new Error(c), { code: c });
 const S = { id: null, live: {}, read: {}, abs: new Set(), absL: new Set(), lvl: 0, lvlAt: 0, dev: false, conn: null, info: null, al: null, route: 'home', ver: 0, hold: 0, mod: {}, sc: null };
 let tok = st('tpc_tok') || st('tpc_tok', undefined, 1);
 const raw = p => S.live[p] !== undefined ? S.live[p] : S.read[p];
-// PID-y temperatur spoza zestawu "na zywo": /api/params oddaje surowe dC (MEASURED; Compat.kt DC_PIDS); 20022 = brak czujnika
-const DC = /^0x(317[123]|200[ABC]|201[6-9]|210[234])$/;
-const val = p => { const v = raw(p); return v === undefined ? v : DC.test(p) ? (v === 20022 ? null : v / 10) : v; };
+// 2002,2 °C = brak czujnika (surowe 20022, MEASURED)
+const val = p => { const v = raw(p); return v === 2002.2 && /temp/.test(p) ? null : v; };
 const gone = p => (S.abs.has(p) || S.absL.has(p)) && raw(p) === undefined;
 const level = () => { if (S.lvl && Date.now() - S.lvlAt > 300000) { S.lvl = 0; S.dev = false; } return S.lvl; };
 addEventListener('pointerdown', () => { if (S.lvl) S.lvlAt = Date.now(); }, true);
@@ -80,23 +79,24 @@ function askPw(title, txt, fn) {
     setTimeout(() => i.focus(), 30);
   });
 }
-async function boiler(pid, v) { const j = await call('PUT', '/api/param/' + pid, { value: v }); const nv = j.v == null ? v : j.v; S.read[pid] = nv; if (S.live[pid] !== undefined) S.live[pid] = nv; return nv; }
+async function boiler(pid, v) { const j = await call('PUT', '/api/p/' + pid, { value: v }); const nv = j.v == null ? v : j.v; S.read[pid] = nv; if (S.live[pid] !== undefined) S.live[pid] = nv; return nv; }
 
 // ===== odczyty =====
 async function readPids(ps) {
   ps = [...new Set(ps)];
-  for (let i = 0; i < ps.length; i += 30) {
-    const q = ps.slice(i, i + 30), j = await call('GET', '/api/params?pids=' + q.join(','));
+  while (ps.length) {   // zapytanie do 900 znakow (limit adresu w module: 1024)
+    let n = 1, len = ps[0].length; while (n < ps.length && n < 30 && (len += ps[n].length + 1) <= 900) n++;
+    const q = ps.splice(0, n), j = await call('GET', '/api/p?keys=' + q.join(','));
     q.forEach(p => S.abs.delete(p)); (j.absent || []).forEach(p => { S.abs.add(p); delete S.read[p]; });
     Object.assign(S.read, j.values);
   }
 }
-const CFGP = D.cfgp.concat(['0x0004', '0x2003', '0x3602', '0x3603']);
+const CFGP = D.cfgp.concat(['system.parameters_set_number', 'kociol.set_manual_temp', 'magazyn.is_fuel_reserve', 'konfiguracja.fuel_reserve']);
 let infoAt = 0, noCan = 0;
 const silent = () => S.conn && noCan > 1;   // modul dziala, kociol milczy: wartosci sa nieaktualne
 async function poll() {
   try {
-    const j = await call('GET', '/api/state'); S.live = j.v; S.absL = new Set(j.absent || []); S.conn = true;
+    const j = await call('GET', '/api/v'); S.live = j.v; S.absL = new Set(j.absent || []); S.conn = true;
     if (!S.info || Date.now() - infoAt > (noCan === 1 ? 5000 : 15000)) { S.info = await call('GET', '/api/info'); infoAt = Date.now(); noCan = S.info.can && S.info.can !== 'ok' ? noCan + 1 : 0; }   // stan magistrali CAN: dwa kolejne odczyty bez kotla = komunikat
   } catch (e) { S.conn = false; }
 }
@@ -120,8 +120,8 @@ async function loop() {   // jeden cykl co 3 s; brakujace wartosci widoku co cyk
 async function loadAl() { try { S.al = await call('GET', '/api/alarms?n=8'); } catch (e) { S.al = { err: errT(e) }; } }
 
 // ===== wiersze nastaw =====
-function rowsFor(s) { const n = coN(s), L = D.lists[n ? 'co' : s.id] || []; return n > 1 ? L.map(r => { const c = r.slice(); c[0] = off(r[0], n - 1); return c; }) : L; }
-const pidsOf = r => r[3] === 3 ? [r[0], off(r[0], 4), off(r[0], 8)] : r[3] === 4 ? r[8] : [r[0]];
+function rowsFor(s) { const n = coN(s), L = D.lists[n ? 'co' : s.id] || []; return n > 1 ? L.map(r => { const c = r.slice(); c[0] = inst(r[0], n); return c; }) : L; }
+const pidsOf = r => r[3] === 3 ? [1, 2, 3].map(k => r[0].replace(/1$/, k)) : r[3] === 4 ? r[8] : [r[0]];
 const dec32 = ps => { let s = ''; for (const p of ps) { const v = raw(p); if (v === undefined) return null; for (const b of [24, 16, 8, 0]) { const c = Math.floor(v / 2 ** b) % 256; if (!c) return s; s += c > 31 && c < 127 ? String.fromCharCode(c) : '?'; } } return s; };
 const enc32 = (t, n) => Array.from({ length: n }, (_, i) => [0, 1, 2, 3].reduce((u, j) => u * 256 + (t.charCodeAt(i * 4 + j) || 0), 0));
 function fmt(r) {
@@ -129,7 +129,7 @@ function fmt(r) {
   if (r[3] === 4) { const v = r[8].map(raw); return v.includes(undefined) ? '…' : v.map(x => nf(x)).join(' / ') + ' %'; }
   const v = val(r[0]); if (v === undefined) return '…'; if (v === null) return '–';
   if (r[8]) { const o = r[8].find(x => x[0] === Math.round(v)); return o ? o[1] : String(v); }
-  const f = r[11] || 1; return nf(v * f, decOf(r[7] * f)) + (r[2] ? ' ' + r[2] : '');
+  return nf(v, decOf(r[7])) + (r[2] ? ' ' + r[2] : '');
 }
 const line = (l, v, c, sub) => h('div', { c: 'row' }, [h('span', { c: 'lb' }, [l, sub && h('small', { t: sub })]), h('span', { c: 'vl ' + (c || ''), t: v })]);
 const link = (l, v, fn, sub) => h('button', { c: 'row', type: 'button', onclick: fn }, [h('span', { c: 'lb' }, [l, sub && h('small', { t: sub })]), h('span', { c: 'vl', t: v })]);
@@ -139,7 +139,7 @@ const btn = (t, fn, c) => { const b = h('button', { c: 'btn ' + (c || ''), type:
 function rowEl(r, ro) {
   if (pidsOf(r).slice(0, 1).some(gone)) return null;
   if (ro || r[9]) return line(r[1], fmt(r));
-  if (r[0] === '0x404E') return link(r[1], '›', () => ask('Wyczyścić alarmy?', 'Skasuje całą pamięć alarmów kotła. Znikną też alarmy aktywne i ich blokady.', 'Wyczyść', async () => { await boiler(r[0], 1); lastAl = 0; toast('Alarmy wyczyszczone'); }));   // rozkaz, nie ustawienie
+  if (r[0] === 'konfiguracja.request_reset_alarm_memory') return link(r[1], '›', () => ask('Wyczyścić alarmy?', 'Skasuje całą pamięć alarmów kotła. Znikną też alarmy aktywne i ich blokady.', 'Wyczyść', async () => { await boiler(r[0], 1); lastAl = 0; toast('Alarmy wyczyszczone'); }));   // rozkaz, nie ustawienie
   if (r[3] === 1) return toggle(r[1], raw(r[0]), async () => { try { await boiler(r[0], raw(r[0]) ? 0 : 1); toast('Zapisano'); } catch (e) { toast(errT(e), 1); } render(); });
   return link(r[1], fmt(r), () => edit(r));
 }
@@ -212,55 +212,55 @@ function pinDlg() {
   sheet('PIN poziomu dostępu', [h('p', { t: 'Ten sam PIN co w panelu kotła. Aktualny poziom: ' + level() + '. Wygasa po 5 minutach bezczynności.' }), h('label', { c: 'fld' }, ['PIN', i])], b);
 }
 function powerDlg() {
-  const on = !!raw('0x2005');
-  ask(on ? 'Wyłączyć kocioł?' : 'Włączyć kocioł?', on ? 'Kocioł przejdzie w wygaszanie i przestanie grzać.' : 'Kocioł wróci do pracy według ustawionego trybu.', on ? 'Wyłącz' : 'Włącz', async () => { await boiler('0x2005', on ? 0 : 1); toast(on ? 'Kocioł wyłączony' : 'Kocioł włączony'); }, on ? 'warn' : 'pri');
+  const on = !!raw('kociol.on_off');
+  ask(on ? 'Wyłączyć kocioł?' : 'Włączyć kocioł?', on ? 'Kocioł przejdzie w wygaszanie i przestanie grzać.' : 'Kocioł wróci do pracy według ustawionego trybu.', on ? 'Wyłącz' : 'Włącz', async () => { await boiler('kociol.on_off', on ? 0 : 1); toast(on ? 'Kocioł wyłączony' : 'Kocioł włączony'); }, on ? 'warn' : 'pri');
 }
 function fuelDlg() {
-  const cap = raw('0x3600') || 135, n = numBox(0, cap, 1, raw('0x3601'), 'kg', 15);
-  sheet('Paliwo w zasobniku', [...n.el, h('p', { c: 'mut', t: 'Po zasypaniu ustaw ilość paliwa. Rezerwa: ' + nf(raw('0x3603')) + ' kg.' }), btn('Podaj paliwo do palnika', async b => {
-    await boiler('0x2259', 2); toast('Podajnik pracuje'); const t0 = Date.now(); let seen = 0;
-    while (Date.now() - t0 < 90000 && b.isConnected) { await readPids(['0x2267']); const v = raw('0x2267') || 0; seen = Math.max(seen, v); b.textContent = 'Podawanie: ' + nf(v) + ' s'; if (seen && !v) break; if (!seen && Date.now() - t0 > 15000) break; await wait(1000); }
+  const cap = raw('konfiguracja.tank_capacity') || 135, n = numBox(0, cap, 1, raw('statystyki.how_much_fuel_left_in_tank'), 'kg', 15);
+  sheet('Paliwo w zasobniku', [...n.el, h('p', { c: 'mut', t: 'Po zasypaniu ustaw ilość paliwa. Rezerwa: ' + nf(raw('konfiguracja.fuel_reserve')) + ' kg.' }), btn('Podaj paliwo do palnika', async b => {
+    await boiler('test_wyjsc.storage_feeder', 2); toast('Podajnik pracuje'); const t0 = Date.now(); let seen = 0;
+    while (Date.now() - t0 < 90000 && b.isConnected) { await readPids(['palnik.storage_feeder_left_time_during_refueling']); const v = raw('palnik.storage_feeder_left_time_during_refueling') || 0; seen = Math.max(seen, v); b.textContent = 'Podawanie: ' + nf(v) + ' s'; if (seen && !v) break; if (!seen && Date.now() - t0 > 15000) break; await wait(1000); }
     b.textContent = 'Podaj paliwo do palnika';
-  }, 'wide')], [{ t: 'Anuluj' }, { t: 'Zapisz', c: 'pri', fn: async () => { const v = n.get(); if (v !== raw('0x3601')) { await boiler('0x3601', v); toast('Zapisano'); } } }]);
+  }, 'wide')], [{ t: 'Anuluj' }, { t: 'Zapisz', c: 'pri', fn: async () => { const v = n.get(); if (v !== raw('statystyki.how_much_fuel_left_in_tank')) { await boiler('statystyki.how_much_fuel_left_in_tank', v); toast('Zapisano'); } } }]);
 }
 
 // ===== dane ekranow (reguly widocznosci = Compat.kt / rules.json) =====
 const KM = ['Harmonogram auto', 'Harmonogram ręczny', 'Auto', 'Ręczny'];
-const modePid = s => s.id === 'kociol' ? '0x2002' : s.mode, modeNames = s => s.id === 'kociol' ? KM : D.modes;
-const setT = s => { if (s.id !== 'kociol') return s.pill ? val(s.pill) : undefined; const a = raw('0x2004'); return a >= 60 ? a : raw('0x2003'); };   // 0x2004 < 60 (postoj) -> zadana reczna
-const statT = s => { const T = s.id === 'palnik' ? [D.status.burner, '0x2007'] : s.status ? [D.status.ch, s.status] : s.state === 'solar' ? [D.status.solar, s.stateP] : null; return T ? T[0][raw(T[1])] || '' : ''; };
-const roomOk = n => [1, 2, 3, 5].includes(raw(hx(0x22A0 + n)));
-const model = () => D.models[raw('0x0004')] || '';
-const verT = () => { const v = raw('0x3664'); return v === undefined ? '…' : v < 2100 ? Math.floor(v / 100) + '.' + two(v % 100) : Math.floor(v / 1000) + '.' + String(v % 1000).padStart(3, '0'); };
-const bigT = s => { const n = coN(s); return n && raw(hx(0x22A4 + n)) !== 1 ? undefined : s.big && val(s.big[0]); };   // CO: pomiar tylko z czujnikiem CO
+const modePid = s => s.id === 'kociol' ? 'kociol.program' : s.mode, modeNames = s => s.id === 'kociol' ? KM : D.modes;
+const setT = s => { if (s.id !== 'kociol') return s.pill ? val(s.pill) : undefined; const a = raw('kociol.set_result_temp'); return a >= 60 ? a : raw('kociol.set_manual_temp'); };   // kociol.set_result_temp < 60 (postoj) -> zadana reczna
+const statT = s => { const T = s.id === 'palnik' ? [D.status.burner, 'palnik.state'] : s.status ? [D.status.ch, s.status] : s.state === 'solar' ? [D.status.solar, s.stateP] : null; return T ? T[0][raw(T[1])] || '' : ''; };
+const roomOk = n => [1, 2, 3, 5].includes(raw(`co${n}.room_temp_sensor_type`));
+const model = () => D.models[raw('system.parameters_set_number')] || '';
+const verT = () => { const v = raw('system.soft_version'); return v === undefined ? '…' : v < 2100 ? Math.floor(v / 100) + '.' + two(v % 100) : Math.floor(v / 1000) + '.' + String(v % 1000).padStart(3, '0'); };
+const bigT = s => { const n = coN(s); return n && raw(`co${n}.sensor_use`) !== 1 ? undefined : s.big && val(s.big[0]); };   // CO: pomiar tylko z czujnikiem CO
 function kv(s) {
   const n = coN(s), o = [], lv = level(), add = (l, p, u, d) => { if (!gone(p)) { const v = val(p); o.push([l, v === undefined ? '…' : v === null ? '–' : nf(v, d) + (u ? ' ' + u : '')]); } };
   (s.kv || []).forEach(k => {
     const p = k[1];
-    if (/^0x317[123]$/.test(p) && val(p) == null) return;
-    if (p === '0x3174') { if (lv && bufE() != null) o.push([k[0], bufE() + ' %']); return; }
-    if (p === '0x3524' || p === '0x352A') { if ((p === '0x3524' || raw('0x3529')) && !gone(p)) o.push([k[0], raw(p) === undefined ? '…' : raw(p) ? 'aktywny' : 'nieaktywny']); return; }
-    if (p === '0x3628' && !raw('0x3629')) return;
-    if (p === '0x299C' && !raw('0x299D')) return;
+    if (/^bufor\.t[123]_/.test(p) && val(p) == null) return;
+    if (p === 'bufor.internal_energy') { if (lv && bufE() != null) o.push([k[0], bufE() + ' %']); return; }
+    if (p === 'magazyn.level_sens_state' || p === 'magazyn.reserve_sens_state') { if ((p === 'magazyn.level_sens_state' || raw('magazyn.reserve_sensor')) && !gone(p)) o.push([k[0], raw(p) === undefined ? '…' : raw(p) ? 'aktywny' : 'nieaktywny']); return; }
+    if (p === 'statystyki.total_energy_produced' && !raw('konfiguracja.energy_meter_type')) return;
+    if (p === 'palnik.blower_rpm' && !raw('konfiguracja.hall_activated')) return;
     if (n && !roomOk(n)) return;
     if (k[4] && !raw(k[4])) return;
     add(k[0], p, k[2], k[3]);
   });
-  if (s.id === 'palnik') { if (raw('0x2123')) { const v = raw('0x2120'); o.push(['Tlen', v === undefined ? '…' : nf(v / 100, 1) + ' %']); } if (raw('0x3606') === 2) add('Temperatura spalin', '0x2119', '°C', 0); }
-  if (n) { add('Temperatura maksymalna', hx(0x22D4 + n), '°C', 0); if (raw(hx(0x22A0 + n)) === 4) { const v = raw(hx(0x2300 + n)); o.push(['Termostat', v === undefined ? '…' : v === 1 ? 'zwarty' : 'rozwarty']); } }
-  if (s.id === 'bufor' && lv) add('Wymagana temp. źródła', '0x2211', '°C', 0);
-  if (s.id === 'kaskada') for (let i = 1; i <= 3 && i <= (raw('0x351A') || 0); i++) add('Slave ' + i + ' temperatura', hx(0x2009 + i), '°C', 1);
+  if (s.id === 'palnik') { if (raw('konfiguracja.lambda_module_presence')) { const v = raw('palnik.lambda_oxygen'); o.push(['Tlen', v === undefined ? '…' : nf(v, 1) + ' %']); } if (raw('konfiguracja.input_in17_config') === 2) add('Temperatura spalin', 'palnik.exhaust_gas_temperature_2', '°C', 0); }
+  if (n) { add('Temperatura maksymalna', `co${n}.max_temp`, '°C', 0); if (raw(`co${n}.room_temp_sensor_type`) === 4) { const v = raw(`co${n}.thermostat_state`); o.push(['Termostat', v === undefined ? '…' : v === 1 ? 'zwarty' : 'rozwarty']); } }
+  if (s.id === 'bufor' && lv) add('Wymagana temp. źródła', 'bufor.required_source_temperature', '°C', 0);
+  if (s.id === 'kaskada') for (let i = 1; i <= 3 && i <= (raw('kaskada.slaves_number') || 0); i++) add('Slave ' + i + ' temperatura', `kaskada.remote_boiler_${i}_temp`, '°C', 1);
   return o;
 }
-function bufE() {   // energia bufora wg panelu (MEASURED): srednia z 5 czujnikow miedzy 0x2281 a 0x2115
-  const f = raw('0x3174'), T = ['0x2112', '0x2113', '0x3171', '0x3172', '0x3173'].map(val), lo = raw('0x2281'), hi = raw('0x2115');
+function bufE() {   // energia bufora wg panelu (MEASURED): srednia z 5 czujnikow miedzy bufor.minimal_pump_temperature a bufor.bottom_set_temperature
+  const f = raw('bufor.internal_energy'), T = ['bufor.top_measured_temperature', 'bufor.bottom_measured_temperature', 'bufor.t1_measured_temperature', 'bufor.t2_measured_temperature', 'bufor.t3_measured_temperature'].map(val), lo = raw('bufor.minimal_pump_temperature'), hi = raw('bufor.bottom_set_temperature');
   if (T.some(x => x == null) || !(hi > lo)) return f == null ? null : Math.round(f);
   return Math.floor(Math.min(100, Math.max(0, 100 * T.reduce((a, x) => a + (x - lo) / (hi - lo), 0) / 5)));
 }
 function extraPids(s) {
   const n = coN(s), p = (s.kv || []).map(k => k[1]).concat(s.bar.map(b => b.p), [modePid(s), s.pill, s.status].filter(Boolean));   // takze wyjscia i tryby CO2..4, ktorych /api/state nie niesie
-  if (n) p.push(hx(0x22A0 + n), hx(0x22A4 + n), hx(0x22D4 + n), hx(0x2300 + n));
-  return p.concat({ kociol: ['0x3629'], palnik: ['0x299D', '0x2123', '0x2120', '0x3606', '0x2119'], bufor: ['0x2211', '0x2281', '0x2115'], kaskada: ['0x351A', '0x200A', '0x200B', '0x200C'], magazyn: ['0x3529'] }[s.id] || []);
+  if (n) p.push(...['room_temp_sensor_type', 'sensor_use', 'max_temp', 'thermostat_state'].map(k => `co${n}.${k}`));
+  return p.concat({ kociol: ['konfiguracja.energy_meter_type'], palnik: ['konfiguracja.hall_activated', 'konfiguracja.lambda_module_presence', 'palnik.lambda_oxygen', 'konfiguracja.input_in17_config', 'palnik.exhaust_gas_temperature_2'], bufor: ['bufor.required_source_temperature', 'bufor.minimal_pump_temperature', 'bufor.bottom_set_temperature'], kaskada: ['kaskada.slaves_number', 'kaskada.remote_boiler_1_temp', 'kaskada.remote_boiler_2_temp', 'kaskada.remote_boiler_3_temp'], magazyn: ['magazyn.reserve_sensor'] }[s.id] || []);
 }
 function chips(s) {
   const mix = ['stop', 'zamyka', 'otwiera'];
@@ -270,27 +270,27 @@ function chips(s) {
 
 // ===== widoki =====
 const boilerRows = () => { const s = S.route.split('/'), L = D.lists; return s[0] === 's' && SEC[s[1]] ? rowsFor(SEC[s[1]]) : s[0] === 'cfg' ? L.cfg : s[0] === 'stat' ? L.stat : []; };
-const NETP = Array.from({ length: 12 }, (_, i) => hx(0x3730 + i));
+const NETP = ['ssid', 'key'].flatMap(k => [1, 2, 3, 4, 5, 6].map(i => `system.${k}_part_${i}`));
 function viewPids() {
   const r = S.route.split('/');
-  if (r[0] === 'home') return D.secs.filter(vis).flatMap(s => coN(s) ? [hx(0x22A4 + coN(s)), hx(0x22A0 + coN(s)), hx(0x2015 + coN(s)), s.mode, ...s.bar.map(b => b.p)] : []);
+  if (r[0] === 'home') return D.secs.filter(vis).flatMap(s => coN(s) ? [...['sensor_use', 'room_temp_sensor_type', 'room_measured_temp'].map(k => `${s.id}.${k}`), s.mode, ...s.bar.map(b => b.p)] : []);
   if (r[0] === 's') return extraPids(SEC[r[1]]).concat(boilerRows().filter(x => x[4] <= level()).flatMap(pidsOf));
   if (r[0] === 'cfg' || r[0] === 'stat') return boilerRows().filter(x => x[4] <= level()).flatMap(pidsOf);
   if (r[0] === 'sch') return D.sched[r[1]];
-  return { menu: ['0x0003', '0x3506'], info: ['0x3664', '0x0004', '0x0005', '0x3718'], inet: NETP, test: D.tests.flatMap(t => t[3] ? [t[1], t[3]] : [t[1]]) }[r[0]] || [];
+  return { menu: ['system.language', 'system.sound_alarm_activation'], info: ['system.soft_version', 'system.parameters_set_number', 'system.default_settings_request', 'system.next_service_date_timestamp'], inet: NETP, test: D.tests.flatMap(t => t[3] ? [t[1], t[3]] : [t[1]]) }[r[0]] || [];
 }
 const V = {
   home() {
-    const k = SEC.kociol, b = raw('0x2007'), on = raw('0x2005'), out = [], act = ((S.al || {}).alarms || []).filter(a => a.active || a.unconfirmed);
+    const k = SEC.kociol, b = raw('palnik.state'), on = raw('kociol.on_off'), out = [], act = ((S.al || {}).alarms || []).filter(a => a.active || a.unconfirmed);
     if (act.length) out.push(h('div', { c: 'ban bad' }, [h('span', { t: 'Alarm: ' + alT(act[0]) }), h('button', { c: 'btn', type: 'button', t: 'Pokaż', onclick: () => go('alarm') })]));
     out.push(h('section', { c: 'card' }, [h('div', { c: 'hero' }, [
       h('div', { c: 'md', t: model() || 'Kocioł igneoTouch' }),
-      h('div', { c: 'st' + (b === 10 ? ' al' : b >= 1 && b <= 8 ? '' : ' off') }, ['Palnik: ', h('b', { t: D.status.burner[b] || '…' }), b >= 1 && b <= 8 ? ' · ' + nf(raw('0x4005')) + ' % · ' + nf(raw('0x3706'), 1) + ' kW' : '', on === 0 ? ' · zasilanie wyłączone' : '']),
-      h('div', { c: 'num' }, [nf(raw('0x2001'), 1), h('sup', { t: '°C' })]), h('div', { c: 'set' }, ['zadana', h('b', { t: nf(setT(k)) + '°' }), KM[raw('0x2002')] || ''])]),
+      h('div', { c: 'st' + (b === 10 ? ' al' : b >= 1 && b <= 8 ? '' : ' off') }, ['Palnik: ', h('b', { t: D.status.burner[b] || '…' }), b >= 1 && b <= 8 ? ' · ' + nf(raw('palnik.power')) + ' % · ' + nf(raw('palnik.current_burner_power'), 1) + ' kW' : '', on === 0 ? ' · zasilanie wyłączone' : '']),
+      h('div', { c: 'num' }, [nf(raw('kociol.temp'), 1), h('sup', { t: '°C' })]), h('div', { c: 'set' }, ['zadana', h('b', { t: nf(setT(k)) + '°' }), KM[raw('kociol.program')] || ''])]),
       h('div', { c: 'chips' }, [...(chips(k) ? chips(k).childNodes : [])]),
-      raw('0x3505') !== 0 && raw('0x215F') !== undefined && line('Na zewnątrz', nf(raw('0x215F'), 1) + ' °C', '', raw('0x3721') !== undefined ? 'średnia ' + nf(raw('0x3721'), 1) + ' °C · ' + (raw('0x3729') ? 'lato' : 'zima') : ''),
+      raw('konfiguracja.outside_temperature_sensor_configuration') !== 0 && raw('konfiguracja.outside_temperature') !== undefined && line('Na zewnątrz', nf(raw('konfiguracja.outside_temperature'), 1) + ' °C', '', raw('konfiguracja.outside_temperature_averaged') !== undefined ? 'średnia ' + nf(raw('konfiguracja.outside_temperature_averaged'), 1) + ' °C · ' + (raw('system.is_summer_time') ? 'lato' : 'zima') : ''),
       toggle('Zasilanie kotła', on === undefined ? on : !!on, powerDlg)]));
-    const tl = D.secs.filter(s => s.id !== 'kociol' && vis(s)).map(tile), cap = raw('0x3600') || 135, f = raw('0x3601'), low = raw('0x3602') !== undefined ? raw('0x3602') : f < raw('0x3603');
+    const tl = D.secs.filter(s => s.id !== 'kociol' && vis(s)).map(tile), cap = raw('konfiguracja.tank_capacity') || 135, f = raw('statystyki.how_much_fuel_left_in_tank'), low = raw('magazyn.is_fuel_reserve') !== undefined ? raw('magazyn.is_fuel_reserve') : f < raw('konfiguracja.fuel_reserve');
     if (f !== undefined) tl.push(h('button', { c: 'tile', type: 'button', onclick: fuelDlg }, [h('i', { t: 'Paliwo' }), h('b', null, [nf(f), h('small', { t: ' kg' })]), h('div', { c: 'fuel' + (low ? ' low' : '') }, [h('s', { style: 'width:' + Math.min(100, Math.round(100 * f / cap)) + '%' })]), h('u', { t: low ? 'rezerwa' : Math.round(100 * f / cap) + ' % z ' + cap + ' kg' })]));
     out.push(h('div', { c: 'tiles' }, tl)); return out;
   },
@@ -308,9 +308,9 @@ const V = {
     const L = (t, r, v) => link(t, v || '›', () => go(r)), lv = level(), k = D.secs.filter(vis).map(s => L(s.t, 's/' + s.id));
     k.push(L('Historia alarmów', 'alarm'), L('Informacje o programie', 'info'), L('Konfiguracja', 'cfg'), link('Poziom menu (PIN)', 'poziom ' + lv, pinDlg));
     if (lv) {
-      k.push(h('div', { c: 'lvl', t: 'Poziom 1' })); const g = raw('0x0003');
-      if (!gone('0x0003')) k.push(link('Język panelu', g === undefined ? '…' : LANG[g] || String(g), () => g !== undefined && choose('Język panelu', LANG.map((x, i) => [i, x]), g, v => boiler('0x0003', v))));
-      if (!gone('0x3506')) k.push(rowEl(['0x3506', 'Alarm dźwiękowy', '', 1, 1, 0, 1, 1, 0, 0]));
+      k.push(h('div', { c: 'lvl', t: 'Poziom 1' })); const g = raw('system.language');
+      if (!gone('system.language')) k.push(link('Język panelu', g === undefined ? '…' : LANG[g] || String(g), () => g !== undefined && choose('Język panelu', LANG.map((x, i) => [i, x]), g, v => boiler('system.language', v))));
+      if (!gone('system.sound_alarm_activation')) k.push(rowEl(['system.sound_alarm_activation', 'Alarm dźwiękowy', '', 1, 1, 0, 1, 1, 0, 0]));
       k.push(L('Test wyjść', 'test'), L('Statystyki', 'stat'), L('Sieć CAN', 'net'), L('Internet kotła', 'inet'));
     }
     return [card('Menu kotła', k), card('', [link('Ustawienia modułu', '›', () => go('mod'), 'Wi‑Fi, adres IP, hasła, aktualizacja, zegar')])];
@@ -318,7 +318,7 @@ const V = {
   cfg() { return [card('', [...groups(D.lists.cfg), hidden(D.lists.cfg) && pinHint()])]; },
   stat() { return level() ? [card('', groups(D.lists.stat, 1))] : V.menu(); },
   info() {
-    const i = S.info || {}, red = raw('0x0005') === 1, d = raw('0x3718');
+    const i = S.info || {}, red = raw('system.default_settings_request') === 1, d = raw('system.next_service_date_timestamp');
     return [card('Kocioł', [model() && line('Model', model(), red ? 'bad' : ''), line('Sterownik', 'igneoTouch v' + verT() + ' TE'), d && line('Następny serwis', when(d).slice(0, 10)), line('Producent sterownika', 'Estyma (www.estyma.pl)')].filter(Boolean)),
       card('Moduł PelletCAN', [line('Nazwa', i.name || '…'), line('Firmware', (i.fw || '…') + ' · API ' + (i.api || '')), line('Połączenie z kotłem', i.can || '…'), line('Czas pracy', i.uptime ? Math.floor(i.uptime / 86400) + ' d ' + Math.floor(i.uptime % 86400 / 3600) + ' h ' + Math.floor(i.uptime % 3600 / 60) + ' min' : '…'), line('Uprawnienie tej przeglądarki', i.write ? 'odczyt i zapis' : 'tylko odczyt')])];
   },
@@ -363,9 +363,9 @@ const LANG = ['Polski', 'English', 'Lietuvių', 'Slovenčina', 'Čeština', 'Esp
 const alT = x => D.alarm[x.code] || 'Alarm, kod ' + x.code;
 function tile(s) {
   const n = coN(s), b = bigT(s), z = setT(s), m = modePid(s), sub = [], t = statT(s); let big = nf(b, 1), u = '°C', lab = s.t;
-  if (n && b === undefined) { const r = roomOk(n) ? val(hx(0x2015 + n)) : undefined; if (r != null) { big = nf(r, 1); sub.push('pokojowa'); } else big = nf(z); }
-  if (s.id === 'palnik') { big = nf(raw('0x4005')); u = '%'; } if (s.id === 'kaskada' || s.id === 'magazyn') { big = s.id === 'kaskada' ? nf(raw('0x351A')) : raw('0x3522') || raw('0x3523') ? 'praca' : 'stop'; u = s.id === 'kaskada' ? 'slave' : ''; }
-  if (s.id === 'bufor') sub.push('dół ' + nf(raw('0x2113'), 1) + ' °C');
+  if (n && b === undefined) { const r = roomOk(n) ? val(`co${n}.room_measured_temp`) : undefined; if (r != null) { big = nf(r, 1); sub.push('pokojowa'); } else big = nf(z); }
+  if (s.id === 'palnik') { big = nf(raw('palnik.power')); u = '%'; } if (s.id === 'kaskada' || s.id === 'magazyn') { big = s.id === 'kaskada' ? nf(raw('kaskada.slaves_number')) : raw('magazyn.motor_1_state') || raw('magazyn.motor_2_state') ? 'praca' : 'stop'; u = s.id === 'kaskada' ? 'slave' : ''; }
+  if (s.id === 'bufor') sub.push('dół ' + nf(raw('bufor.bottom_measured_temperature'), 1) + ' °C');
   if (t) sub.push(t); if (m && raw(m) !== undefined) sub.push(modeNames(s)[raw(m)]); if (z !== undefined && b !== undefined) sub.push('zad. ' + nf(z) + '°');
   return h('button', { c: 'tile' + (s.bar.some(x => raw(x.p) > 0) ? ' on' : ''), type: 'button', onclick: () => go('s/' + s.id) }, [h('i', { t: lab }), h('b', null, [big, u && h('small', { t: ' ' + u })]), h('u', { t: sub.join(' · ') })]);
 }
@@ -496,7 +496,7 @@ function render() {
   if (!S.id) return; const r = S.route.split('/'), lg = /^(login|setup|recover)$/.test(r[0]), lv = level();
   const title = r[0] === 's' ? SEC[r[1]].t : r[0] === 'sch' ? 'Harmonogram' : TT[r[0]] || S.id.name, sub = r[0] === 'sch' ? SEC[r[1]].t : lg ? S.id.name + ' · ' + S.id.fw : S.conn === false ? 'brak połączenia z modułem' : silent() ? 'kocioł nie odpowiada' : r[0] === 'home' ? 'moduł ' + S.id.fw : model();
   swap($('#hd'), [r[0] !== 'home' && !lg && h('button', { c: 'btn back', type: 'button', 'aria-label': 'Wstecz', t: '‹', onclick: () => go(r[0] === 'sch' ? 's/' + r[1] : /^(s|menu|mod)$/.test(r[0]) ? 'home' : 'menu') }), h('h1', null, [title, h('small', { t: sub })]), !lg && h('span', { c: 'dot ' + (S.conn === false || silent() ? 'bad' : S.conn ? 'ok' : ''), title: silent() ? 'kocioł nie odpowiada' : S.conn ? 'połączono' : 'brak połączenia' }), !lg && h('button', { c: 'btn', type: 'button', t: lv ? 'Poziom ' + lv : 'PIN', onclick: pinDlg })]);
-  const T = [['home', 'Pulpit'], ['s/kociol', 'Kocioł'], raw('0x2105') >= 1 && ['s/co1', 'CO'], raw('0x2106') && ['s/cwu', 'CWU'], ['menu', 'Menu'], ['mod', 'Moduł']].filter(Boolean);
+  const T = [['home', 'Pulpit'], ['s/kociol', 'Kocioł'], raw('konfiguracja.heating_configuration') >= 1 && ['s/co1', 'CO'], raw('konfiguracja.hot_water_configuration') && ['s/cwu', 'CWU'], ['menu', 'Menu'], ['mod', 'Moduł']].filter(Boolean);
   swap($('#nav'), lg ? [] : T.map(t => h('button', { type: 'button', c: S.route === t[0] ? 'on' : '', 'aria-current': S.route === t[0] ? 'page' : null, t: t[1], onclick: () => go(t[0]) })));
   const app = $('#app');
   if (STATIC[r[0]]) { const k = r[0] + (r[0] === 'mod' ? S.dev + '|' + !!S.info + (S.info || {}).write : ''); if (shown !== k) { shown = k; app._s = null; app.replaceChildren(...STATIC[r[0]]()); } return; }

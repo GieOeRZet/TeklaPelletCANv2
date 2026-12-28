@@ -2,6 +2,11 @@
 
 Osobna linia wersji (plik `versions/firmware`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.56 — strona WWW na nazwach parametrów
+
+- Strona WWW modułu odczytuje i zapisuje parametry po nazwach zamiast po numerach rejestrów. Wygląd i obsługa bez zmian.
+- API bez zmian (2): starsza aplikacja, karty i integracja HA działają dalej. Wymaga aktualizacji modułu (OTA).
+
 ## 0.5.55 — słownik nazw parametrów, bez zacięć przy milczącym kotle
 
 - Słownik nazw zamiast numerów rejestrów w wersji 2: 45 poprawionych nazw, poprawione skale i jednostki. Dotyczy tylko API kluczy, którego żadna aplikacja jeszcze nie używa; odczyt i zapis po numerach bez zmian.

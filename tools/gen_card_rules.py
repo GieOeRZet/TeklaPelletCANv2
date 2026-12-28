@@ -14,7 +14,7 @@ bq (bitmapa wg progow: p,r=[[min|null,max|null,bm]..],when) | fe (animacja klate
 Zrodlo tekstu s: {p,d,u,k,dc}=wartosc PID z d miejscami i przyrostkiem u (k = mnoznik dla wartosci z odczytu 'read' - modul zwraca tam surowe liczby; dc = podziel przez 10, gdy wartosc >= 100, bo modul oddaje czesc nastaw w dC, a czesc w C) | {lit} | {sel,c{wartosc:s},auto[s_komfort,s_eco]} | {ver:[pid_przed_kropka,pid_po_kropce]} | {nm:[pid1,pid2,pid3]} (3 czesci nazwy, 4 znaki w u32 big-endian, ciag urywa sie na pierwszym znaku NUL) | {hm:pid} (minuty jako g:mm) | {hms:[pid_a,mnoznik,pid_b]}.
 Widgety 'osierocone' (parent==0 w inwentarzu, nie dolaczone do drzewa widgetow) NIE sa rysowane przez oryginal (MEASURED w emulatorze: wartosc w buforze tekstu sie zmienia, na ekranie nic) - generator ich nie emituje.
 Instancje CO2-4: PID-y = baza + (n-1) (zasada z CHANGELOG 0.5.36; CO2 sprawdzone na pid_diff_3_screen.json, CO3/CO4 = INFERENCE)."""
-import json, os, re, sys
+import json, os, re, subprocess, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 D = os.path.join(ROOT, 'analiza', 'analiza_archiwum', 'FW2213TK-2026-11-22', 'data')
 P63 = os.path.join(D, 'pass63_pilot_kociol')
@@ -246,3 +246,4 @@ for S in out['screens'].values(): S['pids'] = sorted(S['pids'])
 out['evidence'] = 'MEASURED/FACT/INFERENCE per widget (pole e); luki w polu gaps'
 json.dump(out, open(os.path.join(WWW, 'rules.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('rules.json: %d B' % os.path.getsize(os.path.join(WWW, 'rules.json')), {k: (len(v['w']), len(v['pids']), len(v['gaps'])) for k, v in out['screens'].items()})
+subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'gen_client_data.py')], check=True)   # numery -> nazwy parametrow

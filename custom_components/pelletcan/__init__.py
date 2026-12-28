@@ -175,9 +175,9 @@ def _coord(hass: HomeAssistant, entry_id: str | None) -> TeklaCoordinator | None
     return next(iter(items.values()), None) if items else None
 
 
-def _snapshot(c: TeklaCoordinator) -> dict:
-    return {"values": c.pid_values, "connected": bool(c.last_update_success), "level": 0, "name": c.entry.title,
-            "fw": (c.info or {}).get("fw"), "can": (c.info or {}).get("can"), "boiler": c.boiler_ok, "absent": sorted(c.absent_pids)}
+def _snapshot(c: TeklaCoordinator, names: bool) -> dict:
+    return {"values": c.values if names else c.pid_values, "connected": bool(c.last_update_success), "level": 0, "name": c.entry.title,
+            "fw": (c.info or {}).get("fw"), "can": (c.info or {}).get("can"), "boiler": c.boiler_ok, "absent": sorted(c.absent if names else c.absent_pids)}
 
 
 _SUBS = f"{DOMAIN}_subs"   # aktywne subskrypcje kart (osobny klucz: hass.data[DOMAIN] zawiera wylacznie koordynatory)
@@ -186,15 +186,16 @@ _SUBS = f"{DOMAIN}_subs"   # aktywne subskrypcje kart (osobny klucz: hass.data[D
 class _Sub:
     """Subskrypcja karty. Koordynator zmienia sie przy kazdym przeladowaniu integracji, wiec subskrypcja nie moze byc przywiazana do jednego obiektu."""
 
-    def __init__(self, connection, msg_id: int, entry_id: str | None) -> None:
+    def __init__(self, connection, msg_id: int, entry_id: str | None, names: bool) -> None:
         self.connection, self.msg_id, self.entry_id = connection, msg_id, entry_id
+        self.names = names   # False = karta sprzed etapu 3 (z pamieci przegladarki): wartosci po numerach
         self.coord: TeklaCoordinator | None = None
         self._off = None
 
     @callback
     def push(self) -> None:
         if self.coord is not None:
-            self.connection.send_message(websocket_api.event_message(self.msg_id, _snapshot(self.coord)))
+            self.connection.send_message(websocket_api.event_message(self.msg_id, _snapshot(self.coord, self.names)))
 
     @callback
     def attach(self, c: TeklaCoordinator) -> None:
@@ -212,7 +213,7 @@ class _Sub:
 @callback
 def _subs_detach(hass: HomeAssistant, c: TeklaCoordinator) -> None:
     for s in [s for s in hass.data.get(_SUBS, ()) if s.coord is c]:
-        s.connection.send_message(websocket_api.event_message(s.msg_id, {**_snapshot(c), "connected": False}))   # karta pokazuje "offline" do czasu powrotu
+        s.connection.send_message(websocket_api.event_message(s.msg_id, {**_snapshot(c, s.names), "connected": False}))   # karta pokazuje "offline" do czasu powrotu
         s.detach()
 
 
@@ -231,7 +232,7 @@ def ws_devices(hass, connection, msg):
     connection.send_result(msg["id"], [{"entry_id": i, "name": c.entry.title} for i, c in hass.data.get(DOMAIN, {}).items()])
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/subscribe", vol.Optional("entry_id"): str})
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/subscribe", vol.Optional("entry_id"): str, vol.Optional("names"): bool})
 @callback
 def ws_subscribe(hass, connection, msg):
     c = _coord(hass, msg.get("entry_id"))
@@ -239,7 +240,7 @@ def ws_subscribe(hass, connection, msg):
         connection.send_error(msg["id"], "not_found", "Brak skonfigurowanego modułu")
         return
 
-    sub = _Sub(connection, msg["id"], c.entry.entry_id)
+    sub = _Sub(connection, msg["id"], c.entry.entry_id, msg.get("names", False))
     subs = hass.data.setdefault(_SUBS, set())
     subs.add(sub)
     sub.attach(c)
@@ -254,23 +255,28 @@ def ws_subscribe(hass, connection, msg):
     sub.push()
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/read", vol.Required("pids"): [_PID], vol.Optional("entry_id"): str})
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/read", vol.Exclusive("keys", "co"): [str], vol.Exclusive("pids", "co"): [_PID], vol.Optional("entry_id"): str})
 @websocket_api.async_response
 async def ws_read(hass, connection, msg):
     c = _coord(hass, msg.get("entry_id"))
     if c is None:
         connection.send_error(msg["id"], "not_found", "Brak skonfigurowanego modułu")
         return
-    pids = msg["pids"][:40]
+    if "keys" in msg:
+        keys = [k for k in msg["keys"] if pid_of(k)][:40]   # nieznana nazwa = brak wartosci, jak parametr jeszcze nieodczytany
+        vals = await c.read_keys(keys)
+        connection.send_result(msg["id"], {**vals, "_absent": sorted(set(keys) & c.absent)})   # '_absent': parametry z zapytania, ktorych kociol nie ma (karty je ukrywaja)
+        return
+    pids = msg.get("pids", [])[:40]
     vals = await c.read_now(pids)
     # plaski slownik pid->wartosc (jak dotad) + '_absent': PID-y z zapytania, ktorych kociol nie ma (karty je ukrywaja)
     connection.send_result(msg["id"], {**vals, "_absent": sorted({p for p in (norm_pid(x) for x in pids) if p} & c.absent_pids)})
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/write", vol.Required("pid"): _PID, vol.Required("value"): vol.All(vol.Coerce(float), _finite), vol.Optional("entry_id"): str})
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/write", vol.Exclusive("key", "co"): str, vol.Exclusive("pid", "co"): _PID, vol.Required("value"): vol.All(vol.Coerce(float), _finite), vol.Optional("entry_id"): str})
 @websocket_api.async_response
 async def ws_write(hass, connection, msg):
-    """Zapis parametru z karty: dostępny dla każdego użytkownika HA, o ile konfiguracja integracji ma włączony zapis (Rekonfiguruj). Moduł sam waliduje PID wg modelu i robi odczyt zwrotny."""
+    """Zapis parametru z karty: dostępny dla każdego użytkownika HA, o ile konfiguracja integracji ma włączony zapis (Rekonfiguruj). Moduł sam waliduje parametr wg modelu i robi odczyt zwrotny."""
     c = _coord(hass, msg.get("entry_id"))
     if c is None:
         connection.send_error(msg["id"], "not_found", "Brak skonfigurowanego modułu")
@@ -278,8 +284,11 @@ async def ws_write(hass, connection, msg):
     if not c.entry.data.get("write"):
         connection.send_error(msg["id"], "read_only", "Zapis jest wyłączony w konfiguracji integracji (Ustawienia → Urządzenia → PelletCAN → Rekonfiguruj → uprawnienie).")
         return
+    if "key" not in msg and "pid" not in msg:
+        connection.send_error(msg["id"], "bad_request", "Brak nazwy parametru.")
+        return
     try:
-        v = await c.async_write_pid(msg["pid"], msg["value"])
+        v = await (c.async_write(msg["key"], msg["value"]) if "key" in msg else c.async_write_pid(msg["pid"], msg["value"]))
     except TeklaError as e:
         connection.send_error(msg["id"], e.code or "error", str(e))
         return

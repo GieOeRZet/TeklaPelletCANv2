@@ -106,7 +106,7 @@ async def test_reload_i_zapis(hass, hass_ws_client, slownik):
 
     if slownik == 2:
         assert not any("0x" in p for p in Api.paths)   # nowy modul: zadnego numeru w zapytaniach integracji
-    await ws.send_json({"id": 5, "type": "pelletcan/write", "pid": "0x2032", "value": 22.0})   # karty: nadal po numerach
+    await ws.send_json({"id": 5, "type": "pelletcan/write", "pid": "0x2032", "value": 22.0})   # karta sprzed etapu 3 (z pamieci przegladarki): po numerach
     while (m := await ws.receive_json()).get("id") != 5:
         pass
     assert m["success"] and m["result"] == {"value": 22.0} and c.values["co1.comf_temp_set"] == 22.0
@@ -116,8 +116,22 @@ async def test_reload_i_zapis(hass, hass_ws_client, slownik):
         pass
     assert m["result"] == {"0x2016": 234.0, "0x2032": 22.0, "_absent": []}   # karta dostaje wartosc surowa, jak dotad
 
-    await ws.send_json({"id": 12, "type": "unsubscribe_events", "subscription": 1})
-    while (await ws.receive_json()).get("id") != 12:
+    # karta na nazwach: te same dane, wartosci w jednostkach z ekranu, na nowym i na starym module
+    async def ask(i, **msg):
+        await ws.send_json({"id": i, **msg})
+        while (m := await ws.receive_json()).get("id") != i:
+            pass
+        return m
+    assert (await ask(7, type="pelletcan/subscribe", names=True))["success"]
+    ev = (await ws.receive_json())["event"]
+    assert ev["values"] == c.values and ev["values"]["kociol.temp"] == 70.0 and "0x" not in str(ev)
+    assert (await ask(8, type="pelletcan/read", keys=["co1.room_measured_temp", "co1.comf_temp_set", "nie.ma"]))["result"] == {"co1.room_measured_temp": 23.4, "co1.comf_temp_set": 22.0, "_absent": []}
+    assert (await ask(9, type="pelletcan/write", key="co1.comf_temp_set", value=23.5))["result"] == {"value": 23.5} and Api.params_["0x2032"] == 23.5
+    assert not (await ask(10, type="pelletcan/write", key="nie.ma", value=1))["success"] and not (await ask(11, type="pelletcan/write", value=1))["success"]
+    await ask(13, type="unsubscribe_events", subscription=7)
+
+    await ws.send_json({"id": 14, "type": "unsubscribe_events", "subscription": 1})
+    while (await ws.receive_json()).get("id") != 14:
         pass
     assert not hass.data[f"{DOMAIN}_subs"]
 

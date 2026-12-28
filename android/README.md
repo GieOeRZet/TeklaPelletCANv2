@@ -9,7 +9,7 @@ Natywna aplikacja (bez WebView), na telefonie jako **TeklaPellet**. minSdk 26 (A
 
 ## Dane w `app/src/main/assets/`
 
-`app.json` i `model.min.json` to **kopie** z `ui/gen/`, a `access_levels.json` kopia z `data/`. Nie edytuj ich tutaj: popraw źródło, uruchom generator (`tools/gen_app_model.py`) i skopiuj; CI sprawdza zgodność. `ic/` to grafiki panelu, `tabele_nastaw.json` to tabele nastaw kotłów Tekla ([opis](../docs/TABELE_NASTAW.md)).
+`app.json` i `model.min.json` powstają z `ui/gen/` (parametry pod nazwami), `keymap.json` to kopia z integracji HA, a `access_levels.json` kopia z `data/`. Nie edytuj ich tutaj: popraw źródło i uruchom `tools/gen_client_data.py`; CI sprawdza zgodność. `ic/` to grafiki panelu, `tabele_nastaw.json` to tabele nastaw kotłów Tekla ([opis](../docs/TABELE_NASTAW.md)).
 
 ## Tryby
 

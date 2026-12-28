@@ -54,7 +54,7 @@ Stan: 2026-12-04, uzupelnione 2026-12-08 (INFO, BUFOR, KASKADA, MAGAZYN wg `DANE
 ## Listy, konfiguracja, okna
 | Element | Modern | Status |
 |---|---|---|
-| 13 list nastaw (model.min.json): etykieta, PID, min/max/krok/skala, typ edytora, `level_min`; grupy "poziom 1-3" z separatorem (klucz) | te same dane i grupowanie; instancje CO2-4 = PID bazowy + n - 1 | JEST |
+| 13 list nastaw (model.min.json): etykieta, PID, min/max/krok/skala, typ edytora, `level_min`; grupy "poziom 1-3" z separatorem (klucz) | te same dane i grupowanie; instancje CO2-4 = `co{n}.*` | JEST |
 | Pomijany wiersz `chart_or_special` | pominiety jak w classic | JEST (LUKA RE) |
 | Przelaczniki 0/1: tor 184/185 + galka; tap = natychmiastowy zapis | przelacznik, tap = zapis | JEST |
 | Konfiguracja (`app.json config`), Statystyki (lista 0x11, tylko odczyt) | jak classic | JEST |

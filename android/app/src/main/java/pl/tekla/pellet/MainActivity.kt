@@ -24,8 +24,8 @@ object Ctl {
     lateinit var model: AppModel
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     var startScreen: String? = null
-    var injected: Map<String, Double> = emptyMap()   // do zrzutow w CI: --es inject "0x2007=3;0x2001=45.5" (nadpisuje wartosci demo po symulacji)
-    var injectedAbsent: Set<String> = emptySet()      // do zrzutow w CI: --es absent "0x400C,0x372A" (tryb demo: te PID sa nieobecne w kotle)
+    var injected: Map<String, Double> = emptyMap()   // do zrzutow w CI: --es inject "palnik.state=3;kociol.temp=45.5" (nadpisuje wartosci demo po symulacji)
+    var injectedAbsent: Set<String> = emptySet()      // do zrzutow w CI: --es absent "palnik.lambda_oxygen,co1.max_temp" (tryb demo: te parametry sa nieobecne w kotle)
     var freeze = false                                // --ez freeze true: bez symulacji cyklu palnika, tylko store + inject
     var startTick = 0   // do zrzutow w CI: --ei tick 24 = palnik w fazie pracy
     var source by mutableStateOf<DataSource?>(null)
@@ -80,8 +80,8 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         }
         Ctl.startTick = intent?.getIntExtra("tick", 0) ?: 0
         Ctl.freeze = intent?.getBooleanExtra("freeze", false) ?: false
-        Ctl.injected = (intent?.getStringExtra("inject") ?: "").split(',', ';').mapNotNull { kv -> val p = kv.split('='); if (p.size == 2) p[0].trim().let { k -> p[1].trim().toDoubleOrNull()?.let { v -> normPid(k) to v } } else null }.toMap()
-        Ctl.injectedAbsent = (intent?.getStringExtra("absent") ?: "").split(',', ';').map { it.trim() }.filter { it.isNotEmpty() }.map { normPid(it) }.toSet()
+        Ctl.injected = (intent?.getStringExtra("inject") ?: "").split(',', ';').mapNotNull { kv -> val p = kv.split('='); if (p.size == 2) p[0].trim().let { k -> p[1].trim().toDoubleOrNull()?.let { v -> k to v } } else null }.toMap()
+        Ctl.injectedAbsent = (intent?.getStringExtra("absent") ?: "").split(',', ';').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
         CrashLog.install(this)
         Ctl.init(this)
         Ctl.appUnlocked = !AppLock.isSet()

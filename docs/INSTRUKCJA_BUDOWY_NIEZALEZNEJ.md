@@ -44,7 +44,8 @@ Seeed XIAO ESP32‑C6 + MCP2515 (16 MHz, SPI 1 MHz): SCK=GPIO19, MISO=GPIO20, MO
 ## 7. Budowa i testy (komendy)
 ```
 python3 tools/gen_esp_tables.py            # device_model.json -> tabele ESP (esp/components/tekla_core/gen) + ui/gen/model.min.json
-python3 tools/gen_app_model.py             # + data/menu_rows.json + tools/app_spec.py -> ui/gen/app.json i android/.../assets/app.json
+python3 tools/gen_app_model.py             # + data/menu_rows.json + tools/app_spec.py -> ui/gen/app.json
+python3 tools/gen_client_data.py           # dane kart HA i Androida pod nazwami parametrow (z ui/gen i data/keys.json)
 sh esp/components/tekla_core/test/run.sh   # testy rdzenia (natywnie)
 cd tools/mock && npm i && node server.js   # serwer‑atrapa API (hasło: demo; po co: tools/mock/README.md) ; node e2e.js = test klienta WWW (Playwright)
 cd android && gradle assembleDebug         # APK (JDK 17, Gradle 8.9, SDK 34)

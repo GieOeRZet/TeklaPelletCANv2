@@ -2,6 +2,14 @@
 
 Osobna linia wersji (plik `versions/ha`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.60 — karty na nazwach parametrów
+
+Po aktualizacji potrzebny restart HA i odświeżenie strony z kartą (Ctrl+F5, w telefonie ponowne otwarcie aplikacji).
+
+- Karty classic i modern używają nazw parametrów zamiast numerów rejestrów. Wygląd i obsługa bez zmian, konfiguracji kart nie trzeba poprawiać.
+- Naprawione: w karcie modern średni tlen w Statystykach był 10 razy za duży, a temperatury solarów 2 i 3 były pokazywane w dziesiątych stopnia.
+- Działa z firmware 0.5.55 i nowszym po nazwach, a ze starszym po numerach, bez dodatkowych ustawień.
+
 ## 0.5.59 — parametry pod nazwami zamiast numerów
 
 **Przed aktualizacją zrób kopię zapasową HA.** Po aktualizacji potrzebny restart HA. Powrót do 0.5.58 lub starszej jest możliwy tylko z kopii zapasowej: starsza integracja nie uruchomi przeniesionej konfiguracji (encji ani historii nie usunie).

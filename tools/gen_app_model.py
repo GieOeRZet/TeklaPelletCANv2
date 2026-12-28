@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wspolny model aplikacji (WWW + Android): ui/gen/app.json oraz android/app/src/main/assets/app.json.
+"""Wspolny model aplikacji (portal WWW, karty HA, Android): ui/gen/app.json z numerami rejestrow; wersje pod nazwami dla klientow robi tools/gen_client_data.py.
 Zrodla: data/device_model.json (konfiguracja kotla, harmonogramy, listy), data/menu_rows.json (menu z warunkami), tools/app_spec.py (ekrany, demo).
 Uzycie: python3 tools/gen_app_model.py   (potem skopiowac ui/gen/app.json do custom_components/pelletcan/www/app.json - CI porownuje kopie)"""
 import json, os, sys
@@ -30,6 +30,5 @@ out = {
     "program_modes": S.PROGRAM_MODES, "boiler_images": S.BOILER_IMAGES, "pump_frames": S.PUMP, "demo": S.DEMO,
     "re": re_block.build(),
 }
-for p in (os.path.join(ROOT, "ui", "gen", "app.json"), os.path.join(ROOT, "android", "app", "src", "main", "assets", "app.json")):
-    os.makedirs(os.path.dirname(p), exist_ok=True); json.dump(out, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+json.dump(out, open(os.path.join(ROOT, "ui", "gen", "app.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print("app.json: menu %d, ekrany %d, konfiguracja %d, harmonogramy %d, %d B" % (len(menu), len(S.SCREENS), len(cfg_rows), len(sched), os.path.getsize(os.path.join(ROOT, "ui", "gen", "app.json"))))

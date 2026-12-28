@@ -10,7 +10,7 @@ import kotlinx.coroutines.launch
 
 /** Ekran INTERNET kotla (menu panelu, wiersz 20, poziom 1): SSID i haslo Wi-Fi, ktorym kociol laczy sie z siecia (modul -> kociol).
  *  RE (analiza/.../ui_model/uzupelnienia_edytory_progi.json, internet_editor + internet_editor.json; MEASURED + STRONG):
- *  SSID = 0x3730..0x3735, haslo = 0x3736..0x373B, kazde 6 x u32 big-endian (4 znaki na PID), limit 24 znaki, ASCII, haslo jawne, bez Anuluj w panelu.
+ *  SSID = system.ssid_part_1..6, haslo = system.key_part_1..6, kazde 6 x u32 big-endian (4 znaki na parametr), limit 24 znaki, ASCII, haslo jawne, bez Anuluj w panelu.
  *  ROZNICA WZGLEDEM PANELU (decyzja wlasciciela 2026-12-08, nie-RE): panel zapisuje po kazdym znaku; tu edycja lokalna i JEDEN zapis po "Zapisz"
  *  (tylko zmienione czesci), potem odczyt zwrotny i porownanie. Zapis idzie przez modul (token z uprawnieniem zapisu); nic nie zapisuje sie samo.
  *  Stary wiersz "Internet" prowadzil do konfiguracji modulu ESP - zostaje dostepny jako wiersz ponizej (bez utraty funkcji). */
