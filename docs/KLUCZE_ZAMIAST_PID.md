@@ -136,4 +136,4 @@ Przeczytane: `docs/KLUCZE_ZAMIAST_PID.md`, `docs/API_ESP.md` 6a, `custom_compone
 - **Znana różnica:** `LK_D10` (0x226D, 0x3706, 0x3710) czyta u16 ze znakiem, a klucz bez znaku; różni się dopiero powyżej 3276,7, czyli poza realnym zakresem mocy, spalania i czasu.
 - **Bez znaczenia ustalonego (zostają `system.unnamed_NN`):** 0x3713, 0x3714, 0x372D, 0x372E (tylko skala), 0x3742-0x3746.
 - **Audyt A7:** gdy kocioł milczy ponad 5 s, `/api/params` i `/api/p` nie robią odczytów blokujących; poller w tle pyta dalej i sam wykrywa powrót kotła.
-- **Niesprawdzone na kotle.** Próba odczytu „nazwa kontra numer” na żywym module: po aktualizacji modułu do 0.5.55.
+- **Niesprawdzone na kotle.** Próba odczytu „nazwa kontra numer” na żywym module: po aktualizacji modułu do 0.5.55. Narzędzie: `python3 tools/porownaj_klucze.py --host IP` (tylko odczyt, sesja z hasła bez prawa zapisu; ok. 245 parametrów: listy nastaw, zestaw „na żywo” i wszystko, co zmienił słownik v2).
