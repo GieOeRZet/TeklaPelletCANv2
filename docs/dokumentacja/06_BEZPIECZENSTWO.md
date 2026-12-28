@@ -19,7 +19,7 @@ Chronimy przede wszystkim **prawdziwy kocioł**: błędny zapis nastawy może wp
 
 ## ESP jako bramka
 
-- Moduł tłumaczy żądania API na ramki CAN. **Nie zawiera interfejsu użytkownika kotła** ani PIN-ów poziomów panelu.
+- Moduł tłumaczy żądania API na ramki CAN. Zawiera lekki portal WWW: przeglądarka zapamiętana z uprawnieniem zapisu może zmieniać nastawy tak jak aplikacja; sesja z samym hasłem tylko odczytuje. PIN-ów poziomów panelu ESP nie zna.
 - Zapis jest dozwolony **tylko** dla parametrów, które model urządzenia (wygenerowany z analizy panelu) oznacza jako zapisywalne, z poprawnym kodowaniem, w zakresie i po przejściu przez „strażnika zapisu”. Wartości NaN/Inf i adresy spoza modelu są odrzucane.
 - Każdy zapis kończy się **odczytem zwrotnym** (kilka prób); niezgodność = błąd, nie „sukces”.
 - Bez odpowiedzi kotła na dany parametr moduł nie blokuje magistrali ani serwera - parametr jest oznaczany „brak odpowiedzi” i odpytywany coraz rzadziej.

@@ -49,4 +49,4 @@ Poniższe dokumenty są dla deweloperów i agentów (stan prac, kontrakt, histor
 | `WWW_LITE.md` | prototyp lekkiego interfejsu WWW (gdy gotowy) |
 | `zrzuty_karta_dev/` | porównania karty HA z oryginałem (DEV), tabela przed/po |
 | `archiwum/` | stare przekazania i dzienniki prac (tylko do odczytu) |
-| `zrzuty_android/`, `baseline/` | zrzuty ekranu z emulatora (CI) i punkt odniesienia wyglądu |
+| gałąź `screenshots`, katalog `baseline/` | zrzuty ekranu z emulatora (CI) i punkt odniesienia wyglądu |

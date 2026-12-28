@@ -6,13 +6,13 @@
 
 | Pulpit | Ekran Kocioł | Alarmy |
 |---|---|---|
-| ![Pulpit](../zrzuty_android/home.png) | ![Kocioł](../zrzuty_android/kociol.png) | ![Alarmy](../zrzuty_android/alarms.png) |
+| ![Pulpit](https://raw.githubusercontent.com/GieOeRZet/teklapelletcanv2/screenshots/home.png) | ![Kocioł](https://raw.githubusercontent.com/GieOeRZet/teklapelletcanv2/screenshots/kociol.png) | ![Alarmy](https://raw.githubusercontent.com/GieOeRZet/teklapelletcanv2/screenshots/alarms.png) |
 
 *Zrzuty z emulatora w trybie demo (dane przykładowe), nie z prawdziwego kotła.*
 
 ## Instalacja APK
 
-1. Pobierz `TeklaPellet.apk` z [najnowszego wydania](https://github.com/GieOeRZet/TeklaPelletCANv2/releases/latest) (zasób wydania).
+1. Pobierz `TeklaPellet.apk` z [najnowszego wydania](https://github.com/GieOeRZet/TeklaPelletDROIDv2/releases/latest) (zasób wydania).
 2. Zezwól przeglądarce/menedżerowi plików na instalację z nieznanych źródeł i zainstaluj plik. Aplikacja **nie jest w sklepie Play**.
 3. **Aktualizacja „na wierzch”** działa tylko wtedy, gdy kolejne wydania są podpisane tym samym kluczem. Wydania podpisane kluczem debug (zanim właściciel dodał klucz wydawniczy) wymagają **jednorazowego odinstalowania** starej wersji. Sprawdź podpis: `apksigner verify --print-certs TeklaPellet.apk` (odcisk wydawniczy: [docs/AKTUALIZACJE.md](../AKTUALIZACJE.md#notatka-klucz-podpisu-apk-stan-2026-11-30)).
 4. Przy pierwszym uruchomieniu aplikacja zapyta o uprawnienia: Bluetooth (wyszukiwanie i łączenie) i lokalizację - potrzebne **tylko** do pierwszej konfiguracji modułu przez BLE i podpowiedzi listy sieci Wi-Fi.

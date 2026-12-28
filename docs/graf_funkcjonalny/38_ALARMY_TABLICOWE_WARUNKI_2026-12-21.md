@@ -5,7 +5,7 @@ STATIC (disasembler; adresy runtime); nazwy kodów z `alarm_codes_verified.json`
 ## Brak komunikacji z modułem (watchdog/monitor modułów CAN)
 - Klasa A `0x0801E878` (moduły CAN IO 0–7 i BIG): licznik ciszy `[+0x14C+0x1C]` rośnie co przebieg do `0x12C` (300 przebiegów = **30 s**) → flaga „timeout” (`[+6+4]`); **raise: węzeł `0x40..0x47` → kod `100..107`, węzeł `0x56` → `110`** (`0x0801E982..9CE`), gdy timeout = 1 **i moduł jest „oczekiwany” (`[+6] = 1`**, ustawiane przez autokonfigurację, doc 26), sprawdzane gdy `licznik mod 10 == 0` i licznik ≥ 0x33. **clear**: timeout = 0 lub moduł nieoczekiwany (`0x0801E9D4..`).
 - Klasa B `0x0801DE44` (moduły Mini `0x78..0x7F`): to samo z progiem `0x64` (100 przebiegów = **10 s**); kod `116 + (węzeł − 0x78)` → **`116..123`** (`0x0801DEB2..DEF4`).
-- Lambda `115` (`0x08073D68`) — analogiczny wzorzec, nie zdekodowany osobno.
+- Lambda `115` (`0x08073D38`, zgłoszenie `0x08073D68`) [STRONG, 2026-12-28]: moduł włączony (`0x2123` = 1) i przez 100 przebiegów (ok. 10 s) brak ramek → zgłoszenie; kasowany po powrocie ramek albo przy `0x2123` = 0.
 - To łączy się z profilem: moduł „oczekiwany” = flaga z `0x0802847C` (doc 26), więc zmiana konfiguracji sprzętowej włącza/wyłącza alarmy komunikacji.
 - Odświeżanie ramek wyjściowych: ten sam tick (`0x0801E878`) wysyła ponownie każdą z 4 ramek RPDO modułu co **50 przebiegów (5 s)** — to okresowe „podtrzymanie” obok wysyłki przy zmianie (doc 19).
 
@@ -14,8 +14,8 @@ STATIC (disasembler; adresy runtime); nazwy kodów z `alarm_codes_verified.json`
 |---|---|---|
 | `20 + idx` (20..23) | uszkodzenie czujnika pokojowego CO1..4 | status czujnika (getter wirtualny) ∈ {1, 2} i konfiguracja czujnika pokojowego aktywna (`0x0806E8F4..92C`) |
 | `24 + idx` (24..27) | uszkodzenie czujnika temperatury CO1..4 | status czujnika zasilania obiegu ∈ {1, 2} (`0x0806E8D4..8EE`); clear gdy status 0 |
-| `80 + idx` (80..83) | przekroczenie temp. maksymalnej CO | zasilanie powyżej `(`ustawienie + 10`)·10` (d°C) dłużej niż **0x4B0 = 1200 przebiegów = 120 s** (`0x0806E9D0..9F4`); clear gdy warunek ustąpi |
-| `251 + idx` (251..254) | słaba bateria czujnika pokojowego 1..4 | typ czujnika = 5 (radiowy), wartość baterii `< 0x7D0` (2000 mV), status ≠ 3, opóźnienie `0x2A30 = 10800` przebiegów (**18 min**) (`0x0806E982..9A6`) |
+| `80 + idx` (80..83) | przekroczenie temp. maksymalnej CO | T zasilania > `(ustawienie + 10)·10` d°C przez ponad 1200 sprawdzeń co 1 s = **20 min** (`0x0806E9D0..0x0806E9F4`) [STRONG, poprawione 2026-12-28]. Spadek temperatury zeruje tylko licznik i **nie kasuje** aktywnego alarmu; kasuje go potwierdzenie (kody 80–83 są w tablicy `0x08025230`), brak lub awaria czujnika zasilania albo wyłączenie obiegu z konfiguracji. (ESTYMA_RE `ALARMY.md:145` podaje samoczynne kasowanie; to błąd.) |
+| `251 + idx` (251..254) | słaba bateria czujnika pokojowego 1..4 | typ czujnika = 5 (radiowy), wartość baterii `< 0x7D0` (2000 mV), status ≠ 3, opóźnienie `0x2A30` = 10800 sprawdzeń co 1 s (**3 h**) (`0x0806E982..9A6`) |
 Kody stałe: `250` słaba bateria czujnika zewnętrznego i `36` (`0x08028714`, wspólny `bl` dwóch ścieżek, doc 25).
 
 ## Czujniki temperatury z kodem stałym (wzorzec statusu)

@@ -54,7 +54,7 @@ Katalog `analiza/NewEstyma/`:
 - `ui_session.py`, `emu_startup.py`: sesje emulatora panelu (metodyka: `METODYKA_EMULATOR.md`).
 - `presenter_map.py`, `presenter_trace.py`, `presenter_widget_map.py`, `bind_screen.py`: powiązania ekranów, presentery.
 - `build_device_model.py`, `build_ui_model_index.py`: budowa modelu i indeksu.
-- `README` skanera: `analiza/RE-SCANNER-README.md` i wersja w katalogu przebiegu.
+- `README` skanera: `analiza/tools/RE-SCANNER-README.md` i wersja w katalogu przebiegu.
 - Narzędzia kart: `tools/card_dev/` (atrapa, zrzuty, porównania z oryginałem); generatory `tools/gen_card_layout.py`, `gen_card_rules.py`.
 - Binarka: `analiza/FW2213TK_kopia.bin` (adresy runtime = adresy z `decompiled.c` + 0x10000).
 
@@ -73,14 +73,16 @@ Czas podajnika (PID `0x226D`) w karcie classic był pokazywany, gdy sama wartoś
 | Pomiar pełnego cyklu palnika na prawdziwym kotle (stany, czasy, dmuchawa, wygaszanie) | `RE_CYKL_PALNIKA_POMIAR_2026-12-16.md` |
 | Palnik i decyzja kotła z kodu: `mode` (progi ostre, mode 1, ochrona 7 °C), selektor stanów, tick (maks. czas pracy `0x2999`, podaj paliwo, księgowanie paliwa) | `RE_PALNIK_Z_KODU_2026-12-16.md` |
 | Obieg CO z kodu: krzywa grzewcza (punkty −20/−10/0/+10 °C, `0x22CD` = +10 °C), `0x22AD`, zapotrzebowanie `0x22F5`; zadana `0x2004` i agregator | `RE_OBIEG_CO_Z_KODU_2026-12-16.md`, `RE_PALNIK_Z_KODU_2026-12-16.md` §6 |
-| CWU z kodu: temperatura wynikowa, ładowanie i `0x2111`, pompa, cyrkulacja, antylegionella (wtorek 01:00, 3 h), alarm 30 | `RE_CWU_Z_KODU_2026-12-16.md` |
+| CWU z kodu: temperatura wynikowa, ładowanie i `0x2111`, pompa, cyrkulacja, antylegionella (środa 01:00, 3 h), alarm 30 | `RE_CWU_Z_KODU_2026-12-16.md` |
 | Bufor z kodu: czujniki i alarmy 31/32, energia `0x3174`, ładowanie i `0x2211`, żądanie mocy, pompa, zezwolenie poboru | `RE_BUFOR_Z_KODU_2026-12-16.md` |
 | Regulator mocy PID z kodu: okres 60 s, rampa zadanej, wybór nastaw, wzór przyrostowy, anty-windup | `RE_REGULATOR_MOCY_Z_KODU_2026-12-16.md` |
 | Temperatura zewnętrzna i sezon lato/zima z kodu (`0x215F`, `0x3721`, `0x3729`, `0x372A`, histereza 2 °C, predykat `0x0806EAF0`) | `RE_SEZON_I_TEMP_ZEWN_Z_KODU_2026-12-16.md` |
-| Sterowniki generyczne: pompa (tryby, ćwiczenie 432001/51), mieszacz 3-drogowy (krok co 31, martwa strefa ±1 °C) | `RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md` |
+| Sterowniki generyczne: pompa (tryby, ćwiczenie: po 12 h postoju na 5 s), mieszacz 3-drogowy (krok co 31, martwa strefa ±1 °C) | `RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md` |
 | Solar z kodu: reguły pompy i statusu `0x3120` (1/0/5/7/3/4), moc `0x2101`, alarmy 40–42 | `RE_SOLAR_Z_KODU_2026-12-16.md` |
 | Kaskada z kodu: dyspozytor co 1 s, podniesienie/obniżenie poziomu (energia, góra, czasy), wartości dla slave | `RE_KASKADA_Z_KODU_2026-12-16.md` |
 | Mapa 22 wyjść testowych → bity ramek RPDO (`0x256/0x356/0x456/0x201/0x556/0x240/0x340/0x440/0x27x/0x445`), pomiar na naszym emulatorze | `RE_WYJSCIA_RPDO_2026-12-17.md`, `outputs_rpdo_map.json`, `analiza/tools/outtest_rpdo_map.py` |
+| Audyt 3×3 całego projektu (2026-12-28): błędy potwierdzone przez trzy zespoły, sprawy sporne, kolejność napraw | `AUDYT_3x3_2026-12-28.md` |
+| **Synchronizacja zegara panelu: `0x2165` + bramka `0x372F`** (= 1: panel przyjmuje czas, = 0: ignoruje) [MEASURED w emulatorze]; odczyt w kodzie `0x080727AE`. Uwaga: ESTYMA_RE `PARAMETRY_MARTWE.md:736` podaje `0x372F` jako nieczytany; to błąd | `AUTONOMOUS-PASS-62-RTC-SYNC-FROM-CAN-EXECUTED-2026-11-23.md` |
 | Kto zapisuje który rekord PID w kodzie panelu | `analiza/tools/bin_pid_users.py` (brak odwołań ≠ brak zapisu: dostęp bywa przez ogólne API rekordów) |
 | Warunki wyzwalania alarmów (paliwo 50/51, czujniki palnika 4/6, serwis 52, magazyn 150/151) i klucz do adresów (`site_runtime` = adres w `decompiled.c` + `0x10000`) | `RE_ALARMY_WARUNKI_2026-12-14.md` |
 | Plan pełnej specyfikacji sterownika (warstwy, stan RE, kolejność prac; cel: ewentualny sterownik zastępczy) | `STEROWNIK_ZASTEPCZY_PLAN_RE.md` |

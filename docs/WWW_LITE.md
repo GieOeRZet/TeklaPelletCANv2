@@ -1,6 +1,6 @@
 # Portal WWW modułu PelletCAN
 
-Stan 2026-12-22: portal jest **wkompilowany w firmware** (niewydane). Sprawdzony na atrapie z prawdziwym kontraktem API (`ui/lite/e2e.js`, 49 sprawdzeń) i skompilowany w CI; **nieuruchamiany na prawdziwym module**. Decyzja właściciela 2026-12-22: moduł ma własny portal (zmienia dawną zasadę „ESP nie serwuje UI”).
+Stan 2026-12-28: portal jest **wkompilowany w firmware i wydany w 0.5.52**. Sprawdzony na atrapie z prawdziwym kontraktem API (`ui/lite/e2e.js`, 49 sprawdzeń) i skompilowany w CI; **nieuruchamiany na prawdziwym module**. Decyzja właściciela 2026-12-22: moduł ma własny portal (zmienia dawną zasadę „ESP nie serwuje UI”).
 
 ## Co to jest
 Jedna strona pod adresem modułu (`http://<adres>/`, w trybie AP `http://192.168.4.1/`). Prawie odpowiednik aplikacji: te same kolory (jasny/ciemny z `Theme.kt`), bez grafik; zamiast obrazka kotła **nazwa modelu** (`0x0004` → tabela 23 modeli). Czysty JS, zero zasobów z internetu. Zastąpiła starą stronę serwisową (`service_page.hpp`, usunięta) i obejmuje wszystkie jej funkcje.

@@ -9,8 +9,8 @@ STATIC (disasembler, adresy runtime). Funkcja `0x08069714(this, masks)` = „czy
 - **Format maski:** `u32` na dzień, bity 0..23 = godziny 00:00–23:59 (rozdzielczość **1 godziny**), bity 24..31 nieużywane. Siedem masek kolejno w pamięci obiektu (CO: `this+0xBC..0xD4`, CWU: `this+0x6C..`), PID „schedule monday..sunday” = kolejne `u32` (np. CO1: `0x2126, 0x212A, …, 0x213E` pod `0x200209A8..C0`).
 
 ## Zastrzeżenia (nie rozstrzygnięte)
-- **Zgodność nazw dni z indeksem:** `WDU` w STM32 to 1=poniedziałek … 7=niedziela, a `mod 7` daje poniedziałek=1, niedziela=0; wpis 0 tablicy („monday” w katalogu PID) odpowiadałby więc niedzieli, jeśli panel ustawia RTC standardowo. Nazwa PID i kolejność wpisów w UI mogą mieć przesunięcie względem tego indeksu — do potwierdzenia na urządzeniu (odczyt masek + dzień tygodnia).
+- **Zgodność nazw dni z indeksem — ROZSTRZYGNIĘTE 2026-12-28 [MEASURED w emulacji]:** panel zapisuje poniedziałek jako 0 (niedziela 6), a WDU = 7 po modulo też daje 0; `masks[0]` = poniedziałek, zgodnie z nazwami PID.
 - Przedział nie obejmuje minut (brak półgodzin); przebieg test funkcji w harnessie funkcyjnym nie dał wyniku (zegar sprzętowy nie jest tam modelowany), więc powyższe wynika z kodu, nie z pomiaru.
 
 ## Potwierdzenie odczytem z kotła (2026-12-21, tylko odczyt)
-Maski na prawdziwym kotle (wszystkie dni jednakowe, więc indeks dnia nadal niezweryfikowany): **CH (CO1) `492028` = `0x07807C`** = bity 2–6 i 15–18 (godziny 02–06 i 15–18); **kocioł `2097136` = `0x1FFFF0`** = bity 4–20; **CWU1 `16777215` = `0xFFFFFF`** = bity 0–23 (całą dobę). Wszystkie wartości mieszczą się w 24 bitach (< 2²⁴), co zgadza się z formatem „bit = godzina 0..23”; bity 24–31 nigdy ustawione.
+Maski na prawdziwym kotle (wszystkie dni jednakowe, więc odczyt z kotła nie sprawdza indeksu dnia; rozstrzyga go kod, wyżej): **CH (CO1) `492028` = `0x07807C`** = bity 2–6 i 15–18 (godziny 02–06 i 15–18); **kocioł `2097136` = `0x1FFFF0`** = bity 4–20; **CWU1 `16777215` = `0xFFFFFF`** = bity 0–23 (całą dobę). Wszystkie wartości mieszczą się w 24 bitach (< 2²⁴), co zgadza się z formatem „bit = godzina 0..23”; bity 24–31 nigdy ustawione.

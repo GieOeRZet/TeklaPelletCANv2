@@ -14,8 +14,8 @@ Domena integracji: `pelletcan` (katalog `custom_components/pelletcan/`). Integra
 
 ## Instalacja przez HACS
 
-1. W HACS: **⋮ → Własne repozytoria** → adres `https://github.com/GieOeRZet/teklapelletcanv2`, kategoria **Integracja**.
-2. Znajdź *PelletCAN* w HACS i wybierz **Pobierz** (wersja z ostatniego wydania; wydania: [GitHub Releases](https://github.com/GieOeRZet/TeklaPelletCANv2/releases/latest)).
+1. W HACS: **⋮ → Własne repozytoria** → adres `https://github.com/GieOeRZet/TeklaPelletHA_v2`, kategoria **Integracja**. (Repozytorium główne `TeklaPelletCANv2` nie zawiera już wydań integracji; kto dodał je wcześniej w HACS, powinien podmienić adres na powyższy.)
+2. Znajdź *PelletCAN* w HACS i wybierz **Pobierz** (wersja z ostatniego wydania; wydania: [GitHub Releases](https://github.com/GieOeRZet/TeklaPelletHA_v2/releases/latest)).
 3. **Zrestartuj Home Assistanta** (integracja ładuje się dopiero po restarcie).
 4. Po aktualizacji integracji także zrestartuj HA, a w przeglądarce odśwież kartę (**Ctrl+F5**) - bez tego przeglądarka może trzymać starą wersję kart.
 

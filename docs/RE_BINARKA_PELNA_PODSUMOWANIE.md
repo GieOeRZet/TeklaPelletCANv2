@@ -30,7 +30,7 @@ Wynik pracy zleconej 2026-12-08 ('rozebrac binarke bit po bicie'). **Nie oglasza
 1. **Rola ~90% funkcji (2023 z 2242)**: katalog zna granice, graf wywolan i podsystem (czesc tylko z propagacji), ale nie znaczenie. Brak opisow w dokumentacji RE; rozstrzygniecie wymaga emulacji kazdej funkcji lub dekompilacji recznej (praca rzedu tygodni; nieobjeta tym przebiegiem).
 2. **Kod osiagalny tylko posrednio**: skoki/wywolania przez rejestr i wirtualne wywolania na obiektach tworzonych dynamicznie (TouchGFX, CANopen) nie sa krawedziami grafu. Dlatego 'martwy' = kandydat; rozstrzyga sprzet/emulator. Brak sprzetu i brak dedykowanego przebiegu emulatora na wszystkich sciezkach.
 3. **439 przedzialow NIEWYJASNIONYCH (3518 B)**: w wiekszosci bajty wyrownania/konca pul oraz fragmenty kodu bez prologu (granice funkcji nie do ustalenia bez emulacji). Lista z hexdumpem: `coverage_map.json` -> `unexplained`.
-4. **9 krzywych 0x15A50** i tablice adresow RAM: struktura znana, **konsument nieznany** (brak stalej-adresu; dostep przez baza+indeks).
+4. **Tablice adresow RAM**: struktura znana, rola wiekszosci nieznana. (9 krzywych 0x15A50 wyjasnione 2026-12-28: tabele triaka dmuchawy, zob. ODKRYCIA.)
 5. **Druga kopia tablicy wierszy (0x4868C)** i tablice bez odwolan w sprawdzeniu stalych: martwe czy wariant - OPEN.
 6. **Mapowanie `Language` (0..30) -> blok jezykowy (8 blokow)**: OPEN.
 7. **Znaczenie funkcji 'kod-kandydat'** (granice niepewne, INFERENCE).

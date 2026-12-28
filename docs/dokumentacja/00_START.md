@@ -38,7 +38,7 @@ flowchart LR
 
 Zasady, które wynikają z tej architektury (pełne uzasadnienie w [06_BEZPIECZENSTWO.md](06_BEZPIECZENSTWO.md)):
 
-1. **Moduł ESP jest bramką**, nie interfejsem użytkownika. Nie serwuje ekranów kotła; robią to klienci (karty HA, Android).
+1. **Moduł ESP to bramka CAN↔API i lekki portal WWW** (podgląd, nastawy, ustawienia modułu; [opis](../WWW_LITE.md)). Pełne interfejsy robią klienci (Android, Home Assistant).
 2. **Zapis do kotła** wymaga tokenu z osobnym uprawnieniem zapisu, odbywa się po potwierdzeniu w interfejsie i jest weryfikowany odczytem zwrotnym. Domyślnie klient dostaje **tylko odczyt**.
 3. **PIN-y poziomów dostępu panelu** (poziomy 1-3) obsługują klienci (karta HA, Android); moduł ESP ich nie zna.
 4. Wszystko jest identyfikowane **stałym ID modułu** (z adresu MAC), więc można mieć kilka modułów.
@@ -50,7 +50,7 @@ Zasady, które wynikają z tej architektury (pełne uzasadnienie w [06_BEZPIECZE
 | Kocioł | sterownik Estyma igneoTouch z panelem na magistrali CAN (projekt analizowano na firmware panelu FW2213TK) |
 | Moduł | płytka **Seeed XIAO ESP32-C6** + moduł **MCP2515** (SPI), kwarc 16 MHz (jak w poprzednim projekcie; ustawienie w firmware) |
 | Magistrala | CAN 125 kbit/s, ramki standardowe 11-bit; moduł zgłasza się jako węzeł o stałym numerze (domyślnie 95, zmienny w konfiguracji firmware) |
-| Piny (firmware) | SCK, MISO, MOSI, CS do MCP2515 na wyprowadzeniach XIAO opisanych w `esp/main/config.hpp`; linia przerwania nieużywana |
+| Piny (firmware) | SCK, MISO, MOSI, CS do MCP2515 na wyprowadzeniach XIAO opisanych w `esp/main/config.hpp`; linia INT na GPIO16 (D6), z zapasowym odpytywaniem |
 | Sieć | Wi-Fi 2,4 GHz; port 80 (HTTP) w sieci lokalnej lub przez VPN; **bez TLS** (patrz [06_BEZPIECZENSTWO.md](06_BEZPIECZENSTWO.md)) |
 | Home Assistant | wersja **2025.1.0 lub nowsza** (`hacs.json`), HACS |
 | Android | Android 8.0 (API 26) lub nowszy; BLE do pierwszej konfiguracji modułu |

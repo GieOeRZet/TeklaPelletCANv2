@@ -11,7 +11,7 @@ API:
 - FUN_0801516C(object, code) — test active, bit 16;
 - FUN_08015134(object, code) — test pending acknowledgement, bit 17.
 
-Rekord alarmu ma 0x18 B. Pierwsze słowo zawiera kod w bitach 0..15, active bit 16, pending-ack bit 17. Raise ustawia bity 16 i 17; clear zeruje bit 16; potwierdzenie na panelu zeruje bit 17. Nie utożsamiać active z pending-ack.
+Rekord alarmu ma 12 B (krok 0x18 w kodzie = dwa rekordy). Pierwsze słowo zawiera kod w bitach 0..15, active bit 16, pending-ack bit 17. Raise ustawia bity 16 i 17; clear zeruje bit 16; potwierdzenie na panelu ustawia bit 18, a menedżer `0x08024E6C` zeruje bity 17 i 18. Nie utożsamiać active z pending-ack.
 
 ## 2. Dwie różne warstwy zatrzymania palnika
 
@@ -74,7 +74,7 @@ Aktywne lub niepotwierdzone alarmy 2/5 oraz aktywny 53 mogą wymusić mode 0. To
 - PID-y slotów: `0x4010+i` (register), `0x4024+i` (event time), `0x4038+i` (confirmation time), i=0..19. Indeks następnego zapisu `0x404C` (storage `0x20021F8C`), liczba wpisów `0x404D` (storage `0x20021F8D`). Komenda resetu pamięci `0x404E` (storage `0x20021F94`).
 - Raise zapisuje `code | 0x10000 | 0x20000`, aktualny czas, zero confirmation timestamp i przesuwa indeks modulo 20. Nie dubluje już aktywnego kodu.
 - Presenter `0x08047448` buduje listę 20 wpisów i pobiera trzy PID-y na wpis. Widok „Historia alarmów” formatuje daty przez `0x08049370` (Unix epoch, UTC) i wyświetla jeden wpis na raz.
-- ACK jest osobną czynnością: zapisuje alarm register z wyzerowanym bit17 oraz timestamp `0x4038+i`. Przykład pomiarowy: `0x4012: 0x00030069 → 0x00010069`, `0x403A: 0 → 975542400`; ramki CAN `0x584/0x42`. Bit16 pozostaje aktywny, dopóki warunek alarmu nie ustąpi.
+- ACK jest osobną czynnością: ustawia bit 18 (żądanie), a menedżer alarmów zeruje bity 17 i 18 oraz wpisuje timestamp `0x4038+i`; na CAN widać stan po obsłudze. Przykład pomiarowy: `0x4012: 0x00030069 → 0x00010069`, `0x403A: 0 → 975542400`; ramki CAN `0x584/0x42`. Bit16 pozostaje aktywny, dopóki warunek alarmu nie ustąpi.
 - W emulatorze brak modelu RTC powoduje timestamp domyślny 975542400 (30.11.2000 00:00); nie jest to rzeczywisty czas kotła.
 - Alarmy komunikacji modułów (100..110) są generowane lokalnie przez panelowy watchdog; po pojawieniu się PDO bit16 może zostać skasowany, ale bit17 pozostaje do potwierdzenia.
 

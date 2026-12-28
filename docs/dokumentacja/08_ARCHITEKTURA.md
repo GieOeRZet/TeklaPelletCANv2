@@ -12,7 +12,7 @@
 | `custom_components/pelletcan/` | integracja HA (config flow, koordynator, platformy, usługi, komendy WebSocket) i **karty** (`www/`) |
 | `android/` | aplikacja Kotlin + Compose (`app/src/main/java/pl/tekla/pellet/`) |
 | `data/` | produktowy model (`device_model.json`, `menu_rows.json`), `access_levels.json` |
-| `ui/` | modele wspólne dla klientów (`gen/app.json`, `gen/model.min.json`), bitmapy panelu (`assets/ic/`), prototyp lekkiego WWW (`lite/`) - ESP go nie serwuje |
+| `ui/` | modele wspólne dla klientów (`gen/app.json`, `gen/model.min.json`), bitmapy panelu (`assets/ic/`), lekki portal WWW (`lite/`), wkompilowany w firmware |
 | `tools/` | generatory, `ota_upload.py`, atrapa API (`mock/`), DEV karty (`card_dev/`), zrzuty Androida |
 | `analiza/` | środowisko inżynierii wstecznej panelu (patrz [10_RE_PANELU.md](10_RE_PANELU.md)) |
 | `web_installer/` | strona do pierwszego wgrania (Web Serial + esptool-js), publikowana przez GitHub Pages |
@@ -79,7 +79,7 @@ Nigdy nie edytuj plików generowanych ręcznie. Kopie (`ui/gen` → `www/`, `and
 - Zapis: handler REST → `plan_write` (strażnik: zapisywalność, kodowanie, zakres, NaN/Inf) → ramka SDO → **odczyt zwrotny** (do 4 prób) → ewentualnie powtórka → `verify_failed` z `sent`/`back`. Szczegóły: [docs/PRZEWODNIK_PRACY.md](../PRZEWODNIK_PRACY.md#5-moduł-esp-i-zapis-do-kotła--zasady-techniczne).
 - Pamięć: obraz ok. 1,4 MB w slocie OTA 1,9 MB (zapas ok. 460 KB); partycja `storage` nieużywana. Dbaj o RAM/flash (zasada 6 w CLAUDE.md).
 - Kompilacja ESP-IDF tylko w CI (kontener `espressif/idf:v5.4.1`), lokalnie zwykle niedostępna. Opis katalogu: [esp/README.md](../../esp/README.md).
-- **Zasada:** ESP nie serwuje UI klientów; zmiana kontraktu = aktualizacja `docs/API_ESP.md` i `tools/mock/`.
+- **Zasada:** ESP serwuje tylko lekki portal WWW (limit 40 KB gzip), pełne UI robią klienci; zmiana kontraktu = aktualizacja `docs/API_ESP.md` i `tools/mock/`.
 
 ## Integracja HA
 
@@ -127,7 +127,7 @@ Workflow w `.github/workflows/`:
 
 - **`main`** = wydania. Praca na gałęziach roboczych (np. `ccr-…`); scalanie do `main` po sprawdzeniu.
 - Agenci/deweloperzy **nie wydają wersji** i nie pushują na `main` bez polecenia; wydanie robi właściciel/koordynator po przeglądzie CI i zrzutów.
-- Konflikty w `docs/zrzuty_android/` (zapisywane przez bota CI) rozwiązuj wersją „nasza”: `git checkout --ours docs/zrzuty_android`.
+- Zrzuty Androida z CI trafiają tylko na gałąź `screenshots`, nie do `docs/`.
 - Zasada „jeden plik = jeden właściciel”: nie edytuj równolegle tego samego pliku karty (naprawa z HEAD bywała konieczna).
 - GitHub z tych środowisk: tylko REST (`gh api`), GraphQL (`gh pr`, `gh release`) jest zablokowany.
 

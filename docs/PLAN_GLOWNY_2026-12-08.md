@@ -10,7 +10,7 @@ Jedno miejsce z pełną listą zadań, decyzji i ryzyk, żeby nic nie umknęło.
 - Repo główne ma stać się prywatne dopiero po przeniesieniu publikacji i po OTA modułu.
 - Parametry nieobecne w kotle: ukryte całkowicie (etykieta i wartość) w HA, aplikacji, WWW lite.
 - Reguła wiersza „Nazwa” CO: znika tylko, gdy brak pierwszej części.
-- Kocioł zostaje na starym firmware do odwołania. Zapisy działają na prawdziwym kotle; test = zmiana w karcie i odczyt zwrotny.
+- Kocioł ma od 2026-12-11 firmware FW2213TK (`0x3664` = 2213); wcześniejsza decyzja o pozostaniu na starym firmware jest nieaktualna. Zapisy działają na prawdziwym kotle; test = zmiana w karcie i odczyt zwrotny.
 - **Nic nie wydajemy, dopóki nie zrobimy wszystkiego z tej listy** (decyzja 2026-12-08). Zmiany czekają na gałęzi roboczej.
 - RE: „brak danych” oznacza „jeszcze nie wyciągnięte”. Wymagane źródło dla każdej pozycji.
 - Edytor tekstu na ekranie Internet (SSID/hasło): zapis **raz po zatwierdzeniu**, nie po każdym znaku jak w panelu (decyzja właściciela 2026-12-08; świadoma różnica względem RE, bo bezpieczniejsza dla kotła i wygodniejsza).
@@ -24,8 +24,8 @@ Jedno miejsce z pełną listą zadań, decyzji i ryzyk, żeby nic nie umknęło.
 | Wydanie 0.5.47 (repo główne, `flash`, `DROIDv2`, `HA_v2`) | wydane, zainstalowane w HA i na module |
 | Nowa domena `pelletcan`, nowe typy kart, dashboardy i automatyzacje poprawione | zrobione, sprawdzone w HA |
 | Ukrywanie parametrów nieobecnych (ESP, HA, karty, Android, lite) | zrobione, karty sprawdzone przez właściciela |
-| Kolor strzałek rusztu w karcie modern (bitmapy bm108/bm109) | w kodzie, niewydane |
-| Czujniki wersji w HA, źródło wydań firmware = repo `flash` | w kodzie, niewydane |
+| Kolor strzałek rusztu w karcie modern (bitmapy bm108/bm109) | wydane |
+| Czujniki wersji w HA, źródło wydań firmware = repo `flash` | wydane |
 
 ## 2. Wątki pracy (4 równoległe)
 

@@ -1,4 +1,4 @@
-# Status prac (aktualizacja: 2026-12-03, wersja 0.5.34)
+# Status prac — stan HISTORYCZNY (2026-12-03, wersja 0.5.34); aktualny stan: `HANDOFF_2026-12-10.md`
 
 Legenda: ✅ sprawdzone (test/CI/emulator/pomiar na żywym module) · 🟡 kod jest i kompiluje się, ale nie sprawdzony na sprzęcie/żywym HA · ⬜ brak.
 Starszy, szczegółowy dziennik (do 2026-11-30): `docs/archiwum/STATUS_do_2026-11-30.md`. Jak pracować: `PRZEWODNIK_PRACY.md`. Kolejka: `ZADANIA.md`.

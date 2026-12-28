@@ -737,7 +737,7 @@ Pliki: 3530 (dokumentów: 654, pozostałych: 2876).
 | `ANDROID_HOME_BASELINE.md` | Stan wyjściowy Pulpitu Androida (Modern Glass) — 2026-11-29 | 1 KB |
 | `ANDROID_MODERN_GLASS.md` | Android — Modern Glass / Home | 5 KB |
 | `ANDROID_ZGODNOSC_RE.md` | Aplikacja Android: zgodnosc z panelem Estyma FW2213TK (RE) | 16 KB |
-| `API_ESP.md` | API modułu ESP (REST + WebSocket) - referencja zgodna z kodem | 28 KB |
+| `API_ESP.md` | API modułu ESP (REST + WebSocket) - referencja zgodna z kodem | 29 KB |
 | `AUDYT_ANDROID_OPTYMALIZACJA_2026-12-24.md` | Aplikacja Android: optymalizacja i braki — 2026-12-24 | 7 KB |
 | `AUDYT_APP_HA_2026-12-22.md` | Audyt aplikacji Android i integracji HA — 2026-12-22 | 2 KB |
 | `AUDYT_CLASSIC_2026-12-07.md` | Audyt karty classic wzgledem RE i oryginalnego panelu (2026-12-07) | 19 KB |
@@ -753,7 +753,7 @@ Pliki: 3530 (dokumentów: 654, pozostałych: 2876).
 | `GRAF_WNIOSKI_DLA_ESP_2026-12-21.md` | Wnioski z grafu funkcjonalnego dla bramki ESP i klientów (2026-12-21) | 2 KB |
 | `HANDOFF_2026-12-10.md` | Przekazanie sesji (2026-12-10) | 22 KB |
 | `HA_ABSENT.md` | Ukrywanie nieobecnych parametrow: Home Assistant i WWW lite | 2 KB |
-| `INDEKS_RE_GDZIE_SPRAWDZAC.md` | Indeks RE: gdzie sprawdzać, zanim zmienimy zachowanie | 14 KB |
+| `INDEKS_RE_GDZIE_SPRAWDZAC.md` | Indeks RE: gdzie sprawdzać, zanim zmienimy zachowanie | 15 KB |
 | `INSTRUKCJA_BUDOWY_NIEZALEZNEJ.md` | Instrukcja: jak złożyć własną aplikację / oprogramowanie z zasobów tego repozytorium | 10 KB |
 | `KARTA_ABSENT.md` | Karty HA: ukrywanie parametrow nieobecnych w kotle | 5 KB |
 | `KARTA_MIRROR.md` | Opcja karty `mirror: true` (tryb LUSTRA) | 4 KB |
@@ -769,7 +769,7 @@ Pliki: 3530 (dokumentów: 654, pozostałych: 2876).
 | `PROMPT_DLA_AGENTA.md` | Polecenie startowe dla agenta (do wklejenia) | 3 KB |
 | `PRZEWODNIK_PRACY.md` | Przewodnik pracy — jak ruszyć, jak szukać, jak sprawdzać, jak wydawać | 15 KB |
 | `README.md` | Dokumentacja PelletCAN | 4 KB |
-| `RE_ALARMY_WARUNKI_2026-12-14.md` | RE: warunki wyzwalania alarmów (z kodu binarki FW2213TK) | 15 KB |
+| `RE_ALARMY_WARUNKI_2026-12-14.md` | RE: warunki wyzwalania alarmów (z kodu binarki FW2213TK) | 17 KB |
 | `RE_BINARKA_PELNA_FUNKCJE.md` | RE binarki pelnej: KATALOG FUNKCJI (etap 2) | 5 KB |
 | `RE_BINARKA_PELNA_MARTWE.md` | RE binarki pelnej: MARTWE I NIEUZYWANE (etap 4) | 10 KB |
 | `RE_BINARKA_PELNA_ODKRYCIA.md` | RE binarki pelnej: ODKRYCIA ZNACZACE (etap 5) | 6 KB |
@@ -783,15 +783,15 @@ Pliki: 3530 (dokumentów: 654, pozostałych: 2876).
 | `RE_GRAF_FUNKCJONALNY_FIRMWARE_2026-12-17.md` | Graf funkcjonalny firmware Estyma FW2213TK — integracja warstw (2026-12-17) | 22 KB |
 | `RE_KASKADA_Z_KODU_2026-12-16.md` | Kaskada kotłów — odczyt z kodu FW2213TK (2026-12-16) | 4 KB |
 | `RE_OBIEG_CO_Z_KODU_2026-12-16.md` | Obieg CO: krzywa grzewcza i zapotrzebowanie dla kotła — z kodu FW2213TK (2026-12-16) | 4 KB |
-| `RE_PALNIK_Z_KODU_2026-12-16.md` | Palnik i decyzja kotła — odczyt wprost z kodu FW2213TK (2026-12-16) | 22 KB |
+| `RE_PALNIK_Z_KODU_2026-12-16.md` | Palnik i decyzja kotła — odczyt wprost z kodu FW2213TK (2026-12-16) | 23 KB |
 | `RE_POMPY_MIESZACZE_Z_KODU_2026-12-16.md` | Sterowniki generyczne: pompa i mieszacz — odczyt z kodu FW2213TK (2026-12-16) | 7 KB |
 | `RE_REGULATOR_MOCY_Z_KODU_2026-12-16.md` | Regulator mocy palnika (PID) — odczyt z kodu FW2213TK (2026-12-16) | 3 KB |
-| `RE_SEZON_I_TEMP_ZEWN_Z_KODU_2026-12-16.md` | Temperatura zewnętrzna i sezon lato/zima — odczyt z kodu FW2213TK (2026-12-16) | 2 KB |
+| `RE_SEZON_I_TEMP_ZEWN_Z_KODU_2026-12-16.md` | Temperatura zewnętrzna i sezon lato/zima — odczyt z kodu FW2213TK (2026-12-16) | 3 KB |
 | `RE_SOLAR_Z_KODU_2026-12-16.md` | Solar — odczyt z kodu FW2213TK (2026-12-16) | 2 KB |
 | `RE_UZUPELNIENIA_EDYTORY_PROGI_2026-12-08.md` | RE: edytory tekstu, progi i reguly (uzupelnienie 2026-12-08) | 12 KB |
 | `RE_UZUPELNIENIA_KASKADA_MAGAZYN_INFO_BUFOR_2026-12-08.md` | RE: Kaskada, Magazyn, Info (linie 2-3), Bufor T1-T3 (uzupelnienie 2026-12-08) | 11 KB |
 | `RE_WYJSCIA_RPDO_2026-12-17.md` | Mapa wyjść testowych → ramki RPDO (pomiar na naszym emulatorze, 2026-12-17) | 5 KB |
-| `STATUS.md` | Status prac (aktualizacja: 2026-12-03, wersja 0.5.34) | 8 KB |
+| `STATUS.md` | Status prac — stan HISTORYCZNY (2026-12-03, wersja 0.5.34); aktualny stan: `HANDOFF_2026-12-10.md` | 8 KB |
 | `STEROWNIK_ZASTEPCZY_PLAN_RE.md` | Plan RE: pełna specyfikacja sterownika Estyma igneoTouch (FW2213TK) pod ewentualny sterownik zastępczy | 10 KB |
 | `TABELE_NASTAW.md` | Tabele nastaw kotłów Tekla i kalkulator czasu podawania (aplikacja Android) | 5 KB |
 | `TEST_SPRZETOWY_2026-11-26.md` | Test sprzętowy ESP32-C6 + Android — 2026-11-26 | 3 KB |
@@ -825,7 +825,7 @@ Pliki: 3530 (dokumentów: 654, pozostałych: 2876).
 | `01_INSTALACJA_MODULU.md` | 01. Instalacja i uruchomienie modułu ESP | 12 KB |
 | `02_HOME_ASSISTANT.md` | 02. Integracja Home Assistant | 11 KB |
 | `03_KARTY_HA.md` | 03. Karty Home Assistant: classic i modern | 10 KB |
-| `04_ANDROID.md` | 04. Aplikacja Android | 7 KB |
+| `04_ANDROID.md` | 04. Aplikacja Android | 8 KB |
 | `05_UZYTKOWANIE.md` | 05. Użytkowanie: jak obsługiwać kocioł | 8 KB |
 | `06_BEZPIECZENSTWO.md` | 06. Bezpieczeństwo | 8 KB |
 | `07_ROZWIAZYWANIE_PROBLEMOW.md` | 07. Rozwiązywanie problemów (FAQ) | 9 KB |
@@ -863,7 +863,7 @@ Pliki: 3530 (dokumentów: 654, pozostałych: 2876).
 | `24_ALARMY_RESET_PAMIECI_RTC_2026-12-17.md` | 24. Menedżer alarmów: reset pamięci (PID 0x404E), źródło next/count, wskaźnik RTC (G10) — 2026-12-17 | 3 KB |
 | `25_KATALOG_PRODUCENTOW_ALARMOW_2026-12-17.md` | 25. Katalog producentów alarmów (G09) — 2026-12-17 | 3 KB |
 | `26_KONFIGURACJA_PROFIL_RESET_KODY_2026-12-17.md` | 26. Konfiguracja panelu: profil/moduły CAN, żądanie ustawień domyślnych, kody (G11) — 2026-12-17 | 4 KB |
-| `27_MAGAZYN_PALIWA_MONITOR_WEJSCIA_2026-12-17.md` | 27. Monitor magazynu paliwa zewnętrznego: obiekt RAM i wskaźniki kanałów (G12) — 2026-12-17 | 2 KB |
+| `27_MAGAZYN_PALIWA_MONITOR_WEJSCIA_2026-12-17.md` | 27. Monitor magazynu paliwa zewnętrznego: obiekt RAM i wskaźniki kanałów (G12) — 2026-12-17 | 3 KB |
 | `28_AGREGATOR_LISTA_ODBIORNIKOW_2026-12-17.md` | 28. Lista odbiorników agregatora kotła: czy bufor jest elementem (G04) — 2026-12-17 | 2 KB |
 | `29_KONSTRUKTORY_SCHEDULERA_TRACE_2026-12-17.md` | 29. Konstruktory schedulera: this→RAM dla wszystkich 228 instancji (G13/G14/G15) — 2026-12-17 | 2 KB |
 | `30_PROVIDERY_WEJSCIA_I_WYJSCIA_MODULOW_2026-12-17.md` | 30. Providery: kanały wejściowe/wyjściowe modułów CAN i ich węzły (G16) — 2026-12-17 | 2 KB |
