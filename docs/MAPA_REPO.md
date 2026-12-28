@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3529 (dokumentów: 654, pozostałych: 2875).
+Pliki: 3530 (dokumentów: 654, pozostałych: 2876).
 
 ## Dokumenty (.md, .txt)
 
@@ -977,7 +977,7 @@ Pliki: 3529 (dokumentów: 654, pozostałych: 2875).
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
-| `android/app` | 200 | 1048 KB | .png ×166, .kt ×19, .json ×5, .xml ×4 |
+| `android/app` | 201 | 1049 KB | .png ×166, .kt ×19, .json ×5, .xml ×4 |
 | `android_next` | 6 | 2 KB | (bez) ×2, .kts ×2, .properties ×1, .sh ×1 |
 | `android_next/app` | 38 | 493 KB | .kt ×28, .xml ×7, .kts ×1, .pro ×1 |
 | `archiwum_v1` | 2 | 2 KB | (bez) ×1, .json ×1 |
