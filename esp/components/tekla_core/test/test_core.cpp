@@ -159,10 +159,32 @@ int main() {
       { struct { uint16_t pid; uint32_t raw; double key_v; } L[] = {{0x2001, 602, 60.2}, {0x4000, 525, 52.5}, {0x226C, 363, 36.3}, {0x2110, 408, 40.8}, {0x215F, 0xFFD7u, -4.1}, {0x2001, 601, 60.1}};
         for (auto& x : L) { const KeyEntry* kk = key_for_pid(x.pid); const PidEntry* pp = find_pid(x.pid); CHECK(kk && kk->div == 10 && key_decode(kk, x.raw) == x.key_v && pp->enc != WE_SCALED && decode_raw(pp, x.raw) == (pp->type == TT_S16 ? (double)(int16_t)x.raw : (double)x.raw)); }
         CHECK(live_value(LK_DC, 601) == 60.1 && live_value(LK_DC, 602) == 60.2); }                                          // /api/state i /ws: raz /10 (live_value), niezalezne od tabeli PID
-      // dalej niepotwierdzone (nie dotykamy): tlen i rodzina Lambda ([%] to nie jednostka dziesietna), [m%], temperatury bez jednostki
-      for (uint16_t pid : {0x2120, 0x371F, 0x372E, 0x2016, 0x2102}) { const KeyEntry* u = key_for_pid(pid); CHECK(u && u->div == 1 && (u->flags & KF_SCALE_UNCONFIRMED)); }
+      // skale udowodnione 2026-12-28 (key_formats): tylko klucz jest przeliczony, sciezka PID nadal surowa
+      { struct { uint16_t pid; uint32_t raw; double key_v; } N[] = {{0x2016, 234, 23.4}, {0x2019, 0xFFCEu, -5.0}, {0x2102, 552, 55.2}, {0x2120, 1187, 11.87}, {0x371F, 118, 11.8}, {0x3613, 127, 12.7}, {0x372E, 100000, 100.0}};
+        for (auto& x : N) { const KeyEntry* u = key_for_pid(x.pid); CHECK(u && !(u->flags & KF_SCALE_UNCONFIRMED) && key_decode(u, x.raw) == x.key_v && find_pid(x.pid)->enc != WE_SCALED); } }
+      for (size_t i = 0; i < kKeyCount; i++) CHECK(!(kKeys[i].flags & KF_SCALE_UNCONFIRMED));                                // slownik v2: zadnej niepotwierdzonej skali
       // Bufor T1-T3 (0x3171-3): format "%d.%d" i jednostka dC - MEASURED w RE (docs/RE_UZUPELNIENIA_KASKADA_MAGAZYN_INFO_BUFOR_2026-12-08.md)
       for (uint16_t pid : {0x3171, 0x3172, 0x3173}) { const KeyEntry* u = key_for_pid(pid); CHECK(u && u->div == 10 && !(u->flags & KF_SCALE_UNCONFIRMED)); } }
+    // Test porownawczy "numer czy nazwa" dla WSZYSTKICH kluczy: ta sama wartosc surowa -> ta sama wartosc, a zapis po numerze i po nazwie -> identyczna ramka CAN albo identyczna odmowa
+    { size_t writable = 0, live = 0; const uint32_t probe[] = {0, 1, 7, 100, 211, 255, 0x0101u, 0x7FFFu, 0xFFD7u, 100000u};
+      for (size_t i = 0; i < kKeyCount; i++) { const KeyEntry* k = &kKeys[i]; const PidEntry* e = find_pid(k->pid); CHECK(e); if (!e) continue;
+        const bool wr = key_writable(k); const LiveDef* ld = nullptr; for (size_t j = 0; j < kLiveCount; j++) if (kLive[j].pid == k->pid) ld = &kLive[j];
+        const double d = k->div; const uint32_t edge[] = {(uint32_t)e->min, (uint32_t)e->max, (uint32_t)((e->min + e->max) / 2), (uint32_t)(e->min - 1), (uint32_t)(e->max + 1)};
+        auto twin = [&](uint32_t raw) {
+          const double by_key = key_decode(k, raw), by_pid = decode_raw(e, raw);
+          if (wr) CHECK(by_key == by_pid);                                                                                  // nastawy i rozkazy: obie sciezki w tych samych jednostkach
+          else if (k->dec == KD_TYPED) CHECK(by_key == (e->enc == WE_SCALED ? by_pid : by_pid / d));                          // tylko odczyt: po numerze surowa, w kluczu podzielona przez div
+          if (ld && ld->kind != LK_PLAIN && !(ld->kind == LK_D10 && e->type == TT_U16 && (raw & 0xFFFF) > 0x7FFF)) CHECK(live_value(ld->kind, raw) == by_key);   // /api/state i /ws == /api/p; wyjatek: LK_D10 czyta u16 ze znakiem, rozni sie dopiero > 3276.7 (moc, spalanie, czas: nieosiagalne)
+          if (ld && ld->kind == LK_PLAIN) CHECK(d == 1 && k->dec == KD_TYPED);                                              // LK_PLAIN dekoduje wg typu PID, bez skali
+        };
+        for (uint32_t raw : probe) twin(raw); for (uint32_t raw : edge) twin(raw); if (ld) live++;
+        const KeyEntry* back = find_key(k->key); CHECK(back == k);                                                          // nazwa wskazuje dokladnie ten sam rejestr
+        for (int64_t raw : {e->min, e->max, (e->min + e->max) / 2, e->min - 1, e->max + 1}) { const double v = (double)raw / d;
+          const WriteResult a = plan_write(Mode::Full, 0, 4, k->pid, v), b = plan_write_key(back, 4, v);
+          CHECK(a.err == b.err && a.raw == b.raw && a.frame.id == b.frame.id && a.frame.len == b.frame.len && !memcmp(a.frame.data, b.frame.data, sizeof a.frame.data));
+          CHECK((b.err == WriteErr::Ok) == (wr && raw >= e->min && raw <= e->max)); if (b.err == WriteErr::Ok) CHECK(b.raw == (uint32_t)raw); }
+        if (wr) writable++; }
+      printf("numer i nazwa zgodne: %u kluczy, w tym %u zapisywalnych i %u na zywo\n", (unsigned)kKeyCount, (unsigned)writable, (unsigned)live); CHECK(writable > 300 && live == kLiveCount); }
     // dostepnosc PID-u: ABSENT / PENDING / powrot (absent.hpp)
     { BusLiveness bl; Availability a; int64_t t = 10000000; const uint16_t P = 0x400C, Q = 0x2001;
       // martwa magistrala (nikt nie odpowiada): porazki nie licza sie, nigdy ABSENT

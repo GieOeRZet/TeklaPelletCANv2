@@ -6,7 +6,7 @@ Kontrakt API: `docs/API_ESP.md` sekcja 6a. Atrapa: `tools/mock/server.js` (+ `e2
 
 ## 1. Stan (etap 1 - tylko strona ESP, addytywnie)
 - Moduł rozumie klucze **obok** PID-ów; dotychczasowi klienci działają bez zmian (`/api/state`, `/api/params`, `/api/param/<pid>`, WS bez `fmt`).
-- Nowe punkty: `GET /api/keys`, `GET /api/v`, `GET /api/p?keys=a,b|group=g`, `PUT /api/p/<klucz>`, WS z `fmt:"keys"`; `GET /api/identity` ma `keys:1`.
+- Nowe punkty: `GET /api/keys`, `GET /api/v`, `GET /api/p?keys=a,b|group=g`, `PUT /api/p/<klucz>`, WS z `fmt:"keys"`; `GET /api/identity` ma `keys:2` (numer wersji słownika; do 0.5.54 było `1`).
 - Żadna odpowiedź API kluczy nie zawiera adresu rejestru (test e2e: wzorzec `0x[0-9A-Fa-f]{4}`; test rdzenia sprawdza też metadane każdego klucza).
 - Kod: `esp/components/tekla_core/include/tekla/keys.hpp` (wyszukiwanie binarne po kluczu i po PID, dekodowanie, zapis przez ten sam `plan_write`), `esp/main/web.cpp` (handlery), tabela `esp/components/tekla_core/gen/model_keys.inc` (ok. 28 KB flash przy 655 kluczach; zapas na slot ok. 460 KB, rozmiar całego obrazu sprawdza CI `idf-build`).
 
@@ -20,27 +20,30 @@ Kontrakt API: `docs/API_ESP.md` sekcja 6a. Atrapa: `tools/mock/server.js` (+ `e2
 | grupa | kluczy | | grupa | kluczy |
 |---|---|---|---|---|
 | `kociol` | 29 | | `magazyn` | 13 |
-| `palnik` | 118 | | `statystyki` | 19 |
+| `palnik` | 122 | | `statystyki` | 19 |
 | `co1`..`co4` | 4 x 48 | | `konfiguracja` | 33 |
 | `cwu` | 25 | | `alarmy` | 62 |
-| `bufor` | 14 | | `test_wyjsc` | 24 |
-| `solary` | 14 | | `system` | 94 |
+| `bufor` | 15 | | `test_wyjsc` | 24 |
+| `solary` | 14 | | `system` | 89 |
 | `kaskada` | 18 | | razem | 655 (401 zapisywalnych, 71 w zestawie „na żywo”) |
 
 ## 3. Skale i znak
 - Wartość API = surowa / `div`; `div` wyznacza generator w kolejności: kodowanie zapisu `WE_SCALED` z modelu (RE) -> `format.scale` modelu -> rodzaj odczytu „na żywo” `LK_DC`/`LK_D10` z `live.hpp` (temperatury w dC; `/api/state` dzieli przez 10 od początku) -> 1. Generator **przerywa**, gdy źródła są sprzeczne, a dla klucza zapisywalnego wymaga, by skala odczytu = skala zapisu (test rdzenia sprawdza zaokrąglenie `min/div` i `max/div` z powrotem do surowych `min`/`max`).
 - Typ `s16` z poprawnym znakiem (np. -2.1 °C), stany wyjść `0x0101` -> 1 (młodszy bajt), precyzja `%.10g`.
 - **Skala z konwencji nazw producenta - STRONG (spójna konwencja nazw; decyzja właściciela 2026-12-07: „producent nie robi jednego parametru inaczej”), 2026-12-07:** PID-y z jednostką dziesiętną w nawiasie nazwy FW panelu (`[dC]`, `[d%]`, `[dm/s]`, `[0.1%]`) bez `format.scale` w modelu mają `div` 10 (`gen_keys.py` `NAME_DECIMAL`; lista w `data/keys.json` -> `scale_by_name_convention`; flagi `scale_unconfirmed` zdjęte): `0x200A-0x200C`, `0x2166-0x2169` (domyślnie surowe 300 = 30,0 °C przy zakresie 0..500 = 0..50,0), `0x2305-0x2308`, `0x371B` (m/s), `0x371C` (%), `0x371D` (%). Dowody pośrednie: archiwum v1 (`REJESTRY.md`) potwierdza raw/10 dla `0x2001`/`0x4000` (`[dC]`; MEASURED/STRONG v1) i kandydata `0x226C`; dla pozostałych tylko konwencja nazw (**nie MEASURED**). **Zapisywalne** (`0x2166-2169`, `0x2305-2308`, `0x371B`) dostały kodowanie `WE_SCALED` 0.1 w `gen_esp_tables.py` (zapis i odczyt x10, także w `/api/param/<pid>`; round-trip w testach rdzenia). PID-y z zestawu „na żywo” i modelu o skali z RE nie zmieniły dekodowania (test: 602 -> 60,2; 525 -> 52,5; 363 -> 36,3). Uwaga `0x200A-0x200C`: w v1 surowe `19990` (1999,0 °C) = **brak czujnika**; wartość >= 1500 (zakres RE 0..1500) nie jest realnym odczytem - propozycja dla klientów: traktować jak brak wartości (moduł tego nie zmienia).
-- **Nadal do potwierdzenia RE** (skala 1, `scale_unconfirmed:true`): `0x2120` (jednostka `[%]`, nie dziesiętna; Android `Compat.kt` dzieli przez 100 z komentarzem „MEASURED emu_probe 2026-12-03”, ale w `analiza/` nie znaleziono dokumentu ze skalą - zostaje niepotwierdzone), `0x371F` (`[%]`, rodzina Lambda), `0x372E` (`[m%]`), temperatury `s16` o zakresie jak dC bez jednostki w nazwie (`0x2016-0x2019`, `0x2102-0x2104`, `0x3171-0x3173`). **Nie zgadujemy.** Po potwierdzeniu skali w `analiza/` (pole `format.scale` albo kodowanie zapisu) wystarczy `python3 tools/gen_esp_tables.py` - klucz zostaje, zmienia się tylko `div`/`unit`.
+- **Potwierdzone 2026-12-28 (słownik v2), lista niepotwierdzonych jest pusta.** Dowód przy każdej pozycji: `uzupelnienia_re.key_formats` w modelu (źródło: `analiza/tools/build_model_uzupelnienia_re.py`).
 
-| klucz | typ | jedn. teraz | zakres surowy | nazwa w modelu |
-|---|---|---|---|---|
-| `system.unnamed_10` (0x372E) | u32 | m% | 70000..130000 | [m%] (bez nazwy) |
-| `co1..co4.room_measured_temp` (0x2016-0x2019) | s16 | - | -100..1500 | Room measured temp (zakres jak dC) |
-| `solary.temperature_2..4` (0x2102-0x2104) | s16 | °C | 0..1500 | Solar temperature N [C] (0x2109 jest w zestawie live = `/10`; rodzina prawdopodobnie ta sama skala) |
-| `bufor.t1..t3_measured_temperature` (0x3171-0x3173) | s16 | - | -300..1500 | Buffer Tn measured temperature (zakres jak dC) |
-| `palnik.lambda_oxygen` (0x2120) | u16 | % | 0..65535 | Lambda oxygen [%] - **Android (`Compat.kt`) dzieli przez 100** (MEASURED emu_probe 2026-12-03), model skali nie ma |
-| `palnik.lambda_oxygen_averaged` (0x371F) | s16 | % | -32768..32767 | Lambda oxygen averaged [%] - ta sama rodzina co 0x2120, skala podejrzana |
+| klucz | `div` | dowód |
+|---|---|---|
+| `co1..4.room_measured_temp` (0x2016-0x2019) | 10, °C | MEASURED (panel 234 → 23.4) + kod liczy w dC |
+| `solary.temperature_2`, `_3` (0x2102, 0x2103) | 10, °C | MEASURED (ekran Solary) |
+| `solary.temperature_4` (0x2104) | 10, °C | STRONG (ta sama rodzina czujników, osobno niezmierzone) |
+| `palnik.lambda_oxygen` (0x2120) | 100, % | MEASURED + kod `0x08073E10` |
+| `palnik.lambda_oxygen_averaged` (0x371F) | 10, % | kod `0x08073D38` (średnia z wartości /10); niezmierzone |
+| `system.unnamed_10` (0x372E) | 1000, % | STRONG (jednostka `[m%]`, zakres 70000..130000) |
+| `statystyki.average_oxygen_for_30/50/70/90pct_pwr` (0x3613-0x3616) | 10, % | MEASURED (panel 127 → 12.7); **słownik v1 miał tu błędne 1 bez ostrzeżenia** |
+
+- `key_formats` działa **tylko** dla API kluczy. Nie wpisujemy tych skal do `format.scale`, bo `model.min.json` czytają dzisiejsi klienci na PID-ach, którzy przeliczają te wartości sami.
 
 Poza listą: `0x2001`, `0x2110`, `0x2112`, `0x2113`, `0x2109`, `0x215F`, `0x3721`, `0x4000`-`0x4004`, `0x226C` mają skalę 1/10 z odczytu „na żywo” (stosowaną w `/api/state` od początku); `0x226D`, `0x3706`, `0x3710` też `/10` (`LK_D10`).
 
@@ -54,8 +57,8 @@ cd tools/mock && node e2e.js                 # kontrakt API kluczy na atrapie (o
 CI (`host-tests`) uruchamia `gen_esp_tables.py` i sprawdza `git diff --exit-code` także dla `data/keys.json`; nowy PID w modelu = nowy klucz w diffie do zatwierdzenia.
 
 ## 5. Plan migracji klientów
-1. **Etap 1 (ten, niewydany):** ESP + kontrakt + dane + atrapa. Nic u klientów.
-2. **Etap 2:** integracja HA (`custom_components/pelletcan/`) i jej katalog (`catalog.json` generowany pod klucze; `coordinator`, usługi `read`/`write`/`probe` na kluczach, `unique_id` encji **bez zmian** - mapowanie stary PID -> klucz tylko w generatorze) + nowy `api.py`; wykrycie `identity.keys == 1`, dla starszego modułu zostaje ścieżka PID.
+1. **Etap 1 (zrobiony 2026-12-28 na gałęzi, niewydany; sekcja 9):** ESP + kontrakt + dane + atrapa. Nic u klientów.
+2. **Etap 2:** integracja HA (`custom_components/pelletcan/`) i jej katalog (`catalog.json` generowany pod klucze; `coordinator`, usługi `read`/`write`/`probe` na kluczach, `unique_id` encji **bez zmian** - mapowanie stary PID -> klucz tylko w generatorze) + nowy `api.py`; wykrycie `identity.keys >= 2` (`1` = moduł ze starym słownikiem: traktować jak brak kluczy), dla starszego modułu zostaje ścieżka PID.
 3. **Etap 3:** karty classic/modern: `layout.json`, `rules.json`, `model*.json` generowane na klucze (`tools/gen_card_layout.py`), usunięcie mnożników i heurystyk `dc` z kart; zapis/odczyt przez WebSocket HA na kluczach.
 4. **Etap 4:** Android (`Source.kt`, modele, `Compat.kt` - bez własnego `/100` dla 0x2120 po potwierdzeniu RE).
 5. **Etap 5:** usunięcie PID-ów z plików klientów i z publicznych dokumentów (`analiza/`, `ui/gen/model.min.json` w obecnej postaci), moduł przestaje przyjmować PID (`/api/state`, `/api/params`, `/api/param/<pid>`, WS bez `fmt` -> 410/404), podniesienie `api` do 3, repo prywatne.
@@ -64,7 +67,7 @@ Między etapami klucze się nie zmieniają (`gen_keys.py` zachowuje istniejące)
 
 ## 6. Uwagi i OPEN
 - **OPEN:** nazwa `0x22CD` w modelu to `CH temp for -20C [C]` - duplikat nazwy `0x22C5` (prawdopodobnie błąd w `name_en`; klucz `co1.temp_for_m20c_alt`). Po poprawce nazwy w `analiza/` zmienia się tylko nowo nadawany klucz, istniejący zostaje.
-  - **ZAMKNIĘTE 2026-12-16 (kod `0x0806E50C`):** `0x22CD` to punkt **+10 °C** krzywej grzewczej (`RE_OBIEG_CO_Z_KODU_2026-12-16.md`). Klucz `co1.temp_for_m20c_alt` bez zmian (zmiana klucza = zmiana API/encji, decyzja właściciela).
+  - **ZAMKNIĘTE 2026-12-16 (kod `0x0806E50C`):** `0x22CD` to punkt **+10 °C** krzywej grzewczej (`RE_OBIEG_CO_Z_KODU_2026-12-16.md`). Od słownika v2: `co1.temp_for_10c`.
 - **OPEN:** `system.ssid_part_N` / `system.key_part_N` (0x3730-0x373B, SSID/klucz Wi‑Fi panelu) są zwykłymi kluczami odczytu/zapisu jak wcześniej PID-y; decyzja, czy ukryć je przed API (sekret panelu), należy do właściciela.
 - **OPEN:** grupy dla PID-ów spoza list panelu (np. `palnik.*` z `Pwr reg`, `system.*` z wersjami modułów) przydzielono regułami po nazwie (`NAME_RULES` w `tools/gen_keys.py`); przydział nie wpływa na działanie, a klucze są stabilne; ewentualne poprawki robimy ręcznie w `data/keys.json` (generator je zachowuje).
 - `/api/keys` jest strumieniowane (ok. 100 KB bez filtra); klient pobiera je raz (albo per `group`) i buforuje.
@@ -72,10 +75,10 @@ Między etapami klucze się nie zmieniają (`gen_keys.py` zachowuje istniejące)
 - Nie sprawdzone na sprzęcie i w kompilacji lokalnie (brak IDF): handlery `web.cpp` kompiluje dopiero CI `idf-build`; rdzeń i atrapa są testowane lokalnie.
 
 ## 7. Zamrożenie katalogu kluczy (2026-12-08) — „wersja katalogu przed przejściem klientów na klucze"
-- **Katalog v1**: `data/keys_freeze.json` (klucz -> PID, 655 pozycji), hash `90f9ed1f4f0c39b0` (SHA-256 z posortowanych par `klucz=PID`, 16 znaków; ten sam hash w `data/keys.json` -> `catalog`). Generator (`tools/gen_keys.py`, wywoływany w CI przez `gen_esp_tables.py`) **przerywa**, gdy zamrożony klucz zniknie albo zmieni PID; nowe klucze są dozwolone (`catalog.keys_added_since_freeze`). Nowa wersja katalogu tylko świadomie: `python3 tools/gen_keys.py --freeze` (zmiana `version` w `write_freeze`).
+- **Katalog v1**: `data/keys_freeze.json` (klucz -> PID, 655 pozycji), hash `90f9ed1f4f0c39b0` (SHA-256 z posortowanych par `klucz=PID`, 16 znaków; ten sam hash w `data/keys.json` -> `catalog`). Generator (`tools/gen_keys.py`, wywoływany w CI przez `gen_esp_tables.py`) **przerywa**, gdy zamrożony klucz zniknie albo zmieni PID; nowe klucze są dozwolone (`catalog.keys_added_since_freeze`). Nowa wersja katalogu tylko świadomie: `python3 tools/gen_keys.py --freeze` (wersja rośnie sama, stare nazwy trafiają do `previous.renamed`; bez zmian w nazwach wersja zostaje).
 - **Zmiany względem wersji sprzed zamrożenia** (nazwy ustalone w RE, model: `uzupelnienia_re.key_names`; stare nazwy w `keys.json` -> `re_renames`):
   `system.unnamed_01` -> `bufor.required_source_temperature` (0x2211, jednostka °C, INFERENCE), `bufor.unnamed_02` -> `bufor.source_temperature_increase` (0x299B, STRONG: etykieta panelu), `system.unnamed_12` -> `system.wifi_connection_state` (0x373D), `system.unnamed_11` -> `system.wifi_signal_strength` (0x373C) (oba STRONG+MEASURED). Uwagi do kluczy (model/serwis, Bufor, Kaskada, Magazyn, WiFi): `keys.json` -> `re_notes`.
-- **Skala `bufor.t1..t3_measured_temperature` (div 10, °C; MEASURED+STRONG)**: dane są gotowe (model: `pid_formats`, `model.min.json` ma skalę 0.1), ale aktywacja w katalogu jest WSTRZYMANA (`RE_SCALES_ACTIVE = False` w `tools/gen_keys.py`; lista w `keys.json` -> `re_pending`), bo test rdzenia `esp/components/tekla_core/test/test_core.cpp` (lista „dalej niepotwierdzone”) wymaga jeszcze `div == 1` dla 0x3171, a ten plik nie należy do właściciela generatorów. Odblokowanie: usunąć 0x3171 z tej listy (opcjonalnie dodać sprawdzenie `div == 10`), ustawić `RE_SCALES_ACTIVE = True`, uruchomić `python3 tools/gen_esp_tables.py`. Zmiana `div` nie narusza zamrożenia (zamrożone są nazwy i PID-y).
+- *(nieaktualne, skala jest aktywna)* **Skala `bufor.t1..t3_measured_temperature` (div 10, °C; MEASURED+STRONG)**: dane są gotowe (model: `pid_formats`, `model.min.json` ma skalę 0.1), ale aktywacja w katalogu jest WSTRZYMANA (`RE_SCALES_ACTIVE = False` w `tools/gen_keys.py`; lista w `keys.json` -> `re_pending`), bo test rdzenia `esp/components/tekla_core/test/test_core.cpp` (lista „dalej niepotwierdzone”) wymaga jeszcze `div == 1` dla 0x3171, a ten plik nie należy do właściciela generatorów. Odblokowanie: usunąć 0x3171 z tej listy (opcjonalnie dodać sprawdzenie `div == 10`), ustawić `RE_SCALES_ACTIVE = True`, uruchomić `python3 tools/gen_esp_tables.py`. Zmiana `div` nie narusza zamrożenia (zamrożone są nazwy i PID-y).
 - Do ustalenia przed przejściem klientów: B5 (ukrycie `system.ssid_part_N`/`key_part_N`), pozostałe `system.unnamed_NN` (bez dowodów RE).
 
 ## 8. Etap 2 (integracja HA): rozbieżność do rozstrzygnięcia przed kodem (2026-12-08)
@@ -85,3 +88,52 @@ Przeczytane: `docs/KLUCZE_ZAMIAST_PID.md`, `docs/API_ESP.md` 6a, `custom_compone
 - Wariant A (rekomendowany): w `catalog.json` pole `uid` = stary identyfikator encji w postaci nieprzezroczystej (np. skrót z PID-u liczony w generatorze), a migracja opcji wpisu (lista PID -> lista kluczy) i `unique_id` odbywa się w `async_migrate_entry` na podstawie tabeli w katalogu. Wymaga wersji wpisu konfiguracji (VERSION 2) i testu na kopii rejestru.
 - Wariant B: nowe `unique_id` na kluczach, stare encje usuwane (utrata historii i ustawień encji użytkownika; wymaga zgody właściciela).
 - Do czasu etapu 3 integracja musi obsługiwać oba formaty w WS (PID dla kart, klucze dla siebie).
+
+## 9. Słownik v2 i test porównawczy (2026-12-28, etap 1)
+Żaden klient nie używał jeszcze kluczy, więc nazwy poprawiono teraz, zanim zmiana zaczęłaby cokolwiek kosztować. Decyzja właściciela: „Zacznij etap 1”.
+
+- **Wersja 2**, hash `3d7c4dfbd4c73b55`, 655 kluczy, 45 zmienionych nazw. `identity.keys` = 2; `GET /api/keys` podaje `version` i `hash`. Moduł 0.5.54 i starsze zgłaszają `1` i mają stare nazwy oraz błędne skale średniego tlenu: klient ma ich używać po numerach.
+- Dowody zmian znaczenia: `uzupelnienia_re.key_names`; reszta to literówki producenta (`SPELL` w `tools/gen_keys.py`). Pełna lista:
+
+| słownik v1 | słownik v2 |
+|---|---|
+| `bufor.top_set_temperature_alt` | `bufor.top_result_temperature` |
+| `co1..4.permament_pump` | `co1..4.permanent_pump` |
+| `co1..4.room_temp_radio_sensor_time_since_lasr_rec` | `co1..4.room_temp_radio_sensor_time_since_last_rec` |
+| `co1..4.tch_lowering_for_energ_consumption_reduction` | `co1..4.tch_lowering_for_energy_consumption_reduction` |
+| `co1..4.temp_for_m20c_alt` | `co1..4.temp_for_10c` |
+| `cwu.circular_pump_fork_time` | `cwu.circular_pump_work_time` |
+| `cwu.histeresis` | `cwu.hysteresis` |
+| `kaskada.current_power_lvel` | `kaskada.current_power_level` |
+| `kaskada.time_to_dec_power_lvel` | `kaskada.time_to_dec_power_level` |
+| `kaskada.time_to_inc_power_lvel` | `kaskada.time_to_inc_power_level` |
+| `kaskada.timer_to_dec_power_lvel` | `kaskada.timer_to_dec_power_level` |
+| `kaskada.timer_to_inc_power_lvel` | `kaskada.timer_to_inc_power_level` |
+| `kociol.ch_mixer_state` | `kociol.return_mixer_state` |
+| `kociol.fuel_reserve_1` | `kociol.fuel_reserve_stop` |
+| `kociol.off_histeresis` | `kociol.off_hysteresis` |
+| `kociol.on_histeresis` | `kociol.on_hysteresis` |
+| `konfiguracja.fuel_reserve_0` | `konfiguracja.fuel_reserve` |
+| `konfiguracja.out_temp_radio_sensor_time_since_lasr_rec` | `konfiguracja.out_temp_radio_sensor_time_since_last_rec` |
+| `palnik.blower_corretion` | `palnik.blower_correction` |
+| `palnik.exhaust_gas_temperature_2_alt` | `palnik.exhaust_gas_temperature_2_mirror` |
+| `palnik.feeder_absolut_work_time` | `palnik.feeder_absolute_work_time` |
+| `palnik.incandenscing_fuel` | `palnik.incandescing_fuel` |
+| `palnik.storage_feeder_left_time_during_refuling` | `palnik.storage_feeder_left_time_during_refueling` |
+| `palnik.storage_feeder_work_time_during_refuling` | `palnik.storage_feeder_work_time_during_refueling` |
+| `system.ignetouch_boiler_short_name` | `system.igneotouch_boiler_short_name` |
+| `system.unnamed_03` | `palnik.clean_exchanger_monit_enable` |
+| `system.unnamed_04` | `palnik.clean_burner_monit_enable` |
+| `system.unnamed_05` | `palnik.clean_exchanger_last_fuel` |
+| `system.unnamed_06` | `palnik.clean_burner_last_fuel` |
+| `system.unnamed_13` | `system.wifi_enable` |
+| `system.unnamed_14` | `system.wifi_serial` |
+| `system.unnamed_15` | `system.wifi_pin` |
+| `system.unnamed_16` | `system.remote_changes_enable` |
+
+- **Jednostki:** uzupełnione °C przy temperaturach bez jednostki, `C` → `°C`, kg przy sumie paliwa; usunięte °C z przełącznika `bufor.is_automatic_top_temperature`.
+- **Test porównawczy „numer czy nazwa”** (CI `host-tests`): `test_core.cpp` dla wszystkich 655 kluczy sprawdza, że ta sama wartość surowa daje tę samą wartość, zestaw „na żywo” zgadza się z kluczem, a zapis po numerze i po nazwie daje identyczną ramkę CAN albo identyczną odmowę. `tools/test_klucze.py` porównuje skalę klucza z przeliczeniami, które Android, portal, karta classic i katalog HA robią dziś same.
+- **Znana różnica:** `LK_D10` (0x226D, 0x3706, 0x3710) czyta u16 ze znakiem, a klucz bez znaku; różni się dopiero powyżej 3276,7, czyli poza realnym zakresem mocy, spalania i czasu.
+- **Bez znaczenia ustalonego (zostają `system.unnamed_NN`):** 0x3713, 0x3714, 0x372D, 0x372E (tylko skala), 0x3742-0x3746.
+- **Audyt A7:** gdy kocioł milczy ponad 5 s, `/api/params` i `/api/p` nie robią odczytów blokujących; poller w tle pyta dalej i sam wykrywa powrót kotła.
+- **Niesprawdzone na kotle.** Próba odczytu „nazwa kontra numer” na żywym module wymaga wydania firmware (decyzja właściciela).

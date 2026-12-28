@@ -37,6 +37,42 @@ key_names = {   # PID -> nowy klucz (stosowane przez tools/gen_keys.py; katalog 
     "0x373C": {"key": "system.wifi_signal_strength", "ev": "STRONG+MEASURED", "was": "system.unnamed_11",
                "why": "sila sygnalu 0..100 dla stanu 2 ikony WiFi: <33 -> 1 luk (bm155), 33..65 -> bm154, >=66 -> bm153"},
 }
+# ------------------------------------------------------------------ skale i jednostki TYLKO dla API kluczy (tools/gen_keys.py). Celowo osobno od pid_formats: `pids[*].format.scale` trafia tez do
+# model.min.json i app.json, z ktorych dzisiejsi klienci (PID-y) sami licza skale - zmiana tam zmienilaby ich wyswietlanie przed przejsciem na klucze (docs/KLUCZE_ZAMIAST_PID.md, sekcja 9).
+key_formats = {}
+def kf(pids, scale, unit, ev):
+    for p in pids: key_formats[P(p)] = {"scale": scale, "unit": unit, "ev": ev}
+kf(range(0x2016, 0x201A), 0.1, "°C", "MEASURED+STRONG: panel pokazuje surowa/10 (234 -> 23.4), kod liczy w dC (porownanie z 0x2166 [dC]; docs/RE_OBIEG_CO_Z_KODU_2026-12-16.md)")
+kf((0x2102, 0x2103), 0.1, "°C", "MEASURED: ekran Solary (live_SOLARY.json) pokazuje surowa/10; kod porownuje T1 > T2 + 10*0x3116 i liczy moc z (T1 - T3) w dC (emulacja)")
+kf((0x2104,), 0.1, "°C", "STRONG: ta sama rodzina i ten sam odbior z CAN co 0x2102/0x2103 (czujnik T4), osobno niezmierzone")
+kf((0x2120,), 0.01, "%", "MEASURED+FACT: ekran Palnika pokazuje surowa/100 (emu_probe 2026-12-03); odbiornik ramki lambdy 0x08073E10 zapisuje slowo surowe do 0x2120 i surowe/10 do pola sredniej")
+kf((0x371F,), 0.1, "%", "FACT-STATIC: 0x08073D38 usrednia (>>5) pole = 0x2120/10, czyli 0.1 %; ta sama jednostka co cel 0x371D [0.1%]")
+kf(range(0x3613, 0x3617), 0.1, "%", "MEASURED: list_scales.json, lista 0x11 (127 -> '12.7')")
+kf((0x372E,), 0.001, "%", "STRONG: jednostka w nazwie [m%] = 0.001 %, zakres 70000..130000 = 70..130 %, kod ustawia 100000 = 100 %")
+kf((0x2110, 0x2112, 0x2113, 0x215F, 0x3721, 0x4001, 0x4002, 0x4003, 0x4004), 0.1, "°C", "skala bez zmian (zestaw 'na zywo' LK_DC); dopisana jednostka")
+kf((0x201A, 0x2280, 0x22AD, 0x22AE, 0x22AF, 0x22B0, 0x372A), 1.0, "°C", "skala bez zmian (kod liczy w pelnych stopniach); dopisana lub ujednolicona jednostka")
+kf((0x2282,), 1.0, "", "przelacznik 0/1, wiec bez jednostki")
+
+# Nazwy ustalone 2026-12-28 (katalog kluczy w wersji 2, przed pierwszym klientem na kluczach). `was` = klucz z katalogu v1.
+def kn(pid, key, was, ev, why): key_names[P(pid)] = {"key": key, "ev": ev, "was": was, "why": why}
+for _n in range(4):
+    _c = "co%d." % (_n + 1)
+    kn(0x22CD + _n, _c + "temp_for_10c", _c + "temp_for_m20c_alt", "FACT-STATIC+MEASURED", "punkt krzywej dla +10 °C (kod 0x0806E50C, etykieta panelu 'Temperatura CO dla 10°C'); nazwa parametru w firmware jest bledna (-20C)")
+kn(0x2280, "bufor.top_result_temperature", "bufor.top_set_temperature_alt", "FACT-STATIC", "wynikowa zadana gory: 0x2114 albo najwyzsze zapotrzebowanie obiegow, gdy 0x2282 = 1 (docs/RE_BUFOR_Z_KODU_2026-12-16.md)")
+kn(0x4009, "palnik.exhaust_gas_temperature_2_mirror", "palnik.exhaust_gas_temperature_2_alt", "FACT-STATIC", "ten sam adres RAM co 0x2119 (0x20014490), czyli lustro tej samej wartosci")
+kn(0x216F, "kociol.return_mixer_state", "kociol.ch_mixer_state", "FACT-STATIC", "stan lezy w obiekcie kotla: mieszacz powrotu (0x216C..0x216E), a nie obwodu CO")
+kn(0x3603, "konfiguracja.fuel_reserve", "konfiguracja.fuel_reserve_0", "STRONG", "etykieta panelu 'Rezerwa zbiornika paliwa'")
+kn(0x3604, "kociol.fuel_reserve_stop", "kociol.fuel_reserve_1", "STRONG", "etykieta panelu 'Rezerwa paliwa stop'")
+kn(0x374B, "cwu.circular_pump_work_time", "cwu.circular_pump_fork_time", "STRONG", "etykieta panelu 'Cyrkulacja praca' ('fork' = literowka producenta)")
+kn(0x3123, "palnik.clean_exchanger_monit_enable", "system.unnamed_03", "FACT-STATIC", "wlacza przypomnienie o czyszczeniu wymiennika (alarm 160, 0x08068B0C..B76)")
+kn(0x3124, "palnik.clean_burner_monit_enable", "system.unnamed_04", "FACT-STATIC", "wlacza przypomnienie o czyszczeniu palnika (alarm 161)")
+kn(0x3125, "palnik.clean_exchanger_last_fuel", "system.unnamed_05", "FACT-STATIC", "suma paliwa [kg] przy ostatnim czyszczeniu wymiennika")
+kn(0x3126, "palnik.clean_burner_last_fuel", "system.unnamed_06", "FACT-STATIC", "suma paliwa [kg] przy ostatnim czyszczeniu palnika")
+kn(0x373E, "system.wifi_enable", "system.unnamed_13", "MEASURED", "przelacznik 'WiFi' na ekranie INTERNET (internet_screen.json)")
+kn(0x373F, "system.wifi_serial", "system.unnamed_14", "MEASURED", "tekst 'SERIAL: <n>' na ekranie INTERNET")
+kn(0x3740, "system.wifi_pin", "system.unnamed_15", "MEASURED", "tekst 'PIN: <n>' na ekranie INTERNET")
+kn(0x3741, "system.remote_changes_enable", "system.unnamed_16", "MEASURED", "przelacznik 'Zmiany zdalne' na ekranie INTERNET")
+kf((0x3125, 0x3126), 1.0, "kg", "FACT-STATIC: suma paliwa w kg, porownywana z 0x3127/0x3128 [kg]")
 key_notes = {   # PID -> uwaga do klucza (trafia do data/keys.json -> re_notes)
     "0x0004": {"ev": "MEASURED+STRONG", "note": "numer zestawu parametrow = numer modelu kotla: INFO linia 2 pokazuje nazwe z tabeli model_names (23 numery)"},
     "0x0005": {"ev": "MEASURED", "note": "gdy 1, nazwa modelu w INFO jest czerwona (zadanie ustawien domyslnych); niezapisywalny przez API"},
@@ -199,7 +235,7 @@ out = {
     "evidence": "MEASURED + STRONG (zlozone z uzupelnienia_kaskada_magazyn_info_bufor.json i uzupelnienia_edytory_progi.json; INFERENCE/OPEN/FACT-STATIC oznaczone przy pozycjach, pole ev)",
     "purpose": "Postac konsumowalna ustalen RE 2026-12-08 dla modelu produktowego: sekcja `uzupelnienia_re` w device_model.json -> generatory (reguly kart, app.json, klucze). Nie zawiera nowych pomiarow.",
     "sources": ["uzupelnienia_kaskada_magazyn_info_bufor.json", "uzupelnienia_edytory_progi.json", "info_screen.json", "kody_specjalne_tabela23.json"],
-    "tables": tables, "pid_formats": pid_formats, "key_names": key_names, "key_notes": key_notes,
+    "tables": tables, "pid_formats": pid_formats, "key_names": key_names, "key_formats": key_formats, "key_notes": key_notes,
     "info": info, "bufor": bufor, "kaskada": kaskada, "magazyn": magazyn, "home": home, "editors": editors,
     "open": ["linia 'videRoom PIN' (egzemplarz panelu; zwiazek z PID 0x2170)", "tempo migania '---' (20 tikow, ms niezmierzone)", "warunek 0x2211 85<->7", "miejsce w kodzie liczace '%' Bufora",
              "T1-T3: zachowanie przy utracie czujnika po otwarciu ekranu", "pora roku 0x3729 (pomiar nierozstrzygajacy)", "0x3607", "progi alarmow paliwa 0x32/0x33", "wartosc 'NN%' poziomu 3"],

@@ -106,10 +106,11 @@ static void send_absent(httpd_req_t* r, const uint16_t* ab, size_t na, bool keys
 }
 static bool read_cached(uint16_t pid, uint32_t* raw, int& blocking) {
   if (bus::pid_absent(pid)) return false;   // nie ma w kotle (ABSENT): bez blokujacych odczytow, ponowne proby robi zadanie w tle (co 120 s)
-  if (bus::is_live_pid(pid) || pid == 0x2267) return bus::read(pid, raw);   // 0x2267 = licznik podawania paliwa [s] (karta/aplikacja odpytuja co 1 s): zawsze swiezy odczyt z CAN, nie z pamieci podrecznej (ta odswieza sie najwyzej co 3 s)
+  const bool can = bus::can_ok();   // kociol milczy (> 5 s bez odpowiedzi): zadnych odczytow blokujacych (do 300 ms kazdy; dluga lista PID-ow wieszala caly serwer - audyt A7); poller i zadanie w tle pytaja dalej same, wiec powrot kotla wykryja bez nas
+  if (bus::is_live_pid(pid) || pid == 0x2267) return can && bus::read(pid, raw);   // 0x2267 = licznik podawania paliwa [s] (karta/aplikacja odpytuja co 1 s): zawsze swiezy odczyt z CAN, nie z pamieci podrecznej (ta odswieza sie najwyzej co 3 s)
   if (bus::cache_get(pid, raw)) return true;
   if (bus::cache_unreachable(pid)) return false;   // kociol nie odpowiada na ten PID: bez blokujacych odczytow (300 ms kazdy), ponowienia robi zadanie w tle
-  if (blocking > 0) { blocking--; if (bus::read(pid, raw)) { bus::cache_put(pid, *raw); return true; } bus::cache_mark_fail(pid); }
+  if (can && blocking > 0) { blocking--; if (bus::read(pid, raw)) { bus::cache_put(pid, *raw); return true; } bus::cache_mark_fail(pid); }
   return false;
 }
 static esp_err_t h_params(httpd_req_t* r) { NEED_SESSION; (void)S; char q[512] = {}, key[320] = {}; httpd_req_get_url_query_str(r, q, sizeof q); if (httpd_query_key_value(q, "pids", key, sizeof key) == ESP_OK) { urldecode(key); httpd_resp_set_type(r, "application/json"); httpd_resp_sendstr_chunk(r, "{\"ok\":true,\"values\":{"); bool first = true; int blk = 2; size_t na = 0; char* sp = nullptr; for (char* t = strtok_r(key, ",", &sp); t; t = strtok_r(nullptr, ",", &sp)) { unsigned pid = 0; if (sscanf(t, "0x%x", &pid) != 1) continue; uint32_t raw; const PidEntry* e = find_pid((uint16_t)pid); char b[48]; if (e && read_cached((uint16_t)pid, &raw, blk)) { snprintf(b, sizeof b, "%s\"0x%04X\":%.10g", first ? "" : ",", pid, decode_raw(e, raw)); first = false; httpd_resp_sendstr_chunk(r, b); } else if (e && na < 128 && bus::pid_absent((uint16_t)pid)) g_abq[na++] = (uint16_t)pid; } httpd_resp_sendstr_chunk(r, "}"); send_absent(r, g_abq, na, false); httpd_resp_sendstr_chunk(r, "}"); return httpd_resp_sendstr_chunk(r, nullptr); } if (httpd_query_key_value(q, "list", key, sizeof key) != ESP_OK) return jerr(r, "400 Bad Request", "bad_request"); urldecode(key);
@@ -136,7 +137,7 @@ static esp_err_t h_keys(httpd_req_t* r) { NEED_SESSION; (void)S; char q[96] = {}
   if (httpd_req_get_url_query_str(r, q, sizeof q) == ESP_OK) { esp_err_t qe = httpd_query_key_value(q, "group", g, sizeof g); if (qe == ESP_ERR_HTTPD_RESULT_TRUNC) return jerr(r, "400 Bad Request", "bad_request"); if (qe == ESP_OK) { gl = strlen(g); if (!key_chars_ok(g, gl) || strchr(g, '.')) return jerr(r, "400 Bad Request", "bad_request"); } }
   size_t cnt = 0; for (size_t i = 0; i < kKeyCount; i++) if (!gl || key_in_group(&kKeys[i], g, gl)) cnt++;
   httpd_resp_set_type(r, "application/json"); httpd_resp_set_hdr(r, "Cache-Control", "no-store");
-  char buf[1100]; size_t k = snprintf(buf, sizeof buf, "{\"ok\":true,\"schema\":1,\"count\":%u,\"keys\":[", (unsigned)cnt); bool first = true;
+  char buf[1100]; size_t k = snprintf(buf, sizeof buf, "{\"ok\":true,\"schema\":1,\"version\":%d,\"hash\":\"%s\",\"count\":%u,\"keys\":[", kKeyCatalogVersion, kKeyCatalogHash, (unsigned)cnt); bool first = true;
   for (size_t j = 0; j < kKeyCount; j++) { const KeyEntry* e = &kKeys[kKeyOrder[j]]; if (gl && !key_in_group(e, g, gl)) continue; char m[320]; size_t l = key_meta_json(e, m, sizeof m); if (!l) continue;
     if (k + l + 5 > sizeof buf) { if (httpd_resp_send_chunk(r, buf, (ssize_t)k) != ESP_OK) return ESP_FAIL; k = 0; }
     if (!first) buf[k++] = ','; memcpy(buf + k, m, l); k += l; buf[k] = 0; first = false; }
@@ -204,7 +205,7 @@ static void logx(const char* m) { snprintf(g_log[g_logn++ % 64], sizeof g_log[0]
 #define NEED_SERVICE if (!auth::service_ok(S)) return jerr(r, "403 Forbidden", "service_locked")
 static void restart_later(void*) { vTaskDelay(pdMS_TO_TICKS(800)); esp_restart(); }
 static const cJSON* jstr(const cJSON* j, const char* k) { const cJSON* x = j ? cJSON_GetObjectItem(j, k) : nullptr; return x && cJSON_IsString(x) ? x : nullptr; }
-static esp_err_t h_identity(httpd_req_t* r) { char b[320]; snprintf(b, sizeof b, "{\"ok\":true,\"id\":\"%s\",\"name\":\"%s\",\"model\":\"TeklaPellet\",\"fw\":\"%s\",\"api\":%d,\"node\":%d,\"setup_needed\":%s,\"recovery\":%s,\"keys\":1}", device::id(), device::name(), cfg::kVersion, cfg::kApiVersion, cfg::kNodeId, auth::configured() ? "false" : "true", auth::recovery_configured() ? "true" : "false"); return jsend(r, "200 OK", b); }
+static esp_err_t h_identity(httpd_req_t* r) { char b[320]; snprintf(b, sizeof b, "{\"ok\":true,\"id\":\"%s\",\"name\":\"%s\",\"model\":\"TeklaPellet\",\"fw\":\"%s\",\"api\":%d,\"node\":%d,\"setup_needed\":%s,\"recovery\":%s,\"keys\":%d}", device::id(), device::name(), cfg::kVersion, cfg::kApiVersion, cfg::kNodeId, auth::configured() ? "false" : "true", auth::recovery_configured() ? "true" : "false", kKeyCatalogVersion); return jsend(r, "200 OK", b); }
 static esp_err_t h_pair(httpd_req_t* r) { cJSON* j = body_json(r); const cJSON* p = jstr(j, "password"); const cJSON* n = jstr(j, "name"); if (!p || !n) { cJSON_Delete(j); return jerr(r, "400 Bad Request", "bad_request"); }
   bool wr = cJSON_IsTrue(cJSON_GetObjectItem(j, "write")); char tok[48]; int rc = auth::pair(p->valuestring, n->valuestring, peer_ip(r), tok, wr); cJSON_Delete(j);
   if (rc == 2) return jerr(r, "429 Too Many Requests", "locked"); if (rc == 1) return jerr(r, "401 Unauthorized", "bad_password"); if (rc == 3) return jerr(r, "409 Conflict", "too_many_clients"); if (rc == 4) return jerr(r, "400 Bad Request", "bad_name");

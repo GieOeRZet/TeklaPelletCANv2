@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3536 (dokumentów: 658, pozostałych: 2878).
+Pliki: 3534 (dokumentów: 656, pozostałych: 2878).
 
 ## Dokumenty (.md, .txt)
 
@@ -761,9 +761,7 @@ Pliki: 3536 (dokumentów: 658, pozostałych: 2878).
 | `KARTA_MODERN.md` | Karta HA "Modern Glass" (`custom:pelletcan-modern-card`) | 7 KB |
 | `KARTA_MODERN_ZGODNOSC.md` | Karta modern: tabela zgodnosci z RE / karta classic | 15 KB |
 | `KARTA_POKRYCIE_RE.md` | Karta classic: pokrycie danych RE (element z inwentarza -> jest / brak / rozbiezny) | 31 KB |
-| `KLUCZE_ZAMIAST_PID.md` | Klucze zamiast PID-ów (decyzja właściciela 2026-12-07) | 14 KB |
-| `MAPA_REPO.md` | Mapa repozytorium (generowana: `python3 tools/gen_repo_map.py`) | (ta mapa) |
-| `MAPA_REPO.md` | Mapa repozytorium (generowana: `python3 tools/gen_repo_map.py`) | (ta mapa) |
+| `KLUCZE_ZAMIAST_PID.md` | Klucze zamiast PID-ów (decyzja właściciela 2026-12-07) | 18 KB |
 | `MAPA_REPO.md` | Mapa repozytorium (generowana: `python3 tools/gen_repo_map.py`) | (ta mapa) |
 | `OBSLUGA_INT_MCP2515.md` | Obsluga przerwania INT i diagnostyki MCP2515 (firmware ESP) | 6 KB |
 | `PARAMETRY_NIEOBECNE.md` | Parametry nieobecne w kotle (ABSENT) - opis dla klientów | 6 KB |
@@ -962,7 +960,7 @@ Pliki: 3536 (dokumentów: 658, pozostałych: 2878).
 | `analiza/NewEstyma` | 1 | 47 KB | .json ×1 |
 | `analiza/NewEstyma/porzadek` | 4 | 198 KB | .csv ×4 |
 | `analiza/NewEstyma/porzadek_lokalny` | 3 | 219 KB | .csv ×3 |
-| `analiza/analiza_archiwum/FW2213TK-2026-11-22` | 791 | 49641 KB | .png ×410, .json ×284, .csv ×87, .bin ×6 |
+| `analiza/analiza_archiwum/FW2213TK-2026-11-22` | 791 | 49657 KB | .png ×410, .json ×284, .csv ×87, .bin ×6 |
 | `analiza/analiza_archiwum/FW2213TK-2026-11-24` | 6 | 356 KB | .json ×6 |
 | `analiza/docs/img` | 4 | 810 KB | .png ×4 |
 | `analiza/docs/install` | 2 | 4 KB | .html ×1, .json ×1 |
@@ -977,7 +975,7 @@ Pliki: 3536 (dokumentów: 658, pozostałych: 2878).
 | `analiza/rejestry/archiwum` | 1 | 130 KB | .csv ×1 |
 | `analiza/software/model` | 1 | 4 KB | .py ×1 |
 | `analiza/software/re_harness` | 8 | 8 KB | .py ×8 |
-| `analiza/tools` | 287 | 929 KB | .py ×283, .sh ×3, .js ×1 |
+| `analiza/tools` | 287 | 933 KB | .py ×283, .sh ×3, .js ×1 |
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
@@ -1008,7 +1006,7 @@ Pliki: 3536 (dokumentów: 658, pozostałych: 2878).
 | `archiwum_v1/web/js` | 7 | 123 KB | .js ×7 |
 | `archiwum_v1/web/test` | 8 | 71 KB | .js ×5, .html ×1, .py ×1, .json ×1 |
 | `custom_components/pelletcan` | 442 | 2107 KB | .png ×394, .json ×26, .py ×15, .woff2 ×2 |
-| `data` | 7 | 702 KB | .json ×7 |
+| `data` | 7 | 713 KB | .json ×7 |
 | `docs` | 1 | 852 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
 | `docs/graf_funkcjonalny` | 27 | 680 KB | .csv ×20, .mmd ×5, .json ×2 |
@@ -1023,9 +1021,9 @@ Pliki: 3536 (dokumentów: 658, pozostałych: 2878).
 | `docs/zrzuty_karta_modern` | 53 | 3488 KB | .png ×53 |
 | `docs/zrzuty_www_lite` | 9 | 3286 KB | .png ×9 |
 | `esp` | 2 | 1 KB | .csv ×1, .defaults ×1 |
-| `esp/components` | 20 | 176 KB | .hpp ×13, .inc ×4, .cpp ×2, .sh ×1 |
-| `esp/main` | 18 | 138 KB | .cpp ×8, .hpp ×8, .yml ×1, .gz ×1 |
-| `tools` | 24 | 138 KB | .py ×19, .sh ×4, .yml ×1 |
+| `esp/components` | 20 | 179 KB | .hpp ×13, .inc ×4, .cpp ×2, .sh ×1 |
+| `esp/main` | 18 | 139 KB | .cpp ×8, .hpp ×8, .yml ×1, .gz ×1 |
+| `tools` | 24 | 139 KB | .py ×19, .sh ×4, .yml ×1 |
 | `tools/bg_base` | 3 | 31 KB | .webp ×2, .png ×1 |
 | `tools/card_dev` | 63 | 175 KB | .json ×28, .js ×22, .py ×11, .html ×2 |
 | `tools/mock` | 6 | 54 KB | .js ×2, .json ×2, (bez) ×1, .py ×1 |
