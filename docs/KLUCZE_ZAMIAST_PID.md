@@ -58,7 +58,7 @@ CI (`host-tests`) uruchamia `gen_esp_tables.py` i sprawdza `git diff --exit-code
 
 ## 5. Plan migracji klientów
 1. **Etap 1 (zrobiony 2026-12-28, wydany w firmware 0.5.55; sekcja 9):** ESP + kontrakt + dane + atrapa. Nic u klientów.
-2. **Etap 2 (zrobiony 2026-12-28 na gałęzi, niewydany; sekcja 10):** integracja HA (`custom_components/pelletcan/`) i jej katalog (`catalog.json` generowany pod klucze; `coordinator`, usługi `read`/`write`/`probe` na kluczach, `unique_id` encji **bez zmian** - mapowanie stary PID -> klucz tylko w generatorze) + nowy `api.py`; wykrycie `identity.keys` **równego** wersji słownika klienta (inna wersja = ścieżka po numerach), dla starszego modułu zostaje ścieżka PID.
+2. **Etap 2 (wydany w HA 0.5.59; sekcja 10):** integracja HA (`custom_components/pelletcan/`) i jej katalog (`catalog.json` generowany pod klucze; `coordinator`, usługi `read`/`write`/`probe` na kluczach, `unique_id` encji **bez zmian** - mapowanie stary PID -> klucz tylko w generatorze) + nowy `api.py`; wykrycie `identity.keys` **równego** wersji słownika klienta (inna wersja = ścieżka po numerach), dla starszego modułu zostaje ścieżka PID.
 3. **Etap 3:** karty classic/modern: `layout.json`, `rules.json`, `model*.json` generowane na klucze (`tools/gen_card_layout.py`), usunięcie mnożników i heurystyk `dc` z kart; zapis/odczyt przez WebSocket HA na kluczach.
 4. **Etap 4:** Android (`Source.kt`, modele, `Compat.kt` - bez własnego `/100` dla 0x2120 po potwierdzeniu RE).
 5. **Etap 5:** usunięcie PID-ów z plików klientów i z publicznych dokumentów (`analiza/`, `ui/gen/model.min.json` w obecnej postaci), moduł przestaje przyjmować PID (`/api/state`, `/api/params`, `/api/param/<pid>`, WS bez `fmt` -> 410/404), podniesienie `api` do 3, repo prywatne.
@@ -139,7 +139,7 @@ Przeczytane: `docs/KLUCZE_ZAMIAST_PID.md`, `docs/API_ESP.md` 6a, `custom_compone
 - **Audyt A7:** gdy kocioł milczy ponad 5 s, `/api/params` i `/api/p` nie robią odczytów blokujących; poller w tle pyta dalej i sam wykrywa powrót kotła.
 - **Sprawdzone na kotle 2026-12-28** (firmware 0.5.55): 244 z 244 parametrów zgodnych. Narzędzie: `python3 tools/porownaj_klucze.py --host IP` (tylko odczyt, sesja z hasła bez prawa zapisu; ok. 245 parametrów: listy nastaw, zestaw „na żywo” i wszystko, co zmienił słownik v2).
 
-## 10. Etap 2: integracja HA (2026-12-28, niewydane)
+## 10. Etap 2: integracja HA (2026-12-28, wydane w HA 0.5.59)
 - **Wnętrze na kluczach:** `catalog.json` (pole `key`), opcje wpisu (`keys`), `unique_id` (`<id modułu>_<klucz>`), koordynator, encje, `probe`. Numery są tylko w `keymap.json` + `keymap.py` (klucz → numer i dzielnik wartości z `/api/params`), potrzebne dla: starych modułów, kart (do etapu 3) i migracji. Etap 5 usuwa te dwa pliki razem z `params_ex`/`write`/`pid_values`/`read_now`/`async_write_pid`.
 - **Wybór ścieżki:** `api.detect()` na starcie, po zmianie `fw` i po każdym błędzie odczytu. Nazwy tylko przy `identity.keys` równym `keymap.json: version`; inaczej numery (tłumaczone w `api.py`).
 - **Migracja (`async_migrate_entry`, wpis 1 → 2):** zmienia `unique_id` w rejestrze encji; `entity_id`, nazwy i historia zostają. Działa bez modułu, odporna na przerwanie.

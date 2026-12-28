@@ -2,7 +2,7 @@
 
 Osobna linia wersji (plik `versions/ha`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
-## Niewydane — parametry pod nazwami (gałąź `claude/klucze-etap1`)
+## 0.5.59 — parametry pod nazwami zamiast numerów
 
 **Przed aktualizacją zrób kopię zapasową HA.** Po aktualizacji potrzebny restart HA. Powrót do 0.5.58 lub starszej jest możliwy tylko z kopii zapasowej: starsza integracja nie uruchomi przeniesionej konfiguracji (encji ani historii nie usunie).
 
