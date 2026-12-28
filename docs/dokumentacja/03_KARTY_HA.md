@@ -12,7 +12,7 @@
 | Wygląd | **1:1 z panelem Estyma igneoTouch** (bitmapy i układ panelu, scena 480x272 skalowana do szerokości karty) | „Modern Glass”: szklane kafle, motyw jasny/ciemny, akcent kolorystyczny jak w aplikacji Android, układ poziomy o proporcjach panelu |
 | Zawartość i logika | wg analizy panelu | **ta sama** (te same ekrany, menu, poziomy PIN, okna) |
 | Zapis | po **OK** w oknie edycji | po **OK** w oknie edycji |
-| Dojrzałość | dopracowana (ok. 80%; porównania z oryginałem, zob. [STATUS](../STATUS.md)) | nowsza (przepisana na bazie classic w 0.5.43/0.5.44; ok. 50%, opis: [KARTA_MODERN.md](../KARTA_MODERN.md)) |
+| Dojrzałość | ekrany porównane z oryginałem ([przegląd 1:1](../zrzuty_karta_dev/przeglad_1do1/README.md)) | te same ekrany i okna co classic (opis: [KARTA_MODERN.md](../KARTA_MODERN.md)) |
 
 Obie karty korzystają z tych samych danych, które integracja dostarcza przez WebSocket Home Assistanta. **Nie wymagają tworzenia encji.**
 
@@ -46,7 +46,7 @@ Jeśli karta pokazuje „Custom element doesn't exist”, zasób nie został za�
 | `max_width` | classic | liczba (piksele) | maksymalna szerokość karty |
 | `mirror` | obie | `true` \| `false` (domyślnie `false`) | **tryb lustra** (podgląd tylko do odczytu, np. tablet na ścianie): poziom 0 na stałe (`level` i PIN ignorowane, ekrany poziomu 1 i wyższych - np. Test wyjść, Sieć, Internet, Statystyki - niedostępne także przez `screen`), dotknięcie elementów zapisu nic nie robi, brak przycisku POTWIERDŹ alarmu. Z karty nie wychodzi żadna komenda zapisu. Opis: [KARTA_MIRROR.md](../KARTA_MIRROR.md) |
 
-> **Status `mirror`:** opcja jest dostępna od wydania 0.5.46; sprawdzona tylko w trybie DEV na atrapie. Sprawdź numer wersji w [CHANGELOG](../CHANGELOG.md). Zapisu w trybie lustra nie wykonuje karta; **prawdziwym zabezpieczeniem jest token tylko do odczytu** (parowanie w trybie *Tylko odczyt*) - karta lustra nie zastępuje tego uprawnienia, bo użytkownik HA może przecież użyć innej karty lub usług.
+> **Status `mirror`:** opcja jest dostępna od wydania 0.5.46; sprawdzona w trybie DEV na atrapie. Zapisu w trybie lustra nie wykonuje karta; **prawdziwym zabezpieczeniem jest token tylko do odczytu** (parowanie w trybie *Tylko odczyt*) - karta lustra nie zastępuje tego uprawnienia, bo użytkownik HA może przecież użyć innej karty lub usług.
 
 ## Przykłady YAML
 
@@ -102,9 +102,17 @@ Co zawiera karta:
 
 Zrzuty (karta modern, ciemny motyw):
 
-| Menu | Kocioł | Nastawy kotła (poziom 1) |
+| Menu | Kocioł | Nastawy kotła (poziom 0) |
 |---|---|---|
 | ![Menu](../zrzuty_karta_modern/menu_1000_dark.png) | ![Kocioł](../zrzuty_karta_modern/kociol_1000_dark.png) | ![Nastawy](../zrzuty_karta_modern/kociol_nastawy_1000_dark.png) |
+
+| CWU | Program | Okno edycji |
+|---|---|---|
+| ![CWU](../zrzuty_karta_modern/cwu_1000_dark.png) | ![Program](../zrzuty_karta_modern/program_1000_dark.png) | ![Okno liczby](../zrzuty_karta_modern/okno_liczba_1000_dark.png) |
+
+Motyw jasny (`mode: light`):
+
+![Karta modern, motyw jasny](../zrzuty_karta_modern/home_1000_light.png)
 
 Porównania karty classic z oryginalnym panelem i rejestr rozbieżności: [przegląd 1:1](../zrzuty_karta_dev/przeglad_1do1/README.md), [zgodność modern](../KARTA_MODERN_ZGODNOSC.md), [audyt classic](../AUDYT_CLASSIC_2026-12-07.md).
 
@@ -126,12 +134,13 @@ Instalator/serwis: [10_RE_PANELU.md](10_RE_PANELU.md) opisuje skąd pochodzą po
 - Okna edycji zapisują do kotła **dopiero po OK**; zamknięcie okna poza jego obszarem albo **Anuluj** nie zapisuje niczego (zasada panelu).
 - Wyjątek świadomy: ekran **Test wyjść** działa „na żywo” (kliknięcie od razu steruje wyjściem), bo to ekran testowy - używaj go tylko przy kotle i ze świadomością skutków ([05_UZYTKOWANIE.md](05_UZYTKOWANIE.md#test-wyjść)).
 - Zapis wymaga integracji z uprawnieniem **Odczyt i zapis**; moduł waliduje parametr i zakres oraz sprawdza wartość **odczytem zwrotnym**. Błędy pokazywane są po polsku (np. „brak odpowiedzi kotła”, „token tylko do odczytu”); zob. [07_ROZWIAZYWANIE_PROBLEMOW.md](07_ROZWIAZYWANIE_PROBLEMOW.md).
+- **„Wyczyść alarmy”** (Konfiguracja, poziom 2) kasuje całą historię alarmów kotła, także aktywnych. Karta pyta przed wysłaniem.
+- Harmonogram (Program) można zmieniać i kopiować dopiero po odczycie dnia z kotła. W karcie modern starszej niż 0.5.58 zbyt szybki zapis kasował pozostałe godziny dnia, więc zaktualizuj integrację.
 - Wartości niedostępne są pokazywane jako „…” (nigdy liczby „z powietrza”); przełącznik bez odczytu z kotła nie zapisuje „na ślepo”.
 
 ## Znane ograniczenia
 
-- Ekrany **Kaskada** i **Magazyn** są uboższe (brak własnych danych w analizie panelu).
-- Edytor tekstu (klawiatura rolkowa) w ekranie Internet jest otwartym tematem analizy; okna czasu/daty tylko pokazują czas (zapis zegara kotła wyłączony).
+- Okna czasu/daty tylko pokazują czas. Zegar kotła ustawisz w aplikacji ([04_ANDROID.md](04_ANDROID.md#zegar-kotła)) albo w portalu modułu.
 - Etykiety trybów kotła (AUTO/MAN/H-AUTO/H-RECZ) i kilku linii bez tekstu w analizie to nasz opis (INFERENCE - zob. [11_SLOWNIK.md](11_SLOWNIK.md)).
-- **Niesprawdzone:** karty widziane na żywym HA tylko częściowo (ekran główny, Kocioł, Palnik, CO); brak testu dotykowego modern na telefonie; zapisy z kart na prawdziwym kotle po wersji 0.5.28 nie są potwierdzone przez właściciela.
-- Różnice względem oryginału w classic wynikają głównie z innej czcionki (oryginał ma czcionkę bitmapową) - metryka porównań w [STATUS](../STATUS.md).
+- **Niepotwierdzone na kotle:** Test wyjść, „Podaj paliwo”, potwierdzanie alarmów z kart; brak pełnego przeglądu wszystkich ekranów na żywym HA i testu dotykowego karty modern na telefonie.
+- Różnice względem oryginału w classic wynikają głównie z innej czcionki (oryginał ma czcionkę bitmapową) .

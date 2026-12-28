@@ -2,7 +2,7 @@
 
 > Dla: **INSTALATOR/SERWIS**. Wstęp: [00_START.md](00_START.md). Kontrakt techniczny: [docs/API_ESP.md](../API_ESP.md).
 
-**Spis treści:** [Przed startem](#przed-startem) · [1. Pierwsze wgranie](#1-pierwsze-wgranie-firmware) · [2. Pierwsza konfiguracja](#2-pierwsza-konfiguracja-wi-fi-i-hasło) · [3. Parowanie i token z zapisem](#3-parowanie-klienta-i-token-z-zapisem) · [4. Hasła](#4-hasła-i-kod-odzyskiwania) · [5. Strona serwisowa](#5-strona-serwisowa-modułu) · [6. Aktualizacje OTA](#6-aktualizacje-firmware-ota) · [7. Lista kontrolna](#7-lista-kontrolna-po-instalacji)
+**Spis treści:** [Przed startem](#przed-startem) · [1. Pierwsze wgranie](#1-pierwsze-wgranie-firmware) · [2. Pierwsza konfiguracja](#2-pierwsza-konfiguracja-wi-fi-i-hasło) · [3. Parowanie i token z zapisem](#3-parowanie-klienta-i-token-z-zapisem) · [4. Hasła](#4-hasła-i-kod-odzyskiwania) · [5. Portal WWW](#5-portal-www-modułu) · [6. Aktualizacje OTA](#6-aktualizacje-firmware-ota) · [7. Lista kontrolna](#7-lista-kontrolna-po-instalacji)
 
 ## Przed startem
 
@@ -21,8 +21,8 @@ Do pierwszego wgrania służy **web installer** (działa w przeglądarce, bez in
 
 Alternatywy (tylko gdy web installer nie działa):
 
-- ręczny plik `.bin` w tym samym instalatorze (sekcja „Ręczny BIN”, plik traktowany jak pełny obraz zapisywany od 0x0);
-- `esptool` z plikiem `tekla_pellet_flash.bin` z [wydania](https://github.com/GieOeRZet/TeklaPelletCANv2/releases/latest);
+- ręczny plik `.bin` w tym samym instalatorze (sekcja „Ręczny BIN”, plik traktowany jak pełny obraz zapisywany od 0x0): pobierz `tekla_pellet_flash.bin` z [wydania](https://github.com/GieOeRZet/TeklaPelletCANv2_flash/releases/latest). Użyj tej drogi, gdy przycisk „Połącz i wgraj firmware” nie pobierze obrazu (GitHub może blokować pobieranie z innej strony, [opis](../WEB_INSTALLER.md));
+- `esptool` z plikiem `tekla_pellet_flash.bin` z [wydania](https://github.com/GieOeRZet/TeklaPelletCANv2_flash/releases/latest): `esptool.py --chip esp32c6 write_flash 0x0 tekla_pellet_flash.bin`;
 - pełny obraz jest też potrzebny po „zbrickowaniu” modułu albo przy zmianie układu partycji.
 
 Instalator **nie zna haseł ani PIN-ów** i nie komunikuje się z magistralą CAN - jedynie flashuje moduł.
@@ -32,7 +32,7 @@ Instalator **nie zna haseł ani PIN-ów** i nie komunikuje się z magistralą CA
 Nowy (lub po resecie fabrycznym) moduł jest „nieskonfigurowany” i udostępnia:
 
 - **Bluetooth LE** o nazwie `TeklaPellet-<xxxxxx>` (reklamowane tylko dla modułu nieskonfigurowanego lub bez Wi-Fi od ponad 3 minut; wyłącza się po stabilnym połączeniu z siecią);
-- **otwarty punkt dostępowy Wi-Fi** o tej samej nazwie ze **stroną serwisową** pod adresem `http://192.168.4.1/`.
+- **otwarty punkt dostępowy Wi-Fi** o tej samej nazwie z **portalem WWW** pod adresem `http://192.168.4.1/`.
 
 Wybierz jedną z dróg:
 
@@ -46,10 +46,10 @@ Wybierz jedną z dróg:
 
 Łącze BLE jest szyfrowane („Just Works”). Chroni to przed podsłuchem pasywnym, ale nie przed aktywnym atakującym w zasięgu w chwili konfiguracji ([06_BEZPIECZENSTWO.md](06_BEZPIECZENSTWO.md)).
 
-### B. Strona serwisowa przez punkt dostępowy
+### B. Portal WWW przez punkt dostępowy
 
 1. Połącz telefon/komputer z siecią Wi-Fi `TeklaPellet-<xxxxxx>`.
-2. Otwórz `http://192.168.4.1/`, wypełnij formularz pierwszej konfiguracji (Wi-Fi, hasło urządzenia, kod odzyskiwania).
+2. Otwórz `http://192.168.4.1/`, wypełnij formularz pierwszej konfiguracji: wybierz sieć („Szukaj sieci”), podaj hasło Wi-Fi i nowe hasło urządzenia, zapisz pokazany kod odzyskiwania.
 3. Moduł restartuje się i łączy z Twoją siecią. Znajdź go po nazwie mDNS `teklapellet-<ostatnie 6 znaków MAC>.local` albo w liście DHCP routera.
 
 Konfiguracja przeżywa restart, zanik zasilania i aktualizacje firmware. Ponowna „pierwsza konfiguracja” zwróci błąd `already_configured` - zmiany robisz już po odblokowaniu serwisowym (pkt 5).
@@ -66,8 +66,8 @@ Klienci (Android, Home Assistant) **parują się z modułem raz hasłem urządze
 Zasady:
 
 - Moduł obsługuje **maksymalnie 8 sparowanych klientów** (kolejny dostaje błąd „too_many_clients”).
-- Uprawnienie zapisu można **zmienić lub odebrać** każdemu sparowanemu klientowi na stronie serwisowej modułu (lista klientów) po odblokowaniu serwisowym; zmiana działa od razu. Odwołanie tokenu też.
-- Zmiana hasła urządzenia **nie odwołuje** tokenów klientów - jeśli podejrzewasz wyciek tokenu, usuń klienta na stronie serwisowej.
+- Uprawnienie zapisu można **zmienić lub odebrać** każdemu sparowanemu klientowi w portalu modułu (*Moduł → Sparowani klienci*) po odblokowaniu serwisowym; zmiana działa od razu. Odwołanie tokenu też.
+- Zmiana hasła urządzenia **nie odwołuje** tokenów klientów - jeśli podejrzewasz wyciek tokenu, usuń klienta w portalu modułu.
 - Sesja zalogowana samym hasłem (portal WWW bez „Zapamiętaj tę przeglądarkę”) **nigdy nie zapisuje do kotła**; zapis wymaga tokenu klienta z uprawnieniem zapisu.
 
 ## 4. Hasła i kod odzyskiwania
@@ -84,20 +84,29 @@ Zapomniane hasło: w aplikacji (okno parowania → „Nie pamiętam hasła”) p
 
 Po błędnych próbach hasła obowiązuje blokada (5 prób na minutę na adres IP).
 
-## 5. Strona serwisowa modułu
+## 5. Portal WWW modułu
 
-Od firmware 0.5.52 pod tym adresem jest **portal WWW**: podgląd i nastawy kotła oraz ustawienia modułu w zakładce **Moduł** (opis: `docs/WWW_LITE.md`).
+Pod adresem `http://<adres-modułu>/` jest **portal WWW** (od firmware 0.5.52; zastąpił dawną stronę serwisową): podgląd i nastawy kotła oraz ustawienia modułu w zakładce **Moduł**. Pełny opis: [WWW_LITE.md](../WWW_LITE.md).
 
-`http://<adres-modułu>/` (bez uwierzytelnienia sama strona, operacje wymagają hasła urządzenia). Po odblokowaniu serwisowym (ważnym 5 minut) możesz:
+| Pulpit | Harmonogram | Ustawienia modułu |
+|---|---|---|
+| ![Pulpit portalu](../zrzuty_www_lite/01_pulpit.png) | ![Harmonogram w portalu](../zrzuty_www_lite/04_harmonogram.png) | ![Ustawienia modułu](../zrzuty_www_lite/07_modul.png) |
+
+*Zrzuty z atrapy modułu (dane przykładowe).*
+
+**Dostęp:** po zalogowaniu hasłem urządzenia przeglądarka tylko odczytuje. Żeby zmieniać nastawy kotła, wybierz *Moduł → Dostęp → Zezwól na zmiany w kotle* (przeglądarka zostaje sparowana i zajmuje jedno z 8 miejsc klientów).
+
+W zakładce **Moduł** (operacje serwisowe pytają o hasło, odblokowanie jest ważne 5 minut) możesz:
 
 - zmienić sieć Wi-Fi - moduł próbuje się połączyć, a **bez adresu IP po ok. 40 s wraca do poprzedniej sieci** (nowa sieć zapisywana dopiero po sukcesie);
 - ustawić stały adres IP - wymaga **potwierdzenia z nowego adresu w ciągu 60 s**, inaczej powrót do poprzednich ustawień;
 - zmienić nazwę urządzenia i hasło, zarządzać klientami (lista, uprawnienie zapisu, usuwanie);
-- zobaczyć dziennik i wyeksportować go do pliku;
+- ustawić zegar kotła z przeglądarki;
+- zobaczyć diagnostykę i dziennik oraz wyeksportować go do pliku;
 - wgrać firmware z pliku, ustawić hasło DEV (kanał BETA);
 - wykonać restart lub reset fabryczny (wymaga wpisania potwierdzenia).
 
-Awaryjny AP: jeśli moduł przez ponad 3 minuty nie ma Wi-Fi, ponownie włącza otwarty AP `TeklaPellet-<xxxxxx>` (tylko strona serwisowa; operacje nadal wymagają hasła).
+Awaryjny AP: jeśli moduł przez ponad 3 minuty nie ma Wi-Fi, ponownie włącza otwarty AP `TeklaPellet-<xxxxxx>` (sam portal modułu; operacje nadal wymagają hasła).
 
 ## 6. Aktualizacje firmware (OTA)
 
@@ -111,12 +120,12 @@ Ochroną OTA jest **hasło urządzenia** (bez podpisu kryptograficznego): kto je
 
 | Sposób | Kiedy używać | Wymaga |
 |---|---|---|
-| **Home Assistant** - encja „Firmware modułu” → *Zainstaluj* | najwygodniejszy; HA pobiera obraz z GitHub i wgrywa po sieci lokalnej (moduł nie potrzebuje internetu) | integracja z uprawnieniem **zapisu** i **hasło urządzenia w opcjach integracji** ([02_HOME_ASSISTANT.md](02_HOME_ASSISTANT.md#aktualizacja-modułu-z-ha)); *niesprawdzone na żywym HA* |
-| **Android** - *Ustawienia → Aktualizacje → Zaktualizuj moduł* | telefon pobiera plik z GitHub i wgrywa go modułowi (moduł nie potrzebuje internetu) | hasło urządzenia; token z zapisem; *niesprawdzone na sprzęcie po ostatnich zmianach* |
+| **Home Assistant** - encja „Firmware modułu” → *Zainstaluj* | najwygodniejszy; HA pobiera obraz z GitHub i wgrywa po sieci lokalnej (moduł nie potrzebuje internetu) | integracja z uprawnieniem **zapisu** i **hasło urządzenia w opcjach integracji** ([02_HOME_ASSISTANT.md](02_HOME_ASSISTANT.md#aktualizacja-modułu-z-ha)) |
+| **Android** - *Ustawienia → Aktualizacje → Zaktualizuj moduł* | telefon pobiera plik z GitHub i wgrywa go modułowi (moduł nie potrzebuje internetu) | hasło urządzenia; token z zapisem |
 | **Skrypt `tools/ota_upload.py`** z Debiana/komputera | brak internetu w module, automatyzacja, plik własny | Python 3, hasło urządzenia |
-| **Strona serwisowa** → wgraj plik | z przeglądarki, plik pobrany ręcznie | hasło urządzenia |
+| **Portal modułu** → *Moduł → Aktualizacja* → plik `.bin` | z przeglądarki, plik `tekla_pellet.bin` pobrany ręcznie | hasło urządzenia |
 | **USB + web installer** | pierwsze wgranie, moduł „zbrickowany” | kabel USB |
-| Moduł „sam z GitHub” (przycisk „Niech moduł pobierze sam”) | tylko gdy moduł ma dostęp do internetu (w sieci IoT zwykle **nie ma**) | token z zapisem |
+| Moduł „sam z GitHub” (przyciski „Niech moduł pobierze sam”, „Zainstaluj” w portalu) | **nie używaj w obecnych wersjach (do 0.5.54):** kończy się błędem `http_-1` także z internetem (znany błąd A1) | - |
 
 ### Skrypt z Debiana / komputera
 
@@ -132,7 +141,7 @@ python3 tools/ota_upload.py --host <adres-ip-modułu> --latest
 
 ### Kanał BETA (opcjonalnie, dla deweloperów)
 
-Po odblokowaniu konta DEV (osobne hasło) moduł może pobrać obraz z wydania `beta` (publikowanego z gałęzi `beta`). Pobieranie idzie przez HTTPS; to funkcja deweloperska, **niesprawdzona na sprzęcie**. Szczegóły w [API_ESP.md, pkt 10](../API_ESP.md).
+Po odblokowaniu konta DEV (osobne hasło) moduł może pobrać obraz z wydania `beta` w repo `TeklaPelletCANv2_flash` ([09_WYDANIA.md](09_WYDANIA.md#kanał-beta)). Pobieranie idzie przez HTTPS; to funkcja deweloperska, **niesprawdzona na sprzęcie**. Szczegóły w [API_ESP.md, pkt 10](../API_ESP.md).
 
 ### Aktualizacja ze starego firmware PelletCAN v1
 

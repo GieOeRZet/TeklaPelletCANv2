@@ -35,9 +35,9 @@ Błędy na tym etapie i ich znaczenie:
 |---|---|
 | Nie można połączyć się z modułem | zły adres, moduł wyłączony, brak trasy między HA a modułem |
 | Błędne hasło / Zbyt wiele prób | złe hasło; blokada 5 prób na minutę |
-| Moduł ma już 8 sparowanych klientów | usuń nieużywanego klienta na stronie serwisowej modułu |
+| Moduł ma już 8 sparowanych klientów | usuń nieużywanego klienta w portalu modułu (*Moduł → Sparowani klienci*) |
 | Niezgodna wersja API | zaktualizuj integrację lub firmware modułu (oczekiwane API w wersji 2) |
-| Moduł nie jest skonfigurowany | najpierw skonfiguruj moduł (aplikacja przez Bluetooth lub strona serwisowa) |
+| Moduł nie jest skonfigurowany | najpierw skonfiguruj moduł (aplikacja przez Bluetooth lub portal WWW modułu) |
 
 ## Uprawnienie zapisu
 
@@ -46,7 +46,7 @@ Uprawnienie zapisu to **cecha tokenu** nadawana przy parowaniu (zob. [06_BEZPIEC
 - **Tylko odczyt** (domyślne): czujniki, historia alarmów i karty w trybie podglądu. Próba zapisu kończy się komunikatem „Zapis jest wyłączony w konfiguracji integracji”.
 - **Odczyt i zapis**: dodatkowo encje `number`/`select`/`switch` dla wybranych parametrów, zapis z kart (po potwierdzeniu w oknie), usługa `confirm_alarm`, instalacja aktualizacji modułu z HA.
 
-Zmiana później: *Urządzenie → Konfiguracja (⋮) → Rekonfiguruj*, zaznacz **Zmień uprawnienie (nowe parowanie)** i podaj hasło urządzenia ponownie. Moduł może też sam odebrać uprawnienie zapisu tokenowi na swojej stronie serwisowej.
+Zmiana później: *Urządzenie → Konfiguracja (⋮) → Rekonfiguruj*, zaznacz **Zmień uprawnienie (nowe parowanie)** i podaj hasło urządzenia ponownie. Uprawnienie zapisu można też odebrać w portalu modułu (*Moduł → Sparowani klienci*).
 
 > Uwaga: **każdy użytkownik HA, który ma dostęp do karty**, może zapisywać do kotła, jeśli integracja ma tryb „Odczyt i zapis” (HA nie rozróżnia tu użytkowników). Poziomy PIN w kartach to wygodna blokada menu, nie zabezpieczenie sieciowe. Jeśli chcesz tylko podglądu, parowanie w trybie *Tylko odczyt* albo karta z opcją `mirror` ([03_KARTY_HA.md](03_KARTY_HA.md#opcje-kart)).
 
@@ -64,10 +64,14 @@ Domyślnie (bez wybierania czegokolwiek) powstają:
 |---|---|---|
 | **Połączenie** | binary_sensor (łączność) | czy HA odpytuje moduł skutecznie; atrybuty m.in. wersja firmware, `zapis` (czy token ma zapis) |
 | **Kocioł (CAN)** | binary_sensor (łączność) | **włączony = moduł odbiera ramki z magistrali CAN kotła**; wyłączony = moduł żyje, ale kocioł/magistrala nie odpowiada. Odświeżany co ok. 15 s; atrybut `can_age_ms` = wiek ostatniej odpowiedzi |
-| **Alarm** | binary_sensor (problem) | włączony, gdy najnowszy wpis historii alarmów kotła jest aktywny; atrybuty: kod, opis (tekst z panelu), potwierdzony, czas modułu, liczba zapisanych alarmów |
+| **Alarm** | binary_sensor (problem) | włączony, gdy którykolwiek z 8 ostatnich wpisów historii alarmów kotła jest aktywny; atrybuty: kod, opis (tekst z panelu), potwierdzony, czas modułu, liczba zapisanych alarmów |
 | **Ostatni alarm** | sensor | tekst najnowszego alarmu z historii kotła („brak”, gdy pusto) |
 | **Firmware modułu** | update | wersja zainstalowana i dostępna ([niżej](#aktualizacja-modułu-z-ha)) |
+| **Kanał aktualizacji firmware** | select | stabilny (domyślnie) albo beta; wybór zapamiętywany po restarcie |
+| **Wersja firmware**, **Wersja integracji** | sensor (diagnostyczne) | wersje modułu i integracji |
 | Czujniki diagnostyczne modułu | sensor (diagnostyczne, **domyślnie wyłączone**) | czas pracy, wolna pamięć RAM (bieżąca i minimalna), sygnał Wi-Fi, przyczyna restartu, aktywna partycja firmware, wiek odpowiedzi kotła |
+
+Gdy moduł działa, ale kocioł milczy przez ok. 30 s, encje parametrów stają się **niedostępne**, a karty piszą „kocioł nie odpowiada - ostatnie wartości” (od 0.5.57). Uwzględnij to w automatyzacjach.
 
 Alarm i „Ostatni alarm” odświeżają się co ok. 30 s i wymagają modułu z obsługą historii alarmów (starsze firmware: encje „niedostępne”).
 
@@ -95,7 +99,7 @@ Odpytuje moduł i zwraca stan: wersje, czasy odpowiedzi każdego punktu API, sta
 
 ### `pelletcan.confirm_alarm` - potwierdź alarm
 
-Potwierdza alarm w kotle jak przycisk POTWIERDŹ w panelu. Pole opcjonalne `n` = numer wpisu historii (0-19); **bez numeru potwierdzany jest najnowszy niepotwierdzony**. Wymaga: uprawnienia zapisu w integracji i modułu w wersji **0.5.38 lub nowszej**. To jest zapis do kotła, wykonywany tylko na Twoje polecenie. *Niesprawdzone na kotle* (do próby po OTA modułu).
+Potwierdza alarm w kotle jak przycisk POTWIERDŹ w panelu. Pole opcjonalne `n` = numer wpisu historii (0-19); **bez numeru potwierdzany jest najnowszy niepotwierdzony**. Wymaga: uprawnienia zapisu w integracji i modułu w wersji **0.5.53 lub nowszej** (w starszych potwierdzenie najpewniej nie docierało do kotła). To jest zapis do kotła, wykonywany tylko na Twoje polecenie. **Uwaga:** po potwierdzeniu alarmu 131, 139 lub 140 kocioł może sam ponowić rozpalanie. *Na module 0.5.53+ jeszcze niepotwierdzone na kotle.*
 
 ## Opcje integracji
 
@@ -112,9 +116,9 @@ Potwierdza alarm w kotle jak przycisk POTWIERDŹ w panelu. Pole opcjonalne `n` =
 Encja **Firmware modułu** (`update`) pokazuje wersję zainstalowaną i dostępną. HA sam sprawdza GitHub (HA zwykle ma internet, moduł w sieci IoT - nie). Przycisk **Zainstaluj** jest dostępny tylko przy trybie *Odczyt i zapis*.
 
 - **Z hasłem urządzenia w opcjach:** HA pobiera `tekla_pellet.bin` z ostatniego wydania, sprawdza podstawowo plik, wgrywa go do modułu przez sieć lokalną i czeka do 2 minut na nową wersję w odpowiedzi modułu. Moduł sam wraca do poprzedniego firmware, jeśli nie wystartuje zdrowo.
-- **Bez hasła:** HA prosi moduł, by sam pobrał aktualizację z GitHub - to wymaga internetu po stronie modułu i zwykle się nie uda w sieci IoT (komunikat podpowiada ustawienie hasła).
+- **Bez hasła:** HA prosi moduł, by sam pobrał aktualizację z GitHub. W obecnych wersjach modułu (do 0.5.54) to się nie udaje, także gdy moduł ma internet (znany błąd A1). **Ustaw hasło urządzenia w opcjach.**
 
-*Niesprawdzone na żywym HA i module* (kod i testy są, próba sprzętowa zaplanowana). Awaryjnie: `tools/ota_upload.py` ([01_INSTALACJA_MODULU.md](01_INSTALACJA_MODULU.md#6-aktualizacje-firmware-ota)).
+*Wgrywanie z HA nie zostało jeszcze potwierdzone na sprzęcie.* Awaryjnie: aplikacja, portal modułu albo `tools/ota_upload.py` ([01_INSTALACJA_MODULU.md](01_INSTALACJA_MODULU.md#6-aktualizacje-firmware-ota)).
 
 Aktualizacja samej **integracji** (kod HA i karty) idzie przez HACS (*Aktualizuj*), a po niej restart HA i Ctrl+F5.
 

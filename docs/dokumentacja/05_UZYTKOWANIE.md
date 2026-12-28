@@ -16,7 +16,7 @@ Kocioł jest prawdziwym urządzeniem grzewczym. Dlatego:
 6. Parametry serwisowe (wyższe poziomy) zmieniaj tylko wtedy, gdy rozumiesz ich skutek; w razie wątpliwości zostaw nastawy fabryczne i zapytaj serwis kotła.
 7. Reset fabryczny kotła i zmiana numeru zestawu **nie są dostępne** przez moduł (celowo).
 
-Zapisy (Test wyjść, tryby, włącznik, paliwo) po ostatnich zmianach w module **nie zostały jeszcze potwierdzone przez właściciela na prawdziwym kotle** - pierwszą próbę wykonaj przy kotle ([01_INSTALACJA_MODULU.md](01_INSTALACJA_MODULU.md#7-lista-kontrolna-po-instalacji)).
+Zmiana nastaw i ustawienie zegara są potwierdzone na prawdziwym kotle (moduł 0.5.53). **Test wyjść, „Podaj paliwo” i potwierdzanie alarmów jeszcze nie** - pierwszą próbę każdej z tych funkcji wykonaj przy kotle ([01_INSTALACJA_MODULU.md](01_INSTALACJA_MODULU.md#7-lista-kontrolna-po-instalacji)).
 
 ## Ekran główny
 
@@ -54,7 +54,8 @@ Poziomy wyższe (instalatorskie, serwisowe) są podpisane w listach jako grupy �
 ## Alarmy
 
 - Ekran **Alarmy** pokazuje do 8 ostatnich wpisów historii kotła (kod, tekst z panelu, czas wg zegara modułu kotła, status „potwierdzony”).
-- **POTWIERDŹ** zeruje flagę „niepotwierdzony” w rejestrze alarmu kotła - tak jak przycisk w panelu. Wymaga zapisu i modułu 0.5.38+. Potwierdzenie **nie usuwa przyczyny alarmu**; usterkę usuń zgodnie z instrukcją kotła.
+- **POTWIERDŹ** zeruje flagę „niepotwierdzony” w rejestrze alarmu kotła - tak jak przycisk w panelu. Wymaga zapisu i modułu **0.5.53+** (w starszych najpewniej nie docierało do kotła). Po potwierdzeniu alarmu 131, 139 lub 140 kocioł może sam ponowić rozpalanie. Potwierdzenie **nie usuwa przyczyny alarmu**; usterkę usuń zgodnie z instrukcją kotła.
+- **„Wyczyść alarmy”** (Konfiguracja, poziom 2) to nie to samo co POTWIERDŹ: kasuje całą historię alarmów, także aktywnych. Nie używaj tego na próbę.
 - W Home Assistancie: encje **Alarm** i **Ostatni alarm** oraz usługa `pelletcan.confirm_alarm` ([02_HOME_ASSISTANT.md](02_HOME_ASSISTANT.md#usługi)) - przydatne np. do powiadomień na telefon (bez automatycznego potwierdzania).
 - Nie ustalono jeszcze (OPEN), czy kocioł sam ustawia dodatkowy znacznik czasu potwierdzenia po POTWIERDŹ.
 
@@ -66,11 +67,11 @@ Ekran **Program** to harmonogram tygodniowy (siedem dni, godziny w dwóch stanac
 
 Ekran serwisowy (poziom 1) sterujący **bezpośrednio wyjściami kotła** (22 wyjścia: m.in. pompy CWU, kotłowa, solarna i CO1-4, podajniki, ruszt, zapalarka, dmuchawa i wentylator wyciągowy, mieszacze CO1-4 i mieszacz powrotu, transport magazynu paliwa). Każde wyjście ma stany **A** (automatyczne), **OFF** i **ON**; część ma suwaki mocy.
 
-> **Uwaga:** to jedyny ekran, w którym dotknięcie zmienia stan **od razu** (bez okna z OK) - tak działa panel. Używaj go **tylko przy kotle**, przy znanym stanie instalacji, i **zawsze przywracaj A (automat)** po teście. Nigdy nie uruchamiaj wyjść, których skutku nie rozumiesz (np. zapalarki bez przepływu powietrza, podajnika przy pełnym palniku). Zapis Test wyjść po zmianach 0.5.28 jest **niesprawdzony na kotle**.
+> **Uwaga:** to jedyny ekran, w którym dotknięcie zmienia stan **od razu** (bez okna z OK) - tak działa panel. Używaj go **tylko przy kotle**, przy znanym stanie instalacji, i **zawsze przywracaj A (automat)** po teście. Nigdy nie uruchamiaj wyjść, których skutku nie rozumiesz (np. zapalarki bez przepływu powietrza, podajnika przy pełnym palniku). Test wyjść jest **niepotwierdzony na kotle** w obecnych wersjach.
 
 ## Zegar
 
-Karty pokazują czas i datę (okna „Ustaw czas/datę” to na razie podgląd, bez zapisu). Android ma ręczną i (opcjonalną, domyślnie wyłączoną) automatyczną synchronizację zegara kotła z telefonem ([04_ANDROID.md](04_ANDROID.md#zegar-kotła)). Zegar kotła jest używany m.in. przez harmonogram i czas alarmów.
+Karty pokazują czas i datę (okna „Ustaw czas/datę” to na razie podgląd, bez zapisu). Zegar kotła ustawisz z telefonu w aplikacji ([04_ANDROID.md](04_ANDROID.md#zegar-kotła)) albo w portalu modułu (*Moduł → Zegar kotła*); aplikacja ma też opcjonalną, domyślnie wyłączoną synchronizację automatyczną. Zegar kotła jest używany m.in. przez harmonogram i czas alarmów.
 
 ## Tryb tylko podglądu
 

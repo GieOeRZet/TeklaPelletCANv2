@@ -2,7 +2,7 @@
 
 **Moduł ESP32-C6 + CAN, integracja Home Assistant (HACS) z kartami oraz aplikacja Android dla kotłów na pellet ze sterownikiem Estyma igneoTouch.**
 
-> **English summary.** TeklaPelletCANv2 is an independent, unofficial add-on for pellet boilers with the Estyma igneoTouch controller (panel firmware FW2213TK). A small **ESP32-C6 (Seeed XIAO) + MCP2515** module sits on the boiler's CAN bus as an extra node and exposes a REST/WebSocket API on the local network. Clients: a **Home Assistant integration** (installed via HACS) with two Lovelace cards (*classic* = 1:1 copy of the panel screens, *modern* = same content in a glass-style UI) and a native **Android app**. Writes to the boiler need a token with an explicit write permission (read-only by default), happen only after confirmation in the UI, and are verified by read-back. **Not tested on a real boiler end-to-end yet** - see [Status](#status). Documentation is in Polish: [docs/dokumentacja/](docs/dokumentacja/00_START.md). Use at your own risk; the project is not affiliated with the boiler or controller manufacturers and does not replace the original controller.
+> **English summary.** TeklaPelletCANv2 is an independent, unofficial add-on for pellet boilers with the Estyma igneoTouch controller (panel firmware FW2213TK). A small **ESP32-C6 (Seeed XIAO) + MCP2515** module sits on the boiler's CAN bus as an extra node and exposes a REST/WebSocket API on the local network. Clients: a **Home Assistant integration** (installed via HACS) with two Lovelace cards (*classic* = 1:1 copy of the panel screens, *modern* = same content in a glass-style UI) and a native **Android app**. Writes to the boiler need a token with an explicit write permission (read-only by default), happen only after confirmation in the UI, and are verified by read-back. Reading values, changing settings and setting the boiler clock are **confirmed on a real boiler** (2026-12-28, module 0.5.53); output test, fuel feed and alarm acknowledgement are not yet confirmed - see [Status](#status). Documentation is in Polish: [docs/dokumentacja/](docs/dokumentacja/00_START.md). Use at your own risk; the project is not affiliated with the boiler or controller manufacturers and does not replace the original controller.
 
 ## Spis treści
 
@@ -23,15 +23,16 @@ flowchart LR
 - **Domyślnie tylko odczyt.** Zapis do kotła wymaga tokenu z osobnym uprawnieniem, odbywa się po potwierdzeniu w oknie (OK) i jest weryfikowany odczytem zwrotnym. Żadnych automatycznych zapisów.
 - **Dwie karty HA:** *classic* (1:1 z oryginalnym panelem 480x272) i *modern* (te same ekrany i poziomy PIN w wyglądzie „Modern Glass”).
 - **Wszystko lokalnie**, bez chmury; aktualizacje przez GitHub Releases, HACS, OTA.
+- **Rozwój w jednym repozytorium (tym), wydania w trzech osobnych:** [firmware](https://github.com/GieOeRZet/TeklaPelletCANv2_flash), [aplikacja](https://github.com/GieOeRZet/TeklaPelletDROIDv2), [integracja HA z obiema kartami](https://github.com/GieOeRZet/TeklaPelletHA_v2).
 - Cała **analiza panelu** (inżynieria wsteczna, emulator, dowody) jest w tym samym repozytorium - projekt jest samodzielny.
 
 ## Zrzuty ekranu
 
 Zrzuty pochodzą z trybu demo/DEV (dane przykładowe), nie z prawdziwego kotła.
 
-| Android: Pulpit | Android: Kocioł | Android: Alarmy |
+| Android: Pulpit | Android: Kocioł | Android: Harmonogram |
 |---|---|---|
-| ![Android Pulpit](https://raw.githubusercontent.com/GieOeRZet/teklapelletcanv2/screenshots/home.png) | ![Android Kocioł](https://raw.githubusercontent.com/GieOeRZet/teklapelletcanv2/screenshots/kociol.png) | ![Android Alarmy](https://raw.githubusercontent.com/GieOeRZet/teklapelletcanv2/screenshots/alarms.png) |
+| ![Android Pulpit](https://raw.githubusercontent.com/GieOeRZet/teklapelletcanv2/screenshots/home_run.png) | ![Android Kocioł](https://raw.githubusercontent.com/GieOeRZet/teklapelletcanv2/screenshots/kociol_run.png) | ![Android Harmonogram](https://raw.githubusercontent.com/GieOeRZet/teklapelletcanv2/screenshots/sched_co1.png) |
 
 | Karta modern: Pulpit | Karta modern: Menu | Karta modern: Nastawy kotła |
 |---|---|---|
@@ -41,12 +42,16 @@ Karta classic (po lewej karta, po prawej oryginalny panel, dalej różnica):
 
 ![Karta classic kontra oryginał](docs/zrzuty_karta_dev/porownanie_0.png)
 
-Więcej: [zrzuty Androida](https://github.com/GieOeRZet/teklapelletcanv2/tree/screenshots), [karta modern](docs/zrzuty_karta_modern/), [porównania karty classic](docs/zrzuty_karta_dev/przeglad_1do1/README.md).
+| Portal WWW modułu: Pulpit | Portal: Harmonogram | Portal: Ustawienia modułu |
+|---|---|---|
+| ![Portal Pulpit](docs/zrzuty_www_lite/01_pulpit.png) | ![Portal Harmonogram](docs/zrzuty_www_lite/04_harmonogram.png) | ![Portal Moduł](docs/zrzuty_www_lite/07_modul.png) |
+
+Więcej: [zrzuty Androida](https://github.com/GieOeRZet/teklapelletcanv2/tree/screenshots), [karta modern](docs/zrzuty_karta_modern/), [portal WWW](docs/zrzuty_www_lite/), [porównania karty classic](docs/zrzuty_karta_dev/przeglad_1do1/README.md).
 
 ## Szybki start
 
-1. **Wgraj firmware do modułu** przez przeglądarkę (Chrome/Edge): [web installer](https://gieoerzet.github.io/TeklaPelletCANv2/installer/) ([opis](docs/WEB_INSTALLER.md)).
-2. **Skonfiguruj moduł** (Wi-Fi, hasło urządzenia, kod odzyskiwania - zapisz go!) aplikacją Android przez Bluetooth albo stroną serwisową ([instrukcja](docs/dokumentacja/01_INSTALACJA_MODULU.md)).
+1. **Wgraj firmware do modułu** przez przeglądarkę (Chrome/Edge): [web installer](https://gieoerzet.github.io/TeklaPelletCANv2/installer/) ([opis](docs/WEB_INSTALLER.md)). Jeśli strona nie pobierze obrazu sama, ściągnij `tekla_pellet_flash.bin` z [wydania](https://github.com/GieOeRZet/TeklaPelletCANv2_flash/releases/latest) i wskaż go w sekcji „Ręczny BIN”.
+2. **Skonfiguruj moduł** (Wi-Fi, hasło urządzenia, kod odzyskiwania - zapisz go!) aplikacją Android przez Bluetooth albo w portalu WWW modułu ([instrukcja](docs/dokumentacja/01_INSTALACJA_MODULU.md)).
 3. **Home Assistant:** HACS → ⋮ → Własne repozytoria → `https://github.com/GieOeRZet/TeklaPelletHA_v2` (Integracja) → pobierz → **restart HA** → *Dodaj integrację → PelletCAN* → hasło urządzenia, uprawnienie *Tylko odczyt* (domyślnie) lub *Odczyt i zapis* ([instrukcja](docs/dokumentacja/02_HOME_ASSISTANT.md)).
 4. **Dodaj kartę** na pulpicie ([karty](docs/dokumentacja/03_KARTY_HA.md)):
 
@@ -78,7 +83,7 @@ Pełna dokumentacja (po polsku) jest w [docs/dokumentacja/](docs/dokumentacja/00
 | [10. RE panelu](docs/dokumentacja/10_RE_PANELU.md) | deweloper | skąd dane, etykiety dowodów |
 | [11. Słownik](docs/dokumentacja/11_SLOWNIK.md) | wszyscy | pojęcia |
 
-Dokumenty techniczne (kontrakt, status, kolejka prac): [docs/README.md](docs/README.md) - m.in. [kontrakt API modułu](docs/API_ESP.md), [status prac](docs/STATUS.md), [zadania](docs/ZADANIA.md), zmiany: [firmware](docs/CHANGELOG_FIRMWARE.md), [Android](docs/CHANGELOG_ANDROID.md), [HA](docs/CHANGELOG_HA.md).
+Dokumenty techniczne (kontrakt, status, kolejka prac): [docs/README.md](docs/README.md) - m.in. [kontrakt API modułu](docs/API_ESP.md), [portal WWW](docs/WWW_LITE.md), [znane błędy (audyt 2026-12-28)](docs/AUDYT_3x3_2026-12-28.md), [przekazanie prac](docs/HANDOFF_2026-12-10.md), zmiany: [firmware](docs/CHANGELOG_FIRMWARE.md), [Android](docs/CHANGELOG_ANDROID.md), [HA](docs/CHANGELOG_HA.md).
 
 ## Wydania i HACS
 
@@ -89,19 +94,20 @@ Dokumenty techniczne (kontrakt, status, kolejka prac): [docs/README.md](docs/REA
 
 ## Status
 
-Stan na wersję 0.5.45. Szczegółowy, aktualizowany stan i legenda: [docs/STATUS.md](docs/STATUS.md).
+Stan na 2026-12-28: moduł 0.5.54, integracja HA z kartami 0.5.58, aplikacja 0.5.59. Znane błędy: [AUDYT_3x3_2026-12-28.md](docs/AUDYT_3x3_2026-12-28.md) i [ZNALEZISKA_2026-12-28.md](docs/ZNALEZISKA_2026-12-28.md).
 
 | Element | Stan |
 |---|---|
-| Moduł ESP (most CAN, REST/WS, parowanie, OTA z rollbackiem) | odczyty **sprawdzone na prawdziwym kotle**; zapisy po 0.5.28 (Test wyjść, tryby, włącznik, paliwo, potwierdzanie alarmów) **niepotwierdzone na kotle** |
-| Integracja HA (encje, usługi, zeroconf, aktualizacja modułu) | działa na żywym HA w podstawowym zakresie; zeroconf w sieci IoT i aktualizacja modułu z HA **niesprawdzone** |
-| Karta classic | ok. 80%; na żywym HA widziana przez właściciela częściowo |
-| Karta modern | ok. 50%; sprawdzona tylko na atrapie |
-| Android | ok. 75%; kompilacja i zrzuty w CI, praca z prawdziwym modułem po ostatnich zmianach niepotwierdzona |
+| Moduł ESP (most CAN, REST/WS, parowanie, OTA z rollbackiem) | odczyty, zmiana nastaw i ustawianie zegara **sprawdzone na prawdziwym kotle** (0.5.53); Test wyjść, „Podaj paliwo” i potwierdzanie alarmów **niepotwierdzone**. Samodzielne pobieranie aktualizacji przez moduł nie działa (znany błąd A1): wgrywaj z HA, z aplikacji albo z pliku |
+| Portal WWW w module | wydany w 0.5.52; sprawdzony na atrapie, **nie na prawdziwym module** |
+| Integracja HA (encje, usługi, zeroconf, aktualizacja modułu) | działa na żywym HA z prawdziwym kotłem; zeroconf między sieciami i aktualizacja modułu z HA **niepotwierdzone** |
+| Karta classic | odwzorowuje ekrany panelu; porównania z oryginałem w [docs/zrzuty_karta_dev](docs/zrzuty_karta_dev/) |
+| Karta modern | te same ekrany i okna co classic; testy klikaniem na atrapie, na żywym HA bez pełnego przeglądu |
+| Android | działa z prawdziwym modułem (zmiana nastaw i zegar potwierdzone); reszta: kompilacja i zrzuty z emulatora w CI |
 | Analiza panelu (RE) | ok. 90% |
-| Klient Windows, WWW w ESP | nie rozpoczęte / odłożone |
+| Klient Windows | nie rozpoczęty |
 
-**Nie zakładaj, że „skompilowane” znaczy „sprawdzone na kotle”.** Lista niesprawdzonych elementów jest w [00_START.md](docs/dokumentacja/00_START.md#co-działa-a-co-nie) i [STATUS.md](docs/STATUS.md).
+**Nie zakładaj, że „skompilowane” znaczy „sprawdzone na kotle”.** Lista niesprawdzonych elementów: [00_START.md](docs/dokumentacja/00_START.md#co-działa-a-co-nie).
 
 ## Bezpieczeństwo
 
@@ -118,7 +124,7 @@ Kocioł jest prawdziwy. Moduł jest bramką: zapis tylko tokenem z uprawnieniem 
 
 - Błędy i pomysły: [Issues](https://github.com/GieOeRZet/teklapelletcanv2/issues) (bez haseł, tokenów, kodu odzyskiwania, nazwy i hasła Wi-Fi; diagnostykę przejrzyj przed wklejeniem).
 - Zmiany w kodzie: zasady w [CLAUDE.md](CLAUDE.md) (minimalne zmiany, weryfikacja po każdej zmianie, brak sekretów w repo, dowody oznaczone MEASURED/STRONG/INFERENCE/OPEN/REJECTED) i [08_ARCHITEKTURA.md](docs/dokumentacja/08_ARCHITEKTURA.md). Praca na gałęziach roboczych, wydania z `main` robi właściciel.
-- Najbardziej potrzebne: **testy na prawdziwych kotłach** (zapisy, kaskada, magazyn, różne wersje firmware sterownika) - dokładnie opisz wynik i niepowodzenia.
+- Najbardziej potrzebne: **testy na prawdziwych kotłach** (Test wyjść, „Podaj paliwo”, potwierdzanie alarmów, kaskada, magazyn, różne wersje firmware sterownika) - dokładnie opisz wynik i niepowodzenia.
 - Nowy deweloper/agent: zacznij od [docs/README.md](docs/README.md) i [docs/PRZEWODNIK_PRACY.md](docs/PRZEWODNIK_PRACY.md).
 
 ## Struktura repozytorium

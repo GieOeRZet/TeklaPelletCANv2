@@ -13,7 +13,7 @@ Pełna, uporządkowana dokumentacja po polsku w katalogu [dokumentacja/](dokumen
 | Rozdział | Dla | Treść |
 |---|---|---|
 | [00. Start](dokumentacja/00_START.md) | U I D | co to jest, schemat architektury, wymagania sprzętowe, co działa a co nie |
-| [01. Instalacja modułu](dokumentacja/01_INSTALACJA_MODULU.md) | I | web installer, Wi-Fi/BLE, parowanie, token z zapisem, hasła, aktualizacje OTA |
+| [01. Instalacja modułu](dokumentacja/01_INSTALACJA_MODULU.md) | I | web installer, Wi-Fi/BLE, portal WWW, parowanie, token z zapisem, hasła, aktualizacje OTA |
 | [02. Home Assistant](dokumentacja/02_HOME_ASSISTANT.md) | U I | HACS, konfiguracja, uprawnienie zapisu, zeroconf, encje, usługi, aktualizacja modułu z HA |
 | [03. Karty HA](dokumentacja/03_KARTY_HA.md) | U | karty classic i modern, opcje (`entry_id`, `mode`, `level`, `screen`, `max_width`, `mirror`), YAML, ekrany, poziomy PIN |
 | [04. Android](dokumentacja/04_ANDROID.md) | U | APK, parowanie, ekrany, poziomy, alarmy, aktualizacje |
@@ -27,13 +27,14 @@ Pełna, uporządkowana dokumentacja po polsku w katalogu [dokumentacja/](dokumen
 
 ## Dokumenty techniczne i robocze
 
-Poniższe dokumenty są dla deweloperów i agentów (stan prac, kontrakt, historia); pozostają bez zmian.
+Poniższe dokumenty są dla deweloperów i agentów (stan prac, kontrakt, historia). To wybór najważniejszych; pełna lista: [MAPA_REPO.md](MAPA_REPO.md).
 
 | Dokument | Po co |
 |---|---|
 | `PRZEWODNIK_PRACY.md` | **zacznij tu:** jak ruszyć, jak szukać (mapa repo i RE), jak sprawdzać (DEV, testy, probe), procedura wydania, pułapki |
-| `STATUS.md` | co działa, co jest tylko skompilowane, czego nie sprawdzono na sprzęcie; decyzje właściciela |
-| `ZADANIA.md` | kolejka prac |
+| `AUDYT_3x3_2026-12-28.md`, `ZNALEZISKA_2026-12-28.md` | **znane błędy**: co naprawiono, co otwarte, kolejność napraw |
+| `STATUS.md` | **historyczny** stan z 2026-12-03 (0.5.34); aktualny skrót: `dokumentacja/00_START.md` |
+| `ZADANIA.md` | dawna kolejka prac (w większości wykonana); aktualne zadania: `PLAN_GLOWNY_2026-12-08.md` i audyt |
 | `API_ESP.md` | **kontrakt API** modułu (REST/WS/BLE); zmiana = aktualizacja tego pliku i `tools/mock/` |
 | `AKTUALIZACJE.md` | wersjonowanie, wydania, powiadomienia o nowych wersjach, aktualizacja modułu (aplikacja, HA, Debian/skrypt, USB) |
 | `CHANGELOG_FIRMWARE.md`, `CHANGELOG_ANDROID.md`, `CHANGELOG_HA.md` | zmiany per komponent (od 0.5.47); `CHANGELOG.md` = indeks i historia wspólna do 0.5.47 |
@@ -46,7 +47,8 @@ Poniższe dokumenty są dla deweloperów i agentów (stan prac, kontrakt, histor
 | `KARTA_MIRROR.md` | opcja kart HA `mirror` (tryb lustra, tylko odczyt) |
 | `ZMIANA_NAZW_PELLETCAN.md` | zmiana nazw HA na PelletCAN: co sie zmienilo i co zrobic po aktualizacji |
 | `ENCJE_HA_POKRYCIE.md` | pokrycie encjami HA względem panelu (liczby, luki, decyzje) |
-| `WWW_LITE.md` | prototyp lekkiego interfejsu WWW (gdy gotowy) |
+| `WWW_LITE.md` | portal WWW w module (wydany w firmware 0.5.52) |
+| `TABELE_NASTAW.md` | tabele nastaw kotłów Tekla i kalkulator czasu podawania (Android) |
 | `zrzuty_karta_dev/` | porównania karty HA z oryginałem (DEV), tabela przed/po |
 | `archiwum/` | stare przekazania i dzienniki prac (tylko do odczytu) |
 | gałąź `screenshots`, katalog `baseline/` | zrzuty ekranu z emulatora (CI) i punkt odniesienia wyglądu |

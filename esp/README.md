@@ -1,20 +1,36 @@
-# esp - firmware ESP32-C6 (XIAO) + MCP2515
+# esp: firmware modułu (XIAO ESP32-C6 + MCP2515)
 
-Cienki most CAN <-> API (REST + WebSocket) z malą wbudowaną stroną serwisową. **UI nie jest serwowane z ESP** (robią to klienci). Kontrakt: `../docs/API_ESP.md`. Stan prac: `../docs/STATUS.md`.
+Most CAN ↔ API (REST + WebSocket) z lekkim [portalem WWW](../docs/WWW_LITE.md). Pełne interfejsy robią klienci (Android, Home Assistant). Kontrakt: [API_ESP.md](../docs/API_ESP.md).
 
-## Stan (uczciwie)
-| Element | Weryfikacja |
+- **Instrukcja użytkownika:** [docs/dokumentacja/01_INSTALACJA_MODULU.md](../docs/dokumentacja/01_INSTALACJA_MODULU.md)
+- **Gotowe pliki:** [TeklaPelletCANv2_flash, wydania](https://github.com/GieOeRZet/TeklaPelletCANv2_flash/releases/latest)
+- **Zmiany:** [CHANGELOG_FIRMWARE.md](../docs/CHANGELOG_FIRMWARE.md)
+
+## Układ
+
+| Miejsce | Zawartość |
 |---|---|
-| `components/tekla_core` (ramki SDO, tablice modelu GENEROWANE, reguły ikon/stanów, strażnik zapisu, live, JSON, base64url, ECDSA r\|s->DER, walidacja IP, ID z MAC) | **testy natywne PASS**: `sh components/tekla_core/test/run.sh` |
-| `components/mcp2515`, `main/` (bus, auth, ota, web, net, device, main) | **kompilacja ESP-IDF 5.4.1 (esp32c6) w GitHub Actions: PASS** (kontener `espressif/idf:v5.4.1`). **NIEURUCHAMIANE na sprzęcie**: żadnej weryfikacji MCP2515/CAN/Wi-Fi/mDNS/HTTP/OTA |
+| `components/tekla_core` | część bez sprzętu: ramki SDO, tablice modelu (**generowane**), strażnik zapisu, JSON, walidacje; testy natywne: `sh components/tekla_core/test/run.sh` |
+| `components/mcp2515` | sterownik kontrolera CAN |
+| `main/bus.*` | kolejka i odczyt cykliczny CAN, tożsamość węzła, heartbeat |
+| `main/web.cpp`, `portal.html.gz` | REST/WS i portal WWW (źródła w `ui/lite/src`, budowa `tools/build_lite.py`) |
+| `main/auth.*` | hasło urządzenia, sesje, parowanie tokenem, odblokowanie serwisowe, konto DEV |
+| `main/net.*`, `main/ble.*` | Wi-Fi i AP, zmiana sieci/IP z cofnięciem, mDNS; pierwsza konfiguracja przez Bluetooth |
+| `main/ota.*` | aktualizacja z pliku i kanał BETA (podpis ECDSA P-256) |
+| `main/config.hpp` | stałe: piny, węzły, czasy, adresy wydań |
 
-## Pliki w `main/`
-`main.cpp` start · `bus.*` kolejka i poller CAN, tożsamość węzła, heartbeat · `web.cpp` REST/WS + portal WWW · `portal.html.gz` wbudowany portal (`docs/WWW_LITE.md`) · `auth.*` hasło, sesje, parowanie tokenem (SHA-256), PIN-y poziomów, odblokowanie serwisowe, konto DEV · `net.*` Wi-Fi/AP, zmiana sieci i IP z cofnięciem, awaryjny AP, mDNS · `device.*` ID z MAC, nazwa, host · `ota.*` OTA z pliku i z kanału BETA (podpis ECDSA P-256) · `config.hpp` stałe (piny, węzły, TTL, wersja API).
+Piny MCP2515: SCK 19, MISO 20, MOSI 18, CS 17, INT 16 (z awaryjnym odpytywaniem), kwarc 16 MHz, SPI 1 MHz. Antena: wbudowana w XIAO (`kExternalAntenna = false`).
 
 ## Budowanie
-CI buduje przy zmianach w `esp/`, `ui/`, `tools/`, `data/`, `android/` (artefakt `tekla-firmware`). Lokalnie (ESP-IDF 5.4.x): `cd esp && idf.py set-target esp32c6 && idf.py build`. Wymaga komponentu `espressif/mdns` (`main/idf_component.yml`). Partycje: `partitions.csv` (układ jak w v1: nvs, otadata, phy, ota_0, ota_1 po 1,8125 MB, storage; brak partycji UI). Piny MCP2515: `main/config.hpp` (SCK 19, MISO 20, MOSI 18, CS 17, INT nieużywany, kwarc 16 MHz, SPI 1 MHz).
-**OTA:** zwykły plik `.bin` bez klucza (ochrona = hasło serwisowe, kontrola obrazu i nazwy projektu, rollback). Pierwsze wgranie: jeden plik `tekla_pellet_flash.bin` (bootloader + tablica partycji + firmware) z artefaktów CI pod adres 0x0.
 
-## Zachowanie (skrót)
-Domyślnie tryb **tylko odczyt** (po restarcie zawsze). Zapis do kotła: tryb `full` (hasło) + poziom PIN + strażnik `tekla::plan_write` (PID poza listami panelu zablokowane) + odczyt zwrotny. Operacje na module (Wi-Fi, IP, hasło, klienci, OTA, restart, reset) wymagają odblokowania serwisowego hasłem (5 min). Slot firmware oznaczany poprawnym po 30 s przy działających HTTP i CAN, inaczej rollback. Hasło, PIN-y, Wi-Fi i tokeny klientów są w NVS (przeżywają restart, zanik zasilania i aktualizacje; kasuje je tylko reset fabryczny).
-Nie zaimplementowane: historia alarmów, wykrywanie konfliktu węzła CAN, synchronizacja czasu, TLS.
+W CI (`idf-build`, kontener `espressif/idf:v5.4.1`). Lokalnie, ESP-IDF 5.4.x: `cd esp && idf.py set-target esp32c6 && idf.py build`. Partycje: `partitions.csv` (dwa sloty OTA).
+
+## Zachowanie w skrócie
+
+- Zapis do kotła tylko z tokenem z prawem zapisu, tylko dla PID z modelu, z odczytem zwrotnym. Sesja z samego hasła wyłącznie odczytuje. PIN-ów poziomów moduł nie zna, obsługują je klienci.
+- Ustawienia modułu (Wi-Fi, IP, hasło, klienci, OTA, restart, reset) wymagają odblokowania hasłem na 5 minut.
+- Nowy firmware jest uznawany za poprawny po ok. 30 s działania, inaczej wraca poprzedni.
+
+## Stan
+
+Odczyty, zmiana nastaw i zegar potwierdzone na prawdziwym kotle (0.5.53, 2026-12-28). Znane błędy, w tym niedziałające samodzielne pobieranie aktualizacji (A1), pętla restartów bez MCP2515 (A2) i niepełny reset fabryczny (A4): [AUDYT_3x3_2026-12-28.md](../docs/AUDYT_3x3_2026-12-28.md). Brak TLS: używaj modułu tylko w sieci lokalnej.
