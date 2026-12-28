@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3533 (dokumentów: 655, pozostałych: 2878).
+Pliki: 3536 (dokumentów: 658, pozostałych: 2878).
 
 ## Dokumenty (.md, .txt)
 
@@ -746,8 +746,8 @@ Pliki: 3533 (dokumentów: 655, pozostałych: 2878).
 | `BINARKA_JAK_OTWORZYC.md` | Binarka FW2213TK: jak ją otworzyć (instrukcja minimalna dla agenta) | 2 KB |
 | `CHANGELOG.md` | Changelog - indeks i historia wspolna (do 0.5.47) | 75 KB |
 | `CHANGELOG_ANDROID.md` | Changelog - aplikacja Android (TeklaPelletDROIDv2) | 7 KB |
-| `CHANGELOG_FIRMWARE.md` | Changelog - firmware modulu (TeklaPelletCANv2_flash) | 5 KB |
-| `CHANGELOG_HA.md` | Changelog - integracja HA i karty (TeklaPelletHA_v2) | 9 KB |
+| `CHANGELOG_FIRMWARE.md` | Changelog - firmware modulu (TeklaPelletCANv2_flash) | 6 KB |
+| `CHANGELOG_HA.md` | Changelog - integracja HA i karty (TeklaPelletHA_v2) | 10 KB |
 | `DANE_MODEL_ZMIANY_2026-12-08.md` | Dane modelu: zmiany z RE 2026-12-08 i specyfikacja dla kart oraz Androida | 10 KB |
 | `ENCJE_HA_POKRYCIE.md` | Integracja HA — pokrycie encjami względem panelu Estyma (przegląd 2026-12-03, wersja 0.5.37) | 3 KB |
 | `ESP_API_V2.md` | ESP_API_V2 - specyfikacja (WERSJA ROBOCZA do akceptacji przez wlasciciela) | 15 KB |
@@ -762,6 +762,8 @@ Pliki: 3533 (dokumentów: 655, pozostałych: 2878).
 | `KARTA_MODERN_ZGODNOSC.md` | Karta modern: tabela zgodnosci z RE / karta classic | 15 KB |
 | `KARTA_POKRYCIE_RE.md` | Karta classic: pokrycie danych RE (element z inwentarza -> jest / brak / rozbiezny) | 31 KB |
 | `KLUCZE_ZAMIAST_PID.md` | Klucze zamiast PID-ów (decyzja właściciela 2026-12-07) | 14 KB |
+| `MAPA_REPO.md` | Mapa repozytorium (generowana: `python3 tools/gen_repo_map.py`) | (ta mapa) |
+| `MAPA_REPO.md` | Mapa repozytorium (generowana: `python3 tools/gen_repo_map.py`) | (ta mapa) |
 | `MAPA_REPO.md` | Mapa repozytorium (generowana: `python3 tools/gen_repo_map.py`) | (ta mapa) |
 | `OBSLUGA_INT_MCP2515.md` | Obsluga przerwania INT i diagnostyki MCP2515 (firmware ESP) | 6 KB |
 | `PARAMETRY_NIEOBECNE.md` | Parametry nieobecne w kotle (ABSENT) - opis dla klientów | 6 KB |
@@ -802,6 +804,7 @@ Pliki: 3533 (dokumentów: 655, pozostałych: 2878).
 | `ZADANIA.md` | Zadania (priorytety) — aktualizacja 2026-12-03 | 6 KB |
 | `ZGLOSZENIA_WLASCICIELA.md` | Zgłoszenia właściciela do poprawy (zbierane, 2026-11-30) | 2 KB |
 | `ZMIANA_NAZW_PELLETCAN.md` | Zmiana nazw: TeklaPelletCANv2 -> PelletCAN (Home Assistant) | 4 KB |
+| `ZNALEZISKA_2026-12-28.md` | Znaleziska z przeglądu całego projektu (2026-12-28) | 2 KB |
 
 ### `docs/archiwum/`
 
