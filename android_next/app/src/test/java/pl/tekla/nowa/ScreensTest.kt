@@ -66,7 +66,7 @@ class ScreensTest {
 
     /** 0x404E to rozkaz kasowania alarmow: wiersz z wlasciwa nazwa, bez przelacznika, zapis dopiero po potwierdzeniu i bez "Cofnij". */
     @Test fun clearAlarmsAsksFirst() = app {
-        val key = "KONFIGURACJA"; val row = Ctl.model.config.first { it.pid == CLEAR_ALARMS }; assertEquals("Wyczyść alarmy", rowName(row.pid, row.label, key).first)
+        val key = "KONFIGURACJA"; val row = cfgRow(Ctl.model.config.first { it.pid == CLEAR_ALARMS }); assertEquals("Wyczyść alarmy", rowName(row.pid, row.label, key).first)
         val before = v(CLEAR_ALARMS); ui.runOnUiThread { BoilerAccess.unlock("7153"); editSheet(row, key) }; settle(); ui.onNodeWithText("Wyczyścić alarmy?").assertExists(); assertEquals(before, v(CLEAR_ALARMS)); shot("s_clear_alarms")
         ui.onNodeWithText("Anuluj").performClick(); settle(); assertEquals(before, v(CLEAR_ALARMS)); assertNull(Nav.sheet)
         ui.runOnUiThread { editSheet(row, key) }; settle(); ui.onNodeWithText("Wyczyść").performClick(); settle(); assertEquals(1.0, v(CLEAR_ALARMS)!!, 1e-9); ui.onNodeWithText("Cofnij").assertDoesNotExist()
