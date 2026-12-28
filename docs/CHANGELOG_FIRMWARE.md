@@ -2,6 +2,13 @@
 
 Osobna linia wersji (plik `versions/firmware`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.55 — słownik nazw parametrów, bez zacięć przy milczącym kotle
+
+- Słownik nazw zamiast numerów rejestrów w wersji 2: 45 poprawionych nazw, poprawione skale i jednostki. Dotyczy tylko API kluczy, którego żadna aplikacja jeszcze nie używa; odczyt i zapis po numerach bez zmian.
+- `identity.keys` = 2, a `/api/keys` podaje wersję i odcisk słownika.
+- Gdy kocioł nie odpowiada na magistrali, zapytania o parametry nie blokują już portalu i pozostałych klientów (audyt A7).
+- API bez zmian (2). Wymaga aktualizacji modułu (OTA); aplikacja, karty i integracja HA nie wymagają aktualizacji.
+
 ## 0.5.54 — „Wyczyść alarmy” wysyłane raz
 
 - „Wyczyść alarmy” (`0x404E`) nie jest wysyłane drugi raz, gdy kocioł nie potwierdzi wykonania w ok. 1,5 s.

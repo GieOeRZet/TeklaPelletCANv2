@@ -91,6 +91,281 @@
    "ev": "STRONG+MEASURED",
    "was": "system.unnamed_11",
    "why": "sila sygnalu 0..100 dla stanu 2 ikony WiFi: <33 -> 1 luk (bm155), 33..65 -> bm154, >=66 -> bm153"
+  },
+  "0x22CD": {
+   "key": "co1.temp_for_10c",
+   "ev": "FACT-STATIC+MEASURED",
+   "was": "co1.temp_for_m20c_alt",
+   "why": "punkt krzywej dla +10 °C (kod 0x0806E50C, etykieta panelu 'Temperatura CO dla 10°C'); nazwa parametru w firmware jest bledna (-20C)"
+  },
+  "0x22CE": {
+   "key": "co2.temp_for_10c",
+   "ev": "FACT-STATIC+MEASURED",
+   "was": "co2.temp_for_m20c_alt",
+   "why": "punkt krzywej dla +10 °C (kod 0x0806E50C, etykieta panelu 'Temperatura CO dla 10°C'); nazwa parametru w firmware jest bledna (-20C)"
+  },
+  "0x22CF": {
+   "key": "co3.temp_for_10c",
+   "ev": "FACT-STATIC+MEASURED",
+   "was": "co3.temp_for_m20c_alt",
+   "why": "punkt krzywej dla +10 °C (kod 0x0806E50C, etykieta panelu 'Temperatura CO dla 10°C'); nazwa parametru w firmware jest bledna (-20C)"
+  },
+  "0x22D0": {
+   "key": "co4.temp_for_10c",
+   "ev": "FACT-STATIC+MEASURED",
+   "was": "co4.temp_for_m20c_alt",
+   "why": "punkt krzywej dla +10 °C (kod 0x0806E50C, etykieta panelu 'Temperatura CO dla 10°C'); nazwa parametru w firmware jest bledna (-20C)"
+  },
+  "0x2280": {
+   "key": "bufor.top_result_temperature",
+   "ev": "FACT-STATIC",
+   "was": "bufor.top_set_temperature_alt",
+   "why": "wynikowa zadana gory: 0x2114 albo najwyzsze zapotrzebowanie obiegow, gdy 0x2282 = 1 (docs/RE_BUFOR_Z_KODU_2026-12-16.md)"
+  },
+  "0x4009": {
+   "key": "palnik.exhaust_gas_temperature_2_mirror",
+   "ev": "FACT-STATIC",
+   "was": "palnik.exhaust_gas_temperature_2_alt",
+   "why": "ten sam adres RAM co 0x2119 (0x20014490), czyli lustro tej samej wartosci"
+  },
+  "0x216F": {
+   "key": "kociol.return_mixer_state",
+   "ev": "FACT-STATIC",
+   "was": "kociol.ch_mixer_state",
+   "why": "stan lezy w obiekcie kotla: mieszacz powrotu (0x216C..0x216E), a nie obwodu CO"
+  },
+  "0x3603": {
+   "key": "konfiguracja.fuel_reserve",
+   "ev": "STRONG",
+   "was": "konfiguracja.fuel_reserve_0",
+   "why": "etykieta panelu 'Rezerwa zbiornika paliwa'"
+  },
+  "0x3604": {
+   "key": "kociol.fuel_reserve_stop",
+   "ev": "STRONG",
+   "was": "kociol.fuel_reserve_1",
+   "why": "etykieta panelu 'Rezerwa paliwa stop'"
+  },
+  "0x374B": {
+   "key": "cwu.circular_pump_work_time",
+   "ev": "STRONG",
+   "was": "cwu.circular_pump_fork_time",
+   "why": "etykieta panelu 'Cyrkulacja praca' ('fork' = literowka producenta)"
+  },
+  "0x3123": {
+   "key": "palnik.clean_exchanger_monit_enable",
+   "ev": "FACT-STATIC",
+   "was": "system.unnamed_03",
+   "why": "wlacza przypomnienie o czyszczeniu wymiennika (alarm 160, 0x08068B0C..B76)"
+  },
+  "0x3124": {
+   "key": "palnik.clean_burner_monit_enable",
+   "ev": "FACT-STATIC",
+   "was": "system.unnamed_04",
+   "why": "wlacza przypomnienie o czyszczeniu palnika (alarm 161)"
+  },
+  "0x3125": {
+   "key": "palnik.clean_exchanger_last_fuel",
+   "ev": "FACT-STATIC",
+   "was": "system.unnamed_05",
+   "why": "suma paliwa [kg] przy ostatnim czyszczeniu wymiennika"
+  },
+  "0x3126": {
+   "key": "palnik.clean_burner_last_fuel",
+   "ev": "FACT-STATIC",
+   "was": "system.unnamed_06",
+   "why": "suma paliwa [kg] przy ostatnim czyszczeniu palnika"
+  },
+  "0x373E": {
+   "key": "system.wifi_enable",
+   "ev": "MEASURED",
+   "was": "system.unnamed_13",
+   "why": "przelacznik 'WiFi' na ekranie INTERNET (internet_screen.json)"
+  },
+  "0x373F": {
+   "key": "system.wifi_serial",
+   "ev": "MEASURED",
+   "was": "system.unnamed_14",
+   "why": "tekst 'SERIAL: <n>' na ekranie INTERNET"
+  },
+  "0x3740": {
+   "key": "system.wifi_pin",
+   "ev": "MEASURED",
+   "was": "system.unnamed_15",
+   "why": "tekst 'PIN: <n>' na ekranie INTERNET"
+  },
+  "0x3741": {
+   "key": "system.remote_changes_enable",
+   "ev": "MEASURED",
+   "was": "system.unnamed_16",
+   "why": "przelacznik 'Zmiany zdalne' na ekranie INTERNET"
+  }
+ },
+ "key_formats": {
+  "0x2016": {
+   "scale": 0.1,
+   "unit": "°C",
+   "ev": "MEASURED+STRONG: panel pokazuje surowa/10 (234 -> 23.4), kod liczy w dC (porownanie z 0x2166 [dC]; docs/RE_OBIEG_CO_Z_KODU_2026-12-16.md)"
+  },
+  "0x2017": {
+   "scale": 0.1,
+   "unit": "°C",
+   "ev": "MEASURED+STRONG: panel pokazuje surowa/10 (234 -> 23.4), kod liczy w dC (porownanie z 0x2166 [dC]; docs/RE_OBIEG_CO_Z_KODU_2026-12-16.md)"
+  },
+  "0x2018": {
+   "scale": 0.1,
+   "unit": "°C",
+   "ev": "MEASURED+STRONG: panel pokazuje surowa/10 (234 -> 23.4), kod liczy w dC (porownanie z 0x2166 [dC]; docs/RE_OBIEG_CO_Z_KODU_2026-12-16.md)"
+  },
+  "0x2019": {
+   "scale": 0.1,
+   "unit": "°C",
+   "ev": "MEASURED+STRONG: panel pokazuje surowa/10 (234 -> 23.4), kod liczy w dC (porownanie z 0x2166 [dC]; docs/RE_OBIEG_CO_Z_KODU_2026-12-16.md)"
+  },
+  "0x2102": {
+   "scale": 0.1,
+   "unit": "°C",
+   "ev": "MEASURED: ekran Solary (live_SOLARY.json) pokazuje surowa/10; kod porownuje T1 > T2 + 10*0x3116 i liczy moc z (T1 - T3) w dC (emulacja)"
+  },
+  "0x2103": {
+   "scale": 0.1,
+   "unit": "°C",
+   "ev": "MEASURED: ekran Solary (live_SOLARY.json) pokazuje surowa/10; kod porownuje T1 > T2 + 10*0x3116 i liczy moc z (T1 - T3) w dC (emulacja)"
+  },
+  "0x2104": {
+   "scale": 0.1,
+   "unit": "°C",
+   "ev": "STRONG: ta sama rodzina i ten sam odbior z CAN co 0x2102/0x2103 (czujnik T4), osobno niezmierzone"
+  },
+  "0x2120": {
+   "scale": 0.01,
+   "unit": "%",
+   "ev": "MEASURED+FACT: ekran Palnika pokazuje surowa/100 (emu_probe 2026-12-03); odbiornik ramki lambdy 0x08073E10 zapisuje slowo surowe do 0x2120 i surowe/10 do pola sredniej"
+  },
+  "0x371F": {
+   "scale": 0.1,
+   "unit": "%",
+   "ev": "FACT-STATIC: 0x08073D38 usrednia (>>5) pole = 0x2120/10, czyli 0.1 %; ta sama jednostka co cel 0x371D [0.1%]"
+  },
+  "0x3613": {
+   "scale": 0.1,
+   "unit": "%",
+   "ev": "MEASURED: list_scales.json, lista 0x11 (127 -> '12.7')"
+  },
+  "0x3614": {
+   "scale": 0.1,
+   "unit": "%",
+   "ev": "MEASURED: list_scales.json, lista 0x11 (127 -> '12.7')"
+  },
+  "0x3615": {
+   "scale": 0.1,
+   "unit": "%",
+   "ev": "MEASURED: list_scales.json, lista 0x11 (127 -> '12.7')"
+  },
+  "0x3616": {
+   "scale": 0.1,
+   "unit": "%",
+   "ev": "MEASURED: list_scales.json, lista 0x11 (127 -> '12.7')"
+  },
+  "0x372E": {
+   "scale": 0.001,
+   "unit": "%",
+   "ev": "STRONG: jednostka w nazwie [m%] = 0.001 %, zakres 70000..130000 = 70..130 %, kod ustawia 100000 = 100 %"
+  },
+  "0x2110": {
+   "scale": 0.1,
+   "unit": "°C",
+   "ev": "skala bez zmian (zestaw 'na zywo' LK_DC); dopisana jednostka"
+  },
+  "0x2112": {
+   "scale": 0.1,
+   "unit": "°C",
+   "ev": "skala bez zmian (zestaw 'na zywo' LK_DC); dopisana jednostka"
+  },
+  "0x2113": {
+   "scale": 0.1,
+   "unit": "°C",
+   "ev": "skala bez zmian (zestaw 'na zywo' LK_DC); dopisana jednostka"
+  },
+  "0x215F": {
+   "scale": 0.1,
+   "unit": "°C",
+   "ev": "skala bez zmian (zestaw 'na zywo' LK_DC); dopisana jednostka"
+  },
+  "0x3721": {
+   "scale": 0.1,
+   "unit": "°C",
+   "ev": "skala bez zmian (zestaw 'na zywo' LK_DC); dopisana jednostka"
+  },
+  "0x4001": {
+   "scale": 0.1,
+   "unit": "°C",
+   "ev": "skala bez zmian (zestaw 'na zywo' LK_DC); dopisana jednostka"
+  },
+  "0x4002": {
+   "scale": 0.1,
+   "unit": "°C",
+   "ev": "skala bez zmian (zestaw 'na zywo' LK_DC); dopisana jednostka"
+  },
+  "0x4003": {
+   "scale": 0.1,
+   "unit": "°C",
+   "ev": "skala bez zmian (zestaw 'na zywo' LK_DC); dopisana jednostka"
+  },
+  "0x4004": {
+   "scale": 0.1,
+   "unit": "°C",
+   "ev": "skala bez zmian (zestaw 'na zywo' LK_DC); dopisana jednostka"
+  },
+  "0x201A": {
+   "scale": 1.0,
+   "unit": "°C",
+   "ev": "skala bez zmian (kod liczy w pelnych stopniach); dopisana lub ujednolicona jednostka"
+  },
+  "0x2280": {
+   "scale": 1.0,
+   "unit": "°C",
+   "ev": "skala bez zmian (kod liczy w pelnych stopniach); dopisana lub ujednolicona jednostka"
+  },
+  "0x22AD": {
+   "scale": 1.0,
+   "unit": "°C",
+   "ev": "skala bez zmian (kod liczy w pelnych stopniach); dopisana lub ujednolicona jednostka"
+  },
+  "0x22AE": {
+   "scale": 1.0,
+   "unit": "°C",
+   "ev": "skala bez zmian (kod liczy w pelnych stopniach); dopisana lub ujednolicona jednostka"
+  },
+  "0x22AF": {
+   "scale": 1.0,
+   "unit": "°C",
+   "ev": "skala bez zmian (kod liczy w pelnych stopniach); dopisana lub ujednolicona jednostka"
+  },
+  "0x22B0": {
+   "scale": 1.0,
+   "unit": "°C",
+   "ev": "skala bez zmian (kod liczy w pelnych stopniach); dopisana lub ujednolicona jednostka"
+  },
+  "0x372A": {
+   "scale": 1.0,
+   "unit": "°C",
+   "ev": "skala bez zmian (kod liczy w pelnych stopniach); dopisana lub ujednolicona jednostka"
+  },
+  "0x2282": {
+   "scale": 1.0,
+   "unit": "",
+   "ev": "przelacznik 0/1, wiec bez jednostki"
+  },
+  "0x3125": {
+   "scale": 1.0,
+   "unit": "kg",
+   "ev": "FACT-STATIC: suma paliwa w kg, porownywana z 0x3127/0x3128 [kg]"
+  },
+  "0x3126": {
+   "scale": 1.0,
+   "unit": "kg",
+   "ev": "FACT-STATIC: suma paliwa w kg, porownywana z 0x3127/0x3128 [kg]"
   }
  },
  "key_notes": {

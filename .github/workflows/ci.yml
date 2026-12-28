@@ -56,7 +56,9 @@ jobs:
           W=custom_components/pelletcan/www
           cmp ui/gen/app.json $W/app.json && cmp ui/gen/model.min.json $W/model.min.json && cmp data/access_levels.json $W/access_levels.json && diff -rq ui/assets/ic $W/ic
       - name: Testy rdzenia (natywne)
-        run: sh esp/components/tekla_core/test/run.sh
+        run: |
+          sh esp/components/tekla_core/test/run.sh
+          python3 tools/test_klucze.py   # numer rejestru i nazwa: ta sama wartosc u klientow
   idf-build:
     runs-on: ubuntu-latest
     container: espressif/idf:v5.4.1

@@ -94,7 +94,7 @@ Dokumenty techniczne (kontrakt, status, kolejka prac): [docs/README.md](docs/REA
 
 ## Status
 
-Stan na 2026-12-28: moduł 0.5.54, integracja HA z kartami 0.5.58, aplikacja 0.5.59. Znane błędy: [AUDYT_3x3_2026-12-28.md](docs/AUDYT_3x3_2026-12-28.md) i [ZNALEZISKA_2026-12-28.md](docs/ZNALEZISKA_2026-12-28.md).
+Stan na 2026-12-28: moduł 0.5.55, integracja HA z kartami 0.5.58, aplikacja 0.5.59. Znane błędy: [AUDYT_3x3_2026-12-28.md](docs/AUDYT_3x3_2026-12-28.md) i [ZNALEZISKA_2026-12-28.md](docs/ZNALEZISKA_2026-12-28.md).
 
 | Element | Stan |
 |---|---|

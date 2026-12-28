@@ -16,7 +16,7 @@ div=1 i flaga scale_unconfirmed (lista w docs/KLUCZE_ZAMIAST_PID.md).
 RE 2026-12-08 (model: sekcja `uzupelnienia_re`): `key_names` (PID -> nowy klucz, nadpisuje zapisany, tylko PRZED zamrozeniem katalogu), `key_notes` (uwagi do kluczy -> `re_notes` w data/keys.json),
 `pids[*].format` ze skala/jednostka dla PID-ow tylko do odczytu (np. 0x3171-3). ZAMROZENIE katalogu: `python3 tools/gen_keys.py --freeze` zapisuje data/keys_freeze.json (klucz -> PID);
 od tej chwili generator PRZERYWA, gdy zamrozony klucz zniknie albo zmieni PID (nowe klucze sa dozwolone). Szczegoly: docs/KLUCZE_ZAMIAST_PID.md, sekcja 7."""
-import hashlib, json, os, re, sys
+import datetime, hashlib, json, os, re, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 GEN = os.path.join(ROOT, "esp", "components", "tekla_core", "gen")
@@ -63,6 +63,14 @@ def name_decimal_div(v):   # 10, gdy PID ma w nazwie jednostke dziesietna z NAME
     return 10 if fs in (None, 1, 1.0) and bracket_unit(v.get("name_en")) in NAME_DECIMAL else None
 # PID-y, dla ktorych klienci stosuja skale spoza modelu (Android Compat.kt: tlen = 0x2120 / 100, MEASURED emu_probe 2026-12-03) albo skala jest podejrzana (0x371F, rodzina Lambda); div=1 + flaga, do potwierdzenia RE
 EXTRA_UNCONFIRMED = {0x2120, 0x371F}
+# Literowki producenta w name_en, poprawiane w kluczach od katalogu v2 (2026-12-28). Nazwy w modelu (name_en) zostaja jak w firmware.
+SPELL = [("histeresis", "hysteresis"), ("permament", "permanent"), ("lasr", "last"), ("refuling", "refueling"), ("corretion", "correction"), ("lvel", "level"), ("incandenscing", "incandescing"),
+         ("absolut_", "absolute_"), ("ignetouch", "igneotouch"), ("tch_lowering_for_energ_consumption", "tch_lowering_for_energy_consumption")]
+
+
+def spell(key):
+    for a, b in SPELL: key = key.replace(a, b)
+    return key
 
 
 def bracket_unit(s):
@@ -75,7 +83,7 @@ def slugify(name, group):
     n = re.sub(r"-(\d)", r"m\1", n).replace("%", "pct")   # 'temp for -20C' -> temp_for_m20c (minus), '30%' -> 30pct
     n = re.sub(r"[^a-z0-9]+", "_", n).strip("_")
     if group in STRIP and re.sub(STRIP[group], "", n) not in ("", n): n = re.sub(STRIP[group], "", n)
-    return n
+    return spell(n)
 
 
 def read_enc(path):   # model_pids.inc (wygenerowany przez gen_esp_tables.py): pid -> (kodowanie, skala)
@@ -141,8 +149,10 @@ def generate(rebuild=False, quiet=False, freeze=False):
     for p_, kn in (ure.get("key_names") or {}).items():   # RE 2026-12-08: nazwy ustalone w modelu (INFERENCE/STRONG) nadpisuja zapisane - tylko dla kluczy poza zamrozonym katalogiem
         pid = int(p_, 16)
         if pid in items and old.get(pid) != kn["key"]:
-            assert not any(fk == old.get(pid) for fk in frozen), "klucz %s jest zamrozony - nie mozna go przemianowac na %s" % (old.get(pid), kn["key"])
+            assert freeze or not any(fk == old.get(pid) for fk in frozen), "klucz %s jest zamrozony - nie mozna go przemianowac na %s" % (old.get(pid), kn["key"])
             old[pid] = kn["key"]
+    if freeze: old = {p: spell(k) for p, k in old.items()}   # poprawki pisowni tylko przy swiadomym zamrozeniu nowej wersji
+    assert len(set(old.values())) == len(old), "dwa PID-y dostaly ten sam klucz"
     used = {}
     for pid in sorted(old):
         if pid in items: used[old[pid]] = pid
@@ -173,6 +183,8 @@ def generate(rebuild=False, quiet=False, freeze=False):
     for pid in pids:
         v = items[pid]; key = assigned[pid]; g, inst = cls_of[pid]; e, sc = enc[pid]; fs = None if pid in gated else (v.get("format") or {}).get("scale"); lk = live.get(pid); li = linfo.get(pid); fu = None if pid in gated else (v.get("format") or {}).get("unit")
         def inv(s): r = round(1.0 / s); assert r >= 1 and abs(1.0 / s - r) < 1e-3, "skala %s nie jest odwrotnoscia calkowita (%s)" % (s, key); return int(r)
+        kf = (ure.get("key_formats") or {}).get("0x%04X" % pid)   # skala i jednostka tylko dla API kluczy (nie ruszaja model.min.json, z ktorego korzystaja klienci na PID-ach)
+        if kf and kf["scale"] != 1.0: fs = kf["scale"]
         d_enc = inv(sc) if e == "WE_SCALED" else None
         d_fmt = inv(float(fs)) if fs not in (None, 1, 1.0) else None
         d_live = 10 if lk in ("LK_DC", "LK_D10") else None
@@ -186,6 +198,7 @@ def generate(rebuild=False, quiet=False, freeze=False):
         if not (li or {}).get("unit") and not fu:
             if div > 1: unit = UNIT_DEC.get(unit, unit)
             unit = UNIT_FIX.get(unit, unit)
+        if kf: unit = kf["unit"]
         unconf = False
         by_name = bool(d_name) and not d_fmt and not d_live and not v.get("panel_write")
         if by_name: by_conv.append(key)
@@ -207,7 +220,7 @@ def generate(rebuild=False, quiet=False, freeze=False):
     notes = {assigned[int(p_, 16)]: n for p_, n in (ure.get("key_notes") or {}).items() if int(p_, 16) in assigned}
     renames = {kn["key"]: kn["was"] for kn in (ure.get("key_names") or {}).values() if kn["key"] in out}
     if freeze:
-        write_freeze(out); frozen = {k: e["pid"] for k, e in out.items()}
+        write_freeze(out, frozen); frozen = {k: e["pid"] for k, e in out.items()}
     for fk, fp in frozen.items():
         assert fk in out and out[fk]["pid"] == fp, "zamrozony katalog kluczy naruszony: %s (%s) %s" % (fk, fp, "znikl" if fk not in out else "ma teraz PID " + out[fk]["pid"])
     pending = {assigned[p_]: {"div": int(round(1 / ure["pid_formats"]["0x%04X" % p_]["scale"])), "unit": ure["pid_formats"]["0x%04X" % p_]["unit"], "ev": ure["pid_formats"]["0x%04X" % p_]["ev"],
@@ -220,7 +233,7 @@ def generate(rebuild=False, quiet=False, freeze=False):
     head = json.dumps({k: v for k, v in doc.items() if k != "keys"}, ensure_ascii=False, indent=1)[:-2]   # nagłówek; klucze: jedna linia na klucz (czytelny diff)
     body = ",\n".join("  %s: %s" % (json.dumps(k), json.dumps(e, ensure_ascii=False)) for k, e in out.items())
     open(KEYS_JSON, "w", encoding="utf-8").write(head + ',\n "keys": {\n' + body + "\n }\n}\n")
-    write_inc(out)
+    write_inc(out, cat)
     if not quiet:
         from collections import Counter
         print("keys: %d kluczy, grup: %s, scale_unconfirmed: %d -> data/keys.json, gen/model_keys.inc" % (len(out), dict(Counter(k.split(".")[0] for k in out)), len(unconfirmed)))
@@ -239,15 +252,19 @@ def catalog_info(out, frozen):   # blok `catalog` w data/keys.json: wersja katal
             "note": "hash = SHA-256(klucz=PID, posortowane po kluczu), 16 znakow; frozen_hash i version z data/keys_freeze.json (zamrozony katalog, patrz docs/KLUCZE_ZAMIAST_PID.md sekcja 7)"}
 
 
-def write_freeze(out, version=1, frozen_on="2026-12-08"):
+def write_freeze(out, prev):   # prev = klucze poprzedniej zamrozonej wersji (klucz -> PID); nowa wersja = poprzednia + 1, w `renamed` slad stary -> nowy (dla dokumentacji i migracji)
+    meta = json.load(open(FREEZE_JSON, encoding="utf-8")) if os.path.exists(FREEZE_JSON) else {}
     pairs = {k: e["pid"] for k, e in sorted(out.items())}
-    head = {"version": version, "frozen_on": frozen_on, "hash": catalog_hash(pairs), "count": len(pairs),
-            "note": "ZAMROZONY katalog kluczy (wersja przed przejsciem klientow na klucze, decyzja 2026-12-08). Generator (tools/gen_keys.py) przerywa, gdy klucz stad zniknie albo zmieni PID; nowe klucze sa dozwolone. Zmiana tylko swiadomie: 'python3 tools/gen_keys.py --freeze' (nowa wersja)."}
+    if pairs == prev: print("keys: katalog bez zmian, wersja %s zostaje" % meta.get("version")); return
+    now = {p: k for k, p in pairs.items()}
+    head = {"version": (meta.get("version") or 0) + 1, "frozen_on": datetime.date.today().isoformat(), "hash": catalog_hash(pairs), "count": len(pairs),
+            "note": "ZAMROZONY katalog kluczy. Generator (tools/gen_keys.py) przerywa, gdy klucz stad zniknie albo zmieni PID; nowe klucze sa dozwolone. Zmiana tylko swiadomie: 'python3 tools/gen_keys.py --freeze' (nowa wersja).",
+            "previous": {"version": meta.get("version"), "hash": meta.get("hash"), "renamed": {k: now[p] for k, p in sorted(prev.items()) if now.get(p) != k}}}
     body = ",\n".join("  %s: %s" % (json.dumps(k), json.dumps(p)) for k, p in pairs.items())
     open(FREEZE_JSON, "w", encoding="utf-8").write(json.dumps(head, ensure_ascii=False, indent=1)[:-2] + ',\n "keys": {\n' + body + "\n }\n}\n")
 
 
-def write_inc(out):
+def write_inc(out, cat):
     units = [""]; kinds = []
     for e in out.values():
         if (e["unit"] or "") not in units: units.append(e["unit"] or "")
@@ -259,12 +276,13 @@ def write_inc(out):
          "// Wymaga: enum KeyKind/KeyDec i kUnitNames/kKindNames zdefiniowanych w keys.hpp przed include."]
     uni = "static const char* const kUnitNames[] = {" + ", ".join('"%s"' % u for u in units) + "};"
     kin = "static const char* const kKindNames[] = {" + ", ".join('"%s"' % k for k in kinds) + "};"
+    ver = 'static const int kKeyCatalogVersion = %d; static const char* const kKeyCatalogHash = "%s";   // wersja i odcisk katalogu kluczy (identity.keys, /api/keys)' % (cat["version"], cat["hash"])
     rows = []
     for k, e in ents:
         assert e["step"] * e["div"] <= 65535 and e["step"] * e["div"] >= 0
         rows.append('  {"%s", %s, %d, %d, %d, %d, %d, %d, %d},' % (k, e["pid"], e["div"], round(e["step"] * e["div"]), 1 if e["dec"] == "state" else 0, kinds.index(e["kind"]), units.index(e["unit"] or ""), e["level_min"], (1 if e["scale_unconfirmed"] else 0) | (2 if e["stream"] else 0)))
     ordl = "static const uint16_t kKeyOrder[] = {" + ", ".join(str(i) for i in order) + "};"
-    open(os.path.join(GEN, "model_keys.inc"), "w", encoding="utf-8").write("\n".join(L) + "\n" + uni + "\n" + kin + "\nstatic const KeyEntry kKeys[] = {\n" + "\n".join(rows) + "\n};\n" + ordl + "\n")
+    open(os.path.join(GEN, "model_keys.inc"), "w", encoding="utf-8").write("\n".join(L) + "\n" + ver + "\n" + uni + "\n" + kin + "\nstatic const KeyEntry kKeys[] = {\n" + "\n".join(rows) + "\n};\n" + ordl + "\n")
 
 
 if __name__ == "__main__":
