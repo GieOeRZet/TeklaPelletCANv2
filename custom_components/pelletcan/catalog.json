@@ -1,8 +1,8 @@
 {
 "note":"Generowane przez tools/gen_ha_catalog.py; nazwy wg list panelu (PL).",
-"pids":[
+"params":[
 {
-"pid":"0x2001",
+"key":"kociol.temp",
 "name":"Temperatura kotła",
 "unit":"°C",
 "level_min":0,
@@ -11,7 +11,7 @@
 "write":false
 },
 {
-"pid":"0x2002",
+"key":"kociol.program",
 "name":"Boiler program",
 "unit":null,
 "level_min":0,
@@ -20,7 +20,7 @@
 "write":false
 },
 {
-"pid":"0x2003",
+"key":"kociol.set_manual_temp",
 "name":"Temperatura zadana",
 "unit":"°C",
 "level_min":0,
@@ -34,7 +34,7 @@
 "write":true
 },
 {
-"pid":"0x2004",
+"key":"kociol.set_result_temp",
 "name":"Boiler set result temp[C]",
 "unit":null,
 "level_min":0,
@@ -43,7 +43,7 @@
 "write":false
 },
 {
-"pid":"0x2005",
+"key":"kociol.on_off",
 "name":"Boiler on/off",
 "unit":null,
 "level_min":0,
@@ -52,7 +52,7 @@
 "write":false
 },
 {
-"pid":"0x2006",
+"key":"palnik.external_permission",
 "name":"Burner external permission",
 "unit":null,
 "level_min":0,
@@ -61,7 +61,7 @@
 "write":false
 },
 {
-"pid":"0x2007",
+"key":"palnik.state",
 "name":"Stan palnika",
 "unit":null,
 "level_min":0,
@@ -70,7 +70,7 @@
 "write":false
 },
 {
-"pid":"0x2010",
+"key":"cwu.comfort_temperature",
 "name":"Temperatura komfortowa",
 "unit":"°C",
 "level_min":0,
@@ -84,7 +84,7 @@
 "write":true
 },
 {
-"pid":"0x2012",
+"key":"cwu.economical_temperature",
 "name":"Temperatura ekonomiczna",
 "unit":"°C",
 "level_min":0,
@@ -98,7 +98,7 @@
 "write":true
 },
 {
-"pid":"0x2014",
+"key":"cwu.program",
 "name":"Hot water 1 program",
 "unit":null,
 "level_min":0,
@@ -107,7 +107,7 @@
 "write":false
 },
 {
-"pid":"0x201A",
+"key":"cwu.result_temperature",
 "name":"Hot water 1 result temperature",
 "unit":null,
 "level_min":0,
@@ -116,7 +116,7 @@
 "write":false
 },
 {
-"pid":"0x201C",
+"key":"cwu.temperature_max",
 "name":"Temp. maksymalna",
 "unit":"°C",
 "level_min":1,
@@ -130,7 +130,7 @@
 "write":true
 },
 {
-"pid":"0x2032",
+"key":"co1.comf_temp_set",
 "name":"Ogrzewanie 1: Temperatura komfortowa",
 "unit":"°C",
 "level_min":0,
@@ -144,7 +144,7 @@
 "write":true
 },
 {
-"pid":"0x2033",
+"key":"co2.comf_temp_set",
 "name":"Ogrzewanie 2: Temperatura komfortowa",
 "unit":"°C",
 "level_min":0,
@@ -158,7 +158,7 @@
 "write":true
 },
 {
-"pid":"0x2034",
+"key":"co3.comf_temp_set",
 "name":"Ogrzewanie 3: Temperatura komfortowa",
 "unit":"°C",
 "level_min":0,
@@ -172,7 +172,7 @@
 "write":true
 },
 {
-"pid":"0x2035",
+"key":"co4.comf_temp_set",
 "name":"Ogrzewanie 4: Temperatura komfortowa",
 "unit":"°C",
 "level_min":0,
@@ -186,7 +186,7 @@
 "write":true
 },
 {
-"pid":"0x2048",
+"key":"co1.eco_temp_set",
 "name":"Ogrzewanie 1: Temperatura ekonomiczna",
 "unit":"°C",
 "level_min":0,
@@ -200,7 +200,7 @@
 "write":true
 },
 {
-"pid":"0x2049",
+"key":"co2.eco_temp_set",
 "name":"Ogrzewanie 2: Temperatura ekonomiczna",
 "unit":"°C",
 "level_min":0,
@@ -214,7 +214,7 @@
 "write":true
 },
 {
-"pid":"0x204A",
+"key":"co3.eco_temp_set",
 "name":"Ogrzewanie 3: Temperatura ekonomiczna",
 "unit":"°C",
 "level_min":0,
@@ -228,7 +228,7 @@
 "write":true
 },
 {
-"pid":"0x204B",
+"key":"co4.eco_temp_set",
 "name":"Ogrzewanie 4: Temperatura ekonomiczna",
 "unit":"°C",
 "level_min":0,
@@ -242,7 +242,7 @@
 "write":true
 },
 {
-"pid":"0x2064",
+"key":"co1.program",
 "name":"CH program",
 "unit":null,
 "level_min":0,
@@ -251,7 +251,7 @@
 "write":false
 },
 {
-"pid":"0x2065",
+"key":"co2.program",
 "name":"CH program",
 "unit":null,
 "level_min":0,
@@ -260,7 +260,7 @@
 "write":false
 },
 {
-"pid":"0x2105",
+"key":"konfiguracja.heating_configuration",
 "name":"Ilość obwodów grzewczych",
 "unit":null,
 "level_min":1,
@@ -281,7 +281,7 @@
 "write":true
 },
 {
-"pid":"0x2106",
+"key":"konfiguracja.hot_water_configuration",
 "name":"Ciepła woda użytkowa",
 "unit":null,
 "level_min":1,
@@ -299,7 +299,7 @@
 "write":true
 },
 {
-"pid":"0x2107",
+"key":"konfiguracja.buffer_configuration",
 "name":"Bufor",
 "unit":null,
 "level_min":1,
@@ -317,7 +317,7 @@
 "write":true
 },
 {
-"pid":"0x2108",
+"key":"konfiguracja.solar_configuration",
 "name":"Solary",
 "unit":null,
 "level_min":1,
@@ -335,7 +335,7 @@
 "write":true
 },
 {
-"pid":"0x2109",
+"key":"solary.temperature_1",
 "name":"Solar temperature 1 [C]",
 "unit":null,
 "level_min":0,
@@ -344,7 +344,7 @@
 "write":false
 },
 {
-"pid":"0x2110",
+"key":"cwu.measured_temperature",
 "name":"Temperatura CWU",
 "unit":"°C",
 "level_min":0,
@@ -353,7 +353,7 @@
 "write":false
 },
 {
-"pid":"0x2111",
+"key":"cwu.needed_temp",
 "name":"Hot water 1 needed temp. [C]",
 "unit":null,
 "level_min":0,
@@ -362,7 +362,7 @@
 "write":false
 },
 {
-"pid":"0x2112",
+"key":"bufor.top_measured_temperature",
 "name":"Bufor góra",
 "unit":"°C",
 "level_min":0,
@@ -371,7 +371,7 @@
 "write":false
 },
 {
-"pid":"0x2113",
+"key":"bufor.bottom_measured_temperature",
 "name":"Bufor dół",
 "unit":"°C",
 "level_min":0,
@@ -380,7 +380,7 @@
 "write":false
 },
 {
-"pid":"0x2114",
+"key":"bufor.top_set_temperature",
 "name":"Temp. minimalna (góra)",
 "unit":"°C",
 "level_min":0,
@@ -394,7 +394,7 @@
 "write":true
 },
 {
-"pid":"0x2115",
+"key":"bufor.bottom_set_temperature",
 "name":"Temp. maksymalna (dół)",
 "unit":"°C",
 "level_min":0,
@@ -408,7 +408,7 @@
 "write":true
 },
 {
-"pid":"0x2116",
+"key":"solary.flow",
 "name":"Przepływ",
 "unit":"l/min",
 "level_min":0,
@@ -422,7 +422,7 @@
 "write":true
 },
 {
-"pid":"0x2123",
+"key":"konfiguracja.lambda_module_presence",
 "name":"Moduł Lambda",
 "unit":null,
 "level_min":1,
@@ -440,7 +440,7 @@
 "write":true
 },
 {
-"pid":"0x2142",
+"key":"co1.mode",
 "name":"Ogrzewanie 1: Tryb pracy",
 "unit":null,
 "level_min":0,
@@ -458,7 +458,7 @@
 "write":true
 },
 {
-"pid":"0x2143",
+"key":"co2.mode",
 "name":"Ogrzewanie 2: Tryb pracy",
 "unit":null,
 "level_min":0,
@@ -476,7 +476,7 @@
 "write":true
 },
 {
-"pid":"0x2144",
+"key":"co3.mode",
 "name":"Ogrzewanie 3: Tryb pracy",
 "unit":null,
 "level_min":0,
@@ -494,7 +494,7 @@
 "write":true
 },
 {
-"pid":"0x2145",
+"key":"co4.mode",
 "name":"Ogrzewanie 4: Tryb pracy",
 "unit":null,
 "level_min":0,
@@ -512,7 +512,7 @@
 "write":true
 },
 {
-"pid":"0x2146",
+"key":"co1.tch_set_manual",
 "name":"Ogrzewanie 1: Temperatura CO zadana ręcznie",
 "unit":"°C",
 "level_min":0,
@@ -526,7 +526,7 @@
 "write":true
 },
 {
-"pid":"0x2147",
+"key":"co2.tch_set_manual",
 "name":"Ogrzewanie 2: Temperatura CO zadana ręcznie",
 "unit":"°C",
 "level_min":0,
@@ -540,7 +540,7 @@
 "write":true
 },
 {
-"pid":"0x2148",
+"key":"co3.tch_set_manual",
 "name":"Ogrzewanie 3: Temperatura CO zadana ręcznie",
 "unit":"°C",
 "level_min":0,
@@ -554,7 +554,7 @@
 "write":true
 },
 {
-"pid":"0x2149",
+"key":"co4.tch_set_manual",
 "name":"Ogrzewanie 4: Temperatura CO zadana ręcznie",
 "unit":"°C",
 "level_min":0,
@@ -568,7 +568,7 @@
 "write":true
 },
 {
-"pid":"0x214E",
+"key":"palnik.oxygen_for_30pct_of_power",
 "name":"Tlen dla mocy 30%",
 "unit":null,
 "level_min":1,
@@ -582,7 +582,7 @@
 "write":true
 },
 {
-"pid":"0x2152",
+"key":"palnik.oxygen_for_100pct_of_power",
 "name":"Tlen dla mocy 100%",
 "unit":null,
 "level_min":1,
@@ -596,7 +596,7 @@
 "write":true
 },
 {
-"pid":"0x2153",
+"key":"palnik.inertia",
 "name":"Bezwładność palnika",
 "unit":"min",
 "level_min":2,
@@ -610,7 +610,7 @@
 "write":true
 },
 {
-"pid":"0x215F",
+"key":"konfiguracja.outside_temperature",
 "name":"Temperatura zewnętrzna",
 "unit":"°C",
 "level_min":0,
@@ -619,7 +619,7 @@
 "write":false
 },
 {
-"pid":"0x216A",
+"key":"palnik.exchanger_cleaning_request",
 "name":"Exchanger cleaning request",
 "unit":null,
 "level_min":0,
@@ -628,7 +628,7 @@
 "write":false
 },
 {
-"pid":"0x216C",
+"key":"kociol.minimal_return_temperature",
 "name":"Minimalna temp. powrotu",
 "unit":"°C",
 "level_min":1,
@@ -642,7 +642,7 @@
 "write":true
 },
 {
-"pid":"0x216E",
+"key":"kociol.mixer_opening_time",
 "name":"Czas mieszacza",
 "unit":"s",
 "level_min":1,
@@ -656,7 +656,7 @@
 "write":true
 },
 {
-"pid":"0x216F",
+"key":"kociol.return_mixer_state",
 "name":"CH mixer state",
 "unit":null,
 "level_min":0,
@@ -665,7 +665,7 @@
 "write":false
 },
 {
-"pid":"0x2207",
+"key":"kociol.minimal_pump_temperature",
 "name":"Minimalna temp. pomp",
 "unit":"°C",
 "level_min":1,
@@ -679,7 +679,7 @@
 "write":true
 },
 {
-"pid":"0x2208",
+"key":"kociol.on_hysteresis",
 "name":"Histereza załączenia",
 "unit":"°C",
 "level_min":0,
@@ -693,7 +693,7 @@
 "write":true
 },
 {
-"pid":"0x2210",
+"key":"cwu.heat_now",
 "name":"Zagrzej teraz",
 "unit":null,
 "level_min":0,
@@ -707,7 +707,7 @@
 "write":true
 },
 {
-"pid":"0x2212",
+"key":"cwu.hysteresis",
 "name":"Histereza",
 "unit":"°C",
 "level_min":0,
@@ -721,7 +721,7 @@
 "write":true
 },
 {
-"pid":"0x2214",
+"key":"cwu.source",
 "name":"Źródło",
 "unit":null,
 "level_min":1,
@@ -739,7 +739,7 @@
 "write":true
 },
 {
-"pid":"0x2216",
+"key":"cwu.delta_source",
 "name":"Zwiększenie temperatury źródła",
 "unit":"°C",
 "level_min":1,
@@ -753,7 +753,7 @@
 "write":true
 },
 {
-"pid":"0x2218",
+"key":"cwu.delta_min_temperature",
 "name":"Delta załączenia pompy",
 "unit":"°C",
 "level_min":1,
@@ -767,7 +767,7 @@
 "write":true
 },
 {
-"pid":"0x2250",
+"key":"palnik.brightness",
 "name":"Burner brightness",
 "unit":null,
 "level_min":0,
@@ -776,7 +776,7 @@
 "write":false
 },
 {
-"pid":"0x2251",
+"key":"palnik.storage_feeder",
 "name":"Burner storage feeder",
 "unit":null,
 "level_min":0,
@@ -785,7 +785,7 @@
 "write":false
 },
 {
-"pid":"0x2252",
+"key":"palnik.burner_feeder",
 "name":"Burner burner feeder",
 "unit":null,
 "level_min":0,
@@ -794,7 +794,7 @@
 "write":false
 },
 {
-"pid":"0x2253",
+"key":"palnik.igniter",
 "name":"Burner igniter",
 "unit":null,
 "level_min":0,
@@ -803,7 +803,7 @@
 "write":false
 },
 {
-"pid":"0x2254",
+"key":"palnik.blower",
 "name":"Moc dmuchawy modulacja",
 "unit":"%",
 "level_min":1,
@@ -817,7 +817,7 @@
 "write":false
 },
 {
-"pid":"0x2256",
+"key":"palnik.pellet_predose",
 "name":"Wstępna dawka paliwa",
 "unit":"s",
 "level_min":1,
@@ -831,7 +831,7 @@
 "write":true
 },
 {
-"pid":"0x2257",
+"key":"palnik.max_feeding",
 "name":"Podawanie max",
 "unit":"s",
 "level_min":1,
@@ -845,7 +845,7 @@
 "write":true
 },
 {
-"pid":"0x2258",
+"key":"palnik.grate_cleaning_number",
 "name":"Liczba czyszczeń rusztu",
 "unit":null,
 "level_min":1,
@@ -864,7 +864,7 @@
 "write":true
 },
 {
-"pid":"0x225A",
+"key":"palnik.pwr_reg_speed",
 "name":"Szybkość modulacji mocy",
 "unit":null,
 "level_min":1,
@@ -878,7 +878,7 @@
 "write":true
 },
 {
-"pid":"0x226A",
+"key":"palnik.brightness_threshold",
 "name":"Próg foto",
 "unit":null,
 "level_min":1,
@@ -892,7 +892,7 @@
 "write":true
 },
 {
-"pid":"0x226B",
+"key":"palnik.burning_off_time",
 "name":"Czas wygaszania",
 "unit":"min",
 "level_min":1,
@@ -913,7 +913,7 @@
 "write":true
 },
 {
-"pid":"0x226C",
+"key":"palnik.feeder_temperature",
 "name":"Burner feeder temperature [dC]",
 "unit":null,
 "level_min":0,
@@ -922,7 +922,7 @@
 "write":false
 },
 {
-"pid":"0x226D",
+"key":"palnik.storage_feeding_time",
 "name":"Burner storage feeding time [dS]",
 "unit":null,
 "level_min":0,
@@ -931,7 +931,7 @@
 "write":false
 },
 {
-"pid":"0x2270",
+"key":"palnik.min_power",
 "name":"Moc min",
 "unit":"%",
 "level_min":0,
@@ -945,7 +945,7 @@
 "write":true
 },
 {
-"pid":"0x2271",
+"key":"palnik.max_power",
 "name":"Moc max",
 "unit":"%",
 "level_min":0,
@@ -959,7 +959,7 @@
 "write":true
 },
 {
-"pid":"0x2272",
+"key":"palnik.feeder_rate",
 "name":"Ilość paliwa test",
 "unit":"kg/h",
 "level_min":0,
@@ -973,7 +973,7 @@
 "write":true
 },
 {
-"pid":"0x2273",
+"key":"palnik.blower_correction",
 "name":"Korekta powietrza",
 "unit":"%",
 "level_min":0,
@@ -987,7 +987,7 @@
 "write":true
 },
 {
-"pid":"0x2276",
+"key":"palnik.grate_move_indicator",
 "name":"Grate move indicator",
 "unit":null,
 "level_min":0,
@@ -996,7 +996,7 @@
 "write":false
 },
 {
-"pid":"0x2277",
+"key":"kociol.pump_state",
 "name":"Boiler pump state",
 "unit":null,
 "level_min":0,
@@ -1005,7 +1005,7 @@
 "write":false
 },
 {
-"pid":"0x2278",
+"key":"cwu.pump_state",
 "name":"Hot water pump state",
 "unit":null,
 "level_min":0,
@@ -1014,7 +1014,7 @@
 "write":false
 },
 {
-"pid":"0x2281",
+"key":"bufor.minimal_pump_temperature",
 "name":"Minimalna temp. pomp",
 "unit":"°C",
 "level_min":1,
@@ -1028,7 +1028,7 @@
 "write":true
 },
 {
-"pid":"0x2282",
+"key":"bufor.is_automatic_top_temperature",
 "name":"Automatyczna temp. góra",
 "unit":"°C",
 "level_min":1,
@@ -1042,7 +1042,7 @@
 "write":true
 },
 {
-"pid":"0x2289",
+"key":"palnik.blower_power_during_fire_up",
 "name":"Moc dmuchawy rozpalanie",
 "unit":"%",
 "level_min":1,
@@ -1056,7 +1056,7 @@
 "write":true
 },
 {
-"pid":"0x2290",
+"key":"palnik.incandescing_time",
 "name":"Czas rozżarzania",
 "unit":"min",
 "level_min":1,
@@ -1070,7 +1070,7 @@
 "write":true
 },
 {
-"pid":"0x2291",
+"key":"kociol.off_hysteresis",
 "name":"Histereza wyłączenia",
 "unit":"°C",
 "level_min":0,
@@ -1084,7 +1084,7 @@
 "write":true
 },
 {
-"pid":"0x2292",
+"key":"palnik.fuel_calorific",
 "name":"Wartość opałowa",
 "unit":"kWh/kg",
 "level_min":0,
@@ -1098,7 +1098,7 @@
 "write":true
 },
 {
-"pid":"0x2297",
+"key":"cwu.anti_legionella",
 "name":"Antylegionella",
 "unit":null,
 "level_min":0,
@@ -1112,7 +1112,7 @@
 "write":true
 },
 {
-"pid":"0x2299",
+"key":"co1.pump_state",
 "name":"CH pump state",
 "unit":null,
 "level_min":0,
@@ -1121,7 +1121,7 @@
 "write":false
 },
 {
-"pid":"0x22A1",
+"key":"co1.room_temp_sensor_type",
 "name":"Ogrzewanie 1: Czujnik pokojowy",
 "unit":null,
 "level_min":1,
@@ -1143,7 +1143,7 @@
 "write":true
 },
 {
-"pid":"0x22A2",
+"key":"co2.room_temp_sensor_type",
 "name":"Ogrzewanie 2: Czujnik pokojowy",
 "unit":null,
 "level_min":1,
@@ -1165,7 +1165,7 @@
 "write":true
 },
 {
-"pid":"0x22A3",
+"key":"co3.room_temp_sensor_type",
 "name":"Ogrzewanie 3: Czujnik pokojowy",
 "unit":null,
 "level_min":1,
@@ -1187,7 +1187,7 @@
 "write":true
 },
 {
-"pid":"0x22A4",
+"key":"co4.room_temp_sensor_type",
 "name":"Ogrzewanie 4: Czujnik pokojowy",
 "unit":null,
 "level_min":1,
@@ -1209,7 +1209,7 @@
 "write":true
 },
 {
-"pid":"0x22A5",
+"key":"co1.sensor_use",
 "name":"Ogrzewanie 1: Czujnik CO",
 "unit":null,
 "level_min":1,
@@ -1223,7 +1223,7 @@
 "write":true
 },
 {
-"pid":"0x22A6",
+"key":"co2.sensor_use",
 "name":"Ogrzewanie 2: Czujnik CO",
 "unit":null,
 "level_min":1,
@@ -1237,7 +1237,7 @@
 "write":true
 },
 {
-"pid":"0x22A7",
+"key":"co3.sensor_use",
 "name":"Ogrzewanie 3: Czujnik CO",
 "unit":null,
 "level_min":1,
@@ -1251,7 +1251,7 @@
 "write":true
 },
 {
-"pid":"0x22A8",
+"key":"co4.sensor_use",
 "name":"Ogrzewanie 4: Czujnik CO",
 "unit":null,
 "level_min":1,
@@ -1265,7 +1265,7 @@
 "write":true
 },
 {
-"pid":"0x22B1",
+"key":"co1.delta_source",
 "name":"Ogrzewanie 1: Zwiększenie temperatury źródła",
 "unit":"°C",
 "level_min":1,
@@ -1279,7 +1279,7 @@
 "write":true
 },
 {
-"pid":"0x22B2",
+"key":"co2.delta_source",
 "name":"Ogrzewanie 2: Zwiększenie temperatury źródła",
 "unit":"°C",
 "level_min":1,
@@ -1293,7 +1293,7 @@
 "write":true
 },
 {
-"pid":"0x22B3",
+"key":"co3.delta_source",
 "name":"Ogrzewanie 3: Zwiększenie temperatury źródła",
 "unit":"°C",
 "level_min":1,
@@ -1307,7 +1307,7 @@
 "write":true
 },
 {
-"pid":"0x22B4",
+"key":"co4.delta_source",
 "name":"Ogrzewanie 4: Zwiększenie temperatury źródła",
 "unit":"°C",
 "level_min":1,
@@ -1321,7 +1321,7 @@
 "write":true
 },
 {
-"pid":"0x22B5",
+"key":"co1.mixer_opening_time",
 "name":"Ogrzewanie 1: Czas mieszacza",
 "unit":"s",
 "level_min":1,
@@ -1335,7 +1335,7 @@
 "write":true
 },
 {
-"pid":"0x22B6",
+"key":"co2.mixer_opening_time",
 "name":"Ogrzewanie 2: Czas mieszacza",
 "unit":"s",
 "level_min":1,
@@ -1349,7 +1349,7 @@
 "write":true
 },
 {
-"pid":"0x22B7",
+"key":"co3.mixer_opening_time",
 "name":"Ogrzewanie 3: Czas mieszacza",
 "unit":"s",
 "level_min":1,
@@ -1363,7 +1363,7 @@
 "write":true
 },
 {
-"pid":"0x22B8",
+"key":"co4.mixer_opening_time",
 "name":"Ogrzewanie 4: Czas mieszacza",
 "unit":"s",
 "level_min":1,
@@ -1377,7 +1377,7 @@
 "write":true
 },
 {
-"pid":"0x22B9",
+"key":"co1.mixer_state",
 "name":"CH mixer state",
 "unit":null,
 "level_min":0,
@@ -1386,7 +1386,7 @@
 "write":false
 },
 {
-"pid":"0x22BD",
+"key":"co1.room_temp_hysteresis",
 "name":"Ogrzewanie 1: Histereza",
 "unit":"°C",
 "level_min":0,
@@ -1400,7 +1400,7 @@
 "write":true
 },
 {
-"pid":"0x22BE",
+"key":"co2.room_temp_hysteresis",
 "name":"Ogrzewanie 2: Histereza",
 "unit":"°C",
 "level_min":0,
@@ -1414,7 +1414,7 @@
 "write":true
 },
 {
-"pid":"0x22BF",
+"key":"co3.room_temp_hysteresis",
 "name":"Ogrzewanie 3: Histereza",
 "unit":"°C",
 "level_min":0,
@@ -1428,7 +1428,7 @@
 "write":true
 },
 {
-"pid":"0x22C0",
+"key":"co4.room_temp_hysteresis",
 "name":"Ogrzewanie 4: Histereza",
 "unit":"°C",
 "level_min":0,
@@ -1442,7 +1442,7 @@
 "write":true
 },
 {
-"pid":"0x22C1",
+"key":"co1.room_sensor_cal",
 "name":"Ogrzewanie 1: Kalibracja czujnika pok.",
 "unit":"°C",
 "level_min":0,
@@ -1456,7 +1456,7 @@
 "write":true
 },
 {
-"pid":"0x22C2",
+"key":"co2.room_sensor_cal",
 "name":"Ogrzewanie 2: Kalibracja czujnika pok.",
 "unit":"°C",
 "level_min":0,
@@ -1470,7 +1470,7 @@
 "write":true
 },
 {
-"pid":"0x22C3",
+"key":"co3.room_sensor_cal",
 "name":"Ogrzewanie 3: Kalibracja czujnika pok.",
 "unit":"°C",
 "level_min":0,
@@ -1484,7 +1484,7 @@
 "write":true
 },
 {
-"pid":"0x22C4",
+"key":"co4.room_sensor_cal",
 "name":"Ogrzewanie 4: Kalibracja czujnika pok.",
 "unit":"°C",
 "level_min":0,
@@ -1498,7 +1498,7 @@
 "write":true
 },
 {
-"pid":"0x22C5",
+"key":"co1.temp_for_m20c",
 "name":"Ogrzewanie 1: Temperatura CO dla -20°C",
 "unit":"°C",
 "level_min":0,
@@ -1512,7 +1512,7 @@
 "write":true
 },
 {
-"pid":"0x22C6",
+"key":"co2.temp_for_m20c",
 "name":"Ogrzewanie 2: Temperatura CO dla -20°C",
 "unit":"°C",
 "level_min":0,
@@ -1526,7 +1526,7 @@
 "write":true
 },
 {
-"pid":"0x22C7",
+"key":"co3.temp_for_m20c",
 "name":"Ogrzewanie 3: Temperatura CO dla -20°C",
 "unit":"°C",
 "level_min":0,
@@ -1540,7 +1540,7 @@
 "write":true
 },
 {
-"pid":"0x22C8",
+"key":"co4.temp_for_m20c",
 "name":"Ogrzewanie 4: Temperatura CO dla -20°C",
 "unit":"°C",
 "level_min":0,
@@ -1554,7 +1554,7 @@
 "write":true
 },
 {
-"pid":"0x22C9",
+"key":"co1.temp_for_0c",
 "name":"Ogrzewanie 1: Temperatura CO dla  0°C",
 "unit":"°C",
 "level_min":0,
@@ -1568,7 +1568,7 @@
 "write":true
 },
 {
-"pid":"0x22CA",
+"key":"co2.temp_for_0c",
 "name":"Ogrzewanie 2: Temperatura CO dla  0°C",
 "unit":"°C",
 "level_min":0,
@@ -1582,7 +1582,7 @@
 "write":true
 },
 {
-"pid":"0x22CB",
+"key":"co3.temp_for_0c",
 "name":"Ogrzewanie 3: Temperatura CO dla  0°C",
 "unit":"°C",
 "level_min":0,
@@ -1596,7 +1596,7 @@
 "write":true
 },
 {
-"pid":"0x22CC",
+"key":"co4.temp_for_0c",
 "name":"Ogrzewanie 4: Temperatura CO dla  0°C",
 "unit":"°C",
 "level_min":0,
@@ -1610,7 +1610,7 @@
 "write":true
 },
 {
-"pid":"0x22CD",
+"key":"co1.temp_for_10c",
 "name":"Ogrzewanie 1: Temperatura CO dla 10°C",
 "unit":"°C",
 "level_min":0,
@@ -1624,7 +1624,7 @@
 "write":true
 },
 {
-"pid":"0x22CE",
+"key":"co2.temp_for_10c",
 "name":"Ogrzewanie 2: Temperatura CO dla 10°C",
 "unit":"°C",
 "level_min":0,
@@ -1638,7 +1638,7 @@
 "write":true
 },
 {
-"pid":"0x22CF",
+"key":"co3.temp_for_10c",
 "name":"Ogrzewanie 3: Temperatura CO dla 10°C",
 "unit":"°C",
 "level_min":0,
@@ -1652,7 +1652,7 @@
 "write":true
 },
 {
-"pid":"0x22D0",
+"key":"co4.temp_for_10c",
 "name":"Ogrzewanie 4: Temperatura CO dla 10°C",
 "unit":"°C",
 "level_min":0,
@@ -1666,7 +1666,7 @@
 "write":true
 },
 {
-"pid":"0x22D1",
+"key":"co1.source",
 "name":"Ogrzewanie 1: Źródło",
 "unit":null,
 "level_min":1,
@@ -1684,7 +1684,7 @@
 "write":true
 },
 {
-"pid":"0x22D2",
+"key":"co2.source",
 "name":"Ogrzewanie 2: Źródło",
 "unit":null,
 "level_min":1,
@@ -1702,7 +1702,7 @@
 "write":true
 },
 {
-"pid":"0x22D3",
+"key":"co3.source",
 "name":"Ogrzewanie 3: Źródło",
 "unit":null,
 "level_min":1,
@@ -1720,7 +1720,7 @@
 "write":true
 },
 {
-"pid":"0x22D4",
+"key":"co4.source",
 "name":"Ogrzewanie 4: Źródło",
 "unit":null,
 "level_min":1,
@@ -1738,7 +1738,7 @@
 "write":true
 },
 {
-"pid":"0x22D5",
+"key":"co1.max_temp",
 "name":"Ogrzewanie 1: Temp. maksymalna",
 "unit":"°C",
 "level_min":1,
@@ -1752,7 +1752,7 @@
 "write":true
 },
 {
-"pid":"0x22D6",
+"key":"co2.max_temp",
 "name":"Ogrzewanie 2: Temp. maksymalna",
 "unit":"°C",
 "level_min":1,
@@ -1766,7 +1766,7 @@
 "write":true
 },
 {
-"pid":"0x22D7",
+"key":"co3.max_temp",
 "name":"Ogrzewanie 3: Temp. maksymalna",
 "unit":"°C",
 "level_min":1,
@@ -1780,7 +1780,7 @@
 "write":true
 },
 {
-"pid":"0x22D8",
+"key":"co4.max_temp",
 "name":"Ogrzewanie 4: Temp. maksymalna",
 "unit":"°C",
 "level_min":1,
@@ -1794,7 +1794,7 @@
 "write":true
 },
 {
-"pid":"0x22D9",
+"key":"co1.correction_factor",
 "name":"Ogrzewanie 1: Wsp. korekcji t. CO",
 "unit":"°C/°C",
 "level_min":1,
@@ -1808,7 +1808,7 @@
 "write":true
 },
 {
-"pid":"0x22DA",
+"key":"co2.correction_factor",
 "name":"Ogrzewanie 2: Wsp. korekcji t. CO",
 "unit":"°C/°C",
 "level_min":1,
@@ -1822,7 +1822,7 @@
 "write":true
 },
 {
-"pid":"0x22DB",
+"key":"co3.correction_factor",
 "name":"Ogrzewanie 3: Wsp. korekcji t. CO",
 "unit":"°C/°C",
 "level_min":1,
@@ -1836,7 +1836,7 @@
 "write":true
 },
 {
-"pid":"0x22DC",
+"key":"co4.correction_factor",
 "name":"Ogrzewanie 4: Wsp. korekcji t. CO",
 "unit":"°C/°C",
 "level_min":1,
@@ -1850,7 +1850,7 @@
 "write":true
 },
 {
-"pid":"0x22E5",
+"key":"co1.temp_lowering",
 "name":"Ogrzewanie 1: Obniżenie temperatury CO",
 "unit":"°C",
 "level_min":1,
@@ -1864,7 +1864,7 @@
 "write":true
 },
 {
-"pid":"0x22E6",
+"key":"co2.temp_lowering",
 "name":"Ogrzewanie 2: Obniżenie temperatury CO",
 "unit":"°C",
 "level_min":1,
@@ -1878,7 +1878,7 @@
 "write":true
 },
 {
-"pid":"0x22E7",
+"key":"co3.temp_lowering",
 "name":"Ogrzewanie 3: Obniżenie temperatury CO",
 "unit":"°C",
 "level_min":1,
@@ -1892,7 +1892,7 @@
 "write":true
 },
 {
-"pid":"0x22E8",
+"key":"co4.temp_lowering",
 "name":"Ogrzewanie 4: Obniżenie temperatury CO",
 "unit":"°C",
 "level_min":1,
@@ -1906,7 +1906,7 @@
 "write":true
 },
 {
-"pid":"0x22E9",
+"key":"co1.min_ch_temp_for_pump",
 "name":"Ogrzewanie 1: MIN temperatura CO pomp",
 "unit":"°C",
 "level_min":1,
@@ -1920,7 +1920,7 @@
 "write":true
 },
 {
-"pid":"0x22EA",
+"key":"co2.min_ch_temp_for_pump",
 "name":"Ogrzewanie 2: MIN temperatura CO pomp",
 "unit":"°C",
 "level_min":1,
@@ -1934,7 +1934,7 @@
 "write":true
 },
 {
-"pid":"0x22EB",
+"key":"co3.min_ch_temp_for_pump",
 "name":"Ogrzewanie 3: MIN temperatura CO pomp",
 "unit":"°C",
 "level_min":1,
@@ -1948,7 +1948,7 @@
 "write":true
 },
 {
-"pid":"0x22EC",
+"key":"co4.min_ch_temp_for_pump",
 "name":"Ogrzewanie 4: MIN temperatura CO pomp",
 "unit":"°C",
 "level_min":1,
@@ -1962,7 +1962,7 @@
 "write":true
 },
 {
-"pid":"0x22F1",
+"key":"co1.permanent_pump",
 "name":"Ogrzewanie 1: Stała pompa",
 "unit":null,
 "level_min":1,
@@ -1976,7 +1976,7 @@
 "write":true
 },
 {
-"pid":"0x22F2",
+"key":"co2.permanent_pump",
 "name":"Ogrzewanie 2: Stała pompa",
 "unit":null,
 "level_min":1,
@@ -1990,7 +1990,7 @@
 "write":true
 },
 {
-"pid":"0x22F3",
+"key":"co3.permanent_pump",
 "name":"Ogrzewanie 3: Stała pompa",
 "unit":null,
 "level_min":1,
@@ -2004,7 +2004,7 @@
 "write":true
 },
 {
-"pid":"0x22F4",
+"key":"co4.permanent_pump",
 "name":"Ogrzewanie 4: Stała pompa",
 "unit":null,
 "level_min":1,
@@ -2018,7 +2018,7 @@
 "write":true
 },
 {
-"pid":"0x22F5",
+"key":"co1.needed_temp",
 "name":"CH needed temp. [C]",
 "unit":null,
 "level_min":0,
@@ -2027,7 +2027,7 @@
 "write":false
 },
 {
-"pid":"0x22F6",
+"key":"co2.needed_temp",
 "name":"CH needed temp. [C]",
 "unit":null,
 "level_min":0,
@@ -2036,7 +2036,7 @@
 "write":false
 },
 {
-"pid":"0x22F7",
+"key":"co3.needed_temp",
 "name":"CH needed temp. [C]",
 "unit":null,
 "level_min":0,
@@ -2045,7 +2045,7 @@
 "write":false
 },
 {
-"pid":"0x22F8",
+"key":"co4.needed_temp",
 "name":"CH needed temp. [C]",
 "unit":null,
 "level_min":0,
@@ -2054,7 +2054,7 @@
 "write":false
 },
 {
-"pid":"0x22F9",
+"key":"co1.tch_lowering_for_energy_consumption_reduction",
 "name":"Ogrzewanie 1: Obniżenie Tco dla ochrony powrotu",
 "unit":null,
 "level_min":1,
@@ -2068,7 +2068,7 @@
 "write":true
 },
 {
-"pid":"0x22FA",
+"key":"co2.tch_lowering_for_energy_consumption_reduction",
 "name":"Ogrzewanie 2: Obniżenie Tco dla ochrony powrotu",
 "unit":null,
 "level_min":1,
@@ -2082,7 +2082,7 @@
 "write":true
 },
 {
-"pid":"0x22FB",
+"key":"co3.tch_lowering_for_energy_consumption_reduction",
 "name":"Ogrzewanie 3: Obniżenie Tco dla ochrony powrotu",
 "unit":null,
 "level_min":1,
@@ -2096,7 +2096,7 @@
 "write":true
 },
 {
-"pid":"0x22FC",
+"key":"co4.tch_lowering_for_energy_consumption_reduction",
 "name":"Ogrzewanie 4: Obniżenie Tco dla ochrony powrotu",
 "unit":null,
 "level_min":1,
@@ -2110,7 +2110,7 @@
 "write":true
 },
 {
-"pid":"0x22FD",
+"key":"co1.status",
 "name":"CH status",
 "unit":null,
 "level_min":0,
@@ -2119,7 +2119,7 @@
 "write":false
 },
 {
-"pid":"0x22FE",
+"key":"co2.status",
 "name":"CH status",
 "unit":null,
 "level_min":0,
@@ -2128,7 +2128,7 @@
 "write":false
 },
 {
-"pid":"0x22FF",
+"key":"co3.status",
 "name":"CH status",
 "unit":null,
 "level_min":0,
@@ -2137,7 +2137,7 @@
 "write":false
 },
 {
-"pid":"0x2300",
+"key":"co4.status",
 "name":"CH status",
 "unit":null,
 "level_min":0,
@@ -2146,7 +2146,7 @@
 "write":false
 },
 {
-"pid":"0x2315",
+"key":"co1.automatic_summer_recognition",
 "name":"Ogrzewanie 1: Automatyczny tryb lato",
 "unit":null,
 "level_min":0,
@@ -2160,7 +2160,7 @@
 "write":true
 },
 {
-"pid":"0x2316",
+"key":"co2.automatic_summer_recognition",
 "name":"Ogrzewanie 2: Automatyczny tryb lato",
 "unit":null,
 "level_min":0,
@@ -2174,7 +2174,7 @@
 "write":true
 },
 {
-"pid":"0x2317",
+"key":"co3.automatic_summer_recognition",
 "name":"Ogrzewanie 3: Automatyczny tryb lato",
 "unit":null,
 "level_min":0,
@@ -2188,7 +2188,7 @@
 "write":true
 },
 {
-"pid":"0x2318",
+"key":"co4.automatic_summer_recognition",
 "name":"Ogrzewanie 4: Automatyczny tryb lato",
 "unit":null,
 "level_min":0,
@@ -2202,7 +2202,7 @@
 "write":true
 },
 {
-"pid":"0x2999",
+"key":"palnik.max_continuous_work_time",
 "name":"Odstęp czyszczenia",
 "unit":"h",
 "level_min":1,
@@ -2216,7 +2216,7 @@
 "write":true
 },
 {
-"pid":"0x299A",
+"key":"palnik.incandescing_fuel",
 "name":"Rozżarzanie paliwo",
 "unit":"%",
 "level_min":1,
@@ -2230,7 +2230,7 @@
 "write":true
 },
 {
-"pid":"0x299B",
+"key":"bufor.source_temperature_increase",
 "name":"Zwiększenie temperatury źródła",
 "unit":"°C",
 "level_min":1,
@@ -2244,7 +2244,7 @@
 "write":true
 },
 {
-"pid":"0x299C",
+"key":"palnik.blower_rpm",
 "name":"Burner blower RPM",
 "unit":null,
 "level_min":0,
@@ -2253,7 +2253,7 @@
 "write":false
 },
 {
-"pid":"0x299D",
+"key":"konfiguracja.hall_activated",
 "name":"Dmuchawa z HALL",
 "unit":null,
 "level_min":2,
@@ -2267,7 +2267,7 @@
 "write":true
 },
 {
-"pid":"0x299E",
+"key":"konfiguracja.boiler_pump_work_mode",
 "name":"Pompa kotłowa",
 "unit":null,
 "level_min":1,
@@ -2286,7 +2286,7 @@
 "write":true
 },
 {
-"pid":"0x3003",
+"key":"palnik.grate_move_in_modulation",
 "name":"Czas ruchu rusztu",
 "unit":"s",
 "level_min":2,
@@ -2300,7 +2300,7 @@
 "write":true
 },
 {
-"pid":"0x300C",
+"key":"palnik.blower_power_in_burning_off",
 "name":"Moc dmuchawy wygaszanie",
 "unit":"%",
 "level_min":1,
@@ -2314,7 +2314,7 @@
 "write":true
 },
 {
-"pid":"0x300D",
+"key":"cwu.priority",
 "name":"Priorytet CWU",
 "unit":null,
 "level_min":0,
@@ -2328,7 +2328,7 @@
 "write":true
 },
 {
-"pid":"0x3011",
+"key":"bufor.burner_pwr_depend_of_buf_energy_level",
 "name":"Stopniowa redukcja mocy",
 "unit":null,
 "level_min":1,
@@ -2342,7 +2342,7 @@
 "write":true
 },
 {
-"pid":"0x3116",
+"key":"solary.delta_on",
 "name":"Delta załączenia",
 "unit":"°C",
 "level_min":0,
@@ -2356,7 +2356,7 @@
 "write":true
 },
 {
-"pid":"0x3117",
+"key":"solary.delta_off",
 "name":"Delta wyłączenia",
 "unit":"°C",
 "level_min":0,
@@ -2370,7 +2370,7 @@
 "write":true
 },
 {
-"pid":"0x3118",
+"key":"solary.liquid_specific_heat",
 "name":"Ciepło właściwe",
 "unit":"kJ/(kg*K)",
 "level_min":1,
@@ -2384,7 +2384,7 @@
 "write":true
 },
 {
-"pid":"0x3119",
+"key":"solary.temperature_water_max",
 "name":"Temperatura maksymalna wody",
 "unit":"°C",
 "level_min":1,
@@ -2398,7 +2398,7 @@
 "write":true
 },
 {
-"pid":"0x311A",
+"key":"solary.temperature_alarm_max",
 "name":"Max temp kolektora (alarmowa)",
 "unit":"°C",
 "level_min":1,
@@ -2412,7 +2412,7 @@
 "write":true
 },
 {
-"pid":"0x311B",
+"key":"solary.temperature_alarm_min",
 "name":"Min temp kolektora (alarmowa)",
 "unit":"°C",
 "level_min":1,
@@ -2426,7 +2426,7 @@
 "write":true
 },
 {
-"pid":"0x311C",
+"key":"solary.pump_state",
 "name":"Solar pump state",
 "unit":null,
 "level_min":0,
@@ -2435,7 +2435,7 @@
 "write":false
 },
 {
-"pid":"0x3120",
+"key":"solary.status",
 "name":"Solar status",
 "unit":null,
 "level_min":0,
@@ -2444,7 +2444,7 @@
 "write":false
 },
 {
-"pid":"0x3129",
+"key":"kociol.min_hydraulic_pressure",
 "name":"Ciśnienie min.",
 "unit":"bar",
 "level_min":1,
@@ -2458,7 +2458,7 @@
 "write":true
 },
 {
-"pid":"0x312A",
+"key":"kociol.max_hydraulic_pressure",
 "name":"Ciśnienie max.",
 "unit":"bar",
 "level_min":1,
@@ -2472,7 +2472,7 @@
 "write":true
 },
 {
-"pid":"0x3170",
+"key":"bufor.pump_delta_min_temperature",
 "name":"Delta załączenia pompy",
 "unit":"°C",
 "level_min":1,
@@ -2486,7 +2486,7 @@
 "write":true
 },
 {
-"pid":"0x3333",
+"key":"kociol.pressure",
 "name":"Boiler pressure[mbar]",
 "unit":null,
 "level_min":0,
@@ -2495,7 +2495,7 @@
 "write":false
 },
 {
-"pid":"0x3500",
+"key":"konfiguracja.main_module_type",
 "name":"Główny moduł IO",
 "unit":null,
 "level_min":1,
@@ -2513,7 +2513,7 @@
 "write":true
 },
 {
-"pid":"0x3501",
+"key":"konfiguracja.autoconfig_activation",
 "name":"Autokonfiguracja",
 "unit":null,
 "level_min":1,
@@ -2531,7 +2531,7 @@
 "write":true
 },
 {
-"pid":"0x3502",
+"key":"konfiguracja.ch_expansion_module_type",
 "name":"Moduł rozrzerzający obwody CO",
 "unit":null,
 "level_min":1,
@@ -2549,7 +2549,7 @@
 "write":true
 },
 {
-"pid":"0x3505",
+"key":"konfiguracja.outside_temperature_sensor_configuration",
 "name":"Czujnik temperatury zewnętrznej",
 "unit":null,
 "level_min":1,
@@ -2568,7 +2568,7 @@
 "write":true
 },
 {
-"pid":"0x3507",
+"key":"statystyki.total_fuel_counter_kg",
 "name":"Całkowite zużycie paliwa",
 "unit":"kg",
 "level_min":0,
@@ -2582,7 +2582,7 @@
 "write":true
 },
 {
-"pid":"0x3508",
+"key":"kociol.silence_hours_from",
 "name":"Cisza nocna od",
 "unit":null,
 "level_min":1,
@@ -2596,7 +2596,7 @@
 "write":true
 },
 {
-"pid":"0x3509",
+"key":"kociol.silence_hours_to",
 "name":"Cisza nocna do",
 "unit":null,
 "level_min":1,
@@ -2610,7 +2610,7 @@
 "write":true
 },
 {
-"pid":"0x350A",
+"key":"konfiguracja.return_to_boiler_temperature_sensor",
 "name":"Czujnik powrotu do kotła",
 "unit":null,
 "level_min":1,
@@ -2628,7 +2628,7 @@
 "write":true
 },
 {
-"pid":"0x350B",
+"key":"konfiguracja.profile_number",
 "name":"Numer profilu",
 "unit":null,
 "level_min":1,
@@ -2647,7 +2647,7 @@
 "write":true
 },
 {
-"pid":"0x350C",
+"key":"konfiguracja.is_this_device_cascade_master",
 "name":"Kaskada master",
 "unit":null,
 "level_min":1,
@@ -2665,7 +2665,7 @@
 "write":true
 },
 {
-"pid":"0x350D",
+"key":"konfiguracja.pressure_sensor",
 "name":"Czujnik ciśnienia",
 "unit":null,
 "level_min":1,
@@ -2683,7 +2683,7 @@
 "write":true
 },
 {
-"pid":"0x3511",
+"key":"kaskada.master_power_level",
 "name":"Master stopień mocy",
 "unit":null,
 "level_min":0,
@@ -2703,7 +2703,7 @@
 "write":true
 },
 {
-"pid":"0x3512",
+"key":"kaskada.slave_1_power_level",
 "name":"Slave 1 stopień mocy",
 "unit":null,
 "level_min":0,
@@ -2723,7 +2723,7 @@
 "write":true
 },
 {
-"pid":"0x3513",
+"key":"kaskada.slave_2_power_level",
 "name":"Slave 2 stopień mocy",
 "unit":null,
 "level_min":0,
@@ -2743,7 +2743,7 @@
 "write":true
 },
 {
-"pid":"0x3514",
+"key":"kaskada.slave_3_power_level",
 "name":"Slave 3 stopień mocy",
 "unit":null,
 "level_min":0,
@@ -2763,7 +2763,7 @@
 "write":true
 },
 {
-"pid":"0x3515",
+"key":"kaskada.minimal_energy",
 "name":"Próg zwiększania stopnia mocy",
 "unit":"%",
 "level_min":0,
@@ -2777,7 +2777,7 @@
 "write":true
 },
 {
-"pid":"0x3516",
+"key":"kaskada.maximal_energy",
 "name":"Próg zmniejszania stopnia mocy",
 "unit":"%",
 "level_min":0,
@@ -2791,7 +2791,7 @@
 "write":true
 },
 {
-"pid":"0x3517",
+"key":"kaskada.time_to_inc_power_level",
 "name":"Opóźn. zwiększ. stopnia mocy",
 "unit":"min",
 "level_min":0,
@@ -2805,7 +2805,7 @@
 "write":true
 },
 {
-"pid":"0x3518",
+"key":"kaskada.time_to_dec_power_level",
 "name":"Opóźn. zmniejsz. stopnia mocy",
 "unit":"min",
 "level_min":0,
@@ -2819,7 +2819,7 @@
 "write":true
 },
 {
-"pid":"0x351A",
+"key":"kaskada.slaves_number",
 "name":"Liczba kotłów slave",
 "unit":null,
 "level_min":0,
@@ -2838,7 +2838,7 @@
 "write":true
 },
 {
-"pid":"0x3520",
+"key":"magazyn.motor_1_transport_time",
 "name":"Praca silnika transportującego (1)",
 "unit":"s",
 "level_min":0,
@@ -2852,7 +2852,7 @@
 "write":true
 },
 {
-"pid":"0x3521",
+"key":"magazyn.time_to_empty_transport_hose",
 "name":"Pauza silnika transportującego (1)",
 "unit":"s",
 "level_min":0,
@@ -2866,7 +2866,7 @@
 "write":true
 },
 {
-"pid":"0x3522",
+"key":"magazyn.motor_1_state",
 "name":"External fuel storage motor 1 state",
 "unit":null,
 "level_min":0,
@@ -2875,7 +2875,7 @@
 "write":false
 },
 {
-"pid":"0x3523",
+"key":"magazyn.motor_2_state",
 "name":"External fuel storage motor 2 state",
 "unit":null,
 "level_min":0,
@@ -2884,7 +2884,7 @@
 "write":false
 },
 {
-"pid":"0x3524",
+"key":"magazyn.level_sens_state",
 "name":"External fuel storage level sens. state",
 "unit":null,
 "level_min":0,
@@ -2893,7 +2893,7 @@
 "write":false
 },
 {
-"pid":"0x3525",
+"key":"konfiguracja.additional_fuel_storage",
 "name":"Dodatkowy magazyn paliwa",
 "unit":null,
 "level_min":1,
@@ -2911,7 +2911,7 @@
 "write":true
 },
 {
-"pid":"0x3526",
+"key":"magazyn.motor_1_overrun_time",
 "name":"Wybieg silnika transportującego (1)",
 "unit":"s",
 "level_min":1,
@@ -2925,7 +2925,7 @@
 "write":true
 },
 {
-"pid":"0x3527",
+"key":"magazyn.feeder_work_time",
 "name":"Praca silnika podajnika (2)",
 "unit":"s",
 "level_min":0,
@@ -2939,7 +2939,7 @@
 "write":true
 },
 {
-"pid":"0x3528",
+"key":"magazyn.feeder_pause_time",
 "name":"Pauza silnika podajnika (2)",
 "unit":"s",
 "level_min":0,
@@ -2953,7 +2953,7 @@
 "write":true
 },
 {
-"pid":"0x3529",
+"key":"magazyn.reserve_sensor",
 "name":"Czujnik rezerwy paliwa",
 "unit":null,
 "level_min":1,
@@ -2967,7 +2967,7 @@
 "write":true
 },
 {
-"pid":"0x352B",
+"key":"magazyn.max_cycles_no",
 "name":"Maksymalna liczba cykli",
 "unit":null,
 "level_min":1,
@@ -2981,7 +2981,7 @@
 "write":true
 },
 {
-"pid":"0x3600",
+"key":"konfiguracja.tank_capacity",
 "name":"Pojemność zbiornika paliwa",
 "unit":"kg",
 "level_min":1,
@@ -2995,7 +2995,7 @@
 "write":true
 },
 {
-"pid":"0x3601",
+"key":"statystyki.how_much_fuel_left_in_tank",
 "name":"Paliwo w zasobniku",
 "unit":"kg",
 "level_min":0,
@@ -3004,7 +3004,7 @@
 "write":false
 },
 {
-"pid":"0x3603",
+"key":"konfiguracja.fuel_reserve",
 "name":"Rezerwa zbiornika paliwa",
 "unit":"kg",
 "level_min":0,
@@ -3018,7 +3018,7 @@
 "write":true
 },
 {
-"pid":"0x3604",
+"key":"kociol.fuel_reserve_stop",
 "name":"Rezerwa paliwa stop",
 "unit":"kg",
 "level_min":1,
@@ -3032,7 +3032,7 @@
 "write":true
 },
 {
-"pid":"0x3605",
+"key":"palnik.lambda_oxygen_control",
 "name":"Sterowanie Lambda",
 "unit":null,
 "level_min":1,
@@ -3046,7 +3046,7 @@
 "write":true
 },
 {
-"pid":"0x3606",
+"key":"konfiguracja.input_in17_config",
 "name":"Konfiguracja IN17",
 "unit":null,
 "level_min":1,
@@ -3065,7 +3065,7 @@
 "write":true
 },
 {
-"pid":"0x3608",
+"key":"statystyki.ignition_cnt",
 "name":"Licznik rozpaleń",
 "unit":null,
 "level_min":0,
@@ -3079,7 +3079,7 @@
 "write":false
 },
 {
-"pid":"0x3609",
+"key":"statystyki.avg_ignition_time",
 "name":"Średni czas rozpalania",
 "unit":"s",
 "level_min":0,
@@ -3093,7 +3093,7 @@
 "write":false
 },
 {
-"pid":"0x3610",
+"key":"statystyki.avg_burner_power",
 "name":"Średnia moc palnika z 50 godzin",
 "unit":"%",
 "level_min":0,
@@ -3107,7 +3107,7 @@
 "write":false
 },
 {
-"pid":"0x3611",
+"key":"statystyki.feeder_1_total_work_time",
 "name":"Czas pracy podajnika 1",
 "unit":"h",
 "level_min":0,
@@ -3121,7 +3121,7 @@
 "write":false
 },
 {
-"pid":"0x3612",
+"key":"statystyki.feeder_2_total_work_time",
 "name":"Czas pracy podajnika 2",
 "unit":"h",
 "level_min":0,
@@ -3135,7 +3135,7 @@
 "write":false
 },
 {
-"pid":"0x3613",
+"key":"statystyki.average_oxygen_for_30pct_pwr",
 "name":"Średni tlen dla mocy 30%",
 "unit":"%",
 "level_min":0,
@@ -3146,11 +3146,10 @@
 "min":0.0,
 "max":255.0,
 "step":1.0,
-"write":false,
-"factor":0.1
+"write":false
 },
 {
-"pid":"0x3614",
+"key":"statystyki.average_oxygen_for_50pct_pwr",
 "name":"Średni tlen dla mocy 50%",
 "unit":"%",
 "level_min":0,
@@ -3161,11 +3160,10 @@
 "min":0.0,
 "max":255.0,
 "step":1.0,
-"write":false,
-"factor":0.1
+"write":false
 },
 {
-"pid":"0x3615",
+"key":"statystyki.average_oxygen_for_70pct_pwr",
 "name":"Średni tlen dla mocy 70%",
 "unit":"%",
 "level_min":0,
@@ -3176,11 +3174,10 @@
 "min":0.0,
 "max":255.0,
 "step":1.0,
-"write":false,
-"factor":0.1
+"write":false
 },
 {
-"pid":"0x3616",
+"key":"statystyki.average_oxygen_for_90pct_pwr",
 "name":"Średni tlen dla mocy 90%",
 "unit":"%",
 "level_min":0,
@@ -3191,11 +3188,10 @@
 "min":0.0,
 "max":255.0,
 "step":1.0,
-"write":false,
-"factor":0.1
+"write":false
 },
 {
-"pid":"0x3618",
+"key":"statystyki.exchanger_cleaning_count",
 "name":"Liczba czyszczeń wymiennika",
 "unit":null,
 "level_min":0,
@@ -3209,7 +3205,7 @@
 "write":false
 },
 {
-"pid":"0x3619",
+"key":"statystyki.boiler_overheat_count",
 "name":"Liczba przegrzań kotła",
 "unit":null,
 "level_min":0,
@@ -3223,7 +3219,7 @@
 "write":false
 },
 {
-"pid":"0x3628",
+"key":"statystyki.total_energy_produced",
 "name":"Statistics - total energy produced [kWh]",
 "unit":null,
 "level_min":0,
@@ -3232,7 +3228,7 @@
 "write":false
 },
 {
-"pid":"0x3629",
+"key":"konfiguracja.energy_meter_type",
 "name":"Pomiar energii",
 "unit":null,
 "level_min":1,
@@ -3251,7 +3247,7 @@
 "write":true
 },
 {
-"pid":"0x362A",
+"key":"statystyki.reset_count",
 "name":"Liczba zaników zasilania",
 "unit":null,
 "level_min":0,
@@ -3265,7 +3261,7 @@
 "write":false
 },
 {
-"pid":"0x3700",
+"key":"palnik.storage_feeder_period",
 "name":"Okres podajnika zasobnika",
 "unit":"s",
 "level_min":2,
@@ -3279,7 +3275,7 @@
 "write":true
 },
 {
-"pid":"0x3704",
+"key":"palnik.blower_power_in_incandescing",
 "name":"Moc dmuchawy rozżarzanie",
 "unit":"%",
 "level_min":1,
@@ -3293,7 +3289,7 @@
 "write":true
 },
 {
-"pid":"0x3706",
+"key":"palnik.current_burner_power",
 "name":"Current burner power [dkW]",
 "unit":null,
 "level_min":0,
@@ -3302,7 +3298,7 @@
 "write":false
 },
 {
-"pid":"0x3708",
+"key":"kociol.pump_overrun",
 "name":"Wybieg pompy",
 "unit":"min",
 "level_min":1,
@@ -3316,7 +3312,7 @@
 "write":true
 },
 {
-"pid":"0x370A",
+"key":"kociol.image_selector",
 "name":"Boiler image selector",
 "unit":null,
 "level_min":0,
@@ -3325,7 +3321,7 @@
 "write":false
 },
 {
-"pid":"0x370B",
+"key":"palnik.feeder_pct_of_stor_feeder",
 "name":"Pod. palnika",
 "unit":"% pod. zasobnika",
 "level_min":2,
@@ -3339,7 +3335,7 @@
 "write":true
 },
 {
-"pid":"0x3710",
+"key":"palnik.fuel_consumption",
 "name":"Fuel consumption [Dkg/h]",
 "unit":null,
 "level_min":0,
@@ -3348,7 +3344,7 @@
 "write":false
 },
 {
-"pid":"0x3711",
+"key":"palnik.time_to_grate_cleaning",
 "name":"Time to grate cleaning [min]",
 "unit":null,
 "level_min":0,
@@ -3357,7 +3353,7 @@
 "write":false
 },
 {
-"pid":"0x3715",
+"key":"palnik.pause_time",
 "name":"Czas pauzy",
 "unit":"min",
 "level_min":1,
@@ -3371,7 +3367,7 @@
 "write":true
 },
 {
-"pid":"0x3716",
+"key":"palnik.pause_power",
 "name":"Moc w pauzie",
 "unit":"%",
 "level_min":1,
@@ -3385,7 +3381,7 @@
 "write":true
 },
 {
-"pid":"0x3717",
+"key":"palnik.pause_blower_power",
 "name":"Dmuchawa w pauzie",
 "unit":"%",
 "level_min":1,
@@ -3399,7 +3395,7 @@
 "write":true
 },
 {
-"pid":"0x3720",
+"key":"konfiguracja.outside_temp_averaging_period",
 "name":"Uśrednianie temp. zewnętrznej",
 "unit":"h",
 "level_min":0,
@@ -3413,7 +3409,7 @@
 "write":true
 },
 {
-"pid":"0x3721",
+"key":"konfiguracja.outside_temperature_averaged",
 "name":"Outside temperature averaged",
 "unit":null,
 "level_min":0,
@@ -3422,7 +3418,7 @@
 "write":false
 },
 {
-"pid":"0x3722",
+"key":"konfiguracja.start_settings_recovery",
 "name":"Kopiuj nastawy z innego sterownika",
 "unit":null,
 "level_min":1,
@@ -3440,7 +3436,7 @@
 "write":true
 },
 {
-"pid":"0x3729",
+"key":"system.is_summer_time",
 "name":"Is summer time",
 "unit":null,
 "level_min":0,
@@ -3449,7 +3445,7 @@
 "write":false
 },
 {
-"pid":"0x372A",
+"key":"konfiguracja.summer_time_threshold_temp",
 "name":"Temperatura przełączenia na lato",
 "unit":"C",
 "level_min":0,
@@ -3463,7 +3459,7 @@
 "write":true
 },
 {
-"pid":"0x372F",
+"key":"konfiguracja.is_automatic_time_synchronization",
 "name":"Auto synchronizacja zegara",
 "unit":null,
 "level_min":0,
@@ -3481,7 +3477,7 @@
 "write":true
 },
 {
-"pid":"0x3747",
+"key":"konfiguracja.outside_calibration",
 "name":"Kalibracja czujnika zew.",
 "unit":"°C",
 "level_min":0,
@@ -3495,7 +3491,7 @@
 "write":true
 },
 {
-"pid":"0x3749",
+"key":"cwu.circular_pump_state",
 "name":"Hot water circular pump state",
 "unit":null,
 "level_min":0,
@@ -3504,7 +3500,7 @@
 "write":false
 },
 {
-"pid":"0x374B",
+"key":"cwu.circular_pump_work_time",
 "name":"Cyrkulacja praca",
 "unit":"min",
 "level_min":0,
@@ -3518,7 +3514,7 @@
 "write":true
 },
 {
-"pid":"0x374C",
+"key":"cwu.circular_pump_pause_time",
 "name":"Cyrkulacja pauza",
 "unit":"min",
 "level_min":0,
@@ -3532,7 +3528,7 @@
 "write":true
 },
 {
-"pid":"0x4000",
+"key":"kociol.return_temp",
 "name":"Boiler return temp [dC]",
 "unit":null,
 "level_min":0,
@@ -3541,7 +3537,7 @@
 "write":false
 },
 {
-"pid":"0x4001",
+"key":"co1.temp_measured",
 "name":"CH temp measured",
 "unit":null,
 "level_min":0,
@@ -3550,7 +3546,7 @@
 "write":false
 },
 {
-"pid":"0x4002",
+"key":"co2.temp_measured",
 "name":"CH temp measured",
 "unit":null,
 "level_min":0,
@@ -3559,7 +3555,7 @@
 "write":false
 },
 {
-"pid":"0x4003",
+"key":"co3.temp_measured",
 "name":"CH temp measured",
 "unit":null,
 "level_min":0,
@@ -3568,7 +3564,7 @@
 "write":false
 },
 {
-"pid":"0x4004",
+"key":"co4.temp_measured",
 "name":"CH temp measured",
 "unit":null,
 "level_min":0,
@@ -3577,7 +3573,7 @@
 "write":false
 },
 {
-"pid":"0x4005",
+"key":"palnik.power",
 "name":"Burner power [%]",
 "unit":null,
 "level_min":0,
@@ -3586,7 +3582,7 @@
 "write":false
 },
 {
-"pid":"0x400C",
+"key":"co1.temp_for_m10c",
 "name":"Ogrzewanie 1: Temperatura CO dla -10°C",
 "unit":"°C",
 "level_min":0,
@@ -3600,7 +3596,7 @@
 "write":true
 },
 {
-"pid":"0x400D",
+"key":"co2.temp_for_m10c",
 "name":"Ogrzewanie 2: Temperatura CO dla -10°C",
 "unit":"°C",
 "level_min":0,
@@ -3614,7 +3610,7 @@
 "write":true
 },
 {
-"pid":"0x400E",
+"key":"co3.temp_for_m10c",
 "name":"Ogrzewanie 3: Temperatura CO dla -10°C",
 "unit":"°C",
 "level_min":0,
@@ -3628,7 +3624,7 @@
 "write":true
 },
 {
-"pid":"0x400F",
+"key":"co4.temp_for_m10c",
 "name":"Ogrzewanie 4: Temperatura CO dla -10°C",
 "unit":"°C",
 "level_min":0,
@@ -3642,7 +3638,7 @@
 "write":true
 },
 {
-"pid":"0x404E",
+"key":"konfiguracja.request_reset_alarm_memory",
 "name":"Wyczyść alarmy",
 "unit":null,
 "level_min":2,

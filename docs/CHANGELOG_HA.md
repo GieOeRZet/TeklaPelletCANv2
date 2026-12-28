@@ -2,6 +2,17 @@
 
 Osobna linia wersji (plik `versions/ha`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.59 — parametry pod nazwami zamiast numerów
+
+**Przed aktualizacją zrób kopię zapasową HA.** Po aktualizacji potrzebny restart HA. Powrót do 0.5.58 lub starszej jest możliwy tylko z kopii zapasowej: starsza integracja nie uruchomi przeniesionej konfiguracji (encji ani historii nie usunie).
+
+- Encje, opcje i zapytania do modułu używają nazw parametrów (np. `kociol.temp`) zamiast numerów rejestrów. Istniejące encje są przenoszone przy pierwszym starcie: `entity_id`, nazwy, historia, automatyzacje i wybór parametrów zostają.
+- Nazw używa moduł z firmware 0.5.55 lub nowszym o tej samej wersji słownika; ze starszym integracja działa po staremu i sama się przełącza po jego aktualizacji.
+- Encje mają atrybut `klucz` (nazwa parametru) zamiast `pid`. Automatyzacje czytające atrybut `pid` trzeba poprawić.
+- Usługa `pelletcan.probe` ma pole `keys` (nazwy); dawne `pids` nadal działa.
+- „Kocioł (CAN)” i obie encje wersji nie są już przy każdym starcie usuwane i tworzone od nowa.
+- Karty bez zmian.
+
 ## 0.5.58 — karta Modern: bezpieczny harmonogram i okno „Główny moduł IO”
 
 Po aktualizacji potrzebny restart HA i odświeżenie strony (Ctrl+F5).

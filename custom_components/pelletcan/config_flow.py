@@ -10,7 +10,7 @@ from homeassistant.helpers.selector import (NumberSelector, NumberSelectorConfig
 
 from .api import TeklaApi, TeklaError
 from .catalog import CATALOG as _CAT
-from .const import API_VERSION, CONF_ID, CONF_OTA_PW, CONF_PIDS, CONF_SCAN, CONF_TOKEN, CONF_WRITE, DEFAULT_SCAN, DOMAIN
+from .const import API_VERSION, CONF_ID, CONF_OTA_PW, CONF_KEYS, CONF_SCAN, CONF_TOKEN, CONF_WRITE, DEFAULT_SCAN, DOMAIN, ENTRY_VERSION
 
 CATALOG = list(_CAT.values())
 PW = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
@@ -23,9 +23,9 @@ def _entity_field(cur: list[str]) -> dict:
     for e in CATALOG:      # etykieta bez numeru rejestru; powtarzajace sie nazwy dostaja kolejny numer
         lab = e["name"] + (f" [{e['unit']}]" if e.get("unit") else "")
         seen[lab] = seen.get(lab, 0) + 1
-        opts.append({"value": e["pid"], "label": lab if seen[lab] == 1 else f"{lab} #{seen[lab]}"})
+        opts.append({"value": e["key"], "label": lab if seen[lab] == 1 else f"{lab} #{seen[lab]}"})
     valid = {o["value"] for o in opts}
-    return {vol.Optional(CONF_PIDS, default=[p for p in cur if p in valid]): SelectSelector(SelectSelectorConfig(options=opts, multiple=True, mode=SelectSelectorMode.DROPDOWN))}
+    return {vol.Optional(CONF_KEYS, default=[p for p in cur if p in valid]): SelectSelector(SelectSelectorConfig(options=opts, multiple=True, mode=SelectSelectorMode.DROPDOWN))}
 
 
 def _dev_name(ident: dict) -> str:
@@ -34,12 +34,12 @@ def _dev_name(ident: dict) -> str:
     return "PelletCAN" if n in ("", "TeklaPellet") else n
 
 
-def _clean(pids) -> list[str]:
-    return [p for p in (pids or []) if p in _CAT]
+def _clean(keys) -> list[str]:
+    return [p for p in (keys or []) if p in _CAT]
 
 
 class TeklaFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    VERSION = 1
+    VERSION = ENTRY_VERSION
 
     def __init__(self) -> None:
         self._host = ""
@@ -47,7 +47,7 @@ class TeklaFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self._reauth = None
         self._pending: dict[str, Any] = {}
         self._rec = False
-        self._rec_pids: list[str] = []
+        self._rec_keys: list[str] = []
 
     async def _identify(self, host: str) -> str | None:
         api = TeklaApi(async_get_clientsession(self.hass), host)
@@ -96,13 +96,13 @@ class TeklaFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 errors["base"] = {"bad_password": "invalid_auth", "locked": "locked", "too_many_clients": "too_many_clients"}.get(e.code, "cannot_connect")
             else:
                 if self._reauth is not None:
-                    extra = {"options": {**self._reauth.options, CONF_PIDS: self._rec_pids}} if self._rec else {}
+                    extra = {"options": {**self._reauth.options, CONF_KEYS: self._rec_keys}} if self._rec else {}
                     return self.async_update_reload_and_abort(self._reauth, data={**self._reauth.data, CONF_TOKEN: j["token"], CONF_WRITE: want_write}, **extra)
                 data = {"host": self._host, CONF_TOKEN: j["token"], CONF_ID: self._ident["id"], CONF_WRITE: want_write}   # dopiero tu: przy ponownym parowaniu _ident bywa pusty (modul chwilowo offline na starcie okna)
                 if self._reauth is None and not self._rec:
                     self._pending = data
                     return await self.async_step_entities()
-                return self.async_create_entry(title=_dev_name(self._ident), data=data, options={CONF_PIDS: [], CONF_SCAN: DEFAULT_SCAN})
+                return self.async_create_entry(title=_dev_name(self._ident), data=data, options={CONF_KEYS: [], CONF_SCAN: DEFAULT_SCAN})
         dflt = "write" if self._reauth is not None and self._reauth.data.get(CONF_WRITE) else "read"   # ponowne parowanie nie obniza po cichu uprawnienia
         schema = vol.Schema({vol.Required("password"): PW, vol.Required("access", default=dflt): SelectSelector(SelectSelectorConfig(options=["read", "write"], mode=SelectSelectorMode.DROPDOWN, translation_key="access"))})
         return self.async_show_form(step_id="pair", data_schema=schema, errors=errors,
@@ -111,7 +111,7 @@ class TeklaFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_entities(self, user_input=None):
         """Wybor encji przy dodawaniu modulu (mozna pominac i wybrac pozniej w Opcjach / Rekonfiguruj)."""
         if user_input is not None:
-            return self.async_create_entry(title=_dev_name(self._ident), data=self._pending, options={CONF_PIDS: _clean(user_input.get(CONF_PIDS)), CONF_SCAN: DEFAULT_SCAN})
+            return self.async_create_entry(title=_dev_name(self._ident), data=self._pending, options={CONF_KEYS: _clean(user_input.get(CONF_KEYS)), CONF_SCAN: DEFAULT_SCAN})
         return self.async_show_form(step_id="entities", data_schema=vol.Schema(_entity_field([])))
 
     async def async_step_reconfigure(self, user_input=None):
@@ -119,16 +119,16 @@ class TeklaFlow(config_entries.ConfigFlow, domain=DOMAIN):
         entry = self._get_reconfigure_entry()
         self._host = entry.data["host"]
         if user_input is not None:
-            pids = _clean(user_input.get(CONF_PIDS))
+            keys = _clean(user_input.get(CONF_KEYS))
             if user_input.get("change_access"):
                 self._reauth = entry
                 self._rec = True
-                self._rec_pids = pids
+                self._rec_keys = keys
                 if (err := await self._identify(self._host)) is not None:
                     return self.async_abort(reason=err)
                 return await self.async_step_pair()
-            return self.async_update_reload_and_abort(entry, options={**entry.options, CONF_PIDS: pids}, reason="reconfigure_successful")
-        schema = vol.Schema({**_entity_field(list(entry.options.get(CONF_PIDS, []))), vol.Required("change_access", default=False): bool})
+            return self.async_update_reload_and_abort(entry, options={**entry.options, CONF_KEYS: keys}, reason="reconfigure_successful")
+        schema = vol.Schema({**_entity_field(list(entry.options.get(CONF_KEYS, []))), vol.Required("change_access", default=False): bool})
         return self.async_show_form(step_id="reconfigure", data_schema=schema)
 
     async def async_step_reauth(self, entry_data):
@@ -148,10 +148,10 @@ class TeklaOptions(config_entries.OptionsFlow):
     async def async_step_init(self, user_input=None):
         o = self.config_entry.options
         if user_input is not None:
-            return self.async_create_entry(data={**o, CONF_SCAN: int(user_input[CONF_SCAN]), CONF_PIDS: _clean(user_input.get(CONF_PIDS)), CONF_OTA_PW: (user_input.get(CONF_OTA_PW) or "").strip()})
+            return self.async_create_entry(data={**o, CONF_SCAN: int(user_input[CONF_SCAN]), CONF_KEYS: _clean(user_input.get(CONF_KEYS)), CONF_OTA_PW: (user_input.get(CONF_OTA_PW) or "").strip()})
         schema = vol.Schema({
             vol.Required(CONF_SCAN, default=o.get(CONF_SCAN, DEFAULT_SCAN)): NumberSelector(NumberSelectorConfig(min=2, max=60, step=1, unit_of_measurement="s")),
-            **_entity_field(list(o.get(CONF_PIDS, []))),
+            **_entity_field(list(o.get(CONF_KEYS, []))),
             vol.Optional(CONF_OTA_PW, default=o.get(CONF_OTA_PW, "")): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
         })
         return self.async_show_form(step_id="init", data_schema=schema)

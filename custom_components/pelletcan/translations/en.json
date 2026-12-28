@@ -21,14 +21,14 @@
         "title": "Entities",
         "description": "Pick the boiler parameters to expose as Home Assistant entities (you can skip and add them later in Options or Reconfigure). The panel card works regardless of this choice.",
         "data": {
-          "pids": "Parameters as entities"
+          "keys": "Parameters as entities"
         }
       },
       "reconfigure": {
         "title": "Reconfigure",
         "description": "Change the entity selection. Tick \"Change access\" to pair the module again with the device password and switch between read-only and read/write.",
         "data": {
-          "pids": "Parameters as entities",
+          "keys": "Parameters as entities",
           "change_access": "Change access (pair again)"
         }
       }
@@ -57,7 +57,7 @@
         "description": "Data refresh interval and the boiler parameters to expose as entities.",
         "data": {
           "scan_interval": "Data refresh",
-          "pids": "Parameters as entities",
+          "keys": "Parameters as entities",
           "ota_password": "Device password (for firmware updates from HA)"
         },
         "data_description": {

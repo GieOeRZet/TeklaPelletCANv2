@@ -3,30 +3,26 @@ from __future__ import annotations
 
 from homeassistant.components.sensor import SensorEntity, SensorStateClass
 
-from .catalog import CATALOG, NAMES, is_writable
-from .const import CONF_PIDS, DOMAIN
+from .catalog import CATALOG, is_writable
+from .const import CONF_KEYS, DOMAIN
 from .diag_sensor import DiagSensor, DIAG_KEYS, VersionSensor
 from .binary_sensor import alarm_text
-from .entity import TeklaEntity, TeklaPidEntity
+from .entity import TeklaEntity, TeklaParamEntity
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
     c = hass.data[DOMAIN][entry.entry_id]
-    # zapisywalne PID-y (token z zapisem + poziom) tworza number/select/switch zamiast czujnika
+    # zapisywalne parametry (token z zapisem + poziom) tworza number/select/switch zamiast czujnika
     async_add_entities([VersionSensor(c, "fw"), VersionSensor(c, "integration")])   # wersja firmware modulu i integracji
     async_add_entities([LastAlarm(c)])   # ostatni alarm z historii kotla (tekst panelu)
     async_add_entities([DiagSensor(c, k) for k in DIAG_KEYS])   # diagnostyka modulu (domyslnie wylaczone w rejestrze encji)
-    async_add_entities([TeklaSensor(c, p) for p in entry.options.get(CONF_PIDS, []) if p in CATALOG and not is_writable(entry.data, entry.options, p)])
+    async_add_entities([TeklaSensor(c, p) for p in entry.options.get(CONF_KEYS, []) if p in CATALOG and not is_writable(entry.data, entry.options, p)])
 
 
-class TeklaSensor(TeklaPidEntity, SensorEntity):
-    def __init__(self, coordinator, pid: str) -> None:
-        super().__init__(coordinator)
-        e = CATALOG[pid]
-        self._pid = pid
-        self._attr_unique_id = f"{self._dev}_{pid}"
-        self._attr_name = NAMES[pid]
-        self._attr_extra_state_attributes = {"pid": pid}
+class TeklaSensor(TeklaParamEntity, SensorEntity):
+    def __init__(self, coordinator, key: str) -> None:
+        super().__init__(coordinator, key)
+        e = CATALOG[key]
         unit = e.get("unit")
         self._attr_native_unit_of_measurement = unit
         if unit:
@@ -34,13 +30,11 @@ class TeklaSensor(TeklaPidEntity, SensorEntity):
 
     @property
     def native_value(self):
-        v = self.coordinator.values.get(self._pid)
-        f = CATALOG[self._pid].get("factor")
-        return round(v * f, 2) if v is not None and f else v
+        return self.coordinator.values.get(self._key)
 
     @property
     def available(self) -> bool:
-        return super().available and self._pid in self.coordinator.values
+        return super().available and self._key in self.coordinator.values
 
 
 class LastAlarm(TeklaEntity, SensorEntity):

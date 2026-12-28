@@ -60,7 +60,7 @@ Schemat okablowania i montażu sprzętowego nie jest częścią tej dokumentacji
 
 ## Co działa, a co nie
 
-Stan na **2026-12-28**: moduł 0.5.55, integracja HA z kartami 0.5.58, aplikacja 0.5.59. Szczegóły i znane błędy: [AUDYT_3x3_2026-12-28.md](../AUDYT_3x3_2026-12-28.md), [ZNALEZISKA_2026-12-28.md](../ZNALEZISKA_2026-12-28.md).
+Stan na **2026-12-28**: moduł 0.5.55, integracja HA z kartami 0.5.59, aplikacja 0.5.59. Szczegóły i znane błędy: [AUDYT_3x3_2026-12-28.md](../AUDYT_3x3_2026-12-28.md), [ZNALEZISKA_2026-12-28.md](../ZNALEZISKA_2026-12-28.md).
 
 **Sprawdzone na prawdziwym kotle:**
 

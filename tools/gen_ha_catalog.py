@@ -39,12 +39,20 @@ for e in out.values():
     # zapis tylko dla PID-ow zapisywalnych wg modelu (setting/command); liczniki statystyk i inne PID-y 'live' z kind=number na listach panelu daja czujnik, nie encje number (zapis i tak odrzucilby modul: not_writable)
     if (mm['pids'].get(e['pid']) or [0, 0, 'live'])[2] not in ('setting', 'command'): e['write'] = False
     e.setdefault('write', 'kind' in e)
-for pid in ('0x3613', '0x3614', '0x3615', '0x3616'):   # sredni tlen: modul oddaje surowa liczbe, panel pokazuje /10 (list_scales.json 0x11, MEASURED; to samo co DISPLAY_FACTOR w kartach i Androidzie)
-    out[pid]['factor'] = 0.1
-cat = sorted(out.values(), key=lambda e: e['pid'])
+KEYS = json.load(open(R / 'data/keys.json', encoding='utf-8')); KEY = {e['pid']: (k, e) for k, e in KEYS['keys'].items()}
+# Encje i opcje integracji znaja tylko klucze (nazwy). Numery rejestrow zostaja w jednym pliku keymap.json (stary modul, karty do etapu 3, migracja encji) i znikna razem z nim (docs/KLUCZE_ZAMIAST_PID.md, etap 5).
+cat = [{'key': KEY[e['pid']][0], **{k: v for k, v in e.items() if k != 'pid'}} for e in sorted(out.values(), key=lambda e: e['pid'])]   # kolejnosc po PID: od niej zaleza numery przy powtarzajacych sie nazwach encji
+enc = {int(p, 16): round(1 / float(s)) for p, s in re.findall(r'^  \{0x([0-9A-F]{4}), .*?WE_SCALED, ([0-9.e+-]+)f\}', (R / 'esp/components/tekla_core/gen/model_pids.inc').read_text(encoding='utf-8'), re.M)}
+kmap = {}
+for pid, (key, e) in sorted(KEY.items()):
+    d = e['div'] // enc.get(int(pid, 16), 1); assert d * enc.get(int(pid, 16), 1) == e['div'], pid
+    assert d == 1 or not e['writable'], pid   # zapis po numerze i po nazwie: te same jednostki
+    kmap[key] = [pid, d]
 dst = R / 'custom_components/pelletcan/catalog.json'; dst.parent.mkdir(parents=True, exist_ok=True)
-json.dump({'note': 'Generowane przez tools/gen_ha_catalog.py; nazwy wg list panelu (PL).', 'pids': cat}, open(dst, 'w'), ensure_ascii=False, indent=0, separators=(',', ':'))
-print(len(cat), 'PID-ow ->', dst)
+json.dump({'note': 'Generowane przez tools/gen_ha_catalog.py; nazwy wg list panelu (PL).', 'params': cat}, open(dst, 'w', encoding='utf-8'), ensure_ascii=False, indent=0, separators=(',', ':'))
+rows = ',\n'.join('%s:%s' % (json.dumps(k), json.dumps(v, separators=(',', ':'))) for k, v in sorted(kmap.items()))
+(R / 'custom_components/pelletcan/keymap.json').write_text('{"note":"Generowane przez tools/gen_ha_catalog.py. klucz -> [numer rejestru, dzielnik wartosci z /api/params]. Przejsciowe: usuwane razem z obsluga numerow (etap 5).",\n"version":%d,"hash":"%s","keys":{\n%s\n}}\n' % (KEYS['catalog']['version'], KEYS['catalog']['hash'], rows), encoding='utf-8')
+print(len(cat), 'parametrow ->', dst, '| keymap:', len(kmap))
 # kody alarmow -> tekst panelu (PL) dla encji alarmu w integracji HA
 am = json.load(open(R / 'data/device_model.json', encoding='utf-8'))['alarms']['codes']
 json.dump({k: v['panel_text_pl'] for k, v in am.items()}, open(R / 'custom_components/pelletcan/alarm_codes.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0, sort_keys=True)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Test jednostkowy ukrywania nieobecnych PID (docs/HA_ABSENT.md): api.params_ex/state_ex, koordynator, encje, ws read.
+"""Test jednostkowy ukrywania nieobecnych parametrow (docs/HA_ABSENT.md): api.params_ex/state_ex, koordynator, encje, ws read.
 Bez Home Assistant: moduly homeassistant.* sa zastapione atrapami. Uruchomienie: python3 tools/test/ha_absent_test.py"""
 import asyncio, importlib, os, sys, types
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -39,6 +39,7 @@ sys.modules["homeassistant.components.binary_sensor"].BinarySensorEntity = Ent; 
 pkg = types.ModuleType("pelletcan"); pkg.__path__ = [os.path.join(ROOT, "custom_components", "pelletcan")]; sys.modules["pelletcan"] = pkg   # bez wykonywania __init__ (wymaga pelnego HA)
 T = importlib.import_module("pelletcan.api"); C = importlib.import_module("pelletcan.coordinator")
 E = importlib.import_module("pelletcan.entity")
+K = importlib.import_module("pelletcan.keymap").key_of   # test idzie sciezka starego modulu (odpowiedzi po numerach), koordynator trzyma klucze
 fails = 0
 def ok(c, m):
     global fails
@@ -57,38 +58,38 @@ async def main():
     a = Fake()
     # api: starszy modul bez pola -> None; z polem -> znormalizowana lista
     a.resp = {"state": {"ok": True, "v": {"0x2001": 55}}, "params": {"ok": True, "values": {"0x2105": 2}}}
-    ok(await a.state() == {"0x2001": 55.0}, "state() zgodne")
+    ok(await a.state() == {K("0x2001"): 55.0}, "state() pod kluczami")
     ok((await a.state_ex())[1] is None and (await a.params_ex(["0x2105"]))[1] is None, "starszy modul: absent None")
     a.resp["params"] = {"ok": True, "values": {"0x2105": 2}, "absent": ["0x400c"]}
     ok(await a.params(["0x2105", "0x400C"]) == {"0x2105": 2.0}, "params() zgodne (tylko wartosci)")
     vals, ab = await a.params_ex(["0x2105", "0x400C"]); ok(ab == ["0x400C"], f"params_ex absent: {ab}")
     # koordynator
-    entry = types.SimpleNamespace(options={"scan": 5, "pids": ["0x400C", "0x400D"]}, data={"id": "tp"}, title="T")
+    entry = types.SimpleNamespace(options={"scan": 5, "keys": [K("0x400C"), K("0x400D")]}, data={"id": "tp"}, title="T")
     c = C.TeklaCoordinator(None, entry, a)
-    a.resp = {"state": {"ok": True, "v": {"0x2001": 55}, "absent": ["0x3001"]}, "params": {"ok": True, "values": {"0x400D": 1}, "absent": ["0x400C"]}}
+    a.resp = {"state": {"ok": True, "v": {"0x2001": 55}, "absent": ["0x3749"]}, "params": {"ok": True, "values": {"0x400D": 1}, "absent": ["0x400C"]}}
     c.data = await c._async_update_data()
-    ok(c.absent == {"0x3001", "0x400C"}, f"absent po odczycie: {c.absent}")
-    ok(c.values.get("0x400D") == 1 and "0x400C" not in c.values, "wartosci")
+    ok(c.absent_pids == {"0x3749", "0x400C"} and c.absent == {K("0x3749"), K("0x400C")}, f"absent po odczycie: {c.absent}")
+    ok(c.values.get(K("0x400D")) == 1 and K("0x400C") not in c.values, "wartosci")
     # PID odpowiada -> wraca
     a.resp["params"] = {"ok": True, "values": {"0x400D": 1, "0x400C": -3}, "absent": []}; c._n = 0
-    a.resp["state"] = {"ok": True, "v": {"0x2001": 55, "0x3001": 7}, "absent": []}
+    a.resp["state"] = {"ok": True, "v": {"0x2001": 55, "0x3749": 7}, "absent": []}
     c.data = await c._async_update_data(); ok(c.absent == set(), f"po odpowiedzi PID wraca: {c.absent}")
     # PID z wartoscia nigdy nie jest nieobecny, nawet gdy lista go zawiera
-    a.resp["state"] = {"ok": True, "v": {"0x2001": 55}, "absent": ["0x2001"]}; c.data = await c._async_update_data(); ok("0x2001" not in c.absent, "wartosc wygrywa")
+    a.resp["state"] = {"ok": True, "v": {"0x2001": 55}, "absent": ["0x2001"]}; c.data = await c._async_update_data(); ok(K("0x2001") not in c.absent, "wartosc wygrywa")
     # starszy modul: zbior pusty
     a.resp["state"] = {"ok": True, "v": {"0x2001": 55}}; a.resp["params"] = {"ok": True, "values": {}}; c._n = 0; c.data = await c._async_update_data(); ok(c.absent == set(), "starszy modul bez zmian")
     # read_now (karty)
     a.resp["params"] = {"ok": True, "values": {"0x2105": 2}, "absent": ["0x400C"]}
-    ok(await c.read_now(["0x2105", "0x400C"]) == {"0x2105": 2.0} and "0x400C" in c.absent, "read_now zasila absent")
+    ok(await c.read_now(["0x2105", "0x400C"]) == {"0x2105": 2.0} and K("0x400C") in c.absent, "read_now zasila absent")
     a.resp["params"] = {"ok": True, "values": {"0x2105": 2, "0x400C": 5}}   # starszy modul bez pola: bez zmian zbioru... wartosc i tak wygrywa
-    await c.read_now(["0x2105", "0x400C"]); ok("0x400C" not in c.absent, "read_now: wartosc usuwa z absent")
+    await c.read_now(["0x2105", "0x400C"]); ok(K("0x400C") not in c.absent, "read_now: wartosc usuwa z absent")
     a.resp["params"] = {"ok": True, "values": {}, "absent": ["0x400C"]}; await c.read_now(["0x400C"])
-    a.resp["params"] = {"ok": True, "values": {}, "absent": []}; await c.read_now(["0x400C"]); ok("0x400C" not in c.absent, "read_now: pusta lista zeruje (PENDING)")
+    a.resp["params"] = {"ok": True, "values": {}, "absent": []}; await c.read_now(["0x400C"]); ok(K("0x400C") not in c.absent, "read_now: pusta lista zeruje (PENDING)")
     # encje
-    class P(E.TeklaPidEntity):
-        def __init__(self, co, pid): self.coordinator = co; self._pid = pid
-    c._abs_read = {"0x400C"}
-    p = P(c, "0x400C"); ok(p.available is False and "powod" in p.extra_state_attributes and p.extra_state_attributes["pid"] == "0x400C", "encja absent: unavailable + powod")
+    class P(E.TeklaParamEntity):
+        def __init__(self, co, pid): self.coordinator = co; self._key = K(pid)
+    c._abs_read = {K("0x400C")}
+    p = P(c, "0x400C"); ok(p.available is False and "powod" in p.extra_state_attributes and p.extra_state_attributes["klucz"] == K("0x400C"), "encja absent: unavailable + powod")
     q = P(c, "0x2105"); ok(q.available is True and "powod" not in q.extra_state_attributes, "encja obecna: dostepna")
     c._abs_read = set(); ok(P(c, "0x400C").available, "encja wraca")
 asyncio.run(main())
