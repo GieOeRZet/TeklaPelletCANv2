@@ -147,14 +147,14 @@ Przeczytane: `docs/KLUCZE_ZAMIAST_PID.md`, `docs/API_ESP.md` 6a, `custom_compone
 - **Testy (prawdziwy rdzeń HA, CI `ha-tests`):** `ha_stale_test.py` (moduł nowy, ze słownikiem v1 i bez kluczy; zmiana firmware w locie; opcje i zapis), `ha_migracja_test.py` (268 encji z wersji 0.5.58 → nowa → 0.5.58 → nowa: te same encje, wartości i dane dla kart; tryb odczytu i zapisu).
 - **Sprawdzone u właściciela 2026-12-28:** 21 z 21 encji, te same `entity_id`, historia ciągła, bez błędów w logu.
 
-## 11. Etap 3: karty HA (2026-12-28, niewydane)
+## 11. Etap 3: karty HA (2026-12-28, wydane w HA 0.5.60)
 - **Karty classic i modern** używają tylko nazw, w kodzie i w danych (`www/app.json`, `model.json`, `model.min.json`, `rules.json`). Pola `pid`/`pids` w danych zachowały nazwę, ale zawierają klucze. Obwody: `inst(key, n)` zamienia `co1.*` na `co{n}.*`; koniec z dodawaniem do numerów.
 - **Dane** robi `tools/gen_client_data.py` z `ui/gen/` (tam numery zostają jako postać pośrednia do etapu 5); `--check` w CI.
 - **WebSocket HA:** `subscribe` z `names: true`, `read` z `keys`, `write` z `key`. Stare formy z numerami zostają dla kart zapamiętanych przez przeglądarkę; stary moduł obsługuje integracja (`keymap.json`).
 - **Przeliczenia usunięte** (`DISPLAY_FACTOR`, `k` w regułach): wartości po nazwie są w jednostkach z ekranu. Przy okazji znikają dwa błędy: w karcie modern średni tlen w Statystykach był 10 razy za duży, a temperatury solarów 2 i 3 z prawdziwego modułu były pokazywane w dziesiątych stopnia.
 - **Porównanie starych i nowych kart** (tekst i bitmapy, po 30 ekranów na scenariusz, 9 scenariuszy): jedyna różnica to poprawiony średni tlen w karcie modern.
 
-## 12. Etap 4: portal WWW i Android (2026-12-28, niewydane)
+## 12. Etap 4: portal WWW i Android (2026-12-28, wydane w firmware 0.5.56 i Androidzie 0.5.60)
 - **Portal** jest wkompilowany w firmware, więc zawsze zna ten sam słownik co moduł: tylko `/api/v`, `/api/p`, WS z `fmt: keys`, bez obsługi numerów. `tools/build_lite.py` wkłada dane pod nazwami.
 - **Android:** cała aplikacja (ekrany, model, tryb demo, pamięć ostatnich wartości) działa na nazwach. Numery zna tylko `KeyMap` w `Source.kt` (`assets/keymap.json`), dla modułów z inną wersją słownika (firmware do 0.5.54). Wybór: `identity.keys` równe wersji w `keymap.json`, sprawdzane przy połączeniu i po każdej przerwie. Zapamiętane wartości ze starszej aplikacji (po numerach) są pomijane do pierwszego połączenia.
 - **Usunięte przeliczenia:** `DC_PIDS`, `DISPLAY_FACTOR`, tlen / 100. „Brak danych” czujnika (surowo 20022) to po nazwie 2002,2 (`Ui.noSensor`).

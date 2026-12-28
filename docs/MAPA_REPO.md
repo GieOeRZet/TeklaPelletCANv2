@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3540 (dokumentów: 656, pozostałych: 2884).
+Pliki: 3541 (dokumentów: 656, pozostałych: 2885).
 
 ## Dokumenty (.md, .txt)
 
@@ -745,8 +745,8 @@ Pliki: 3540 (dokumentów: 656, pozostałych: 2884).
 | `AUDYT_HA_ESP_2026-12-07.md` | Audyt integracji HA i modułu ESP — 2026-12-07 | 14 KB |
 | `BINARKA_JAK_OTWORZYC.md` | Binarka FW2213TK: jak ją otworzyć (instrukcja minimalna dla agenta) | 2 KB |
 | `CHANGELOG.md` | Changelog - indeks i historia wspolna (do 0.5.47) | 75 KB |
-| `CHANGELOG_ANDROID.md` | Changelog - aplikacja Android (TeklaPelletDROIDv2) | 7 KB |
-| `CHANGELOG_FIRMWARE.md` | Changelog - firmware modulu (TeklaPelletCANv2_flash) | 6 KB |
+| `CHANGELOG_ANDROID.md` | Changelog - aplikacja Android (TeklaPelletDROIDv2) | 8 KB |
+| `CHANGELOG_FIRMWARE.md` | Changelog - firmware modulu (TeklaPelletCANv2_flash) | 7 KB |
 | `CHANGELOG_HA.md` | Changelog - integracja HA i karty (TeklaPelletHA_v2) | 11 KB |
 | `DANE_MODEL_ZMIANY_2026-12-08.md` | Dane modelu: zmiany z RE 2026-12-08 i specyfikacja dla kart oraz Androida | 10 KB |
 | `ENCJE_HA_POKRYCIE.md` | Integracja HA — pokrycie encjami względem panelu Estyma (przegląd 2026-12-03, wersja 0.5.37) | 3 KB |
@@ -979,7 +979,7 @@ Pliki: 3540 (dokumentów: 656, pozostałych: 2884).
 | `analiza/tools/dev-keys` | 2 | 482 B | .pem ×2 |
 | `analiza/ui_model/schema` | 14 | 3 KB | .json ×14 |
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
-| `android/app` | 201 | 1080 KB | .png ×166, .kt ×19, .json ×5, .xml ×4 |
+| `android/app` | 202 | 1107 KB | .png ×166, .kt ×19, .json ×6, .xml ×4 |
 | `android_next` | 6 | 2 KB | (bez) ×2, .kts ×2, .properties ×1, .sh ×1 |
 | `android_next/app` | 38 | 494 KB | .kt ×28, .xml ×7, .kts ×1, .pro ×1 |
 | `archiwum_v1` | 2 | 2 KB | (bez) ×1, .json ×1 |

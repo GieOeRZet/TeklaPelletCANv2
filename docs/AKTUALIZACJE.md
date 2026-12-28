@@ -8,7 +8,7 @@
 ## Powiadomienia
 - **Aplikacja Android**: po starcie (po ok. 6 s) sprawdza GitHub (`releases/latest`) i pyta moduł (`GET /api/update`); jeśli jest nowsza wersja aplikacji lub firmware, pokazuje komunikat. Ekran *Ustawienia → Aktualizacje*: przycisk **Pobierz nową wersję aplikacji** (otwiera APK) i **Zaktualizuj moduł** (telefon pobiera firmware i wgrywa je do modułu; wymaga hasła urządzenia; po 30 s zdrowego startu wersja zostaje, inaczej automatyczny powrót).
 - **Home Assistant**: encja `update` „Firmware modułu” (powiadomienie w interfejsie HA; przycisk *Zainstaluj* przy trybie „odczyt i zapis”).
-- Moduł **nie potrzebuje internetu**: wydania sprawdzają i pobierają HA oraz telefon. Samodzielne pobieranie przez moduł w obecnych wersjach (do 0.5.55) nie działa (`http_-1`, błąd A1 w `AUDYT_3x3_2026-12-28.md`).
+- Moduł **nie potrzebuje internetu**: wydania sprawdzają i pobierają HA oraz telefon. Samodzielne pobieranie przez moduł w obecnych wersjach (do 0.5.56) nie działa (`http_-1`, błąd A1 w `AUDYT_3x3_2026-12-28.md`).
 
 ## Jak zaktualizować moduł
 | Sposób | Kiedy |

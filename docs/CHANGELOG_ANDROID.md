@@ -2,6 +2,12 @@
 
 Osobna linia wersji (plik `versions/android`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.60 — parametry pod nazwami zamiast numerów
+
+- Aplikacja odczytuje i zapisuje parametry kotła po nazwach. Wygląd i obsługa bez zmian.
+- Nazw używa z modułem o firmware 0.5.55 lub nowszym; ze starszym działa po numerach i sama się przełącza po jego aktualizacji.
+- Zaraz po aktualizacji, do pierwszego połączenia z modułem, nie widać ostatnich zapamiętanych wartości. Parowania nie trzeba powtarzać.
+
 ## 0.5.59 — „Wyczyść alarmy” i koniec starych wartości
 
 - „Wyczyść alarmy” zamiast błędnej nazwy „Dmuchawa z HALL”, z pytaniem przed wysłaniem do kotła.
