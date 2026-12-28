@@ -23,7 +23,7 @@ Kocioł na pellet z panelem Estyma igneoTouch (oprogramowanie sterownika **FW221
 
 ## 4. Protokół w skrócie (CAN/SDO)
 - Odczyt PID: ramka `0x604` = `40 idx_lo idx_hi 01 00 00 00 00`; odpowiedź `0x584` (4 bajty danych, pierwsze bajty = wartość; stan wyjścia = młodszy bajt).
-- Zapis: `0x604` = `42 idx_lo idx_hi 01 <u32 LE>`; po zapisie **zawsze odczyt zwrotny** i porównanie. Kodowanie wartości (`plain` itp.) jest w `device_model.pids.items[pid].panel_write` (tylko PID-y z tym polem wolno zapisywać).
+- Zapis: `0x604` = zwykłe SDO wg typu PID: `2F` (u8/s8), `2B` (u16/s16), `23` (u32/s32), dalej `idx_lo idx_hi 01 <wartość LE, reszta zer>`. **Nie używać `42`:** dla sterownika to odczyt, niczego nie zapisuje (`docs/AUDYT_3x3_2026-12-28.md`, NP1). Po zapisie **zawsze odczyt zwrotny** i porównanie. Kodowanie wartości (`plain` itp.) jest w `device_model.pids.items[pid].panel_write` (tylko PID-y z tym polem wolno zapisywać).
 - Skala wyświetlania: `format.scale`; surowa wartość = wyświetlana / skala.
 - Heartbeat/tożsamość węzła ESP: `esp/components/tekla_core/include/tekla/identity.hpp`.
 - Gotowe, przetestowane funkcje: `sdo.hpp`, `guard.hpp` (kto/kiedy może zapisać), `rules.hpp` (reguły stanów, ikon, diod) - testy `esp/components/tekla_core/test/`.

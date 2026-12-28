@@ -737,7 +737,7 @@ Pliki: 3533 (dokumentów: 655, pozostałych: 2878).
 | `ANDROID_HOME_BASELINE.md` | Stan wyjściowy Pulpitu Androida (Modern Glass) — 2026-11-29 | 1 KB |
 | `ANDROID_MODERN_GLASS.md` | Android — Modern Glass / Home | 5 KB |
 | `ANDROID_ZGODNOSC_RE.md` | Aplikacja Android: zgodnosc z panelem Estyma FW2213TK (RE) | 16 KB |
-| `API_ESP.md` | API modułu ESP (REST + WebSocket) - referencja zgodna z kodem | 29 KB |
+| `API_ESP.md` | API modułu ESP (REST + WebSocket) - referencja zgodna z kodem | 30 KB |
 | `AUDYT_3x3_2026-12-28.md` | Audyt 3×3 całego projektu (2026-12-28) | 22 KB |
 | `AUDYT_ANDROID_OPTYMALIZACJA_2026-12-24.md` | Aplikacja Android: optymalizacja i braki — 2026-12-24 | 7 KB |
 | `AUDYT_APP_HA_2026-12-22.md` | Audyt aplikacji Android i integracji HA — 2026-12-22 | 2 KB |
@@ -980,7 +980,7 @@ Pliki: 3533 (dokumentów: 655, pozostałych: 2878).
 | `android` | 3 | 590 B | .kts ×2, .properties ×1 |
 | `android/app` | 201 | 1052 KB | .png ×166, .kt ×19, .json ×5, .xml ×4 |
 | `android_next` | 6 | 2 KB | (bez) ×2, .kts ×2, .properties ×1, .sh ×1 |
-| `android_next/app` | 38 | 493 KB | .kt ×28, .xml ×7, .kts ×1, .pro ×1 |
+| `android_next/app` | 38 | 494 KB | .kt ×28, .xml ×7, .kts ×1, .pro ×1 |
 | `archiwum_v1` | 2 | 2 KB | (bez) ×1, .json ×1 |
 | `archiwum_v1/PelletCAN_esphome` | 1 | 2 KB | (bez) ×1 |
 | `archiwum_v1/PelletCAN_esphome/docs` | 28 | 2868 KB | .png ×25, .html ×3 |
@@ -1004,7 +1004,7 @@ Pliki: 3533 (dokumentów: 655, pozostałych: 2878).
 | `archiwum_v1/web/img` | 194 | 1038 KB | .png ×190, .webp ×3, .svg ×1 |
 | `archiwum_v1/web/js` | 7 | 123 KB | .js ×7 |
 | `archiwum_v1/web/test` | 8 | 71 KB | .js ×5, .html ×1, .py ×1, .json ×1 |
-| `custom_components/pelletcan` | 442 | 2106 KB | .png ×394, .json ×26, .py ×15, .woff2 ×2 |
+| `custom_components/pelletcan` | 442 | 2107 KB | .png ×394, .json ×26, .py ×15, .woff2 ×2 |
 | `data` | 7 | 702 KB | .json ×7 |
 | `docs` | 1 | 852 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
@@ -1024,7 +1024,7 @@ Pliki: 3533 (dokumentów: 655, pozostałych: 2878).
 | `esp/main` | 18 | 138 KB | .cpp ×8, .hpp ×8, .yml ×1, .gz ×1 |
 | `tools` | 24 | 138 KB | .py ×19, .sh ×4, .yml ×1 |
 | `tools/bg_base` | 3 | 31 KB | .webp ×2, .png ×1 |
-| `tools/card_dev` | 63 | 173 KB | .json ×28, .js ×22, .py ×11, .html ×2 |
+| `tools/card_dev` | 63 | 175 KB | .json ×28, .js ×22, .py ×11, .html ×2 |
 | `tools/mock` | 6 | 54 KB | .js ×2, .json ×2, (bez) ×1, .py ×1 |
 | `tools/test` | 4 | 19 KB | .py ×3, .js ×1 |
 | `ui/assets` | 156 | 259 KB | .png ×156 |

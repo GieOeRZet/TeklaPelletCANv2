@@ -39,6 +39,7 @@ val HELP: Map<String, String> = mapOf(
     // konfiguracja
     "0x3720" to "Z ilu godzin sterownik liczy średnią temperaturę na dworze.", "0x372A" to "Gdy średnia na dworze osiągnie tę wartość, zaczyna się lato. Kończy się 2° niżej.", "0x3747" to "Poprawka czujnika na dworze.",
     "0x3600" to "Ile peletu mieści pełny zasobnik.", "0x2105" to "Ile osobnych obiegów grzejników lub podłogówki obsługuje kocioł.", "0x2106" to "Zasobnik ciepłej wody podłączony do kotła.", "0x2107" to "Bufor ciepła podłączony do kotła.", "0x2108" to "Kolektory słoneczne podłączone do kotła.",
+    "0x404E" to "Kasuje całą pamięć alarmów kotła, także alarmy aktywne.",
     "0x3505" to "Skąd kocioł zna temperaturę na dworze.", "0x350A" to "Czujnik na rurze powrotnej do kotła.", "0x350C" to "Ten kocioł steruje kolejnymi kotłami.",
 )
 /** Opis wiersza; obiegi 2-4 maja rejestry przesuniete o numer obiegu. */
@@ -46,6 +47,6 @@ fun helpFor(pid: String?, listKey: String): String? { if (pid == null) return nu
 
 /** Nazwy z panelu, ktore maja literowke albo skrot, pokazujemy poprawnie; reszta bez zmian. */
 private val NAMES = mapOf("0x3502" to "Moduł rozszerzający obiegi", "0x2105" to "Liczba obiegów grzewczych", "0x22A1" to "Czujnik pokojowy", "0x370B" to "Podawanie palnika", "0x3517" to "Opóźnienie zwiększenia mocy", "0x3518" to "Opóźnienie zmniejszenia mocy", "0x22D9" to "Korekta wody od pokoju", "0x22E9" to "Minimalna temperatura dla pompy",
-    "0x22C5" to "Woda przy −20°", "0x400C" to "Woda przy −10°", "0x22C9" to "Woda przy 0°", "0x22CD" to "Woda przy +10°", "0x2146" to "Stała temperatura wody", "0x372A" to "Lato zaczyna się od", "0x3508" to "Cisza nocna od", "0x3509" to "Cisza nocna do", "0x3129" to "Ciśnienie najniższe", "0x312A" to "Ciśnienie najwyższe", "0x22A5" to "Czujnik wody w obiegu", "0x22F9" to "Obniżanie dla ochrony powrotu", "0x404E" to "Dmuchawa z czujnikiem obrotów")
+    "0x22C5" to "Woda przy −20°", "0x400C" to "Woda przy −10°", "0x22C9" to "Woda przy 0°", "0x22CD" to "Woda przy +10°", "0x2146" to "Stała temperatura wody", "0x372A" to "Lato zaczyna się od", "0x3508" to "Cisza nocna od", "0x3509" to "Cisza nocna do", "0x3129" to "Ciśnienie najniższe", "0x312A" to "Ciśnienie najwyższe", "0x22A5" to "Czujnik wody w obiegu", "0x22F9" to "Obniżanie dla ochrony powrotu", "0x299D" to "Dmuchawa z czujnikiem obrotów")
 fun rowName(pid: String?, label: String, listKey: String = ""): Pair<String, String> { val (n, u) = splitUnit(label); val base = if (listKey.contains("|OGRZEWANIE|") && pid != null) pidPlus(pid, -(listKey.substringBefore('|').removePrefix("0x").toInt(16) - 1)) else pid
     val unit = if (base == "0x3508" || base == "0x3509") ":00" else u; return (NAMES[base] ?: n) to unit }

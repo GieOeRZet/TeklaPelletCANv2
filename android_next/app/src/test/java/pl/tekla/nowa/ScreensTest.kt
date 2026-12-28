@@ -64,6 +64,14 @@ class ScreensTest {
         for (r in listOf("co1", "cwu", "module", "alarms", "stats", "info", "set:" + Ctl.model.lists.keys.first())) { ui.runOnUiThread { Nav.stack.clear(); Nav.go(r) }; repeat(15) { Thread.sleep(100); settle(200) }; shot("mock_" + r.take(6).replace(":", "")) }; s.close()
     } }
 
+    /** 0x404E to rozkaz kasowania alarmow: wiersz z wlasciwa nazwa, bez przelacznika, zapis dopiero po potwierdzeniu i bez "Cofnij". */
+    @Test fun clearAlarmsAsksFirst() = app {
+        val key = "KONFIGURACJA"; val row = Ctl.model.config.first { it.pid == CLEAR_ALARMS }; assertEquals("Wyczyść alarmy", rowName(row.pid, row.label, key).first)
+        val before = v(CLEAR_ALARMS); ui.runOnUiThread { BoilerAccess.unlock("7153"); editSheet(row, key) }; settle(); ui.onNodeWithText("Wyczyścić alarmy?").assertExists(); assertEquals(before, v(CLEAR_ALARMS)); shot("s_clear_alarms")
+        ui.onNodeWithText("Anuluj").performClick(); settle(); assertEquals(before, v(CLEAR_ALARMS)); assertNull(Nav.sheet)
+        ui.runOnUiThread { editSheet(row, key) }; settle(); ui.onNodeWithText("Wyczyść").performClick(); settle(); assertEquals(1.0, v(CLEAR_ALARMS)!!, 1e-9); ui.onNodeWithText("Cofnij").assertDoesNotExist()
+    }
+
     @Test fun tabsAndBackWork() = app { ui.onNodeWithText("Więcej").performClick(); settle(); ui.onNodeWithText("Nastawy kotła").performClick(); settle(); assertEquals("settings", Nav.stack.last()); ui.onNodeWithContentDescription("Wstecz").performClick(); settle(); assertTrue(Nav.stack.isEmpty()) }
     @Test fun modeChangeWritesAndUndoRestores() = app {
         val before = v("0x2064"); val label = if (before == 3.0) "Eko" else "Komfort"

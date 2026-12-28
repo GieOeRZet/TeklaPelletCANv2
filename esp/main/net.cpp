@@ -51,7 +51,7 @@ void ip_confirm() { if (g_ip_pending) g_ip_confirmed = true; }
 static bool wifi_load(char* ssid, size_t sn, char* pass, size_t pn) { nvs_handle_t h; bool ok = false; if (nvs_open("wifi", NVS_READONLY, &h) == ESP_OK) { ok = nvs_get_str(h, "ssid", ssid, &sn) == ESP_OK && nvs_get_str(h, "pass", pass, &pn) == ESP_OK; nvs_close(h); } return ok; }
 static void wifi_store(const char* ssid, const char* pass) { nvs_handle_t h; if (nvs_open("wifi", NVS_READWRITE, &h) == ESP_OK) { nvs_set_str(h, "ssid", ssid); nvs_set_str(h, "pass", pass); nvs_commit(h); nvs_close(h); } }
 bool wifi_save(const char* ssid, const char* pass) { if (!ssid || !*ssid || strlen(ssid) > 32 || !pass || strlen(pass) > 64) return false; wifi_store(ssid, pass); char a[33] = {}, b[65] = {}; return wifi_load(a, sizeof a, b, sizeof b) && !strcmp(a, ssid); }
-static void sta_config(const char* ssid, const char* pass) { wifi_config_t c{}; strlcpy((char*)c.sta.ssid, ssid, sizeof c.sta.ssid); strlcpy((char*)c.sta.password, pass, sizeof c.sta.password); esp_wifi_set_config(WIFI_IF_STA, &c); }
+static void sta_config(const char* ssid, const char* pass) { wifi_config_t c{}; memcpy(c.sta.ssid, ssid, strnlen(ssid, sizeof c.sta.ssid)); memcpy(c.sta.password, pass, strnlen(pass, sizeof c.sta.password)); /* bez strlcpy: SSID 32 i klucz 64 znaki wypelniaja pole bez konczacego zera */ esp_wifi_set_config(WIFI_IF_STA, &c); }
 static void wifi_task(void*) {
   vTaskDelay(pdMS_TO_TICKS(800)); char os[33] = {}, op[65] = {}; bool had = wifi_load(os, sizeof os, op, sizeof op);
   wifi_mode_t m; esp_wifi_get_mode(&m); if (m == WIFI_MODE_AP) esp_wifi_set_mode(WIFI_MODE_APSTA);

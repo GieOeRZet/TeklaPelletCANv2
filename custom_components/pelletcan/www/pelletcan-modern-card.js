@@ -13,6 +13,7 @@ const NODE2ID = { KOCIOL: "kociol", PALNIK: "palnik", OGRZEWANIE1: "co1", OGRZEW
 const ID2NODE = {}; Object.keys(NODE2ID).forEach(k => { ID2NODE[NODE2ID[k]] = k; });
 const MIR_BLOCK = new Set(["mode", "fuel", "pin", "clock", "edit", "day", "ot", "inettg", "inetedit", "ack"]), MIR_WS = /^pelletcan\/(read|alarms|network|devices)$/;   // LUSTRO: akcje zapisujace/otwierajace okna zapisu (neutralizowane po renderze) i jedyne komendy ws dozwolone w lustrze
 const OPS = { ">=": (a, b) => a >= b, "!=": (a, b) => a != b, "==": (a, b) => a == b, "<=": (a, b) => a <= b, ">": (a, b) => a > b, "<": (a, b) => a < b };
+const NO_READ = "Jeszcze nie odczytano tej wartości z kotła. Spróbuj za chwilę.";   // przelacznik bez odczytu: nie wiadomo, na co przelaczyc, wiec bez zapisu
 const CLEAR_ALARMS = "0x404E";   // "Wyczyść alarmy" = rozkaz kasujacy cala pamiec alarmow kotla, nie ustawienie: zapis dopiero po potwierdzeniu
 const CFG_DEFAULT = { "0x2105": 2, "0x2106": 1, "0x2107": 0, "0x2108": 0, "0x350C": 0, "0x3525": 0 };
 const KMUL = { "0x2016": .1, "0x2017": .1, "0x2018": .1, "0x2019": .1, "0x200A": .1, "0x200B": .1, "0x200C": .1, "0x2120": .01 };   // modul oddaje przez 'read' surowe liczby (dC / setne) dla PID spoza zestawu live
@@ -452,7 +453,7 @@ class PelletCANModernCard extends HTMLElement {
   }
   async _menuRow(i) {
     const r = this._menuRows[i]; if (!r) return; if (this.mirror && (r.row === 15 || r.row === 16 || r.target === "DLG_PIN")) return;
-    if (r.row === 16) { const e = await this._write("0x3506", this._v("0x3506") ? 0 : 1); if (e) this._err(e); this._build(true); return; }
+    if (r.row === 16) { if (this._v("0x3506") === undefined) { this._err(NO_READ); return; } const e = await this._write("0x3506", this._v("0x3506") ? 0 : 1); if (e) this._err(e); this._build(true); return; }
     if (r.row === 15) { const lv = this._v("0x0003"); if (lv !== undefined) { const e = await this._write("0x0003", (R(lv) + 1) % LANGS.length); if (e) this._err(e); this._build(true); } return; }
     if (r.target === "DLG_PIN") { this._pinDlg(); return; } if (r.target === "KONFIGURACJA") { this._go("CFG"); return; }
     const sn = SCREEN_BY_ROW[r.row]; if (!sn) return; const map = { ALARMY: "ALM", INFO: "INFO", TEST_WYJSC: "TEST", STATYSTYKI: "STAT", SIEC: "NET", INTERNET: "INET" };
@@ -464,7 +465,8 @@ class PelletCANModernCard extends HTMLElement {
   _norm(r) {
     const sc = ((this._d.MM.pids || {})[r.pid] || [])[5] || 1; let opts = null;
     if (Array.isArray(r.options)) { opts = {}; r.options.forEach(x => { opts[x.v] = x.label; }); } else if (r.options && typeof r.options === "object") { opts = {}; Object.keys(r.options).forEach(k => { opts[+k] = r.options[k]; }); } else if (Array.isArray(r.options_dialog)) { opts = {}; r.options_dialog.slice(1).forEach((x, i) => { opts[i] = x; }); }
-    return { pid: r.pid, label: (r.label_pl || r.label || r.name || "").trim(), min: (r.min ?? 0) * sc, max: (r.max ?? 0) * sc, step: ((r.step > 0 ? r.step : 1) * sc), sc, kind: r.kind, dialog: r.dialog, opts, level: r.level_min || 0 };
+    const pick = r.kind === "switch" && opts && Object.values(opts).some(x => x && x !== "Wyłączone" && x !== "Włączone");   // dwie nazwane opcje (0x3500 BIG/STD, 0x3502 STD/MINI) = okno wyboru jak w panelu i classic; app.json nie ma pola dialog
+    return { pid: r.pid, label: (r.label_pl || r.label || r.name || "").trim(), min: (r.min ?? 0) * sc, max: (r.max ?? 0) * sc, step: ((r.step > 0 ? r.step : 1) * sc), sc, kind: r.kind, dialog: pick ? "radio" : r.dialog, opts, level: r.level_min || 0 };
   }
   _listRows(cur) {
     if (!this._d.MM) return null; const [k, id] = cur.split(":");
@@ -499,7 +501,7 @@ class PelletCANModernCard extends HTMLElement {
     if (n.chart) return this._chartDlg(n, after);
     if (n.text) return this._nameDlg(n, after);
     if (n.pid === CLEAR_ALARMS) { this._modal(n.label, `<div style="text-align:center;font-size:13px;margin:6px 0 10px">Skasować całą pamięć alarmów kotła? Znikną też alarmy aktywne i ich blokady.</div>`, [["Anuluj"], ["Wyczyść", () => { this._write(n.pid, 1).then(e => { if (e) this._err(e); else { this._read[n.pid] = 0; after(); } }); }, 1]]); return; }
-    if (n.kind === "switch" && !(n.opts && n.dialog === "radio")) { const cur = this._read[n.pid] ?? this._live[n.pid] ?? 0; this._write(n.pid, cur ? 0 : 1).then(e => { if (e) this._err(e); else after(); }); return; }
+    if (n.kind === "switch" && !(n.opts && n.dialog === "radio")) { const cur = this._read[n.pid] ?? this._live[n.pid]; if (cur === undefined) { this._err(NO_READ); return; } this._write(n.pid, cur ? 0 : 1).then(e => { if (e) this._err(e); else after(); }); return; }
     if (n.opts) return this._optDlg(n, after); return this._numDlg(n, after);
   }
   _nameText(pid) {   // nazwa obwodu CO = 3 czesci po 4 znaki (u32 big-endian) w pid, pid+4, pid+8 (0x2321/0x2325/0x2329 + instancja); urywa sie na pierwszym NUL (MEASURED); brak odczytu czesci 1 = "…" (jak classic _nameText)
@@ -613,7 +615,7 @@ class PelletCANModernCard extends HTMLElement {
   }
   /* ---------- Program (harmonogram) ---------- */
   _progLoad(id) {
-    const sc = this._d.A.schedules.circuits.find(c => c.id === id); if (!sc || !this._hass) return; const days = this._d.A.schedules.days, cur = this._cur(), M = this._pm[id] = this._pm[id] || {};
+    const sc = this._d.A.schedules.circuits.find(c => c.id === id); if (!sc || !this._hass) return; const days = this._d.A.schedules.days, cur = this._cur(), M = this._pm[id] = {};   // wejscie na ekran = swiezy odczyt: edycja nie moze ruszyc od maski z poprzedniej wizyty
     const q = n => this._ws({ type: "pelletcan/read", pids: days.map(d => sc.pids[d]) }).then(v => { let got = 0; days.forEach(d => { const x = v[sc.pids[d]]; if (x !== undefined) { M[d] = R(x); got++; } }); if (this._cur() === cur && !this._ovh.querySelector(".dlg")) this._build(true); if (got < 7 && n < 6) setTimeout(() => this._cur() === cur && q(n + 1), 1500); }).catch(() => {}); q(0);
   }
   _progHtml(id) {
@@ -623,15 +625,16 @@ class PelletCANModernCard extends HTMLElement {
   }
   _dayDlg(id, d) {
     if (this.mirror) return;   // LUSTRO
-    const A = this._d.A, sc = A.schedules.circuits.find(c => c.id === id), names = A.schedules.day_names, i = A.schedules.days.indexOf(d), M = this._pm[id] = this._pm[id] || {}; let hr = new Date().getHours(), m = M[d] || 0; const m0 = m;
+    const A = this._d.A, sc = A.schedules.circuits.find(c => c.id === id), names = A.schedules.day_names, i = A.schedules.days.indexOf(d), read = () => (this._pm[id] || {})[d]; let hr = new Date().getHours(), m = read(), m0 = m;   // m === undefined: brak odczytu (nie 0!); edycja, Kopiuj i zapis dopiero po odczycie, jak w classic
     const body = document.createElement("div"); body.innerHTML = `<div class="hrs"></div><div class="hrl"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div><div class="rg" style="margin-top:8px"><div class="btn g clk" data-c="0">Eko</div><div class="btn g clk" data-c="1">Komfort</div><div class="btn g clk" data-copy>Kopiuj</div></div><div class="er"></div>`;
-    const g = body.querySelector(".hrs"), paint = () => { g.innerHTML = Array.from({ length: 24 }, (_, h) => `<i class="${(m >> h) & 1 ? "on" : ""}${h === hr ? " cur" : ""}"></i>`).join(""); };
+    const g = body.querySelector(".hrs"), paint = () => { g.innerHTML = Array.from({ length: 24 }, (_, h) => `<i class="${m !== undefined && (m >> h) & 1 ? "on" : ""}${h === hr ? " cur" : ""}"></i>`).join(""); };
     paint(); const pick = e => { const r = g.getBoundingClientRect(); hr = Math.max(0, Math.min(23, Math.floor((e.clientX - r.left) / r.width * 24))); paint(); }; let drag = false;
     g.addEventListener("pointerdown", e => { drag = true; g.setPointerCapture(e.pointerId); pick(e); }); g.addEventListener("pointermove", e => { if (drag) pick(e); }); g.addEventListener("pointerup", () => { drag = false; });
-    body.querySelectorAll("[data-c]").forEach(b => { b.onclick = () => { m = +b.dataset.c ? (m | (1 << hr)) : (m & ~(1 << hr)); paint(); }; });   // przyciski eko/komfort ustawiaja bit godziny (INFERENCE); zapis maski dopiero po OK
-    const er = body.querySelector(".er");
-    body.querySelector("[data-copy]").onclick = () => this._copyDlg(id, d, m);
-    const dd = this._modal(sc.title + " - " + names[i] + " (godz. " + hr + ")", body, [["Anuluj"], ["OK", () => { if (m === m0) return true; this._write(sc.pids[d], m).then(e => { if (e) er.textContent = e; else { M[d] = m; dd._close(); this._build(true); } }); return false; }, 1]]);
+    body.querySelectorAll("[data-c]").forEach(b => { b.onclick = () => { if (m === undefined) return; m = +b.dataset.c ? (m | (1 << hr)) : (m & ~(1 << hr)); paint(); }; });   // przyciski eko/komfort ustawiaja bit godziny (INFERENCE); zapis maski dopiero po OK
+    const er = body.querySelector(".er"); if (m === undefined) er.textContent = "Odczyt z kotła…";
+    body.querySelector("[data-copy]").onclick = () => { if (m !== undefined) this._copyDlg(id, d, m); };
+    const dd = this._modal(sc.title + " - " + names[i] + " (godz. " + hr + ")", body, [["Anuluj"], ["OK", () => { if (m === m0) return true; this._write(sc.pids[d], m).then(e => { if (e) er.textContent = e; else { this._pm[id][d] = m; dd._close(); this._build(true); } }); return false; }, 1]]);
+    if (m === undefined) { let k = 0; const t = setInterval(() => { if (!dd.isConnected) { clearInterval(t); return; } const x = read(); if (x !== undefined) { clearInterval(t); m = m0 = x; er.textContent = ""; paint(); } else if (++k % 15 === 0) this._progLoad(id); }, 800); }   // odczyt nie doszedl (6 prob po 1,5 s): ponawiaj, dopoki okno otwarte
     const h3 = dd.querySelector("h3"), upd = () => { h3.textContent = sc.title + " - " + names[i] + " (godz. " + hr + ":00)"; }; g.addEventListener("pointermove", upd); g.addEventListener("pointerdown", upd);
   }
   _copyDlg(id, d, mask) {
@@ -662,7 +665,7 @@ class PelletCANModernCard extends HTMLElement {
     const q = V("0x373C") ?? 100, ed = (l, k, v) => `<div class="it" data-a="inetedit" data-k="${k}"><span>${l}</span><span class="vl">${esc(v)}</span></div>`;
     return `<div class="sc g" style="left:8px;top:48px;width:464px;height:178px"><div class="lst">${ed("SSID", "ssid", txt(a(0x3730, 6)) || "…")}${ed("PASSWORD", "pw", txt(a(0x3736, 6)) || "…")}${line("SERIAL", V("0x373F") ? String(R(V("0x373F"))) : "…")}${line("PIN", V("0x3740") ? String(R(V("0x3740"))).slice(0, 6) : "…")}${tg("WiFi", "0x373E")}${tg("Zmiany zdalne", "0x3741")}${V("0x373D") === 2 ? line("Zasięg", q < 33 ? "słaby" : q < 66 ? "średni" : "dobry") : ""}</div></div>`;
   }
-  async _inetTg(p) { if (this.mirror) return; const e = await this._write(p, this._v(p) ? 0 : 1); if (e) this._err(e); else this._build(true); }
+  async _inetTg(p) { if (this.mirror) return; if (this._v(p) === undefined) { this._err(NO_READ); return; } const e = await this._write(p, this._v(p) ? 0 : 1); if (e) this._err(e); else this._build(true); }
   _infoHtml() {   // INFO wg rules.json + layout.json (RE 2026-12-08): linia 1 "igneoTouch v<0x3664> TE", linia 2 nazwa modelu z tabeli 23 wg 0x0004 (czerwona przy 0x0005 == 1, numer spoza tabeli = brak linii; MEASURED), linia Estyma stala, "Nastepny serwis d.m.rrrr" gdy 0x3718 != 0 (MEASURED+STRONG), liczba "1" w rogu (STRONG); linia 3 "videRoom PIN" pominieta (decyzja produktu 2026-12-08); ten sam uklad modern
     const r = this._rules("INFO"), g = x => r.find(e => e.it.id === x && e.show && e.txt !== null), ver = g("0x200162f8"), mod = g("0x200163d4"), svc = g("0x20016364") || g("info_service"), cr = g("0x2001639c");
     const v = this._read["0x3664"] ?? this._live["0x3664"], vtxt = ver ? ver.txt : v === undefined ? "" : "igneoTouch v" + (v >= 2100 ? Math.floor(v / 1000) + "." + String(R(v) % 1000).padStart(3, "0") : Math.floor(v / 100) + "." + String(R(v) % 100).padStart(2, "0")) + " TE";   // zapas bez rules.json

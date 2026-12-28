@@ -46,14 +46,23 @@ fun valueText(b: Boiler, r: SetRow, unit: String): String {
 @Composable
 fun SettingLine(r: SetRow, listKey: String, where: String? = null) {
     val b = boiler; val pid = r.pid ?: return; val (name, unit) = rowName(pid, r.label, listKey); val help = helpFor(pid, listKey); val locked = r.levelMin > b.level; val sub = listOfNotNull(where, help).joinToString("\n").ifEmpty { null }
-    val isSwitch = r.kind == "switch" && r.dialog != "radio" && r.min == 0.0 && r.max == 1.0 && r.options.let { o -> o == null || o.none { it.label != "Wyłączone" && it.label != "Włączone" && it.label != "brak" } }
-    if (locked) Line(name, sub, valueText(b, r, unit), dim = true, end = { Ico(Glyph.Lock, 17.dp, pal.ink3, "Potrzebny PIN") }) { pinSheet(r.levelMin) { editSheet(r, listKey) } }
+    val isSwitch = pid != CLEAR_ALARMS && r.kind == "switch" && r.dialog != "radio" && r.min == 0.0 && r.max == 1.0 && r.options.let { o -> o == null || o.none { it.label != "Wyłączone" && it.label != "Włączone" && it.label != "brak" } }
+    val value = if (pid == CLEAR_ALARMS) null else valueText(b, r, unit)
+    if (locked) Line(name, sub, value, dim = true, end = { Ico(Glyph.Lock, 17.dp, pal.ink3, "Potrzebny PIN") }) { pinSheet(r.levelMin) { editSheet(r, listKey) } }
     else if (isSwitch) Line(name, sub, end = { Toggle(b.i(pid) == 1, b.n(pid) != null && !b.busy(pid)) { b.save(pid, if (it) 1.0 else 0.0, "$name: ${if (it) "włączone" else "wyłączone"}", undo = b.n(pid)) } })
-    else Line(name, sub, valueText(b, r, unit), onClick = { editSheet(r, listKey) })
+    else Line(name, sub, value, chevron = pid == CLEAR_ALARMS, onClick = { editSheet(r, listKey) })
 }
 
+/** "Wyczyść alarmy" to rozkaz kasujacy cala pamiec alarmow kotla, a nie ustawienie wl./wyl. (kociol sam zeruje 0x404E): zawsze z pytaniem, bez "Cofnij". */
+const val CLEAR_ALARMS = "0x404E"
+private fun clearAlarmsSheet() { Nav.sheet = { close -> val b = boiler
+    SheetTitle("Wyczyścić alarmy?", "Skasuje całą pamięć alarmów kotła. Znikną też alarmy aktywne i ich blokady. Tego nie da się cofnąć.")
+    Btn("Wyczyść", Modifier.fillMaxWidth(), Look.BAD) { close(); b.save(CLEAR_ALARMS, 1.0, "Alarmy wyczyszczone") }
+    Btn("Anuluj", Modifier.fillMaxWidth(), Look.BARE) { close() }
+} }
+
 /** Edycja jednej nastawy: znaczenie, wartosc teraz, zakres i wartosc fabryczna w jednym miejscu. */
-fun editSheet(r: SetRow, listKey: String) { val pid = r.pid ?: return; Nav.sheet = sheet@{ close ->
+fun editSheet(r: SetRow, listKey: String) { val pid = r.pid ?: return; if (pid == CLEAR_ALARMS) { clearAlarmsSheet(); return }; Nav.sheet = sheet@{ close ->
     val b = boiler; val (name, unit) = rowName(pid, r.label, listKey); val help = helpFor(pid, listKey); val cur = b.n(pid); Probe(listOf(pid, "0x0004") + if (r.text) CoName.partPids(pid) else emptyList()); val sc = b.m.scale(pid)
     SheetTitle(name, help)
     if (r.text) { val parts = CoName.partPids(pid); val now = CoName.decode(parts.map { b.raw(it) }); var t by remember(now == null) { mutableStateOf(now ?: "") }
