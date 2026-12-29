@@ -14,8 +14,8 @@ const mnow = () => { const d = new Date(); return Math.floor(d / 1000) - d.getTi
 async function mockNet(m, path, b) {
   await new Promise(r => setTimeout(r, 90)); b = b || {}; const u = new URL(path, 'http://m'), p = u.pathname, ok = (j, s) => ({ status: s || 200, j: Object.assign({ ok: true }, j) }), no = (c, s) => ({ status: s || 400, j: { ok: false, code: c } });
   const adm = f => Date.now() < msvc ? f() : no('service_locked', 403), G = m === 'GET';
-  if (p === '/api/identity') return ok({ id: 'tp-00000000demo', name: mname, fw: '0.5.53', api: 2, setup_needed: mset, recovery: true, keys: 2 });
-  if (p === '/api/setup') { mset = false; return ok({}); }
+  if (p === '/api/identity') return ok({ id: 'tp-00000000demo', name: mname, fw: '0.5.53', api: 2, setup_needed: !!mset, recovery: true, keys: 2 });
+  if (p === '/api/setup') { if (G) return ok(mset === 2 ? { state: 'ok', reason: '', ip: '192.168.1.50' } : { state: 'idle', reason: '', ip: '' }); mset = b.try ? 2 : false; return ok({}); }
   if (p === '/api/login' || p === '/api/pair') { mwrite = p === '/api/pair' && b.write; return ok({ token: 'demo', write: mwrite }); }
   if (p === '/api/recover') return ok({});
   if (p === '/api/info') return ok({ id: 'tp-00000000demo', name: mname, fw: '0.5.53', api: 2, node: 95, can: 'ok', uptime: 263000 + Math.floor((Date.now() - mt0) / 1000), client: true, write: mwrite });

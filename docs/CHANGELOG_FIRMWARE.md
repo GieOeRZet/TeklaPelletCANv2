@@ -2,6 +2,12 @@
 
 Osobna linia wersji (plik `versions/firmware`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.60 — adres IP po pierwszej konfiguracji przez stronę WWW
+
+- Po wpisaniu domowego Wi-Fi na stronie konfiguracyjnej (`http://192.168.4.1/`) moduł łączy się z siecią od razu, bez restartu, a strona pokazuje uzyskany adres IP. Sieć konfiguracyjna działa jeszcze 5 minut, potem wyłącza się sama.
+- Złe hasło Wi-Fi albo brak sieci widać od razu na stronie i można je poprawić. Ustawienia są zapisywane dopiero po uzyskaniu adresu; „Zapisz bez sprawdzania” zostaje na wypadek, gdy sieci chwilowo nie ma.
+- API bez zmian (2): nowe `GET /api/setup` i pole `try` w `POST /api/setup`. Konfiguracja przez Bluetooth bez zmian. Wymaga aktualizacji modułu (OTA).
+
 ## 0.5.59 — wybór anteny Wi-Fi
 
 - Antenę modułu (wbudowana albo zewnętrzna na gnieździe U.FL) można przełączyć zdalnie: na stronie WWW modułu (Moduł → Antena Wi‑Fi), w aplikacji Android od 0.5.62 i w Home Assistant od integracji 0.5.61 (encja „Antena Wi-Fi modułu”). Domyślnie zostaje wbudowana.

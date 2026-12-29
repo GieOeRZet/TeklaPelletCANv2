@@ -1,7 +1,9 @@
 #include "net.hpp"
 #include "config.hpp"
 #include "device.hpp"
+#include "auth.hpp"
 #include "tekla/antenna.hpp"
+#include "tekla/setup_try.hpp"
 #include "driver/gpio.h"
 #include "esp_wifi.h"
 #include "esp_netif.h"
@@ -19,9 +21,12 @@ namespace net {
 static const char* TAG = "net";
 static volatile bool g_up, g_ap; static volatile int64_t g_down_since, g_up_since; static esp_netif_t* g_sta;
 static volatile bool g_ip_pending, g_ip_confirmed; static IpCfg g_ip_prev; static IpCfg g_ip_new; static char g_new_ssid[33], g_new_pass[65]; static volatile bool g_wifi_busy;
-static void on_event(void*, esp_event_base_t b, int32_t id, void*) {
-  if (b == WIFI_EVENT && id == WIFI_EVENT_STA_START) { g_down_since = esp_timer_get_time(); esp_wifi_connect(); }
-  else if (b == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) { g_up = false; if (!g_down_since) g_down_since = esp_timer_get_time(); esp_wifi_connect(); }   // bez limitu prob: po dowolnie dlugim zaniku sieci modul sam wraca (wczesniej 100000 prob = kilka dni, potem tylko restart)
+static volatile bool g_sta_idle;                     // true = nie lacz sam (przed pierwsza konfiguracja i po nieudanej probie: ciagle szukanie sieci zrywaloby AP konfiguracyjny)
+static tekla::SetupWatch g_watch; static volatile SetupState g_setup = SETUP_IDLE; static const char* volatile g_setup_why = ""; static volatile int64_t g_ap_hold;   // g_ap_hold: do kiedy trzymac AP, zeby strona zdazyla pokazac adres
+static void on_event(void*, esp_event_base_t b, int32_t id, void* data) {
+  if (b == WIFI_EVENT && id == WIFI_EVENT_STA_START) { g_down_since = esp_timer_get_time(); if (!g_sta_idle) esp_wifi_connect(); }
+  else if (b == WIFI_EVENT && id == WIFI_EVENT_STA_CONNECTED) g_watch.on_linked();
+  else if (b == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) { g_up = false; if (!g_down_since) g_down_since = esp_timer_get_time(); if (data) g_watch.on_disconnect(((wifi_event_sta_disconnected_t*)data)->reason); if (!g_sta_idle) esp_wifi_connect(); }   // bez limitu prob: po dowolnie dlugim zaniku sieci modul sam wraca (wczesniej 100000 prob = kilka dni, potem tylko restart)
   else if (b == IP_EVENT && id == IP_EVENT_STA_GOT_IP) { g_up = true; g_down_since = 0; g_up_since = esp_timer_get_time(); }
 }
 bool connected() { return g_up; }
@@ -58,7 +63,7 @@ static void sta_config(const char* ssid, const char* pass) { wifi_config_t c{}; 
 static void wifi_task(void*) {
   vTaskDelay(pdMS_TO_TICKS(800)); char os[33] = {}, op[65] = {}; bool had = wifi_load(os, sizeof os, op, sizeof op);
   wifi_mode_t m; esp_wifi_get_mode(&m); if (m == WIFI_MODE_AP) esp_wifi_set_mode(WIFI_MODE_APSTA);
-  g_up = false; esp_wifi_disconnect(); sta_config(g_new_ssid, g_new_pass); esp_wifi_connect();
+  g_up = false; esp_wifi_disconnect(); sta_config(g_new_ssid, g_new_pass); g_sta_idle = false; esp_wifi_connect();
   for (int i = 0; i < 80 && !g_up; i++) vTaskDelay(pdMS_TO_TICKS(500));                                   // 40 s na IP
   if (g_up) { wifi_store(g_new_ssid, g_new_pass); ESP_LOGI(TAG, "nowa siec Wi-Fi zapisana"); }
   else if (had) { ESP_LOGW(TAG, "brak IP w nowej sieci - powrot do poprzedniej"); esp_wifi_disconnect(); sta_config(os, op); esp_wifi_connect(); }
@@ -68,6 +73,27 @@ bool wifi_apply(const char* ssid, const char* pass) {
   if (g_wifi_busy || !ssid || !*ssid || strlen(ssid) > 32 || !pass || strlen(pass) > 64) return false; strlcpy(g_new_ssid, ssid, sizeof g_new_ssid); strlcpy(g_new_pass, pass, sizeof g_new_pass);
   g_wifi_busy = true; if (xTaskCreate(wifi_task, "wifi", 4096, nullptr, 4, nullptr) != pdPASS) { g_wifi_busy = false; return false; } return true;
 }
+// ---- pierwsza konfiguracja przez strone WWW: proba polaczenia przy wlaczonym AP, zeby strona pokazala uzyskany adres; haslo i siec zapisywane dopiero po sukcesie
+static char g_set_pw[65], g_set_rec[33];
+static void setup_task(void*) {
+  vTaskDelay(pdMS_TO_TICKS(800));                                                                         // odpowiedz HTTP musi dojsc przed zmiana kanalu
+  g_sta_idle = true; wifi_mode_t m; esp_wifi_get_mode(&m); if (m == WIFI_MODE_AP) esp_wifi_set_mode(WIFI_MODE_APSTA);
+  esp_wifi_disconnect(); vTaskDelay(pdMS_TO_TICKS(300)); g_up = false; sta_config(g_new_ssid, g_new_pass); g_watch.begin(); g_sta_idle = false; esp_wifi_connect();
+  for (int i = 0; i < kSetupTryS * 2 && !g_up && !g_watch.give_up(); i++) vTaskDelay(pdMS_TO_TICKS(500));
+  const char* why = "";
+  if (!g_up) why = g_watch.reason();
+  else if (!auth::setup(g_set_pw) || !wifi_save(g_new_ssid, g_new_pass)) why = "save";                     // haslo pierwsze: siec bez hasla zostawilaby po restarcie otwarty modul w domowej sieci
+  else if (*g_set_rec) auth::recovery_set(g_set_rec);
+  if (*why) { g_sta_idle = true; esp_wifi_disconnect(); ESP_LOGW(TAG, "pierwsza konfiguracja: brak polaczenia (%s)", why); }
+  else { g_ap_hold = esp_timer_get_time() + (int64_t)kSetupShowS * 1000000; ESP_LOGI(TAG, "pierwsza konfiguracja zapisana"); }
+  memset(g_set_pw, 0, sizeof g_set_pw); memset(g_set_rec, 0, sizeof g_set_rec); g_setup_why = why; g_setup = *why ? SETUP_FAILED : SETUP_OK; g_wifi_busy = false; vTaskDelete(nullptr);
+}
+bool setup_try(const char* ssid, const char* pass, const char* password, const char* recovery) {
+  if (g_wifi_busy) return false;
+  strlcpy(g_new_ssid, ssid, sizeof g_new_ssid); strlcpy(g_new_pass, pass, sizeof g_new_pass); strlcpy(g_set_pw, password, sizeof g_set_pw); strlcpy(g_set_rec, recovery, sizeof g_set_rec);
+  g_wifi_busy = true; g_setup = SETUP_TRYING; if (xTaskCreate(setup_task, "setup", 6144, nullptr, 4, nullptr) != pdPASS) { g_setup = SETUP_IDLE; g_wifi_busy = false; return false; } return true;
+}
+SetupState setup_state(const char** why) { if (why) *why = g_setup_why; return g_setup; }
 // ---- antena: wybor w NVS "wifi"/"ant" (1 = zewnetrzna); logika proby i powrotu w tekla/antenna.hpp
 static tekla::AntennaCtl g_ant; static SemaphoreHandle_t g_ant_mu;
 static bool ant_load() { nvs_handle_t h; uint8_t v = 0; if (nvs_open("wifi", NVS_READONLY, &h) == ESP_OK) { nvs_get_u8(h, "ant", &v); nvs_close(h); } return v == 1; }
@@ -92,7 +118,7 @@ static void recovery_task(void*) {
   for (;;) {
     vTaskDelay(pdMS_TO_TICKS(10000)); int64_t now = esp_timer_get_time();
     if (!g_up && g_down_since && !g_ap && now - g_down_since > 180LL * 1000000) { ap_config(); esp_wifi_set_mode(WIFI_MODE_APSTA); g_ap = true; ESP_LOGW(TAG, "brak Wi-Fi > 3 min: awaryjny AP wlaczony"); }
-    if (g_up && g_ap && now - g_up_since > 30LL * 1000000) { esp_wifi_set_mode(WIFI_MODE_STA); g_ap = false; ESP_LOGI(TAG, "Wi-Fi wrocilo: awaryjny AP wylaczony"); }
+    if (g_up && g_ap && now - g_up_since > 30LL * 1000000 && now > g_ap_hold && g_setup != SETUP_TRYING) { esp_wifi_set_mode(WIFI_MODE_STA); g_ap = false; g_setup = SETUP_IDLE; ESP_LOGI(TAG, "Wi-Fi dziala: AP wylaczony"); }
   }
 }
 void refresh_identity() {
@@ -109,7 +135,7 @@ void start() {
   char ssid[33] = {}, pass[65] = {}; bool have = wifi_load(ssid, sizeof ssid, pass, sizeof pass);
   IpCfg ic4 = ip_load(); if (!ic4.dhcp && have) ip_set(ic4);                                              // staly adres zapisany wczesniej
   if (have) { esp_wifi_set_mode(WIFI_MODE_STA); sta_config(ssid, pass); }
-  else { ap_config(); esp_wifi_set_mode(WIFI_MODE_AP); g_ap = true; }                                    // AP otwarty tylko do pierwszej konfiguracji
+  else { g_sta_idle = true; ap_config(); esp_wifi_set_mode(WIFI_MODE_AP); g_ap = true; }                                    // AP otwarty tylko do pierwszej konfiguracji
   esp_wifi_start(); mdns_init(); mdns_hostname_set(device::host()); mdns_service_add(device::name(), "_teklapellet", "_tcp", 80, nullptr, 0); refresh_identity();
   xTaskCreate(ant_task, "ant", 4096, nullptr, 2, nullptr);
   xTaskCreate(recovery_task, "wrec", 3072, nullptr, 2, nullptr);

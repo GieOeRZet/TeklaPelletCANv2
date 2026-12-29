@@ -12,6 +12,7 @@
 #include "tekla/absent.hpp"
 #include "tekla/can_stats.hpp"
 #include "tekla/antenna.hpp"
+#include "tekla/setup_try.hpp"
 #include <vector>
 #include <fstream>
 #include <iterator>
@@ -243,5 +244,9 @@ int main() {
       run(c, 120, false, 0); CHECK(!c.active()); CHECK(run(c, 299, true, -80) == 0); CHECK(run(c, 1, true, -80) == 100 && c.trial()); CHECK(run(c, 60, false, 0) == 100 && c.fallback()); CHECK(run(c, 5000, true, -80) == 0 && c.saved()); }   // jedna ponowna proba, potem spokoj; wybor zostaje zapisany
     { AntennaCtl c; c.begin(true); run(c, 120, false, 0); run(c, 300, true, -80); CHECK(run(c, 60, true, -62) == 0 && c.active() && !c.fallback()); }   // antena wrocila
     { AntennaCtl c; c.begin(false); c.request(true); CHECK(run(c, 60, true, -90) == 101 && c.saved()); } }                      // sygnal przed proba nieznany (< 1 s po starcie): decyduje lacznosc
+  // pierwsza konfiguracja: powod nieudanej proby Wi-Fi
+  { SetupWatch w; w.begin(); auto why = [&](const char* x) { return std::string(w.reason()) == x; }; CHECK(why("no_link") && !w.give_up());
+    w.on_disconnect(201); CHECK(why("no_network")); w.on_disconnect(15); w.on_disconnect(204); CHECK(why("password") && !w.give_up()); w.on_disconnect(201); w.on_disconnect(202); CHECK(!w.give_up());   // tylko kolejne odrzucenia
+    w.on_disconnect(15); w.on_disconnect(15); CHECK(w.give_up()); w.begin(); CHECK(!w.give_up() && why("no_link")); w.on_linked(); w.on_disconnect(8); CHECK(why("no_ip")); }
   printf(fails ? "TESTY: %d BLEDOW\n" : "TESTY OK\n", fails); return fails ? 1 : 0;
 }

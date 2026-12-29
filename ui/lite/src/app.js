@@ -35,7 +35,7 @@ const errT = e => e.code in EM ? EM[e.code] : /^http_|bad_manifest/.test(e.code 
 const fail = c => Object.assign(new Error(c), { code: c });
 
 // ===== stan =====
-const S = { id: null, live: {}, read: {}, abs: new Set(), absL: new Set(), lvl: 0, lvlAt: 0, dev: false, conn: null, info: null, al: null, route: 'home', ver: 0, hold: 0, mod: {}, sc: null };
+const S = { id: null, live: {}, read: {}, abs: new Set(), absL: new Set(), lvl: 0, lvlAt: 0, dev: false, conn: null, info: null, al: null, route: 'home', ver: 0, hold: 0, mod: {}, sc: null, sj: null };
 let tok = st('tpc_tok') || st('tpc_tok', undefined, 1);
 const raw = p => S.live[p] !== undefined ? S.live[p] : S.read[p];
 // 2002,2 °C = brak czujnika (surowe 20022, MEASURED)
@@ -479,13 +479,35 @@ function recoverView() {
   const c = inp('Kod odzyskiwania', { placeholder: 'XXXX-XXXX-XXXX-XXXX-XXXX', maxLength: 24 }), n = pw('Nowe hasło (co najmniej 8 znaków)');
   return [card('Nowe hasło', [h('div', { c: 'pad' }, [h('p', { c: 'mut', t: S.id.recovery ? 'Podaj kod zapisany przy pierwszej konfiguracji.' : 'Ten moduł nie ma ustawionego kodu odzyskiwania. Hasło można wtedy zmienić tylko przez ponowne wgranie firmware kablem.' }), c.el, n.el, btn('Ustaw nowe hasło', async () => { await call('POST', '/api/recover', { code: c.i.value.trim().toUpperCase(), new: n.i.value }); toast('Hasło ustawione. Zaloguj się.'); go('login'); }, 'pri'), btn('Wróć', async () => go('login'))])])];
 }
+// proba polaczenia: AP modulu dziala dalej, wiec strona sama pokazuje adres z domowej sieci (GET /api/setup)
+const SF = { password: 'Sieć odrzuciła hasło Wi‑Fi. Sprawdź je i spróbuj ponownie.', no_network: 'Moduł nie widzi tej sieci. Sprawdź nazwę, zasięg i czy sieć działa w paśmie 2,4 GHz.', no_ip: 'Moduł połączył się z siecią, ale router nie przydzielił adresu IP.', no_link: 'Nie udało się połączyć z tą siecią w 40 s.', save: 'Moduł nie zapisał ustawień. Uruchom go ponownie i spróbuj jeszcze raz.' };
+const codeBox = c => c ? [h('p', { t: 'Kod odzyskiwania. Zapisz go teraz, nie zobaczysz go ponownie. Pozwala ustawić nowe hasło, gdy zapomnisz obecnego.' }), h('div', { c: 'code rec', t: c })] : [];
+const ipCard = (ip, ssid, c) => card('Moduł jest w Twojej sieci', [h('div', { c: 'pad' }, [h('p', { t: 'Adres IP modułu:' }), h('div', { c: 'code ip', t: ip }), h('p', { t: 'Zapisz ten adres. Połącz telefon lub komputer z siecią ' + (ssid || 'domową') + ' i otwórz:' }), h('p', null, h('a', { style: 'color:var(--acc)', href: 'http://' + ip + '/', t: 'http://' + ip + '/' })), h('p', { c: 'mut', t: 'Działa też http://' + host() + '/. Sieć konfiguracyjna modułu wyłączy się sama po 5 minutach.' }), ...codeBox(c)])]);
+async function trySetup(ssid, c, failed) {
+  const m = h('p', { role: 'status', t: 'To potrwa do 40 s. Nie zamykaj tej strony, za chwilę pokaże adres IP modułu.' }), app = $('#app');
+  app.replaceChildren(card('Łączę z siecią ' + (ssid || 'domową') + '…', [h('div', { c: 'pad' }, [h('progress', { max: 100 }), m, ...codeBox(c)])]));
+  for (let t0 = Date.now(), miss = 0; Date.now() - t0 < 330000;) {
+    await wait(2000); let j; try { j = await call('GET', '/api/setup', undefined, 4000); } catch (e) { j = null; }
+    if (!j) { if (++miss > 2) m.textContent = 'Strona straciła kontakt z modułem. Połącz się ponownie z siecią TeklaPellet-' + S.id.id.slice(-6) + ', a adres pokaże się sam.'; continue; }
+    miss = 0; if (j.state === 'ok' && j.ip) return app.replaceChildren(ipCard(j.ip, ssid, c));
+    if (j.state === 'failed') return failed(j.reason);
+    if (j.state === 'idle') break;
+  }
+  app.replaceChildren(card('Nie znam adresu modułu', [h('div', { c: 'pad' }, [h('p', { t: 'Strona nie zdążyła odczytać adresu. Połącz się z siecią ' + (ssid || 'domową') + ' i otwórz http://' + host() + '/ albo sprawdź adres w routerze. Jeśli moduł nadal nadaje własną sieć, skonfiguruj go ponownie.' }), ...codeBox(c)])]));
+}
 function setupView() {
-  const p = pw('Hasło modułu (co najmniej 8 znaków)'), p2 = pw('Powtórz hasło'), wf = wifiForm(() => call('GET', '/api/wifi/scan', undefined, 30000));
-  return [card('Pierwsza konfiguracja', [h('div', { c: 'pad' }, [h('p', { c: 'mut', t: 'Ustal hasło modułu i wybierz domową sieć Wi‑Fi (2,4 GHz).' }), ...wf.el, p.el, p2.el, btn('Zapisz i uruchom ponownie', async () => {
+  if (S.sj) { const j = S.sj; S.sj = null; if (j.state === 'ok') return [ipCard(j.ip)]; setTimeout(() => trySetup('', '', () => { shown = ''; render(); }), 0); return []; }   // strona otwarta ponownie w trakcie lub po konfiguracji
+  const c = code20(), er = h('div'), p = pw('Hasło modułu (co najmniej 8 znaków)'), p2 = pw('Powtórz hasło'), wf = wifiForm(() => call('GET', '/api/wifi/scan', undefined, 30000));
+  return [card('Pierwsza konfiguracja', [h('div', { c: 'pad' }, [h('p', { c: 'mut', t: 'Ustal hasło modułu i wybierz domową sieć Wi‑Fi (2,4 GHz). Po połączeniu zobaczysz tu adres IP modułu.' }), er, ...wf.el, p.el, p2.el, btn('Połącz i zapisz', async () => {
     if (p.i.value.length < 8) throw fail('bad_request'); if (p.i.value !== p2.i.value) throw Object.assign(new Error(), { message: 'hasła się różnią' }); if (!wf.s.value) throw Object.assign(new Error(), { message: 'podaj nazwę sieci' });
-    const c = code20(); await call('POST', '/api/setup', { password: p.i.value, ssid: wf.s.value, wifi_pass: wf.p.value, recovery: c });
-    $('#app').replaceChildren(card('Zapisz kod odzyskiwania', [h('div', { c: 'pad' }, [h('div', { c: 'code', t: c }), h('p', { t: 'Zobaczysz go tylko teraz. Pozwala ustawić nowe hasło, gdy zapomnisz obecnego.' }), h('p', { t: 'Moduł łączy się z siecią ' + wf.s.value + '. Wróć do niej telefonem lub komputerem i otwórz http://' + host() + '/ albo adres z routera.' })])]));
+    const b = { password: p.i.value, ssid: wf.s.value, wifi_pass: wf.p.value, recovery: c }, form = [...$('#app').childNodes]; await call('POST', '/api/setup', Object.assign({ try: true }, b));
+    trySetup(b.ssid, c, r => { er.replaceChildren(h('div', { c: 'ban bad' }, [h('span', { t: SF[r] || SF.no_link })]), h('p', null, btn('Zapisz bez sprawdzania', () => blind(b)))); $('#app').replaceChildren(...form); scrollTo(0, 0); });
   }, 'pri')])])];
+}
+// siec chwilowo niedostepna (np. konfiguracja przed montazem): zapis i restart bez proby
+async function blind(b) {
+  await call('POST', '/api/setup', b);
+  $('#app').replaceChildren(card('Zapisane', [h('div', { c: 'pad' }, [h('p', { t: 'Moduł uruchamia się ponownie i spróbuje połączyć się z siecią ' + b.ssid + '. Połącz się z nią i otwórz http://' + host() + '/ albo adres z routera. Bez połączenia przez 3 minuty moduł znowu włączy własną sieć.' }), ...codeBox(b.recovery)])]));
 }
 
 // ===== szkielet =====
@@ -493,7 +515,7 @@ const TT = { menu: 'Menu', alarm: 'Historia alarmów', info: 'Informacje', cfg: 
 const STATIC = { mod: modView, login: loginView, recover: recoverView, setup: setupView };   // widoki z formularzami
 let shown = '';
 function go(r) {
-  if (!S.id) return; if (S.id.setup_needed) r = 'setup'; else if (!tok && r !== 'recover') r = 'login';
+  if (!S.id) return; if (S.id.setup_needed || S.sj) r = 'setup'; else if (!tok && r !== 'recover') r = 'login';
   S.route = r; tries = 0; lastRead = 0; shown = ''; $('#app')._s = null; S.sc = null; S.mod.net = null; if (location.hash.slice(1) !== r) history.pushState(null, '', '#' + r); render(); scrollTo(0, 0); loop();
 }
 addEventListener('popstate', () => go(valid(location.hash.slice(1))));
@@ -518,6 +540,7 @@ async function boot() {
   const m = location.hash.match(/^#ip=(.+)$/); if (m) { setTok(decodeURIComponent(m[1]), 1); history.replaceState(null, '', location.pathname + location.search); }   // wejscie z nowego adresu IP: token w kotwicy (nie trafia do serwera), od razu usuwany z paska
   try { await start(); } catch (e) { if (!S.id) { $('#app').replaceChildren(h('div', { c: 'ban bad', style: 'margin-top:16px' }, [h('span', { t: errT(e) }), btn('Ponów', boot)])); return; } }
   if (m && tok) try { await call('POST', '/api/net/confirm'); toast('Nowy adres potwierdzony'); } catch (e) { toast('Adres niepotwierdzony. ' + errT(e), 1); }
+  if (!tok) try { const j = await call('GET', '/api/setup'); if (j.state === 'trying' || (j.state === 'ok' && j.ip && ![j.ip, host()].includes(location.hostname))) S.sj = j; } catch (e) { }   // tylko w sieci konfiguracyjnej, tuz po konfiguracji
   if (S.id.api !== 2) toast('Nieznana wersja API modułu: ' + S.id.api, 1);
   go(valid(location.hash.slice(1)));
 }

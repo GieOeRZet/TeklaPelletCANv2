@@ -14,8 +14,12 @@ const srv = (port, env) => new Promise(r => { const p = spawn('node', ['server.j
     // ---- pierwsza konfiguracja (bez tokenu)
     let p = await page('http://localhost:8162/'); ok(await see(p.getByText('Pierwsza konfiguracja')), 'modul nieskonfigurowany: kreator');
     await p.getByRole('button', { name: 'Szukaj sieci' }).click(); ok(await see(p.locator('select[aria-label="Znalezione sieci"]')), 'kreator: lista sieci bez tokenu');
-    const pws = p.locator('input[type=password]'); await pws.nth(0).fill('wifi'); await pws.nth(1).fill('haslo123'); await pws.nth(2).fill('inne1234'); await p.getByRole('button', { name: 'Zapisz i uruchom' }).click(); ok(await toast(p, 'różnią'), 'kreator: rozne hasla odrzucone');
-    await pws.nth(2).fill('haslo123'); await p.getByRole('button', { name: 'Zapisz i uruchom' }).click(); ok(await see(p.locator('.code')) && /^([A-Z2-9]{4}-){4}[A-Z2-9]{4}$/.test(await p.locator('.code').innerText()), 'kreator: kod odzyskiwania pokazany');
+    const pws = p.locator('input[type=password]'), save = p.getByRole('button', { name: 'Połącz i zapisz' }); await pws.nth(0).fill('zle'); await pws.nth(1).fill('haslo123'); await pws.nth(2).fill('inne1234'); await save.click(); ok(await toast(p, 'różnią'), 'kreator: rozne hasla odrzucone');
+    await pws.nth(2).fill('haslo123'); await save.click(); ok(await see(p.locator('.rec')) && /^([A-Z2-9]{4}-){4}[A-Z2-9]{4}$/.test(await p.locator('.rec').innerText()), 'kreator: kod odzyskiwania pokazany');
+    ok(await see(p.getByText('Sieć odrzuciła hasło'), 8000) && await pws.nth(1).inputValue() === 'haslo123' && await p.getByRole('button', { name: 'Zapisz bez sprawdzania' }).count() === 1, 'kreator: zle haslo Wi-Fi, formularz zostaje');
+    await pws.nth(0).fill('dobre'); await save.click(); const rec = await p.locator('.rec').innerText(); ok(await see(p.locator('.ip'), 8000) && await p.locator('.ip').innerText() === '192.168.1.50' && await p.locator('a[href="http://192.168.1.50/"]').count() === 1, 'kreator: adres IP z domowej sieci'); ok(await p.locator('.rec').innerText() === rec, 'kreator: kod nadal widoczny obok adresu');
+    if (process.argv.includes('--shot-setup')) await p.screenshot({ path: '/tmp/setup_ip.png' });
+    await p.reload(); ok(await see(p.locator('.ip')), 'kreator: adres takze po odswiezeniu strony');
     // ---- logowanie tylko do odczytu
     p = await page('http://localhost:8161/'); await see(p.locator('.pri')); await p.fill('input[type=password]', 'zle'); await p.click('.pri'); ok(await see(p.getByText('Błędne hasło.')), 'zle haslo: komunikat');
     await p.fill('input[type=password]', 'demo'); await p.click('.pri'); ok(await see(p.locator('.hero .num')), 'logowanie: pulpit'); await wait(3500);

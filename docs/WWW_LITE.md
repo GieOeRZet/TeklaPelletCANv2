@@ -11,7 +11,7 @@ Jedna strona pod adresem modułu (`http://<adres>/`, w trybie AP `http://192.168
 | Ekrany kotła | wartości i wyjścia, program, harmonogram tygodniowy, nastawy poziomu 0, po PIN-ie grupy poziomów 1–3 (jak panel); nazwa obwodu CO, wykresy wentylatorów jako 5 punktów |
 | Menu | kolejność i poziomy z `menu_rows` panelu: alarmy (z potwierdzaniem), informacje, konfiguracja, PIN; od poziomu 1 język, alarm dźwiękowy, test wyjść, statystyki, sieć CAN, internet kotła |
 | Moduł | dostęp, aktualizacja (wydanie z GitHub albo plik `.bin`), zegar kotła, Wi‑Fi, adres IP z potwierdzeniem, nazwa, hasło, kod odzyskiwania, sparowani klienci, diagnostyka i dziennik, restart, reset; po PIN-ie deweloperskim konto DEV i BETA |
-| Pierwsza konfiguracja | wybór sieci, hasło, kod odzyskiwania |
+| Pierwsza konfiguracja | wybór sieci, hasło, kod odzyskiwania; próba połączenia i uzyskany adres IP (od 0.5.60) |
 
 ## Zasady
 - **Żadnych zapisów automatycznych.** Zapis nastawy = okno i „Zapisz”; przełączniki zapisują po dotknięciu; zasilanie i test wyjść pytają. Edycja jest zablokowana, dopóki wartość nie została odczytana.

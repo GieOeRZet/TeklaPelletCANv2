@@ -8,6 +8,10 @@ bool connected();
 int64_t down_s();                                    // sekundy bez Wi-Fi (0 gdy polaczono)
 int64_t up_s();                                      // sekundy od uzyskania IP (0 gdy brak)
 bool wifi_save(const char* ssid, const char* pass);  // zapis danych Wi-Fi do NVS (pierwsza konfiguracja)
+enum SetupState : uint8_t { SETUP_IDLE, SETUP_TRYING, SETUP_OK, SETUP_FAILED };
+constexpr int kSetupTryS = 40, kSetupShowS = 300;    // limit proby; jak dlugo po sukcesie AP jeszcze dziala, zeby strona pokazala adres
+bool setup_try(const char* ssid, const char* pass, const char* password, const char* recovery);   // pierwsza konfiguracja z proba polaczenia (asynchronicznie, AP dziala dalej); zapis dopiero po uzyskaniu IP; dane musza byc sprawdzone; false = zajete
+SetupState setup_state(const char** why);            // why (SETUP_FAILED): password | no_network | no_ip | no_link | save
 size_t scan_json(char* out, size_t cap);
 void current_ssid(char* out, size_t cap);
 bool wifi_apply(const char* ssid, const char* pass); // asynchronicznie: laczy z nowa siecia; bez IP w 40 s wraca do poprzedniej; zapis NVS dopiero po sukcesie

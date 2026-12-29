@@ -728,7 +728,7 @@ Pliki: 3497 (dokumentów: 652, pozostałych: 2845).
 | `ANDROID_HOME_BASELINE.md` | Stan wyjściowy Pulpitu Androida (Modern Glass) — 2026-11-29 | 1 KB |
 | `ANDROID_MODERN_GLASS.md` | Android — Modern Glass / Home | 5 KB |
 | `ANDROID_ZGODNOSC_RE.md` | Aplikacja Android: zgodnosc z panelem Estyma FW2213TK (RE) | 16 KB |
-| `API_ESP.md` | API modułu ESP (REST + WebSocket) - referencja zgodna z kodem | 31 KB |
+| `API_ESP.md` | API modułu ESP (REST + WebSocket) - referencja zgodna z kodem | 32 KB |
 | `AUDYT_3x3_2026-12-28.md` | Audyt 3×3 całego projektu (2026-12-28) | 22 KB |
 | `AUDYT_ANDROID_OPTYMALIZACJA_2026-12-24.md` | Aplikacja Android: optymalizacja i braki — 2026-12-24 | 7 KB |
 | `AUDYT_APP_HA_2026-12-22.md` | Audyt aplikacji Android i integracji HA — 2026-12-22 | 2 KB |
@@ -737,7 +737,7 @@ Pliki: 3497 (dokumentów: 652, pozostałych: 2845).
 | `BINARKA_JAK_OTWORZYC.md` | Binarka FW2213TK: jak ją otworzyć (instrukcja minimalna dla agenta) | 2 KB |
 | `CHANGELOG.md` | Changelog - indeks i historia wspolna (do 0.5.47) | 75 KB |
 | `CHANGELOG_ANDROID.md` | Changelog - aplikacja Android (TeklaPelletDROIDv2) | 9 KB |
-| `CHANGELOG_FIRMWARE.md` | Changelog - firmware modulu (TeklaPelletCANv2_flash) | 8 KB |
+| `CHANGELOG_FIRMWARE.md` | Changelog - firmware modulu (TeklaPelletCANv2_flash) | 9 KB |
 | `CHANGELOG_HA.md` | Changelog - integracja HA i karty (TeklaPelletHA_v2) | 13 KB |
 | `DANE_MODEL_ZMIANY_2026-12-08.md` | Dane modelu: zmiany z RE 2026-12-08 i specyfikacja dla kart oraz Androida | 10 KB |
 | `ENCJE_HA_POKRYCIE.md` | Integracja HA — pokrycie encjami względem panelu Estyma (przegląd 2026-12-03, wersja 0.5.37) | 3 KB |
@@ -1010,15 +1010,15 @@ Pliki: 3497 (dokumentów: 652, pozostałych: 2845).
 | `docs/zrzuty_karta_modern` | 53 | 3488 KB | .png ×53 |
 | `docs/zrzuty_www_lite` | 9 | 3286 KB | .png ×9 |
 | `esp` | 2 | 1 KB | .csv ×1, .defaults ×1 |
-| `esp/components` | 21 | 185 KB | .hpp ×14, .inc ×4, .cpp ×2, .sh ×1 |
-| `esp/main` | 18 | 144 KB | .cpp ×8, .hpp ×8, .yml ×1, .gz ×1 |
+| `esp/components` | 21 | 186 KB | .hpp ×14, .inc ×4, .cpp ×2, .sh ×1 |
+| `esp/main` | 18 | 149 KB | .cpp ×8, .hpp ×8, .yml ×1, .gz ×1 |
 | `tools` | 27 | 156 KB | .py ×22, .sh ×4, .yml ×1 |
 | `tools/bg_base` | 3 | 31 KB | .webp ×2, .png ×1 |
 | `tools/card_dev` | 63 | 219 KB | .json ×28, .js ×22, .py ×11, .html ×2 |
-| `tools/mock` | 6 | 55 KB | .js ×2, .json ×2, (bez) ×1, .py ×1 |
+| `tools/mock` | 6 | 56 KB | .js ×2, .json ×2, (bez) ×1, .py ×1 |
 | `tools/test` | 5 | 44 KB | .py ×4, .js ×1 |
 | `ui/assets` | 156 | 259 KB | .png ×156 |
 | `ui/gen` | 2 | 123 KB | .json ×2 |
-| `ui/lite` | 6 | 195 KB | .js ×3, .html ×2, .css ×1 |
+| `ui/lite` | 6 | 202 KB | .js ×3, .html ×2, .css ×1 |
 | `versions` | 3 | 21 B | (bez) ×3 |
 | `web_installer` | 1 | 9 KB | .html ×1 |

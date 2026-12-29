@@ -49,8 +49,9 @@ Wybierz jedną z dróg:
 ### B. Portal WWW przez punkt dostępowy
 
 1. Połącz telefon/komputer z siecią Wi-Fi `TeklaPellet-<xxxxxx>`.
-2. Otwórz `http://192.168.4.1/`, wypełnij formularz pierwszej konfiguracji: wybierz sieć („Szukaj sieci”), podaj hasło Wi-Fi i nowe hasło urządzenia, zapisz pokazany kod odzyskiwania.
-3. Moduł restartuje się i łączy z Twoją siecią. Znajdź go po nazwie mDNS `teklapellet-<ostatnie 6 znaków MAC>.local` albo w liście DHCP routera.
+2. Otwórz `http://192.168.4.1/`, wypełnij formularz pierwszej konfiguracji: wybierz sieć („Szukaj sieci”), podaj hasło Wi-Fi i nowe hasło urządzenia, naciśnij „Połącz i zapisz” i zapisz pokazany kod odzyskiwania.
+3. Po chwili (do 40 s) strona pokaże **adres IP modułu** w Twojej sieci (od firmware 0.5.60). Zapisz go, wróć do domowego Wi-Fi i otwórz ten adres. Gdy hasło Wi-Fi jest błędne, strona powie o tym i pozwoli je poprawić. Jeśli telefon rozłączy się z siecią `TeklaPellet-…`, połącz się z nią ponownie; działa jeszcze 5 minut po udanym połączeniu.
+4. Starszy firmware restartuje się bez pokazania adresu. Wtedy znajdź moduł po nazwie mDNS `teklapellet-<ostatnie 6 znaków MAC>.local` albo w liście DHCP routera.
 
 Konfiguracja przeżywa restart, zanik zasilania i aktualizacje firmware. Ponowna „pierwsza konfiguracja” zwróci błąd `already_configured` - zmiany robisz już po odblokowaniu serwisowym (pkt 5).
 

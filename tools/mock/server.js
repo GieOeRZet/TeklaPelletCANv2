@@ -69,7 +69,7 @@ const ALARMS = { pos: 3, count: 3, reg: [0x00010069, 0x0000000C, 0x00020000 | 0x
 const DEV = { id: 'tp-aabbccddeeff', name: 'TeklaPellet (atrapa)', clients: [], devPw: null, ip: { dhcp: true, ip: '192.168.1.50', mask: '255.255.255.0', gw: '192.168.1.1', dns1: '192.168.1.1', dns2: '' }, ipPending: false, svc: new Map(), dev: new Map() };
 const tokOf = req => (req.headers.authorization || '').replace('Bearer ', '');
 const okSvc = t => (DEV.svc.get(t) || 0) > Date.now(); const okDev = t => (DEV.dev.get(t) || 0) > Date.now();
-let SETUP = process.env.MOCK_SETUP === '1';
+let SETUP = process.env.MOCK_SETUP === '1', TRY = { state: 'idle', reason: '' };
 const srv = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x'); const p = u.pathname;
   if (p === '/' || p === '/index.html') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Encoding': 'gzip', 'Cache-Control': 'no-cache', 'Content-Security-Policy': "default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" }); return res.end(fs.readFileSync(path.join(ROOT, 'esp', 'main', 'portal.html.gz'))); }   // ten sam plik, ktory jest w firmware (tools/build_lite.py)
@@ -80,7 +80,10 @@ const srv = http.createServer(async (req, res) => {
     if (b.password !== 'demo') { fails.set(ip, { n: f.n + 1, t: Date.now() }); return json(res, 401, { ok: false, code: 'bad_password' }); }
     fails.delete(ip); const t = Math.random().toString(36).slice(2) + Date.now().toString(36); sessions.set(t, { level: 0, write: false }); return json(res, 200, { ok: true, token: t, write: false });
   }
-  if (p === '/api/setup' && req.method === 'POST') { if (!SETUP) return json(res, 409, { ok: false, code: 'already_configured' }); const b = await body(req); if (String(b.password || '').length < 8) return json(res, 400, { ok: false, code: 'bad_request' }); SETUP = false; return json(res, 200, { ok: true, reboot: true }); }   // MOCK_SETUP=1 = modul przed pierwsza konfiguracja (potem haslo zostaje demo)
+  if (p === '/api/setup' && req.method === 'GET') return json(res, 200, { ok: true, state: TRY.state, reason: TRY.reason, ip: TRY.state === 'ok' ? DEV.ip.ip : '' });
+  if (p === '/api/setup' && req.method === 'POST') { if (!SETUP) return json(res, 409, { ok: false, code: 'already_configured' }); const b = await body(req); if (String(b.password || '').length < 8) return json(res, 400, { ok: false, code: 'bad_request' });
+    if (b.try === true) { if (!b.ssid) return json(res, 400, { ok: false, code: 'bad_request' }); if (TRY.state === 'trying') return json(res, 409, { ok: false, code: 'busy' }); TRY = { state: 'trying', reason: '' }; setTimeout(() => { if (b.wifi_pass === 'zle') TRY = { state: 'failed', reason: 'password' }; else { TRY = { state: 'ok', reason: '' }; SETUP = false; } }, 2500); return json(res, 200, { ok: true, try_s: 40 }); }   // haslo Wi-Fi "zle" = nieudana proba
+    SETUP = false; return json(res, 200, { ok: true, reboot: true }); }   // MOCK_SETUP=1 = modul przed pierwsza konfiguracja (potem haslo zostaje demo)
   if (p === '/api/wifi/scan' && SETUP) return json(res, 200, { ok: true, networks: [{ ssid: 'DomowaSiec', rssi: -52 }, { ssid: 'Goscinna', rssi: -70 }] });
   if (p === '/api/recover' && req.method === 'POST') { const b = await body(req); if (String(b.code || '') !== 'DEMO-DEMO-DEMO-DEMO-DEMO') return json(res, 403, { ok: false, code: 'bad_code' }); if (String(b.new || '').length < 8) return json(res, 400, { ok: false, code: 'bad_request' }); return json(res, 200, { ok: true }); }   // atrapa: haslo nie zmienia sie (zawsze demo)
   if (p === '/api/identity') return json(res, 200, { ok: true, id: DEV.id, name: DEV.name, model: 'TeklaPellet', fw: '0.3.0', api: 2, node: 95, setup_needed: SETUP, recovery: true, keys: KCAT.version });
