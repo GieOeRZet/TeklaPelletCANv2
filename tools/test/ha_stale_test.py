@@ -200,3 +200,38 @@ async def test_opcje_i_zapis_encja(hass):
     assert "PUT /api/p/co1.comf_temp_set" in Api.paths and hass.states.get(n.entity_id).state == "21.5"
     r = await hass.services.async_call(DOMAIN, "probe", {}, blocking=True, return_response=True)
     assert r["modules"][e.entry_id]["coordinator"]["by_name"] and r["modules"][e.entry_id]["api"]["params"]["ok"]
+
+
+async def test_aktualizacja_bez_hasla(hass):
+    """Bez hasla urzadzenia: wskazowka w oknie i przy Zainstaluj, modul nie dostaje zadnego polecenia; z haslem HA wgrywa plik, a zle haslo mowi, gdzie je poprawic."""
+    from homeassistant.exceptions import HomeAssistantError
+    from custom_components.pelletcan.update import TeklaFirmwareUpdate
+    from custom_components.pelletcan.const import CONF_OTA_PW
+    with patch.object(TeklaFirmwareUpdate, "_github_latest", return_value=("9.9.9", "http://gh/tekla_pellet.bin")):
+        e = await _setup(hass)
+    eid = next(s.entity_id for s in hass.states.async_all("update"))
+    assert hass.states.get(eid).state == "on"
+    s = hass.states.get(eid).attributes["release_summary"]
+    assert "Hasło urządzenia" in s and s.endswith("”.")   # cala wskazowka, nieobcieta do 255 znakow
+    async def zainstaluj():
+        await hass.services.async_call("update", "install", {"entity_id": eid}, blocking=True)
+    Api.paths = []
+    with pytest.raises(HomeAssistantError, match="Brakuje hasła urządzenia.*Konfiguruj"):
+        await zainstaluj()
+    assert not any(p.startswith("POST") for p in Api.paths) and not hass.states.get(eid).attributes["in_progress"]
+
+    with patch.object(TeklaFirmwareUpdate, "_github_latest", return_value=("9.9.9", "http://gh/tekla_pellet.bin")):
+        hass.config_entries.async_update_entry(e, options={**e.options, CONF_OTA_PW: "zle"})
+        await hass.async_block_till_done()   # zmiana opcji przeladowuje integracje
+    assert hass.states.get(eid).state == "on" and not hass.states.get(eid).attributes["release_summary"]
+
+    class Plik:
+        status = 200
+        async def read(self): return b"\xe9" + bytes(200000)
+        async def __aenter__(self): return self
+        async def __aexit__(self, *a): return None
+    with patch("custom_components.pelletcan.update.async_get_clientsession") as ses, patch.object(Api, "ota_push", side_effect=TeklaError("bad_password")) as push:
+        ses.return_value.get = lambda url: Plik()
+        with pytest.raises(HomeAssistantError, match="nieprawidłowe hasło.*Konfiguruj"):
+            await zainstaluj()
+    assert push.call_args.args[0] == "zle"

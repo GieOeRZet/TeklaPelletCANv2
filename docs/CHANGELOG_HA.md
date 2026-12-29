@@ -2,6 +2,15 @@
 
 Osobna linia wersji (plik `versions/ha`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.61 — jasny komunikat o haśle przy aktualizacji modułu
+
+Po aktualizacji potrzebny restart HA.
+
+- Bez hasła urządzenia w opcjach *Zainstaluj* od razu pisze, że brakuje hasła i gdzie je wpisać. Wcześniej HA zlecał pobranie modułowi, co zawsze kończyło się komunikatem „pobieranie nieudane (http -1)”.
+- Ta sama wskazówka jest widoczna w oknie aktualizacji, zanim klikniesz *Zainstaluj*.
+- Przy błędnym haśle komunikat też podaje, gdzie je poprawić.
+- Karty i firmware modułu bez zmian.
+
 ## 0.5.60 — karty na nazwach parametrów
 
 Po aktualizacji potrzebny restart HA i odświeżenie strony z kartą (Ctrl+F5, w telefonie ponowne otwarcie aplikacji).

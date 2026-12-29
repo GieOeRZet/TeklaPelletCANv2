@@ -143,13 +143,6 @@ class TeklaApi:
         """Ostatnie wydanie firmware (modul sam pyta GitHub) - GET /api/update."""
         return await self.call("GET", "/api/update", timeout=25)
 
-    async def update_start(self) -> None:
-        """Start aktualizacji firmware (token z zapisem) - POST /api/update."""
-        await self.call("POST", "/api/update", timeout=12)
-
-    async def update_status(self) -> dict[str, Any]:
-        return await self.call("GET", "/api/update/status")
-
     async def ota_push(self, password: str, image: bytes, timeout: float = 240) -> None:
         """Wgranie obrazu firmware z HA (jak tools/ota_upload.py): login haslem urzadzenia -> odblokowanie serwisowe (5 min) -> POST /api/ota/fw."""
         async def _json(method: str, path: str, body: dict, token: str | None = None) -> dict:

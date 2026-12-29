@@ -15,6 +15,7 @@ from .const import CONF_OTA_PW, CONF_WRITE, DOMAIN, GITHUB_REPO
 from .entity import TeklaEntity
 
 SCAN_INTERVAL = timedelta(minutes=30)
+GDZIE_HASLO = "Ustawienia → Urządzenia oraz usługi → PelletCAN → Konfiguruj (koło zębate) → „Hasło urządzenia (do aktualizacji firmware z HA)”"
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -47,6 +48,8 @@ class TeklaFirmwareUpdate(TeklaEntity, UpdateEntity):
 
     @property
     def release_summary(self) -> str | None:
+        if self.latest_version != self.installed_version and self.supported_features & UpdateEntityFeature.INSTALL and not self.coordinator.entry.options.get(CONF_OTA_PW):   # uprzedzenie w oknie aktualizacji, zanim ktos kliknie Zainstaluj (HA obcina opis do 255 znakow)
+            return "Przed instalacją wpisz hasło urządzenia: " + GDZIE_HASLO + "."
         return self._notes
 
     @property
@@ -98,57 +101,44 @@ class TeklaFirmwareUpdate(TeklaEntity, UpdateEntity):
         self._latest = j.get("latest") if j.get("available") else self.installed_version
 
     async def async_install(self, version: str | None, backup: bool, **kwargs: Any) -> None:
-        """Instalacja: jesli w opcjach integracji jest haslo urzadzenia - HA pobiera obraz z GitHub i wgrywa go do modulu po LAN (modul nie potrzebuje internetu); w przeciwnym razie stara sciezka (modul sam pobiera)."""
+        """HA pobiera obraz z GitHub i wgrywa go do modulu po LAN haslem urzadzenia z opcji integracji. Modul sam nie pobierze pliku nawet z internetem (blad A1, AUDYT_3x3_2026-12-28), wiec bez hasla od razu mowimy, co wpisac."""
         api = self.coordinator.api
         pw = self.coordinator.entry.options.get(CONF_OTA_PW)
+        if not pw:
+            raise HomeAssistantError(f"Brakuje hasła urządzenia, więc nic nie zostało wgrane. Wpisz je tutaj: {GDZIE_HASLO}, zapisz i kliknij Zainstaluj jeszcze raz. To hasło modułu PelletCAN, to samo co przy dodawaniu integracji.")
+        if not self._url:
+            await self.async_update()
+        if not self._url:
+            raise HomeAssistantError("Home Assistant nie znalazł pliku aktualizacji na GitHub, więc nic nie zostało wgrane. Sprawdź, czy Home Assistant ma internet, i spróbuj ponownie.")
         before = self.installed_version
         self._attr_in_progress = True
         self.async_write_ha_state()
         try:
-            if pw and getattr(self, "_url", None):
+            try:
+                async with asyncio.timeout(120):
+                    async with async_get_clientsession(self.hass).get(self._url) as r:
+                        image = await r.read() if r.status == 200 else b""
+            except Exception as e:  # noqa: BLE001
+                raise HomeAssistantError(f"Nie udało się pobrać obrazu z GitHub: {e}") from e
+            if len(image) < 100000 or image[0] != 0xE9 or len(image) > 0x1D0000 + 72:
+                raise HomeAssistantError("Pobrany plik nie wygląda na obraz aplikacji ESP (tekla_pellet.bin)")
+            try:
+                await api.ota_push(pw, image)
+            except TeklaError as e:
+                if e.code != "network":   # zerwanie polaczenia tuz po wgraniu = restart modulu; sprawdzamy to wersja ponizej
+                    raise HomeAssistantError(f"Moduł odrzucił aktualizację: {e.code}" + (f" (nieprawidłowe hasło urządzenia). Popraw je tutaj: {GDZIE_HASLO}" if e.code in ("bad_password", "unauthorized") else "")) from e
+            done = False
+            for _ in range(60):   # do ok. 2 min na restart; potwierdzenie = nowa wersja w /api/info
+                await asyncio.sleep(2)
                 try:
-                    async with asyncio.timeout(120):
-                        async with async_get_clientsession(self.hass).get(self._url) as r:
-                            image = await r.read() if r.status == 200 else b""
-                except Exception as e:  # noqa: BLE001
-                    raise HomeAssistantError(f"Nie udało się pobrać obrazu z GitHub: {e}") from e
-                if len(image) < 100000 or image[0] != 0xE9 or len(image) > 0x1D0000 + 72:
-                    raise HomeAssistantError("Pobrany plik nie wygląda na obraz aplikacji ESP (tekla_pellet.bin)")
-                try:
-                    await api.ota_push(pw, image)
-                except TeklaError as e:
-                    if e.code != "network":   # zerwanie polaczenia tuz po wgraniu = restart modulu; sprawdzamy to wersja ponizej
-                        raise HomeAssistantError(f"Moduł odrzucił aktualizację: {e.code}" + (" (nieprawidłowe hasło urządzenia w opcjach integracji)" if e.code in ("bad_password", "unauthorized") else "")) from e
-                done = False
-                for _ in range(60):   # do ok. 2 min na restart; potwierdzenie = nowa wersja w /api/info
-                    await asyncio.sleep(2)
-                    try:
-                        info = await api.info()
-                    except TeklaError:
-                        continue
-                    if info.get("fw") and info.get("fw") != before:
-                        done = True
-                        break
-                if not done:
-                    raise HomeAssistantError("Moduł nie zgłosił nowej wersji w ciągu 2 minut po wgraniu (sprawdź dziennik modułu; po nieudanym starcie firmware wraca do poprzedniej wersji)")
-            else:
-                try:
-                    await api.update_start()
-                except TeklaError as e:
-                    msg = "Moduł odrzucił aktualizację" + (" (token tylko do odczytu)" if e.code == "read_only_client" else f": {e.code}")
-                    if not pw:
-                        msg += ". Moduł pobiera pliki sam, a to wymaga internetu w jego sieci — ustaw hasło urządzenia w opcjach integracji, wtedy HA wgra aktualizację sam."
-                    raise HomeAssistantError(msg) from e
-                for _ in range(180):   # do ok. 6 min; po zakonczeniu modul sie restartuje (brak odpowiedzi = restart)
-                    await asyncio.sleep(2)
-                    try:
-                        st = await api.update_status()
-                    except TeklaError:
-                        break
-                    if st.get("state") in (4, 5):
-                        if st.get("state") == 5:
-                            raise HomeAssistantError(f"Aktualizacja nie powiodła się: {st.get('msg')}")
-                        break
+                    info = await api.info()
+                except TeklaError:
+                    continue
+                if info.get("fw") and info.get("fw") != before:
+                    done = True
+                    break
+            if not done:
+                raise HomeAssistantError("Moduł nie zgłosił nowej wersji w ciągu 2 minut po wgraniu (sprawdź dziennik modułu; po nieudanym starcie firmware wraca do poprzedniej wersji)")
         finally:
             self._attr_in_progress = False
             self.async_write_ha_state()
