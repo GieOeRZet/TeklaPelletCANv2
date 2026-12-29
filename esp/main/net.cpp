@@ -111,7 +111,7 @@ void start() {
   if (have) { esp_wifi_set_mode(WIFI_MODE_STA); sta_config(ssid, pass); }
   else { ap_config(); esp_wifi_set_mode(WIFI_MODE_AP); g_ap = true; }                                    // AP otwarty tylko do pierwszej konfiguracji
   esp_wifi_start(); mdns_init(); mdns_hostname_set(device::host()); mdns_service_add(device::name(), "_teklapellet", "_tcp", 80, nullptr, 0); refresh_identity();
-  xTaskCreate(ant_task, "ant", 3072, nullptr, 2, nullptr);
+  xTaskCreate(ant_task, "ant", 4096, nullptr, 2, nullptr);
   xTaskCreate(recovery_task, "wrec", 3072, nullptr, 2, nullptr);
 }
 size_t scan_json(char* out, size_t cap) {   // blokujacy skan (kilka sekund); {"ok":true,"networks":[{"ssid":..,"rssi":..}]}
