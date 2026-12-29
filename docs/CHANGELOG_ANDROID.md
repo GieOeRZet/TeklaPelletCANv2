@@ -2,6 +2,14 @@
 
 Osobna linia wersji (plik `versions/android`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.61 — widoczny postęp i pewniejsza aktualizacja modułu
+
+- **Postęp:** aktualizacja modułu pokazuje etap (pobieranie, wgrywanie, restart), procent wysłanego pliku i upływający czas. Gdy transfer stoi, widać informację o słabym Wi-Fi.
+- **Zerwane wgrywanie** aplikacja wykrywa sama i powtarza, do 3 razy. Wcześniej czekała 2 minuty i kończyła niejasnym komunikatem.
+- Aktualizacji nie przerywa już przejście na inny ekran ani blokada aplikacji, a ekran telefonu nie gaśnie w jej trakcie.
+- Chwilowy zanik Wi-Fi nie blokuje rozpoczęcia aktualizacji i nie kasuje podanego hasła urządzenia.
+- W trakcie wgrywania aplikacja nie odpytuje modułu, więc całe łącze zostaje dla pliku.
+
 ## 0.5.60 — parametry pod nazwami zamiast numerów
 
 - Aplikacja odczytuje i zapisuje parametry kotła po nazwach. Wygląd i obsługa bez zmian.

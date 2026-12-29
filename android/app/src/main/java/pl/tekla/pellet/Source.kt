@@ -59,14 +59,13 @@ interface DataSource {
     suspend fun fwUpdateInfo(): Triple<String, String, Boolean>?   // (wersja modulu, ostatnie wydanie, dostepna aktualizacja)
     suspend fun fwUpdateStart(): String?                           // modul sam pobiera wydanie (wymaga tokenu z zapisem); null = rozpoczeto
     suspend fun moduleFw(): String?                                // wersja firmware modulu (GET /api/info); null = brak odpowiedzi
-    suspend fun fwInstall(bin: ByteArray, expected: String?, onStatus: (String) -> Unit): String?   // expected = oczekiwana wersja (null: plik wybrany recznie - wystarczy, ze modul wstanie); wgranie pliku firmware z telefonu (POST /api/ota/fw, wymaga odblokowania operacji serwisowych); null = sukces
+    suspend fun fwInstall(bin: ByteArray, expected: String?, onProgress: (FwProgress) -> Unit): String?   // expected = oczekiwana wersja (null: plik wybrany recznie - wystarczy, ze modul wstanie); wgranie pliku firmware z telefonu (POST /api/ota/fw, wymaga odblokowania operacji serwisowych); null = sukces
     suspend fun fwUpdateStatus(): Pair<Int, String>?               // (stan 0-5, komunikat)
     suspend fun betaInfo(): Pair<String, String>?               // (wersja pracujaca, wersja w kanale BETA)
     suspend fun betaStart(): String?
     suspend fun betaStatus(): Pair<Int, String>?                // (stan 0-5, komunikat)
     suspend fun ipInfo(): IpInfo?
     suspend fun ipApply(i: IpInfo): String?                      // zmiana adresu IP z potwierdzeniem z nowego adresu (inaczej modul wraca do starych ustawien)
-    suspend fun ota(kind: String, data: ByteArray): String?          // kind: "fw" | "ui"
     fun close()
 }
 
@@ -130,14 +129,13 @@ class DemoSource(private val model: AppModel, private val scope: CoroutineScope)
     override suspend fun fwUpdateInfo(): Triple<String, String, Boolean>? = null
     override suspend fun fwUpdateStart(): String? = "Aktualizacja niedostępna w trybie demo"
     override suspend fun moduleFw(): String? = null
-    override suspend fun fwInstall(bin: ByteArray, expected: String?, onStatus: (String) -> Unit): String? = "Aktualizacja niedostępna w trybie demo"
+    override suspend fun fwInstall(bin: ByteArray, expected: String?, onProgress: (FwProgress) -> Unit): String? = "Aktualizacja niedostępna w trybie demo"
     override suspend fun fwUpdateStatus(): Pair<Int, String>? = 0 to ""
     override suspend fun betaInfo(): Pair<String, String>? = "demo" to "demo"
     override suspend fun betaStart(): String? = "Aktualizacja niedostępna w trybie demo"
     override suspend fun betaStatus(): Pair<Int, String>? = 0 to ""
     override suspend fun ipInfo() = IpInfo(true, "192.168.1.50", "255.255.255.0", "192.168.1.1", "192.168.1.1", "")
     override suspend fun ipApply(i: IpInfo): String? = null
-    override suspend fun ota(kind: String, data: ByteArray): String? = "Aktualizacja niedostępna w trybie demo"
     override fun close() { job?.cancel() }
 }
 
@@ -193,9 +191,11 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
     private var lastTimeAttempt = 0L
     private var svcPw by mutableStateOf<String?>(null)   // stan Compose: karta aktualizacji od razu widzi odblokowanie
     override val serviceUnlocked: Boolean get() = svcPw != null
+    @Volatile private var uploading = false   // trwa wgrywanie firmware: serwer modulu jest jednowatkowy, wiec inne zapytania tylko zajmowalyby slabe lacze
     private fun base() = (if (host.startsWith("http")) host else "http://$host").trimEnd('/')
 
     suspend fun call(method: String, path: String, body: JSONObject? = null): JSONObject = withContext(Dispatchers.IO) {
+        if (uploading) return@withContext JSONObject().put("ok", false).put("code", "updating").put("msg", "Trwa aktualizacja modułu.")
         try {
             val rb = if (method == "GET") null else (body?.toString() ?: "{}").toRequestBody(json)
             val req = Request.Builder().url(base() + path).method(method, rb).apply { token?.let { header("Authorization", "Bearer $it") } }.build()
@@ -210,6 +210,7 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
         job = scope.launch {
             var lastSave = 0L; var downSince = 0L
             while (isActive) {
+                if (uploading) { delay(1000); continue }
                 val ok = poll()
                 if (ok) { downSince = 0; if (Ctl.autoTime && !timeSynced && System.currentTimeMillis() - lastTimeAttempt > 60000L) { lastTimeAttempt = System.currentTimeMillis(); timeSynced = syncPhoneTime(false) == null } } else { timeSynced = false
                     if (downSince == 0L) downSince = System.currentTimeMillis()
@@ -236,32 +237,11 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
     override suspend fun fwUpdateInfo(): Triple<String, String, Boolean>? { val j = call("GET", "/api/update"); return if (j.optBoolean("ok")) Triple(j.optString("current"), j.optString("latest"), j.optBoolean("available")) else null }
     override suspend fun fwUpdateStart(): String? { offline()?.let { return it }; val j = call("POST", "/api/update"); return if (j.optBoolean("ok")) null else if (j.optString("code") == "read_only_client") "Ten telefon jest sparowany tylko do odczytu (zmień w Moduł ESP › Sparowani klienci)." else err(j) }
     override suspend fun moduleFw(): String? { val j = call("GET", "/api/info"); return if (j.optBoolean("ok")) j.optString("fw").ifEmpty { null } else null }
-    override suspend fun fwInstall(bin: ByteArray, expected: String?, onStatus: (String) -> Unit): String? {
-        svc()?.let { return it }
-        onStatus("Wgrywam do modułu (ok. 20 s)…")
-        val up: String? = withContext(Dispatchers.IO) {
-            try {
-                val c = http.newBuilder().writeTimeout(120, TimeUnit.SECONDS).readTimeout(120, TimeUnit.SECONDS).build()
-                val req = Request.Builder().url(base() + "/api/ota/fw").post(bin.toRequestBody("application/octet-stream".toMediaType())).apply { token?.let { header("Authorization", "Bearer $it") } }.build()
-                c.newCall(req).execute().use { r ->
-                    val t = r.body?.string() ?: ""
-                    if (r.isSuccessful && t.contains("\"ok\":true")) null
-                    else { val code = try { JSONObject(t).optString("code") } catch (e: Exception) { "" }; if (code == "bad_pack") "Moduł odrzucił plik (to nie jest firmware tego modułu albo plik uszkodzony)" else ERR[code] ?: ("Moduł odrzucił plik (" + code.ifEmpty { "http ${r.code}" } + ")") }
-                }
-            } catch (e: Exception) { "?" }   // moduł mógł zrestartować się zanim odpowiedział - sprawdzimy wersję poniżej
-        }
-        if (up != null && up != "?") return up
-        onStatus("Moduł się restartuje, sprawdzam wersję…")
-        for (i in 0 until 40) {
-            delay(3000); val v = moduleFw()
-            if (expected == null) { if (v != null && i >= 3) { onStatus("Moduł działa na wersji $v"); return null } }
-            else {
-                if (v != null && v.removePrefix("v") == expected.removePrefix("v")) return null
-                if (v != null && i > 4 && up == null) return "Moduł działa na wersji $v zamiast $expected (możliwe wycofanie po nieudanym starcie)"
-            }
-        }
-        return if (expected == null) "Moduł nie odpowiedział po restarcie w ciągu 2 minut" else "Moduł nie zgłosił wersji $expected w ciągu 2 minut"
-    }
+    override suspend fun fwInstall(bin: ByteArray, expected: String?, onProgress: (FwProgress) -> Unit): String? = FwUpload.install(expected,
+        info = { val j = call("GET", "/api/info"); if (j.optBoolean("ok")) FwInfo(j.optString("fw"), j.optLong("uptime")) else null },
+        unlock = { svc() },
+        send = { onPct -> uploading = true; try { withContext(Dispatchers.IO) { FwUpload.post(base() + "/api/ota/fw", token, bin, onPct = onPct) } } finally { uploading = false } },
+        report = onProgress)
     override suspend fun fwUpdateStatus(): Pair<Int, String>? { val j = call("GET", "/api/update/status"); return if (j.optBoolean("ok")) j.optInt("state") to j.optString("msg") else null }
     override suspend fun betaInfo(): Pair<String, String>? { val j = call("GET", "/api/dev/beta"); return if (j.optBoolean("ok")) j.optString("current") to j.optString("version") else null }
     override suspend fun betaStart(): String? { val j = call("POST", "/api/dev/beta/update"); return if (j.optBoolean("ok")) null else err(j) }
@@ -322,8 +302,10 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
     override suspend fun network(): List<NodeRow> = (call("GET", "/api/network").optJSONArray("nodes")?.objs() ?: emptyList()).map { NodeRow(it.optInt("node"), it.optString("name"), it.optString("state")) }
     override fun close() { job?.cancel(); job = null }
     // ---- operacje serwisowe: najpierw odblokowanie haslem (5 min); haslo trzymane tylko w pamieci procesu i odnawiane automatycznie
-    override suspend fun serviceUnlock(password: String): String? { offline()?.let { return it }; val j = call("POST", "/api/service/unlock", JSONObject().put("password", password)); if (!j.optBoolean("ok")) return err(j); svcPw = password; return null }
-    private suspend fun svc(): String? { offline()?.let { return it }; val pw = svcPw ?: return "Najpierw odblokuj operacje serwisowe hasłem urządzenia."; val j = call("POST", "/api/service/unlock", JSONObject().put("password", pw)); return if (j.optBoolean("ok")) null else { svcPw = null; err(j) } }
+    override suspend fun serviceUnlock(password: String): String? { val j = call("POST", "/api/service/unlock", JSONObject().put("password", password)); if (!j.optBoolean("ok")) return svcErr(j); svcPw = password; return null }
+    private fun svcErr(j: JSONObject) = if (j.optString("code") == "network") "Moduł nie odpowiada (słabe Wi-Fi albo inna sieć). Spróbuj ponownie." else err(j)
+    /** Pyta modul zamiast wierzyc ostatniemu odpytywaniu; haslo zapominane tylko wtedy, gdy modul je odrzucil (chwilowy zanik Wi-Fi nie moze go kasowac). */
+    private suspend fun svc(): String? { val pw = svcPw ?: return "Najpierw odblokuj operacje serwisowe hasłem urządzenia."; val j = call("POST", "/api/service/unlock", JSONObject().put("password", pw)); return if (j.optBoolean("ok")) null else { if (j.optString("code") == "bad_password") svcPw = null; svcErr(j) } }
     private suspend fun svcCall(method: String, path: String, body: JSONObject? = null): String? { svc()?.let { return it }; val j = call(method, path, body); return if (j.optBoolean("ok")) null else err(j) }
     override suspend fun wifiStatus(): String { val j = call("GET", "/api/wifi"); return if (j.optBoolean("ok")) j.optString("ssid", "--") + if (j.optBoolean("connected")) " ●" else " ○" else err(j) }
     override suspend fun wifiScan(): List<Pair<String, Int>> { if (svc() != null) return emptyList(); return (call("GET", "/api/wifi/scan").optJSONArray("networks")?.objs() ?: emptyList()).map { it.optString("ssid") to it.optInt("rssi") }.distinctBy { it.first } }
@@ -358,13 +340,6 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
         host = old; return "Nie udało się potwierdzić nowego adresu w 60 s - moduł wraca do poprzednich ustawień."
     }
     override suspend fun log(): List<String> = call("GET", "/api/log").optJSONArray("lines")?.strs() ?: emptyList()
-    override suspend fun ota(kind: String, data: ByteArray): String? = withContext(Dispatchers.IO) {
-        svc()?.let { return@withContext it }
-        try {
-            val req = Request.Builder().url("${base()}/api/ota/$kind").post(data.toRequestBody("application/octet-stream".toMediaType())).apply { token?.let { header("Authorization", "Bearer $it") } }.build()
-            http.newBuilder().readTimeout(120, TimeUnit.SECONDS).build().newCall(req).execute().use { r -> val j = try { JSONObject(r.body?.string() ?: "{}") } catch (e: Exception) { JSONObject() }; if (j.optBoolean("ok")) null else ERR[j.optString("code")] ?: ("Błąd: " + j.optString("code")) }
-        } catch (e: Exception) { e.message ?: "brak połączenia" }
-    }
 }
 
 /** Pierwsze parowanie: sprawdza tozsamosc (api == 2), potem POST /api/pair haslem -> staly token klienta. Zwraca sparowany modul albo komunikat bledu. */

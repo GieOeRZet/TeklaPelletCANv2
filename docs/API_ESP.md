@@ -91,7 +91,7 @@ Wymagają wcześniejszego **odblokowania serwisowego** `POST /api/service/unlock
 ## 12. Błędy
 | HTTP | `code` | znaczenie |
 |---|---|---|
-| 400 | `bad_request`, `bad_name`, `bad_ip`, `bad_url`, `out_of_range`, `confirm_required`, `bad_stream` | zły format/wartość (`out_of_range` = wartość poza zakresem modelu PID albo nie jest liczbą skończoną; `bad_stream` = przerwany lub za mały plik OTA) |
+| 400 | `bad_request`, `bad_name`, `bad_ip`, `bad_url`, `out_of_range`, `confirm_required`, `bad_stream` | zły format/wartość (`out_of_range` = wartość poza zakresem modelu PID albo nie jest liczbą skończoną; `bad_stream` = przerwany lub za mały plik OTA; przerwany = ok. 30 s bez danych, do 0.5.57: 5 s) |
 | 401 | `unauthorized`, `bad_password` | brak/zły token, złe hasło |
 | 403 | `service_locked`, `dev_locked`, `bad_password`, `bad_code`, `read_only_client`, `blocked` | brak odblokowania; token tylko do odczytu; parametr zablokowany |
 | 404 | `unknown_pid`, `unknown_client`, `unknown_list`, `unknown_key` | nie ma takiego zasobu (`unknown_key` = nieznany klucz w `PUT /api/p/<klucz>`) |

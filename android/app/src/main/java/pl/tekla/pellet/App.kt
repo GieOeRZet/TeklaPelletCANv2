@@ -122,6 +122,7 @@ fun fuelDots(fuel: Double, cap: Double, reserveFlag: Double?, legacyReserveKg: D
 fun TeklaApp() {
     Pal.systemDark = androidx.compose.foundation.isSystemInDarkTheme()
     val view = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.SideEffect { view.keepScreenOn = FwJob.busy }   // ekran nie gasnie w trakcie wgrywania firmware (uspiony telefon wstrzymuje Wi-Fi)
     androidx.compose.runtime.SideEffect {   // ikony paska stanu/nawigacji czytelne na jasnym i ciemnym tle
         val w = (view.context as? android.app.Activity)?.window
         if (w != null) androidx.core.view.WindowCompat.getInsetsController(w, view).apply { isAppearanceLightStatusBars = !Pal.dark; isAppearanceLightNavigationBars = !Pal.dark }
@@ -1188,10 +1189,10 @@ fun LogView(ui: Ui) {
 fun ModuleView(ui: Ui) {
     val scope = rememberCoroutineScope(); var wifi by remember { mutableStateOf("…") }; var nets by remember { mutableStateOf<List<Pair<String, Int>>?>(null) }
     var ask by remember { mutableStateOf<String?>(null) }; var ssid by remember { mutableStateOf("") }; var txt by remember { mutableStateOf("") }; var err by remember { mutableStateOf("") }
-    var otaKind by remember { mutableStateOf("fw") }; var unlocked by remember { mutableStateOf(ui.src.serviceUnlocked) }; var cl by remember { mutableStateOf<List<ClientRow>>(emptyList()) }; var recCode by remember { mutableStateOf("") }; var recSaved by remember { mutableStateOf(false) }; var beta by remember { mutableStateOf<Pair<String, String>?>(null) }; var bst by remember { mutableStateOf<Pair<Int, String>?>(null) }; var ipi by remember { mutableStateOf<IpInfo?>(null) }; var ipBusy by remember { mutableStateOf(false) }
+    var unlocked by remember { mutableStateOf(ui.src.serviceUnlocked) }; var cl by remember { mutableStateOf<List<ClientRow>>(emptyList()) }; var recCode by remember { mutableStateOf("") }; var recSaved by remember { mutableStateOf(false) }; var beta by remember { mutableStateOf<Pair<String, String>?>(null) }; var bst by remember { mutableStateOf<Pair<Int, String>?>(null) }; var ipi by remember { mutableStateOf<IpInfo?>(null) }; var ipBusy by remember { mutableStateOf(false) }
     val clip = androidx.compose.ui.platform.LocalClipboardManager.current
     val picker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) scope.launch { val data = withContext(kotlinx.coroutines.Dispatchers.IO) { Ctl.ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } }; if (data == null) ui.toast("Nie można odczytać pliku") else { val e = ui.src.ota(otaKind, data); ui.toast(e ?: "Wgrano" ) } }
+        if (uri != null) scope.launch { val data = withContext(kotlinx.coroutines.Dispatchers.IO) { Ctl.ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } }; if (data == null) ui.toast("Nie można odczytać pliku") else if (!ui.src.serviceUnlocked) ui.toast("Najpierw odblokuj operacje serwisowe") else FwJob.start(ui.src, null, "plik firmware", "") { data to null } }
     }
     LaunchedEffect(Unit) { wifi = ui.src.wifiStatus() }
     Card("Moduł ESP") {
@@ -1201,7 +1202,8 @@ fun ModuleView(ui: Ui) {
         RowItem("Wi-Fi (z wykrywaniem sieci)", wifi) { scope.launch { val n = ui.src.wifiScan(); if (n.isEmpty() && !unlocked) ui.toast("Najpierw odblokuj operacje serwisowe") else { nets = n; ask = "scan" } } }
         RowItem("Hasło urządzenia", "zmień ›") { txt = ""; err = ""; ask = "pw" }
         RowItem("Zegar kotła z telefonu", "ustaw teraz ›") { scope.launch { val e = ui.src.syncClockNow(); ui.toast(e ?: "Zegar kotła ustawiony") } }
-        if (BoilerAccess.dev()) { RowItem("Aktualizacja: plik firmware (.bin)", "wgraj ›") { otaKind = "fw"; picker.launch("*/*") }
+        if (BoilerAccess.dev()) { RowItem("Aktualizacja: plik firmware (.bin)", "wgraj ›") { picker.launch("*/*") }
+            FwProgressView()
             RowItem("Kanał BETA (OTA z GitHub)", "›") { txt = ""; err = ""; scope.launch { beta = ui.src.betaInfo(); ask = "beta" } } }
         RowItem("Sparowani klienci", "›") { scope.launch { cl = ui.src.clients(); if (cl.isEmpty() && !unlocked) ui.toast("Najpierw odblokuj operacje serwisowe") else ask = "clients" } }
         RowItem("Kod odzyskiwania hasła", "nowy ›") { recCode = newRecoveryCode(); recSaved = false; err = ""; ask = "recovery" }

@@ -199,9 +199,9 @@ jobs:
         run: |
           python3 tools/gen_client_data.py --check
           diff -rq ui/assets/ic android/app/src/main/assets/ic
-      - name: Kompilacja aplikacji (debug APK)
+      - name: Testy jednostkowe (wgrywanie firmware) i kompilacja aplikacji (debug APK)
         working-directory: android
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon testDebugUnitTest assembleDebug
       - name: APK jak w wydaniu (R8 i odchudzone zasoby), podpis jednorazowym kluczem probnym - na nim robione sa zrzuty z emulatora
         working-directory: android
         env: { TPC_KS_PASS: probny, TPC_KS_ALIAS: probny }

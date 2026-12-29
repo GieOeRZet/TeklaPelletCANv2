@@ -32,9 +32,8 @@ fun UpdatesCard(ui: Ui) {
     var checking by remember { mutableStateOf(false) }
     var fwNow by remember { mutableStateOf<String?>(null) }
     var fwSelf by remember { mutableStateOf<Triple<String, String, Boolean>?>(null) }
-    var busy by remember { mutableStateOf(false) }
+    var selfBusy by remember { mutableStateOf(false) }; val busy = selfBusy || FwJob.busy
     var status by remember { mutableStateOf("") }
-    var prog by remember { mutableStateOf<Float?>(null) }
     var pw by remember { mutableStateOf("") }
     var pick by remember { mutableStateOf(false) }
     var fwRels by remember { mutableStateOf(emptyList<Updates.Release>()) }   // wydania firmware modulu (repo flash), osobne wersje niz aplikacja
@@ -49,19 +48,9 @@ fun UpdatesCard(ui: Ui) {
         }
     }
     LaunchedEffect(ui.src) { check(false) }
-    // wspolny przebieg wgrania: odblokowanie serwisowe -> zaladowanie pliku -> wgranie -> potwierdzenie wersji
-    fun runInstall(expected: String?, label: String, load: suspend () -> Pair<ByteArray?, String?>) {
-        busy = true; prog = null; status = ""
-        scope.launch {
-            if (!ui.src.serviceUnlocked) { val e = ui.src.serviceUnlock(pw); if (e != null) { ui.toast(e); busy = false; return@launch } }
-            status = "Przygotowuję $label…"; prog = 0f
-            val (bin, derr) = load()
-            prog = null
-            if (bin == null) { status = derr ?: "Nie udało się wczytać pliku"; busy = false; return@launch }
-            val e = ui.src.fwInstall(bin, expected) { m -> status = m }
-            if (e == null) { fwNow = ui.src.moduleFw(); status = "Gotowe: moduł działa na wersji ${fwNow ?: expected ?: ""}".trim() } else status = e
-            busy = false
-        }
+    // wspolny przebieg wgrania: odblokowanie serwisowe -> zaladowanie pliku -> wgranie -> potwierdzenie wersji (FwJob: niezaleznie od tego ekranu)
+    fun runInstall(expected: String?, label: String, load: suspend (onPct: (Int) -> Unit) -> Pair<ByteArray?, String?>) {
+        status = ""; FwJob.start(ui.src, expected, label, pw, { v -> if (v != null) fwNow = v }, load)
     }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) runInstall(null, "plik firmware") {
@@ -85,19 +74,19 @@ fun UpdatesCard(ui: Ui) {
             Text("Moduł: " + (cur ?: "brak danych (offline?)") + (if (latest == null || cur == null) "" else if (newer) " → dostępna $latest" else " (aktualny)"), color = Txt, fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp))
             if (!ui.src.serviceUnlocked) OutlinedTextField(pw, { pw = it }, label = { Text("Hasło urządzenia (do wgrania firmware)") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
             val canInstall = !busy && (ui.src.serviceUnlocked || pw.isNotEmpty())
-            if (newer) Button({ runInstall(latest, "firmware $latest") { if (beta) Updates.downloadFirmware(latest!!, Updates.BETA_URL) { p -> prog = p / 100f } else Updates.downloadFirmware(latest!!) { p -> prog = p / 100f } } }, Modifier.fillMaxWidth().padding(top = 6.dp), enabled = canInstall) { Text(if (busy) "Aktualizuję…" else "Zaktualizuj moduł do $latest") }
+            if (newer) Button({ runInstall(latest, "firmware $latest") { p -> if (beta) Updates.downloadFirmware(latest!!, Updates.BETA_URL, p) else Updates.downloadFirmware(latest!!, onProgress = p) } }, Modifier.fillMaxWidth().padding(top = 6.dp), enabled = canInstall) { Text(if (busy) "Aktualizuję…" else "Zaktualizuj moduł do $latest") }
             Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton({ if (fwRels.isEmpty()) { ui.toast("Brak listy wydań (brak internetu lub GitHub nie odpowiada)"); check(true) } else pick = true }, Modifier.weight(1f), enabled = canInstall) { Text("Wybierz wersję…", fontSize = 13.sp) }
                 OutlinedButton({ picker.launch(arrayOf("*/*")) }, Modifier.weight(1f), enabled = canInstall) { Text("Wgraj z pliku…", fontSize = 13.sp) }
             }
             val self = fwSelf
             if (self != null && self.third && !busy) OutlinedButton({
-                busy = true; status = "Moduł pobiera sam…"
+                selfBusy = true; status = "Moduł pobiera sam…"
                 scope.launch {
                     val e = ui.src.fwUpdateStart()
-                    if (e != null) { ui.toast(e); busy = false; status = "" } else {
+                    if (e != null) { ui.toast(e); selfBusy = false; status = "" } else {
                         while (true) { delay(2000); val s = ui.src.fwUpdateStatus() ?: (5 to "moduł restartuje się"); status = s.second; if (s.first == 5 || s.first == 4) break }
-                        busy = false
+                        selfBusy = false
                     }
                 }
             }, Modifier.fillMaxWidth().padding(top = 6.dp)) { Text("Niech moduł pobierze sam (ma internet) → ${self.second}") }
@@ -105,13 +94,13 @@ fun UpdatesCard(ui: Ui) {
         val fresh = (rels.filter { Updates.newer(it.version, BuildConfig.VERSION_NAME) }.take(3) + (if (ui.src.isDemo || fwNow == null) emptyList() else fwRels.filter { Updates.newer(it.version, fwNow!!) }.take(3)))
         if (fresh.isNotEmpty()) ChangelogBlock(fresh)
         OutlinedButton({ check(true) }, Modifier.fillMaxWidth().padding(top = 10.dp), enabled = !checking && !busy) { Text(if (checking) "Sprawdzam…" else "Sprawdź aktualizacje") }
-        prog?.let { LinearProgressIndicator(progress = { it }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) }
+        FwProgressView()
         if (status.isNotEmpty()) Text(status, color = Mut, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
         if (!ui.src.isDemo) Text("Telefon pobiera firmware z GitHub i wgrywa go do modułu, więc moduł nie musi mieć dostępu do internetu. Moduł sprawdza obraz i w razie problemu wraca do poprzedniej wersji.", color = Mut, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
     }
     if (pick) AlertDialog(onDismissRequest = { pick = false }, title = { Text("Wybierz wersję firmware") }, text = {
         Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
-            for (r in fwRels) TextButton({ pick = false; runInstall(r.version, "firmware ${r.version}") { Updates.downloadFirmware(r.version) { p -> prog = p / 100f } } }, Modifier.fillMaxWidth()) {
+            for (r in fwRels) TextButton({ pick = false; runInstall(r.version, "firmware ${r.version}") { p -> Updates.downloadFirmware(r.version, onProgress = p) } }, Modifier.fillMaxWidth()) {
                 Text(r.version + (if (r.version == fwRels.firstOrNull()?.version) "  (najnowsza)" else "") + (if (r.version == fwNow) "  (zainstalowana)" else ""), modifier = Modifier.fillMaxWidth())
             }
         }

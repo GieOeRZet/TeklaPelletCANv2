@@ -2,6 +2,12 @@
 
 Osobna linia wersji (plik `versions/firmware`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.58 — aktualizacja przez słabe Wi-Fi
+
+- Wgrywanie firmware przez sieć wytrzymuje przerwę w transferze do ok. 30 s. Wcześniej moduł przerywał je już po 5 s ciszy. Dotyczy aplikacji, Home Assistant, portalu i `tools/ota_upload.py`.
+- Działa od następnej aktualizacji: samo przejście na 0.5.58 obsługuje jeszcze stary firmware.
+- API bez zmian (2). Wymaga aktualizacji modułu (OTA).
+
 ## 0.5.57 — numery rejestrów tylko do odczytu w trybie serwisowym
 
 **Przed aktualizacją modułu zaktualizuj aplikację na każdym telefonie do 0.5.60 i integrację HA do 0.5.60.** Starsze wersje nie odczytają danych z tego modułu.

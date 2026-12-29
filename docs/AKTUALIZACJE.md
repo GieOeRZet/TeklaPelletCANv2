@@ -10,6 +10,11 @@
 - **Home Assistant**: encja `update` „Firmware modułu” (powiadomienie w interfejsie HA; przycisk *Zainstaluj* przy trybie „odczyt i zapis”).
 - Moduł **nie potrzebuje internetu**: wydania sprawdzają i pobierają HA oraz telefon. Samodzielne pobieranie przez moduł w obecnych wersjach (do 0.5.57) nie działa (`http_-1`, błąd A1 w `AUDYT_3x3_2026-12-28.md`).
 
+## Zerwane wgrywanie (ustalenia 2026-12-29)
+- Do 0.5.57 moduł przerywał `POST /api/ota/fw` po 5 s bez danych (`bad_stream`), a aplikacja do 0.5.60 czekała wtedy 2 minuty na nową wersję zamiast zgłosić zerwanie. Od firmware 0.5.58 limit to ok. 30 s.
+- Aplikacja od 0.5.61 (`FwUpload.kt`, testy `FwUploadTest`) ponawia do 3 razy. Rozstrzyga `uptime` z `/api/info`: serwer modułu jest jednowątkowy, więc odpowiedź bez wyzerowanego czasu pracy znaczy, że plik nie został przyjęty.
+- Zmierzone na module właściciela: RSSI −79 dBm i liczne kilkusekundowe zaniki w ciągu doby (historia encji w HA). Że to one zrywały wgrywanie z telefonu, to INFERENCE: tego samego dnia wgranie z Debiana się udało.
+
 ## Jak zaktualizować moduł
 | Sposób | Kiedy |
 |---|---|

@@ -21,7 +21,8 @@ esp_err_t handle_fw(httpd_req_t* r) {
   size_t total = r->content_len; if (total < 100000) return fail(r, "400 Bad Request", "bad_stream");
   const esp_partition_t* p = esp_ota_get_next_update_partition(nullptr); esp_ota_handle_t h = 0; if (!p || total > p->size || esp_ota_begin(p, OTA_WITH_SEQUENTIAL_WRITES, &h) != ESP_OK) return fail(r, "500 Internal Server Error", "ota_begin");
   static uint8_t buf[2048]; size_t got = 0;
-  while (got < total) { int n = httpd_req_recv(r, (char*)buf, sizeof buf < total - got ? sizeof buf : total - got); if (n <= 0 || esp_ota_write(h, buf, n) != ESP_OK) { esp_ota_abort(h); return fail(r, "400 Bad Request", "bad_stream"); } got += n; }
+  int idle = 0;   // recv czeka 5 s; chwilowy zanik Wi-Fi (slaby sygnal) nie moze od razu przerywac wgrywania: do 6 pustych oczekiwan z rzedu (ok. 30 s)
+  while (got < total) { int n = httpd_req_recv(r, (char*)buf, sizeof buf < total - got ? sizeof buf : total - got); if (n == HTTPD_SOCK_ERR_TIMEOUT && ++idle < 6) continue; if (n > 0) idle = 0; if (n <= 0 || esp_ota_write(h, buf, n) != ESP_OK) { esp_ota_abort(h); return fail(r, "400 Bad Request", "bad_stream"); } got += n; }
   if (esp_ota_end(h) != ESP_OK) return fail(r, "422 Unprocessable Entity", "bad_pack");               // zly obraz (naglowek/suma/SHA-256)
   if (!same_project(p)) return fail(r, "422 Unprocessable Entity", "bad_pack");                         // plik z innego projektu
   if (esp_ota_set_boot_partition(p) != ESP_OK) return fail(r, "500 Internal Server Error", "ota_end");
