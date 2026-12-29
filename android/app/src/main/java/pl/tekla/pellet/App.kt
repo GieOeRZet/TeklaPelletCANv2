@@ -1194,12 +1194,14 @@ fun ModuleView(ui: Ui) {
     val picker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) scope.launch { val data = withContext(kotlinx.coroutines.Dispatchers.IO) { Ctl.ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } }; if (data == null) ui.toast("Nie można odczytać pliku") else if (!ui.src.serviceUnlocked) ui.toast("Najpierw odblokuj operacje serwisowe") else FwJob.start(ui.src, null, "plik firmware", "") { data to null } }
     }
-    LaunchedEffect(Unit) { wifi = ui.src.wifiStatus() }
+    var ant by remember { mutableStateOf<Antenna?>(null) }; var antAsked by remember { mutableStateOf(false) }; var antBusy by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { wifi = ui.src.wifiStatus(); ant = ui.src.antenna(); antAsked = true }
     Card("Moduł ESP") {
         RowItem("Operacje serwisowe", if (unlocked) "odblokowane ✓" else "odblokuj ›") { txt = ""; err = ""; ask = "unlock" }
         RowItem("Nazwa urządzenia", "zmień ›") { txt = ""; err = ""; ask = "name" }
         RowItem("Adres IP (DHCP / stały)", "ustaw ›") { scope.launch { ipi = ui.src.ipInfo(); if (ipi == null && !unlocked) ui.toast("Najpierw odblokuj operacje serwisowe") else if (ipi != null) { err = ""; ask = "ip" } } }
         RowItem("Wi-Fi (z wykrywaniem sieci)", wifi) { scope.launch { val n = ui.src.wifiScan(); if (n.isEmpty() && !unlocked) ui.toast("Najpierw odblokuj operacje serwisowe") else { nets = n; ask = "scan" } } }
+        RowItem("Antena Wi-Fi", ant?.let { (if (it.external) "zewnętrzna" else "wbudowana") + (if (it.rssi != 0) " · ${it.rssi} dBm" else "") + " ›" } ?: if (antAsked) "sprawdź ›" else "…") { scope.launch { ant = ui.src.antenna(); if (ant == null) ui.toast("Brak danych o antenie. Potrzebny firmware modułu 0.5.59 lub nowszy.") else { err = ""; ask = "antenna" } } }
         RowItem("Hasło urządzenia", "zmień ›") { txt = ""; err = ""; ask = "pw" }
         RowItem("Zegar kotła z telefonu", "ustaw teraz ›") { scope.launch { val e = ui.src.syncClockNow(); ui.toast(e ?: "Zegar kotła ustawiony") } }
         if (BoilerAccess.dev()) { RowItem("Aktualizacja: plik firmware (.bin)", "wgraj ›") { picker.launch("*/*") }
@@ -1224,6 +1226,13 @@ fun ModuleView(ui: Ui) {
                 Text("Po zmianie aplikacja połączy się z nowym adresem i potwierdzi go (do 60 s). Bez potwierdzenia moduł wraca do poprzednich ustawień.", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
                 if (err.isNotEmpty()) Text(err, color = Bad, fontSize = 13.sp) } },
                 confirmButton = { TextButton({ ipBusy = true; err = ""; scope.launch { val e = ui.src.ipApply(IpInfo(dh, a.trim(), m.trim(), g.trim(), d1.trim(), d2.trim())); ipBusy = false; if (e == null) { ui.toast("Adres zmieniony i potwierdzony"); ask = null } else err = e } }, enabled = !ipBusy) { Text(if (ipBusy) "Zmieniam…" else "Zastosuj") } }, dismissButton = { TextButton({ ask = null }, enabled = !ipBusy) { Text("Anuluj") } }) }
+        "antenna" -> { val ext = ant?.external == true
+            AlertDialog(onDismissRequest = { if (!antBusy) ask = null }, title = { Text("Antena Wi-Fi modułu") }, text = { Column {
+                Text("Pracuje: " + (if (ext) "zewnętrzna" else "wbudowana") + (ant?.rssi?.takeIf { it != 0 }?.let { ", sygnał $it dBm" } ?: ""), color = Txt)
+                Text("Zewnętrzna wymaga anteny wpiętej w gniazdo U.FL na płytce ESP. Próba trwa do 45 s. Gdy na nowej antenie nie ma sieci albo zewnętrzna jest wyraźnie słabsza, moduł sam wraca do poprzedniej.", color = Mut, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+                if (err.isNotEmpty()) Text(err, color = Bad, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp)) } },
+                confirmButton = { TextButton({ antBusy = true; err = ""; scope.launch { val e = ui.src.antennaSet(!ext); ant = ui.src.antenna() ?: ant; antBusy = false; if (e == null) ui.toast("Antena przełączona" + (ant?.takeIf { it.before != 0 && it.after != 0 }?.let { ": ${it.before} → ${it.after} dBm" } ?: "")) else err = e } }, enabled = !antBusy) { Text(if (antBusy) "Sprawdzam…" else if (ext) "Przełącz na wbudowaną" else "Przełącz na zewnętrzną") } },
+                dismissButton = { TextButton({ ask = null }, enabled = !antBusy) { Text("Zamknij") } }) }
         "beta" -> AlertDialog(onDismissRequest = { ask = null }, title = { Text("Kanał BETA") }, text = { Column {
             Text("Pracuje: " + (beta?.first ?: "?") + " · w kanale: " + (beta?.second ?: "brak połączenia"), color = Txt)
             Text("Wymaga hasła konta DEV (osobne hasło w module, ustawiane na stronie serwisowej).", color = Mut, fontSize = 12.sp)

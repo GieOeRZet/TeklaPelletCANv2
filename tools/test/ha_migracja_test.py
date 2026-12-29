@@ -81,7 +81,7 @@ async def _stop(hass, entry):
 
 def _snap(hass, entry):
     reg = er.async_get(hass)
-    return {e.entity_id: (e.id, e.name, e.disabled_by, e.original_name) for e in er.async_entries_for_config_entry(reg, entry.entry_id)}
+    return {e.entity_id: (e.id, e.name, e.disabled_by, e.original_name) for e in er.async_entries_for_config_entry(reg, entry.entry_id) if not e.unique_id.endswith("_antenna")}   # antena: encja nowa od 0.5.61, stara wersja jej nie ma
 
 
 def _states(hass, ids):

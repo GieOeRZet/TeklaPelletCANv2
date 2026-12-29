@@ -2,6 +2,11 @@
 
 Osobna linia wersji (plik `versions/android`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.62 — wybór anteny modułu
+
+- W ustawieniach modułu („Moduł ESP”) jest wiersz „Antena Wi-Fi”: pokazuje pracującą antenę i siłę sygnału, a po dotknięciu przełącza między wbudowaną i zewnętrzną (U.FL). Wymaga firmware modułu 0.5.59 i telefonu sparowanego z prawem zapisu.
+- Gdy na nowej antenie nie ma sieci albo zewnętrzna jest wyraźnie słabsza, moduł sam wraca do poprzedniej, a aplikacja podaje powód.
+
 ## 0.5.61 — widoczny postęp i pewniejsza aktualizacja modułu
 
 - **Postęp:** aktualizacja modułu pokazuje etap (pobieranie, wgrywanie, restart), procent wysłanego pliku i upływający czas. Gdy transfer stoi, widać informację o słabym Wi-Fi.

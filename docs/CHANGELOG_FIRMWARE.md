@@ -4,7 +4,7 @@ Osobna linia wersji (plik `versions/firmware`); historia wspolna wszystkich komp
 
 ## 0.5.59 — wybór anteny Wi-Fi
 
-- Antenę modułu (wbudowana albo zewnętrzna na gnieździe U.FL) można przełączyć zdalnie: na stronie WWW modułu (Moduł → Antena Wi‑Fi) i w Home Assistant (integracja z encją „Antena Wi-Fi modułu”). Domyślnie zostaje wbudowana.
+- Antenę modułu (wbudowana albo zewnętrzna na gnieździe U.FL) można przełączyć zdalnie: na stronie WWW modułu (Moduł → Antena Wi‑Fi), w aplikacji Android od 0.5.62 i w Home Assistant od integracji 0.5.61 (encja „Antena Wi-Fi modułu”). Domyślnie zostaje wbudowana.
 - Moduł sprawdza nową antenę do 45 s. Gdy nie ma na niej połączenia albo zewnętrzna daje wyraźnie słabszy sygnał, sam wraca do poprzedniej.
 - Gdy wybrana jest zewnętrzna i zabraknie sieci, moduł próbuje też wbudowanej.
 - API bez zmian (2), nowy punkt `/api/antenna`. Wymaga aktualizacji modułu (OTA).

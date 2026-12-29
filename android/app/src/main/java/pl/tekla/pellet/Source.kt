@@ -43,6 +43,8 @@ interface DataSource {
     suspend fun wifiStatus(): String
     suspend fun wifiScan(): List<Pair<String, Int>>
     suspend fun wifiSave(ssid: String, pass: String): String?
+    suspend fun antenna(): Antenna?                              // antena Wi-Fi modulu; null = brak odpowiedzi albo firmware < 0.5.59
+    suspend fun antennaSet(external: Boolean): String?           // czeka na wynik proby (do 45 s, modul sam wraca do poprzedniej anteny); null = przelaczono
     suspend fun changePassword(newPw: String): String?
     suspend fun restart(password: String): String?
     suspend fun factoryReset(password: String): String?
@@ -68,6 +70,9 @@ interface DataSource {
     suspend fun ipApply(i: IpInfo): String?                      // zmiana adresu IP z potwierdzeniem z nowego adresu (inaczej modul wraca do starych ustawien)
     fun close()
 }
+
+/** Antena Wi-Fi modulu (GET /api/antenna): pracujaca, trwajaca proba, wynik ostatniej (ok, no_link, weaker, none) i sygnal [dBm, 0 = nieznany]. */
+data class Antenna(val external: Boolean, val trial: Boolean, val result: String, val rssi: Int, val before: Int, val after: Int)
 
 /** Demo: dane przykladowe + cykl pracy palnika (jak serwer-atrapa WWW). Konfiguracja kotla (obwody, CWU, bufor...) jest edytowalna i zmienia menu. */
 class DemoSource(private val model: AppModel, private val scope: CoroutineScope) : DataSource {
@@ -111,6 +116,9 @@ class DemoSource(private val model: AppModel, private val scope: CoroutineScope)
     override suspend fun alarmAck(n: Int): String? = null
     override suspend fun network() = listOf(NodeRow(4, "Kocioł", "pracuje"), NodeRow(95, "TeklaPellet (ten moduł)", "pracuje"))
     override suspend fun wifiStatus() = "DomowaSiec (demo) ●"
+    private var ant = Antenna(false, false, "none", -76, 0, 0)
+    override suspend fun antenna(): Antenna? = ant
+    override suspend fun antennaSet(external: Boolean): String? { delay(1500); ant = Antenna(external, false, "ok", if (external) -58 else -76, ant.rssi, if (external) -58 else -76); return null }
     override suspend fun wifiScan() = listOf("DomowaSiec" to -52, "Goscinna" to -70)
     override suspend fun wifiSave(ssid: String, pass: String): String? = null
     override suspend fun changePassword(newPw: String): String? = null
@@ -309,6 +317,14 @@ class RemoteSource(host: String, private val scope: CoroutineScope, private var 
     private suspend fun svcCall(method: String, path: String, body: JSONObject? = null): String? { svc()?.let { return it }; val j = call(method, path, body); return if (j.optBoolean("ok")) null else err(j) }
     override suspend fun wifiStatus(): String { val j = call("GET", "/api/wifi"); return if (j.optBoolean("ok")) j.optString("ssid", "--") + if (j.optBoolean("connected")) " ●" else " ○" else err(j) }
     override suspend fun wifiScan(): List<Pair<String, Int>> { if (svc() != null) return emptyList(); return (call("GET", "/api/wifi/scan").optJSONArray("networks")?.objs() ?: emptyList()).map { it.optString("ssid") to it.optInt("rssi") }.distinctBy { it.first } }
+    override suspend fun antenna(): Antenna? { val j = call("GET", "/api/antenna"); return if (j.optBoolean("ok")) Antenna(j.optString("active") == "external", j.optBoolean("trial"), j.optString("result"), j.optInt("rssi"), j.optInt("rssi_before"), j.optInt("rssi_after")) else null }
+    override suspend fun antennaSet(external: Boolean): String? {
+        val j = call("POST", "/api/antenna", JSONObject().put("antenna", if (external) "external" else "internal")); if (!j.optBoolean("ok")) return err(j)
+        repeat(40) { delay(2000); val a = antenna() ?: return@repeat   // w trakcie proby modul moze na chwile zniknac z sieci
+            if (a.trial) return@repeat
+            return if (a.external == external) null else if (a.result == "weaker") "Sygnał był słabszy (${a.after} dBm zamiast ${a.before} dBm), moduł wrócił do poprzedniej anteny. Sprawdź, czy zewnętrzna jest podpięta." else "Na tej antenie nie było połączenia, moduł wrócił do poprzedniej." }
+        return "Moduł nie podał wyniku. Sprawdź za chwilę, która antena pracuje."
+    }
     override suspend fun wifiSave(ssid: String, pass: String): String? = svcCall("POST", "/api/wifi", JSONObject().put("ssid", ssid).put("pass", pass))
     override suspend fun changePassword(newPw: String): String? { val e = svcCall("POST", "/api/password", JSONObject().put("new", newPw)); if (e == null) svcPw = newPw; return e }
     override suspend fun restart(password: String): String? { if (password.isNotEmpty()) svcPw = password; return svcCall("POST", "/api/restart") }
