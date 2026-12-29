@@ -3,7 +3,7 @@
 Nie edytuj ręcznie. Mapa obejmuje wszystkie pliki śledzone przez git: każdy dokument `.md`/`.txt` osobno (tytuł i rozmiar), reszta podsumowana per katalog.
 **Zasada pracy:** zanim zmienisz coś lub coś stwierdzisz o temacie, znajdź w tej mapie (i w `INDEKS_RE_GDZIE_SPRAWDZAC.md`) wszystkie dokumenty o tym temacie i **przeczytaj je w całości**; dodatkowo `git grep -il <temat>`. Nie zgaduj.
 
-Pliki: 3496 (dokumentów: 652, pozostałych: 2844).
+Pliki: 3497 (dokumentów: 652, pozostałych: 2845).
 
 ## Dokumenty (.md, .txt)
 
@@ -738,7 +738,7 @@ Pliki: 3496 (dokumentów: 652, pozostałych: 2844).
 | `CHANGELOG.md` | Changelog - indeks i historia wspolna (do 0.5.47) | 75 KB |
 | `CHANGELOG_ANDROID.md` | Changelog - aplikacja Android (TeklaPelletDROIDv2) | 9 KB |
 | `CHANGELOG_FIRMWARE.md` | Changelog - firmware modulu (TeklaPelletCANv2_flash) | 8 KB |
-| `CHANGELOG_HA.md` | Changelog - integracja HA i karty (TeklaPelletHA_v2) | 12 KB |
+| `CHANGELOG_HA.md` | Changelog - integracja HA i karty (TeklaPelletHA_v2) | 13 KB |
 | `DANE_MODEL_ZMIANY_2026-12-08.md` | Dane modelu: zmiany z RE 2026-12-08 i specyfikacja dla kart oraz Androida | 10 KB |
 | `ENCJE_HA_POKRYCIE.md` | Integracja HA — pokrycie encjami względem panelu Estyma (przegląd 2026-12-03, wersja 0.5.37) | 3 KB |
 | `ESP_API_V2.md` | ESP_API_V2 - specyfikacja (WERSJA ROBOCZA do akceptacji przez wlasciciela) | 15 KB |
@@ -994,7 +994,7 @@ Pliki: 3496 (dokumentów: 652, pozostałych: 2844).
 | `archiwum_v1/web/img` | 194 | 1038 KB | .png ×190, .webp ×3, .svg ×1 |
 | `archiwum_v1/web/js` | 7 | 123 KB | .js ×7 |
 | `archiwum_v1/web/test` | 8 | 71 KB | .js ×5, .html ×1, .py ×1, .json ×1 |
-| `custom_components/pelletcan` | 444 | 2195 KB | .png ×394, .json ×27, .py ×16, .woff2 ×2 |
+| `custom_components/pelletcan` | 445 | 2194 KB | .png ×394, .json ×27, .py ×17, .woff2 ×2 |
 | `data` | 7 | 713 KB | .json ×7 |
 | `docs` | 1 | 852 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
@@ -1016,7 +1016,7 @@ Pliki: 3496 (dokumentów: 652, pozostałych: 2844).
 | `tools/bg_base` | 3 | 31 KB | .webp ×2, .png ×1 |
 | `tools/card_dev` | 63 | 219 KB | .json ×28, .js ×22, .py ×11, .html ×2 |
 | `tools/mock` | 6 | 55 KB | .js ×2, .json ×2, (bez) ×1, .py ×1 |
-| `tools/test` | 5 | 41 KB | .py ×4, .js ×1 |
+| `tools/test` | 5 | 43 KB | .py ×4, .js ×1 |
 | `ui/assets` | 156 | 259 KB | .png ×156 |
 | `ui/gen` | 2 | 123 KB | .json ×2 |
 | `ui/lite` | 6 | 195 KB | .js ×3, .html ×2, .css ×1 |

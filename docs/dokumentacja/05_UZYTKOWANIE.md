@@ -56,7 +56,7 @@ Poziomy wyższe (instalatorskie, serwisowe) są podpisane w listach jako grupy �
 - Ekran **Alarmy** pokazuje do 8 ostatnich wpisów historii kotła (kod, tekst z panelu, czas wg zegara modułu kotła, status „potwierdzony”).
 - **POTWIERDŹ** zeruje flagę „niepotwierdzony” w rejestrze alarmu kotła - tak jak przycisk w panelu. Wymaga zapisu i modułu **0.5.53+** (w starszych najpewniej nie docierało do kotła). Po potwierdzeniu alarmu 131, 139 lub 140 kocioł może sam ponowić rozpalanie. Potwierdzenie **nie usuwa przyczyny alarmu**; usterkę usuń zgodnie z instrukcją kotła.
 - **„Wyczyść alarmy”** (Konfiguracja, poziom 2) to nie to samo co POTWIERDŹ: kasuje całą historię alarmów, także aktywnych. Nie używaj tego na próbę.
-- W Home Assistancie: encje **Alarm** i **Ostatni alarm** oraz usługa `pelletcan.confirm_alarm` ([02_HOME_ASSISTANT.md](02_HOME_ASSISTANT.md#usługi)) - przydatne np. do powiadomień na telefon (bez automatycznego potwierdzania).
+- W Home Assistancie: encja **Alarm** (opis alarmu w atrybucie `opis`) oraz usługa `pelletcan.confirm_alarm` ([02_HOME_ASSISTANT.md](02_HOME_ASSISTANT.md#usługi)) - przydatne np. do powiadomień na telefon (bez automatycznego potwierdzania).
 - Nie ustalono jeszcze (OPEN), czy kocioł sam ustawia dodatkowy znacznik czasu potwierdzenia po POTWIERDŹ.
 
 ## Program (harmonogram)

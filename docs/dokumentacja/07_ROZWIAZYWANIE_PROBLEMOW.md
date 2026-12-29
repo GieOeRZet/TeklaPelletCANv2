@@ -7,7 +7,7 @@
 ## Zacznij od tego
 
 1. **Sprawdź wersję modułu** (`fw` w *Połączenie* → atrybuty, albo w aplikacji w ekranie modułu). Wiele poprawek działa dopiero po aktualizacji firmware modułu - po wydaniu nowej wersji integracji lub aplikacji **zaktualizuj też moduł** (changelogi: [moduł](../CHANGELOG_FIRMWARE.md), [aplikacja](../CHANGELOG_ANDROID.md), [HA](../CHANGELOG_HA.md)).
-2. Sprawdź dwa wskaźniki w HA: **Połączenie** (HA ↔ moduł) i **Kocioł (CAN)** (moduł ↔ kocioł). Pierwszy włączony i drugi wyłączony to inny problem niż oba wyłączone.
+2. Sprawdź dwa wskaźniki w HA: encję **Połączenie** (HA ↔ moduł) i jej atrybut `can` (moduł ↔ kocioł). Połączenie włączone przy `can` = `brak odpowiedzi` to inny problem niż Połączenie wyłączone.
 3. Uruchom `pelletcan.probe` i obejrzyj wynik (czasy, błędy, dziennik).
 
 ## Brak połączenia z modułem
@@ -22,7 +22,7 @@
 
 ## Kocioł nie odpowiada (CAN): `can_timeout`, `no_can`
 
-Moduł działa, ale encja **Kocioł (CAN)** jest wyłączona albo zapisy kończą się `no_can`/`can_timeout`:
+Moduł działa, ale atrybut `can` encji **Połączenie** ma wartość `brak odpowiedzi` albo zapisy kończą się `no_can`/`can_timeout`:
 
 1. Czy kocioł jest zasilony i sterownik działa?
 2. Okablowanie magistrali CAN (CANH/CANL), zasilanie MCP2515, kwarc zgodny z ustawieniem firmware (domyślnie 16 MHz), połączenia SPI - zob. [00_START.md](00_START.md#wymagania-sprzętowe).

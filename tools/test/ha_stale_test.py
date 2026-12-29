@@ -53,13 +53,15 @@ def _custom(enable_custom_integrations):
     yield
 
 
-async def _setup(hass):
+async def _setup(hass, przed=None):
     with patch("homeassistant.components.frontend.add_extra_js_url"):
         assert await async_setup_component(hass, "http", {})
         assert await async_setup_component(hass, "websocket_api", {})
         hass.config.components.add("frontend")
         e = MockConfigEntry(domain=DOMAIN, title="Kociol", unique_id="tp-1", data={"host": "x", CONF_TOKEN: "t", CONF_ID: "tp-1", "write": True, "name": "Kociol"}, options={CONF_KEYS: ["kociol.temp"]}, version=2)
         e.add_to_hass(hass)
+        if przed:
+            przed(e)
         assert await hass.config_entries.async_setup(e.entry_id)
         await hass.async_block_till_done()
     return e
@@ -320,3 +322,32 @@ async def test_restart_modulu(hass, monkeypatch):
     st.update(up=5000, wraca=False, restarty=0)
     with pytest.raises(HomeAssistantError, match="nie wrócił"):
         await press()
+
+
+@pytest.mark.parametrize("stan,kanal", [("beta", "beta"), ("unavailable", None)])
+async def test_mniej_encji_i_kanal_z_encji(hass, stan, kanal):
+    """0.5.63: piec zbednych encji znika z rejestru, wybor kanalu (dotad encja select) przechodzi do opcji, CAN zostaje w atrybucie Polaczenia."""
+    from homeassistant.core import State
+    from homeassistant.helpers import entity_registry as er
+    from pytest_homeassistant_custom_component.common import mock_restore_cache
+    reg = er.async_get(hass)
+    dom = {"can": "binary_sensor", "version_fw": "sensor", "version_integration": "sensor", "last_alarm": "sensor", "fw_channel": "select"}
+    mock_restore_cache(hass, [State("select.kanal", stan)])
+
+    def przed(entry):
+        for k, d in dom.items():
+            reg.async_get_or_create(d, DOMAIN, f"{entry.data[CONF_ID]}_{k}", config_entry=entry, suggested_object_id="kanal" if k == "fw_channel" else k)
+    e = await _setup(hass, przed)
+    assert not {x.unique_id.removeprefix(f"{e.data[CONF_ID]}_") for x in er.async_entries_for_config_entry(reg, e.entry_id)} & set(dom)
+    assert e.options.get("fw_channel") == kanal
+    con = next(s for s in hass.states.async_all("binary_sensor") if "zapis" in s.attributes)
+    assert con.attributes["can"] == "ok"
+    Api.can = False
+    for _ in range(3):
+        await hass.data[DOMAIN][e.entry_id].async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(con.entity_id).attributes["can"] == "brak odpowiedzi" and hass.states.get(con.entity_id).state == "on"
+    f = await hass.config_entries.options.async_init(e.entry_id)
+    await hass.config_entries.options.async_configure(f["flow_id"], {"scan_interval": 5, CONF_KEYS: [], "fw_channel": "stabilny"})
+    await hass.async_block_till_done()
+    assert e.options["fw_channel"] == "stabilny"

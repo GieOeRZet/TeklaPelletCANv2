@@ -11,7 +11,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import TeklaError
-from .const import CONF_OTA_PW, CONF_WRITE, DOMAIN, GITHUB_REPO
+from .const import CONF_CHANNEL, CONF_OTA_PW, CONF_WRITE, DOMAIN, GITHUB_REPO
 from .entity import TeklaEntity
 
 SCAN_INTERVAL = timedelta(minutes=30)
@@ -65,7 +65,7 @@ class TeklaFirmwareUpdate(TeklaEntity, UpdateEntity):
         except Exception:  # noqa: BLE001 - brak internetu w HA: zostaje sciezka przez modul
             return None
         best = None
-        if getattr(self.coordinator, "fw_channel", "stabilny") == "beta":   # kanal BETA: przedwydanie 'beta' (workflow "Kanal BETA (reczne)"), wersja z tytulu "BETA <wersja>"
+        if self.coordinator.entry.options.get(CONF_CHANNEL) == "beta":   # kanal BETA: przedwydanie 'beta' (workflow "Kanal BETA (reczne)"), wersja z tytulu "BETA <wersja>"
             for x in rels if isinstance(rels, list) else []:
                 if str(x.get("tag_name", "")) == "beta" and x.get("prerelease") and not x.get("draft"):
                     url = next((u.get("browser_download_url") for u in x.get("assets", []) if u.get("name") == "tekla_pellet_beta.bin"), None)
@@ -91,7 +91,7 @@ class TeklaFirmwareUpdate(TeklaEntity, UpdateEntity):
         if gh:
             self._latest, self._url = gh
             return
-        if getattr(self.coordinator, "fw_channel", "stabilny") == "beta":   # BETA: bez zapasowej sciezki przez modul (ta sprawdza tylko wydania stabilne)
+        if self.coordinator.entry.options.get(CONF_CHANNEL) == "beta":   # BETA: bez zapasowej sciezki przez modul (ta sprawdza tylko wydania stabilne)
             self._latest = self.installed_version
             return
         try:   # zapasowo: modul sam pyta GitHub (wymaga internetu w sieci modulu)

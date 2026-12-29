@@ -21,11 +21,12 @@ from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse, cal
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.restore_state import async_get as restore_states
 from homeassistant.helpers.typing import ConfigType
 
 from .api import TeklaApi, TeklaError
 from .catalog import platform_for
-from .const import CONF_ID, CONF_KEYS, CONF_PIDS, CONF_TOKEN, DOMAIN, ENTRY_VERSION, URL_BASE, VERSION
+from .const import CHANNELS, CONF_CHANNEL, CONF_ID, CONF_KEYS, CONF_PIDS, CONF_TOKEN, DOMAIN, ENTRY_VERSION, URL_BASE, VERSION
 from .coordinator import TeklaCoordinator
 from .diag_sensor import DIAG_KEYS
 from .keymap import key_of, norm_pid, pid_of
@@ -96,8 +97,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     _subs_attach(hass, entry.entry_id)   # otwarte karty: po przeladowaniu integracji przepnij je na nowy koordynator
     # usun encje, ktorych nie wybrano w konfiguratorze (zostaje czujnik polaczenia)
     params = {f"{entry.data[CONF_ID]}_{k}": k for k in entry.options.get(CONF_KEYS, [])}
-    keep = set(params) | {f"{entry.data[CONF_ID]}_{x}" for x in ("can", "version_fw", "version_integration", "antenna", "restart")} | {f"{entry.data[CONF_ID]}_connected", f"{entry.data[CONF_ID]}_update", f"{entry.data[CONF_ID]}_fw_channel", f"{entry.data[CONF_ID]}_alarm", f"{entry.data[CONF_ID]}_last_alarm"} | {f"{entry.data[CONF_ID]}_diag_{k}" for k in DIAG_KEYS}
+    keep = set(params) | {f"{entry.data[CONF_ID]}_{x}" for x in ("antenna", "restart")} | {f"{entry.data[CONF_ID]}_connected", f"{entry.data[CONF_ID]}_update", f"{entry.data[CONF_ID]}_alarm"} | {f"{entry.data[CONF_ID]}_diag_{k}" for k in DIAG_KEYS}
     reg = er.async_get(hass)
+    if CONF_CHANNEL not in entry.options and (sel := reg.async_get_entity_id("select", DOMAIN, f"{entry.data[CONF_ID]}_fw_channel")):   # do 0.5.62 kanal byl encja: przenies wybor do opcji, zanim encja zniknie
+        old = restore_states(hass).last_states.get(sel)
+        if old and old.state and old.state.state in CHANNELS:
+            hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_CHANNEL: old.state.state})
     for e in er.async_entries_for_config_entry(reg, entry.entry_id):
         if e.unique_id not in keep:
             reg.async_remove(e.entity_id)

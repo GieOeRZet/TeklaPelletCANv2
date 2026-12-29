@@ -58,6 +58,7 @@
         "data": {
           "scan_interval": "Data refresh",
           "keys": "Parameters as entities",
+          "fw_channel": "Module firmware update channel",
           "ota_password": "Device password (for firmware updates from HA)"
         },
         "data_description": {
@@ -71,6 +72,12 @@
       "options": {
         "read": "Read only",
         "write": "Read and write"
+      }
+    },
+    "fw_channel": {
+      "options": {
+        "stabilny": "Stable",
+        "beta": "Beta (test)"
       }
     }
   }

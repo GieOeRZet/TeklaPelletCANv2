@@ -62,18 +62,16 @@ Domyślnie (bez wybierania czegokolwiek) powstają:
 
 | Encja | Typ | Znaczenie |
 |---|---|---|
-| **Połączenie** | binary_sensor (łączność) | czy HA odpytuje moduł skutecznie; atrybuty m.in. wersja firmware, `zapis` (czy token ma zapis) |
-| **Kocioł (CAN)** | binary_sensor (łączność) | **włączony = moduł odbiera ramki z magistrali CAN kotła**; wyłączony = moduł żyje, ale kocioł/magistrala nie odpowiada. Odświeżany co ok. 15 s; atrybut `can_age_ms` = wiek ostatniej odpowiedzi |
-| **Alarm** | binary_sensor (problem) | włączony, gdy którykolwiek z 8 ostatnich wpisów historii alarmów kotła jest aktywny; atrybuty: kod, opis (tekst z panelu), potwierdzony, czas modułu, liczba zapisanych alarmów |
-| **Ostatni alarm** | sensor | tekst najnowszego alarmu z historii kotła („brak”, gdy pusto) |
+| **Połączenie** | binary_sensor (łączność) | czy HA odpytuje moduł skutecznie; atrybuty m.in. wersja firmware, `zapis` (czy token ma zapis), `can` (`ok` = moduł odbiera dane kotła, `brak odpowiedzi` = moduł żyje, ale kocioł milczy; odświeżany co ok. 15 s) |
+| **Alarm** | binary_sensor (problem) | włączony, gdy którykolwiek z 8 ostatnich wpisów historii alarmów kotła jest aktywny; atrybuty: kod, opis (tekst z panelu), potwierdzony, czas modułu, liczba zapisanych alarmów. Gdy nic nie jest aktywne, atrybuty opisują najnowszy wpis historii |
 | **Firmware modułu** | update | wersja zainstalowana i dostępna ([niżej](#aktualizacja-modułu-z-ha)) |
-| **Kanał aktualizacji firmware** | select | stabilny (domyślnie) albo beta; wybór zapamiętywany po restarcie |
-| **Wersja firmware**, **Wersja integracji** | sensor (diagnostyczne) | wersje modułu i integracji |
 | Czujniki diagnostyczne modułu | sensor (diagnostyczne, **domyślnie wyłączone**) | czas pracy, wolna pamięć RAM (bieżąca i minimalna), sygnał Wi-Fi, przyczyna restartu, aktywna partycja firmware, wiek odpowiedzi kotła |
 
 Gdy moduł działa, ale kocioł milczy przez ok. 30 s, encje parametrów stają się **niedostępne**, a karty piszą „kocioł nie odpowiada - ostatnie wartości” (od 0.5.57). Uwzględnij to w automatyzacjach.
 
-Alarm i „Ostatni alarm” odświeżają się co ok. 30 s i wymagają modułu z obsługą historii alarmów (starsze firmware: encje „niedostępne”).
+Alarm odświeża się co ok. 30 s i wymaga modułu z obsługą historii alarmów (starsze firmware: encja „niedostępna”).
+
+Od integracji 0.5.63 nie ma encji „Kocioł (CAN)”, „Ostatni alarm”, „Wersja firmware”, „Wersja integracji” i „Kanał aktualizacji firmware”: te dane są w atrybutach Połączenia i Alarmu, w encji „Firmware modułu”, w HACS i w opcjach integracji.
 
 **Parametry kotła jako encje (opcjonalnie).** W kroku „Encje” / *Opcje* / *Rekonfiguruj* wybierasz z listy parametry (nazwy jak w panelu, z jednostką). Rodzaj encji zależy od parametru i uprawnienia:
 
@@ -109,6 +107,7 @@ Potwierdza alarm w kotle jak przycisk POTWIERDŹ w panelu. Pole opcjonalne `n` =
 |---|---|
 | **Odświeżanie danych** | co ile sekund HA pyta moduł (2-60 s, domyślnie 5 s) |
 | **Parametry jako encje** | wybór parametrów kotła tworzących encje |
+| **Kanał aktualizacji firmware modułu** | stabilny (domyślnie) albo beta (wydania testowe) |
 | **Hasło urządzenia (do aktualizacji firmware z HA)** | opcjonalne; gdy podane, HA może wgrywać aktualizację modułu po sieci lokalnej. **Hasło jest przechowywane w konfiguracji HA** - ustaw je tylko, jeśli chcesz tej funkcji. Jest maskowane w diagnostyce |
 
 ## Aktualizacja modułu z HA
@@ -134,7 +133,7 @@ Pełne FAQ: [07_ROZWIAZYWANIE_PROBLEMOW.md](07_ROZWIAZYWANIE_PROBLEMOW.md). Najc
 |---|---|
 | Integracja nie pojawia się na liście | po instalacji w HACS **zrestartuj HA** |
 | „Połączenie” wyłączone | adres/trasa do modułu, moduł zasilony i w Wi-Fi |
-| „Połączenie” włączone, **Kocioł (CAN)** wyłączony | magistrala CAN, zasilanie kotła, okablowanie MCP2515 |
+| „Połączenie” włączone, a jego atrybut `can` = `brak odpowiedzi` | magistrala CAN, zasilanie kotła, okablowanie MCP2515 |
 | Encje „niedostępne” po aktualizacji | restart HA, w razie potrzeby przeładuj integrację |
 | Karta stara/nie ładuje się | restart HA i **Ctrl+F5** w przeglądarce |
 | Zapis odrzucony | tryb *Tylko odczyt* albo token bez zapisu - patrz [Uprawnienie zapisu](#uprawnienie-zapisu) |

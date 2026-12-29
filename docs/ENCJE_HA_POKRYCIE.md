@@ -8,7 +8,7 @@
 |---|---|---|---|
 | Parametry z list NASTAW panelu (poziomy 0–3, wszystkie klasy) | 144 PID-y | **144 (100%)** | od 0.5.37 także CO2–CO4 (osobne PID-y instancji) |
 | Katalog po zmianach | — | 272 wpisów, 213 zapisywalnych (number/select/switch) | wcześniej 203 / 121 |
-| PID-y „na żywo” (live/mirror) | 252 | 65 | pozostałe 187: rejestry alarmów 0x4010–0x404D (42, obsługuje encja „Ostatni alarm”), kopie instancji CO2–4 odczytów, wersje modułów CAN, Kp/Ki/Kd bez ekranu — **nie czytane przez UI panelu** (`AUDYT_BINARKA_VS_MODEL.md`) |
+| PID-y „na żywo” (live/mirror) | 252 | 65 | pozostałe 187: rejestry alarmów 0x4010–0x404D (42, obsługuje encja „Alarm”), kopie instancji CO2–4 odczytów, wersje modułów CAN, Kp/Ki/Kd bez ekranu — **nie czytane przez UI panelu** (`AUDYT_BINARKA_VS_MODEL.md`) |
 | Komendy (`mode=command`, 49) | 49 | 2 | Test wyjść (0x2296, 0x2259, 0x2279, 0x214A… + moce 0x2288/0x2298), „Podaj paliwo” — **celowo bez encji** (sterują wyjściami; są w kartach/Androidzie/WWW lite z potwierdzeniem) |
 | Harmonogramy tygodniowe (maski 24-bit, 6 obwodów × 7 dni) | 42 PID-y | 0 | nie jako encje; edytowane w kartach (ekran PROGRAM) |
 | Statystyki (lista STATYSTYKI, 13) | 13 | 13 | sensory tylko do odczytu |

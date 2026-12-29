@@ -58,6 +58,7 @@
         "data": {
           "scan_interval": "Odświeżanie danych",
           "keys": "Parametry jako encje",
+          "fw_channel": "Kanał aktualizacji firmware modułu",
           "ota_password": "Hasło urządzenia (do aktualizacji firmware z HA)"
         },
         "data_description": {
@@ -71,6 +72,12 @@
       "options": {
         "read": "Tylko odczyt",
         "write": "Odczyt i zapis"
+      }
+    },
+    "fw_channel": {
+      "options": {
+        "stabilny": "Stabilny",
+        "beta": "Beta (testowy)"
       }
     }
   }

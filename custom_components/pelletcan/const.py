@@ -1,6 +1,6 @@
 """Stale integracji PelletCAN."""
 DOMAIN = "pelletcan"
-VERSION = "0.5.62"
+VERSION = "0.5.63"
 URL_BASE = "/pelletcan"
 CONF_TOKEN = "token"
 CONF_ID = "device_id"
@@ -9,6 +9,8 @@ CONF_PIDS = "pids"        # opcje wpisu w wersji 1 (numery rejestrow); czytane t
 CONF_KEYS = "keys"        # wybrane parametry (klucze z catalog.json), od wersji 2 wpisu
 ENTRY_VERSION = 2
 CONF_SCAN = "scan_interval"
+CONF_CHANNEL = "fw_channel"   # kanal aktualizacji firmware modulu: "stabilny" (domyslnie) albo "beta"
+CHANNELS = ["stabilny", "beta"]
 DEFAULT_SCAN = 5
 API_VERSION = 2          # numer API modulu, z ktorym integracja pracuje (docs/dokumentacja/09_WYDANIA.md, "Zgodnosc")
 MIN_API = 2              # najstarsze API modulu obslugiwane przez integracje (nowsze/starsze niz zakres MIN_API..API_VERSION: odmowa pracy - do wdrozenia w kodzie klienta)

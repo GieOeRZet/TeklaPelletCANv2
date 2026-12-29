@@ -2,6 +2,18 @@
 
 Osobna linia wersji (plik `versions/ha`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.63 — mniej encji
+
+Po aktualizacji potrzebny restart HA.
+
+- Znika pięć encji, które powtarzały dane dostępne gdzie indziej. Jeśli używasz ich w automatyzacjach albo na dashboardach, popraw je przed aktualizacją:
+  - „Kocioł (CAN)”: atrybut `can` encji „Połączenie” (`ok` / `brak odpowiedzi`);
+  - „Ostatni alarm”: atrybut `opis` encji „Alarm”;
+  - „Wersja firmware”: encja „Firmware modułu” (atrybut `installed_version`);
+  - „Wersja integracji”: HACS;
+  - „Kanał aktualizacji firmware”: opcje integracji. Dotychczasowy wybór przechodzi tam sam.
+- Karty, parametry wybrane w opcjach i firmware modułu bez zmian.
+
 ## 0.5.62 — restart modułu z HA
 
 Po aktualizacji potrzebny restart HA.

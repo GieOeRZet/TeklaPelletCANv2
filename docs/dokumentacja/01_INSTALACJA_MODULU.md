@@ -150,7 +150,7 @@ Jest osobna ścieżka (plik `tekla_pellet_v1_signed.bin` z wydania wgrywany na s
 ## 7. Lista kontrolna po instalacji
 
 1. Moduł widoczny w sieci (mDNS `_teklapellet._tcp` albo adres IP z routera); strona `http://<adres>/` się otwiera.
-2. W Home Assistancie lub aplikacji: stan **Kocioł (CAN)** = włączony (moduł odbiera ramki z magistrali). Wyłączony przy działającym module znaczy: kocioł/magistrala nie odpowiada - zob. [07_ROZWIAZYWANIE_PROBLEMOW.md](07_ROZWIAZYWANIE_PROBLEMOW.md).
+2. W Home Assistancie: atrybut `can` encji **Połączenie** = `ok` (moduł odbiera ramki z magistrali). `brak odpowiedzi` przy działającym module znaczy: kocioł/magistrala nie odpowiada - zob. [07_ROZWIAZYWANIE_PROBLEMOW.md](07_ROZWIAZYWANIE_PROBLEMOW.md).
 3. Wartości temperatur na karcie/ekranie zgadzają się z panelem kotła.
 4. Uprawnienie zapisu nadane **tylko** tym klientom, którzy go potrzebują.
 5. Hasło urządzenia i kod odzyskiwania zapisane w bezpiecznym miejscu.

@@ -18,6 +18,8 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 ROOT = str(Path(__file__).resolve().parents[2])
 OLD = os.environ.get("PELLETCAN_OLD")
 MAP = {v[0]: (k, v[1]) for k, v in json.loads((Path(ROOT) / "custom_components/pelletcan/keymap.json").read_text(encoding="utf-8"))["keys"].items()}
+USUNIETE = {f"tp-1_{x}" for x in ("can", "version_fw", "version_integration", "last_alarm", "fw_channel")}   # encje do 0.5.62
+ROZNE = USUNIETE | {"tp-1_antenna", "tp-1_restart"}   # nowe od 0.5.61 i 0.5.62
 LIVE = {e["key"] for e in json.loads((Path(ROOT) / "custom_components/pelletcan/catalog.json").read_text(encoding="utf-8"))["params"] if e["live"]}
 ALL = [p for p, (k, _) in sorted(MAP.items()) if k in {e["key"] for e in json.loads((Path(ROOT) / "custom_components/pelletcan/catalog.json").read_text(encoding="utf-8"))["params"]}]
 VAL = {p: float(i % 97) for i, p in enumerate(sorted(MAP))}   # wartosc "po numerze"
@@ -81,7 +83,7 @@ async def _stop(hass, entry):
 
 def _snap(hass, entry):
     reg = er.async_get(hass)
-    return {e.entity_id: (e.id, e.name, e.disabled_by, e.original_name) for e in er.async_entries_for_config_entry(reg, entry.entry_id) if not e.unique_id.endswith(("_antenna", "_restart"))}   # encje nowe od 0.5.61 i 0.5.62, stara wersja ich nie ma
+    return {e.entity_id: (e.id, e.name, e.disabled_by, e.original_name) for e in er.async_entries_for_config_entry(reg, entry.entry_id) if e.unique_id not in ROZNE}   # bez encji, ktore ma tylko nowa albo tylko stara wersja
 
 
 def _states(hass, ids):
@@ -115,7 +117,7 @@ async def test_migracja_rejestru(hass):
     assert reg.async_get("sensor.kociol_salon").unique_id == "tp-1_kociol.temp" and hass.states.get("sensor.kociol_salon").state == str(VAL["0x2001"])
     assert not any("0x" in x.unique_id for x in er.async_entries_for_config_entry(reg, e.entry_id))
     own = {x.unique_id for x in er.async_entries_for_config_entry(reg, e.entry_id)}
-    assert {"tp-1_can", "tp-1_version_fw", "tp-1_version_integration"} <= own
+    assert not own & USUNIETE and {"tp-1_connected", "tp-1_alarm", "tp-1_update"} <= own
     await _stop(hass, e)
 
 
@@ -145,8 +147,7 @@ async def test_stara_nowa_stara_nowa(hass, write):
     assert _snap(hass, e) == before   # te same encje: entity_id, id w rejestrze, nazwa
     assert _card(hass, e) == karta   # karty (nadal po numerach) dostaja dokladnie te same dane
     now = _states(hass, before)
-    ver = {i for i in before if "wersja_integracji" in i}
-    assert {i: v for i, v in now.items() if i not in ver} == {i: v for i, v in st.items() if i not in ver}   # te same wartosci, jednostki i nazwy
+    assert now == st   # te same wartosci, jednostki i nazwy
     await _stop(hass, e)
     await _run(hass, e, OLD)   # cofniecie integracji: wpis w wersji 2 nie startuje, ale rejestr zostaje nietkniety
     assert e.state is ConfigEntryState.MIGRATION_ERROR and _snap(hass, e) == before

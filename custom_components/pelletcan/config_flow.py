@@ -10,7 +10,7 @@ from homeassistant.helpers.selector import (NumberSelector, NumberSelectorConfig
 
 from .api import TeklaApi, TeklaError
 from .catalog import CATALOG as _CAT
-from .const import API_VERSION, CONF_ID, CONF_OTA_PW, CONF_KEYS, CONF_SCAN, CONF_TOKEN, CONF_WRITE, DEFAULT_SCAN, DOMAIN, ENTRY_VERSION
+from .const import API_VERSION, CHANNELS, CONF_CHANNEL, CONF_ID, CONF_OTA_PW, CONF_KEYS, CONF_SCAN, CONF_TOKEN, CONF_WRITE, DEFAULT_SCAN, DOMAIN, ENTRY_VERSION
 
 CATALOG = list(_CAT.values())
 PW = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
@@ -148,10 +148,11 @@ class TeklaOptions(config_entries.OptionsFlow):
     async def async_step_init(self, user_input=None):
         o = self.config_entry.options
         if user_input is not None:
-            return self.async_create_entry(data={**o, CONF_SCAN: int(user_input[CONF_SCAN]), CONF_KEYS: _clean(user_input.get(CONF_KEYS)), CONF_OTA_PW: (user_input.get(CONF_OTA_PW) or "").strip()})
+            return self.async_create_entry(data={**o, CONF_SCAN: int(user_input[CONF_SCAN]), CONF_KEYS: _clean(user_input.get(CONF_KEYS)), CONF_CHANNEL: user_input[CONF_CHANNEL], CONF_OTA_PW: (user_input.get(CONF_OTA_PW) or "").strip()})
         schema = vol.Schema({
             vol.Required(CONF_SCAN, default=o.get(CONF_SCAN, DEFAULT_SCAN)): NumberSelector(NumberSelectorConfig(min=2, max=60, step=1, unit_of_measurement="s")),
             **_entity_field(list(o.get(CONF_KEYS, []))),
+            vol.Required(CONF_CHANNEL, default=o.get(CONF_CHANNEL, CHANNELS[0])): SelectSelector(SelectSelectorConfig(options=CHANNELS, mode=SelectSelectorMode.DROPDOWN, translation_key="fw_channel")),
             vol.Optional(CONF_OTA_PW, default=o.get(CONF_OTA_PW, "")): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
         })
         return self.async_show_form(step_id="init", data_schema=schema)
