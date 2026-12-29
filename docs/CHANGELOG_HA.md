@@ -2,6 +2,13 @@
 
 Osobna linia wersji (plik `versions/ha`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.64 — poprawka startu na HA 2026.11 i nowszym
+
+Po aktualizacji potrzebny restart HA.
+
+- Integracja 0.5.63 nie uruchamiała się na Home Assistant 2026.11 i nowszym, jeśli wcześniej działała w nim starsza wersja („Error setting up entry”). Poprawione; wybrany kanał aktualizacji przechodzi do opcji.
+- Reszta zmian jak w 0.5.63 niżej.
+
 ## 0.5.63 — mniej encji
 
 Po aktualizacji potrzebny restart HA.

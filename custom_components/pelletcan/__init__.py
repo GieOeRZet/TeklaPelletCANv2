@@ -100,7 +100,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     keep = set(params) | {f"{entry.data[CONF_ID]}_{x}" for x in ("antenna", "restart")} | {f"{entry.data[CONF_ID]}_connected", f"{entry.data[CONF_ID]}_update", f"{entry.data[CONF_ID]}_alarm"} | {f"{entry.data[CONF_ID]}_diag_{k}" for k in DIAG_KEYS}
     reg = er.async_get(hass)
     if CONF_CHANNEL not in entry.options and (sel := reg.async_get_entity_id("select", DOMAIN, f"{entry.data[CONF_ID]}_fw_channel")):   # do 0.5.62 kanal byl encja: przenies wybor do opcji, zanim encja zniknie
-        old = restore_states(hass).last_states.get(sel)
+        rd = restore_states(hass)
+        old = rd.async_get_stored_state(sel) if hasattr(rd, "async_get_stored_state") else getattr(rd, "last_states", {}).get(sel)   # HA 2026.11 zmienil budowe tego magazynu
         if old and old.state and old.state.state in CHANNELS:
             hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_CHANNEL: old.state.state})
     for e in er.async_entries_for_config_entry(reg, entry.entry_id):

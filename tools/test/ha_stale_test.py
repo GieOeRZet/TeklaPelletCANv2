@@ -324,8 +324,9 @@ async def test_restart_modulu(hass, monkeypatch):
         await press()
 
 
+@pytest.mark.parametrize("nowy_ha", [False, True])
 @pytest.mark.parametrize("stan,kanal", [("beta", "beta"), ("unavailable", None)])
-async def test_mniej_encji_i_kanal_z_encji(hass, stan, kanal):
+async def test_mniej_encji_i_kanal_z_encji(hass, stan, kanal, nowy_ha):
     """0.5.63: piec zbednych encji znika z rejestru, wybor kanalu (dotad encja select) przechodzi do opcji, CAN zostaje w atrybucie Polaczenia."""
     from homeassistant.core import State
     from homeassistant.helpers import entity_registry as er
@@ -333,11 +334,21 @@ async def test_mniej_encji_i_kanal_z_encji(hass, stan, kanal):
     reg = er.async_get(hass)
     dom = {"can": "binary_sensor", "version_fw": "sensor", "version_integration": "sensor", "last_alarm": "sensor", "fw_channel": "select"}
     mock_restore_cache(hass, [State("select.kanal", stan)])
+    if nowy_ha:   # HA >= 2026.11: bez `last_states`, odczyt przez async_get_stored_state (pakiet testowy ma jeszcze starszy rdzen)
+        from homeassistant.helpers.restore_state import async_get as restore_get
+        stany = dict(restore_get(hass).last_states)
+
+        class NowyMagazyn:
+            async_get_stored_state = staticmethod(stany.get)
+        api = patch("custom_components.pelletcan.restore_states", lambda h: NowyMagazyn())
+        api.start()
 
     def przed(entry):
         for k, d in dom.items():
             reg.async_get_or_create(d, DOMAIN, f"{entry.data[CONF_ID]}_{k}", config_entry=entry, suggested_object_id="kanal" if k == "fw_channel" else k)
     e = await _setup(hass, przed)
+    if nowy_ha:
+        api.stop()
     assert not {x.unique_id.removeprefix(f"{e.data[CONF_ID]}_") for x in er.async_entries_for_config_entry(reg, e.entry_id)} & set(dom)
     assert e.options.get("fw_channel") == kanal
     con = next(s for s in hass.states.async_all("binary_sensor") if "zapis" in s.attributes)

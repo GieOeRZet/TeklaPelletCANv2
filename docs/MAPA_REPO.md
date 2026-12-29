@@ -994,7 +994,7 @@ Pliki: 3497 (dokumentów: 652, pozostałych: 2845).
 | `archiwum_v1/web/img` | 194 | 1038 KB | .png ×190, .webp ×3, .svg ×1 |
 | `archiwum_v1/web/js` | 7 | 123 KB | .js ×7 |
 | `archiwum_v1/web/test` | 8 | 71 KB | .js ×5, .html ×1, .py ×1, .json ×1 |
-| `custom_components/pelletcan` | 445 | 2194 KB | .png ×394, .json ×27, .py ×17, .woff2 ×2 |
+| `custom_components/pelletcan` | 445 | 2195 KB | .png ×394, .json ×27, .py ×17, .woff2 ×2 |
 | `data` | 7 | 713 KB | .json ×7 |
 | `docs` | 1 | 852 KB | .json ×1 |
 | `docs/baseline` | 1 | 1864 KB | .png ×1 |
@@ -1016,7 +1016,7 @@ Pliki: 3497 (dokumentów: 652, pozostałych: 2845).
 | `tools/bg_base` | 3 | 31 KB | .webp ×2, .png ×1 |
 | `tools/card_dev` | 63 | 219 KB | .json ×28, .js ×22, .py ×11, .html ×2 |
 | `tools/mock` | 6 | 55 KB | .js ×2, .json ×2, (bez) ×1, .py ×1 |
-| `tools/test` | 5 | 43 KB | .py ×4, .js ×1 |
+| `tools/test` | 5 | 44 KB | .py ×4, .js ×1 |
 | `ui/assets` | 156 | 259 KB | .png ×156 |
 | `ui/gen` | 2 | 123 KB | .json ×2 |
 | `ui/lite` | 6 | 195 KB | .js ×3, .html ×2, .css ×1 |
