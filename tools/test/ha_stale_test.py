@@ -235,3 +235,45 @@ async def test_aktualizacja_bez_hasla(hass):
         with pytest.raises(HomeAssistantError, match="nieprawidłowe hasło.*Konfiguruj"):
             await zainstaluj()
     assert push.call_args.args[0] == "zle"
+
+
+async def test_antena(hass, monkeypatch):
+    """Wybor anteny modulu: stary firmware = encja niedostepna; proba udana, chwilowy zanik sieci i powrot modulu na poprzednia antene (blad z powodem)."""
+    from homeassistant.exceptions import HomeAssistantError
+    st = {"ant": None, "wynik": "ok", "proby": 0}
+    old = Api.call
+
+    async def call(self, method, path, body=None, timeout=8):
+        if path == "/api/diag" and st["ant"]: return {"ok": True, "can": True, "antenna": st["ant"], "rssi": -76}
+        if path == "/api/antenna" and method == "POST":
+            st["proby"] = 0
+            if st["wynik"] == "ok": st["ant"] = body["antenna"]
+            return {"ok": True, "apply_s": 45}
+        if path == "/api/antenna":
+            st["proby"] += 1
+            if st["proby"] == 1: raise TeklaError("network")
+            return {"ok": True, "trial": st["proby"] < 3, "active": st["ant"], "saved": st["ant"], "result": st["wynik"], "rssi": -60, "rssi_before": -76, "rssi_after": -60 if st["wynik"] == "ok" else -91}
+        return await old(self, method, path, body, timeout)
+
+    monkeypatch.setattr(Api, "call", call)
+    monkeypatch.setattr("custom_components.pelletcan.select.TeklaAntennaSelect._poll", 0)
+    e = await _setup(hass)
+    from homeassistant.helpers import entity_registry as er
+    eid = er.async_get(hass).async_get_entity_id("select", DOMAIN, "tp-1_antenna")
+    assert hass.states.get(eid).state == "unavailable"
+    st["ant"] = "internal"
+    c = hass.data[DOMAIN][e.entry_id]
+    c._n = 0
+    await c.async_refresh(); await hass.async_block_till_done()
+    assert hass.states.get(eid).state == "wbudowana"
+    sel = lambda o: hass.services.async_call("select", "select_option", {"entity_id": eid, "option": o}, blocking=True)   # noqa: E731
+    await sel("zewnętrzna")
+    s = hass.states.get(eid)
+    assert s.state == "zewnętrzna" and s.attributes["sygnal_przed"] == -76 and s.attributes["sygnal_po"] == -60
+    await sel("wbudowana")
+    st["wynik"] = "weaker"
+    with pytest.raises(HomeAssistantError, match="słabszy"):
+        await sel("zewnętrzna")
+    assert hass.states.get(eid).state == "wbudowana"
+    assert await hass.config_entries.async_reload(e.entry_id)   # sprzatanie rejestru przy starcie nie usuwa encji
+    assert er.async_get(hass).async_get(eid)

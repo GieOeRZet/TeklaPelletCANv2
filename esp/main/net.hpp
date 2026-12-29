@@ -14,5 +14,8 @@ bool wifi_apply(const char* ssid, const char* pass); // asynchronicznie: laczy z
 void ip_get(IpCfg* saved, IpCfg* current, bool* pending);
 bool ip_apply(const IpCfg& c);                       // asynchronicznie; po zmianie klient musi w 60 s wywolac ip_confirm z nowego adresu, inaczej powrot do poprzednich ustawien
 void ip_confirm();
+struct AntStatus { bool saved, active, trial, fallback; const char* result; int before, after; };   // true = zewnetrzna U.FL
+void antenna_get(AntStatus* s);
+bool antenna_apply(bool external);                   // asynchronicznie: proba do 45 s, zapis dopiero po sukcesie, inaczej powrot; false = zajete
 void refresh_identity();                             // nazwa urzadzenia i TXT mDNS po zmianie nazwy
 }

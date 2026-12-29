@@ -19,7 +19,7 @@ Most CAN ↔ API (REST + WebSocket) z lekkim [portalem WWW](../docs/WWW_LITE.md)
 | `main/ota.*` | aktualizacja z pliku i kanał BETA (podpis ECDSA P-256) |
 | `main/config.hpp` | stałe: piny, węzły, czasy, adresy wydań |
 
-Piny MCP2515: SCK 19, MISO 20, MOSI 18, CS 17, INT 16 (z awaryjnym odpytywaniem), kwarc 16 MHz, SPI 1 MHz. Antena: wbudowana w XIAO (`kExternalAntenna = false`).
+Piny MCP2515: SCK 19, MISO 20, MOSI 18, CS 17, INT 16 (z awaryjnym odpytywaniem), kwarc 16 MHz, SPI 1 MHz. Antena: domyślnie wbudowana w XIAO; zewnętrzną U.FL wybiera się w działaniu (`POST /api/antenna`, portal, encja HA).
 
 ## Budowanie
 

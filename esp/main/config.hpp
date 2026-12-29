@@ -13,8 +13,7 @@ constexpr bool kUseIntPin = true;          // odbior CAN z przerwaniem INT (z fa
 constexpr bool kHwFilters = false;         // filtry sprzetowe MCP2515 (RXM=00, maska 0x7FF: 0x580+kBoilerNode i 0x600+kNodeId); domyslnie WYLACZONE (przyjmujemy wszystko); NVS "can"/"flt" (u8)
 constexpr bool kOsc16MHz = true;           // kwarc modulu MCP2515: 16 MHz (jak w starym projekcie); 8 MHz = false
 constexpr int kSpiHz = 1000000;            // 1 MHz jak w PelletCAN (przy zakloceniach 500/250 kHz)
-constexpr int kPinRfSwitch = 3, kPinRfAntenna = 14;   // XIAO ESP32-C6: GPIO3 niski = sterowanie wlaczone, GPIO14 wysoki = antena zewnetrzna U.FL
-constexpr bool kExternalAntenna = false;   // true dopiero PO podpieciu anteny (bez niej Wi-Fi zniknie)
+constexpr int kPinRfSwitch = 3, kPinRfAntenna = 14;   // XIAO ESP32-C6: GPIO3 niski = sterowanie wlaczone, GPIO14 niski = antena wbudowana, wysoki = zewnetrzna U.FL; wybor w dzialaniu: /api/antenna (net.cpp), zapis NVS "wifi"/"ant"
 constexpr uint32_t kProduct = 1;           // kod produktu 0x1018:2 (panel dobiera po nim nazwe w zakladce Siec; 1 = 'Unknown' jak w PelletCAN)
 constexpr const char* kName = "TeklaPellet"; constexpr const char* kVersion = TPC_FW_VERSION; constexpr int kApiVersion = 2;   // wersja API w tozsamosci: klienci sprawdzaja zgodnosc
 constexpr uint32_t kHeartbeatMs = 1000;    // NMT heartbeat wezla co 1 s

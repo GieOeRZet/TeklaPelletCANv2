@@ -18,7 +18,7 @@
 | Strona działa z komputera, ale nie z HA | firewall/VLAN między HA a modułem: zezwól na TCP 80 z HA do modułu |
 | Moduł nie łączy się z Wi-Fi po zmianie sieci | po ok. 40 s moduł wraca do poprzedniej sieci; po ponad 3 min bez Wi-Fi włącza awaryjny AP `TeklaPellet-<xxxxxx>` (portal modułu `http://192.168.4.1/`) |
 | Po ustawieniu stałego IP moduł „zniknął” | zmiana IP wymaga potwierdzenia z nowego adresu w 60 s; bez niego wraca do poprzednich ustawień. Zmieniono podsieć? Wpisz poprawną maskę i bramę |
-| Sporadyczne zrywanie | sygnał Wi-Fi (czujnik diagnostyczny „Sygnał Wi-Fi modułu” - włącz go w rejestrze encji), antena (firmware używa anteny wbudowanej w XIAO; zewnętrzna U.FL jest wyłączona), zasilanie |
+| Sporadyczne zrywanie | sygnał Wi-Fi (czujnik diagnostyczny „Sygnał Wi-Fi modułu” - włącz go w rejestrze encji), antena (domyślnie wbudowana w XIAO; po wpięciu zewnętrznej w U.FL przełącz ją w portalu *Moduł → Antena Wi‑Fi* albo encją HA „Antena Wi-Fi modułu”, firmware od 0.5.59), zasilanie |
 
 ## Kocioł nie odpowiada (CAN): `can_timeout`, `no_can`
 

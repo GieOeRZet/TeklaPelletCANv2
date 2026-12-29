@@ -11,6 +11,7 @@
 #include "tekla/keys.hpp"
 #include "tekla/absent.hpp"
 #include "tekla/can_stats.hpp"
+#include "tekla/antenna.hpp"
 #include <vector>
 #include <fstream>
 #include <iterator>
@@ -230,5 +231,17 @@ int main() {
       CHECK(n && o[0] == ',' && strstr(o, "\"can_int\":7") && strstr(o, "\"can_rx_frames\":4000000000") && strstr(o, "\"can_poll_timeouts\":3") && strstr(o, "\"can_tx_abort\":5") && strstr(o, "\"can_int_en\":true") && strstr(o, "\"can_eflg\":56") && strstr(o, "\"can_rx1ovr\":1") && n == strlen(o));
       CHECK(can_diag_json(s, o, 20) == 0); }
   }
+  // antena: proba, powrot, zapas przy braku sieci
+  { auto run = [](AntennaCtl& c, int s, bool up, int rssi) { int sets = 0, saves = 0; for (int i = 0; i < s; i++) { AntAction a = c.tick(up, rssi); sets += a.set; saves += a.save; } return sets * 100 + saves; };
+    { AntennaCtl c; c.begin(false); CHECK(run(c, 5000, false, 0) == 0 && !c.active()); }                                       // wbudowana: bez sieci nic nie przelacza
+    { AntennaCtl c; c.begin(false); run(c, 60, true, -77); CHECK(c.request(true)); CHECK(run(c, 1, true, -77) == 100 && c.trial() && c.active() && !c.saved()); CHECK(!c.request(false));
+      CHECK(run(c, 6, true, -77) == 0 && run(c, 5, false, 0) == 0); CHECK(run(c, 40, true, -60) == 1); CHECK(c.saved() && c.active() && !c.trial() && c.result() == ANT_OK && c.before() == -77 && c.after() == -60); }   // zanik w trakcie proby jest dozwolony
+    { AntennaCtl c; c.begin(false); run(c, 60, true, -77); c.request(true); CHECK(run(c, 60, true, -90) == 200 && !c.active() && !c.saved() && c.result() == ANT_WEAKER && c.after() == -90); }   // nic nie podpiete: slabiej -> powrot, bez zapisu
+    { AntennaCtl c; c.begin(false); run(c, 60, true, -77); c.request(true); CHECK(run(c, 45, false, 0) == 100 && c.trial()); CHECK(run(c, 1, false, 0) == 100 && !c.active() && !c.saved() && c.result() == ANT_NO_LINK); CHECK(run(c, 600, false, 0) == 0); }
+    { AntennaCtl c; c.begin(true); run(c, 60, true, -60); c.request(false); CHECK(run(c, 60, true, -80) == 101 && !c.saved() && !c.active()); }   // powrot na wbudowana na zyczenie: slabszy sygnal nie blokuje
+    { AntennaCtl c; c.begin(true); CHECK(run(c, 119, false, 0) == 0); CHECK(run(c, 1, false, 0) == 100 && !c.active() && c.saved() && c.fallback()); CHECK(run(c, 60, false, 0) == 100 && c.active());   // brak sieci: na zmiane
+      run(c, 120, false, 0); CHECK(!c.active()); CHECK(run(c, 299, true, -80) == 0); CHECK(run(c, 1, true, -80) == 100 && c.trial()); CHECK(run(c, 60, false, 0) == 100 && c.fallback()); CHECK(run(c, 5000, true, -80) == 0 && c.saved()); }   // jedna ponowna proba, potem spokoj; wybor zostaje zapisany
+    { AntennaCtl c; c.begin(true); run(c, 120, false, 0); run(c, 300, true, -80); CHECK(run(c, 60, true, -62) == 0 && c.active() && !c.fallback()); }   // antena wrocila
+    { AntennaCtl c; c.begin(false); c.request(true); CHECK(run(c, 60, true, -90) == 101 && c.saved()); } }                      // sygnal przed proba nieznany (< 1 s po starcie): decyduje lacznosc
   printf(fails ? "TESTY: %d BLEDOW\n" : "TESTY OK\n", fails); return fails ? 1 : 0;
 }

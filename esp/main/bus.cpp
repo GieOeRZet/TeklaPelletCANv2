@@ -101,7 +101,6 @@ static void task(void*) {
   }
 }
 bool start() {
-  if (cfg::kExternalAntenna) { gpio_config_t g{}; g.pin_bit_mask = (1ULL << cfg::kPinRfSwitch) | (1ULL << cfg::kPinRfAntenna); g.mode = GPIO_MODE_OUTPUT; gpio_config(&g); gpio_set_level((gpio_num_t)cfg::kPinRfSwitch, 0); gpio_set_level((gpio_num_t)cfg::kPinRfAntenna, 1); }   // jak PelletCAN (external_antenna)
   mcp::Pins p{cfg::kPinSck, cfg::kPinMiso, cfg::kPinMosi, cfg::kPinCs, cfg::kPinInt, cfg::kSpiHz};
   mcp::Options mo; mo.use_int = cfg::kUseIntPin; mo.hw_filters = cfg::kHwFilters; mo.filter_id[0] = 0x580u + cfg::kBoilerNode; mo.filter_id[1] = 0x600u + cfg::kNodeId;
   { nvs_handle_t h; uint8_t v; if (nvs_open("can", NVS_READONLY, &h) == ESP_OK) { if (nvs_get_u8(h, "int", &v) == ESP_OK) mo.use_int = v != 0; if (nvs_get_u8(h, "flt", &v) == ESP_OK) mo.hw_filters = v != 0; nvs_close(h); } }

@@ -135,6 +135,14 @@ class TeklaApi:
         """Diagnostyka modulu (wersje, reset, pamiec, Wi-Fi, CAN) - GET /api/diag."""
         return await self.call("GET", "/api/diag")
 
+    async def antenna(self) -> dict[str, Any]:
+        """Antena Wi-Fi modulu (firmware >= 0.5.59): zapisana, uzywana, wynik ostatniej proby i sygnal przed/po - GET /api/antenna."""
+        return await self.call("GET", "/api/antenna")
+
+    async def antenna_set(self, external: bool) -> None:
+        """Zmiana anteny (token z zapisem). Modul probuje do 45 s i sam wraca, gdy nie ma sieci albo zewnetrzna jest wyraznie slabsza."""
+        await self.call("POST", "/api/antenna", {"antenna": "external" if external else "internal"})
+
     async def log(self) -> list[str]:
         """Dziennik modulu (ostatnie linie w RAM) - GET /api/log."""
         return [str(x) for x in (await self.call("GET", "/api/log")).get("lines", [])]

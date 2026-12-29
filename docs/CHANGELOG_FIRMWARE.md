@@ -2,6 +2,13 @@
 
 Osobna linia wersji (plik `versions/firmware`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.59 — wybór anteny Wi-Fi
+
+- Antenę modułu (wbudowana albo zewnętrzna na gnieździe U.FL) można przełączyć zdalnie: na stronie WWW modułu (Moduł → Antena Wi‑Fi) i w Home Assistant (integracja z encją „Antena Wi-Fi modułu”). Domyślnie zostaje wbudowana.
+- Moduł sprawdza nową antenę do 45 s. Gdy nie ma na niej połączenia albo zewnętrzna daje wyraźnie słabszy sygnał, sam wraca do poprzedniej.
+- Gdy wybrana jest zewnętrzna i zabraknie sieci, moduł próbuje też wbudowanej.
+- API bez zmian (2), nowy punkt `/api/antenna`. Wymaga aktualizacji modułu (OTA).
+
 ## 0.5.58 — aktualizacja przez słabe Wi-Fi
 
 - Wgrywanie firmware przez sieć wytrzymuje przerwę w transferze do ok. 30 s. Wcześniej moduł przerywał je już po 5 s ciszy. Dotyczy aplikacji, Home Assistant, portalu i `tools/ota_upload.py`.

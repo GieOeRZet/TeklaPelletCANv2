@@ -1,6 +1,8 @@
 #include "net.hpp"
 #include "config.hpp"
 #include "device.hpp"
+#include "tekla/antenna.hpp"
+#include "driver/gpio.h"
 #include "esp_wifi.h"
 #include "esp_netif.h"
 #include "esp_event.h"
@@ -11,6 +13,7 @@
 #include "lwip/sockets.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "freertos/semphr.h"
 #include <cstring>
 namespace net {
 static const char* TAG = "net";
@@ -65,6 +68,24 @@ bool wifi_apply(const char* ssid, const char* pass) {
   if (g_wifi_busy || !ssid || !*ssid || strlen(ssid) > 32 || !pass || strlen(pass) > 64) return false; strlcpy(g_new_ssid, ssid, sizeof g_new_ssid); strlcpy(g_new_pass, pass, sizeof g_new_pass);
   g_wifi_busy = true; if (xTaskCreate(wifi_task, "wifi", 4096, nullptr, 4, nullptr) != pdPASS) { g_wifi_busy = false; return false; } return true;
 }
+// ---- antena: wybor w NVS "wifi"/"ant" (1 = zewnetrzna); logika proby i powrotu w tekla/antenna.hpp
+static tekla::AntennaCtl g_ant; static SemaphoreHandle_t g_ant_mu;
+static bool ant_load() { nvs_handle_t h; uint8_t v = 0; if (nvs_open("wifi", NVS_READONLY, &h) == ESP_OK) { nvs_get_u8(h, "ant", &v); nvs_close(h); } return v == 1; }
+static void ant_store(bool ext) { nvs_handle_t h; if (nvs_open("wifi", NVS_READWRITE, &h) == ESP_OK) { nvs_set_u8(h, "ant", ext ? 1 : 0); nvs_commit(h); nvs_close(h); } }
+static void ant_gpio(bool ext) {   // poziomy ustawione przed wlaczeniem wyjsc, zeby przelacznik nie przeskakiwal
+  const gpio_num_t sw = (gpio_num_t)cfg::kPinRfSwitch, an = (gpio_num_t)cfg::kPinRfAntenna; gpio_set_level(an, ext ? 1 : 0); gpio_set_level(sw, 0);
+  gpio_config_t g{}; g.pin_bit_mask = (1ULL << cfg::kPinRfSwitch) | (1ULL << cfg::kPinRfAntenna); g.mode = GPIO_MODE_OUTPUT; gpio_config(&g);
+}
+static void ant_task(void*) {
+  for (;;) {
+    vTaskDelay(pdMS_TO_TICKS(1000)); wifi_ap_record_t ap{}; const int rssi = g_up && esp_wifi_sta_get_ap_info(&ap) == ESP_OK ? ap.rssi : 0;
+    xSemaphoreTake(g_ant_mu, portMAX_DELAY); const tekla::AntAction a = g_ant.tick(g_up, rssi); const bool act = g_ant.active(), sav = g_ant.saved(); xSemaphoreGive(g_ant_mu);
+    if (a.set) { ant_gpio(act); ESP_LOGW(TAG, "antena: %s", act ? "zewnetrzna" : "wbudowana"); }
+    if (a.save) ant_store(sav);
+  }
+}
+void antenna_get(AntStatus* s) { xSemaphoreTake(g_ant_mu, portMAX_DELAY); *s = {g_ant.saved(), g_ant.active(), g_ant.trial(), g_ant.fallback(), tekla::ant_result_name(g_ant.result()), g_ant.before(), g_ant.after()}; xSemaphoreGive(g_ant_mu); }
+bool antenna_apply(bool external) { if (g_wifi_busy) return false; xSemaphoreTake(g_ant_mu, portMAX_DELAY); const bool ok = g_ant.request(external); xSemaphoreGive(g_ant_mu); return ok; }
 // ---- awaryjny AP: gdy po konfiguracji Wi-Fi znika > 3 min, otwiera sie AP (tylko strona serwisowa, operacje wymagaja hasla); gasnie po powrocie sieci
 static void ap_config() { wifi_config_t c{}; snprintf((char*)c.ap.ssid, sizeof c.ap.ssid, "TeklaPellet-%s", device::host() + 12); c.ap.ssid_len = strlen((char*)c.ap.ssid); c.ap.max_connection = 2; c.ap.authmode = WIFI_AUTH_OPEN; esp_wifi_set_config(WIFI_IF_AP, &c); }
 static void recovery_task(void*) {
@@ -80,6 +101,7 @@ void refresh_identity() {
   mdns_service_txt_item_set("_teklapellet", "_tcp", "api", api); mdns_service_txt_item_set("_teklapellet", "_tcp", "node", node);
 }
 void start() {
+  g_ant_mu = xSemaphoreCreateMutex(); const bool ext = ant_load(); g_ant.begin(ext); if (ext) ant_gpio(true);   // wbudowana to stan domyslny plytki: bez zapisu pinow nie ruszamy
   esp_netif_init(); esp_event_loop_create_default(); g_sta = esp_netif_create_default_wifi_sta(); esp_netif_create_default_wifi_ap();
   esp_netif_set_hostname(g_sta, device::host());
   wifi_init_config_t ic = WIFI_INIT_CONFIG_DEFAULT(); esp_wifi_init(&ic);
@@ -89,6 +111,7 @@ void start() {
   if (have) { esp_wifi_set_mode(WIFI_MODE_STA); sta_config(ssid, pass); }
   else { ap_config(); esp_wifi_set_mode(WIFI_MODE_AP); g_ap = true; }                                    // AP otwarty tylko do pierwszej konfiguracji
   esp_wifi_start(); mdns_init(); mdns_hostname_set(device::host()); mdns_service_add(device::name(), "_teklapellet", "_tcp", 80, nullptr, 0); refresh_identity();
+  xTaskCreate(ant_task, "ant", 3072, nullptr, 2, nullptr);
   xTaskCreate(recovery_task, "wrec", 3072, nullptr, 2, nullptr);
 }
 size_t scan_json(char* out, size_t cap) {   // blokujacy skan (kilka sekund); {"ok":true,"networks":[{"ssid":..,"rssi":..}]}

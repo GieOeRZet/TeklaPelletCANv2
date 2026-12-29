@@ -9,7 +9,8 @@ Po aktualizacji potrzebny restart HA.
 - Bez hasła urządzenia w opcjach *Zainstaluj* od razu pisze, że brakuje hasła i gdzie je wpisać. Wcześniej HA zlecał pobranie modułowi, co zawsze kończyło się komunikatem „pobieranie nieudane (http -1)”.
 - Ta sama wskazówka jest widoczna w oknie aktualizacji, zanim klikniesz *Zainstaluj*.
 - Przy błędnym haśle komunikat też podaje, gdzie je poprawić.
-- Karty i firmware modułu bez zmian.
+- Nowa encja „Antena Wi-Fi modułu” (wbudowana / zewnętrzna U.FL). Wymaga firmware 0.5.59 i integracji z zapisem. Moduł sam wraca do poprzedniej anteny, gdy na nowej nie ma sieci albo zewnętrzna daje wyraźnie słabszy sygnał; HA pokazuje wtedy powód.
+- Karty bez zmian.
 
 ## 0.5.60 — karty na nazwach parametrów
 

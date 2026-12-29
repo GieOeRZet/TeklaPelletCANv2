@@ -8,7 +8,7 @@ Object.entries(D.lists).forEach(([k, L]) => L.forEach(r => { for (let n = 0; n <
 Object.values(D.sched).forEach(L => L.forEach(p => { mv[p] = 4194240; }));
 ['bufor.t1_measured_temperature', 'bufor.t2_measured_temperature', 'bufor.t3_measured_temperature', 'co1.room_measured_temp', 'co2.room_measured_temp', 'solary.temperature_2', 'solary.temperature_3'].forEach(p => { mlive.delete(p); });
 Object.assign(mv, { 'system.parameters_set_number': 180, 'system.soft_version': 2213, 'system.language': 0, 'system.sound_alarm_activation': 1, 'konfiguracja.outside_temperature_sensor_configuration': 1, 'konfiguracja.fuel_reserve': 20, 'kociol.set_manual_temp': 65, 'co1.circuit_name_part1': 0x50617274, 'co1.circuit_name_part2': 0x65720000, 'co1.circuit_name_part3': 0, 'co1.room_temp_sensor_type': 1, 'co1.sensor_use': 1, 'co2.room_temp_sensor_type': 1, 'co2.sensor_use': 1, 'system.ssid_part_1': 0x446F6D00, 'system.ssid_part_2': 0, 'konfiguracja.summer_time_threshold_temp': 18 });
-let mwrite = MQ.get('ro') !== '1', msvc = 0, mset = MQ.get('setup') === '1', mname = 'PelletCAN', mal = [{ n: 2, code: 140, active: true, unconfirmed: true }, { n: 1, code: 50 }, { n: 0, code: 139 }];
+let mant = 'internal', mwrite = MQ.get('ro') !== '1', msvc = 0, mset = MQ.get('setup') === '1', mname = 'PelletCAN', mal = [{ n: 2, code: 140, active: true, unconfirmed: true }, { n: 1, code: 50 }, { n: 0, code: 139 }];
 const mcl = [{ name: 'Home Assistant', write: true }, { name: 'Telefon', write: true }];
 const mnow = () => { const d = new Date(); return Math.floor(d / 1000) - d.getTimezoneOffset() * 60; };
 async function mockNet(m, path, b) {
@@ -29,6 +29,7 @@ async function mockNet(m, path, b) {
   if (p === '/api/service/unlock') { msvc = Date.now() + 300000; return ok({ valid_s: 300 }); }
   if (p === '/api/wifi/scan') return ok({ networks: [{ ssid: 'DomowaSiec', rssi: -52 }, { ssid: 'Goscinna', rssi: -70 }] });
   if (p === '/api/wifi') return G ? ok({ ssid: 'DomowaSiec', connected: true }) : adm(() => ok({ apply_s: 40 }));
+  if (p === '/api/antenna') { if (G) return ok({ saved: mant, active: mant, trial: false, fallback: false, result: mant === 'external' ? 'ok' : 'none', rssi: mant === 'external' ? -58 : -76, rssi_before: mant === 'external' ? -76 : 0, rssi_after: mant === 'external' ? -58 : 0 }); if (!mwrite) return no('read_only_client', 403); mant = b.antenna; return ok({ apply_s: 45 }); }
   if (p === '/api/ip') { const c = { dhcp: true, ip: '192.168.1.50', mask: '255.255.255.0', gw: '192.168.1.1', dns1: '192.168.1.1', dns2: '0.0.0.0' }; return G ? ok({ saved: c, current: c, pending: false }) : adm(() => ok({ confirm_within_s: 60, new_ip: b.ip || '0.0.0.0' })); }
   if (p === '/api/clients') return ok({ clients: mcl.map((c, i) => Object.assign({ i }, c)) });
   if (p.startsWith('/api/clients/')) return adm(() => { const i = +p.slice(13); if (m === 'DELETE') mcl.splice(i, 1); else mcl[i].write = b.write; return ok({}); });
