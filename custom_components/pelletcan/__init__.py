@@ -40,7 +40,7 @@ def _finite(v: float) -> float:
     return v
 
 
-PLATFORMS = ["binary_sensor", "sensor", "number", "select", "switch", "update"]
+PLATFORMS = ["binary_sensor", "button", "sensor", "number", "select", "switch", "update"]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
@@ -96,7 +96,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     _subs_attach(hass, entry.entry_id)   # otwarte karty: po przeladowaniu integracji przepnij je na nowy koordynator
     # usun encje, ktorych nie wybrano w konfiguratorze (zostaje czujnik polaczenia)
     params = {f"{entry.data[CONF_ID]}_{k}": k for k in entry.options.get(CONF_KEYS, [])}
-    keep = set(params) | {f"{entry.data[CONF_ID]}_{x}" for x in ("can", "version_fw", "version_integration", "antenna")} | {f"{entry.data[CONF_ID]}_connected", f"{entry.data[CONF_ID]}_update", f"{entry.data[CONF_ID]}_fw_channel", f"{entry.data[CONF_ID]}_alarm", f"{entry.data[CONF_ID]}_last_alarm"} | {f"{entry.data[CONF_ID]}_diag_{k}" for k in DIAG_KEYS}
+    keep = set(params) | {f"{entry.data[CONF_ID]}_{x}" for x in ("can", "version_fw", "version_integration", "antenna", "restart")} | {f"{entry.data[CONF_ID]}_connected", f"{entry.data[CONF_ID]}_update", f"{entry.data[CONF_ID]}_fw_channel", f"{entry.data[CONF_ID]}_alarm", f"{entry.data[CONF_ID]}_last_alarm"} | {f"{entry.data[CONF_ID]}_diag_{k}" for k in DIAG_KEYS}
     reg = er.async_get(hass)
     for e in er.async_entries_for_config_entry(reg, entry.entry_id):
         if e.unique_id not in keep:

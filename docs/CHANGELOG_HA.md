@@ -2,6 +2,14 @@
 
 Osobna linia wersji (plik `versions/ha`); historia wspolna wszystkich komponentow do 0.5.47: [CHANGELOG.md](CHANGELOG.md). Format sekcji: `## X.Y.Z - tytul` (workflow wydania wycina sekcje po numerze wersji).
 
+## 0.5.62 — restart modułu z HA
+
+Po aktualizacji potrzebny restart HA.
+
+- Nowy przycisk „Restart modułu”: restartuje sam moduł ESP, kocioł pracuje dalej. HA czeka, aż moduł wróci, i zgłasza błąd, gdy nie wróci w 90 s.
+- Wymaga integracji z zapisem i hasła urządzenia w opcjach, tego samego co przy aktualizacji firmware.
+- Karty i firmware modułu bez zmian.
+
 ## 0.5.61 — jasny komunikat o haśle przy aktualizacji modułu
 
 Po aktualizacji potrzebny restart HA.

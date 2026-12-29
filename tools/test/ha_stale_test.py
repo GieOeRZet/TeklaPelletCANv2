@@ -277,3 +277,46 @@ async def test_antena(hass, monkeypatch):
     assert hass.states.get(eid).state == "wbudowana"
     assert await hass.config_entries.async_reload(e.entry_id)   # sprzatanie rejestru przy starcie nie usuwa encji
     assert er.async_get(hass).async_get(eid)
+
+
+async def test_restart_modulu(hass, monkeypatch):
+    """Przycisk restartu: bez hasla i ze zlym haslem modul nie dostaje polecenia; po restarcie czekamy na wyzerowany czas pracy; modul, ktory nie wraca, to blad."""
+    from homeassistant.exceptions import HomeAssistantError
+    from homeassistant.helpers import entity_registry as er
+    from custom_components.pelletcan.const import CONF_OTA_PW
+    st = {"up": 5000, "wraca": True, "restarty": 0, "odczyty": 0}
+    old = Api.call
+
+    async def call(self, method, path, body=None, timeout=8):
+        if path == "/api/info":
+            st["odczyty"] += 1
+            if st["restarty"] and st["odczyty"] % 2: raise TeklaError("network")
+            return {"ok": True, "fw": "0.5.59", "can": "ok", "uptime": st["up"]}
+        return await old(self, method, path, body, timeout)
+
+    async def pw_json(self, method, path, body, token=None):
+        if path != "/api/restart" and body["password"] != "dobre": raise TeklaError("bad_password")
+        if path == "/api/restart":
+            assert token == "T"
+            st["restarty"] += 1; st["odczyty"] = 0
+            if st["wraca"]: st["up"] = 3
+        return {"ok": True, "token": "T"}
+
+    monkeypatch.setattr(Api, "call", call); monkeypatch.setattr(Api, "_pw_json", pw_json)
+    monkeypatch.setattr("custom_components.pelletcan.button.TeklaRestartButton._poll", 0)
+    e = await _setup(hass)
+    eid = er.async_get(hass).async_get_entity_id("button", DOMAIN, "tp-1_restart")
+    press = lambda: hass.services.async_call("button", "press", {"entity_id": eid}, blocking=True)   # noqa: E731
+    with pytest.raises(HomeAssistantError, match="Brakuje hasła"):
+        await press()
+    for pw, blad in (("zle", "nieprawidłowe hasło"), ("dobre", None)):
+        hass.config_entries.async_update_entry(e, options={**e.options, CONF_OTA_PW: pw}); await hass.async_block_till_done()
+        assert st["restarty"] == 0
+        if blad:
+            with pytest.raises(HomeAssistantError, match=blad): await press()
+        else:
+            await press()
+    assert st["restarty"] == 1
+    st.update(up=5000, wraca=False, restarty=0)
+    with pytest.raises(HomeAssistantError, match="nie wrócił"):
+        await press()
